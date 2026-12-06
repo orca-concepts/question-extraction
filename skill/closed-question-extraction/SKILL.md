@@ -1,0 +1,85 @@
+---
+name: closed-question-extraction
+description: Use when extracting the closed questions a research paper answers, or grouping those closed questions under the open (goal) questions they serve. Covers the two-stage question-extraction framework, its writing rules, and the stage 1 and stage 2 output formats.
+---
+
+# Closed question extraction
+
+This skill extracts the **closed questions** a research paper answers and groups
+them under **open questions** (broader goals). It is the reference consumer of the
+Closed Question Extraction Framework. The full specification is in `../../SPEC.md`;
+this skill restates the working rules so it can be used on its own.
+
+## When to use
+
+- A user wants to know what concrete questions a specific paper answers.
+- A user wants to group closed questions from several papers under shared goals.
+- A user is filling the stage 1 or stage 2 JSON records defined below.
+
+Do **not** use it to summarize a paper or to list its claims. The unit is the
+question, not the finding.
+
+## Key definitions
+
+- **Closed question:** a concrete question a specific paper presents its own
+  evidence or argument on (a leaf question).
+- **Open question:** a broader goal that cannot be answered directly; its closed
+  questions are work done in support of it. An open question must be a genuine
+  abstraction over its children, never a conjunction ("X and Y").
+- **Answer type:** how the paper bears on a closed question — one of `direct`,
+  `partial`, `null`, `method`, `replication`, `dispute`, `theoretical`.
+- **Evidence anchor:** a pointer (section, figure or table) where the evidence
+  can be checked — never a copied passage.
+
+A question qualifies only when the paper presents its own evidence. It does **not**
+qualify if it is merely raised in discussion/future work, answered only by citing
+others, or a restated background fact.
+
+## Stage 1 — one paper at a time
+
+1. Read the paper (full text preferred; abstract or abstract+captions are
+   fallbacks with coarser anchors and lower confidence).
+2. Extract every closed question that passes all three granularity tests:
+   - **Evidence test** — specific evidence/argument exists and an anchor can point to it.
+   - **Search test** — a researcher could look for this question without knowing the paper.
+   - **Divergence test** (core rule) — it would be filed under a *different* open
+     question than every other extracted question. Merge any two candidates that
+     would always share the same open question.
+3. Write each question to the **writing rules**: self-contained, scope included,
+   one question only, neutral (no answer baked in), plain field terms (no labels
+   coined in the paper), and no result inside the question text. Prefer yes/no,
+   "which", "how much", "under what conditions" forms; leave "why"/"how" to the
+   open-question level.
+4. For each question record: `question`, `answer` (one or two plain sentences),
+   `answer_type`, optional `scope` tags, `evidence_anchor`, optional
+   `suggested_open_questions` (one to three), `confidence` (`low`/`medium`/`high`),
+   and `review_status` = `proposed`.
+
+Most empirical papers yield roughly one to five closed questions. Avoid one
+question that restates the title (too coarse) and one question per figure (too
+fine).
+
+## Stage 2 — across a corpus
+
+1. **Match:** merge closed questions that are truly the same across papers into one
+   entry, keeping each paper's own answer and answer type. This is how
+   replications and disputes stay visible instead of looking like near-duplicates.
+2. **Group:** propose the open questions the closed questions serve, and file each
+   closed question under the open question(s) it advances (a closed question may
+   sit under more than one). Keep the writing rules in the merged wording.
+3. Record `closed_questions` (each with a unique `id`, merged `question`, and an
+   `answers` list of `{paper_doi, answer, answer_type, evidence_anchor}`) and
+   `open_questions` (each with a unique `id`, `question`, `closed_question_ids`,
+   one-sentence `rationale`, `confidence`, and `review_status` = `proposed`).
+
+## Output formats
+
+- **Stage 1 record (one per paper):** `paper_doi`, `input_type`, `provenance`
+  (`model`, `prompt_version`, `framework_version`, `run_date`), and `questions[]`
+  as above. JSON Schema: `../../schema/stage1.schema.json`.
+- **Stage 2 record (one per corpus):** `input_papers`, `provenance`,
+  `closed_questions[]`, `open_questions[]` as above. JSON Schema:
+  `../../schema/stage2.schema.json`.
+
+AI only proposes; an author or editor confirms, edits or rejects before anything
+is published as confirmed. The ready-to-paste prompts are in `../../prompts/`.

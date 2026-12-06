@@ -1,0 +1,82 @@
+{
+  "input_papers": [
+    "10.0000/fictional.qx.2026.001",
+    "10.0000/fictional.qx.2026.002"
+  ],
+  "provenance": {
+    "model": "example-model",
+    "prompt_version": "0.1",
+    "framework_version": "0.1.0",
+    "run_date": "2026-12-05"
+  },
+  "closed_questions": [
+    {
+      "id": "cq1",
+      "question": "Do moss mats lower midday rooftop surface temperature compared with bare membrane on flat commercial roofs in a temperate city?",
+      "answers": [
+        {
+          "paper_doi": "10.0000/fictional.qx.2026.001",
+          "answer": "Yes; midday surface temperature over moss was on average 6.8 °C lower than over paired bare membrane.",
+          "answer_type": "direct",
+          "evidence_anchor": "Results 3.1, Figure 2"
+        },
+        {
+          "paper_doi": "10.0000/fictional.qx.2026.002",
+          "answer": "A repeat on five roofs in a second city found a smaller but consistent 4.1 °C midday reduction over moss.",
+          "answer_type": "replication",
+          "evidence_anchor": "Results 2, Figure 1"
+        }
+      ]
+    },
+    {
+      "id": "cq2",
+      "question": "Do moss mats reduce near-surface PM2.5 above flat commercial rooftops compared with bare membrane?",
+      "answers": [
+        {
+          "paper_doi": "10.0000/fictional.qx.2026.001",
+          "answer": "Partly; PM2.5 over moss was lower than over bare membrane only on low-wind days.",
+          "answer_type": "partial",
+          "evidence_anchor": "Results 3.2, Figure 3"
+        }
+      ]
+    },
+    {
+      "id": "cq3",
+      "question": "Can a low-cost open-hardware optical particle counter measure rooftop PM2.5 reliably enough for a moss-versus-bare comparison?",
+      "answers": [
+        {
+          "paper_doi": "10.0000/fictional.qx.2026.001",
+          "answer": "Yes; the low-cost sensor tracked a reference-grade monitor closely during a two-week co-location.",
+          "answer_type": "method",
+          "evidence_anchor": "Results 3.3, Table 1"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "oq1",
+      "question": "How can cities reduce rooftop and urban surface heat?",
+      "closed_question_ids": ["cq1"],
+      "rationale": "Both the original study and its replication bear on lowering rooftop surface temperature as a heat-mitigation goal.",
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "id": "oq2",
+      "question": "Can rooftop vegetation improve near-surface urban air quality?",
+      "closed_question_ids": ["cq2"],
+      "rationale": "The particulate result speaks to whether rooftop greening changes the air just above it.",
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "id": "oq3",
+      "question": "How can air quality be measured affordably outside reference networks?",
+      "closed_question_ids": ["cq3"],
+      "rationale": "The sensor-validation contribution serves the goal of low-cost air monitoring rather than the rooftop findings themselves.",
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ]
+}

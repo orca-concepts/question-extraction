@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/stage1.schema.json",
+  "title": "Stage 1 record (one per paper)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["paper_doi", "input_type", "provenance", "questions"],
+  "properties": {
+    "paper_doi": {
+      "type": "string",
+      "description": "DOI or other stable identifier."
+    },
+    "input_type": {
+      "type": "string",
+      "enum": ["full_text", "abstract", "abstract_captions"]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "prompt_version", "framework_version", "run_date"],
+      "properties": {
+        "model": { "type": "string" },
+        "prompt_version": { "type": "string" },
+        "framework_version": { "type": "string" },
+        "run_date": { "type": "string" }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "answer",
+          "answer_type",
+          "evidence_anchor",
+          "confidence",
+          "review_status"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The closed question, following the writing rules."
+          },
+          "answer": {
+            "type": "string",
+            "description": "One or two sentences in plain words stating what the paper found."
+          },
+          "answer_type": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "partial",
+              "null",
+              "method",
+              "replication",
+              "dispute",
+              "theoretical"
+            ]
+          },
+          "scope": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Population, organism, setting or conditions, as separate tags."
+          },
+          "evidence_anchor": {
+            "type": "string",
+            "description": "Section, figure or table where the evidence sits."
+          },
+          "suggested_open_questions": {
+            "type": "array",
+            "items": { "type": "string" },
+            "maxItems": 3,
+            "description": "One to three candidate parent questions (stage 2 input)."
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          },
+          "review_status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "author_confirmed",
+              "editor_confirmed",
+              "edited",
+              "rejected"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

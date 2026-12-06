@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/stage2.schema.json",
+  "title": "Stage 2 record (one per corpus)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["input_papers", "provenance", "closed_questions", "open_questions"],
+  "properties": {
+    "input_papers": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "DOIs of the stage 1 records used."
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "prompt_version", "framework_version", "run_date"],
+      "properties": {
+        "model": { "type": "string" },
+        "prompt_version": { "type": "string" },
+        "framework_version": { "type": "string" },
+        "run_date": { "type": "string" }
+      }
+    },
+    "closed_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "question", "answers"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Short identifier, unique within the record."
+          },
+          "question": {
+            "type": "string",
+            "description": "The merged wording, following the writing rules."
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["paper_doi", "answer", "answer_type", "evidence_anchor"],
+              "properties": {
+                "paper_doi": { "type": "string" },
+                "answer": { "type": "string" },
+                "answer_type": {
+                  "type": "string",
+                  "enum": [
+                    "direct",
+                    "partial",
+                    "null",
+                    "method",
+                    "replication",
+                    "dispute",
+                    "theoretical"
+                  ]
+                },
+                "evidence_anchor": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "question",
+          "closed_question_ids",
+          "rationale",
+          "confidence",
+          "review_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Short identifier, unique within the record."
+          },
+          "question": {
+            "type": "string",
+            "description": "The proposed goal question; never a conjunction of its children."
+          },
+          "closed_question_ids": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The closed questions filed under it; a closed question may sit under more than one."
+          },
+          "rationale": {
+            "type": "string",
+            "description": "One sentence on the shared goal."
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          },
+          "review_status": {
+            "type": "string",
+            "enum": ["proposed", "editor_confirmed", "edited", "rejected"]
+          }
+        }
+      }
+    }
+  }
+}
