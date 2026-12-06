@@ -32,18 +32,40 @@ export async function runGroup({
     throw new QxError(`No *.stage1.json records found in: ${inputDir}`);
   }
 
+  // Drop every stage 1 question whose review_status is "rejected", and drop any
+  // paper left with no questions. Stage 2 never groups a rejected question.
+  let skippedQuestions = 0;
+  let skippedPapers = 0;
+  const kept = [];
+  for (const record of records) {
+    const questions = Array.isArray(record.questions) ? record.questions : [];
+    const remaining = questions.filter((q) => q.review_status !== 'rejected');
+    skippedQuestions += questions.length - remaining.length;
+    if (remaining.length === 0) {
+      skippedPapers += 1;
+      continue;
+    }
+    kept.push({ ...record, questions: remaining });
+  }
+
+  logger.log(`Skipped ${skippedQuestions} rejected question(s) and ${skippedPapers} paper(s) left with none.`);
+
+  if (kept.length === 0) {
+    throw new QxError('No questions remain after dropping rejected ones; nothing to group.');
+  }
+
   const { text: template, version: promptVersion } = loadPrompt(2);
-  const stage1Json = JSON.stringify(records, null, 2);
+  const stage1Json = JSON.stringify(kept, null, 2);
   const prompt = fillPlaceholders(template, { STAGE1_RECORDS: stage1Json });
 
   if (dryRun) {
     logger.log(prompt);
-    return { dryRun: true, records, result: null };
+    return { dryRun: true, records: kept, result: null };
   }
 
   const config = getProviderConfig(env);
   const runDate = todayIso(now);
-  const inputPapers = records.map((r) => r.paper_doi);
+  const inputPapers = kept.map((r) => r.paper_doi);
 
   const mergeFields = (parsed) => ({
     input_papers: inputPapers,
@@ -70,5 +92,5 @@ export async function runGroup({
     for (const e of result.errors) logger.error(`  - ${e}`);
   }
 
-  return { dryRun: false, records, result };
+  return { dryRun: false, records: kept, result };
 }

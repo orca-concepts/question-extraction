@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPrompt, fillPlaceholders, parsePromptVersion } from '../src/prompts.js';
 
-test('stage 1 and stage 2 prompts declare prompt_version 0.1', () => {
+test('stage 1 declares prompt_version 0.1 and stage 2 declares 0.2', () => {
   assert.equal(loadPrompt(1).version, '0.1');
-  assert.equal(loadPrompt(2).version, '0.1');
+  assert.equal(loadPrompt(2).version, '0.2');
 });
 
 test('stage 1 prompt assembly fills every placeholder', () => {

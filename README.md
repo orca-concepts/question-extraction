@@ -31,6 +31,8 @@ export QX_MODEL=<model-name>
 export ANTHROPIC_API_KEY=<key>         # or: OPENAI_API_KEY=<key>
 # optional, for OpenAI-compatible or local servers:
 # export OPENAI_BASE_URL=https://api.openai.com/v1
+# optional, max output tokens (default 16000 for Anthropic):
+# export QX_MAX_TOKENS=16000
 
 # see the assembled prompt without any network call
 node src/cli.js extract examples/fictional-paper.md --out out --dry-run
@@ -47,8 +49,13 @@ node src/cli.js validate examples/fictional-corpus.stage2.json --stage 2
 ```
 
 On Windows PowerShell, set variables with `$env:QX_PROVIDER = "anthropic"` and so
-on. If a required variable is missing when a real run is attempted, the tool stops
-with a message naming it. API keys are never logged.
+on. In the Windows Command Prompt (`cmd.exe`), use `set QX_PROVIDER=anthropic`
+(no quotes, and no spaces around `=`), `set QX_MODEL=<model-name>`, and so on.
+`QX_MAX_TOKENS` is optional on either shell. If a required variable is missing when
+a real run is attempted, the tool stops with a message naming it. API keys are
+never logged.
+
+Stage 2 (`group`) skips any stage 1 question whose `review_status` is `rejected`.
 
 ## Confidentiality
 

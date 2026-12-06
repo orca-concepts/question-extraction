@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.1
+prompt_version: 0.2
 stage: 2
 framework: Closed Question Extraction Framework
 ---
@@ -84,6 +84,9 @@ Produce:
   - `question` — the merged wording, following the writing rules.
   - `answers` — one entry per paper that answers it, each with `paper_doi`,
     `answer`, `answer_type` and `evidence_anchor`.
+  - `confidence` — `low`, `medium` or `high`: how sure you are that the papers'
+    questions really are the same question; use `low` when wordings differ in scope.
+  - `review_status` — always `proposed`.
 - `open_questions` — the proposed goal questions. Each entry has:
   - `id` — a short identifier, unique within your output (e.g. `oq1`).
   - `question` — the proposed goal question; **never a conjunction** of its
@@ -107,7 +110,9 @@ fences. It must contain exactly these fields:
       "question": "...",
       "answers": [
         { "paper_doi": "...", "answer": "...", "answer_type": "direct", "evidence_anchor": "..." }
-      ]
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
     }
   ],
   "open_questions": [

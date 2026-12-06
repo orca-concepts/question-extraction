@@ -50,6 +50,24 @@ test('stage 1 rejects more than 3 suggested_open_questions', () => {
   assert.equal(validateSchema(record, 1).valid, false);
 });
 
+test('stage 2 rejects a closed question missing confidence', () => {
+  const record = loadStage2();
+  delete record.closed_questions[0].confidence;
+  assert.equal(validateSchema(record, 2).valid, false);
+});
+
+test('stage 2 rejects a closed question missing review_status', () => {
+  const record = loadStage2();
+  delete record.closed_questions[0].review_status;
+  assert.equal(validateSchema(record, 2).valid, false);
+});
+
+test('stage 2 rejects a closed question with an unknown review_status', () => {
+  const record = loadStage2();
+  record.closed_questions[0].review_status = 'maybe';
+  assert.equal(validateSchema(record, 2).valid, false);
+});
+
 test('stage 2 rejects duplicate closed_question ids', () => {
   const record = loadStage2();
   record.closed_questions[1].id = record.closed_questions[0].id;

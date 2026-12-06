@@ -67,10 +67,11 @@ fine).
 2. **Group:** propose the open questions the closed questions serve, and file each
    closed question under the open question(s) it advances (a closed question may
    sit under more than one). Keep the writing rules in the merged wording.
-3. Record `closed_questions` (each with a unique `id`, merged `question`, and an
-   `answers` list of `{paper_doi, answer, answer_type, evidence_anchor}`) and
-   `open_questions` (each with a unique `id`, `question`, `closed_question_ids`,
-   one-sentence `rationale`, `confidence`, and `review_status` = `proposed`).
+3. Record `closed_questions` (each with a unique `id`, merged `question`, an
+   `answers` list of `{paper_doi, answer, answer_type, evidence_anchor}`,
+   `confidence`, and `review_status` = `proposed`) and `open_questions` (each with
+   a unique `id`, `question`, `closed_question_ids`, one-sentence `rationale`,
+   `confidence`, and `review_status` = `proposed`).
 
 ## Output formats
 

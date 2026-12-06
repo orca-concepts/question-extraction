@@ -63,6 +63,47 @@ test('buildRequest builds a correct OpenAI request and respects OPENAI_BASE_URL'
   assert.equal(body.messages[0].content, 'hello');
 });
 
+test('QX_MAX_TOKENS defaults to 16000 for anthropic', () => {
+  const cfg = getProviderConfig({ QX_PROVIDER: 'anthropic', QX_MODEL: 'm', ANTHROPIC_API_KEY: 'k' });
+  assert.equal(cfg.maxTokens, 16000);
+  const body = JSON.parse(buildRequest(cfg, 'hi').options.body);
+  assert.equal(body.max_tokens, 16000);
+});
+
+test('QX_MAX_TOKENS override is honoured for anthropic', () => {
+  const cfg = getProviderConfig({
+    QX_PROVIDER: 'anthropic',
+    QX_MODEL: 'm',
+    ANTHROPIC_API_KEY: 'k',
+    QX_MAX_TOKENS: '32000'
+  });
+  assert.equal(cfg.maxTokens, 32000);
+  const body = JSON.parse(buildRequest(cfg, 'hi').options.body);
+  assert.equal(body.max_tokens, 32000);
+});
+
+test('QX_MAX_TOKENS rejects an invalid value, naming the variable', () => {
+  for (const bad of ['abc', '0', '-5', '1.5']) {
+    assert.throws(
+      () =>
+        getProviderConfig({ QX_PROVIDER: 'anthropic', QX_MODEL: 'm', ANTHROPIC_API_KEY: 'k', QX_MAX_TOKENS: bad }),
+      (e) => e instanceof QxError && /QX_MAX_TOKENS/.test(e.message)
+    );
+  }
+});
+
+test('openai sends max_tokens only when QX_MAX_TOKENS is set', () => {
+  const unset = getProviderConfig({ QX_PROVIDER: 'openai', QX_MODEL: 'm', OPENAI_API_KEY: 'k' });
+  assert.equal(unset.maxTokens, undefined);
+  const bodyUnset = JSON.parse(buildRequest(unset, 'hi').options.body);
+  assert.equal('max_tokens' in bodyUnset, false);
+
+  const set = getProviderConfig({ QX_PROVIDER: 'openai', QX_MODEL: 'm', OPENAI_API_KEY: 'k', QX_MAX_TOKENS: '8000' });
+  assert.equal(set.maxTokens, 8000);
+  const bodySet = JSON.parse(buildRequest(set, 'hi').options.body);
+  assert.equal(bodySet.max_tokens, 8000);
+});
+
 test('extractText reads each provider shape', () => {
   assert.equal(
     extractText({ provider: 'anthropic' }, { content: [{ type: 'text', text: 'ab' }, { type: 'text', text: 'c' }] }),

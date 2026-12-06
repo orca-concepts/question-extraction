@@ -183,12 +183,16 @@ Stage 2 takes a set of stage 1 records and produces one corpus record. It merges
 | `closed_questions[].id` | Closed question | Yes | Short identifier, unique within the record |
 | `closed_questions[].question` | Closed question | Yes | The merged wording, following the writing rules |
 | `closed_questions[].answers` | Closed question | Yes | One entry per paper: `paper_doi`, `answer`, `answer_type`, `evidence_anchor` |
+| `closed_questions[].confidence` | Closed question | Yes | `low`, `medium` or `high`: how sure the merge is right |
+| `closed_questions[].review_status` | Closed question | Yes | `proposed`, `editor_confirmed`, `edited`, `rejected` |
 | `open_questions[].id` | Open question | Yes | Short identifier, unique within the record |
 | `open_questions[].question` | Open question | Yes | The proposed goal question; never a conjunction of its children |
 | `open_questions[].closed_question_ids` | Open question | Yes | The closed questions filed under it; a closed question may sit under more than one |
 | `open_questions[].rationale` | Open question | Yes | One sentence on the shared goal |
 | `open_questions[].confidence` | Open question | Yes | `low`, `medium` or `high` |
 | `open_questions[].review_status` | Open question | Yes | `proposed`, `editor_confirmed`, `edited`, `rejected` |
+
+Stage 2 skips any closed question whose `review_status` is `rejected`.
 
 An import format that maps these records onto Orca's curated communities is a separate, later deliverable.
 

@@ -27,7 +27,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "question", "answers"],
+        "required": ["id", "question", "answers", "confidence", "review_status"],
         "properties": {
           "id": {
             "type": "string",
@@ -61,6 +61,14 @@
                 "evidence_anchor": { "type": "string" }
               }
             }
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          },
+          "review_status": {
+            "type": "string",
+            "enum": ["proposed", "editor_confirmed", "edited", "rejected"]
           }
         }
       }

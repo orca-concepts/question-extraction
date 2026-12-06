@@ -1,6 +1,6 @@
 {
   "name": "question-extraction",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Extract the closed questions a research paper answers and group them under open questions, with AI assistance and human review.",
   "license": "MIT",
   "type": "module",

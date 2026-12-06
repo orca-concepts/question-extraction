@@ -1,7 +1,21 @@
 import { QxError } from './errors.js';
 
 const DEFAULT_OPENAI_BASE_URL = 'https://api.openai.com/v1';
-const MAX_TOKENS = 4096;
+const DEFAULT_MAX_TOKENS = 16000;
+
+// Read the optional QX_MAX_TOKENS override. Returns a positive integer, or
+// undefined when unset. Any other value is a clear error naming the variable.
+export function parseMaxTokens(env = process.env) {
+  const raw = env.QX_MAX_TOKENS;
+  if (raw === undefined || raw === '') {
+    return undefined;
+  }
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value <= 0) {
+    throw new QxError(`Invalid QX_MAX_TOKENS: "${raw}" (must be a positive integer).`);
+  }
+  return value;
+}
 
 // Read provider settings from the environment, failing with a clear message
 // that names the first missing variable. API keys are never logged.
@@ -19,12 +33,14 @@ export function getProviderConfig(env = process.env) {
     throw new QxError('Missing required environment variable: QX_MODEL.');
   }
 
+  const maxTokensOverride = parseMaxTokens(env);
+
   if (provider === 'anthropic') {
     const apiKey = env.ANTHROPIC_API_KEY;
     if (!apiKey) {
       throw new QxError('Missing required environment variable: ANTHROPIC_API_KEY.');
     }
-    return { provider, model, apiKey };
+    return { provider, model, apiKey, maxTokens: maxTokensOverride ?? DEFAULT_MAX_TOKENS };
   }
 
   const apiKey = env.OPENAI_API_KEY;
@@ -32,7 +48,7 @@ export function getProviderConfig(env = process.env) {
     throw new QxError('Missing required environment variable: OPENAI_API_KEY.');
   }
   const baseUrl = (env.OPENAI_BASE_URL || DEFAULT_OPENAI_BASE_URL).replace(/\/+$/, '');
-  return { provider, model, apiKey, baseUrl };
+  return { provider, model, apiKey, baseUrl, maxTokens: maxTokensOverride };
 }
 
 // Build the HTTP request (url + fetch options) for the chosen provider.
@@ -49,14 +65,22 @@ export function buildRequest(config, prompt) {
         },
         body: JSON.stringify({
           model: config.model,
-          max_tokens: MAX_TOKENS,
+          max_tokens: config.maxTokens ?? DEFAULT_MAX_TOKENS,
           messages: [{ role: 'user', content: prompt }]
         })
       }
     };
   }
 
-  // openai (and OpenAI-compatible services via OPENAI_BASE_URL)
+  // openai (and OpenAI-compatible services via OPENAI_BASE_URL). Only send
+  // max_tokens when QX_MAX_TOKENS was set; otherwise let the service default.
+  const openaiBody = {
+    model: config.model,
+    messages: [{ role: 'user', content: prompt }]
+  };
+  if (typeof config.maxTokens === 'number') {
+    openaiBody.max_tokens = config.maxTokens;
+  }
   return {
     url: `${config.baseUrl}/chat/completions`,
     options: {
@@ -65,10 +89,7 @@ export function buildRequest(config, prompt) {
         'content-type': 'application/json',
         authorization: `Bearer ${config.apiKey}`
       },
-      body: JSON.stringify({
-        model: config.model,
-        messages: [{ role: 'user', content: prompt }]
-      })
+      body: JSON.stringify(openaiBody)
     }
   };
 }
