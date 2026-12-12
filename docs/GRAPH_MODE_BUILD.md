@@ -1,0 +1,209 @@
+# Graph mode: implementation plan
+
+This plan implements SPEC.md v0.3 in the `qx` tool. `SPEC.md` is the source of truth for every rule; this file says how the tool carries the rules out. Work is split into three phases, each implemented and reviewed separately:
+
+- **Phase A:** run folders, corpus collection from arXiv, extraction v0.3, cost tracking.
+- **Phase B:** the graph record, seeding, placement, self-review, and the run report.
+- **Phase C:** restructuring, gap generation, sourcing, the owner feedback file, and `qx run`.
+
+The Orca import (graph record into a curated community) is a later phase in the Orca repository and is out of scope here.
+
+## Conventions for all phases
+
+- Plain JavaScript (ES modules), Node 18+, built-in `fetch`. No AI-provider SDKs.
+- One new runtime dependency is allowed, in Phase A only, for PDF text extraction (`unpdf` or `pdfjs-dist`; choose one and say why).
+- Every model prompt lives in `prompts/` as a standalone, paste-ready file with front matter containing `prompt_version`, and restates the SPEC.md rules it applies. Bump `prompt_version` whenever a prompt changes.
+- Every model response is parsed as JSON and validated against a schema in `schema/`, with the existing retry-once behavior (`src/run.js`).
+- Tests use `node:test` and never call a real API or a real network service: model calls and arXiv calls go through an injectable `fetch`, with fixtures in `tests/fixtures/`.
+- State files are written atomically (write a temporary file, then rename), so an interrupted run never leaves a half-written file.
+- `framework_version` becomes `0.3.0` in `package.json`.
+
+## Run folders
+
+Each run lives in `runs/<name>/`:
+
+| Path | Contents | Committed to git? |
+| --- | --- | --- |
+| `config.json` | The run's settings (below) | Yes |
+| `papers.json` | Every candidate paper: metadata, screen result, text status, processed flag | Yes |
+| `stage1/<paper-id>.stage1.json` | Extraction records | Yes |
+| `graph.json` | The graph record (Phase B) | Yes |
+| `report.md`, `report.json` | The run report (Phase B) | Yes |
+| `feedback.md` | Optional owner notes (Phase C) | Yes |
+| `usage.jsonl` | One line per model call: step, model, input and output tokens, cost | Yes |
+| `cache/` | Downloaded paper text and raw API responses | **No** (add `runs/*/cache/` to `.gitignore`) |
+
+Paper identifiers are filesystem-safe (for arXiv, `arxiv-2501.16496` style, version suffix dropped).
+
+### `config.json`
+
+```json
+{
+  "name": "mechinterp-decomposition",
+  "field": "Mechanistic interpretability",
+  "scope": "Methods that decompose a neural network's activations or parameters into more interpretable parts: sparse dictionary learning (sparse autoencoders, transcoders, crosscoders), dimensionality reduction, parameter decomposition, the theory of superposition and of decomposition methods, and models built to be easier to decompose (intrinsic interpretability). Includes evaluations, comparisons and analyses of these methods. Excludes interpretability work that does not decompose the model, such as probing for a predefined concept or input attribution maps.",
+  "seed_review": {
+    "id": "arXiv:2501.16496",
+    "title": "Open Problems in Mechanistic Interpretability",
+    "url": "https://arxiv.org/abs/2501.16496",
+    "section": "2.1.2 Reverse engineering step 1: Neural network decomposition"
+  },
+  "window": { "from": "2025-01-01", "to": "2026-12-31" },
+  "search": {
+    "source": "arxiv",
+    "categories": ["cs.LG", "cs.CL", "cs.AI"],
+    "terms": [
+      "sparse autoencoder",
+      "sparse dictionary learning",
+      "transcoder",
+      "crosscoder",
+      "superposition",
+      "parameter decomposition",
+      "intrinsic interpretability",
+      "monosemanticity"
+    ]
+  },
+  "shape": { "fan_out_min": null, "fan_out_max": null, "max_depth": null },
+  "budgets": {
+    "max_papers": 120,
+    "max_sourcing_searches": 20,
+    "max_generated_gaps": 3,
+    "max_cost_usd": 60
+  },
+  "models": {
+    "screen": "claude-haiku-5-5",
+    "extract": "claude-sonnet-5-5",
+    "place": "claude-sonnet-5-5",
+    "judge": "claude-opus-5-5"
+  },
+  "prices_usd_per_mtok": {
+    "claude-haiku-5-5": { "input": 0.10, "output": 0.50 },
+    "claude-sonnet-5-5": { "input": 2, "output": 10 },
+    "claude-opus-5-5": { "input": 4, "output": 20 }
+  }
+}
+```
+
+`scope` is a plain-language statement of what the run covers and excludes; the relevance screen judges each candidate against it, together with the seed review section. Every model named in `models` must have an entry in `prices_usd_per_mtok`, so the cost limit always applies; config validation rejects a config that breaks this. The model ids above are the current Claude API ids (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`).
+
+`shape` values of `null` are filled in by the seed step (SPEC.md "Graph shape"). The `judge` model is used for every decision that SPEC.md subjects to self-review: proposing open and intermediate questions, restructuring, generating gaps, and the review pass itself. A JSON Schema for the config lives in `schema/config.schema.json`, and every command validates the config before doing anything.
+
+The provider and API key still come from the environment (`QX_PROVIDER`, `ANTHROPIC_API_KEY`, and so on). When a config names a model for a step, that model is used; otherwise `QX_MODEL`.
+
+## Phase A: corpus, extraction v0.3, cost tracking
+
+### A1. Extraction v0.3 (SPEC.md "Stated open questions", "Output schemas > Stage 1 record")
+
+- `schema/stage1.schema.json`: add required `goal_link` (`explicit` | `vague` | `none`) and required `stated_open_questions` (array, may be empty) with `question`, `kind` (`explicit` | `future_work` | `dependency` | `vague`), optional `depends_on`, and `evidence_anchor`. Remove the "one to three" wording from the `suggested_open_questions` description (keep `maxItems: 3`).
+- `prompts/stage1.md`: bump to `prompt_version: 0.2`. Add the stated-open-questions section and `goal_link`, faithfully restating SPEC.md. Replace "Most empirical papers yield about one to five closed questions" with SPEC.md's position: no count is set or expected; a paper that answers one question yields one.
+- Update the examples, the skill and the stage 1 tests to match.
+- The model fills `goal_link` and `stated_open_questions`; the tool fills the rest as now.
+
+### A2. Cost tracking
+
+- `src/provider.js` returns token usage alongside text (Anthropic: `usage.input_tokens` / `usage.output_tokens`; OpenAI: `usage.prompt_tokens` / `usage.completion_tokens`).
+- Every call in a run appends a line to `runs/<name>/usage.jsonl`: timestamp, step, paper or node id, model, input tokens, output tokens, cost (from `prices_usd_per_mtok`; `null` if the model has no price).
+- Before each model call, if the run's total recorded cost is at or above `budgets.max_cost_usd`, stop cleanly with a message stating the total, leaving all state files consistent.
+- `qx cost <run>` prints totals by step and model.
+
+### A3. Corpus commands
+
+All arXiv requests go through one rate-limited client: at most one request every 3 seconds, one connection at a time, per arXiv's API terms. Use `https://export.arxiv.org/api/query` for search and metadata. Send a descriptive `User-Agent` naming the tool and the repository URL.
+
+- `qx init <run>`: create `runs/<run>/` with a `config.json` template (the example above) and an empty `papers.json`. Refuse if the folder exists.
+- `qx corpus search <run>`: query arXiv for each term within the categories and window (paginate; arXiv returns results in pages). Merge and de-duplicate by arXiv id. Record each candidate in `papers.json` with title, abstract, authors, published date, primary category, arXiv URL, and `screen: "pending"`. Print the count. Re-running adds new candidates and leaves existing ones untouched.
+- `qx corpus screen <run>`: for each `pending` candidate, call the `screen` model with `prompts/screen.md` (new): the seed review section's scope and the paper's title and abstract; it returns `in_scope` (boolean) and a one-sentence reason. Record both. Print in-scope and out-of-scope counts.
+- `qx corpus fetch <run>`: for in-scope papers, up to `max_papers` (earliest published first), fetch full text into `cache/`:
+  1. The arXiv HTML version (`https://arxiv.org/html/<id>`), converted to plain text with section headings kept.
+  2. If there is no HTML version, the PDF from `https://export.arxiv.org/pdf/<id>`, converted to text.
+  3. If both fail, fall back to the abstract and record `input_type: "abstract"`.
+  Strip the references section and anything after it before saving. Record the text path, input type and character count in `papers.json`.
+- `qx corpus status <run>`: counts by screen result and text status, and the date range.
+- `qx extract-run <run>`: run extraction (A1) on every fetched, unprocessed paper in chronological order, writing `stage1/<paper-id>.stage1.json` and marking the paper processed. The existing `qx extract` command keeps working on loose files.
+
+### A4. Tests for Phase A
+
+Schema accepts/rejects for the new stage 1 fields; config schema validation; arXiv client spacing (fake clock) and single-connection behavior; Atom feed parsing and pagination from fixtures; de-duplication; HTML-to-text and reference stripping from a fixture page; PDF fallback path (mocked); abstract fallback; screen recording; usage logging and the cost stop; resumability (a second `extract-run` processes nothing new).
+
+## Phase B: graph record, seed, placement, self-review, report
+
+### B0. Fixes from the Phase A review
+
+- `src/arxiv.js`: the User-Agent repository URL must be `https://github.com/orca-concepts/question-extraction` (the hyphen is missing).
+- `schema/config.schema.json`: add a required `scope` string (non-empty). Config validation also rejects any model in `models` that has no entry in `prices_usd_per_mtok`, naming the model.
+- `prompts/screen.md`: add the run's `scope` as the main criterion, alongside the field and seed section. Bump its `prompt_version` to 0.2.
+- `src/init.js`: the config template includes the `scope` example from this file.
+- Tests for each of the above.
+
+### B1. Graph record (SPEC.md "Output schemas > Graph record")
+
+`schema/graph.schema.json` implements the table in SPEC.md. Node ids are short and stable (`o12` for open, `c34` for closed). `src/graph.js` holds the graph operations, each of which validates the result and appends to `history`: `addOpen`, `addClosed`, `addAnswer`, `addGap`, `insertIntermediate`, `merge`, `move`, `markUnplaced`, `recordRejection`. Write tests for each operation, including the rule that rejected proposals go to `history` only.
+
+### B2. Seed (`qx seed <run>`, `prompts/seed.md`)
+
+Fetch the seed review's text the same way as corpus papers (cached). Give the `judge` model the configured section and SPEC.md's rules for root and open questions. It returns:
+
+- the root questions (one per distinct goal the section treats), each with its source anchor;
+- the open questions the section states beneath each root, with anchors;
+- for each lowest-level open question, the number of papers the review cites under it.
+
+The tool computes the fan-out band and `max_depth` from those counts and the formulas in SPEC.md "Graph shape" (taking N as the number of in-scope papers in `papers.json`, so seeding runs after screening; default band 3 to 12, default depth 5), writes any `null` shape values into `config.json`, and creates `graph.json` with `origin: seed_review` nodes. Seeded nodes are `machine_accepted` without self-review, since they come from the review. Refuse to seed a run that already has a graph unless `--force`.
+
+### B3. Placement (`qx place <run>`, `prompts/place.md`)
+
+For each processed paper not yet placed, in chronological order, one `place` call handles all of that paper's closed and stated open questions. Context: a compact outline of the graph (ids, kinds, questions, child counts; closed questions with their answer types), the paper's stage 1 record, and SPEC.md's placement order (SPEC.md "Building a graph", step 4). The model returns one decision per question:
+
+- `same_as: <closed id>`: add the paper as an answer to that node;
+- `place_under: <open id>`: add as a new closed question (or, for stated open questions, a gap question);
+- `propose_open: { question, parent_id, rationale }` with the question placed beneath it;
+- `unplaced` with a reason;
+- for stated open questions only, `skip` (failed novelty, or `vague`), with a reason.
+
+`propose_open` decisions go to self-review (B4) before being applied; if rejected, the question is placed under the proposed parent if it fits there, otherwise marked unplaced. `dependency` statements whose `depends_on` matches a node are used as placement hints and recorded in the decision reason.
+
+### B4. Self-review (`prompts/review.md`, used by B3 and Phase C)
+
+A separate `judge` call. Input: the proposal, the parent's context (parent, its children with answers, its own parent, stated gaps there), the run's feedback file if present (Phase C), and SPEC.md's decision tests. It does not see the proposing model's reasoning. Output per proposal: `verdict` (`accept` | `reject`), the tests applied with pass/fail each, `failed_test` if rejected, and a one-sentence reason. Accepted nodes get `review: { verdict: "machine_accepted", tests, reason }`. Rejections are recorded with `recordRejection`. Batch several proposals for the same parent into one review call.
+
+### B5. Report (`qx report <run>`)
+
+Write `report.json` with every metric in SPEC.md "The objective > Metrics", plus run totals (papers screened, in scope, fetched, processed; cost by step). Write `report.md` with:
+
+1. A summary table of the metrics.
+2. The graph as an indented outline: open questions in bold with child counts; closed questions with their papers (title, link, year, answer type); gap questions marked `[gap, stated]` or `[gap, generated]`; parents outside the fan-out band flagged.
+3. Unplaced questions with reasons.
+4. Rejected proposals grouped by failed test, with reasons.
+5. A list of papers with the number of closed and stated open questions each yielded.
+
+## Phase C: restructure, gaps, sourcing, feedback, `qx run`
+
+### C1. Restructure (`qx restructure <run>`, `prompts/restructure.md`)
+
+For each open question with more than `fan_out_max` children, and for each open question whose children include an evident narrower shared goal, the `judge` model proposes intermediate questions (each naming which existing children it takes, partial grouping allowed), merges of near-duplicate open questions, or moves. Every proposal goes through self-review with the gap-gain and shape tests foremost. Accepted proposals are applied with `insertIntermediate`, `merge` or `move`. A parent that stays over the band with no accepted proposal is left as is and flagged in the report (SPEC.md: "an over-full parent is better than a superfluous level"). An intermediate question that leaves its parent with zero remaining children is allowed only if the parent has other open children.
+
+### C2. Gaps (`qx gaps <run>`, `prompts/gaps.md`)
+
+For each active open question, generate gap questions in that parent's context (SPEC.md "Generated questions and self-review"), then self-review them. Keep at most `max_generated_gaps` accepted generated gaps per parent, preferring those the reviewer rates most likely to yield valuable results. Skip parents that already hold `max_generated_gaps` generated gaps. Generated nodes get `origin: generated`.
+
+### C3. Sourcing (`qx source <run>`, `prompts/source-queries.md`)
+
+For each open question below `fan_out_min` with no stated gaps, ask the `place` model for up to three arXiv search queries aimed at papers that would answer questions under that goal. Run them through the rate-limited client, within the window, up to `max_sourcing_searches` per run. New candidates are added to `papers.json` with `found_by: <open id>` and go through screen, fetch, extract and place as usual.
+
+### C4. Feedback file
+
+If `runs/<name>/feedback.md` exists, its text is included, labeled as owner guidance, in the restructure, gaps and review prompts. It is optional; nothing waits for it.
+
+### C5. `qx run <run>`
+
+Runs every step in order (search, screen, fetch, extract, seed if needed, place, source, restructure, gaps, report), skipping work already done, stopping cleanly at any budget, and always writing the report at the end (including after a budget stop). `--until <step>` stops after a named step; `--steps a,b,c` runs only the named steps.
+
+### C6. Tests for Phase C
+
+Restructure with a fixture graph: overflow leads to a partial intermediate grouping; a rejected proposal leaves the parent flagged; merge and move keep answers attached. Gaps: cap enforced; rejected gaps recorded. Sourcing: search budget enforced; `found_by` recorded. Feedback text reaches the prompts. `qx run` resumes correctly after a simulated budget stop.
+
+## First run plan (after Phases A and B)
+
+1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.
+2. `qx corpus search`, `qx corpus screen`, `qx corpus status`: check the in-scope count before fetching anything. If it is far above `max_papers`, narrow the terms or the section before continuing.
+3. Pilot: set `max_papers` to 10, run fetch, extract-run, seed, place and report; read `report.md`.
+4. Adjust prompts or config from the pilot, then raise `max_papers` and continue. After Phase C, finish with `qx run`.

@@ -26,6 +26,51 @@ test('schema accepts the stage 2 example', () => {
   assert.equal(valid, true, errors.join('; '));
 });
 
+test('stage 1 requires goal_link', () => {
+  const record = loadStage1();
+  delete record.goal_link;
+  assert.equal(validateSchema(record, 1).valid, false);
+});
+
+test('stage 1 rejects an unknown goal_link', () => {
+  const record = loadStage1();
+  record.goal_link = 'maybe';
+  assert.equal(validateSchema(record, 1).valid, false);
+});
+
+test('stage 1 requires stated_open_questions (may be empty)', () => {
+  const record = loadStage1();
+  delete record.stated_open_questions;
+  assert.equal(validateSchema(record, 1).valid, false);
+  record.stated_open_questions = [];
+  assert.equal(validateSchema(record, 1).valid, true);
+});
+
+test('stage 1 accepts a dependency stated open question with depends_on', () => {
+  const record = loadStage1();
+  record.stated_open_questions = [
+    {
+      question: 'Can X be scaled to larger models?',
+      kind: 'dependency',
+      depends_on: 'Does X hold at small scale?',
+      evidence_anchor: 'Discussion'
+    }
+  ];
+  assert.equal(validateSchema(record, 1).valid, true);
+});
+
+test('stage 1 rejects a stated open question with an unknown kind', () => {
+  const record = loadStage1();
+  record.stated_open_questions = [{ question: 'Q?', kind: 'guess', evidence_anchor: 'Discussion' }];
+  assert.equal(validateSchema(record, 1).valid, false);
+});
+
+test('stage 1 rejects a stated open question missing its anchor', () => {
+  const record = loadStage1();
+  record.stated_open_questions = [{ question: 'Q?', kind: 'explicit' }];
+  assert.equal(validateSchema(record, 1).valid, false);
+});
+
 test('stage 1 rejects a question missing its answer', () => {
   const record = loadStage1();
   delete record.questions[0].answer;

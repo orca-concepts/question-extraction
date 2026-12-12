@@ -3,10 +3,11 @@
   "input_type": "full_text",
   "provenance": {
     "model": "example-model",
-    "prompt_version": "0.1",
-    "framework_version": "0.1.0",
+    "prompt_version": "0.2",
+    "framework_version": "0.3.0",
     "run_date": "2026-12-05"
   },
+  "goal_link": "vague",
   "questions": [
     {
       "question": "Do moss mats lower midday rooftop surface temperature compared with bare membrane on flat commercial roofs in a temperate city?",
@@ -37,6 +38,13 @@
       "suggested_open_questions": ["How can air quality be measured affordably outside reference networks?"],
       "confidence": "medium",
       "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do moss mats survive multiple summers on flat commercial rooftops without irrigation?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion"
     }
   ]
 }

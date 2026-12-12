@@ -21,14 +21,36 @@ function getValidator(stage) {
   return validators[stage];
 }
 
+function formatErrors(validate) {
+  return (validate.errors || []).map((e) => `${e.instancePath || '(root)'} ${e.message}`.trim());
+}
+
 // Validate a record against the stage schema. Returns { valid, errors: [string] }.
 export function validateSchema(record, stage) {
   const validate = getValidator(stage);
   const valid = validate(record);
-  const errors = valid
-    ? []
-    : (validate.errors || []).map((e) => `${e.instancePath || '(root)'} ${e.message}`.trim());
-  return { valid, errors };
+  return { valid, errors: valid ? [] : formatErrors(validate) };
+}
+
+const namedValidators = {};
+
+// Validate a record against schema/<name>.schema.json (e.g. "config", "screen").
+export function validateNamed(record, name) {
+  if (!ajv) {
+    ajv = new Ajv({ allErrors: true, strict: false });
+    addFormats(ajv);
+  }
+  if (!namedValidators[name]) {
+    namedValidators[name] = ajv.compile(readJson(join(rootDir, 'schema', `${name}.schema.json`)));
+  }
+  const validate = namedValidators[name];
+  const valid = validate(record);
+  return { valid, errors: valid ? [] : formatErrors(validate) };
+}
+
+// Validate a run's config.json against schema/config.schema.json.
+export function validateConfig(config) {
+  return validateNamed(config, 'config');
 }
 
 // Stage 2 rules that the schema cannot express:

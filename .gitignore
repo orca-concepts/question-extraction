@@ -3,3 +3,4 @@ node_modules/
 tmp-out/
 *.invalid.json
 .claude/settings.local.json
+runs/*/cache/

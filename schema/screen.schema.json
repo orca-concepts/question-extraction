@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/screen.schema.json",
+  "title": "Relevance screen result (one per candidate paper)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["in_scope", "reason"],
+  "properties": {
+    "in_scope": { "type": "boolean" },
+    "reason": { "type": "string", "minLength": 1 }
+  }
+}

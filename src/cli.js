@@ -4,17 +4,31 @@ import { runGroup } from './group.js';
 import { validateRecord } from './validate.js';
 import { readJson } from './paths.js';
 import { QxError } from './errors.js';
+import { runDirFor } from './runs.js';
+import { initRun } from './init.js';
+import { corpusSearch, corpusScreen, corpusFetch, corpusStatus } from './corpus.js';
+import { extractRun } from './extract-run.js';
+import { reportCost } from './cost.js';
 
 const USAGE = `qx — closed question extraction
 
-Usage:
+Batch mode (loose files):
   qx extract <file-or-folder> --out <folder> [--input-type full_text|abstract|abstract_captions] [--doi <doi>] [--dry-run]
   qx group <folder-of-stage1-json> --out <file> [--dry-run]
   qx validate <json-file> --stage 1|2
 
+Run mode (corpus in runs/<name>/):
+  qx init <run>                  create runs/<run>/ with a config template
+  qx corpus search <run>         query arXiv for the config's terms; record candidates
+  qx corpus screen <run>         judge each candidate in/out of scope
+  qx corpus fetch <run>          fetch full text (HTML, then PDF, then abstract)
+  qx corpus status <run>         counts by screen result and text status
+  qx extract-run <run>           extract every fetched, unprocessed paper
+  qx cost <run>                  recorded cost totals by step and model
+
 Provider (not needed for --dry-run or validate) is read from the environment:
   QX_PROVIDER   anthropic | openai
-  QX_MODEL      model name
+  QX_MODEL      model name (run mode uses config.models.<step>, else QX_MODEL)
   ANTHROPIC_API_KEY | OPENAI_API_KEY
   OPENAI_BASE_URL   (default https://api.openai.com/v1)
 `;
@@ -79,6 +93,48 @@ async function main(argv) {
       outFile: flags.out,
       dryRun: Boolean(flags['dry-run'])
     });
+    return 0;
+  }
+
+  if (command === 'init') {
+    const name = positionals[0];
+    if (!name) throw new QxError('init needs a <run> name.');
+    const { dir } = initRun({ dir: runDirFor(name), name });
+    process.stdout.write(`Created run folder ${dir} with a config template and empty papers.json.\n`);
+    process.stdout.write('Edit config.json before running "qx corpus search".\n');
+    return 0;
+  }
+
+  if (command === 'corpus') {
+    const sub = positionals[0];
+    const name = positionals[1];
+    if (!sub || !name) throw new QxError('corpus needs a subcommand and a <run> name (e.g. "qx corpus search myrun").');
+    const dir = runDirFor(name);
+    if (sub === 'search') {
+      await corpusSearch({ dir });
+    } else if (sub === 'screen') {
+      await corpusScreen({ dir });
+    } else if (sub === 'fetch') {
+      await corpusFetch({ dir });
+    } else if (sub === 'status') {
+      corpusStatus({ dir });
+    } else {
+      throw new QxError(`Unknown corpus subcommand: "${sub}" (expected search, screen, fetch or status).`);
+    }
+    return 0;
+  }
+
+  if (command === 'extract-run') {
+    const name = positionals[0];
+    if (!name) throw new QxError('extract-run needs a <run> name.');
+    await extractRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'cost') {
+    const name = positionals[0];
+    if (!name) throw new QxError('cost needs a <run> name.');
+    reportCost({ dir: runDirFor(name) });
     return 0;
   }
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getProviderConfig, buildRequest, extractText, callModel } from '../src/provider.js';
+import { getProviderConfig, getRunProviderConfig, buildRequest, extractText, extractUsage, callModel } from '../src/provider.js';
 import { QxError } from '../src/errors.js';
 
 test('getProviderConfig names a missing QX_PROVIDER', () => {
@@ -115,6 +115,34 @@ test('extractText reads each provider shape', () => {
   );
 });
 
+test('extractUsage reads each provider shape', () => {
+  assert.deepEqual(
+    extractUsage({ provider: 'anthropic' }, { usage: { input_tokens: 12, output_tokens: 3 } }),
+    { inputTokens: 12, outputTokens: 3 }
+  );
+  assert.deepEqual(
+    extractUsage({ provider: 'openai' }, { usage: { prompt_tokens: 7, completion_tokens: 9 } }),
+    { inputTokens: 7, outputTokens: 9 }
+  );
+  assert.deepEqual(extractUsage({ provider: 'anthropic' }, {}), {
+    inputTokens: null,
+    outputTokens: null
+  });
+});
+
+test('getRunProviderConfig uses the given model over QX_MODEL', () => {
+  const cfg = getRunProviderConfig(
+    { QX_PROVIDER: 'anthropic', QX_MODEL: 'env-model', ANTHROPIC_API_KEY: 'k' },
+    'config-model'
+  );
+  assert.equal(cfg.model, 'config-model');
+  const fallback = getRunProviderConfig(
+    { QX_PROVIDER: 'anthropic', QX_MODEL: 'env-model', ANTHROPIC_API_KEY: 'k' },
+    undefined
+  );
+  assert.equal(fallback.model, 'env-model');
+});
+
 test('callModel sends the built request through the injected fetch', async () => {
   const cfg = { provider: 'anthropic', model: 'claude-x', apiKey: 'secret' };
   let seen = null;
@@ -122,8 +150,9 @@ test('callModel sends the built request through the injected fetch', async () =>
     seen = { url, options };
     return { ok: true, json: async () => ({ content: [{ type: 'text', text: 'result' }] }) };
   };
-  const text = await callModel(cfg, 'prompt here', { fetchImpl });
+  const { text, usage } = await callModel(cfg, 'prompt here', { fetchImpl });
   assert.equal(text, 'result');
+  assert.deepEqual(usage, { inputTokens: null, outputTokens: null });
   assert.equal(seen.url, 'https://api.anthropic.com/v1/messages');
 });
 

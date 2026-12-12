@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.1
+prompt_version: 0.2
 stage: 1
 framework: Closed Question Extraction Framework
 ---
@@ -67,8 +67,7 @@ Avoid both failures:
 - **Too fine:** one question per result or figure, which turns the paper into a
   list of claims.
 
-No fixed count is set. Most empirical papers yield about one to five closed
-questions; treat that as a guide, not a rule.
+No count is set or expected. A paper that answers one question yields one.
 
 ## Writing rules
 
@@ -111,7 +110,37 @@ candidate, "Does sleep restriction slow maze learning in adolescent mice?", woul
 be filed under the same open question as Q1, so the divergence test merges it into
 Q1.
 
+## Stated open questions
+
+Papers also state what they did **not** answer. Record these separately from the
+closed questions: a gap a paper states itself is stronger evidence than one a
+reader invents later. These are **not** closed questions and must not appear in
+the `questions` list.
+
+| Kind | What the paper says | Example |
+| --- | --- | --- |
+| `explicit` | Poses a specific open question | "It remains unclear whether X holds in larger models." |
+| `future_work` | Names a specific next step | "Future work should test X on Y." |
+| `dependency` | Says one question must be answered before another | "Before X can be addressed, we first need to know Y." |
+| `vague` | Calls for more work without a specific question | "More research is needed." |
+
+Rewrite each stated open question to the same writing rules as closed questions
+(self-contained, scoped, neutral, plain terms) — **except `vague` ones**, which
+you record as the paper states them. For a `dependency`, put the question that
+must be answered first in `depends_on`. Keep an `evidence_anchor` for each (where
+the paper states it, usually its discussion or future-work section). If the paper
+states none, return an empty list.
+
+## Goal link
+
+Record `goal_link`: whether the paper explicitly connects its work to a larger
+goal — `explicit` (it names the broader goal), `vague` (it gestures at one
+without naming it), or `none` (it does not).
+
 ## Your fields
+
+Return `goal_link` (one of `explicit`, `vague`, `none`) and `stated_open_questions`
+(a list, possibly empty) as above.
 
 For each closed question, provide:
 
@@ -123,8 +152,8 @@ For each closed question, provide:
   tags in a list.
 - `evidence_anchor` — the section, figure or table where the evidence sits (a
   pointer, not a quoted passage).
-- `suggested_open_questions` — *(optional)* one to three candidate parent (goal)
-  questions, for the grouping stage. **At most three.**
+- `suggested_open_questions` — *(optional)* candidate parent (goal) questions, for
+  the grouping stage. **At most three.**
 - `confidence` — `low`, `medium` or `high`.
 - `review_status` — always `proposed`.
 
@@ -151,6 +180,7 @@ fences. It must contain exactly these fields:
 ```
 {
   "paper_doi": "<only if found in the text; otherwise omit>",
+  "goal_link": "explicit",
   "questions": [
     {
       "question": "...",
@@ -162,8 +192,18 @@ fences. It must contain exactly these fields:
       "confidence": "high",
       "review_status": "proposed"
     }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "...",
+      "kind": "future_work",
+      "depends_on": "<only for kind: dependency; otherwise omit>",
+      "evidence_anchor": "..."
+    }
   ]
 }
 ```
+
+Return `stated_open_questions` as an empty list (`[]`) if the paper states none.
 
 Do not add `input_type` or `provenance`; the tool fills those in.

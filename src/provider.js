@@ -17,9 +17,11 @@ export function parseMaxTokens(env = process.env) {
   return value;
 }
 
-// Read provider settings from the environment, failing with a clear message
-// that names the first missing variable. API keys are never logged.
-export function getProviderConfig(env = process.env) {
+// Read the provider, API key and token settings from the environment, failing
+// with a clear message that names the first missing variable. The model is
+// supplied by the caller (from QX_MODEL or a run's config). API keys are never
+// logged.
+function readProviderBase(env, model) {
   const provider = env.QX_PROVIDER;
   if (!provider) {
     throw new QxError('Missing required environment variable: QX_PROVIDER (set it to "anthropic" or "openai").');
@@ -27,8 +29,6 @@ export function getProviderConfig(env = process.env) {
   if (provider !== 'anthropic' && provider !== 'openai') {
     throw new QxError(`Unsupported QX_PROVIDER: "${provider}" (expected "anthropic" or "openai").`);
   }
-
-  const model = env.QX_MODEL;
   if (!model) {
     throw new QxError('Missing required environment variable: QX_MODEL.');
   }
@@ -49,6 +49,17 @@ export function getProviderConfig(env = process.env) {
   }
   const baseUrl = (env.OPENAI_BASE_URL || DEFAULT_OPENAI_BASE_URL).replace(/\/+$/, '');
   return { provider, model, apiKey, baseUrl, maxTokens: maxTokensOverride };
+}
+
+// The loose `extract`/`group` path: the model comes from QX_MODEL.
+export function getProviderConfig(env = process.env) {
+  return readProviderBase(env, env.QX_MODEL);
+}
+
+// A run step names its model in config.models.<step>; fall back to QX_MODEL.
+// The provider and API key still come from the environment.
+export function getRunProviderConfig(env, model) {
+  return readProviderBase(env, model || env.QX_MODEL);
 }
 
 // Build the HTTP request (url + fetch options) for the chosen provider.
@@ -103,7 +114,23 @@ export function extractText(config, body) {
   return body.choices?.[0]?.message?.content ?? '';
 }
 
-// Send one prompt and return the assistant's text. fetchImpl is injectable for tests.
+// Pull token usage out of the provider's response body. Returns
+// { inputTokens, outputTokens }, each a number or null when absent.
+export function extractUsage(config, body) {
+  const usage = body.usage || {};
+  if (config.provider === 'anthropic') {
+    return {
+      inputTokens: usage.input_tokens ?? null,
+      outputTokens: usage.output_tokens ?? null
+    };
+  }
+  return {
+    inputTokens: usage.prompt_tokens ?? null,
+    outputTokens: usage.completion_tokens ?? null
+  };
+}
+
+// Send one prompt and return { text, usage }. fetchImpl is injectable for tests.
 export async function callModel(config, prompt, { fetchImpl = globalThis.fetch } = {}) {
   if (typeof fetchImpl !== 'function') {
     throw new QxError('No fetch implementation available (Node 18+ provides a global fetch).');
@@ -120,5 +147,5 @@ export async function callModel(config, prompt, { fetchImpl = globalThis.fetch }
     throw new QxError(`Provider request failed with HTTP ${res.status}. ${detail}`.trim());
   }
   const body = await res.json();
-  return extractText(config, body);
+  return { text: extractText(config, body), usage: extractUsage(config, body) };
 }

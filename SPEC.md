@@ -1,38 +1,93 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.1 (prototype). This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.3. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
-This framework defines how to extract, with AI assistance and human review, the closed questions a research paper answers, so they can be grouped under the open questions they serve.
+This framework describes how to build question graphs from research papers with AI assistance: extract the closed questions papers answer, group them under the open goal questions they serve, and grow the graph so that the gaps under each goal become visible.
 
-A paper rarely answers just one question. Once the full work is broken down, a single project can usually be said to answer several distinct, concrete questions. Together these represent it adequately: each one can be filed under a broader goal question, and the paper becomes reachable from every goal it advances.
+It has two parts:
+
+1. **Extraction** (one paper at a time): find the closed questions a paper answers, and the open questions it states.
+2. **Graph construction** (across a body of papers): place closed questions under open goal questions, source more closed questions for thinly covered goals, add intermediate goal questions where they expose new gaps, and propose new open questions where the graph shows something missing.
+
+Both parts work toward one objective, stated in "The objective" below: a graph that exposes the gaps in a field and stays interesting to the researchers who read it.
 
 **Who it is for**
 
 - **Journals** that want to organize their published papers by the questions they answer, and show the gaps that invite new submissions.
-- **Researchers** who want to state what their own work answers, or to find work by the question it addresses.
-- **Builders** who want to reuse the spec, schema or prompts in their own tools.
+- **Researchers** who want to see their field as a set of goals, with what has been answered and what is still open under each.
+- **Builders** who want to reuse the spec, schemas or prompts in their own tools.
 
 **What it is not**
 
 - Not a claim-extraction or summarization tool. The unit is the question, not the finding.
-- Not tied to one platform. Orca (https://orcaconcepts.org) is the reference consumer, but the spec, schema and prompts are meant to be used anywhere.
-- Not a replacement for human judgment. AI proposes; editors and authors confirm.
+- Not tied to one platform. Orca (https://orcaconcepts.org) is the reference consumer, but the spec, schemas and prompts are meant to be used anywhere.
+- Not a substitute for a field's own judgment. Graphs can be built without human review (see "Runs without human review"), but every node records how it was made so that people can check it.
+
+**An open empirical question.** The framework allows a paper to answer several closed questions, and its rules say when to split. Whether papers in a given field usually do answer several distinct questions is something to find out, not assume: every run reports how many closed questions each paper yielded.
 
 ## Terminology
 
-The framework uses a two-level vocabulary: closed questions sit under open questions.
-
 | Term | Meaning |
 | --- | --- |
-| Closed question | A concrete question that a specific paper presents evidence on. Also called a leaf question. |
-| Open question | A broader goal question that cannot be answered directly. Answering its closed questions is work done in support of it. |
-| Answer type | How the paper bears on a closed question: answers it, partly answers it, reports a null result, and so on (see Definition). |
+| Closed question | A concrete question that a specific paper presents evidence on. Also called a leaf question. It holds the papers that answer it. |
+| Open question | A goal question that cannot be answered directly by one project. Answering its children is work done in support of it. |
+| Root question | An open question with no parent. Roots come from the seed review. |
+| Level-one parent | An open question whose children are all closed questions. |
+| Intermediate question | An open question inserted between a parent and some of its children, grouping them under a narrower shared goal. |
+| Gap | Something an open question needs that its children do not yet provide. |
+| Gap question | An open question with no children and no answers, placed under a parent to state a gap. It may be stated in a paper or generated. |
+| Answer type | How a paper bears on a closed question: answers it, partly answers it, reports a null result, and so on (see Definition). |
 | Evidence anchor | A pointer into the paper (section, figure or table) where the evidence for a closed question can be checked. |
-| Grouping | The act of filing closed questions under an open question they all serve. |
+| Origin | How a node entered the graph: from the seed review, extracted from a paper, stated in a paper, generated, or created by restructuring. |
+| Seed review | A review article (or a section of one) that defines the scope of a graph and supplies its root questions. |
+| Run | One build of a graph from a defined corpus, with its settings, budgets and report. |
+| Self-review | A separate model pass that judges a proposed node or change against this spec before it is accepted. |
 
 A parent open question should be a genuine abstraction over its children, never a conjunction of them. If a parent reads as "X and Y", it is listing its children rather than naming their shared goal.
+
+## The objective
+
+A graph is good when it shows a field where it could go next. Two aims follow, and every decision in this framework is judged against them.
+
+1. **Gap exposure.** The graph should make the negative space visible: under each goal, what has been answered and what is still missing, so that new questions can be seen to contribute to the whole.
+2. **Interest.** The graph should read as a novel and generative account of the field to the researchers who use it. Readers' attention is the scarce resource, so information enters the graph only when there is a good reason to believe it will help the community ask new, worthwhile questions.
+
+The two aims constrain each other. Exposing gaps argues for more structure; interest argues against structure that does not earn its place. A division is superfluous when it adds a level or a node without exposing anything that was not already visible.
+
+### Decision tests
+
+Every change to the graph passes these tests. The tests are applied by the model that proposes the change and again in self-review.
+
+| Test | Applies to | Passes when |
+| --- | --- | --- |
+| Evidence | Closed questions | The paper presents its own evidence, and an evidence anchor points to it. |
+| Fit | Any placement | The node's goal is served by its parent's goal: answering the child advances the parent. |
+| Gap gain | New open questions, intermediate questions | The node makes at least one gap visible that was not visible from its parent's existing children. |
+| Meaningfulness | Every new open question | A researcher in the field would plausibly find it a worthwhile goal to pursue, not a relabeling of something already in the graph. |
+| Novelty | Generated gap questions | No closed question in the graph already answers it, and the seed review does not already state it in the same terms. |
+| Actionability | Gap questions | A research project could plausibly take it on, either directly (as a future closed question) or by decomposing it further. |
+| Shape | Any change | The change keeps the graph within the shape bounds, or moves it toward them (see "Graph shape"). |
+
+A change that fails any applicable test is not made. Rejections are recorded with the failed test, so that the rate and the reasons can be reported.
+
+### Metrics
+
+Each run reports these, so that successive runs can be compared.
+
+| Metric | Aim | Measured as |
+| --- | --- | --- |
+| Gap coverage | Gap exposure | Share of open questions with at least one accepted gap question |
+| Gap density | Gap exposure | Accepted gap questions per open question |
+| Gap support | Gap exposure | Share of gap questions stated in a paper or review (as opposed to generated) |
+| Rejection rate | Interest | Share of proposed open questions and intermediate questions rejected in self-review, by failed test |
+| Superfluous divisions | Interest | Intermediate questions later merged back or removed |
+| Fan-out fit | Interest | Share of open questions whose child count is within the fan-out band |
+| Depth | Interest | Distribution of leaf depths; count beyond the maximum |
+| Questions per paper | Empirical | Distribution of closed questions per paper |
+| Shared questions | Empirical | Closed questions answered by two or more papers, with their answer types (replications, disputes) |
+| Stated open questions | Empirical | Per paper: stated open questions by kind, and the share that are vague (see "Stated open questions") |
 
 ## Definition of a closed question
 
@@ -50,11 +105,26 @@ A question qualifies as a closed question for a paper when the paper presents it
 
 The question text stays the same across answer types; the type and the answer carry the difference. This lets two papers attach to the same closed question even when they disagree, which is how disputes become visible instead of hidden.
 
-**Does not qualify**
+**Does not qualify as a closed question**
 
-- Questions the paper only raises in its discussion or future work. These are candidate open or closed questions for someone else, not answered ones.
+- Questions the paper only raises in its discussion or future work. These are recorded separately as stated open questions.
 - Questions answered only by citing other work.
 - Background facts the paper restates without new evidence.
+
+## Stated open questions
+
+Papers also state what they did not answer. These statements are recorded during extraction because they are the best evidence for gaps: a gap question stated by a paper is stronger than one the model invents.
+
+| Kind | What the paper says | Example |
+| --- | --- | --- |
+| `explicit` | Poses a specific open question | "It remains unclear whether X holds in larger models." |
+| `future_work` | Names a specific next step | "Future work should test X on Y." |
+| `dependency` | Says one question must be answered before another | "Before X can be addressed, we first need to know Y." |
+| `vague` | Calls for more work without a specific question | "More research is needed." |
+
+Each stated open question is rewritten to the writing rules (except `vague` ones, which are recorded as stated) and kept with its evidence anchor. `dependency` statements are a researcher stating a parent-child relationship in their own words, and are used when placing questions. `vague` statements are recorded only for the metrics.
+
+Extraction also records whether the paper explicitly connects its work to a larger goal (`goal_link`: `explicit`, `vague` or `none`).
 
 ## Granularity: how many questions per paper
 
@@ -64,16 +134,18 @@ Extract as many closed questions as pass all three tests below, and merge any tw
 2. **Search test.** A researcher could plausibly look for this question on its own, without knowing this paper exists.
 3. **Divergence test.** This question would plausibly be filed under a different open question than every other question extracted from the paper.
 
-The divergence test is the core rule. The reason to split a paper into several questions is that its parts advance different goals. If two candidates would always be filed together, splitting them adds clutter without making the paper reachable from anywhere new, so they become one question.
+The divergence test is the core rule, and it is the paper-level form of the gap-gain test. The reason to split a paper into several questions is that its parts advance different goals. If two candidates would always be filed together, splitting them adds clutter without making the paper reachable from anywhere new, so they become one question.
 
 This rule avoids both common failures:
 
 - **Too coarse:** one question restating the paper's title, which hides contributions that serve other goals (often a new method or a secondary finding).
 - **Too fine:** one question per result or figure, which turns the paper into a list of claims.
 
-No fixed count is set. Most empirical papers are expected to yield one to five closed questions; this range is a working guess to be checked as feedback arrives.
+No count is set or expected. A paper that answers one question yields one.
 
 ## Writing rules
+
+### Closed questions
 
 Every closed question must read correctly to someone who has never seen the paper.
 
@@ -89,8 +161,37 @@ Every closed question must read correctly to someone who has never seen the pape
 Further conventions:
 
 - Prefer yes/no or "which", "how much", "under what conditions" forms that a single study can answer. "Why" and "how" questions usually belong at the open-question level.
-- Population, organism, material, setting and time frame go in the question when the evidence is limited to them. Concreteness lives in these qualifiers.
+- Population, organism, material, model family, setting and time frame go in the question when the evidence is limited to them. Concreteness lives in these qualifiers.
 - Use a field's existing standard question form where one exists (for example population, intervention, comparison and outcome in clinical research).
+
+### Open questions
+
+- **A goal, not a topic.** "How can X be achieved?" or "What determines X?", never a noun phrase such as "X methods".
+- **An abstraction, not a list.** Never a conjunction of its children.
+- **Broad enough to leave room, specific enough to group.** An open question should sit at a level comparable to a section of a review article: it surveys what has been done toward one aim and suggests what is left. If every plausible child is already present, it is too narrow; if its children share nothing but a field, it is too broad.
+- **Stable wording.** Reword an open question only when its meaning has changed, because its children are filed against that meaning.
+
+## Graph shape
+
+A graph that grows without limit stops working as a set of categories: a goal with forty closed children reads as a list, and a chain of six goals reads as bureaucracy. Each run sets shape bounds and keeps the graph inside them.
+
+**Roots.** Root questions come from the seed review's own division of the field, one root per section or goal the review treats as distinct. New roots are not created during a run; a closed question that fits no root is held as unplaced and reported.
+
+**Fan-out band.** Each open question should have between `fan_out_min` and `fan_out_max` children. The band is set per run:
+
+1. Count the open problems the seed review states at its lowest level, and the papers it cites under each. The median number of cited papers per lowest-level problem is a starting estimate of how many closed questions a level-one parent holds.
+2. Call that estimate F. The band runs from half of F (rounded, at least 2) to one and a half times F (rounded), and the same band is carried upward to every level.
+3. Without a usable estimate, the band is 3 to 12, and F is taken as 8 for the depth estimate.
+
+**Depth.** With N expected closed questions, R roots and the typical fan-out F, the expected number of open levels under each root is about log base F of (N / R), rounded up. Before any extraction, N is estimated as the number of in-scope papers. `max_depth` (counting the root as level 1 and leaves as the last level) is that number plus two, and defaults to 5.
+
+**Rules within the bounds**
+
+- **Mixed children are allowed.** An open question may have both closed children and open children with their own closed children. This is a field digging deeper into one area that is still a sibling of some closed questions.
+- **Partial grouping is allowed.** An intermediate question may group some of a parent's closed children while the others stay under the parent. The rest of the level does not have to be built at the same time.
+- **Overflow triggers grouping, not a split.** When a parent exceeds `fan_out_max`, look for intermediate questions that pass the gap-gain test. If none passes, leave the parent over the band and report it; an over-full parent is better than a superfluous level.
+- **Underfilled parents are fine** when they carry gap questions. A goal with two answered questions and three stated gaps is an accurate picture of a young area.
+- **Multiple parents are rare.** A closed question may sit under a second parent only when it genuinely advances both goals and the second placement passes the fit and gap-gain tests on its own.
 
 ## Worked example
 
@@ -104,81 +205,100 @@ A hypothetical paper on sleep restriction in adolescent mice yields three closed
 
 Q1 and Q2 both report effects, but one serves a goal about development and the other a goal about mechanism, so they stay separate. Q3 is a method contribution that would be lost if the paper were reduced to a single question. A fourth candidate, "Does sleep restriction slow maze learning in adolescent mice?", would be filed under the same open question as Q1, so the divergence test merges it into Q1.
 
-## Inputs
+Later in the run, "How does sleep loss affect memory during development?" holds fourteen closed questions, over a band of 3 to 12. Five of them concern adolescence specifically, and two papers state that effects in early childhood are untested. An intermediate question, "Does adolescence change how sleep loss affects memory?", passes the gap-gain test: grouped, the five questions show that only spatial memory has been tested in adolescents, which the full list hid. It is inserted with those five children and a gap question, "Does sleep restriction in adolescence impair non-spatial memory?". The other nine closed questions stay under the original parent. No intermediate question is built for them yet, because none passes the gap-gain test.
+
+## Building a graph
+
+A run builds or extends one graph from a defined corpus. Steps 3 to 6 repeat as papers are added; the order of papers is chronological, so the graph evolves the way the field did.
+
+1. **Seed.** Read the seed review (or the chosen section of it). Create the root questions and the open questions the review states beneath them, each with the review section as its source. Estimate the fan-out band and depth (see "Graph shape").
+2. **Collect.** Gather the corpus: papers matching the run's scope and time window, screened for relevance from title and abstract, with full text where available.
+3. **Extract.** For each paper, extract closed questions and stated open questions (see the definitions above).
+4. **Place.** For each closed question, in this order:
+   1. If the graph already holds the same closed question (same meaning and scope), add the paper as another answer to it.
+   2. Otherwise, place it under the most specific open question it fits.
+   3. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain and meaningfulness tests. If none passes, hold the closed question as unplaced.
+   Stated open questions are placed the same way, as gap questions, if they pass the novelty test against the graph.
+5. **Source.** For open questions below `fan_out_min` with no stated gaps, search outside the corpus for papers that answer questions under that goal, within the run's time window and sourcing budget. Found papers go through steps 2 to 4.
+6. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. Each passes the decision tests and self-review.
+7. **Generate gaps.** For each open question, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent.
+8. **Report.** Write the metrics, the unplaced questions, the rejected proposals and their reasons, and a readable outline of the graph.
+
+## Generated questions and self-review
+
+The framework allows the model to pose its own open questions, because the purpose of the graph is to show what is missing. Generated questions are held to a higher bar than extracted ones.
+
+**Generating.** A gap question is generated in the context of one parent: the parent, its children with their answers, its own parent, and any stated open questions already placed there. The prompt asks what the goal still needs that the children do not provide.
+
+**Self-review.** A separate model pass, given the same context but not the generator's reasoning, judges each proposal against the novelty, actionability, meaningfulness and fit tests, and states whether it would likely yield valuable results. It accepts or rejects each proposal with a one-sentence reason. The same review pass judges proposed intermediate questions, new open questions and merges.
+
+**Provenance.** Every generated node is marked `origin: generated` and keeps its review verdict and reason. Platforms that display the graph should let readers tell generated questions from questions stated in the literature.
+
+## Inputs and corpus
+
+### Paper inputs
 
 Full text is the recommended input; abstract-only extraction is a supported fallback with known limits.
 
 | Input type | Best for | Limits |
 | --- | --- | --- |
-| `full_text` | Journals running it on their own papers; open-access papers | Licensing must allow processing; longer and costlier per paper |
-| `abstract` | Public use on any paper; quick first passes | Misses secondary contributions such as methods; evidence anchors are coarse |
+| `full_text` | Journals running it on their own papers; open-access papers and preprints | Licensing must allow processing; longer and costlier per paper |
+| `abstract` | Public use on any paper; relevance screening; quick first passes | Misses secondary contributions such as methods; evidence anchors are coarse |
 | `abstract_captions` | A middle ground when full text is unavailable | Depends on captions being available separately |
 
-Outputs are newly written questions, not reproductions of the paper. Evidence anchors point to a location (section, figure, table) rather than copying passages, so the output can be published freely alongside the paper's citation.
+Outputs are newly written questions, not reproductions of the paper. Evidence anchors point to a location (section, figure, table) rather than copying passages, so the output can be published freely alongside the paper's citation. Downloaded paper text is a working cache for the run and is not redistributed.
 
-## Pipeline
+### Corpus definition
 
-Extraction runs in two stages: closed questions are pulled from each paper on its own, then matched and grouped across many papers. AI proposes at each stage; people confirm before anything is published as confirmed.
+Each run states its corpus in a configuration file:
 
-1. **Stage 1 (each paper):** AI applies the definition, granularity rule and writing rules to one paper and outputs closed questions with answers, answer types and evidence anchors.
-2. **Human review:** an author or editor confirms, edits or rejects each closed question.
-3. **Stage 2 (across many papers):** AI matches closed questions that are the same across papers, then proposes open questions that the confirmed closed questions serve.
-4. **Editor review:** an editor groups, names and publishes the open questions.
-5. **Question graph:** the result is loaded into Orca or any other platform.
+- **Scope:** the seed review, the section of it the graph covers, and the search terms and categories that find candidate papers.
+- **Time window:** the publication dates included.
+- **Sources:** where papers are found and fetched, respecting each source's access terms and rate limits.
+- **Relevance screen:** each candidate's title and abstract are judged against the scope; out-of-scope papers are recorded and skipped.
+- **Budgets:** the maximum papers, sourcing searches, model calls and cost for the run.
 
-Stage 1 needs only one paper and can run at any time. Stage 2 needs a corpus, such as a journal's papers from a lookback period, because matching and grouping only make sense across papers.
+## Pipeline modes
 
-Matching is the hardest step. Two papers that answer the same question must attach to one closed question, so replications and disputes become visible instead of appearing as near-duplicates. Abstraction above the open-question level is left to people.
+| Mode | Steps | Review | Use |
+| --- | --- | --- | --- |
+| Batch | Extract (stage 1) and group (stage 2) | Human review between and after stages | A journal organizing a lookback period of its own papers |
+| Graph | The full "Building a graph" sequence | Self-review; human review optional | Building and growing a graph for a field |
 
-## Output schema
+Both modes use the same extraction rules and the same stage 1 record.
+
+## Output schemas
 
 ### Stage 1 record (one per paper)
 
-Each paper produces one record holding the paper's identifier and a list of closed questions. The JSON schema is in `schema/stage1.schema.json`.
+Each paper produces one record holding the paper's identifier, its closed questions and its stated open questions. The JSON schema is in `schema/stage1.schema.json`.
 
 | Field | Level | Required | Content |
 | --- | --- | --- | --- |
-| `paper_doi` | Paper | Yes | DOI or other stable identifier |
+| `paper_doi` | Paper | Yes | DOI, arXiv identifier or other stable identifier |
 | `input_type` | Paper | Yes | `full_text`, `abstract`, or `abstract_captions` |
 | `provenance` | Paper | Yes | Model name, prompt version, framework version, run date |
+| `goal_link` | Paper | Yes | `explicit`, `vague` or `none`: whether the paper connects its work to a larger goal |
 | `questions[].question` | Question | Yes | The closed question, following the writing rules |
 | `questions[].answer` | Question | Yes | One or two sentences in plain words stating what the paper found |
 | `questions[].answer_type` | Question | Yes | `direct`, `partial`, `null`, `method`, `replication`, `dispute`, `theoretical` |
-| `questions[].scope` | Question | No | Population, organism, setting or conditions, as separate tags |
+| `questions[].scope` | Question | No | Population, organism, model family, setting or conditions, as separate tags |
 | `questions[].evidence_anchor` | Question | Yes | Section, figure or table where the evidence sits |
-| `questions[].suggested_open_questions` | Question | No | One to three candidate parent questions (stage 2 input) |
+| `questions[].suggested_open_questions` | Question | No | Up to three candidate parent questions |
 | `questions[].confidence` | Question | Yes | `low`, `medium` or `high` |
 | `questions[].review_status` | Question | Yes | `proposed`, `author_confirmed`, `editor_confirmed`, `edited`, `rejected` |
+| `stated_open_questions[].question` | Stated | Yes | The rewritten question, or the statement as written for `vague` |
+| `stated_open_questions[].kind` | Stated | Yes | `explicit`, `future_work`, `dependency`, `vague` |
+| `stated_open_questions[].depends_on` | Stated | No | For `dependency`: the question that must be answered first |
+| `stated_open_questions[].evidence_anchor` | Stated | Yes | Where the paper states it |
 
-Example:
-
-```json
-{
-  "paper_doi": "10.0000/example.2026.001",
-  "input_type": "full_text",
-  "provenance": {"model": "<model>", "prompt_version": "0.1", "framework_version": "0.1.0", "run_date": "2026-12-05"},
-  "questions": [
-    {
-      "question": "Does five days of sleep restriction impair spatial memory consolidation in adolescent mice?",
-      "answer": "Yes; restricted mice performed worse on a maze recall task than controls.",
-      "answer_type": "direct",
-      "scope": ["adolescent mice", "5-day restriction"],
-      "evidence_anchor": "Results 3.1, Figure 2",
-      "suggested_open_questions": ["How does sleep loss affect memory during development?"],
-      "confidence": "high",
-      "review_status": "proposed"
-    }
-  ]
-}
-```
-
-### Stage 2 record (one per corpus)
+### Stage 2 record (one per corpus, batch mode)
 
 Stage 2 takes a set of stage 1 records and produces one corpus record. It merges closed questions that are the same across papers, keeping each paper's own answer, and proposes open questions above them. The JSON schema is in `schema/stage2.schema.json`.
 
 | Field | Level | Required | Content |
 | --- | --- | --- | --- |
-| `input_papers` | Corpus | Yes | DOIs of the stage 1 records used |
+| `input_papers` | Corpus | Yes | Identifiers of the stage 1 records used |
 | `provenance` | Corpus | Yes | Model name, prompt version, framework version, run date |
 | `closed_questions[].id` | Closed question | Yes | Short identifier, unique within the record |
 | `closed_questions[].question` | Closed question | Yes | The merged wording, following the writing rules |
@@ -194,9 +314,31 @@ Stage 2 takes a set of stage 1 records and produces one corpus record. It merges
 
 Stage 2 skips any closed question whose `review_status` is `rejected`.
 
-An import format that maps these records onto Orca's curated communities is a separate, later deliverable.
+### Graph record (graph mode)
 
-## Human review
+One file holds the whole graph for a run and is updated in place as the run proceeds. The JSON schema is in `schema/graph.schema.json`.
+
+| Field | Content |
+| --- | --- |
+| `run` | Run name, field, seed review (identifier, title, link, section), time window, shape bounds, framework version |
+| `nodes[].id` | Short identifier, stable for the life of the graph |
+| `nodes[].kind` | `open` or `closed` |
+| `nodes[].question` | The question text |
+| `nodes[].parent_ids` | Parent node identifiers; empty for roots and unplaced questions |
+| `nodes[].origin` | `seed_review`, `extracted`, `stated_in_paper`, `generated`, `restructure` |
+| `nodes[].sources` | For open questions: where they were stated (paper or review identifier and anchor), if anywhere |
+| `nodes[].answers` | For closed questions: one entry per paper with `paper_id`, `answer`, `answer_type`, `evidence_anchor` |
+| `nodes[].rationale` | One sentence on why the node is here (its goal, or the gap it exposes) |
+| `nodes[].review` | Verdict (`machine_accepted`, `machine_rejected`, or a human status), the tests applied, and a one-sentence reason |
+| `nodes[].status` | `active`, `unplaced`, `merged_into:<id>`, `removed` |
+| `papers[]` | Identifier, title, link, publication date, `screen` result, `processed` flag, and the closed questions it answers |
+| `history[]` | Every change: step, action (`add_closed`, `add_answer`, `add_open`, `add_gap`, `insert_intermediate`, `merge`, `move`, `reject`), node identifiers, reason |
+
+Rejected proposals stay in `history` but not in `nodes`, so the graph stays clean and the reasons stay inspectable.
+
+## Review
+
+### Human review
 
 No AI-extracted question is published as confirmed until a person has reviewed it; authors and editors review at different points.
 
@@ -210,20 +352,28 @@ The author step can work like the "highlights" field some journals already colle
 
 Review should be fast. The evidence anchor lets a reviewer check a question in seconds by jumping to the cited section or figure.
 
+### Runs without human review
+
+A graph-mode run may proceed with self-review only. In that case:
+
+- Every accepted node carries `machine_accepted` and the reason, so it is never mistaken for a human-confirmed node.
+- The person running the graph may leave notes in the run's feedback file at any time (for example, "this branch is too fine" or "this question is out of scope"). Notes are read as guidance by the restructure and gap steps of the next run. They are optional; the run does not wait for them.
+- Human review can be added later without rebuilding: a person changes a node's review verdict, and later runs respect it.
+
 ## Evaluation
 
-Quality is measured against an evaluation set that grows from feedback on published outputs, so the framework ships before any evaluation set exists.
+Quality is measured two ways: against the objective's metrics on every run, and against reference answers that grow from feedback on published outputs. The framework ships before any reference set exists.
 
-**How the evaluation set grows**
+**How the reference set grows**
 
-1. Publish the prototype together with its outputs on a set of example papers.
-2. Invite authors, editors and other users to confirm, correct or add questions for papers they know, through GitHub issues or a feedback form.
+1. Publish the graph or extraction outputs together with the run report.
+2. Invite authors, editors and other readers to confirm, correct or add questions for papers they know, through GitHub issues or a feedback form.
 3. Record each corrected list as a reference answer for that paper, noting who supplied it (author, editor or other reader).
-4. Publish the set with the framework and re-score each new prompt version against it.
+4. Re-score each new prompt version against the reference set.
 
 Lists supplied by a paper's own authors carry the most weight, since authors know best what their work answers.
 
-**Metrics**
+**Extraction metrics**
 
 | Metric | Question it answers | How it is scored |
 | --- | --- | --- |
@@ -234,19 +384,21 @@ Lists supplied by a paper's own authors carry the most weight, since authors kno
 | Redundancy | Are any two extracted questions really one? | Count of pairs that fail the divergence test |
 | Agreement | Do two reviewers correct the same paper the same way? | Overlap between their corrected lists; sets a ceiling for the AI |
 
+Graph-level quality is measured by the metrics in "The objective".
+
 ## Field and paper-type variation
 
-The prototype runs on any paper; its guidance is tuned first for empirical papers, and other paper types get adjusted guidance as feedback comes in.
+The framework runs on any paper; its guidance is tuned first for empirical papers, and other paper types get adjusted guidance as feedback comes in.
 
 | Paper type | What its closed questions look like | Adjustment needed |
 | --- | --- | --- |
 | Empirical | Effects, associations, measurements within a stated scope | None; this is the baseline |
 | Methods | Whether something can be measured, built or done, and how well | Method answer type; compare against existing methods |
 | Theoretical | Whether an account is consistent, sufficient or derivable | Theoretical answer type; evidence anchor points to the argument |
-| Review | Often states the open question itself, and summarizes what is answered under it | Treat as a source of open questions for stage 2, not only closed questions |
+| Review | Often states the open question itself, and summarizes what is answered under it | Used as a seed review or a source of stated open questions, not only closed questions |
 | Replication | The same question as an earlier paper | Must match the earlier paper's question exactly so both attach to one node |
 
-Review articles deserve special handling: a good review already does the grouping this framework aims for, so it can seed a journal's open questions directly.
+In machine learning and computer science, many papers are method papers whose closed questions concern whether a technique works, on which models, and how it compares. Scope tags should name the model families, sizes and datasets the evidence covers.
 
 ## Release, licensing and confidentiality
 
@@ -260,11 +412,12 @@ The framework ships as its own public repository, separate from the Orca app, wi
 | Command-line tool | `src/` | Needs the prompts and schemas |
 | Skill | `skill/` | Yes, in AI assistants that support Agent Skills |
 | Evaluation | `evaluation/` | Yes |
-| Orca import | Not yet built | Needs the schemas |
+| Run outputs | `runs/<name>/` (graph, report, settings; not the paper cache) | Yes |
+| Orca import | Not yet built | Needs the graph schema |
 
 **Licensing**
 
-- MIT for code and prompts; CC BY 4.0 for the spec and evaluation set.
+- MIT for code and prompts; CC BY 4.0 for the spec, the evaluation set and published run outputs.
 - Publishers and journal platforms may avoid copyleft code. The Orca app itself stays AGPL v3; the framework's goal is wide adoption, not a central platform.
 
 **Confidentiality**
@@ -280,6 +433,8 @@ Existing models structure papers around claims, evidence or contributions; this 
 | --- | --- | --- |
 | [Open Research Knowledge Graph](https://arxiv.org/pdf/2206.01439) | Each paper contribution links the research problem it addresses to a method and at least one result | Problems there are labels for comparing papers; here questions are concrete, scoped, and filed under goal questions |
 | [Discourse graphs](https://arxiv.org/html/2407.20666v2) (Joel Chan and colleagues) | Notes typed as question, claim or evidence, linked by support and opposition | Discourse graphs model the argument within a body of work; this framework models which questions papers answer and which goals those questions serve |
+| Octopus | Research published as linked units, including a research problem that later work can attach to | Units there are authored by researchers as they publish; here the graph is built over existing literature and curated as a whole |
+| Ignorance-base (Boguslav and colleagues, 2023) | Statements of ignorance extracted from biomedical literature with natural language processing | Close in spirit to stated open questions here; this framework also places them under goals alongside what has been answered |
 | Nanopublications and micropublications | Single assertions with provenance, published as small machine-readable units | The unit here is a question with an answer type, not an assertion |
 
-The output schemas could later map onto both ORKG and discourse-graph formats, so the same extraction serves several ecosystems.
+The output schemas could later map onto ORKG and discourse-graph formats, so the same extraction serves several ecosystems.

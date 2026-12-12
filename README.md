@@ -48,6 +48,33 @@ node src/cli.js validate examples/fictional-paper.stage1.json --stage 1
 node src/cli.js validate examples/fictional-corpus.stage2.json --stage 2
 ```
 
+### Run mode (build a corpus from arXiv)
+
+A *run* collects a corpus of papers and extracts from all of them, keeping its
+state in `runs/<name>/`. All arXiv requests go through one rate-limited client
+(at most one request every three seconds), and every model call is logged with
+its cost.
+
+```sh
+# create runs/myrun/ with a config template, then edit runs/myrun/config.json
+# (field, seed review, search terms, date window, budgets, per-step models)
+node src/cli.js init myrun
+
+node src/cli.js corpus search myrun    # find candidate papers on arXiv
+node src/cli.js corpus screen myrun    # judge each candidate in/out of scope
+node src/cli.js corpus status myrun    # counts by screen result and text status
+node src/cli.js corpus fetch myrun     # fetch full text (HTML, then PDF, then abstract)
+node src/cli.js extract-run myrun      # extract every fetched, unprocessed paper
+
+node src/cli.js cost myrun             # recorded cost totals by step and model
+```
+
+The run stops cleanly before any model call once its recorded cost reaches the
+**`max_cost_usd`** budget in `config.json`, leaving every state file consistent;
+re-running a command resumes where it left off. The PDF fallback needs the
+`unpdf` package (installed by `npm install`); without it, runs use the HTML and
+abstract fallbacks.
+
 On Windows PowerShell, set variables with `$env:QX_PROVIDER = "anthropic"` and so
 on. In the Windows Command Prompt (`cmd.exe`), use `set QX_PROVIDER=anthropic`
 (no quotes, and no spaces around `=`), `set QX_MODEL=<model-name>`, and so on.

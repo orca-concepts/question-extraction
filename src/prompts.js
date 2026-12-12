@@ -3,15 +3,20 @@ import { join } from 'node:path';
 import { rootDir } from './paths.js';
 import { QxError } from './errors.js';
 
-// Read prompts/stage<N>.md and pull the prompt_version from its front matter.
-export function loadPrompt(stage) {
-  const path = join(rootDir, 'prompts', `stage${stage}.md`);
+// Read prompts/<name>.md and pull the prompt_version from its front matter.
+export function loadPromptByName(name) {
+  const path = join(rootDir, 'prompts', `${name}.md`);
   const text = readFileSync(path, 'utf8');
   const version = parsePromptVersion(text);
   if (!version) {
     throw new QxError(`Prompt ${path} is missing prompt_version in its front matter.`);
   }
   return { text, version };
+}
+
+// Read prompts/stage<N>.md.
+export function loadPrompt(stage) {
+  return loadPromptByName(`stage${stage}`);
 }
 
 export function parsePromptVersion(text) {

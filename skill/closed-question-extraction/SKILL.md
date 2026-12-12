@@ -52,12 +52,30 @@ others, or a restated background fact.
    open-question level.
 4. For each question record: `question`, `answer` (one or two plain sentences),
    `answer_type`, optional `scope` tags, `evidence_anchor`, optional
-   `suggested_open_questions` (one to three), `confidence` (`low`/`medium`/`high`),
+   `suggested_open_questions` (at most three), `confidence` (`low`/`medium`/`high`),
    and `review_status` = `proposed`.
+5. Record the paper's **stated open questions** — the gaps it names itself — in a
+   separate list (see below). Record `goal_link`: whether the paper connects its
+   work to a larger goal (`explicit`, `vague` or `none`).
 
-Most empirical papers yield roughly one to five closed questions. Avoid one
-question that restates the title (too coarse) and one question per figure (too
-fine).
+No count is set or expected; a paper that answers one question yields one. Avoid
+one question that restates the title (too coarse) and one question per figure
+(too fine).
+
+## Stated open questions
+
+Papers also state what they did not answer; these are the best evidence for gaps.
+Record each separately from the closed questions (they are not closed questions),
+rewritten to the writing rules — except `vague` ones, kept as stated:
+
+- `explicit` — poses a specific open question.
+- `future_work` — names a specific next step.
+- `dependency` — says one question must be answered before another; put the
+  prerequisite in `depends_on`.
+- `vague` — calls for more work without a specific question.
+
+Each has a `question`, a `kind`, an optional `depends_on`, and an
+`evidence_anchor`. Return an empty list if the paper states none.
 
 ## Stage 2 — across a corpus
 
@@ -76,8 +94,9 @@ fine).
 ## Output formats
 
 - **Stage 1 record (one per paper):** `paper_doi`, `input_type`, `provenance`
-  (`model`, `prompt_version`, `framework_version`, `run_date`), and `questions[]`
-  as above. JSON Schema: `../../schema/stage1.schema.json`.
+  (`model`, `prompt_version`, `framework_version`, `run_date`), `goal_link`,
+  `questions[]` and `stated_open_questions[]` as above. JSON Schema:
+  `../../schema/stage1.schema.json`.
 - **Stage 2 record (one per corpus):** `input_papers`, `provenance`,
   `closed_questions[]`, `open_questions[]` as above. JSON Schema:
   `../../schema/stage2.schema.json`.

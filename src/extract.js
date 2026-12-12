@@ -8,8 +8,30 @@ import { QxError } from './errors.js';
 
 const PAPER_EXTENSIONS = new Set(['.txt', '.md']);
 
-function todayIso(now) {
+export function todayIso(now) {
   return now.toISOString().slice(0, 10);
+}
+
+// Build a complete stage 1 record from the model's parsed output and the fields
+// the tool owns. The model fills goal_link, questions and stated_open_questions;
+// the tool fills paper_doi, input_type and provenance. Shared by `extract` (loose
+// files) and `extract-run` (a corpus run).
+export function buildStage1Record(parsed, { doi, inputType, model, promptVersion, runDate }) {
+  return {
+    paper_doi: doi,
+    input_type: inputType,
+    provenance: {
+      model,
+      prompt_version: promptVersion,
+      framework_version: frameworkVersion(),
+      run_date: runDate
+    },
+    goal_link: parsed.goal_link,
+    questions: Array.isArray(parsed.questions) ? parsed.questions : [],
+    stated_open_questions: Array.isArray(parsed.stated_open_questions)
+      ? parsed.stated_open_questions
+      : []
+  };
 }
 
 // Collect the paper files from a single file or a folder (.txt and .md only).
@@ -66,17 +88,14 @@ export async function runExtract({
     const paperText = readFileSync(file, 'utf8');
     const prompt = fillPlaceholders(template, { INPUT_TYPE: inputType, PAPER_TEXT: paperText });
 
-    const mergeFields = (parsed) => ({
-      paper_doi: doi || parsed.paper_doi || `unknown:${basename(file)}`,
-      input_type: inputType,
-      provenance: {
+    const mergeFields = (parsed) =>
+      buildStage1Record(parsed, {
+        doi: doi || parsed.paper_doi || `unknown:${basename(file)}`,
+        inputType,
         model: config.model,
-        prompt_version: promptVersion,
-        framework_version: frameworkVersion(),
-        run_date: runDate
-      },
-      questions: Array.isArray(parsed.questions) ? parsed.questions : []
-    });
+        promptVersion,
+        runDate
+      });
 
     const base = basename(file, extname(file));
     const result = await runStageWithRetry({ config, basePrompt: prompt, stage: 1, mergeFields, fetchImpl });

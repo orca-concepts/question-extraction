@@ -1,0 +1,230 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { initRun } from '../src/init.js';
+import { corpusSearch, corpusScreen, corpusFetch, corpusStatus } from '../src/corpus.js';
+import { extractRun } from '../src/extract-run.js';
+import { createArxivClient } from '../src/arxiv.js';
+import { readPapers } from '../src/runs.js';
+import { appendUsage } from '../src/usage.js';
+import { QxError } from '../src/errors.js';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const fixtures = join(here, 'fixtures');
+const html = readFileSync(join(fixtures, 'paper.html'), 'utf8');
+
+const ENV = { QX_PROVIDER: 'anthropic', QX_MODEL: 'env-model', ANTHROPIC_API_KEY: 'k' };
+const silent = { log: () => {}, error: () => {} };
+const at = () => new Date('2026-12-05T00:00:00Z');
+
+function setupRun() {
+  const base = mkdtempSync(join(tmpdir(), 'qx-run-'));
+  const dir = join(base, 'myrun');
+  initRun({ dir, name: 'myrun' });
+  return { base, dir };
+}
+
+// A search client serving the two fixture pages by their `start` parameter.
+function searchClient() {
+  return createArxivClient({
+    fetchImpl: async (url) => {
+      const start = new URL(url).searchParams.get('start');
+      const xml = readFileSync(join(fixtures, start === '0' ? 'arxiv-page1.xml' : 'arxiv-page2.xml'), 'utf8');
+      return { ok: true, text: async () => xml };
+    },
+    now: () => 0,
+    sleep: async () => {}
+  });
+}
+
+test('corpus search records de-duplicated candidates, and re-running adds nothing new', async () => {
+  const { base, dir } = setupRun();
+  try {
+    const r1 = await corpusSearch({ dir, client: searchClient(), logger: silent });
+    assert.equal(r1.added, 3);
+    assert.equal(r1.total, 3);
+    const r2 = await corpusSearch({ dir, client: searchClient(), logger: silent });
+    assert.equal(r2.added, 0);
+    assert.equal(r2.total, 3);
+    const papers = readPapers(dir).papers;
+    assert.equal(papers[0].id, 'arxiv-2501.00001');
+    assert.equal(papers[0].screen, 'pending');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('corpus screen records in/out of scope and a reason for each candidate', async () => {
+  const { base, dir } = setupRun();
+  try {
+    await corpusSearch({ dir, client: searchClient(), logger: silent });
+    // In scope unless the title mentions monosemanticity.
+    const callModelImpl = async (_config, prompt) => ({
+      text: JSON.stringify({
+        in_scope: !prompt.includes('monosemanticity'),
+        reason: 'decided from the abstract'
+      }),
+      usage: { inputTokens: 10, outputTokens: 2 }
+    });
+    const result = await corpusScreen({ dir, env: ENV, callModelImpl, now: at, logger: silent });
+    assert.equal(result.stopped, false);
+    assert.equal(result.inScope, 2);
+    assert.equal(result.outOfScope, 1);
+    const papers = readPapers(dir).papers;
+    for (const p of papers) {
+      assert.ok(p.screen === 'in_scope' || p.screen === 'out_of_scope');
+      assert.equal(p.screen_reason, 'decided from the abstract');
+    }
+    // A usage line was logged for the run.
+    const usage = readFileSync(join(dir, 'usage.jsonl'), 'utf8').trim().split('\n');
+    assert.equal(usage.length, 3);
+    assert.equal(JSON.parse(usage[0]).step, 'screen');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('corpus screen stops cleanly when the cost budget is already reached', async () => {
+  const { base, dir } = setupRun();
+  try {
+    await corpusSearch({ dir, client: searchClient(), logger: silent });
+    // Pre-seed usage above the default budget (60) so the first call stops.
+    appendUsage(join(dir, 'usage.jsonl'), { step: 'screen', model: 'm', input_tokens: 0, output_tokens: 0, cost: 100 });
+    let called = false;
+    const callModelImpl = async () => {
+      called = true;
+      return { text: '{}', usage: { inputTokens: 0, outputTokens: 0 } };
+    };
+    const result = await corpusScreen({ dir, env: ENV, callModelImpl, now: at, logger: silent });
+    assert.equal(result.stopped, true);
+    assert.equal(result.screened, 0);
+    assert.equal(called, false);
+    // State is consistent: every candidate is still pending.
+    assert.ok(readPapers(dir).papers.every((p) => p.screen === 'pending'));
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+// A fetch client: HTML for the first paper, PDF for the second, neither for the
+// third (so it falls back to its abstract).
+function fetchClient() {
+  return {
+    request: async (url) => {
+      if (url.includes('2501.00001')) return html;
+      throw new QxError('no HTML version');
+    },
+    requestBytes: async (url) => {
+      if (url.includes('2501.00002')) return new Uint8Array([37, 80, 68, 70]);
+      throw new QxError('no PDF');
+    }
+  };
+}
+
+test('corpus fetch uses HTML, then PDF, then the abstract fallback', async () => {
+  const { base, dir } = setupRun();
+  try {
+    await corpusSearch({ dir, client: searchClient(), logger: silent });
+    const callModelImpl = async () => ({
+      text: JSON.stringify({ in_scope: true, reason: 'in scope' }),
+      usage: { inputTokens: 1, outputTokens: 1 }
+    });
+    await corpusScreen({ dir, env: ENV, callModelImpl, now: at, logger: silent });
+
+    const extractImpl = async () => 'Extracted PDF text. '.repeat(30); // > 200 chars
+    const result = await corpusFetch({ dir, client: fetchClient(), extractImpl, logger: silent });
+    assert.equal(result.counts.full_text, 2);
+    assert.equal(result.counts.abstract, 1);
+
+    const byId = Object.fromEntries(readPapers(dir).papers.map((p) => [p.id, p]));
+    assert.equal(byId['arxiv-2501.00001'].input_type, 'full_text');
+    assert.equal(byId['arxiv-2501.00001'].text_status, 'full_text');
+    assert.ok(byId['arxiv-2501.00001'].char_count > 0);
+    assert.equal(byId['arxiv-2501.00002'].input_type, 'full_text');
+    assert.equal(byId['arxiv-2501.00003'].input_type, 'abstract');
+    assert.equal(byId['arxiv-2501.00003'].text_status, 'abstract');
+    // The HTML paper's references were stripped out of the cached text.
+    const cached = readFileSync(join(dir, byId['arxiv-2501.00001'].text_path), 'utf8');
+    assert.equal(cached.includes('must be stripped'), false);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('extract-run processes every fetched paper once and is resumable', async () => {
+  const { base, dir } = setupRun();
+  try {
+    await corpusSearch({ dir, client: searchClient(), logger: silent });
+    const screenCall = async () => ({
+      text: JSON.stringify({ in_scope: true, reason: 'in scope' }),
+      usage: { inputTokens: 1, outputTokens: 1 }
+    });
+    await corpusScreen({ dir, env: ENV, callModelImpl: screenCall, now: at, logger: silent });
+    const extractImpl = async () => 'Extracted PDF text. '.repeat(30);
+    await corpusFetch({ dir, client: fetchClient(), extractImpl, logger: silent });
+
+    let extractCalls = 0;
+    const extractModel = async () => {
+      extractCalls += 1;
+      return {
+        text: JSON.stringify({
+          goal_link: 'none',
+          questions: [
+            {
+              question: 'Does moss cool roofs in population Z?',
+              answer: 'Yes.',
+              answer_type: 'direct',
+              evidence_anchor: 'Results 3',
+              confidence: 'high',
+              review_status: 'proposed'
+            }
+          ],
+          stated_open_questions: []
+        }),
+        usage: { inputTokens: 500, outputTokens: 100 }
+      };
+    };
+
+    const first = await extractRun({ dir, env: ENV, callModelImpl: extractModel, now: at, logger: silent });
+    assert.equal(first.processed, 3);
+    assert.equal(extractCalls, 3);
+    assert.ok(existsSync(join(dir, 'stage1', 'arxiv-2501.00001.stage1.json')));
+    const rec = JSON.parse(readFileSync(join(dir, 'stage1', 'arxiv-2501.00001.stage1.json'), 'utf8'));
+    assert.equal(rec.paper_doi, 'arXiv:2501.00001');
+    assert.equal(rec.provenance.framework_version, '0.3.0');
+    assert.ok(readPapers(dir).papers.every((p) => p.processed));
+
+    // Resumability: a second run finds nothing new to do.
+    const second = await extractRun({ dir, env: ENV, callModelImpl: extractModel, now: at, logger: silent });
+    assert.equal(second.processed, 0);
+    assert.equal(extractCalls, 3);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('init refuses an existing run folder', () => {
+  const { base, dir } = setupRun();
+  try {
+    assert.throws(() => initRun({ dir, name: 'myrun' }), /already exists/);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('corpus status counts screen results, text status and the date range', async () => {
+  const { base, dir } = setupRun();
+  try {
+    await corpusSearch({ dir, client: searchClient(), logger: silent });
+    const status = corpusStatus({ dir, logger: silent });
+    assert.equal(status.total, 3);
+    assert.equal(status.screen.pending, 3);
+    assert.equal(status.range.from, '2025-01-05');
+    assert.equal(status.range.to, '2025-03-20');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});

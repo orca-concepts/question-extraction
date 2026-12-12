@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/config.schema.json",
+  "title": "Run configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "field", "seed_review", "window", "search", "shape", "budgets", "models"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "field": { "type": "string", "minLength": 1 },
+    "seed_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "url", "section"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "section": { "type": "string" }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string", "format": "date" },
+        "to": { "type": "string", "format": "date" }
+      }
+    },
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "categories", "terms"],
+      "properties": {
+        "source": { "type": "string", "enum": ["arxiv"] },
+        "categories": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "terms": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      }
+    },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fan_out_min", "fan_out_max", "max_depth"],
+      "properties": {
+        "fan_out_min": { "type": ["integer", "null"], "minimum": 1 },
+        "fan_out_max": { "type": ["integer", "null"], "minimum": 1 },
+        "max_depth": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_papers", "max_sourcing_searches", "max_generated_gaps", "max_cost_usd"],
+      "properties": {
+        "max_papers": { "type": "integer", "minimum": 0 },
+        "max_sourcing_searches": { "type": "integer", "minimum": 0 },
+        "max_generated_gaps": { "type": "integer", "minimum": 0 },
+        "max_cost_usd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "models": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["screen", "extract"],
+      "properties": {
+        "screen": { "type": "string", "minLength": 1 },
+        "extract": { "type": "string", "minLength": 1 },
+        "place": { "type": "string", "minLength": 1 },
+        "judge": { "type": "string", "minLength": 1 }
+      }
+    },
+    "prices_usd_per_mtok": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input", "output"],
+        "properties": {
+          "input": { "type": "number", "minimum": 0 },
+          "output": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

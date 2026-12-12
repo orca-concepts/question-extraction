@@ -32,6 +32,7 @@ function tempWorkspace() {
 }
 
 const validQuestions = {
+  goal_link: 'explicit',
   questions: [
     {
       question: 'Does X increase Y in population Z?',
@@ -40,6 +41,13 @@ const validQuestions = {
       evidence_anchor: 'Results 3.1, Figure 2',
       confidence: 'high',
       review_status: 'proposed'
+    }
+  ],
+  stated_open_questions: [
+    {
+      question: 'Does X increase Y in population W?',
+      kind: 'future_work',
+      evidence_anchor: 'Discussion'
     }
   ]
 };
@@ -82,10 +90,12 @@ test('response handling strips fences and merges tool-filled fields', async () =
   assert.equal(record.paper_doi, '10.1234/supplied');
   assert.equal(record.input_type, 'abstract');
   assert.equal(record.provenance.model, 'test-model');
-  assert.equal(record.provenance.prompt_version, '0.1');
-  assert.equal(record.provenance.framework_version, '0.2.0');
+  assert.equal(record.provenance.prompt_version, '0.2');
+  assert.equal(record.provenance.framework_version, '0.3.0');
   assert.equal(record.provenance.run_date, '2026-12-05');
+  assert.equal(record.goal_link, 'explicit');
   assert.equal(record.questions.length, 1);
+  assert.equal(record.stated_open_questions.length, 1);
 });
 
 test('paper_doi falls back to unknown:<filename> when none is supplied or found', async () => {

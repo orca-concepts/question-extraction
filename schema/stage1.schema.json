@@ -4,7 +4,7 @@
   "title": "Stage 1 record (one per paper)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["paper_doi", "input_type", "provenance", "questions"],
+  "required": ["paper_doi", "input_type", "provenance", "goal_link", "questions", "stated_open_questions"],
   "properties": {
     "paper_doi": {
       "type": "string",
@@ -13,6 +13,11 @@
     "input_type": {
       "type": "string",
       "enum": ["full_text", "abstract", "abstract_captions"]
+    },
+    "goal_link": {
+      "type": "string",
+      "enum": ["explicit", "vague", "none"],
+      "description": "Whether the paper connects its work to a larger goal."
     },
     "provenance": {
       "type": "object",
@@ -72,7 +77,7 @@
             "type": "array",
             "items": { "type": "string" },
             "maxItems": 3,
-            "description": "One to three candidate parent questions (stage 2 input)."
+            "description": "Candidate parent questions (stage 2 input)."
           },
           "confidence": {
             "type": "string",
@@ -87,6 +92,33 @@
               "edited",
               "rejected"
             ]
+          }
+        }
+      }
+    },
+    "stated_open_questions": {
+      "type": "array",
+      "description": "Questions the paper states it did not answer (the best evidence for gaps). May be empty.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "kind", "evidence_anchor"],
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The rewritten open question, or the statement as written for a vague one."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["explicit", "future_work", "dependency", "vague"]
+          },
+          "depends_on": {
+            "type": "string",
+            "description": "For a dependency: the question that must be answered first."
+          },
+          "evidence_anchor": {
+            "type": "string",
+            "description": "Where the paper states it."
           }
         }
       }
