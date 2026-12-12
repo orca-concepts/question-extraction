@@ -59,7 +59,8 @@
         "parent_ids": { "type": "array", "items": { "type": "string" } },
         "origin": {
           "type": "string",
-          "enum": ["seed_review", "extracted", "stated_in_paper", "generated", "restructure"]
+          "enum": ["seed_review", "extracted", "stated_in_paper", "generated", "restructure"],
+          "description": "How the node entered the graph. `generated` covers any question written by the model and accepted in self-review: gap questions, and goal questions proposed during placement. `restructure` covers intermediate questions and merge results."
         },
         "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
         "answers": { "type": "array", "items": { "$ref": "#/$defs/answer" } },
@@ -81,13 +82,21 @@
         "link": { "type": ["string", "null"] },
         "published": { "type": ["string", "null"] },
         "screen": { "type": "string" },
-        "processed": { "type": "boolean" },
-        "closed_question_ids": { "type": "array", "items": { "type": "string" } }
+        "processed": {
+          "type": "boolean",
+          "description": "True once the paper's questions are placed. False with a `place_error` when placement failed and the paper will be retried on the next `qx place`."
+        },
+        "closed_question_ids": { "type": "array", "items": { "type": "string" } },
+        "place_error": {
+          "type": "string",
+          "description": "Present when placement failed after its retry; the paper is retried on the next `qx place`."
+        }
       }
     },
     "history_entry": {
       "type": "object",
       "additionalProperties": false,
+      "description": "A change to the graph. For a `reject` the entry also carries the proposed question, the tests applied and the failed test. An unplaced question is recorded as `add_closed` with the node's status set to `unplaced`.",
       "required": ["step", "action", "node_ids", "reason"],
       "properties": {
         "step": { "type": "string" },
@@ -106,9 +115,9 @@
         },
         "node_ids": { "type": "array", "items": { "type": "string" } },
         "reason": { "type": "string" },
-        "failed_test": { "type": "string" },
-        "proposed_question": { "type": "string" },
-        "tests": { "type": "array", "items": { "$ref": "#/$defs/test" } }
+        "failed_test": { "type": "string", "description": "For a `reject`: the decision test the proposal failed." },
+        "proposed_question": { "type": "string", "description": "For a `reject`: the question that was proposed and turned down." },
+        "tests": { "type": "array", "items": { "$ref": "#/$defs/test" }, "description": "For a `reject`: the tests applied, each with its pass/fail." }
       }
     }
   },

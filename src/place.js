@@ -8,7 +8,7 @@ import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
 import {
   getNode,
-  childrenOf,
+  buildGraphOutline,
   addOpen,
   addGap,
   addClosed,
@@ -18,21 +18,6 @@ import {
 } from './graph.js';
 import { reviewProposals } from './review.js';
 import { QxError } from './errors.js';
-
-// A compact outline of the graph for the place prompt.
-function buildGraphOutline(graph) {
-  const active = graph.nodes.filter((n) => n.status === 'active');
-  if (!active.length) return '(the graph has no nodes yet)';
-  return active
-    .map((n) => {
-      if (n.kind === 'open') {
-        return `${n.id} · ${childrenOf(graph, n.id).length} children · ${n.question}`;
-      }
-      const types = (n.answers || []).map((a) => a.answer_type).join(', ');
-      return `${n.id} · closed${types ? ` (${types})` : ''} · ${n.question}`;
-    })
-    .join('\n');
-}
 
 // Present a paper's questions with refs (C0.. for closed, S0.. for stated open).
 function buildPaperQuestions(stage1) {
@@ -273,21 +258,28 @@ export async function placeRun({
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
 
-  const placed = new Set(graph.papers.map((p) => p.id));
+  // A paper is done only once it is placed successfully (processed: true in the
+  // graph). Papers recorded with a place_error are retried on this invocation.
+  const placedOk = new Set(graph.papers.filter((p) => p.processed).map((p) => p.id));
   const pending = state.papers
-    .filter((p) => p.processed && !placed.has(p.id))
+    .filter((p) => p.processed && !placedOk.has(p.id))
     .sort((a, b) => String(a.published).localeCompare(String(b.published)));
 
   let placedCount = 0;
-  try {
-    for (const paper of pending) {
-      const stage1 = readStage1(dir, paper.id);
-      if (!stage1) {
-        logger.error(`No stage 1 record for ${paper.id}; skipping.`);
-        continue;
-      }
-      // Work on a clone so a mid-paper budget stop discards only this paper.
-      const draft = structuredClone(graph);
+  let failedCount = 0;
+  for (const paper of pending) {
+    const stage1 = readStage1(dir, paper.id);
+    if (!stage1) {
+      logger.error(`No stage 1 record for ${paper.id}; skipping.`);
+      continue;
+    }
+    // Drop any prior record for this paper (e.g. a previous place_error) so a
+    // retry neither duplicates it nor keeps a stale failure.
+    graph.papers = graph.papers.filter((p) => p.id !== paper.id);
+    // Work on a clone so a failed or budget-stopped paper leaves the graph as it
+    // was before this paper.
+    const draft = structuredClone(graph);
+    try {
       await placePaper(draft, {
         paper,
         stage1,
@@ -304,15 +296,28 @@ export async function placeRun({
       writeJsonAtomic(graphPath, graph);
       placedCount += 1;
       logger.log(`Placed ${paper.id}.`);
+    } catch (err) {
+      if (err instanceof BudgetReachedError) {
+        logger.error(err.message);
+        return { stopped: true, placed: placedCount, failed: failedCount, graph };
+      }
+      // One paper failing must not stop the run: record the failure and continue.
+      graph.papers.push({
+        id: paper.id,
+        title: paper.title ?? null,
+        link: paper.url ?? null,
+        published: paper.published ?? null,
+        screen: paper.screen,
+        processed: false,
+        closed_question_ids: [],
+        place_error: err.message
+      });
+      writeJsonAtomic(graphPath, graph);
+      failedCount += 1;
+      logger.error(`Place failed for ${paper.id}; recorded place_error and continuing: ${err.message}`);
     }
-  } catch (err) {
-    if (err instanceof BudgetReachedError) {
-      logger.error(err.message);
-      return { stopped: true, placed: placedCount, graph };
-    }
-    throw err;
   }
 
-  logger.log(`Placed ${placedCount} paper(s) this run.`);
-  return { stopped: false, placed: placedCount, graph };
+  logger.log(`Placed ${placedCount} paper(s) this run; ${failedCount} failed.`);
+  return { stopped: false, placed: placedCount, failed: failedCount, graph };
 }

@@ -2,6 +2,8 @@
 // end-to-end test. The mock branches on the prompt so one injected callModelImpl
 // serves the seed, place and self-review steps with no network.
 
+import { createGraph, addOpen, addClosed, addGap, markUnplaced } from '../../src/graph.js';
+
 export const SEED_RESPONSE = {
   roots: [
     {
@@ -158,8 +160,32 @@ export const PAPERS = {
   ]
 };
 
+// A three-level graph (root → open child → closed/gap leaves) with a
+// multi-parent closed node and an unplaced node, for the outline test.
+export function buildThreeLevelGraph() {
+  const g = createGraph({
+    name: 'demo',
+    field: 'Mechanistic interpretability',
+    seed_review: { id: 'arXiv:2501.16496', title: 'Open Problems', url: 'u', section: '2.1.2' },
+    window: { from: '2025-01-01', to: '2026-12-31' },
+    shape: { fan_out_min: 3, fan_out_max: 8, max_depth: 4 }
+  });
+  const review = { verdict: 'machine_accepted', tests: [], reason: 'From the seed review.' };
+  const root = addOpen(g, { question: 'How can a neural network be decomposed into interpretable parts?', origin: 'seed_review', rationale: 'root', review }, { step: 'seed' });
+  const o2 = addOpen(g, { question: "How can a model's activations be decomposed with sparse dictionary learning?", parentIds: [root], origin: 'seed_review', rationale: 'child', review }, { step: 'seed' });
+  const o3 = addOpen(g, { question: "How can a model's parameters be decomposed into interpretable components?", parentIds: [root], origin: 'seed_review', rationale: 'child', review }, { step: 'seed' });
+  addClosed(g, { question: 'Do sparse autoencoders recover monosemantic features in a small transformer?', parentIds: [o2], answers: [{ paper_id: 'arxiv-2501.00010', answer: 'Yes.', answer_type: 'direct', evidence_anchor: 'R4' }], origin: 'extracted', rationale: 'leaf' });
+  addClosed(g, { question: 'Can a decomposition be evaluated without ground-truth features?', parentIds: [o2, o3], answers: [{ paper_id: 'arxiv-2501.00010', answer: 'A metric.', answer_type: 'method', evidence_anchor: 'R5' }], origin: 'extracted', rationale: 'multi-parent leaf' });
+  addGap(g, { question: 'Do sparse autoencoders scale to frontier-size models?', parentIds: [o2], origin: 'stated_in_paper', sources: [{ source_id: 'arxiv-2501.00010', anchor: 'Discussion' }], rationale: 'gap' });
+  markUnplaced(g, { question: 'Does feature splitting increase with dictionary size on vision models?', answers: [{ paper_id: 'arxiv-2501.00020', answer: 'Unclear.', answer_type: 'partial', evidence_anchor: 'R7' }], origin: 'extracted', rationale: 'no fit' });
+  return g;
+}
+
 // One injected model for every Phase B step. Branches on the prompt heading.
-export function mockModel({ onCall } = {}) {
+// `failPlaceFor` lists paper ids whose place call should return invalid JSON, so
+// the place step fails after its retry.
+export function mockModel({ onCall, failPlaceFor = [] } = {}) {
+  const failSet = new Set(failPlaceFor);
   return async (config, prompt) => {
     if (onCall) onCall(prompt);
     const usage = { inputTokens: 100, outputTokens: 50 };
@@ -196,7 +222,9 @@ export function mockModel({ onCall } = {}) {
       return { text: JSON.stringify({ reviews }), usage };
     }
     if (prompt.includes('# Place')) {
-      const body = prompt.includes('arxiv-2501.00010') ? PLACE_P1 : PLACE_P2;
+      const id = prompt.includes('arxiv-2501.00010') ? 'arxiv-2501.00010' : 'arxiv-2501.00020';
+      if (failSet.has(id)) return { text: 'this is not valid JSON {{{', usage };
+      const body = id === 'arxiv-2501.00010' ? PLACE_P1 : PLACE_P2;
       return { text: JSON.stringify(body), usage };
     }
     throw new Error('mockModel: unexpected prompt');

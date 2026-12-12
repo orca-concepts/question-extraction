@@ -37,6 +37,11 @@ test('self-review is a separate call that does not see the place model reasoning
       assert.equal(rp.includes('evaluation of decompositions is a distinct goal'), false);
       assert.equal(rp.includes('combine two methods'), false);
     }
+    // The reviewer sees the Shape test and the shape context (B6).
+    assert.ok(reviewPrompts[0].includes('**Shape**'));
+    assert.ok(/parent depth: \d+/.test(reviewPrompts[0]));
+    assert.ok(reviewPrompts[0].includes('fan-out band:'));
+    assert.ok(reviewPrompts[0].includes('max depth:'));
     // A place call and a review call are distinct steps in usage.
     const { summarizeUsage } = await import('../src/usage.js');
     const steps = Object.keys(summarizeUsage(runPaths(dir).usage).byStep);

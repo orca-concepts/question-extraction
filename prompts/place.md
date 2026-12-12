@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.1
+prompt_version: 0.2
 stage: place
 framework: Closed Question Extraction Framework
 ---
@@ -46,8 +46,12 @@ but specific enough to group, and **meaningful** to a researcher in the field.
 
 ## The graph so far
 
-Each line is `id` · child count · question. Closed questions show their answer
-type.
+An indented tree from the roots down. Each line is `id · kind · child count ·
+question`, and children are indented under their parent, so you can see which
+open question sits under which and pick the **most specific** one that fits. A
+node with several parents appears under each. Gap questions are marked `[gap]`;
+closed questions show their answer types. Questions held as unplaced are listed
+separately at the end — do not treat them as parents.
 
 """
 {{GRAPH_OUTLINE}}

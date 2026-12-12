@@ -207,3 +207,64 @@ export function recordRejection(
 export function childrenOf(graph, id) {
   return graph.nodes.filter((n) => n.status === 'active' && n.parent_ids.includes(id));
 }
+
+// A gap question is a childless open node stated in a paper or generated.
+export function isGap(graph, node) {
+  return (
+    node.kind === 'open' &&
+    (node.origin === 'stated_in_paper' || node.origin === 'generated') &&
+    childrenOf(graph, node.id).length === 0
+  );
+}
+
+// A node's depth, counting the root as 1 (follows the first parent chain).
+export function depthOf(graph, node) {
+  let depth = 1;
+  let current = node;
+  const seen = new Set();
+  while (current.parent_ids[0] && !seen.has(current.id)) {
+    seen.add(current.id);
+    const parent = getNode(graph, current.parent_ids[0]);
+    if (!parent) break;
+    depth += 1;
+    current = parent;
+  }
+  return depth;
+}
+
+// An indented-tree outline of the graph for the place prompt (and Phase C
+// reuse). Each line is `id · kind · child count · question`; children are
+// indented under their parent, and a node with several parents appears under
+// each; gap questions are marked `[gap]`; closed questions show their answer
+// types. Unplaced nodes are listed separately at the end.
+export function buildGraphOutline(graph) {
+  const outlineLine = (node) => {
+    const count = childrenOf(graph, node.id).length;
+    const childCount = `${count} ${count === 1 ? 'child' : 'children'}`;
+    if (node.kind === 'closed') {
+      const types = (node.answers || []).map((a) => a.answer_type).join(', ');
+      return `${node.id} · closed · ${childCount} · ${node.question}${types ? ` [answers: ${types}]` : ''}`;
+    }
+    const gap = isGap(graph, node) ? ' [gap]' : '';
+    return `${node.id} · open · ${childCount} · ${node.question}${gap}`;
+  };
+
+  const lines = [];
+  const render = (node, depth, ancestry) => {
+    lines.push(`${'  '.repeat(depth)}- ${outlineLine(node)}`);
+    if (ancestry.has(node.id)) return; // guard against an accidental cycle
+    const next = new Set(ancestry).add(node.id);
+    for (const child of childrenOf(graph, node.id)) render(child, depth + 1, next);
+  };
+
+  const roots = graph.nodes.filter((n) => n.status === 'active' && n.parent_ids.length === 0);
+  for (const root of roots) render(root, 0, new Set());
+  let body = lines.length ? lines.join('\n') : '(the graph has no nodes yet)';
+
+  const unplaced = graph.nodes.filter((n) => n.status === 'unplaced');
+  if (unplaced.length) {
+    body += '\n\nUnplaced (fit no goal yet):';
+    for (const n of unplaced) body += `\n- ${n.id} · ${n.kind} · ${n.question}`;
+  }
+  return body;
+}

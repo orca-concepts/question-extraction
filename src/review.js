@@ -2,7 +2,7 @@ import { createRunModel } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
-import { getNode, childrenOf } from './graph.js';
+import { getNode, childrenOf, depthOf } from './graph.js';
 
 function describeNode(node) {
   if (node.kind === 'closed') {
@@ -13,9 +13,10 @@ function describeNode(node) {
 }
 
 // The context block shown to the reviewer for one proposal: its parent, the
-// parent's children, the parent's own parent, and any gaps already there. The
-// proposing model's reasoning is deliberately not included.
-function buildProposalBlock(graph, p) {
+// parent's depth and the run's shape bounds (for the Shape test), the parent's
+// children, the parent's own parent, and any gaps already there. The proposing
+// model's reasoning is deliberately not included.
+function buildProposalBlock(graph, p, shape) {
   const lines = [`ref: ${p.ref}`, `proposed open question: ${p.question}`];
   const parent = getNode(graph, p.parentId);
   if (!parent) {
@@ -23,6 +24,10 @@ function buildProposalBlock(graph, p) {
     return lines.join('\n');
   }
   lines.push(`parent (${parent.id}): ${parent.question}`);
+  lines.push(
+    `parent depth: ${depthOf(graph, parent)} (root is depth 1); ` +
+      `fan-out band: ${shape.fan_out_min}–${shape.fan_out_max}; max depth: ${shape.max_depth}`
+  );
   const grandparentId = parent.parent_ids[0];
   const grandparent = grandparentId ? getNode(graph, grandparentId) : null;
   if (grandparent) lines.push(`parent's parent (${grandparent.id}): ${grandparent.question}`);
@@ -60,9 +65,10 @@ export async function reviewProposals({
     groups.get(p.parentId).push(p);
   }
 
+  const shape = graph.run.shape;
   const verdicts = [];
   for (const [parentId, group] of groups) {
-    const proposalsText = group.map((p) => buildProposalBlock(graph, p)).join('\n\n');
+    const proposalsText = group.map((p) => buildProposalBlock(graph, p, shape)).join('\n\n');
     const prompt = fillPlaceholders(template, {
       FEEDBACK: feedbackText ? `## Owner guidance\n\n${feedbackText}\n` : '',
       PROPOSALS: proposalsText

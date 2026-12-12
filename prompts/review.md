@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.1
+prompt_version: 0.2
 stage: review
 framework: Closed Question Extraction Framework
 ---
@@ -27,6 +27,11 @@ Apply each applicable test and mark it pass or fail:
   to pursue, not a relabeling of something already in the graph.
 - **Novelty** — the graph does not already state or answer this goal in the same
   terms.
+- **Shape** — adding the proposal keeps the graph within its shape bounds, or
+  moves it toward them. Each proposal's context gives the parent's depth, the
+  run's fan-out band and its `max_depth`: a proposal that would push a branch
+  past `max_depth`, or add a level that leaves a parent under `fan_out_min`
+  without exposing a gap, fails this test.
 
 Accept only if every applicable test passes. If any fails, reject and name the
 single most important `failed_test`.
@@ -36,8 +41,9 @@ single most important `failed_test`.
 ## Proposals
 
 Each proposal has a `ref`, the proposed open question, and the context it would
-sit in: its parent, the parent's existing children (with answer types), the
-parent's own parent, and any gap questions already there.
+sit in: its parent, the parent's depth, the run's fan-out band and `max_depth`,
+the parent's existing children (with answer types), the parent's own parent, and
+any gap questions already there.
 
 """
 {{PROPOSALS}}

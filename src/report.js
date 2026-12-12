@@ -1,31 +1,8 @@
 import { readConfig, readPapers, readGraph, readStage1, runPaths } from './runs.js';
 import { writeFileAtomic } from './atomic.js';
 import { summarizeUsage } from './usage.js';
-import { getNode, childrenOf } from './graph.js';
+import { childrenOf, isGap, depthOf } from './graph.js';
 import { QxError } from './errors.js';
-
-// A gap question is a childless open node stated in a paper or generated.
-function isGap(graph, node) {
-  return (
-    node.kind === 'open' &&
-    (node.origin === 'stated_in_paper' || node.origin === 'generated') &&
-    childrenOf(graph, node.id).length === 0
-  );
-}
-
-function depthOf(graph, node) {
-  let depth = 1;
-  let current = node;
-  const seen = new Set();
-  while (current.parent_ids[0] && !seen.has(current.id)) {
-    seen.add(current.id);
-    const parent = getNode(graph, current.parent_ids[0]);
-    if (!parent) break;
-    depth += 1;
-    current = parent;
-  }
-  return depth;
-}
 
 // Compute every metric in SPEC.md "The objective > Metrics", plus run totals.
 export function computeReport(dir) {
@@ -80,9 +57,11 @@ export function computeReport(dir) {
     if (d > band.max_depth) beyondMax += 1;
   }
 
-  // Empirical.
+  // Empirical — over papers successfully placed into the graph.
+  const placedPapers = graph.papers.filter((p) => p.processed);
+  const failedPapers = graph.papers.filter((p) => p.place_error);
   const questionsPerPaper = {};
-  for (const p of graph.papers) {
+  for (const p of placedPapers) {
     const c = p.closed_question_ids.length;
     questionsPerPaper[c] = (questionsPerPaper[c] || 0) + 1;
   }
@@ -93,7 +72,7 @@ export function computeReport(dir) {
   const statedByKind = { explicit: 0, future_work: 0, dependency: 0, vague: 0 };
   let statedTotal = 0;
   const statedPerPaper = {};
-  for (const p of graph.papers) {
+  for (const p of placedPapers) {
     const s1 = readStage1(dir, p.id);
     const list = (s1 && s1.stated_open_questions) || [];
     statedPerPaper[p.id] = list.length;
@@ -108,7 +87,8 @@ export function computeReport(dir) {
     in_scope: papersState.papers.filter((p) => p.screen === 'in_scope').length,
     fetched: papersState.papers.filter((p) => p.text_status === 'full_text' || p.text_status === 'abstract').length,
     processed: papersState.papers.filter((p) => p.processed).length,
-    placed: graph.papers.length,
+    placed: placedPapers.length,
+    place_failed: failedPapers.length,
     cost_total: usage.total,
     cost_by_step: Object.fromEntries(Object.entries(usage.byStep).map(([s, v]) => [s, v.cost]))
   };
@@ -260,14 +240,15 @@ function renderMarkdown(graph, data) {
   }
 
   // Papers.
+  const placedPapers = graph.papers.filter((p) => p.processed);
   L.push('## Papers');
   L.push('');
-  if (graph.papers.length === 0) {
+  if (placedPapers.length === 0) {
     L.push('_No papers placed yet._');
   } else {
     L.push('| Paper | Year | Closed questions | Stated open questions |');
     L.push('| --- | --- | --- | --- |');
-    for (const p of graph.papers) {
+    for (const p of placedPapers) {
       const title = p.title || p.id;
       const titleCell = p.link ? `[${title}](${p.link})` : title;
       const year = p.published ? String(p.published).slice(0, 4) : '';
@@ -276,6 +257,21 @@ function renderMarkdown(graph, data) {
     }
   }
   L.push('');
+
+  // Papers that failed placement (retried on the next run).
+  const failedPapers = graph.papers.filter((p) => p.place_error);
+  if (failedPapers.length) {
+    L.push('## Papers that could not be placed');
+    L.push('');
+    L.push('These papers were extracted but their placement failed; the next run retries them.');
+    L.push('');
+    for (const p of failedPapers) {
+      const title = p.title || p.id;
+      const titleCell = p.link ? `[${title}](${p.link})` : title;
+      L.push(`- ${titleCell} — ${p.place_error}`);
+    }
+    L.push('');
+  }
 
   return L.join('\n') + '\n';
 }
