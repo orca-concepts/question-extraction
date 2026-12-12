@@ -1,0 +1,300 @@
+import { readConfig, readPapers, readGraph, readStage1, runPaths } from './runs.js';
+import { writeFileAtomic } from './atomic.js';
+import { summarizeUsage } from './usage.js';
+import { getNode, childrenOf } from './graph.js';
+import { QxError } from './errors.js';
+
+// A gap question is a childless open node stated in a paper or generated.
+function isGap(graph, node) {
+  return (
+    node.kind === 'open' &&
+    (node.origin === 'stated_in_paper' || node.origin === 'generated') &&
+    childrenOf(graph, node.id).length === 0
+  );
+}
+
+function depthOf(graph, node) {
+  let depth = 1;
+  let current = node;
+  const seen = new Set();
+  while (current.parent_ids[0] && !seen.has(current.id)) {
+    seen.add(current.id);
+    const parent = getNode(graph, current.parent_ids[0]);
+    if (!parent) break;
+    depth += 1;
+    current = parent;
+  }
+  return depth;
+}
+
+// Compute every metric in SPEC.md "The objective > Metrics", plus run totals.
+export function computeReport(dir) {
+  const config = readConfig(dir);
+  const graph = readGraph(dir);
+  if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
+  const papersState = readPapers(dir);
+  const usage = summarizeUsage(runPaths(dir).usage);
+
+  const active = graph.nodes.filter((n) => n.status === 'active');
+  const opens = active.filter((n) => n.kind === 'open');
+  const closes = active.filter((n) => n.kind === 'closed');
+  const gaps = opens.filter((n) => isGap(graph, n));
+  const goals = opens.filter((n) => !isGap(graph, n));
+  const band = graph.run.shape;
+
+  // Gap exposure.
+  const gapParents = new Set();
+  for (const g of gaps) for (const pid of g.parent_ids) gapParents.add(pid);
+  const covered = goals.filter((g) => gapParents.has(g.id)).length;
+  const gapCoverage = goals.length ? covered / goals.length : 0;
+  const gapDensity = goals.length ? gaps.length / goals.length : 0;
+  const statedGaps = gaps.filter((g) => g.origin === 'stated_in_paper').length;
+  const gapSupport = gaps.length ? statedGaps / gaps.length : 0;
+
+  // Interest.
+  const rejections = graph.history.filter((h) => h.action === 'reject');
+  const rejectionsByTest = {};
+  for (const r of rejections) {
+    const t = r.failed_test || 'unspecified';
+    rejectionsByTest[t] = (rejectionsByTest[t] || 0) + 1;
+  }
+  const acceptedProposals = opens.filter(
+    (o) => (o.origin === 'generated' || o.origin === 'restructure') && o.review
+  ).length;
+  const totalProposals = acceptedProposals + rejections.length;
+  const rejectionRate = totalProposals ? rejections.length / totalProposals : 0;
+  const superfluousDivisions = graph.nodes.filter((n) => n.origin === 'restructure' && n.status !== 'active').length;
+
+  const withinBand = goals.filter((o) => {
+    const c = childrenOf(graph, o.id).length;
+    return c >= band.fan_out_min && c <= band.fan_out_max;
+  }).length;
+  const fanOutFit = goals.length ? withinBand / goals.length : 0;
+
+  const leaves = active.filter((n) => (n.kind === 'closed' && n.parent_ids.length) || isGap(graph, n));
+  const depthDistribution = {};
+  let beyondMax = 0;
+  for (const leaf of leaves) {
+    const d = depthOf(graph, leaf);
+    depthDistribution[d] = (depthDistribution[d] || 0) + 1;
+    if (d > band.max_depth) beyondMax += 1;
+  }
+
+  // Empirical.
+  const questionsPerPaper = {};
+  for (const p of graph.papers) {
+    const c = p.closed_question_ids.length;
+    questionsPerPaper[c] = (questionsPerPaper[c] || 0) + 1;
+  }
+  const sharedQuestions = closes
+    .filter((c) => (c.answers || []).length >= 2)
+    .map((c) => ({ question: c.question, answer_types: c.answers.map((a) => a.answer_type) }));
+
+  const statedByKind = { explicit: 0, future_work: 0, dependency: 0, vague: 0 };
+  let statedTotal = 0;
+  const statedPerPaper = {};
+  for (const p of graph.papers) {
+    const s1 = readStage1(dir, p.id);
+    const list = (s1 && s1.stated_open_questions) || [];
+    statedPerPaper[p.id] = list.length;
+    statedTotal += list.length;
+    for (const s of list) statedByKind[s.kind] = (statedByKind[s.kind] || 0) + 1;
+  }
+  const vagueShare = statedTotal ? statedByKind.vague / statedTotal : 0;
+
+  const totals = {
+    papers_total: papersState.papers.length,
+    screened: papersState.papers.filter((p) => p.screen !== 'pending').length,
+    in_scope: papersState.papers.filter((p) => p.screen === 'in_scope').length,
+    fetched: papersState.papers.filter((p) => p.text_status === 'full_text' || p.text_status === 'abstract').length,
+    processed: papersState.papers.filter((p) => p.processed).length,
+    placed: graph.papers.length,
+    cost_total: usage.total,
+    cost_by_step: Object.fromEntries(Object.entries(usage.byStep).map(([s, v]) => [s, v.cost]))
+  };
+
+  const metrics = {
+    gap_coverage: gapCoverage,
+    gap_density: gapDensity,
+    gap_support: gapSupport,
+    rejection_rate: rejectionRate,
+    rejections_by_test: rejectionsByTest,
+    superfluous_divisions: superfluousDivisions,
+    fan_out_fit: fanOutFit,
+    depth_distribution: depthDistribution,
+    depth_beyond_max: beyondMax,
+    questions_per_paper: questionsPerPaper,
+    shared_questions: sharedQuestions,
+    stated_open_questions: { by_kind: statedByKind, total: statedTotal, vague_share: vagueShare, per_paper: statedPerPaper }
+  };
+
+  return { run: graph.run, totals, metrics, config_name: config.name };
+}
+
+function pct(x) {
+  return `${Math.round(x * 100)}%`;
+}
+
+function round2(x) {
+  return Math.round(x * 100) / 100;
+}
+
+// Render the graph as a nested bullet outline (readable for a non-technical
+// reader): goals in bold with child counts, closed questions with their papers,
+// gaps tagged, parents outside the fan-out band flagged.
+function renderOutline(graph) {
+  const band = graph.run.shape;
+  const paperById = Object.fromEntries(graph.papers.map((p) => [p.id, p]));
+  const lines = [];
+
+  const renderNode = (node, depth) => {
+    const indent = '  '.repeat(depth);
+    if (node.kind === 'open') {
+      if (isGap(graph, node)) {
+        const tag = node.origin === 'stated_in_paper' ? '[gap, stated]' : '[gap, generated]';
+        lines.push(`${indent}- ${tag} ${node.question}`);
+        return;
+      }
+      const kids = childrenOf(graph, node.id);
+      let flag = '';
+      if (kids.length < band.fan_out_min) {
+        flag = ` _(under the fan-out band ${band.fan_out_min}–${band.fan_out_max})_`;
+      } else if (kids.length > band.fan_out_max) {
+        flag = ` _(over the fan-out band ${band.fan_out_min}–${band.fan_out_max})_`;
+      }
+      const label = kids.length === 1 ? '1 child' : `${kids.length} children`;
+      lines.push(`${indent}- **${node.question}** (${label})${flag}`);
+      // Open children first, then closed leaves, for a readable shape.
+      const openKids = kids.filter((k) => k.kind === 'open');
+      const closedKids = kids.filter((k) => k.kind === 'closed');
+      for (const k of [...openKids, ...closedKids]) renderNode(k, depth + 1);
+    } else {
+      lines.push(`${indent}- ${node.question}`);
+      for (const a of node.answers || []) {
+        const p = paperById[a.paper_id];
+        const title = (p && p.title) || a.paper_id;
+        const year = p && p.published ? ` (${String(p.published).slice(0, 4)})` : '';
+        const link = p && p.link ? ` — ${p.link}` : '';
+        lines.push(`${indent}  - ${title}${year} — answer type: *${a.answer_type}*${link}`);
+      }
+    }
+  };
+
+  const roots = graph.nodes.filter(
+    (n) => n.status === 'active' && n.kind === 'open' && n.parent_ids.length === 0
+  );
+  for (const root of roots) renderNode(root, 0);
+  return lines.length ? lines.join('\n') : '_(the graph has no placed questions yet)_';
+}
+
+function renderMarkdown(graph, data) {
+  const { run, totals, metrics } = data;
+  const L = [];
+  L.push(`# Question graph report: ${run.name}`);
+  L.push('');
+  L.push(`**Field:** ${run.field}`);
+  L.push('');
+  L.push(`**Seed review:** ${run.seed_review.title} (${run.seed_review.section})`);
+  L.push('');
+  L.push(
+    `This report shows the questions a set of ${totals.placed} paper(s) answers, grouped under the ` +
+      `goals they serve, and the gaps that remain. It was produced automatically; every grouping can be checked ` +
+      `against the cited papers.`
+  );
+  L.push('');
+
+  L.push('## Summary');
+  L.push('');
+  L.push('| Measure | Value |');
+  L.push('| --- | --- |');
+  L.push(`| Papers placed into the graph | ${totals.placed} |`);
+  L.push(`| Papers screened / in scope / processed | ${totals.screened} / ${totals.in_scope} / ${totals.processed} |`);
+  L.push(`| Goals with at least one stated or suggested gap | ${pct(metrics.gap_coverage)} |`);
+  L.push(`| Gaps per goal | ${round2(metrics.gap_density)} |`);
+  L.push(`| Gaps that come from a paper (not generated) | ${pct(metrics.gap_support)} |`);
+  L.push(`| Goals within the fan-out band ${run.shape.fan_out_min}–${run.shape.fan_out_max} | ${pct(metrics.fan_out_fit)} |`);
+  L.push(`| Proposed goals rejected in review | ${pct(metrics.rejection_rate)} |`);
+  L.push(`| Questions answered by two or more papers | ${metrics.shared_questions.length} |`);
+  L.push(`| Estimated cost so far | $${round2(totals.cost_total)} |`);
+  L.push('');
+
+  L.push('## The question graph');
+  L.push('');
+  L.push(renderOutline(graph));
+  L.push('');
+
+  // Unplaced questions.
+  const unplaced = graph.nodes.filter((n) => n.status === 'unplaced');
+  L.push('## Questions that did not fit anywhere');
+  L.push('');
+  if (unplaced.length === 0) {
+    L.push('_None — every question found a home._');
+  } else {
+    for (const n of unplaced) {
+      const reason = lastReasonFor(graph, n.id);
+      L.push(`- ${n.question}${reason ? ` — ${reason}` : ''}`);
+    }
+  }
+  L.push('');
+
+  // Rejected proposals, grouped by failed test.
+  const rejections = graph.history.filter((h) => h.action === 'reject');
+  L.push('## Proposed goals the reviewer turned down');
+  L.push('');
+  if (rejections.length === 0) {
+    L.push('_None._');
+  } else {
+    const byTest = {};
+    for (const r of rejections) {
+      const t = r.failed_test || 'unspecified';
+      (byTest[t] = byTest[t] || []).push(r);
+    }
+    for (const [test, list] of Object.entries(byTest)) {
+      L.push(`**Failed the ${test} test:**`);
+      for (const r of list) {
+        const q = r.proposed_question ? `"${r.proposed_question}"` : '(a proposed goal)';
+        L.push(`- ${q} — ${r.reason}`);
+      }
+      L.push('');
+    }
+  }
+
+  // Papers.
+  L.push('## Papers');
+  L.push('');
+  if (graph.papers.length === 0) {
+    L.push('_No papers placed yet._');
+  } else {
+    L.push('| Paper | Year | Closed questions | Stated open questions |');
+    L.push('| --- | --- | --- | --- |');
+    for (const p of graph.papers) {
+      const title = p.title || p.id;
+      const titleCell = p.link ? `[${title}](${p.link})` : title;
+      const year = p.published ? String(p.published).slice(0, 4) : '';
+      const stated = metrics.stated_open_questions.per_paper[p.id] ?? 0;
+      L.push(`| ${titleCell} | ${year} | ${p.closed_question_ids.length} | ${stated} |`);
+    }
+  }
+  L.push('');
+
+  return L.join('\n') + '\n';
+}
+
+// The most recent history reason that mentions a node id.
+function lastReasonFor(graph, id) {
+  for (let i = graph.history.length - 1; i >= 0; i--) {
+    if (graph.history[i].node_ids.includes(id)) return graph.history[i].reason;
+  }
+  return null;
+}
+
+// qx report: write report.json and report.md for a run.
+export function writeReport({ dir, logger = console }) {
+  const data = computeReport(dir);
+  const graph = readGraph(dir);
+  const { reportJson, reportMd } = runPaths(dir);
+  writeFileAtomic(reportJson, JSON.stringify(data, null, 2) + '\n');
+  writeFileAtomic(reportMd, renderMarkdown(graph, data));
+  logger.log(`Wrote ${reportJson} and ${reportMd}.`);
+  return data;
+}

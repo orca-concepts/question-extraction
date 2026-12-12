@@ -19,9 +19,27 @@ export function runPaths(dir) {
     config: join(dir, 'config.json'),
     papers: join(dir, 'papers.json'),
     stage1Dir: join(dir, 'stage1'),
+    graph: join(dir, 'graph.json'),
+    reportMd: join(dir, 'report.md'),
+    reportJson: join(dir, 'report.json'),
     usage: join(dir, 'usage.jsonl'),
     cacheDir: join(dir, 'cache')
   };
+}
+
+// Read graph.json, or null if the run has not been seeded yet.
+export function readGraph(dir) {
+  const { graph } = runPaths(dir);
+  if (!existsSync(graph)) return null;
+  return readJson(graph);
+}
+
+// Read the stage 1 record for a paper id, or null if it is not extracted yet.
+export function readStage1(dir, paperId) {
+  const { stage1Dir } = runPaths(dir);
+  const path = join(stage1Dir, `${paperId}.stage1.json`);
+  if (!existsSync(path)) return null;
+  return readJson(path);
 }
 
 // Read and validate a run's config.json, failing clearly if it is absent or bad.

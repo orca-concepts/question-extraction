@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.3. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.3.1. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -40,7 +40,7 @@ Both parts work toward one objective, stated in "The objective" below: a graph t
 | Gap question | An open question with no children and no answers, placed under a parent to state a gap. It may be stated in a paper or generated. |
 | Answer type | How a paper bears on a closed question: answers it, partly answers it, reports a null result, and so on (see Definition). |
 | Evidence anchor | A pointer into the paper (section, figure or table) where the evidence for a closed question can be checked. |
-| Origin | How a node entered the graph: from the seed review, extracted from a paper, stated in a paper, generated, or created by restructuring. |
+| Origin | How a node entered the graph: from the seed review, extracted from a paper, stated in a paper, generated (written by the model and accepted in self-review), or created by restructuring. |
 | Seed review | A review article (or a section of one) that defines the scope of a graph and supplies its root questions. |
 | Run | One build of a graph from a defined corpus, with its settings, budgets and report. |
 | Self-review | A separate model pass that judges a proposed node or change against this spec before it is accepted. |
@@ -217,7 +217,8 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 6 repeat as 
 4. **Place.** For each closed question, in this order:
    1. If the graph already holds the same closed question (same meaning and scope), add the paper as another answer to it.
    2. Otherwise, place it under the most specific open question it fits.
-   3. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain and meaningfulness tests. If none passes, hold the closed question as unplaced.
+   3. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain and meaningfulness tests in self-review. If the proposal is rejected, place the closed question directly under that ancestor.
+   4. If no ancestor fits at all, hold the closed question as unplaced.
    Stated open questions are placed the same way, as gap questions, if they pass the novelty test against the graph.
 5. **Source.** For open questions below `fan_out_min` with no stated gaps, search outside the corpus for papers that answer questions under that goal, within the run's time window and sourcing budget. Found papers go through steps 2 to 4.
 6. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. Each passes the decision tests and self-review.
@@ -325,14 +326,14 @@ One file holds the whole graph for a run and is updated in place as the run proc
 | `nodes[].kind` | `open` or `closed` |
 | `nodes[].question` | The question text |
 | `nodes[].parent_ids` | Parent node identifiers; empty for roots and unplaced questions |
-| `nodes[].origin` | `seed_review`, `extracted`, `stated_in_paper`, `generated`, `restructure` |
+| `nodes[].origin` | `seed_review`, `extracted`, `stated_in_paper`, `generated` (any question written by the model and accepted in self-review: gap questions, and goal questions proposed during placement), `restructure` (intermediate questions and merge results) |
 | `nodes[].sources` | For open questions: where they were stated (paper or review identifier and anchor), if anywhere |
 | `nodes[].answers` | For closed questions: one entry per paper with `paper_id`, `answer`, `answer_type`, `evidence_anchor` |
 | `nodes[].rationale` | One sentence on why the node is here (its goal, or the gap it exposes) |
 | `nodes[].review` | Verdict (`machine_accepted`, `machine_rejected`, or a human status), the tests applied, and a one-sentence reason |
 | `nodes[].status` | `active`, `unplaced`, `merged_into:<id>`, `removed` |
 | `papers[]` | Identifier, title, link, publication date, `screen` result, `processed` flag, and the closed questions it answers |
-| `history[]` | Every change: step, action (`add_closed`, `add_answer`, `add_open`, `add_gap`, `insert_intermediate`, `merge`, `move`, `reject`), node identifiers, reason |
+| `history[]` | Every change: step, action (`add_closed`, `add_answer`, `add_open`, `add_gap`, `insert_intermediate`, `merge`, `move`, `reject`), node identifiers, reason; for rejections also the proposed question, the tests applied and the failed test. An unplaced question is recorded as `add_closed` with the node's status `unplaced`. |
 
 Rejected proposals stay in `history` but not in `nodes`, so the graph stays clean and the reasons stay inspectable.
 

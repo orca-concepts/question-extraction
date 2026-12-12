@@ -1,0 +1,123 @@
+import { createRunModel } from './usage.js';
+import { runWithRetry } from './run.js';
+import { loadPromptByName, fillPlaceholders } from './prompts.js';
+import { validateNamed } from './validate.js';
+import { getNode, childrenOf } from './graph.js';
+
+function describeNode(node) {
+  if (node.kind === 'closed') {
+    const types = (node.answers || []).map((a) => a.answer_type).join(', ');
+    return `[closed${types ? `, answers: ${types}` : ''}] ${node.question}`;
+  }
+  return `[open goal] ${node.question}`;
+}
+
+// The context block shown to the reviewer for one proposal: its parent, the
+// parent's children, the parent's own parent, and any gaps already there. The
+// proposing model's reasoning is deliberately not included.
+function buildProposalBlock(graph, p) {
+  const lines = [`ref: ${p.ref}`, `proposed open question: ${p.question}`];
+  const parent = getNode(graph, p.parentId);
+  if (!parent) {
+    lines.push(`(the proposed parent id ${p.parentId} is not in the graph)`);
+    return lines.join('\n');
+  }
+  lines.push(`parent (${parent.id}): ${parent.question}`);
+  const grandparentId = parent.parent_ids[0];
+  const grandparent = grandparentId ? getNode(graph, grandparentId) : null;
+  if (grandparent) lines.push(`parent's parent (${grandparent.id}): ${grandparent.question}`);
+  const kids = childrenOf(graph, parent.id);
+  if (kids.length) {
+    lines.push("parent's existing children:");
+    for (const k of kids) lines.push(`  - ${describeNode(k)}`);
+  } else {
+    lines.push('parent has no children yet.');
+  }
+  return lines.join('\n');
+}
+
+// Self-review a batch of proposed open questions (SPEC.md "Generated questions
+// and self-review"). A separate judge call per parent. Returns one verdict per
+// proposal: { ref, verdict, tests, failed_test, reason }.
+export async function reviewProposals({
+  graph,
+  config,
+  providerConfig,
+  proposals,
+  usagePath,
+  fetchImpl,
+  callModelImpl,
+  now = () => new Date(),
+  feedbackText = ''
+}) {
+  if (proposals.length === 0) return [];
+  const { text: template } = loadPromptByName('review');
+
+  // Batch proposals for the same parent into one review call.
+  const groups = new Map();
+  for (const p of proposals) {
+    if (!groups.has(p.parentId)) groups.set(p.parentId, []);
+    groups.get(p.parentId).push(p);
+  }
+
+  const verdicts = [];
+  for (const [parentId, group] of groups) {
+    const proposalsText = group.map((p) => buildProposalBlock(graph, p)).join('\n\n');
+    const prompt = fillPlaceholders(template, {
+      FEEDBACK: feedbackText ? `## Owner guidance\n\n${feedbackText}\n` : '',
+      PROPOSALS: proposalsText
+    });
+    const runModel = createRunModel({
+      usagePath,
+      prices: config.prices_usd_per_mtok,
+      step: 'review',
+      id: parentId,
+      maxCostUsd: config.budgets.max_cost_usd,
+      now,
+      callModelImpl
+    });
+    const result = await runWithRetry({
+      config: providerConfig,
+      basePrompt: prompt,
+      mergeFields: (parsed) => parsed,
+      validate: (record) => validateNamed(record, 'review'),
+      fetchImpl,
+      callModelImpl: runModel
+    });
+
+    if (!result.ok) {
+      for (const p of group) {
+        verdicts.push({
+          ref: p.ref,
+          verdict: 'reject',
+          tests: [],
+          failed_test: 'review_error',
+          reason: 'Self-review response was invalid after retry.'
+        });
+      }
+      continue;
+    }
+    const byRef = new Map(result.record.reviews.map((r) => [r.ref, r]));
+    for (const p of group) {
+      const r = byRef.get(p.ref);
+      if (r) {
+        verdicts.push({
+          ref: p.ref,
+          verdict: r.verdict,
+          tests: r.tests,
+          failed_test: r.failed_test || '',
+          reason: r.reason
+        });
+      } else {
+        verdicts.push({
+          ref: p.ref,
+          verdict: 'reject',
+          tests: [],
+          failed_test: 'review_error',
+          reason: 'No review was returned for this proposal.'
+        });
+      }
+    }
+  }
+  return verdicts;
+}

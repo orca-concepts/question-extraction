@@ -12,6 +12,28 @@ test('config template carries the run name', () => {
   assert.equal(configTemplate('abc').name, 'abc');
 });
 
+test('config template includes a non-empty scope', () => {
+  const config = configTemplate('myrun');
+  assert.equal(typeof config.scope, 'string');
+  assert.ok(config.scope.length > 0);
+});
+
+test('config rejects a config with no scope', () => {
+  const config = configTemplate('myrun');
+  delete config.scope;
+  const { valid, errors } = validateConfig(config);
+  assert.equal(valid, false);
+  assert.ok(errors.some((e) => /scope/.test(e)));
+});
+
+test('config rejects a model that has no price, naming the model', () => {
+  const config = configTemplate('myrun');
+  config.models.extract = 'claude-no-price-5-5';
+  const { valid, errors } = validateConfig(config);
+  assert.equal(valid, false);
+  assert.ok(errors.some((e) => /claude-no-price-5-5/.test(e)));
+});
+
 test('config rejects a missing required section', () => {
   const config = configTemplate('myrun');
   delete config.budgets;

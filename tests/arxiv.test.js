@@ -7,8 +7,13 @@ import {
   createArxivClient,
   parseAtomFeed,
   buildSearchQuery,
-  searchAllTerms
+  searchAllTerms,
+  ARXIV_USER_AGENT
 } from '../src/arxiv.js';
+
+test('the User-Agent names the orca-concepts repository URL', () => {
+  assert.ok(ARXIV_USER_AGENT.includes('https://github.com/orca-concepts/question-extraction'));
+});
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, 'fixtures');

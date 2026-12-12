@@ -104,6 +104,7 @@ export async function corpusScreen({
         continue;
       }
       const prompt = fillPlaceholders(template, {
+        SCOPE: config.scope,
         FIELD: config.field,
         SEED_TITLE: config.seed_review.title,
         SEED_SECTION: config.seed_review.section,

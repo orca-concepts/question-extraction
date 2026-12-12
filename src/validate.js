@@ -48,9 +48,32 @@ export function validateNamed(record, name) {
   return { valid, errors: valid ? [] : formatErrors(validate) };
 }
 
-// Validate a run's config.json against schema/config.schema.json.
+// Validate a graph record against schema/graph.schema.json.
+export function validateGraph(graph) {
+  return validateNamed(graph, 'graph');
+}
+
+// Config rules the schema cannot express: every model named in `models` must
+// have a price in `prices_usd_per_mtok`, so the cost limit always applies.
+export function configSemanticErrors(config) {
+  const errors = [];
+  const prices = config.prices_usd_per_mtok || {};
+  const models = config.models || {};
+  for (const [step, model] of Object.entries(models)) {
+    if (!(model in prices)) {
+      errors.push(`models.${step} is "${model}", which has no entry in prices_usd_per_mtok.`);
+    }
+  }
+  return errors;
+}
+
+// Validate a run's config.json: schema first, then the semantic checks.
 export function validateConfig(config) {
-  return validateNamed(config, 'config');
+  const { valid, errors } = validateNamed(config, 'config');
+  if (!valid) return { valid: false, errors };
+  const semantic = configSemanticErrors(config);
+  if (semantic.length) return { valid: false, errors: semantic };
+  return { valid: true, errors: [] };
 }
 
 // Stage 2 rules that the schema cannot express:

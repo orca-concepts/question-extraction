@@ -5,7 +5,7 @@ export const ARXIV_API_BASE = 'https://export.arxiv.org/api/query';
 // A descriptive User-Agent, as arXiv's API terms ask for. Names the tool and the
 // repository so arXiv can contact the operator if a run misbehaves.
 export const ARXIV_USER_AGENT =
-  'question-extraction/0.3 (+https://github.com/orcaconcepts/question-extraction)';
+  'question-extraction/0.3 (+https://github.com/orca-concepts/question-extraction)';
 
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

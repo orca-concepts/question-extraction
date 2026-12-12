@@ -1,0 +1,167 @@
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { readConfig, readPapers, readGraph, runPaths } from './runs.js';
+import { writeJsonAtomic } from './atomic.js';
+import { getRunProviderConfig } from './provider.js';
+import { createRunModel } from './usage.js';
+import { runWithRetry } from './run.js';
+import { loadPromptByName, fillPlaceholders } from './prompts.js';
+import { validateNamed } from './validate.js';
+import { createArxivClient, ARXIV_HTML_BASE, ARXIV_PDF_BASE } from './arxiv.js';
+import { htmlToText, stripReferences } from './text.js';
+import { pdfToText } from './pdf.js';
+import { computeShape } from './shape.js';
+import { createGraph, addOpen } from './graph.js';
+import { QxError } from './errors.js';
+
+const MIN_SEED_CHARS = 200;
+
+// The arXiv id from a seed review id like "arXiv:2501.16496".
+function seedArxivId(id) {
+  return String(id).replace(/^arxiv:/i, '').replace(/v\d+$/, '');
+}
+
+// Fetch the seed review's text (HTML, then PDF), cached in cache/seed.txt.
+async function fetchSeedText(dir, config, { client, fetchImpl, extractImpl, now, logger }) {
+  const { cacheDir } = runPaths(dir);
+  const cached = join(cacheDir, 'seed.txt');
+  if (existsSync(cached)) return readFileSync(cached, 'utf8');
+
+  const arxiv = client || createArxivClient({ fetchImpl, now: () => now().getTime() });
+  const id = seedArxivId(config.seed_review.id);
+  let text = null;
+  try {
+    text = stripReferences(htmlToText(await arxiv.request(`${ARXIV_HTML_BASE}/${id}`)));
+    if (text.trim().length < MIN_SEED_CHARS) text = null;
+  } catch (err) {
+    logger.error(`Seed HTML fetch failed: ${err.message}`);
+  }
+  if (!text) {
+    try {
+      const bytes = await arxiv.requestBytes(`${ARXIV_PDF_BASE}/${id}`);
+      text = stripReferences(await pdfToText(bytes, { extractImpl }));
+      if (text.trim().length < MIN_SEED_CHARS) text = null;
+    } catch (err) {
+      logger.error(`Seed PDF fetch failed: ${err.message}`);
+    }
+  }
+  if (!text) {
+    throw new QxError(`Could not fetch the seed review text for ${config.seed_review.id}.`);
+  }
+  mkdirSync(cacheDir, { recursive: true });
+  writeFileSync(cached, text);
+  return text;
+}
+
+// qx seed: read the seed review section, create root and open questions, compute
+// the fan-out band and max depth, and write graph.json. Refuses to overwrite an
+// existing graph unless force is set.
+export async function seedRun({
+  dir,
+  env = process.env,
+  fetchImpl,
+  callModelImpl,
+  client,
+  seedText,
+  extractImpl,
+  force = false,
+  now = () => new Date(),
+  logger = console
+}) {
+  const config = readConfig(dir);
+  const state = readPapers(dir);
+  const { config: configPath, graph: graphPath } = runPaths(dir);
+
+  if (readGraph(dir) && !force) {
+    throw new QxError('This run already has a graph.json. Re-seed with --force to replace it.');
+  }
+
+  const text = seedText ?? (await fetchSeedText(dir, config, { client, fetchImpl, extractImpl, now, logger }));
+
+  const providerConfig = getRunProviderConfig(env, config.models.judge);
+  const { text: template } = loadPromptByName('seed');
+  const prompt = fillPlaceholders(template, {
+    FIELD: config.field,
+    SCOPE: config.scope,
+    SEED_TITLE: config.seed_review.title,
+    SEED_SECTION: config.seed_review.section,
+    SEED_TEXT: text
+  });
+  const runModel = createRunModel({
+    usagePath: runPaths(dir).usage,
+    prices: config.prices_usd_per_mtok,
+    step: 'seed',
+    id: config.seed_review.id,
+    maxCostUsd: config.budgets.max_cost_usd,
+    now,
+    callModelImpl
+  });
+  const result = await runWithRetry({
+    config: providerConfig,
+    basePrompt: prompt,
+    mergeFields: (parsed) => parsed,
+    validate: (record) => validateNamed(record, 'seed'),
+    fetchImpl,
+    callModelImpl: runModel
+  });
+  if (!result.ok) {
+    throw new QxError(`Seed failed after retry: ${result.errors.join('; ')}`);
+  }
+
+  const { roots } = result.record;
+  const nPapers = state.papers.filter((p) => p.screen === 'in_scope').length;
+  const citedCounts = roots.flatMap((r) => r.children.map((c) => c.cited_papers));
+  const shape = computeShape(config.shape, { citedCounts, nPapers, nRoots: roots.length });
+
+  // Persist any newly computed shape values back to config.json.
+  config.shape = shape;
+  writeJsonAtomic(configPath, config);
+
+  const graph = createGraph({
+    name: config.name,
+    field: config.field,
+    seed_review: config.seed_review,
+    window: config.window,
+    shape
+  });
+  const review = { verdict: 'machine_accepted', tests: [], reason: 'From the seed review.' };
+  let rootCount = 0;
+  let openCount = 0;
+  for (const root of roots) {
+    const rootId = addOpen(
+      graph,
+      {
+        question: root.question,
+        parentIds: [],
+        origin: 'seed_review',
+        sources: [{ source_id: config.seed_review.id, anchor: root.anchor || config.seed_review.section }],
+        rationale: 'Root goal from the seed review section.',
+        review
+      },
+      { step: 'seed', reason: 'Root question from the seed review.' }
+    );
+    rootCount += 1;
+    for (const child of root.children) {
+      addOpen(
+        graph,
+        {
+          question: child.question,
+          parentIds: [rootId],
+          origin: 'seed_review',
+          sources: [{ source_id: config.seed_review.id, anchor: child.anchor || config.seed_review.section }],
+          rationale: 'Open goal stated under its root by the seed review.',
+          review
+        },
+        { step: 'seed', reason: 'Open question stated by the seed review.' }
+      );
+      openCount += 1;
+    }
+  }
+
+  writeJsonAtomic(graphPath, graph);
+  logger.log(
+    `Seeded ${rootCount} root(s) and ${openCount} open question(s); ` +
+      `fan-out band ${shape.fan_out_min}–${shape.fan_out_max}, max depth ${shape.max_depth}.`
+  );
+  return { rootCount, openCount, shape, graph };
+}

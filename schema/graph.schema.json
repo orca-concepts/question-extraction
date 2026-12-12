@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/graph.schema.json",
+  "title": "Graph record (one per run)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run", "nodes", "papers", "history"],
+  "$defs": {
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paper_id", "answer", "answer_type", "evidence_anchor"],
+      "properties": {
+        "paper_id": { "type": "string" },
+        "answer": { "type": "string" },
+        "answer_type": {
+          "type": "string",
+          "enum": ["direct", "partial", "null", "method", "replication", "dispute", "theoretical"]
+        },
+        "evidence_anchor": { "type": "string" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "anchor"],
+      "properties": {
+        "source_id": { "type": "string" },
+        "anchor": { "type": "string" }
+      }
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["test", "pass"],
+      "properties": {
+        "test": { "type": "string" },
+        "pass": { "type": "boolean" }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "tests", "reason"],
+      "properties": {
+        "verdict": { "type": "string" },
+        "tests": { "type": "array", "items": { "$ref": "#/$defs/test" } },
+        "reason": { "type": "string" }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "question", "parent_ids", "origin", "rationale", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[oc][0-9]+$" },
+        "kind": { "type": "string", "enum": ["open", "closed"] },
+        "question": { "type": "string" },
+        "parent_ids": { "type": "array", "items": { "type": "string" } },
+        "origin": {
+          "type": "string",
+          "enum": ["seed_review", "extracted", "stated_in_paper", "generated", "restructure"]
+        },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
+        "answers": { "type": "array", "items": { "$ref": "#/$defs/answer" } },
+        "rationale": { "type": "string" },
+        "review": { "$ref": "#/$defs/review" },
+        "status": {
+          "type": "string",
+          "pattern": "^(active|unplaced|removed|merged_into:[oc][0-9]+)$"
+        }
+      }
+    },
+    "paper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "link", "published", "screen", "processed", "closed_question_ids"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": ["string", "null"] },
+        "link": { "type": ["string", "null"] },
+        "published": { "type": ["string", "null"] },
+        "screen": { "type": "string" },
+        "processed": { "type": "boolean" },
+        "closed_question_ids": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "history_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "action", "node_ids", "reason"],
+      "properties": {
+        "step": { "type": "string" },
+        "action": {
+          "type": "string",
+          "enum": [
+            "add_closed",
+            "add_answer",
+            "add_open",
+            "add_gap",
+            "insert_intermediate",
+            "merge",
+            "move",
+            "reject"
+          ]
+        },
+        "node_ids": { "type": "array", "items": { "type": "string" } },
+        "reason": { "type": "string" },
+        "failed_test": { "type": "string" },
+        "proposed_question": { "type": "string" },
+        "tests": { "type": "array", "items": { "$ref": "#/$defs/test" } }
+      }
+    }
+  },
+  "properties": {
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "field", "seed_review", "window", "shape", "framework_version"],
+      "properties": {
+        "name": { "type": "string" },
+        "field": { "type": "string" },
+        "seed_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "title", "url", "section"],
+          "properties": {
+            "id": { "type": "string" },
+            "title": { "type": "string" },
+            "url": { "type": "string" },
+            "section": { "type": "string" }
+          }
+        },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": {
+            "from": { "type": "string" },
+            "to": { "type": "string" }
+          }
+        },
+        "shape": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fan_out_min", "fan_out_max", "max_depth"],
+          "properties": {
+            "fan_out_min": { "type": "integer" },
+            "fan_out_max": { "type": "integer" },
+            "max_depth": { "type": "integer" }
+          }
+        },
+        "framework_version": { "type": "string" }
+      }
+    },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "papers": { "type": "array", "items": { "$ref": "#/$defs/paper" } },
+    "history": { "type": "array", "items": { "$ref": "#/$defs/history_entry" } }
+  }
+}

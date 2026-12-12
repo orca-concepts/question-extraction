@@ -8,6 +8,9 @@ import { runDirFor } from './runs.js';
 import { initRun } from './init.js';
 import { corpusSearch, corpusScreen, corpusFetch, corpusStatus } from './corpus.js';
 import { extractRun } from './extract-run.js';
+import { seedRun } from './seed.js';
+import { placeRun } from './place.js';
+import { writeReport } from './report.js';
 import { reportCost } from './cost.js';
 
 const USAGE = `qx — closed question extraction
@@ -24,6 +27,9 @@ Run mode (corpus in runs/<name>/):
   qx corpus fetch <run>          fetch full text (HTML, then PDF, then abstract)
   qx corpus status <run>         counts by screen result and text status
   qx extract-run <run>           extract every fetched, unprocessed paper
+  qx seed <run> [--force]        create root and open questions from the seed review
+  qx place <run>                 file each paper's questions into the graph
+  qx report <run>                write report.md and report.json
   qx cost <run>                  recorded cost totals by step and model
 
 Provider (not needed for --dry-run or validate) is read from the environment:
@@ -128,6 +134,27 @@ async function main(argv) {
     const name = positionals[0];
     if (!name) throw new QxError('extract-run needs a <run> name.');
     await extractRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'seed') {
+    const name = positionals[0];
+    if (!name) throw new QxError('seed needs a <run> name.');
+    await seedRun({ dir: runDirFor(name), force: Boolean(flags.force) });
+    return 0;
+  }
+
+  if (command === 'place') {
+    const name = positionals[0];
+    if (!name) throw new QxError('place needs a <run> name.');
+    await placeRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'report') {
+    const name = positionals[0];
+    if (!name) throw new QxError('report needs a <run> name.');
+    writeReport({ dir: runDirFor(name) });
     return 0;
   }
 

@@ -175,7 +175,18 @@ Write `report.json` with every metric in SPEC.md "The objective > Metrics", plus
 4. Rejected proposals grouped by failed test, with reasons.
 5. A list of papers with the number of closed and stated open questions each yielded.
 
+### B6. Fixes from the Phase B review (do these before the pilot run)
+
+- **The graph outline must show the hierarchy.** `buildGraphOutline` in `src/place.js` currently lists nodes flat, so the place model cannot see which open question sits under which, or pick "the most specific" one. Make it an indented tree from the roots down: each line `id · kind · child count · question`, children indented under their parent, a node with several parents shown under each, gap questions marked `[gap]`, closed questions with their answer types. Unplaced nodes are listed separately at the end. Move the function to `src/graph.js` so Phase C reuses it, and test it on a three-level fixture.
+- **One failed paper must not stop the run.** If the place call for a paper fails after its retry, record the paper in `graph.papers` with `processed: false` and a `place_error` message, log it, and continue with the next paper. `qx place` retries papers with a `place_error` on its next invocation. The report lists them.
+- **The reviewer needs the shape.** `prompts/review.md` adds the **Shape** test (SPEC.md "Decision tests"), and each proposal's context includes the parent's depth, the run's fan-out band and `max_depth`. Bump it to `prompt_version: 0.2`.
+- **SPEC.md is now v0.3.1:** `generated` covers goal questions proposed during placement (the current behavior), history rejections carry the proposed question and tests (the current behavior), and a rejected proposal places the closed question under the ancestor (the current behavior). Check that the graph schema's descriptions match.
+
 ## Phase C: restructure, gaps, sourcing, feedback, `qx run`
+
+### C0. Before starting Phase C
+
+Read the pilot run's `report.md` and `feedback.md` if the developer points you to them; they may change priorities.
 
 ### C1. Restructure (`qx restructure <run>`, `prompts/restructure.md`)
 

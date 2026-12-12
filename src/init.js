@@ -11,6 +11,13 @@ export function configTemplate(name) {
   return {
     name,
     field: 'Mechanistic interpretability',
+    scope:
+      "Methods that decompose a neural network's activations or parameters into more interpretable parts: " +
+      'sparse dictionary learning (sparse autoencoders, transcoders, crosscoders), dimensionality reduction, ' +
+      'parameter decomposition, the theory of superposition and of decomposition methods, and models built to ' +
+      'be easier to decompose (intrinsic interpretability). Includes evaluations, comparisons and analyses of ' +
+      'these methods. Excludes interpretability work that does not decompose the model, such as probing for a ' +
+      'predefined concept or input attribution maps.',
     seed_review: {
       id: 'arXiv:2501.16496',
       title: 'Open Problems in Mechanistic Interpretability',

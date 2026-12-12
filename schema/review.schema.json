@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/review.schema.json",
+  "title": "Self-review verdicts for proposed questions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reviews"],
+  "properties": {
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "verdict", "tests", "reason"],
+        "properties": {
+          "ref": { "type": "string" },
+          "verdict": { "type": "string", "enum": ["accept", "reject"] },
+          "tests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["test", "pass"],
+              "properties": {
+                "test": { "type": "string" },
+                "pass": { "type": "boolean" }
+              }
+            }
+          },
+          "failed_test": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

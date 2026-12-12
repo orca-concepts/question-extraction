@@ -4,10 +4,15 @@
   "title": "Run configuration",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "field", "seed_review", "window", "search", "shape", "budgets", "models"],
+  "required": ["name", "field", "scope", "seed_review", "window", "search", "shape", "budgets", "models"],
   "properties": {
     "name": { "type": "string", "minLength": 1 },
     "field": { "type": "string", "minLength": 1 },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Plain-language statement of what the run covers and excludes; the main criterion for the relevance screen."
+    },
     "seed_review": {
       "type": "object",
       "additionalProperties": false,

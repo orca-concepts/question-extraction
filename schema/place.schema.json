@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/place.schema.json",
+  "title": "Placement decisions for one paper",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decisions"],
+  "properties": {
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "decision"],
+        "properties": {
+          "ref": { "type": "string" },
+          "decision": {
+            "type": "string",
+            "enum": ["same_as", "place_under", "propose_open", "unplaced", "skip"]
+          },
+          "target_id": { "type": "string" },
+          "question": { "type": "string" },
+          "parent_id": { "type": "string" },
+          "rationale": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

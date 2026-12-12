@@ -19,19 +19,23 @@
 ## Layout
 
 - `schema/` — JSON Schemas (draft 2020-12): `stage1`, `stage2`, `config` (a run's
-  `config.json`), and `screen` (the relevance-screen response).
+  `config.json`), `screen` (relevance-screen response), `graph` (the graph
+  record), and the graph-mode step responses `seed`, `place` and `review`.
 - `prompts/` — standalone, paste-ready prompts with `{{PLACEHOLDER}}` fields and a
-  `prompt_version` (`stage1`, `stage2`, `screen`).
+  `prompt_version` (`stage1`, `stage2`, `screen`, `seed`, `place`, `review`).
 - `src/` — the `qx` CLI and modules. Batch mode: `extract`, `group`, `validate`.
-  Run mode: `init`, `corpus search|screen|fetch|status`, `extract-run`, `cost`.
-  Supporting modules: provider selection and token usage (`provider.js`), prompt
-  filling, response parsing, validation, the retry runner (`run.js`), run-folder
-  helpers (`runs.js`), atomic writes (`atomic.js`), the rate-limited arXiv client
-  (`arxiv.js`), HTML/PDF text conversion (`text.js`, `pdf.js`), and cost tracking
-  (`usage.js`, `cost.js`).
+  Run mode: `init`, `corpus search|screen|fetch|status`, `extract-run`, `seed`,
+  `place`, `report`, `cost`. Supporting modules: provider selection and token
+  usage (`provider.js`), prompt filling, response parsing, validation, the retry
+  runner (`run.js`), run-folder helpers (`runs.js`), atomic writes (`atomic.js`),
+  the rate-limited arXiv client (`arxiv.js`), HTML/PDF text conversion
+  (`text.js`, `pdf.js`), cost tracking (`usage.js`, `cost.js`), the graph record
+  and its operations (`graph.js`), shape computation (`shape.js`), and the
+  seed/place/self-review/report steps (`seed.js`, `place.js`, `review.js`,
+  `report.js`).
 - `runs/<name>/` — one corpus run: `config.json`, `papers.json`,
-  `stage1/<id>.stage1.json`, `usage.jsonl`, and a git-ignored `cache/` of
-  downloaded paper text. Later phases add `graph.json` and the report. Paper ids
+  `stage1/<id>.stage1.json`, `graph.json`, `report.md`/`report.json`,
+  `usage.jsonl`, and a git-ignored `cache/` of downloaded paper text. Paper ids
   are filesystem-safe (`arxiv-2501.16496`, version suffix dropped).
 - `skill/closed-question-extraction/` — the Agent Skill.
 - `examples/` — a fictional paper plus hand-written stage 1 / stage 2 records.
