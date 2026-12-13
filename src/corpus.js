@@ -4,7 +4,7 @@ import { readConfig, readPapers, runPaths, arxivPaperId } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import {
   createArxivClient,
-  searchAllTerms,
+  searchTerm,
   ARXIV_HTML_BASE,
   ARXIV_PDF_BASE
 } from './arxiv.js';
@@ -49,30 +49,34 @@ export async function corpusSearch({
   const config = readConfig(dir);
   const { papers: papersPath } = runPaths(dir);
   const state = readPapers(dir);
-  const arxiv = client || createArxivClient({ fetchImpl, now: () => now().getTime() });
-
-  const entries = await searchAllTerms(arxiv, {
-    categories: config.search.categories,
-    terms: config.search.terms,
-    from: config.window.from,
-    to: config.window.to
-  });
+  const arxiv = client || createArxivClient({ fetchImpl, now: () => now().getTime(), logger });
 
   const known = new Set(state.papers.map((p) => p.id));
   let added = 0;
-  for (const entry of entries) {
-    const record = newPaperRecord(entry);
-    if (known.has(record.id)) continue;
-    // Keep only candidates published inside the window (a guard beyond the query).
-    if (entry.published && (entry.published < config.window.from || entry.published > config.window.to)) {
-      continue;
+  // Search one term at a time and save progress after each, so an interrupted
+  // search keeps everything found so far. Re-running simply re-queries and adds
+  // only new candidates.
+  for (const term of config.search.terms) {
+    const entries = await searchTerm(arxiv, {
+      categories: config.search.categories,
+      term,
+      from: config.window.from,
+      to: config.window.to
+    });
+    for (const entry of entries) {
+      const record = newPaperRecord(entry);
+      if (known.has(record.id)) continue;
+      // Keep only candidates published inside the window (a guard beyond the query).
+      if (entry.published && (entry.published < config.window.from || entry.published > config.window.to)) {
+        continue;
+      }
+      state.papers.push(record);
+      known.add(record.id);
+      added += 1;
     }
-    state.papers.push(record);
-    known.add(record.id);
-    added += 1;
+    writeJsonAtomic(papersPath, state);
   }
 
-  writeJsonAtomic(papersPath, state);
   logger.log(`Added ${added} new candidate(s); ${state.papers.length} total.`);
   return { added, total: state.papers.length };
 }

@@ -121,14 +121,86 @@ test('requestBytes returns the response body as bytes', async () => {
   assert.deepEqual([...bytes], [1, 2, 3]);
 });
 
-test('a non-ok arXiv response rejects but keeps the client usable', async () => {
+test('a non-retryable arXiv response rejects but keeps the client usable', async () => {
   let calls = 0;
   const fetchImpl = async () => {
     calls += 1;
-    if (calls === 1) return { ok: false, status: 503 };
+    if (calls === 1) return { ok: false, status: 404 };
     return { ok: true, text: async () => 'ok' };
   };
   const client = createArxivClient({ fetchImpl, now: () => 0, sleep: async () => {} });
-  await assert.rejects(() => client.request('u1'), /HTTP 503/);
+  await assert.rejects(() => client.request('u1'), /HTTP 404/);
   assert.equal(await client.request('u2'), 'ok');
+});
+
+// A fake clock whose sleep advances time, recording every wait, plus a logger
+// that captures the slow-down messages.
+function throttleHarness(responses) {
+  let clock = 0;
+  const sleeps = [];
+  const logs = [];
+  let calls = 0;
+  const fetchImpl = async () => {
+    const r = responses[Math.min(calls, responses.length - 1)];
+    calls += 1;
+    return r;
+  };
+  const client = createArxivClient({
+    fetchImpl,
+    now: () => clock,
+    sleep: async (ms) => {
+      sleeps.push(ms);
+      clock += ms;
+    },
+    logger: { log: (m) => logs.push(m) }
+  });
+  return { client, sleeps, logs, get calls() { return calls; } };
+}
+
+const ok = { ok: true, text: async () => 'ok' };
+function throttled(status, retryAfter) {
+  const headers = retryAfter == null ? undefined : { get: (n) => (n.toLowerCase() === 'retry-after' ? String(retryAfter) : null) };
+  return { ok: false, status, headers };
+}
+
+test('429 with a Retry-After header waits that many seconds, then retries', async () => {
+  const h = throttleHarness([throttled(429, 17), ok]);
+  const result = await h.client.request('u');
+  assert.equal(result, 'ok');
+  assert.deepEqual(h.sleeps, [17000]);
+  assert.equal(h.calls, 2);
+  assert.ok(h.logs.some((l) => /waiting 17 s before retrying/.test(l)));
+});
+
+test('429 without Retry-After follows the 30/60/120/240 backoff sequence', async () => {
+  const h = throttleHarness([throttled(429), throttled(429), throttled(429), throttled(429), ok]);
+  const result = await h.client.request('u');
+  assert.equal(result, 'ok');
+  assert.deepEqual(h.sleeps, [30000, 60000, 120000, 240000]);
+  assert.equal(h.calls, 5);
+});
+
+test('a request succeeds after two 429s', async () => {
+  const h = throttleHarness([throttled(429), throttled(429), ok]);
+  const result = await h.client.request('u');
+  assert.equal(result, 'ok');
+  assert.deepEqual(h.sleeps, [30000, 60000]);
+  assert.equal(h.calls, 3);
+});
+
+test('a 503 is retried the same way as a 429', async () => {
+  const h = throttleHarness([throttled(503), ok]);
+  const result = await h.client.request('u');
+  assert.equal(result, 'ok');
+  assert.deepEqual(h.sleeps, [30000]);
+  assert.equal(h.calls, 2);
+  assert.ok(h.logs.some((l) => /waiting 30 s before retrying/.test(l)));
+});
+
+test('a request gives up after 5 retries with an error naming the status', async () => {
+  const h = throttleHarness([throttled(429)]); // always throttled
+  await assert.rejects(() => h.client.request('u'), /HTTP 429 after 5 retries/);
+  // Five backoff waits (the sequence doubles), six fetch attempts in all.
+  assert.deepEqual(h.sleeps, [30000, 60000, 120000, 240000, 480000]);
+  assert.equal(h.calls, 6);
 });

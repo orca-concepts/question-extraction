@@ -9,17 +9,41 @@ export const ARXIV_USER_AGENT =
 
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// arXiv throttles with 429 (too many requests) and 503 (temporarily
+// unavailable); both mean "slow down and try again".
+const RETRYABLE_STATUSES = new Set([429, 503]);
+const MAX_RETRIES = 5;
+
+// Read a response header, tolerating both a Headers object and a plain object.
+function getHeader(res, name) {
+  const headers = res.headers;
+  if (!headers) return null;
+  if (typeof headers.get === 'function') return headers.get(name);
+  return headers[name] ?? headers[name.toLowerCase()] ?? null;
+}
+
+// The Retry-After value in whole seconds, or null if absent or not a number.
+function retryAfterSeconds(res) {
+  const raw = getHeader(res, 'retry-after');
+  if (raw == null) return null;
+  const seconds = Number(raw);
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+}
+
 // A rate-limited arXiv client: at most one request every `minIntervalMs` (3s by
 // default), and only one connection at a time (requests are serialized through a
-// promise chain). `fetchImpl`, `now` and `sleep` are injectable so tests drive a
-// fake clock with no real network.
+// promise chain). On a 429 or 503 it waits and retries the same request, honoring
+// a Retry-After header or else backing off 30/60/120/240/480 s, up to
+// `MAX_RETRIES` retries. `fetchImpl`, `now` and `sleep` are injectable so tests
+// drive a fake clock with no real network.
 export function createArxivClient({
   fetchImpl = globalThis.fetch,
   now = () => Date.now(),
   sleep = defaultSleep,
   minIntervalMs = 3000,
   userAgent = ARXIV_USER_AGENT,
-  base = ARXIV_API_BASE
+  base = ARXIV_API_BASE,
+  logger = console
 } = {}) {
   if (typeof fetchImpl !== 'function') {
     throw new QxError('No fetch implementation available (Node 18+ provides a global fetch).');
@@ -28,18 +52,31 @@ export function createArxivClient({
   let lastRequestAt = -Infinity;
 
   // Serialize `fn` behind the rate limit and the single-connection guarantee:
-  // wait out the interval, mark the time, run `fn`, and read its body before the
-  // next request is allowed to start.
+  // every attempt (including a retry) waits out the interval, marks the time,
+  // and runs `fn`; the body is read before the next request is allowed to start.
   function schedule(url, read) {
     const task = chain.then(async () => {
-      const wait = minIntervalMs - (now() - lastRequestAt);
-      if (wait > 0) await sleep(wait);
-      lastRequestAt = now();
-      const res = await fetchImpl(url, { headers: { 'User-Agent': userAgent } });
-      if (!res.ok) {
+      let retries = 0;
+      for (;;) {
+        const wait = minIntervalMs - (now() - lastRequestAt);
+        if (wait > 0) await sleep(wait);
+        lastRequestAt = now();
+        const res = await fetchImpl(url, { headers: { 'User-Agent': userAgent } });
+        if (res.ok) return read(res);
+
+        if (RETRYABLE_STATUSES.has(res.status) && retries < MAX_RETRIES) {
+          // Honor Retry-After if present, else back off 30, 60, 120, 240, 480 s.
+          const seconds = retryAfterSeconds(res) ?? 30 * 2 ** retries;
+          retries += 1;
+          logger.log(`arXiv asked us to slow down; waiting ${seconds} s before retrying.`);
+          await sleep(seconds * 1000);
+          continue;
+        }
+        if (RETRYABLE_STATUSES.has(res.status)) {
+          throw new QxError(`arXiv request failed with HTTP ${res.status} after ${MAX_RETRIES} retries.`);
+        }
         throw new QxError(`arXiv request failed with HTTP ${res.status}.`);
       }
-      return read(res);
     });
     // Keep the chain alive even if this request rejects, so later ones still run.
     chain = task.then(
@@ -94,6 +131,20 @@ function toArxivDate(isoDate, time) {
   return isoDate.replaceAll('-', '') + time;
 }
 
+// Search one term across all its pages, returning its entries in order.
+export async function searchTerm(client, { categories, term, from, to, pageSize = 100 }) {
+  const query = buildSearchQuery({ categories, term, from, to });
+  const entries = [];
+  let start = 0;
+  for (;;) {
+    const { totalResults, entries: page } = await client.searchPage(query, { start, pageSize });
+    entries.push(...page);
+    start += page.length;
+    if (page.length === 0 || start >= totalResults) break;
+  }
+  return entries;
+}
+
 // Search every term across all pages, merging and de-duplicating by arXiv id.
 // Returns the list of unique candidate entries.
 export async function searchAllTerms(
@@ -102,17 +153,9 @@ export async function searchAllTerms(
 ) {
   const byId = new Map();
   for (const term of terms) {
-    let start = 0;
-    for (;;) {
-      const { totalResults, entries } = await client.searchPage(
-        buildSearchQuery({ categories, term, from, to }),
-        { start, pageSize }
-      );
-      for (const entry of entries) {
-        if (!byId.has(entry.arxiv_id)) byId.set(entry.arxiv_id, entry);
-      }
-      start += entries.length;
-      if (entries.length === 0 || start >= totalResults) break;
+    const entries = await searchTerm(client, { categories, term, from, to, pageSize });
+    for (const entry of entries) {
+      if (!byId.has(entry.arxiv_id)) byId.set(entry.arxiv_id, entry);
     }
   }
   return [...byId.values()];

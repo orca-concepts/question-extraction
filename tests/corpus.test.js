@@ -8,7 +8,8 @@ import { initRun } from '../src/init.js';
 import { corpusSearch, corpusScreen, corpusFetch, corpusStatus } from '../src/corpus.js';
 import { extractRun } from '../src/extract-run.js';
 import { createArxivClient } from '../src/arxiv.js';
-import { readPapers } from '../src/runs.js';
+import { readPapers, readConfig, runPaths } from '../src/runs.js';
+import { writeJsonAtomic } from '../src/atomic.js';
 import { appendUsage } from '../src/usage.js';
 import { QxError } from '../src/errors.js';
 
@@ -52,6 +53,47 @@ test('corpus search records de-duplicated candidates, and re-running adds nothin
     const papers = readPapers(dir).papers;
     assert.equal(papers[0].id, 'arxiv-2501.00001');
     assert.equal(papers[0].screen, 'pending');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('corpus search saves progress after each term, so a later term failing keeps what was found', async () => {
+  const { base, dir } = setupRun();
+  try {
+    const config = readConfig(dir);
+    config.search.terms = ['alpha', 'beta'];
+    writeJsonAtomic(runPaths(dir).config, config);
+
+    // 'alpha' returns one paper; 'beta' fails (as the client would after exhausting retries).
+    const fakeClient = {
+      searchPage: async (query) => {
+        if (query.includes('"beta"')) {
+          throw new QxError('arXiv request failed with HTTP 503 after 5 retries.');
+        }
+        return {
+          totalResults: 1,
+          entries: [
+            {
+              arxiv_id: '2501.09999',
+              title: 'Alpha paper',
+              abstract: 'a',
+              authors: [],
+              published: '2025-06-01',
+              primary_category: 'cs.LG',
+              url: 'https://arxiv.org/abs/2501.09999'
+            }
+          ]
+        };
+      }
+    };
+
+    await assert.rejects(() => corpusSearch({ dir, client: fakeClient, logger: silent }), /HTTP 503/);
+
+    // 'alpha' finished and was saved before 'beta' failed.
+    const papers = readPapers(dir).papers;
+    assert.equal(papers.length, 1);
+    assert.equal(papers[0].id, 'arxiv-2501.09999');
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
