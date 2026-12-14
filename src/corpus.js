@@ -17,9 +17,19 @@ import { runWithRetry } from './run.js';
 import { validateNamed } from './validate.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 
+// Build the search-source client for a run unless one is injected (tests inject a
+// fake). Shared by `corpus search` and `source`.
+export function buildSearchClient(source, { client, fetchImpl, env = process.env, now = () => new Date(), logger = console }) {
+  if (client) return client;
+  if (source === 'openalex') {
+    return createOpenAlexClient({ fetchImpl, now: () => now().getTime(), apiKey: getOpenAlexApiKey(env), logger });
+  }
+  return createArxivClient({ fetchImpl, now: () => now().getTime(), logger });
+}
+
 // A new paper record from a search entry, before screening or fetching. Works
 // for both arXiv and OpenAlex entries (OpenAlex entries carry `found_via`).
-function newPaperRecord(entry) {
+export function newPaperRecord(entry) {
   const record = {
     id: arxivPaperId(entry.arxiv_id),
     arxiv_id: entry.arxiv_id,
@@ -44,7 +54,7 @@ function newPaperRecord(entry) {
 // Search one term from the configured source. Returns the candidate entries, how
 // many works were found, how many were skipped for no arXiv id, and how many were
 // skipped for being outside the configured OpenAlex fields.
-async function searchOneTerm(source, client, { term, categories, from, to, fields }) {
+export async function searchOneTerm(source, client, { term, categories, from, to, fields }) {
   if (source === 'openalex') {
     return openAlexSearchTerm(client, { term, from, to, fields });
   }
@@ -54,7 +64,7 @@ async function searchOneTerm(source, client, { term, categories, from, to, field
 
 // A candidate passes the pre-filter when required_terms is empty, or its title or
 // abstract contains at least one required term (case-insensitive).
-function passesRequiredTerms(record, requiredTerms) {
+export function passesRequiredTerms(record, requiredTerms) {
   if (!requiredTerms || requiredTerms.length === 0) return true;
   const text = `${record.title || ''} ${record.abstract || ''}`.toLowerCase();
   return requiredTerms.some((t) => text.includes(String(t).toLowerCase()));
@@ -98,13 +108,7 @@ export async function corpusSearch({
   const { papers: papersPath } = runPaths(dir);
   const state = readPapers(dir);
   const source = config.search.source;
-
-  // Build the source client unless one is injected (tests inject a fake).
-  const searchClient =
-    client ||
-    (source === 'openalex'
-      ? createOpenAlexClient({ fetchImpl, now: () => now().getTime(), apiKey: getOpenAlexApiKey(env), logger })
-      : createArxivClient({ fetchImpl, now: () => now().getTime(), logger }));
+  const searchClient = buildSearchClient(source, { client, fetchImpl, env, now, logger });
 
   const fields = config.search.openalex_fields || [];
   const requiredTerms = config.search.required_terms || [];

@@ -1,19 +1,24 @@
 ---
-prompt_version: 0.3
+prompt_version: 0.4
 stage: review
 framework: Closed Question Extraction Framework
 ---
 
 # Self-review — judge proposed additions to the graph
 
-You are an independent reviewer. Another model proposed one or more additions to a
-question graph. You do **not** see its reasoning. Each proposal is one of two
-kinds (stated as `proposal kind` in its block):
+You are an independent reviewer. Another model proposed one or more additions to or
+changes in a question graph. You do **not** see its reasoning. Each proposal states
+its `proposal kind`:
 
 - a **goal** — a new open (goal) question proposed to hold one or more closed
   questions a paper answers;
-- a **gap** — a question a paper states as still unanswered, proposed as a gap
-  question under an existing goal.
+- a **gap** — a question stated or generated as still unanswered, proposed as a gap
+  question under an existing goal;
+- an **intermediate** — a new open question grouping some of a parent's existing
+  children under a narrower shared goal (restructure);
+- a **merge** — folding one near-duplicate open question into another, or several
+  same-paper closed siblings into one closed question (restructure);
+- a **move** — refiling a question under a goal it fits better (restructure).
 
 Judge each proposal against the tests that apply to its kind, and accept or reject
 it with a one-sentence reason.
@@ -27,8 +32,11 @@ Apply each test that applies to the proposal's kind, and mark it pass or fail:
 
 - **Fit** (goals and gaps) — answering questions under the proposal would advance
   its parent's goal.
-- **Gap gain** (goals) — the proposal makes at least one gap visible that was
-  **not** visible from the parent's existing children.
+- **Gap gain** (goals, intermediates, merges, moves) — the change makes at least
+  one gap visible that was **not** visible before. For an intermediate: grouping
+  the named children exposes something the full list hid. For a merge of closed
+  siblings: they truly serve one goal (the divergence test), so one question is
+  more honest than several. For a move: the question fits the new goal better.
 - **Meaningfulness** (goals and gaps) — a researcher in the field would find it a
   worthwhile goal to pursue, not a relabeling of something already in the graph.
 - **Novelty** (goals and gaps) — the graph does not already state or answer this
@@ -37,13 +45,15 @@ Apply each test that applies to the proposal's kind, and mark it pass or fail:
 - **Actionability** (gaps) — a research project *outside the paper's own team*
   could plausibly take it up, either directly (as a future closed question) or by
   decomposing it further.
-- **Shape** (goals) — judge the proposal **against what happens without it**. The
-  context gives the parent's depth, the run's fan-out band and its `max_depth`. A
-  goal proposed to hold a question that would **otherwise go under the same parent**
-  does **not** fail the shape test just because that parent is already over the
-  fan-out band — the parent is over-full either way, so judge the goal on whether
-  it exposes a gap. Fail shape only when the proposal pushes a branch past
-  `max_depth`, or adds a level that exposes no gap.
+- **Shape** (goals, intermediates, merges, moves) — judge the proposal **against
+  what happens without it**. The context gives the parent's depth, the run's
+  fan-out band and its `max_depth`. A goal or intermediate proposed to hold
+  questions that would **otherwise go under the same parent** does **not** fail
+  the shape test just because that parent is already over the fan-out band — the
+  parent is over-full either way, so judge it on whether it exposes a gap. Fail
+  shape only when the change pushes a branch past `max_depth`, or adds a level
+  that exposes no gap. An intermediate that would leave its parent with no other
+  children is a superfluous level — reject it on shape.
 
 Accept only if every applicable test passes. If any fails, reject and name the
 single most important `failed_test`.

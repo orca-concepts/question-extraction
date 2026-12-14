@@ -183,6 +183,46 @@ export function merge(graph, sourceId, targetId, { step = 'restructure', reason 
   commit(graph, { step, action: 'merge', node_ids: [sourceId, targetId], reason: reason || `Merged into ${targetId}.` });
 }
 
+// Merge several same-paper closed siblings into one closed question (SPEC.md
+// divergence test, applied against the actual graph). The new node carries the
+// rewritten question under the union of the merged nodes' parents, keeps one
+// answer entry per paper (answers from the same paper combined), and marks each
+// merged node `merged_into` the new one. Records the merge in history.
+export function mergeClosed(graph, { question, childIds, rationale, review = null }, { step = 'restructure', reason } = {}) {
+  const children = childIds.map((id) => requireNode(graph, id));
+  for (const c of children) {
+    if (c.kind !== 'closed') throw new QxError(`mergeClosed: node "${c.id}" is not a closed question.`);
+  }
+  const parentIds = [...new Set(children.flatMap((c) => c.parent_ids))];
+  const byPaper = new Map();
+  for (const c of children) {
+    for (const a of c.answers || []) {
+      if (!byPaper.has(a.paper_id)) {
+        byPaper.set(a.paper_id, { ...a });
+      } else {
+        const existing = byPaper.get(a.paper_id);
+        existing.answer = `${existing.answer} ${a.answer}`.trim();
+      }
+    }
+  }
+  const id = nextId(graph, 'closed');
+  const node = {
+    id,
+    kind: 'closed',
+    question,
+    parent_ids: parentIds,
+    origin: 'restructure',
+    answers: [...byPaper.values()],
+    rationale,
+    status: 'active'
+  };
+  if (review) node.review = review;
+  graph.nodes.push(node);
+  for (const c of children) c.status = `merged_into:${id}`;
+  commit(graph, { step, action: 'merge', node_ids: [id, ...childIds], reason: reason || rationale || `Merged ${childIds.join(', ')}.` });
+  return id;
+}
+
 // Move a node to new parents.
 export function move(graph, nodeId, newParentIds, { step = 'restructure', reason } = {}) {
   const node = requireNode(graph, nodeId);

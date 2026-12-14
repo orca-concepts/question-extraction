@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { rootDir, readJson } from './paths.js';
 import { validateConfig } from './validate.js';
@@ -24,8 +24,17 @@ export function runPaths(dir) {
     reportJson: join(dir, 'report.json'),
     usage: join(dir, 'usage.jsonl'),
     sources: join(dir, 'sources.json'),
+    feedback: join(dir, 'feedback.md'),
     cacheDir: join(dir, 'cache')
   };
+}
+
+// Read optional owner notes from runs/<name>/feedback.md, or '' if absent. The
+// text is passed, labeled as owner guidance, to the restructure, gaps and review
+// prompts (SPEC.md "Runs without human review").
+export function readFeedback(dir) {
+  const { feedback } = runPaths(dir);
+  return existsSync(feedback) ? readFileSync(feedback, 'utf8') : '';
 }
 
 // Read an optional runs/<name>/sources.json: a hand-entered list of non-arXiv

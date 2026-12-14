@@ -10,6 +10,10 @@ import { corpusSearch, corpusScreen, corpusFetch, corpusStatus, corpusRefetch } 
 import { extractRun } from './extract-run.js';
 import { seedRun } from './seed.js';
 import { placeRun } from './place.js';
+import { restructureRun } from './restructure.js';
+import { gapsRun } from './gaps.js';
+import { sourceRun } from './source.js';
+import { runAll } from './run-all.js';
 import { writeReport } from './report.js';
 import { reportCost } from './cost.js';
 
@@ -30,7 +34,11 @@ Run mode (corpus in runs/<name>/):
   qx extract-run <run>           extract every fetched, unprocessed paper
   qx seed <run> [--force]        create root and open questions from the seed review
   qx place <run>                 file each paper's questions into the graph
+  qx source <run>                search for papers under thinly covered goals
+  qx restructure <run>           group, merge and move to tidy the graph's shape
+  qx gaps <run>                  generate gap questions and self-review them
   qx report <run>                write report.md and report.json
+  qx run <run> [--until <step>] [--steps a,b,c]   run every step in order, resuming and stopping at budgets
   qx cost <run> [--project]      recorded cost totals by step and model (--project estimates remaining)
 
 Provider (not needed for --dry-run or validate) is read from the environment:
@@ -151,6 +159,36 @@ async function main(argv) {
     const name = positionals[0];
     if (!name) throw new QxError('place needs a <run> name.');
     await placeRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'source') {
+    const name = positionals[0];
+    if (!name) throw new QxError('source needs a <run> name.');
+    await sourceRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'restructure') {
+    const name = positionals[0];
+    if (!name) throw new QxError('restructure needs a <run> name.');
+    await restructureRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'gaps') {
+    const name = positionals[0];
+    if (!name) throw new QxError('gaps needs a <run> name.');
+    await gapsRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'run') {
+    const name = positionals[0];
+    if (!name) throw new QxError('run needs a <run> name.');
+    const steps = typeof flags.steps === 'string' ? flags.steps.split(',').map((s) => s.trim()).filter(Boolean) : null;
+    const until = typeof flags.until === 'string' ? flags.until : null;
+    await runAll({ dir: runDirFor(name), until, steps });
     return 0;
   }
 

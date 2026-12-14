@@ -38,6 +38,9 @@ function buildProposalBlock(graph, p, shape) {
   } else {
     lines.push('parent has no children yet.');
   }
+  // Restructure and gap proposals supply extra context (which children a merge
+  // or intermediate takes, where a move comes from, and so on).
+  if (p.context) lines.push(p.context);
   return lines.join('\n');
 }
 

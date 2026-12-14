@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/gaps.schema.json",
+  "title": "Generated gap questions for one goal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["gaps"],
+  "properties": {
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "rationale"],
+        "properties": {
+          "question": { "type": "string", "minLength": 1 },
+          "rationale": { "type": "string" }
+        }
+      }
+    }
+  }
+}

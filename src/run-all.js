@@ -1,0 +1,97 @@
+import { readGraph } from './runs.js';
+import { BudgetReachedError } from './usage.js';
+import { corpusSearch, corpusScreen, corpusFetch } from './corpus.js';
+import { extractRun } from './extract-run.js';
+import { seedRun } from './seed.js';
+import { placeRun } from './place.js';
+import { sourceRun } from './source.js';
+import { restructureRun } from './restructure.js';
+import { gapsRun } from './gaps.js';
+import { writeReport } from './report.js';
+import { QxError } from './errors.js';
+
+const ORDER = ['search', 'screen', 'fetch', 'extract', 'seed', 'place', 'source', 'restructure', 'gaps', 'report'];
+
+// qx run: run every step in order, skipping work already done, stopping cleanly at
+// any budget, and always writing the report at the end (including after a budget
+// stop) when the run reaches the report step. `--until <step>` stops after a named
+// step; `--steps a,b,c` runs only the named steps. Injectables are threaded to the
+// steps so tests can run it with a mocked model and no network.
+export async function runAll({
+  dir,
+  env = process.env,
+  until = null,
+  steps = null,
+  fetchImpl,
+  client,
+  webFetchImpl,
+  extractImpl,
+  callModelImpl,
+  now = () => new Date(),
+  logger = console
+}) {
+  let selected;
+  if (steps && steps.length) {
+    const unknown = steps.filter((s) => !ORDER.includes(s));
+    if (unknown.length) throw new QxError(`Unknown step(s): ${unknown.join(', ')} (expected ${ORDER.join(', ')}).`);
+    const set = new Set(steps);
+    selected = ORDER.filter((s) => set.has(s));
+  } else if (until) {
+    const idx = ORDER.indexOf(until);
+    if (idx === -1) throw new QxError(`Unknown step: ${until} (expected ${ORDER.join(', ')}).`);
+    selected = ORDER.slice(0, idx + 1);
+  } else {
+    selected = ORDER;
+  }
+
+  const common = { dir, env, fetchImpl, callModelImpl, now, logger };
+  const stepFns = {
+    search: () => corpusSearch({ dir, client, fetchImpl, env, now, logger }),
+    screen: () => corpusScreen(common),
+    fetch: () => corpusFetch({ dir, client, fetchImpl, webFetchImpl, extractImpl, now, logger }),
+    extract: () => extractRun(common),
+    seed: async () => {
+      if (readGraph(dir)) {
+        logger.log('seed: graph already exists; skipping.');
+        return { skipped: true };
+      }
+      return seedRun({ ...common, client, extractImpl });
+    },
+    place: () => placeRun(common),
+    source: () => sourceRun({ dir, env, fetchImpl, client, callModelImpl, now, logger }),
+    restructure: () => restructureRun(common),
+    gaps: () => gapsRun(common)
+  };
+
+  let stopped = false;
+  let stoppedAt = null;
+  for (const step of selected) {
+    if (step === 'report') continue; // the report is always written at the end, below
+    logger.log(`== ${step} ==`);
+    try {
+      const res = await stepFns[step]();
+      if (res && res.stopped) {
+        stopped = true;
+        stoppedAt = step;
+        break;
+      }
+    } catch (err) {
+      if (err instanceof BudgetReachedError) {
+        stopped = true;
+        stoppedAt = step;
+        logger.error(err.message);
+        break;
+      }
+      throw err;
+    }
+  }
+
+  // Always write the report at the end when it is among the selected steps and a
+  // graph exists — including after a budget stop.
+  if (selected.includes('report') && readGraph(dir)) {
+    writeReport({ dir, logger });
+  }
+  if (stopped) logger.log(`Run stopped at the "${stoppedAt}" step (budget reached). Re-run to resume.`);
+  else logger.log('Run complete.');
+  return { stopped, stoppedAt };
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/restructure.schema.json",
+  "title": "Restructure proposals",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["proposals"],
+  "properties": {
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "rationale"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["intermediate", "merge", "merge_closed", "move"] },
+          "question": { "type": "string" },
+          "parent_id": { "type": "string" },
+          "child_ids": { "type": "array", "items": { "type": "string" } },
+          "source_id": { "type": "string" },
+          "target_id": { "type": "string" },
+          "node_id": { "type": "string" },
+          "new_parent_id": { "type": "string" },
+          "rationale": { "type": "string" }
+        }
+      }
+    }
+  }
+}
