@@ -189,13 +189,19 @@ async function main(argv) {
   throw new QxError(`Unknown command: "${command}".\n\n${USAGE}`);
 }
 
+// Set process.exitCode and return rather than calling process.exit(), so the
+// process ends only once the event loop drains. Calling process.exit() while
+// fetch connections are still closing crashes Node on Windows with a libuv
+// assertion ("!(handle->flags & UV_HANDLE_CLOSING)").
 main(process.argv.slice(2))
-  .then((code) => process.exit(code))
+  .then((code) => {
+    process.exitCode = code;
+  })
   .catch((err) => {
     if (err instanceof QxError) {
       process.stderr.write(`${err.message}\n`);
     } else {
       process.stderr.write(`${err.stack || err}\n`);
     }
-    process.exit(1);
+    process.exitCode = 1;
   });

@@ -5,7 +5,9 @@ import { QxError } from './errors.js';
 //   - api-entities/works/search-works   → title_and_abstract.search phrase filter
 //   - api-entities/works/filter-works    → from/to_publication_date, locations.source.id
 //   - api-entities/works/work-object     → abstract_inverted_index, ids, locations
-//   - how-to-use-the-api/get-lists-of-entities/paging → cursor paging, per_page (max 100)
+//   - how-to-use-the-api/get-lists-of-entities/paging → cursor paging, per_page
+//   - how-to-use-the-api/get-lists-of-entities/select-fields → select (top-level
+//     fields, works with cursor paging; meta.next_cursor still returned)
 //   - how-to-use-the-api/rate-limits-and-authentication → api_key param, 429 responses
 // The arXiv repository's OpenAlex source id (https://openalex.org/sources/S4306400194).
 export const OPENALEX_API_BASE = 'https://api.openalex.org/works';
@@ -16,10 +18,39 @@ export const OPENALEX_USER_AGENT =
 
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// OpenAlex returns 429 when the per-second rate or the daily budget is exceeded;
-// treat it (and 503) as "slow down and retry", as the arXiv client does.
-const RETRYABLE_STATUSES = new Set([429, 503]);
+// Retry on throttling (429), transient server errors (500/502/503/504), and —
+// handled below — network errors and request timeouts, as the arXiv client does.
+const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
 const MAX_RETRIES = 5;
+// Each request is aborted after this long so a hung connection becomes a
+// retryable timeout rather than hanging the run.
+const REQUEST_TIMEOUT_MS = 60000;
+// Lighter pages are less likely to time out: ask for 50 works at a time and only
+// the fields workToCandidate reads. `select` takes top-level fields and works
+// with cursor paging (help.openalex.org/.../select-fields and .../paging).
+const OPENALEX_PER_PAGE = 50;
+const OPENALEX_SELECT = [
+  'id',
+  'ids',
+  'doi',
+  'title',
+  'display_name',
+  'publication_date',
+  'primary_location',
+  'locations',
+  'authorships',
+  'abstract_inverted_index'
+].join(',');
+
+function isTimeoutError(err) {
+  return Boolean(err) && (err.name === 'TimeoutError' || err.name === 'AbortError');
+}
+
+// A short reason for a thrown fetch failure, for logs and error messages.
+function describeTransportError(err) {
+  if (isTimeoutError(err)) return 'request timed out';
+  return `network error (${(err && err.message) || err})`;
+}
 
 // Read the OpenAlex API key from the environment. The key is never logged.
 export function getOpenAlexApiKey(env = process.env) {
@@ -57,6 +88,7 @@ export function createOpenAlexClient({
   now = () => Date.now(),
   sleep = defaultSleep,
   minIntervalMs = 200,
+  timeoutMs = REQUEST_TIMEOUT_MS,
   apiKey,
   userAgent = OPENALEX_USER_AGENT,
   base = OPENALEX_API_BASE,
@@ -71,6 +103,9 @@ export function createOpenAlexClient({
   let chain = Promise.resolve();
   let lastRequestAt = -Infinity;
 
+  // Serialize requests behind the rate limit and single-connection guarantee. A
+  // 429/5xx response, a network error, or a timeout waits out the backoff and
+  // retries, up to MAX_RETRIES times.
   function scheduleJson(url) {
     const task = chain.then(async () => {
       let retries = 0;
@@ -78,20 +113,38 @@ export function createOpenAlexClient({
         const wait = minIntervalMs - (now() - lastRequestAt);
         if (wait > 0) await sleep(wait);
         lastRequestAt = now();
-        const res = await fetchImpl(url, { headers: { 'User-Agent': userAgent } });
-        if (res.ok) return res.json();
 
-        if (RETRYABLE_STATUSES.has(res.status) && retries < MAX_RETRIES) {
-          const seconds = retryAfterSeconds(res) ?? 30 * 2 ** retries;
+        let res = null;
+        let caught = null;
+        try {
+          res = await fetchImpl(url, {
+            headers: { 'User-Agent': userAgent },
+            signal: AbortSignal.timeout(timeoutMs)
+          });
+        } catch (err) {
+          caught = err;
+        }
+        if (!caught && res.ok) return res.json();
+
+        const status = caught ? null : res.status;
+        const retryable = caught != null || RETRYABLE_STATUSES.has(status);
+        const reason = caught ? describeTransportError(caught) : `returned HTTP ${status}`;
+
+        if (retryable && retries < MAX_RETRIES) {
+          const seconds = (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries;
           retries += 1;
-          logger.log(`OpenAlex asked us to slow down; waiting ${seconds} s before retrying.`);
+          logger.log(`OpenAlex ${reason}; waiting ${seconds} s before retrying.`);
           await sleep(seconds * 1000);
           continue;
         }
-        if (RETRYABLE_STATUSES.has(res.status)) {
-          throw new QxError(`OpenAlex request failed with HTTP ${res.status} after ${MAX_RETRIES} retries.`);
+        if (retryable) {
+          throw new QxError(
+            caught
+              ? `OpenAlex request failed (${describeTransportError(caught)}) after ${MAX_RETRIES} retries.`
+              : `OpenAlex request failed with HTTP ${status} after ${MAX_RETRIES} retries.`
+          );
         }
-        throw new QxError(`OpenAlex request failed with HTTP ${res.status}.`);
+        throw new QxError(`OpenAlex request failed with HTTP ${status}.`);
       }
     });
     chain = task.then(
@@ -101,10 +154,12 @@ export function createOpenAlexClient({
     return task;
   }
 
-  // One page of a works search for a filter value, using cursor paging.
-  function searchPage(filterValue, { cursor = '*', perPage = 100 } = {}) {
+  // One page of a works search for a filter value, using cursor paging. `select`
+  // keeps the payload small (only the fields workToCandidate reads).
+  function searchPage(filterValue, { cursor = '*', perPage = OPENALEX_PER_PAGE } = {}) {
     const params = new URLSearchParams({
       filter: filterValue,
+      select: OPENALEX_SELECT,
       per_page: String(perPage),
       cursor,
       api_key: apiKey
@@ -196,7 +251,7 @@ export function workToCandidate(work) {
 
 // Search one term across all cursor pages. Returns the mapped candidates plus how
 // many works were seen and how many were skipped for lacking an arXiv id.
-export async function openAlexSearchTerm(client, { term, from, to, perPage = 100 }) {
+export async function openAlexSearchTerm(client, { term, from, to, perPage = OPENALEX_PER_PAGE }) {
   const filterValue = buildWorksFilter({ term, from, to });
   const entries = [];
   let found = 0;

@@ -204,3 +204,60 @@ test('a request gives up after 5 retries with an error naming the status', async
   assert.deepEqual(h.sleeps, [30000, 60000, 120000, 240000, 480000]);
   assert.equal(h.calls, 6);
 });
+
+// A fake-clock harness that can also make the injected fetch throw (a network
+// error or timeout), to cover the transient transport failures.
+function transportHarness(behaviors) {
+  let clock = 0;
+  const sleeps = [];
+  const logs = [];
+  let calls = 0;
+  const okResp = { ok: true, text: async () => 'ok' };
+  const fetchImpl = async () => {
+    const b = behaviors[Math.min(calls, behaviors.length - 1)];
+    calls += 1;
+    if (b === 'ok') return okResp;
+    if (b.throw) throw b.throw;
+    return { ok: false, status: b.status };
+  };
+  const client = createArxivClient({
+    fetchImpl,
+    now: () => clock,
+    sleep: async (ms) => {
+      sleeps.push(ms);
+      clock += ms;
+    },
+    logger: { log: (m) => logs.push(m) }
+  });
+  return { client, sleeps, logs, get calls() { return calls; } };
+}
+
+test('arXiv retries HTTP 504, 502 and 500, a network error, and a timeout', async () => {
+  for (const status of [504, 502, 500]) {
+    const h = transportHarness([{ status }, 'ok']);
+    assert.equal(await h.client.request('u'), 'ok');
+    assert.equal(h.calls, 2);
+    assert.deepEqual(h.sleeps, [30000]);
+    assert.ok(h.logs.some((l) => new RegExp(`arXiv returned HTTP ${status}; waiting 30 s before retrying`).test(l)));
+  }
+
+  const netErr = Object.assign(new Error('ECONNRESET'), { name: 'Error' });
+  const h2 = transportHarness([{ throw: netErr }, 'ok']);
+  assert.equal(await h2.client.request('u'), 'ok');
+  assert.equal(h2.calls, 2);
+  assert.ok(h2.logs.some((l) => /arXiv network error \(ECONNRESET\); waiting 30 s before retrying/.test(l)));
+
+  const timeoutErr = Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+  const h3 = transportHarness([{ throw: timeoutErr }, 'ok']);
+  assert.equal(await h3.client.request('u'), 'ok');
+  assert.equal(h3.calls, 2);
+  assert.ok(h3.logs.some((l) => /arXiv request timed out; waiting 30 s before retrying/.test(l)));
+});
+
+test('arXiv gives up after 5 retries on a persistent timeout, naming it', async () => {
+  const timeoutErr = Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+  const h = transportHarness([{ throw: timeoutErr }]);
+  await assert.rejects(() => h.client.request('u'), /request timed out\) after 5 retries/);
+  assert.equal(h.calls, 6);
+  assert.deepEqual(h.sleeps, [30000, 60000, 120000, 240000, 480000]);
+});

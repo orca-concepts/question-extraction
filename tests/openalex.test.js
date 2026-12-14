@@ -99,7 +99,7 @@ test('buildWorksFilter ties to the arXiv source, the date window, and a phrase',
   assert.ok(f.includes('title_and_abstract.search:"sparse autoencoder"'));
 });
 
-test('the client sends the filter, date window, cursor, per_page and api key, and never logs the key', async () => {
+test('the client sends the filter, date window, select, per_page=50, cursor and api key, and never logs the key', async () => {
   let captured = null;
   const logs = [];
   const fetchImpl = async (url) => {
@@ -122,7 +122,13 @@ test('the client sends the filter, date window, cursor, per_page and api key, an
   assert.ok(filter.includes('to_publication_date:2026-12-31'));
   assert.ok(filter.includes(`locations.source.id:${OPENALEX_ARXIV_SOURCE_ID}`));
   assert.ok(filter.includes('title_and_abstract.search:"monosemanticity"'));
-  assert.equal(u.searchParams.get('per_page'), '100');
+  assert.equal(u.searchParams.get('per_page'), '50');
+  // The lighter query asks only for the fields workToCandidate reads.
+  const select = u.searchParams.get('select');
+  assert.ok(select && select.split(',').includes('abstract_inverted_index'));
+  assert.ok(select.split(',').includes('primary_location'));
+  assert.ok(select.split(',').includes('authorships'));
+  assert.ok(select.split(',').includes('ids'));
   assert.equal(u.searchParams.get('cursor'), '*');
   assert.equal(u.searchParams.get('api_key'), 'secret-key-123');
   assert.equal(logs.some((l) => l.includes('secret-key-123')), false);
@@ -181,7 +187,82 @@ test('a 429 is retried after a backoff, and the request then succeeds', async ()
   assert.deepEqual(page, { results: [], meta: { next_cursor: null } });
   assert.equal(calls, 3);
   assert.deepEqual(sleeps, [30000, 60000]);
-  assert.ok(logs.some((l) => /OpenAlex asked us to slow down/.test(l)));
+  assert.ok(logs.some((l) => /OpenAlex returned HTTP 429; waiting 30 s before retrying/.test(l)));
+});
+
+// A fake-clock harness: `behaviors[i]` drives the i-th fetch — 'ok', { status }
+// (a non-ok HTTP response), or { throw } (a network error or timeout). The last
+// behavior repeats for any further attempts.
+function retryHarness(behaviors) {
+  let clock = 0;
+  const sleeps = [];
+  const logs = [];
+  let calls = 0;
+  const okResp = { ok: true, json: async () => ({ results: [], meta: { next_cursor: null } }) };
+  const fetchImpl = async () => {
+    const b = behaviors[Math.min(calls, behaviors.length - 1)];
+    calls += 1;
+    if (b === 'ok') return okResp;
+    if (b.throw) throw b.throw;
+    return { ok: false, status: b.status };
+  };
+  const client = createOpenAlexClient({
+    fetchImpl,
+    apiKey: 'k',
+    now: () => clock,
+    sleep: async (ms) => {
+      sleeps.push(ms);
+      clock += ms;
+    },
+    logger: { log: (m) => logs.push(m) }
+  });
+  return { client, sleeps, logs, get calls() { return calls; } };
+}
+
+const timeoutError = () => Object.assign(new Error('The operation timed out'), { name: 'TimeoutError' });
+const networkError = () => Object.assign(new Error('ECONNRESET'), { name: 'Error' });
+
+test('a 504, 502 or 500 is retried then succeeds', async () => {
+  for (const status of [504, 502, 500]) {
+    const h = retryHarness([{ status }, 'ok']);
+    const page = await h.client.searchPage('f', { cursor: '*' });
+    assert.deepEqual(page, { results: [], meta: { next_cursor: null } });
+    assert.equal(h.calls, 2);
+    assert.deepEqual(h.sleeps, [30000]);
+    assert.ok(h.logs.some((l) => new RegExp(`OpenAlex returned HTTP ${status}; waiting 30 s before retrying`).test(l)));
+  }
+});
+
+test('a thrown network error is retried then succeeds', async () => {
+  const h = retryHarness([{ throw: networkError() }, { throw: networkError() }, 'ok']);
+  const page = await h.client.searchPage('f', { cursor: '*' });
+  assert.deepEqual(page, { results: [], meta: { next_cursor: null } });
+  assert.equal(h.calls, 3);
+  assert.deepEqual(h.sleeps, [30000, 60000]);
+  assert.ok(h.logs.some((l) => /OpenAlex network error \(ECONNRESET\); waiting 30 s before retrying/.test(l)));
+});
+
+test('a request timeout is retried then succeeds', async () => {
+  const h = retryHarness([{ throw: timeoutError() }, 'ok']);
+  const page = await h.client.searchPage('f', { cursor: '*' });
+  assert.deepEqual(page, { results: [], meta: { next_cursor: null } });
+  assert.equal(h.calls, 2);
+  assert.deepEqual(h.sleeps, [30000]);
+  assert.ok(h.logs.some((l) => /OpenAlex request timed out; waiting 30 s before retrying/.test(l)));
+});
+
+test('a persistent 504 gives up after 5 retries, naming the status', async () => {
+  const h = retryHarness([{ status: 504 }]);
+  await assert.rejects(() => h.client.searchPage('f', { cursor: '*' }), /HTTP 504 after 5 retries/);
+  assert.equal(h.calls, 6);
+  assert.deepEqual(h.sleeps, [30000, 60000, 120000, 240000, 480000]);
+});
+
+test('a persistent timeout gives up after 5 retries, naming the timeout', async () => {
+  const h = retryHarness([{ throw: timeoutError() }]);
+  await assert.rejects(() => h.client.searchPage('f', { cursor: '*' }), /request timed out\) after 5 retries/);
+  assert.equal(h.calls, 6);
+  assert.deepEqual(h.sleeps, [30000, 60000, 120000, 240000, 480000]);
 });
 
 test('requests are spaced at least 200 ms apart, one connection at a time', async () => {

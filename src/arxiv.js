@@ -9,10 +9,23 @@ export const ARXIV_USER_AGENT =
 
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// arXiv throttles with 429 (too many requests) and 503 (temporarily
-// unavailable); both mean "slow down and try again".
-const RETRYABLE_STATUSES = new Set([429, 503]);
+// Retry on throttling (429), transient server errors (500/502/503/504), and —
+// handled below — network errors and request timeouts. All mean "wait and retry".
+const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
 const MAX_RETRIES = 5;
+// Each request is aborted after this long so a hung connection becomes a
+// retryable timeout rather than hanging the run.
+const REQUEST_TIMEOUT_MS = 60000;
+
+function isTimeoutError(err) {
+  return Boolean(err) && (err.name === 'TimeoutError' || err.name === 'AbortError');
+}
+
+// A short reason for a thrown fetch failure, for logs and error messages.
+function describeTransportError(err) {
+  if (isTimeoutError(err)) return 'request timed out';
+  return `network error (${(err && err.message) || err})`;
+}
 
 // Read a response header, tolerating both a Headers object and a plain object.
 function getHeader(res, name) {
@@ -41,6 +54,7 @@ export function createArxivClient({
   now = () => Date.now(),
   sleep = defaultSleep,
   minIntervalMs = 3000,
+  timeoutMs = REQUEST_TIMEOUT_MS,
   userAgent = ARXIV_USER_AGENT,
   base = ARXIV_API_BASE,
   logger = console
@@ -54,6 +68,8 @@ export function createArxivClient({
   // Serialize `fn` behind the rate limit and the single-connection guarantee:
   // every attempt (including a retry) waits out the interval, marks the time,
   // and runs `fn`; the body is read before the next request is allowed to start.
+  // A 429/5xx response, a network error, or a timeout waits out the backoff and
+  // retries, up to MAX_RETRIES times.
   function schedule(url, read) {
     const task = chain.then(async () => {
       let retries = 0;
@@ -61,21 +77,39 @@ export function createArxivClient({
         const wait = minIntervalMs - (now() - lastRequestAt);
         if (wait > 0) await sleep(wait);
         lastRequestAt = now();
-        const res = await fetchImpl(url, { headers: { 'User-Agent': userAgent } });
-        if (res.ok) return read(res);
 
-        if (RETRYABLE_STATUSES.has(res.status) && retries < MAX_RETRIES) {
+        let res = null;
+        let caught = null;
+        try {
+          res = await fetchImpl(url, {
+            headers: { 'User-Agent': userAgent },
+            signal: AbortSignal.timeout(timeoutMs)
+          });
+        } catch (err) {
+          caught = err;
+        }
+        if (!caught && res.ok) return read(res);
+
+        const status = caught ? null : res.status;
+        const retryable = caught != null || RETRYABLE_STATUSES.has(status);
+        const reason = caught ? describeTransportError(caught) : `returned HTTP ${status}`;
+
+        if (retryable && retries < MAX_RETRIES) {
           // Honor Retry-After if present, else back off 30, 60, 120, 240, 480 s.
-          const seconds = retryAfterSeconds(res) ?? 30 * 2 ** retries;
+          const seconds = (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries;
           retries += 1;
-          logger.log(`arXiv asked us to slow down; waiting ${seconds} s before retrying.`);
+          logger.log(`arXiv ${reason}; waiting ${seconds} s before retrying.`);
           await sleep(seconds * 1000);
           continue;
         }
-        if (RETRYABLE_STATUSES.has(res.status)) {
-          throw new QxError(`arXiv request failed with HTTP ${res.status} after ${MAX_RETRIES} retries.`);
+        if (retryable) {
+          throw new QxError(
+            caught
+              ? `arXiv request failed (${describeTransportError(caught)}) after ${MAX_RETRIES} retries.`
+              : `arXiv request failed with HTTP ${status} after ${MAX_RETRIES} retries.`
+          );
         }
-        throw new QxError(`arXiv request failed with HTTP ${res.status}.`);
+        throw new QxError(`arXiv request failed with HTTP ${status}.`);
       }
     });
     // Keep the chain alive even if this request rejects, so later ones still run.
