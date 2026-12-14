@@ -8,6 +8,7 @@ import {
   ARXIV_HTML_BASE,
   ARXIV_PDF_BASE
 } from './arxiv.js';
+import { createOpenAlexClient, getOpenAlexApiKey, openAlexSearchTerm } from './openalex.js';
 import { htmlToText, stripReferences, MIN_FULL_TEXT_CHARS } from './text.js';
 import { pdfToText } from './pdf.js';
 import { getRunProviderConfig } from './provider.js';
@@ -16,16 +17,17 @@ import { runWithRetry } from './run.js';
 import { validateNamed } from './validate.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 
-// A new paper record from an arXiv search entry, before screening or fetching.
+// A new paper record from a search entry, before screening or fetching. Works
+// for both arXiv and OpenAlex entries (OpenAlex entries carry `found_via`).
 function newPaperRecord(entry) {
-  return {
+  const record = {
     id: arxivPaperId(entry.arxiv_id),
     arxiv_id: entry.arxiv_id,
     title: entry.title,
     abstract: entry.abstract,
     authors: entry.authors,
     published: entry.published,
-    primary_category: entry.primary_category,
+    primary_category: entry.primary_category ?? null,
     url: entry.url,
     screen: 'pending',
     screen_reason: null,
@@ -35,35 +37,60 @@ function newPaperRecord(entry) {
     char_count: null,
     processed: false
   };
+  if (entry.found_via) record.found_via = entry.found_via;
+  return record;
 }
 
-// qx corpus search: query arXiv for every term, merge and de-duplicate by id, and
-// add new candidates to papers.json. Existing records are left untouched.
+// Search one term from the configured source. Returns the candidate entries, how
+// many works were found, and how many were skipped (OpenAlex works with no
+// recoverable arXiv id).
+async function searchOneTerm(source, client, { term, categories, from, to }) {
+  if (source === 'openalex') {
+    return openAlexSearchTerm(client, { term, from, to });
+  }
+  const entries = await searchTerm(client, { categories, term, from, to });
+  return { entries, found: entries.length, skippedNoId: 0 };
+}
+
+// qx corpus search: query the configured source for every term, merge and
+// de-duplicate by arXiv id, and add new candidates to papers.json. Existing
+// records (and their screen results) are left untouched.
 export async function corpusSearch({
   dir,
   client,
   fetchImpl,
+  env = process.env,
   now = () => new Date(),
   logger = console
 }) {
   const config = readConfig(dir);
   const { papers: papersPath } = runPaths(dir);
   const state = readPapers(dir);
-  const arxiv = client || createArxivClient({ fetchImpl, now: () => now().getTime(), logger });
+  const source = config.search.source;
+
+  // Build the source client unless one is injected (tests inject a fake).
+  const searchClient =
+    client ||
+    (source === 'openalex'
+      ? createOpenAlexClient({ fetchImpl, now: () => now().getTime(), apiKey: getOpenAlexApiKey(env), logger })
+      : createArxivClient({ fetchImpl, now: () => now().getTime(), logger }));
 
   const known = new Set(state.papers.map((p) => p.id));
   let added = 0;
+  let skippedNoId = 0;
   // Search one term at a time and save progress after each, so an interrupted
   // search keeps everything found so far. Re-running simply re-queries and adds
-  // only new candidates.
+  // only new candidates, leaving existing records untouched.
   for (const term of config.search.terms) {
-    const entries = await searchTerm(arxiv, {
-      categories: config.search.categories,
+    const result = await searchOneTerm(source, searchClient, {
       term,
+      categories: config.search.categories,
       from: config.window.from,
       to: config.window.to
     });
-    for (const entry of entries) {
+    skippedNoId += result.skippedNoId;
+    let termNew = 0;
+    for (const entry of result.entries) {
       const record = newPaperRecord(entry);
       if (known.has(record.id)) continue;
       // Keep only candidates published inside the window (a guard beyond the query).
@@ -73,12 +100,17 @@ export async function corpusSearch({
       state.papers.push(record);
       known.add(record.id);
       added += 1;
+      termNew += 1;
     }
     writeJsonAtomic(papersPath, state);
+    logger.log(`Term "${term}": ${result.found} found, ${termNew} new.`);
   }
 
+  if (skippedNoId) {
+    logger.log(`Skipped ${skippedNoId} OpenAlex work(s) with no recoverable arXiv id.`);
+  }
   logger.log(`Added ${added} new candidate(s); ${state.papers.length} total.`);
-  return { added, total: state.papers.length };
+  return { added, total: state.papers.length, skippedNoId };
 }
 
 // qx corpus screen: ask the screen model whether each pending candidate is in

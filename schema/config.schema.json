@@ -38,7 +38,11 @@
       "additionalProperties": false,
       "required": ["source", "categories", "terms"],
       "properties": {
-        "source": { "type": "string", "enum": ["arxiv"] },
+        "source": {
+          "type": "string",
+          "enum": ["arxiv", "openalex"],
+          "description": "Where candidate papers are searched. Categories apply to arXiv only; OpenAlex ignores them and relies on the relevance screen."
+        },
         "categories": {
           "type": "array",
           "items": { "type": "string" },

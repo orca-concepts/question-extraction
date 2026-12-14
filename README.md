@@ -48,19 +48,33 @@ node src/cli.js validate examples/fictional-paper.stage1.json --stage 1
 node src/cli.js validate examples/fictional-corpus.stage2.json --stage 2
 ```
 
-### Run mode (build a corpus from arXiv)
+### Run mode (build a corpus from arXiv or OpenAlex)
 
 A *run* collects a corpus of papers and extracts from all of them, keeping its
 state in `runs/<name>/`. All arXiv requests go through one rate-limited client
 (at most one request every three seconds), and every model call is logged with
 its cost.
 
+Set `search.source` in `config.json` to `"arxiv"` (the default) or `"openalex"`.
+OpenAlex is a second search source for when arXiv's API rate-limits this machine;
+it searches arXiv-hosted works through OpenAlex and needs a free API key:
+
+```sh
+# get a free key at https://openalex.org (API keys section), then:
+export OPENALEX_API_KEY=<key>          # PowerShell: $env:OPENALEX_API_KEY = "<key>"
+                                       # cmd.exe:    set OPENALEX_API_KEY=<key>
+```
+
+`search.categories` applies to arXiv only; OpenAlex ignores it and lets the
+relevance screen do the filtering. Full-text fetching always uses arxiv.org,
+whichever search source found the paper.
+
 ```sh
 # create runs/myrun/ with a config template, then edit runs/myrun/config.json
 # (field, seed review, search terms, date window, budgets, per-step models)
 node src/cli.js init myrun
 
-node src/cli.js corpus search myrun    # find candidate papers on arXiv
+node src/cli.js corpus search myrun    # find candidate papers (arXiv or OpenAlex)
 node src/cli.js corpus screen myrun    # judge each candidate in/out of scope
 node src/cli.js corpus status myrun    # counts by screen result and text status
 node src/cli.js corpus fetch myrun     # fetch full text (HTML, then PDF, then abstract)

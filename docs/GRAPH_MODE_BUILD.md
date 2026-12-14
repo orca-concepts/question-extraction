@@ -125,6 +125,21 @@ All arXiv requests go through one rate-limited client: at most one request every
 
 Schema accepts/rejects for the new stage 1 fields; config schema validation; arXiv client spacing (fake clock) and single-connection behavior; Atom feed parsing and pagination from fixtures; de-duplication; HTML-to-text and reference stripping from a fixture page; PDF fallback path (mocked); abstract fallback; screen recording; usage logging and the cost stop; resumability (a second `extract-run` processes nothing new).
 
+### A5. OpenAlex search source
+
+arXiv's search API (`export.arxiv.org/api/query`) now answers HTTP 429 persistently from some machines because of arXiv's system-level rate limiting, so `corpus search` has a second source. `config.json`'s `search.source` is `"arxiv"` (default) or `"openalex"`; `schema/config.schema.json` enforces the enum. `search.categories` applies to arXiv only — OpenAlex ignores it, and the relevance screen does the filtering. Full-text fetching is unchanged and always uses arxiv.org.
+
+`src/openalex.js` holds a rate-limited OpenAlex client (`createOpenAlexClient`), mirroring the arXiv client: one connection at a time, at least 200 ms between requests, and the same 429/503 back-off-and-retry (Retry-After, else 30/60/120/240/480 s, up to five retries). The API key comes from `OPENALEX_API_KEY` (`getOpenAlexApiKey`, a clear error naming it if missing; sent as the `api_key` query parameter and never logged).
+
+For each search term it queries the works endpoint with one filter:
+`locations.source.id:S4306400194` (the arXiv repository), `from_publication_date`/`to_publication_date` (the run's window), and `title_and_abstract.search:"<term>"` (the term matched as a phrase). It pages through every result with cursor paging (`cursor=*`, following `meta.next_cursor` until it is null; `per_page=100`).
+
+Each work is mapped to a candidate with the same fields arXiv candidates have: the arXiv id (recovered from `ids.arxiv`, the `10.48550/arXiv.*` DOI, or an arxiv.org location URL — handling version suffixes and old-style ids), title, abstract (rebuilt from `abstract_inverted_index`), authors, publication date, the arXiv URL, `screen: "pending"`, and `found_via: "openalex"`. Works with no recoverable arXiv id are skipped and counted. `corpus search` merges by arXiv id, leaving existing candidates (and their screen results) untouched, saves progress after each term, and prints per term how many works were found and how many were new.
+
+OpenAlex API documentation relied on (help.openalex.org, December 2026): `api-entities/works/search-works` (the `title_and_abstract.search` phrase filter), `api-entities/works/filter-works` (`from_publication_date`/`to_publication_date`, `locations.source.id`), `api-entities/works/work-object` (`abstract_inverted_index`, `ids`, `locations`), `how-to-use-the-api/get-lists-of-entities/paging` (cursor paging, `per_page`), and `how-to-use-the-api/rate-limits-and-authentication` (the `api_key` parameter and 429 responses). The arXiv source id is from `https://openalex.org/sources/S4306400194`.
+
+Tests use fixtures and an injected fetch: inverted-index abstract rebuilding; arXiv id extraction (version suffixes, old-style ids, DOIs, URLs); cursor paging; the filter and date window in the request URL; the API key present but never logged; 429 back-off and ≥200 ms spacing (fake clock); the missing-key error; and `corpus search` over OpenAlex merging without overwriting screen results and counting skipped works.
+
 ## Phase B: graph record, seed, placement, self-review, report
 
 ### B0. Fixes from the Phase A review

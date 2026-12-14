@@ -28,7 +28,8 @@
   `place`, `report`, `cost`. Supporting modules: provider selection and token
   usage (`provider.js`), prompt filling, response parsing, validation, the retry
   runner (`run.js`), run-folder helpers (`runs.js`), atomic writes (`atomic.js`),
-  the rate-limited arXiv client (`arxiv.js`), HTML/PDF text conversion
+  the rate-limited arXiv and OpenAlex search clients (`arxiv.js`, `openalex.js`;
+  `search.source` picks one), HTML/PDF text conversion
   (`text.js`, `pdf.js`), cost tracking (`usage.js`, `cost.js`), the graph record
   and its operations (`graph.js`), shape computation (`shape.js`), and the
   seed/place/self-review/report steps (`seed.js`, `place.js`, `review.js`,

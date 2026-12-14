@@ -1,0 +1,218 @@
+import { QxError } from './errors.js';
+
+// OpenAlex works endpoint. Documentation pages relied on (help.openalex.org,
+// December 2026):
+//   - api-entities/works/search-works   → title_and_abstract.search phrase filter
+//   - api-entities/works/filter-works    → from/to_publication_date, locations.source.id
+//   - api-entities/works/work-object     → abstract_inverted_index, ids, locations
+//   - how-to-use-the-api/get-lists-of-entities/paging → cursor paging, per_page (max 100)
+//   - how-to-use-the-api/rate-limits-and-authentication → api_key param, 429 responses
+// The arXiv repository's OpenAlex source id (https://openalex.org/sources/S4306400194).
+export const OPENALEX_API_BASE = 'https://api.openalex.org/works';
+export const OPENALEX_ARXIV_SOURCE_ID = 'S4306400194';
+
+export const OPENALEX_USER_AGENT =
+  'question-extraction/0.3 (+https://github.com/orca-concepts/question-extraction)';
+
+const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// OpenAlex returns 429 when the per-second rate or the daily budget is exceeded;
+// treat it (and 503) as "slow down and retry", as the arXiv client does.
+const RETRYABLE_STATUSES = new Set([429, 503]);
+const MAX_RETRIES = 5;
+
+// Read the OpenAlex API key from the environment. The key is never logged.
+export function getOpenAlexApiKey(env = process.env) {
+  const key = env.OPENALEX_API_KEY;
+  if (!key) {
+    throw new QxError(
+      'Missing required environment variable: OPENALEX_API_KEY (get a free key from OpenAlex; it is never logged).'
+    );
+  }
+  return key;
+}
+
+function getHeader(res, name) {
+  const headers = res.headers;
+  if (!headers) return null;
+  if (typeof headers.get === 'function') return headers.get(name);
+  return headers[name] ?? headers[name.toLowerCase()] ?? null;
+}
+
+function retryAfterSeconds(res) {
+  const raw = getHeader(res, 'retry-after');
+  if (raw == null) return null;
+  const seconds = Number(raw);
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+}
+
+// A rate-limited OpenAlex client: at most one request every `minIntervalMs`
+// (200 ms by default), one connection at a time. On 429/503 it waits and retries
+// the same request, honoring Retry-After or else backing off 30/60/120/240/480 s,
+// up to `MAX_RETRIES` times. `fetchImpl`, `now` and `sleep` are injectable so
+// tests drive a fake clock with no real network. The api key is sent as a query
+// parameter and never logged.
+export function createOpenAlexClient({
+  fetchImpl = globalThis.fetch,
+  now = () => Date.now(),
+  sleep = defaultSleep,
+  minIntervalMs = 200,
+  apiKey,
+  userAgent = OPENALEX_USER_AGENT,
+  base = OPENALEX_API_BASE,
+  logger = console
+} = {}) {
+  if (typeof fetchImpl !== 'function') {
+    throw new QxError('No fetch implementation available (Node 18+ provides a global fetch).');
+  }
+  if (!apiKey) {
+    throw new QxError('createOpenAlexClient requires an apiKey.');
+  }
+  let chain = Promise.resolve();
+  let lastRequestAt = -Infinity;
+
+  function scheduleJson(url) {
+    const task = chain.then(async () => {
+      let retries = 0;
+      for (;;) {
+        const wait = minIntervalMs - (now() - lastRequestAt);
+        if (wait > 0) await sleep(wait);
+        lastRequestAt = now();
+        const res = await fetchImpl(url, { headers: { 'User-Agent': userAgent } });
+        if (res.ok) return res.json();
+
+        if (RETRYABLE_STATUSES.has(res.status) && retries < MAX_RETRIES) {
+          const seconds = retryAfterSeconds(res) ?? 30 * 2 ** retries;
+          retries += 1;
+          logger.log(`OpenAlex asked us to slow down; waiting ${seconds} s before retrying.`);
+          await sleep(seconds * 1000);
+          continue;
+        }
+        if (RETRYABLE_STATUSES.has(res.status)) {
+          throw new QxError(`OpenAlex request failed with HTTP ${res.status} after ${MAX_RETRIES} retries.`);
+        }
+        throw new QxError(`OpenAlex request failed with HTTP ${res.status}.`);
+      }
+    });
+    chain = task.then(
+      () => {},
+      () => {}
+    );
+    return task;
+  }
+
+  // One page of a works search for a filter value, using cursor paging.
+  function searchPage(filterValue, { cursor = '*', perPage = 100 } = {}) {
+    const params = new URLSearchParams({
+      filter: filterValue,
+      per_page: String(perPage),
+      cursor,
+      api_key: apiKey
+    });
+    return scheduleJson(`${base}?${params.toString()}`);
+  }
+
+  return { request: scheduleJson, searchPage };
+}
+
+// The works filter for one term: tied to the arXiv source, within the date
+// window, with the term matched as a phrase across title and abstract.
+export function buildWorksFilter({ term, from, to }) {
+  const parts = [`locations.source.id:${OPENALEX_ARXIV_SOURCE_ID}`];
+  if (from) parts.push(`from_publication_date:${from}`);
+  if (to) parts.push(`to_publication_date:${to}`);
+  parts.push(`title_and_abstract.search:"${term}"`);
+  return parts.join(',');
+}
+
+// Rebuild the plaintext abstract from OpenAlex's abstract_inverted_index, which
+// maps each word to the list of positions at which it appears.
+export function rebuildAbstract(invertedIndex) {
+  if (!invertedIndex || typeof invertedIndex !== 'object') return null;
+  const slots = [];
+  for (const [word, positions] of Object.entries(invertedIndex)) {
+    for (const pos of positions) slots[pos] = word;
+  }
+  const text = [...slots].filter((w) => w !== undefined).join(' ').trim();
+  return text || null;
+}
+
+// Extract a bare arXiv id (any version suffix dropped), handling new-style
+// (2501.16496) and old-style (hep-th/9901001, math.AG/0309136) ids, from a URL,
+// an arXiv DOI (10.48550/arXiv.<id>), or a plain id string.
+export function extractArxivId(value) {
+  if (!value) return null;
+  const s = String(value);
+  const idPattern = '([a-z-]+(?:\\.[A-Za-z-]+)?\\/\\d{7}|\\d{4}\\.\\d{4,5})';
+  const patterns = [
+    new RegExp(`10\\.48550\\/arxiv\\.${idPattern}`, 'i'),
+    new RegExp(`arxiv\\.org\\/(?:abs|pdf)\\/${idPattern}`, 'i'),
+    new RegExp(`^(?:arxiv:)?${idPattern}(?:v\\d+)?$`, 'i')
+  ];
+  for (const re of patterns) {
+    const m = s.match(re);
+    if (m) return m[1].replace(/v\d+$/i, '');
+  }
+  return null;
+}
+
+// Find a recoverable arXiv id for an OpenAlex work: from ids.arxiv, the arXiv
+// DOI, or any arxiv.org location URL. Returns null if none is present.
+export function arxivIdFromWork(work) {
+  const candidates = [];
+  if (work.ids && work.ids.arxiv) candidates.push(work.ids.arxiv);
+  if (work.doi) candidates.push(work.doi);
+  const locations = [work.primary_location, ...(work.locations || [])].filter(Boolean);
+  for (const loc of locations) {
+    if (loc.landing_page_url) candidates.push(loc.landing_page_url);
+    if (loc.pdf_url) candidates.push(loc.pdf_url);
+  }
+  for (const candidate of candidates) {
+    const id = extractArxivId(candidate);
+    if (id) return id;
+  }
+  return null;
+}
+
+// Map an OpenAlex work to a candidate with the same shape arXiv candidates have,
+// or null when no arXiv id can be recovered.
+export function workToCandidate(work) {
+  const arxivId = arxivIdFromWork(work);
+  if (!arxivId) return null;
+  const authors = (work.authorships || [])
+    .map((a) => a.author && a.author.display_name)
+    .filter(Boolean);
+  return {
+    arxiv_id: arxivId,
+    title: work.title ?? work.display_name ?? null,
+    abstract: rebuildAbstract(work.abstract_inverted_index),
+    authors,
+    published: work.publication_date || null,
+    primary_category: null,
+    url: `https://arxiv.org/abs/${arxivId}`,
+    found_via: 'openalex'
+  };
+}
+
+// Search one term across all cursor pages. Returns the mapped candidates plus how
+// many works were seen and how many were skipped for lacking an arXiv id.
+export async function openAlexSearchTerm(client, { term, from, to, perPage = 100 }) {
+  const filterValue = buildWorksFilter({ term, from, to });
+  const entries = [];
+  let found = 0;
+  let skippedNoId = 0;
+  let cursor = '*';
+  for (;;) {
+    const page = await client.searchPage(filterValue, { cursor, perPage });
+    const results = (page && page.results) || [];
+    for (const work of results) {
+      found += 1;
+      const candidate = workToCandidate(work);
+      if (candidate) entries.push(candidate);
+      else skippedNoId += 1;
+    }
+    cursor = page && page.meta ? page.meta.next_cursor : null;
+    if (!cursor || results.length === 0) break;
+  }
+  return { entries, found, skippedNoId };
+}
