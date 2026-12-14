@@ -23,8 +23,18 @@ export function runPaths(dir) {
     reportMd: join(dir, 'report.md'),
     reportJson: join(dir, 'report.json'),
     usage: join(dir, 'usage.jsonl'),
+    sources: join(dir, 'sources.json'),
     cacheDir: join(dir, 'cache')
   };
+}
+
+// Read an optional runs/<name>/sources.json: a hand-entered list of non-arXiv
+// sources. Returns [] when the file is absent.
+export function readSources(dir) {
+  const { sources } = runPaths(dir);
+  if (!existsSync(sources)) return [];
+  const parsed = readJson(sources);
+  return Array.isArray(parsed) ? parsed : parsed.sources || [];
 }
 
 // Read graph.json, or null if the run has not been seeded yet.

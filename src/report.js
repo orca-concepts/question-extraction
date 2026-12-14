@@ -35,11 +35,29 @@ export function computeReport(dir) {
     const t = r.failed_test || 'unspecified';
     rejectionsByTest[t] = (rejectionsByTest[t] || 0) + 1;
   }
-  const acceptedProposals = opens.filter(
-    (o) => (o.origin === 'generated' || o.origin === 'restructure') && o.review
+  // Rejection rates are reported per kind, not as one mixed figure: proposed goal
+  // questions (placement and restructure), stated gap questions, and generated
+  // gap questions. Accepted nodes are counted by origin; rejected ones by the
+  // `category` recorded on each reject entry.
+  const acceptedGoals = opens.filter(
+    (o) => (o.origin === 'generated' || o.origin === 'restructure') && o.review && !isGap(graph, o)
   ).length;
-  const totalProposals = acceptedProposals + rejections.length;
-  const rejectionRate = totalProposals ? rejections.length / totalProposals : 0;
+  const acceptedStatedGaps = opens.filter((o) => o.origin === 'stated_in_paper').length;
+  const acceptedGeneratedGaps = opens.filter((o) => o.origin === 'generated' && isGap(graph, o)).length;
+  const rejectedByCategory = { goal: 0, stated_gap: 0, generated_gap: 0 };
+  for (const r of rejections) {
+    const cat = r.category || 'goal'; // older rejections had no category; treat as goal
+    rejectedByCategory[cat] = (rejectedByCategory[cat] || 0) + 1;
+  }
+  const rate = (rejected, accepted) => {
+    const proposed = rejected + accepted;
+    return { proposed, rejected, rate: proposed ? rejected / proposed : 0 };
+  };
+  const rejectionRates = {
+    goal: rate(rejectedByCategory.goal, acceptedGoals),
+    stated_gap: rate(rejectedByCategory.stated_gap, acceptedStatedGaps),
+    generated_gap: rate(rejectedByCategory.generated_gap, acceptedGeneratedGaps)
+  };
   const superfluousDivisions = graph.nodes.filter((n) => n.origin === 'restructure' && n.status !== 'active').length;
 
   const withinBand = goals.filter((o) => {
@@ -97,7 +115,7 @@ export function computeReport(dir) {
     gap_coverage: gapCoverage,
     gap_density: gapDensity,
     gap_support: gapSupport,
-    rejection_rate: rejectionRate,
+    rejection_rates: rejectionRates,
     rejections_by_test: rejectionsByTest,
     superfluous_divisions: superfluousDivisions,
     fan_out_fit: fanOutFit,
@@ -193,7 +211,11 @@ function renderMarkdown(graph, data) {
   L.push(`| Gaps per goal | ${round2(metrics.gap_density)} |`);
   L.push(`| Gaps that come from a paper (not generated) | ${pct(metrics.gap_support)} |`);
   L.push(`| Goals within the fan-out band ${run.shape.fan_out_min}–${run.shape.fan_out_max} | ${pct(metrics.fan_out_fit)} |`);
-  L.push(`| Proposed goals rejected in review | ${pct(metrics.rejection_rate)} |`);
+  const rr = metrics.rejection_rates;
+  const rateCell = (r) => `${pct(r.rate)} (${r.rejected}/${r.proposed})`;
+  L.push(`| Proposed goal questions rejected in review | ${rateCell(rr.goal)} |`);
+  L.push(`| Stated gap questions rejected in review | ${rateCell(rr.stated_gap)} |`);
+  L.push(`| Generated gap questions rejected in review | ${rateCell(rr.generated_gap)} |`);
   L.push(`| Questions answered by two or more papers | ${metrics.shared_questions.length} |`);
   L.push(`| Estimated cost so far | $${round2(totals.cost_total)} |`);
   L.push('');

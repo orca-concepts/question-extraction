@@ -39,7 +39,9 @@ const OPENALEX_SELECT = [
   'primary_location',
   'locations',
   'authorships',
-  'abstract_inverted_index'
+  'abstract_inverted_index',
+  'primary_topic',
+  'topics'
 ].join(',');
 
 function isTimeoutError(err) {
@@ -249,13 +251,34 @@ export function workToCandidate(work) {
   };
 }
 
+// The last path segment of an OpenAlex field id, so "https://openalex.org/fields/17",
+// "fields/17" and "17" all compare equal.
+export function normalizeFieldId(id) {
+  return String(id).trim().split('/').pop().toLowerCase();
+}
+
+// Whether a work belongs to one of the configured OpenAlex fields. A work with no
+// topics is kept (OpenAlex assigns no topic to about 10% of works, and
+// `topics.field.id` cannot be OR-combined with a null to catch them in the query;
+// see help.openalex.org filter docs). `fields` is normalized ids.
+export function workInFields(work, fields) {
+  if (!fields || fields.size === 0) return true;
+  const topics = [work.primary_topic, ...(work.topics || [])].filter(Boolean);
+  if (topics.length === 0) return true; // no topic → keep
+  return topics.some((t) => t.field && fields.has(normalizeFieldId(t.field.id)));
+}
+
 // Search one term across all cursor pages. Returns the mapped candidates plus how
-// many works were seen and how many were skipped for lacking an arXiv id.
-export async function openAlexSearchTerm(client, { term, from, to, perPage = OPENALEX_PER_PAGE }) {
+// many works were seen, how many were skipped for lacking an arXiv id, and how
+// many were skipped for being outside the configured OpenAlex fields. `fields` is
+// a list of field ids (empty or absent = no field filter).
+export async function openAlexSearchTerm(client, { term, from, to, perPage = OPENALEX_PER_PAGE, fields = [] }) {
   const filterValue = buildWorksFilter({ term, from, to });
+  const fieldSet = new Set((fields || []).map(normalizeFieldId));
   const entries = [];
   let found = 0;
   let skippedNoId = 0;
+  let skippedOffField = 0;
   let cursor = '*';
   for (;;) {
     const page = await client.searchPage(filterValue, { cursor, perPage });
@@ -263,11 +286,18 @@ export async function openAlexSearchTerm(client, { term, from, to, perPage = OPE
     for (const work of results) {
       found += 1;
       const candidate = workToCandidate(work);
-      if (candidate) entries.push(candidate);
-      else skippedNoId += 1;
+      if (!candidate) {
+        skippedNoId += 1;
+        continue;
+      }
+      if (!workInFields(work, fieldSet)) {
+        skippedOffField += 1;
+        continue;
+      }
+      entries.push(candidate);
     }
     cursor = page && page.meta ? page.meta.next_cursor : null;
     if (!cursor || results.length === 0) break;
   }
-  return { entries, found, skippedNoId };
+  return { entries, found, skippedNoId, skippedOffField };
 }

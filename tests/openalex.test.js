@@ -16,6 +16,8 @@ import {
   arxivIdFromWork,
   workToCandidate,
   openAlexSearchTerm,
+  normalizeFieldId,
+  workInFields,
   OPENALEX_ARXIV_SOURCE_ID
 } from '../src/openalex.js';
 
@@ -159,6 +161,68 @@ test('openAlexSearchTerm pages through the cursor and skips works with no arXiv 
   assert.equal(skippedNoId, 1);
   assert.deepEqual(entries.map((e) => e.arxiv_id), ['2501.00001', '2501.00002']);
   assert.ok(entries.every((e) => e.found_via === 'openalex'));
+});
+
+// --- Subject (field) filter ---------------------------------------------
+
+test('normalizeFieldId reduces any id form to its last segment', () => {
+  assert.equal(normalizeFieldId('https://openalex.org/fields/17'), '17');
+  assert.equal(normalizeFieldId('fields/17'), '17');
+  assert.equal(normalizeFieldId('17'), '17');
+});
+
+test('workInFields keeps in-field works and no-topic works, drops off-field works', () => {
+  const fields = new Set(['17']);
+  const inField = { primary_topic: { field: { id: 'https://openalex.org/fields/17' } } };
+  const offField = { topics: [{ field: { id: 'https://openalex.org/fields/22' } }] };
+  const noTopic = { title: 'no topics here' };
+  assert.equal(workInFields(inField, fields), true);
+  assert.equal(workInFields(noTopic, fields), true); // ~10% of works have no topic → kept
+  assert.equal(workInFields(offField, fields), false);
+  // An empty field set means no filter.
+  assert.equal(workInFields(offField, new Set()), true);
+});
+
+test('openAlexSearchTerm drops off-field works, keeps no-topic works, and counts both skips', async () => {
+  const mk = (id, fieldId) => ({
+    primary_location: { landing_page_url: `https://arxiv.org/abs/${id}` },
+    title: id,
+    ...(fieldId ? { primary_topic: { field: { id: `https://openalex.org/fields/${fieldId}` } } } : {})
+  });
+  const client = {
+    searchPage: async () => ({
+      results: [
+        mk('2501.00001', '17'), // in CS → kept
+        mk('2501.00002', '22'), // physics → dropped
+        mk('2501.00003', null), // no topic → kept
+        { title: 'no id', locations: [] } // no arXiv id → skippedNoId
+      ],
+      meta: { next_cursor: null }
+    })
+  };
+  const { entries, found, skippedNoId, skippedOffField } = await openAlexSearchTerm(client, {
+    term: 't',
+    from: '2025-01-01',
+    to: '2026-12-31',
+    fields: ['fields/17']
+  });
+  assert.equal(found, 4);
+  assert.equal(skippedNoId, 1);
+  assert.equal(skippedOffField, 1);
+  assert.deepEqual(entries.map((e) => e.arxiv_id).sort(), ['2501.00001', '2501.00003']);
+});
+
+test('the request select includes topics so the field filter can run', async () => {
+  let captured = null;
+  const fetchImpl = async (url) => {
+    captured = url;
+    return { ok: true, json: async () => ({ results: [], meta: { next_cursor: null } }) };
+  };
+  const client = createOpenAlexClient({ fetchImpl, apiKey: 'k', now: () => 0, sleep: async () => {} });
+  await client.searchPage('filter', { cursor: '*' });
+  const select = new URL(captured).searchParams.get('select').split(',');
+  assert.ok(select.includes('topics'));
+  assert.ok(select.includes('primary_topic'));
 });
 
 // --- Rate limiting / 429 -------------------------------------------------

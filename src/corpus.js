@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync, existsSync, unlinkSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { readConfig, readPapers, runPaths, arxivPaperId } from './runs.js';
+import { readConfig, readPapers, readSources, runPaths, arxivPaperId } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import {
   createArxivClient,
@@ -9,7 +9,7 @@ import {
   ARXIV_PDF_BASE
 } from './arxiv.js';
 import { createOpenAlexClient, getOpenAlexApiKey, openAlexSearchTerm } from './openalex.js';
-import { htmlToText, stripReferences, MIN_FULL_TEXT_CHARS } from './text.js';
+import { htmlToText, htmlToMainText, stripReferences, MIN_FULL_TEXT_CHARS } from './text.js';
 import { pdfToText } from './pdf.js';
 import { getRunProviderConfig } from './provider.js';
 import { createRunModel, BudgetReachedError } from './usage.js';
@@ -42,14 +42,45 @@ function newPaperRecord(entry) {
 }
 
 // Search one term from the configured source. Returns the candidate entries, how
-// many works were found, and how many were skipped (OpenAlex works with no
-// recoverable arXiv id).
-async function searchOneTerm(source, client, { term, categories, from, to }) {
+// many works were found, how many were skipped for no arXiv id, and how many were
+// skipped for being outside the configured OpenAlex fields.
+async function searchOneTerm(source, client, { term, categories, from, to, fields }) {
   if (source === 'openalex') {
-    return openAlexSearchTerm(client, { term, from, to });
+    return openAlexSearchTerm(client, { term, from, to, fields });
   }
   const entries = await searchTerm(client, { categories, term, from, to });
-  return { entries, found: entries.length, skippedNoId: 0 };
+  return { entries, found: entries.length, skippedNoId: 0, skippedOffField: 0 };
+}
+
+// A candidate passes the pre-filter when required_terms is empty, or its title or
+// abstract contains at least one required term (case-insensitive).
+function passesRequiredTerms(record, requiredTerms) {
+  if (!requiredTerms || requiredTerms.length === 0) return true;
+  const text = `${record.title || ''} ${record.abstract || ''}`.toLowerCase();
+  return requiredTerms.some((t) => text.includes(String(t).toLowerCase()));
+}
+
+// A paper record for a hand-entered manual source (not from arXiv), already in
+// scope because it was hand-picked.
+function manualPaperRecord(source) {
+  return {
+    id: source.id,
+    arxiv_id: null,
+    title: source.title ?? null,
+    abstract: null,
+    authors: source.authors || [],
+    published: source.published ?? null,
+    primary_category: null,
+    url: source.url,
+    screen: 'in_scope',
+    screen_reason: 'Hand-picked manual source.',
+    text_status: 'pending',
+    input_type: null,
+    text_path: null,
+    char_count: null,
+    processed: false,
+    found_via: 'manual'
+  };
 }
 
 // qx corpus search: query the configured source for every term, merge and
@@ -75,9 +106,14 @@ export async function corpusSearch({
       ? createOpenAlexClient({ fetchImpl, now: () => now().getTime(), apiKey: getOpenAlexApiKey(env), logger })
       : createArxivClient({ fetchImpl, now: () => now().getTime(), logger }));
 
+  const fields = config.search.openalex_fields || [];
+  const requiredTerms = config.search.required_terms || [];
+
   const known = new Set(state.papers.map((p) => p.id));
   let added = 0;
   let skippedNoId = 0;
+  let skippedOffField = 0;
+  let preFiltered = 0;
   // Search one term at a time and save progress after each, so an interrupted
   // search keeps everything found so far. Re-running simply re-queries and adds
   // only new candidates, leaving existing records untouched.
@@ -86,9 +122,11 @@ export async function corpusSearch({
       term,
       categories: config.search.categories,
       from: config.window.from,
-      to: config.window.to
+      to: config.window.to,
+      fields
     });
     skippedNoId += result.skippedNoId;
+    skippedOffField += result.skippedOffField || 0;
     let termNew = 0;
     for (const entry of result.entries) {
       const record = newPaperRecord(entry);
@@ -96,6 +134,14 @@ export async function corpusSearch({
       // Keep only candidates published inside the window (a guard beyond the query).
       if (entry.published && (entry.published < config.window.from || entry.published > config.window.to)) {
         continue;
+      }
+      record.found_by_term = term;
+      // Pre-filter: a new candidate with none of the required terms in its title
+      // or abstract is auto-marked out of scope, so it never reaches the screen.
+      if (!passesRequiredTerms(record, requiredTerms)) {
+        record.screen = 'out_of_scope';
+        record.screen_reason = 'Automatic pre-filter: no machine-learning terms in title or abstract';
+        preFiltered += 1;
       }
       state.papers.push(record);
       known.add(record.id);
@@ -106,11 +152,25 @@ export async function corpusSearch({
     logger.log(`Term "${term}": ${result.found} found, ${termNew} new.`);
   }
 
-  if (skippedNoId) {
-    logger.log(`Skipped ${skippedNoId} OpenAlex work(s) with no recoverable arXiv id.`);
+  // Hand-entered manual sources (runs/<name>/sources.json), added in scope.
+  let manualAdded = 0;
+  for (const src of readSources(dir)) {
+    if (!src || !src.id || known.has(src.id)) continue;
+    state.papers.push(manualPaperRecord(src));
+    known.add(src.id);
+    manualAdded += 1;
+    added += 1;
   }
+  if (manualAdded) {
+    writeJsonAtomic(papersPath, state);
+    logger.log(`Added ${manualAdded} manual source(s) (in scope).`);
+  }
+
+  if (skippedNoId) logger.log(`Skipped ${skippedNoId} OpenAlex work(s) with no recoverable arXiv id.`);
+  if (skippedOffField) logger.log(`Skipped ${skippedOffField} OpenAlex work(s) outside the configured fields.`);
+  if (preFiltered) logger.log(`Pre-filtered ${preFiltered} candidate(s) out of scope (no required term).`);
   logger.log(`Added ${added} new candidate(s); ${state.papers.length} total.`);
-  return { added, total: state.papers.length, skippedNoId };
+  return { added, total: state.papers.length, skippedNoId, skippedOffField, preFiltered, manualAdded };
 }
 
 // qx corpus screen: ask the screen model whether each pending candidate is in
@@ -227,6 +287,27 @@ async function fetchPaperText(arxiv, paper, { extractImpl, logger, minChars = MI
   return { text: null, inputType: null, textStatus: 'failed' };
 }
 
+// Fetch a manual (non-arXiv) source's page with the generic HTML path. There is
+// no PDF fallback; a page under `minChars` falls back to the title only, which is
+// reported. Returns { text, inputType, textStatus, titleOnly }.
+async function fetchManualText(paper, { webFetchImpl, logger, minChars = MIN_FULL_TEXT_CHARS }) {
+  try {
+    const res = await webFetchImpl(paper.url, { headers: { 'User-Agent': 'question-extraction/0.3' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = htmlToMainText(await res.text());
+    if (text.trim().length >= minChars) {
+      return { text, inputType: 'full_text', textStatus: 'full_text', titleOnly: false };
+    }
+    logger.error(`Manual source ${paper.id} page was only ${text.trim().length} chars (< ${minChars}); using the title only.`);
+  } catch (err) {
+    logger.error(`Manual fetch failed for ${paper.id}: ${err.message}; using the title only.`);
+  }
+  if (paper.title && paper.title.trim()) {
+    return { text: paper.title.trim() + '\n', inputType: 'abstract', textStatus: 'abstract', titleOnly: true };
+  }
+  return { text: null, inputType: null, textStatus: 'failed', titleOnly: false };
+}
+
 // Write a paper's fetched text into cache/ and record its path, length and type
 // on the paper record (or clear them when the fetch failed).
 function recordFetchedText(dir, cacheDir, paper, { text, inputType, textStatus }) {
@@ -250,6 +331,7 @@ export async function corpusFetch({
   dir,
   client,
   fetchImpl,
+  webFetchImpl = fetchImpl || globalThis.fetch,
   extractImpl,
   minChars = MIN_FULL_TEXT_CHARS,
   now = () => new Date(),
@@ -268,12 +350,18 @@ export async function corpusFetch({
 
   const counts = { full_text: 0, abstract: 0, failed: 0 };
   let fetched = 0;
+  let manualTitleOnly = 0;
   for (const paper of inScope) {
     if (paper.text_status !== 'pending') {
       counts[paper.text_status] = (counts[paper.text_status] || 0) + 1;
       continue;
     }
-    const result = await fetchPaperText(arxiv, paper, { extractImpl, logger, minChars });
+    // Manual sources use the generic web path; arXiv candidates the arXiv path.
+    const result =
+      paper.found_via === 'manual'
+        ? await fetchManualText(paper, { webFetchImpl, logger, minChars })
+        : await fetchPaperText(arxiv, paper, { extractImpl, logger, minChars });
+    if (result.titleOnly) manualTitleOnly += 1;
     recordFetchedText(dir, cacheDir, paper, result);
     counts[result.textStatus] = (counts[result.textStatus] || 0) + 1;
     fetched += 1;
@@ -282,9 +370,10 @@ export async function corpusFetch({
 
   writeJsonAtomic(papersPath, state);
   logger.log(
-    `Fetched ${fetched} this run; ${counts.full_text} full text, ${counts.abstract} abstract, ${counts.failed} failed.`
+    `Fetched ${fetched} this run; ${counts.full_text} full text, ${counts.abstract} abstract, ${counts.failed} failed` +
+      (manualTitleOnly ? `; ${manualTitleOnly} manual source(s) fell back to title only.` : '.')
   );
-  return { fetched, counts };
+  return { fetched, counts, manualTitleOnly };
 }
 
 // qx corpus refetch: re-fetch papers whose cached text is under `minChars` (or

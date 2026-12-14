@@ -8,6 +8,7 @@ import { seedRun } from '../src/seed.js';
 import { readConfig, readGraph } from '../src/runs.js';
 import { writeJsonAtomic } from '../src/atomic.js';
 import { runPaths } from '../src/runs.js';
+import { childrenOf } from '../src/graph.js';
 import { PAPERS, mockModel } from './fixtures/graph-fixtures.js';
 
 const ENV = { QX_PROVIDER: 'anthropic', QX_MODEL: 'm', ANTHROPIC_API_KEY: 'k' };
@@ -41,6 +42,58 @@ test('seed creates roots and open questions and writes the shape into config', a
     const config = readConfig(dir);
     assert.deepEqual(config.shape, { fan_out_min: 3, fan_out_max: 8, max_depth: 3 });
     assert.deepEqual(graph.run.shape, config.shape);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("seed keeps the review's nesting: a subsection's named problems become children of the subsection's question", async () => {
+  const { base, dir } = setup();
+  try {
+    // A root with a subsection that names two problems, plus a flat subsection.
+    const nested = {
+      roots: [
+        {
+          question: 'How can a neural network be decomposed into interpretable parts?',
+          anchor: '2.1.2',
+          children: [
+            {
+              question: 'How can activations be decomposed with sparse dictionary learning?',
+              anchor: '2.1.2c',
+              children: [
+                { question: 'How can superposition be characterized?', anchor: '2.1.2c', cited_papers: 3 },
+                { question: 'How can a dictionary size be chosen?', anchor: '2.1.2c', cited_papers: 2 }
+              ]
+            },
+            { question: 'How can parameters be decomposed into components?', anchor: '2.1.2b', cited_papers: 4 }
+          ]
+        }
+      ]
+    };
+    const model = async () => ({ text: JSON.stringify(nested), usage: { inputTokens: 10, outputTokens: 5 } });
+    await seedRun({ dir, env: ENV, callModelImpl: model, seedText: 'review text', now: at, logger: silent });
+
+    const graph = readGraph(dir);
+    const byQ = (sub) => graph.nodes.find((n) => n.question.includes(sub));
+    const root = byQ('decomposed into interpretable parts');
+    const sdl = byQ('sparse dictionary learning');
+    const superposition = byQ('superposition be characterized');
+    const dictSize = byQ('dictionary size');
+    const params = byQ('parameters be decomposed');
+
+    // The subsection sits under the root; its two named problems sit under the
+    // subsection, not under the root.
+    assert.deepEqual(sdl.parent_ids, [root.id]);
+    assert.deepEqual(superposition.parent_ids, [sdl.id]);
+    assert.deepEqual(dictSize.parent_ids, [sdl.id]);
+    assert.deepEqual(params.parent_ids, [root.id]);
+
+    // The root's direct children are the two subsections only (not the problems).
+    const rootChildren = childrenOf(graph, root.id).map((n) => n.id).sort();
+    assert.deepEqual(rootChildren, [sdl.id, params.id].sort());
+    // The subsection's children are exactly its two problems.
+    const sdlChildren = childrenOf(graph, sdl.id).map((n) => n.id).sort();
+    assert.deepEqual(sdlChildren, [superposition.id, dictSize.id].sort());
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

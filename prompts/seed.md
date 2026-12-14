@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.1
+prompt_version: 0.2
 stage: seed
 framework: Closed Question Extraction Framework
 ---
@@ -50,30 +50,58 @@ Open questions"):
 - **Meaningful.** A researcher in the field would find it a worthwhile goal to
   pursue, not a relabeling of something already named.
 
-Beneath each root, list the open questions the section states as the problems or
-goals within that root. These are the "lowest-level" open questions.
+## Mirror the review's own hierarchy
+
+Keep the review's nesting. Build a tree, not a flat list:
+
+- The section is the **root**.
+- Each **subsection** becomes an open question under the root.
+- When a subsection **names specific problems or sub-goals**, those become the
+  **children of that subsection's question** — never siblings of it, and never
+  placed directly under the root.
+
+A subsection that names no sub-problems is itself a lowest-level open question.
+`children` is a recursive list: a child may have its own `children`.
+
+For example, if a subsection "sparse dictionary learning" names eight specific
+problems, the tree is: root → "How can activations be decomposed with sparse
+dictionary learning?" → the eight problems as its children. Do not put the eight
+problems under the root as siblings of the sparse-dictionary-learning question.
 
 ## Fan-out estimate
 
-For each lowest-level open question, also report **how many papers the review
-cites under it** (`cited_papers`). This sets the graph's fan-out band, so give
-your best count from the section's citations; use 0 if it cites none there.
+For each **lowest-level** open question (one with no `children`), report **how
+many papers the review cites under it** (`cited_papers`). This sets the graph's
+fan-out band, so give your best count from the section's citations; use 0 if it
+cites none there. Omit `cited_papers` on questions that have children.
 
 ## Output
 
 Return **ONLY** a single JSON object, with no prose, no markdown and no code
-fences:
+fences. Each node has a `question`, an `anchor`, optionally `children` (nested
+open questions), and `cited_papers` only on leaves:
 
 ```
 {
   "roots": [
     {
       "question": "<root goal question>",
-      "anchor": "<where in the section, e.g. the subsection heading>",
+      "anchor": "<the section heading>",
       "children": [
         {
-          "question": "<open goal question under this root>",
-          "anchor": "<where the section states it>",
+          "question": "<subsection goal question>",
+          "anchor": "<the subsection heading>",
+          "children": [
+            {
+              "question": "<a problem the subsection names>",
+              "anchor": "<where the subsection states it>",
+              "cited_papers": 0
+            }
+          ]
+        },
+        {
+          "question": "<a subsection goal that names no sub-problems>",
+          "anchor": "<the subsection heading>",
           "cited_papers": 0
         }
       ]

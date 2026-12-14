@@ -119,7 +119,18 @@ export async function seedRun({
 
   const { roots } = result.record;
   const nPapers = state.papers.filter((p) => p.screen === 'in_scope').length;
-  const citedCounts = roots.flatMap((r) => r.children.map((c) => c.cited_papers));
+
+  // The lowest-level open questions (those with no children) set the fan-out band.
+  const citedCounts = [];
+  const collectCited = (node) => {
+    const kids = node.children || [];
+    if (kids.length === 0) {
+      if (Number.isFinite(node.cited_papers)) citedCounts.push(node.cited_papers);
+    } else {
+      for (const k of kids) collectCited(k);
+    }
+  };
+  for (const root of roots) collectCited(root);
   const shape = computeShape(config.shape, { citedCounts, nPapers, nRoots: roots.length });
 
   // Persist any newly computed shape values back to config.json.
@@ -136,36 +147,28 @@ export async function seedRun({
   const review = { verdict: 'machine_accepted', tests: [], reason: 'From the seed review.' };
   let rootCount = 0;
   let openCount = 0;
-  for (const root of roots) {
-    const rootId = addOpen(
+  // Create nodes parent-first so each child's parent id already exists, mirroring
+  // the review's own nesting from the recursive seed response.
+  const addNode = (node, parentIds) => {
+    const isRoot = parentIds.length === 0;
+    const id = addOpen(
       graph,
       {
-        question: root.question,
-        parentIds: [],
+        question: node.question,
+        parentIds,
         origin: 'seed_review',
-        sources: [{ source_id: config.seed_review.id, anchor: root.anchor || config.seed_review.section }],
-        rationale: 'Root goal from the seed review section.',
+        sources: [{ source_id: config.seed_review.id, anchor: node.anchor || config.seed_review.section }],
+        rationale: isRoot ? 'Root goal from the seed review section.' : 'Open goal nested under its parent by the seed review.',
         review
       },
-      { step: 'seed', reason: 'Root question from the seed review.' }
+      { step: 'seed', reason: isRoot ? 'Root question from the seed review.' : 'Open question stated by the seed review.' }
     );
-    rootCount += 1;
-    for (const child of root.children) {
-      addOpen(
-        graph,
-        {
-          question: child.question,
-          parentIds: [rootId],
-          origin: 'seed_review',
-          sources: [{ source_id: config.seed_review.id, anchor: child.anchor || config.seed_review.section }],
-          rationale: 'Open goal stated under its root by the seed review.',
-          review
-        },
-        { step: 'seed', reason: 'Open question stated by the seed review.' }
-      );
-      openCount += 1;
-    }
-  }
+    if (isRoot) rootCount += 1;
+    else openCount += 1;
+    for (const child of node.children || []) addNode(child, [id]);
+    return id;
+  };
+  for (const root of roots) addNode(root, []);
 
   writeJsonAtomic(graphPath, graph);
   logger.log(

@@ -194,12 +194,13 @@ export function move(graph, nodeId, newParentIds, { step = 'restructure', reason
 // in history but not in nodes).
 export function recordRejection(
   graph,
-  { proposedQuestion, failedTest, tests = [], reason, nodeIds = [], step = 'place' }
+  { proposedQuestion, failedTest, tests = [], reason, nodeIds = [], step = 'place', category }
 ) {
   const entry = { step, action: 'reject', node_ids: nodeIds, reason };
   if (proposedQuestion) entry.proposed_question = proposedQuestion;
   if (failedTest) entry.failed_test = failedTest;
   if (tests.length) entry.tests = tests;
+  if (category) entry.category = category;
   commit(graph, entry);
 }
 

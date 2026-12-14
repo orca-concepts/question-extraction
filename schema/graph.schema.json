@@ -117,7 +117,12 @@
         "reason": { "type": "string" },
         "failed_test": { "type": "string", "description": "For a `reject`: the decision test the proposal failed." },
         "proposed_question": { "type": "string", "description": "For a `reject`: the question that was proposed and turned down." },
-        "tests": { "type": "array", "items": { "$ref": "#/$defs/test" }, "description": "For a `reject`: the tests applied, each with its pass/fail." }
+        "tests": { "type": "array", "items": { "$ref": "#/$defs/test" }, "description": "For a `reject`: the tests applied, each with its pass/fail." },
+        "category": {
+          "type": "string",
+          "enum": ["goal", "stated_gap", "generated_gap"],
+          "description": "For a `reject`: which kind of proposal was rejected, so the report can show per-kind rejection rates."
+        }
       }
     }
   },

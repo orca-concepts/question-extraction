@@ -170,7 +170,8 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
           tests: verdict.tests,
           reason: verdict.reason,
           nodeIds: [g.parentId],
-          step: 'place'
+          step: 'place',
+          category: 'goal'
         });
       }
       for (const i of g.members) goalPlacement.set(i, { fallbackParent: g.parentId });
@@ -284,7 +285,8 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
         tests: verdict.tests,
         reason: verdict.reason,
         nodeIds: [proposal.parentId],
-        step: 'place'
+        step: 'place',
+        category: 'stated_gap'
       });
     }
   });

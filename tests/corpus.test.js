@@ -403,6 +403,137 @@ test('extract-run continues past a failing paper, records extract_error, and ret
   }
 });
 
+test('corpus search records found_by_term and pre-filters candidates lacking a required term', async () => {
+  const { base, dir } = setupRun();
+  try {
+    const config = readConfig(dir);
+    config.search.terms = ['sparse autoencoder'];
+    config.search.required_terms = ['sparse'];
+    writeJsonAtomic(runPaths(dir).config, config);
+
+    const client = {
+      searchPage: async () => ({
+        totalResults: 2,
+        entries: [
+          {
+            arxiv_id: '2501.11111',
+            title: 'A sparse autoencoder study',
+            abstract: 'we train SAEs',
+            authors: [],
+            published: '2025-06-01',
+            primary_category: 'cs.LG',
+            url: 'https://arxiv.org/abs/2501.11111'
+          },
+          {
+            arxiv_id: '2501.22222',
+            title: 'Phase transitions in condensates',
+            abstract: 'superposition in quantum field theory',
+            authors: [],
+            published: '2025-06-01',
+            primary_category: 'cond-mat',
+            url: 'https://arxiv.org/abs/2501.22222'
+          }
+        ]
+      })
+    };
+
+    const result = await corpusSearch({ dir, client, logger: silent });
+    assert.equal(result.added, 2);
+    assert.equal(result.preFiltered, 1);
+
+    const byId = Object.fromEntries(readPapers(dir).papers.map((p) => [p.id, p]));
+    assert.equal(byId['arxiv-2501.11111'].screen, 'pending');
+    assert.equal(byId['arxiv-2501.11111'].found_by_term, 'sparse autoencoder');
+    assert.equal(byId['arxiv-2501.22222'].screen, 'out_of_scope');
+    assert.ok(byId['arxiv-2501.22222'].screen_reason.includes('Automatic pre-filter'));
+    assert.equal(byId['arxiv-2501.22222'].found_by_term, 'sparse autoencoder');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('corpus search adds manual sources from sources.json as in-scope found_via manual', async () => {
+  const { base, dir } = setupRun();
+  try {
+    writeJsonAtomic(runPaths(dir).sources, [
+      {
+        id: 'tc-2022-toy-models',
+        title: 'Toy Models of Superposition',
+        url: 'https://transformer-circuits.pub/2022/toy_model/index.html',
+        published: '2022-09-01',
+        authors: ['Anthropic']
+      }
+    ]);
+    const result = await corpusSearch({ dir, client: searchClient(), logger: silent });
+    assert.equal(result.manualAdded, 1);
+
+    const byId = Object.fromEntries(readPapers(dir).papers.map((p) => [p.id, p]));
+    const manual = byId['tc-2022-toy-models'];
+    assert.ok(manual);
+    assert.equal(manual.found_via, 'manual');
+    assert.equal(manual.screen, 'in_scope');
+    assert.equal(manual.text_status, 'pending');
+    assert.equal(manual.arxiv_id, null);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('corpus fetch gets a manual source via the generic HTML path, with a title-only fallback', async () => {
+  const { base, dir } = setupRun();
+  try {
+    const manual = {
+      id: 'manual-1',
+      arxiv_id: null,
+      title: 'Toy Models of Superposition',
+      abstract: null,
+      authors: [],
+      published: '2022-09-01',
+      primary_category: null,
+      url: 'https://example.com/toy',
+      screen: 'in_scope',
+      screen_reason: 'Hand-picked manual source.',
+      text_status: 'pending',
+      input_type: null,
+      text_path: null,
+      char_count: null,
+      processed: false,
+      found_via: 'manual'
+    };
+    writeJsonAtomic(runPaths(dir).papers, { papers: [manual] });
+
+    // A long <main> body (nav dropped) → full text.
+    const body = 'word '.repeat(3000);
+    const longPage = async () => ({
+      ok: true,
+      text: async () => `<html><body><nav>skip nav</nav><main><p>${body}</p></main><footer>skip footer</footer></body></html>`
+    });
+    const r1 = await corpusFetch({ dir, client: {}, webFetchImpl: longPage, logger: silent });
+    assert.equal(r1.counts.full_text, 1);
+    let p = readPapers(dir).papers[0];
+    assert.equal(p.input_type, 'full_text');
+    const cached = readFileSync(join(dir, p.text_path), 'utf8');
+    assert.ok(cached.includes('word'));
+    assert.equal(cached.includes('skip nav'), false);
+    assert.equal(cached.includes('skip footer'), false);
+
+    // Reset to pending and serve a short page → title-only fallback.
+    p.text_status = 'pending';
+    p.input_type = null;
+    p.text_path = null;
+    p.char_count = null;
+    writeJsonAtomic(runPaths(dir).papers, { papers: [p] });
+    const shortPage = async () => ({ ok: true, text: async () => '<html><body><main>tiny</main></body></html>' });
+    const r2 = await corpusFetch({ dir, client: {}, webFetchImpl: shortPage, logger: silent });
+    assert.equal(r2.manualTitleOnly, 1);
+    p = readPapers(dir).papers[0];
+    assert.equal(p.text_status, 'abstract');
+    assert.equal(readFileSync(join(dir, p.text_path), 'utf8').trim(), 'Toy Models of Superposition');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
 test('init refuses an existing run folder', () => {
   const { base, dir } = setupRun();
   try {

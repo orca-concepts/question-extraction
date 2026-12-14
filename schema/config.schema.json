@@ -52,6 +52,16 @@
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1
+        },
+        "openalex_fields": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "OpenAlex field ids (e.g. \"fields/17\" for Computer Science) to restrict OpenAlex results to; works with no topic are kept. Empty means no field filter. Ignored for the arXiv source."
+        },
+        "required_terms": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "After any search, a new candidate whose title and abstract match none of these is auto-marked out_of_scope. Empty means no pre-filter."
         }
       }
     },

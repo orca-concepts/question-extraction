@@ -40,6 +40,13 @@ test('end to end: seed, place two papers, and write a report', async () => {
     assert.equal(data.metrics.shared_questions.length, 1);
     assert.deepEqual(data.metrics.shared_questions[0].answer_types.sort(), ['direct', 'replication']);
     assert.equal(data.metrics.rejections_by_test.gap_gain, 1);
+    // Rejection rates are reported per kind. One goal proposed and rejected
+    // ("probing"), one goal accepted ("quality") → 1 of 2; one stated gap
+    // accepted, none rejected; no generated gaps.
+    assert.deepEqual(data.metrics.rejection_rates.goal, { proposed: 2, rejected: 1, rate: 0.5 });
+    assert.equal(data.metrics.rejection_rates.stated_gap.proposed, 1);
+    assert.equal(data.metrics.rejection_rates.stated_gap.rejected, 0);
+    assert.equal(data.metrics.rejection_rates.generated_gap.proposed, 0);
     // One stated gap, from a paper → full support.
     assert.equal(data.metrics.gap_support, 1);
     assert.equal(data.metrics.stated_open_questions.by_kind.future_work, 1);

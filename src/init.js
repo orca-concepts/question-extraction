@@ -37,7 +37,9 @@ export function configTemplate(name) {
         'parameter decomposition',
         'intrinsic interpretability',
         'monosemanticity'
-      ]
+      ],
+      openalex_fields: ['fields/17'],
+      required_terms: []
     },
     shape: { fan_out_min: null, fan_out_max: null, max_depth: null },
     budgets: {

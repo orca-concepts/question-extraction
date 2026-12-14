@@ -31,7 +31,7 @@ Run mode (corpus in runs/<name>/):
   qx seed <run> [--force]        create root and open questions from the seed review
   qx place <run>                 file each paper's questions into the graph
   qx report <run>                write report.md and report.json
-  qx cost <run>                  recorded cost totals by step and model
+  qx cost <run> [--project]      recorded cost totals by step and model (--project estimates remaining)
 
 Provider (not needed for --dry-run or validate) is read from the environment:
   QX_PROVIDER   anthropic | openai
@@ -164,7 +164,7 @@ async function main(argv) {
   if (command === 'cost') {
     const name = positionals[0];
     if (!name) throw new QxError('cost needs a <run> name.');
-    reportCost({ dir: runDirFor(name) });
+    reportCost({ dir: runDirFor(name), project: Boolean(flags.project) });
     return 0;
   }
 

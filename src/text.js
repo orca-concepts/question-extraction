@@ -120,6 +120,14 @@ export function htmlToText(html) {
   return s + '\n';
 }
 
+// Generic HTML-to-text for non-arXiv (manual) sources: keep the <main> element
+// if present (else fall through to htmlToText, which keeps <article> and drops
+// navigation, header and footer).
+export function htmlToMainText(html) {
+  const main = html.match(/<main\b[^>]*>([\s\S]*)<\/main>/i);
+  return htmlToText(main ? main[1] : html);
+}
+
 // Drop the references/bibliography heading and everything after it. A paper's
 // table of contents lists "References" too, near the top, so cut only at the
 // LAST such heading that falls beyond the first 30% of the text — never at an
