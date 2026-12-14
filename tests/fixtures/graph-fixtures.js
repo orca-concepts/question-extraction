@@ -193,32 +193,35 @@ export function mockModel({ onCall, failPlaceFor = [] } = {}) {
       return { text: JSON.stringify(SEED_RESPONSE), usage };
     }
     if (prompt.includes('# Self-review')) {
-      // Accept only the evaluation proposal; match the proposed-question line so
-      // sibling context mentioning it does not flip the verdict.
-      const accept = /proposed open question:[^\n]*quality of a decomposition/.test(prompt);
-      const refs = [...prompt.matchAll(/ref:\s*(P\d+)/g)].map((m) => m[1]);
-      const reviews = refs.map((ref) =>
-        accept
+      // Decide per proposal block: accept gap proposals and the evaluation goal;
+      // reject other goals. Each block runs from its `ref:` line to the next.
+      const matches = [...prompt.matchAll(/ref:\s*([PG]\d+)/g)];
+      const reviews = matches.map((m, idx) => {
+        const start = m.index;
+        const end = idx + 1 < matches.length ? matches[idx + 1].index : prompt.length;
+        const block = prompt.slice(start, end);
+        const isGap = /proposal kind:\s*gap/.test(block);
+        const accept = isGap || /proposed open question:[^\n]*quality of a decomposition/.test(block);
+        return accept
           ? {
-              ref,
+              ref: m[1],
               verdict: 'accept',
               tests: [
                 { test: 'fit', pass: true },
-                { test: 'gap_gain', pass: true },
                 { test: 'meaningfulness', pass: true },
                 { test: 'novelty', pass: true }
               ],
               failed_test: '',
-              reason: 'Exposes evaluation as a goal the siblings did not.'
+              reason: isGap ? 'A genuine open gap a researcher could take up.' : 'Exposes evaluation as a new goal.'
             }
           : {
-              ref,
+              ref: m[1],
               verdict: 'reject',
               tests: [{ test: 'gap_gain', pass: false }],
               failed_test: 'gap_gain',
               reason: 'A conjunction of two methods that exposes nothing new.'
-            }
-      );
+            };
+      });
       return { text: JSON.stringify({ reviews }), usage };
     }
     if (prompt.includes('# Place')) {

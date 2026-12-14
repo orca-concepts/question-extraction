@@ -43,8 +43,11 @@ others, or a restated background fact.
    - **Evidence test** — specific evidence/argument exists and an anchor can point to it.
    - **Search test** — a researcher could look for this question without knowing the paper.
    - **Divergence test** (core rule) — it would be filed under a *different* open
-     question than every other extracted question. Merge any two candidates that
-     would always share the same open question.
+     question than every other extracted question. Apply it by listing the goal
+     each candidate serves, then merging every candidate that serves the same
+     goal into one question. Results that vary one setting of the same experiment
+     (a layer, a dictionary size, a sparsity level, a baseline) are one question,
+     with the variation in the answer — never one per setting.
 3. Write each question to the **writing rules**: self-contained, scope included,
    one question only, neutral (no answer baked in), plain field terms (no labels
    coined in the paper), and no result inside the question text. Prefer yes/no,
@@ -58,9 +61,10 @@ others, or a restated background fact.
    separate list (see below). Record `goal_link`: whether the paper connects its
    work to a larger goal (`explicit`, `vague` or `none`).
 
-No count is set or expected; a paper that answers one question yields one. Avoid
-one question that restates the title (too coarse) and one question per figure
-(too fine).
+This is a rule, not a number: no count is set, expected or targeted. A paper that
+serves one goal yields one question; a paper that serves three yields three. Avoid
+one question that restates the title (too coarse) and one question per figure or
+setting (too fine).
 
 ## Stated open questions
 
@@ -73,9 +77,14 @@ rewritten to the writing rules — except `vague` ones, kept as stated:
 - `dependency` — says one question must be answered before another; put the
   prerequisite in `depends_on`.
 - `vague` — calls for more work without a specific question.
+- `implementation` — a follow-up that only concerns the paper's own implementation
+  (a hyperparameter, a larger calibration set); recorded but never placed as a gap.
 
 Each has a `question`, a `kind`, an optional `depends_on`, and an
-`evidence_anchor`. Return an empty list if the paper states none.
+`evidence_anchor`. Return an empty list if the paper states none. When a graph is
+built, only `explicit`, `future_work` and `dependency` statements are considered
+for placement, and each is kept only if it passes self-review; `vague` and
+`implementation` statements are never placed.
 
 ## Stage 2 — across a corpus
 

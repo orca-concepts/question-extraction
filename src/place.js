@@ -83,38 +83,106 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
   const byRef = new Map(result.record.decisions.map((d) => [d.ref, d]));
   const closedQs = stage1.questions || [];
   const statedQs = stage1.stated_open_questions || [];
+  const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 
-  // Collect propose_open proposals (for closed questions) and self-review them.
-  const proposals = [];
+  // Pre-pass over closed questions: resolve each propose_open decision into
+  // either a match with an existing goal, or a group that shares one proposal.
+  // Identical proposals (same question text and parent) are reviewed once.
+  const existingMatch = new Map(); // closed index -> existing open node id
+  const proposeGroups = new Map(); // key -> { parentId, question, rationale, members: [index] }
   closedQs.forEach((q, i) => {
     const d = byRef.get(`C${i}`);
-    if (d && d.decision === 'propose_open' && d.question && d.parent_id && getNode(graph, d.parent_id)) {
-      proposals.push({ ref: `P${i}`, decisionRef: `C${i}`, question: d.question, parentId: d.parent_id });
+    if (!d || d.decision !== 'propose_open' || !d.question || !d.parent_id) return;
+    const parent = getNode(graph, d.parent_id);
+    if (!parent || parent.kind !== 'open') return; // bad parent → handled as unplaced below
+    // If an active open node under the same parent already states this goal,
+    // place the question there instead of proposing a duplicate.
+    const match = graph.nodes.find(
+      (n) =>
+        n.status === 'active' &&
+        n.kind === 'open' &&
+        n.parent_ids.includes(d.parent_id) &&
+        norm(n.question) === norm(d.question)
+    );
+    if (match) {
+      existingMatch.set(i, match.id);
+      return;
     }
+    const key = `${d.parent_id}\n${norm(d.question)}`;
+    if (!proposeGroups.has(key)) {
+      proposeGroups.set(key, { parentId: d.parent_id, question: d.question, rationale: d.rationale, members: [] });
+    }
+    proposeGroups.get(key).members.push(i);
   });
+  const groupList = [...proposeGroups.values()];
+
+  // Pre-pass over stated open questions: those the place model wants to place and
+  // that may enter the graph become gap proposals for self-review. Implementation
+  // and vague statements are never placed.
+  const gapProposals = []; // { ref, question, parentId, kind, statedIndex }
+  statedQs.forEach((s, i) => {
+    if (s.kind === 'implementation' || s.kind === 'vague') return;
+    const d = byRef.get(`S${i}`);
+    if (!d || d.decision !== 'place_under' || !d.target_id) return;
+    const target = getNode(graph, d.target_id);
+    if (!target || target.kind !== 'open') return;
+    gapProposals.push({ ref: `G${i}`, question: s.question, parentId: d.target_id, kind: 'gap', statedIndex: i });
+  });
+
+  // One self-review pass over this paper's goal and gap proposals.
+  const goalProposals = groupList.map((g, gi) => ({ ref: `P${gi}`, question: g.question, parentId: g.parentId, kind: 'goal' }));
   const verdicts = await reviewProposals({
     graph,
     config,
     providerConfig: judgeProvider,
-    proposals,
+    proposals: [...goalProposals, ...gapProposals],
     usagePath,
     fetchImpl,
     callModelImpl,
     now
   });
-  const verdictByDecisionRef = new Map();
-  for (const proposal of proposals) {
-    const v = verdicts.find((x) => x.ref === proposal.ref);
-    verdictByDecisionRef.set(proposal.decisionRef, { proposal, verdict: v });
-  }
+  const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
+
+  // Apply goal groups: an accepted group creates one node and takes all its
+  // members; a rejected group is recorded once, and its members fall back to the
+  // proposed parent.
+  const goalPlacement = new Map(); // closed index -> { openId } | { fallbackParent }
+  groupList.forEach((g, gi) => {
+    const verdict = verdictByRef.get(`P${gi}`);
+    if (verdict && verdict.verdict === 'accept') {
+      const openId = addOpen(
+        graph,
+        {
+          question: g.question,
+          parentIds: [g.parentId],
+          origin: 'generated',
+          rationale: g.rationale || g.question,
+          review: { verdict: 'machine_accepted', tests: verdict.tests || [], reason: verdict.reason }
+        },
+        { step: 'place', reason: 'Proposed open question accepted in self-review.' }
+      );
+      for (const i of g.members) goalPlacement.set(i, { openId });
+    } else {
+      if (verdict) {
+        recordRejection(graph, {
+          proposedQuestion: g.question,
+          failedTest: verdict.failed_test,
+          tests: verdict.tests,
+          reason: verdict.reason,
+          nodeIds: [g.parentId],
+          step: 'place'
+        });
+      }
+      for (const i of g.members) goalPlacement.set(i, { fallbackParent: g.parentId });
+    }
+  });
 
   const closedIds = [];
   const rationaleFor = (d, q) => d.reason || `Answers: ${q.question}`;
 
-  // Closed questions, in placement order.
+  // Place each closed question, in order.
   closedQs.forEach((q, i) => {
-    const ref = `C${i}`;
-    const d = byRef.get(ref) || { decision: 'unplaced', reason: 'No decision returned.' };
+    const d = byRef.get(`C${i}`) || { decision: 'unplaced', reason: 'No decision returned.' };
     const answer = answerOf(paper.id, q);
 
     if (d.decision === 'same_as') {
@@ -141,56 +209,41 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     }
 
     if (d.decision === 'propose_open') {
-      const entry = verdictByDecisionRef.get(ref);
-      const verdict = entry && entry.verdict;
-      if (verdict && verdict.verdict === 'accept') {
-        const openId = addOpen(
-          graph,
-          {
-            question: d.question,
-            parentIds: [d.parent_id],
-            origin: 'generated',
-            rationale: d.rationale || d.question,
-            review: { verdict: 'machine_accepted', tests: verdict.tests || [], reason: verdict.reason }
-          },
-          { step: 'place', reason: 'Proposed open question accepted in self-review.' }
-        );
+      // Matched an existing goal under the same parent.
+      if (existingMatch.has(i)) {
+        const openId = existingMatch.get(i);
         closedIds.push(
           addClosed(
             graph,
             { question: q.question, parentIds: [openId], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q) },
+            { step: 'place', reason: `Placed under existing goal ${openId}.` }
+          )
+        );
+        return;
+      }
+      const placement = goalPlacement.get(i);
+      if (placement && placement.openId) {
+        closedIds.push(
+          addClosed(
+            graph,
+            { question: q.question, parentIds: [placement.openId], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q) },
             { step: 'place' }
           )
         );
         return;
       }
-      // Rejected: record it, then place under the proposed parent if it exists.
-      if (verdict) {
-        recordRejection(graph, {
-          proposedQuestion: d.question,
-          failedTest: verdict.failed_test,
-          tests: verdict.tests,
-          reason: verdict.reason,
-          nodeIds: d.parent_id ? [d.parent_id] : [],
-          step: 'place'
-        });
-      }
-      const parent = getNode(graph, d.parent_id);
-      if (parent && parent.kind === 'open') {
-        closedIds.push(
-          addClosed(
-            graph,
-            {
-              question: q.question,
-              parentIds: [d.parent_id],
-              answers: [answer],
-              origin: 'extracted',
-              rationale: rationaleFor(d, q)
-            },
-            { step: 'place', reason: `Proposed open question rejected; placed under ${d.parent_id}.` }
-          )
-        );
-        return;
+      if (placement && placement.fallbackParent) {
+        const parent = getNode(graph, placement.fallbackParent);
+        if (parent && parent.kind === 'open') {
+          closedIds.push(
+            addClosed(
+              graph,
+              { question: q.question, parentIds: [placement.fallbackParent], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q) },
+              { step: 'place', reason: `Proposed open question rejected; placed under ${placement.fallbackParent}.` }
+            )
+          );
+          return;
+        }
       }
     }
 
@@ -204,27 +257,36 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     );
   });
 
-  // Stated open questions → gap questions.
+  // Place stated open questions that passed self-review as gap questions; record
+  // the rejected ones. (Implementation and vague statements were never proposed.)
+  const gapByIndex = new Map(gapProposals.map((g) => [g.statedIndex, g]));
   statedQs.forEach((s, i) => {
-    const ref = `S${i}`;
-    const d = byRef.get(ref) || { decision: 'skip', reason: 'No decision returned.' };
-    if (d.decision === 'place_under') {
-      const target = getNode(graph, d.target_id);
-      if (target && target.kind === 'open') {
-        addGap(
-          graph,
-          {
-            question: s.question,
-            parentIds: [d.target_id],
-            origin: 'stated_in_paper',
-            sources: [{ source_id: paper.id, anchor: s.evidence_anchor }],
-            rationale: d.reason || 'Gap stated by the paper.'
-          },
-          { step: 'place', reason: d.reason || `Gap placed under ${d.target_id}.` }
-        );
-      }
+    const proposal = gapByIndex.get(i);
+    if (!proposal) return;
+    const d = byRef.get(`S${i}`);
+    const verdict = verdictByRef.get(`G${i}`);
+    if (verdict && verdict.verdict === 'accept') {
+      addGap(
+        graph,
+        {
+          question: s.question,
+          parentIds: [proposal.parentId],
+          origin: 'stated_in_paper',
+          sources: [{ source_id: paper.id, anchor: s.evidence_anchor }],
+          rationale: (d && d.reason) || 'Gap stated by the paper.'
+        },
+        { step: 'place', reason: (d && d.reason) || `Gap placed under ${proposal.parentId}.` }
+      );
+    } else if (verdict) {
+      recordRejection(graph, {
+        proposedQuestion: s.question,
+        failedTest: verdict.failed_test,
+        tests: verdict.tests,
+        reason: verdict.reason,
+        nodeIds: [proposal.parentId],
+        step: 'place'
+      });
     }
-    // skip / unplaced / unresolved: nothing is added for a stated open question.
   });
 
   graph.papers.push({

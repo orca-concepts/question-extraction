@@ -17,7 +17,7 @@ function describeNode(node) {
 // children, the parent's own parent, and any gaps already there. The proposing
 // model's reasoning is deliberately not included.
 function buildProposalBlock(graph, p, shape) {
-  const lines = [`ref: ${p.ref}`, `proposed open question: ${p.question}`];
+  const lines = [`ref: ${p.ref}`, `proposal kind: ${p.kind || 'goal'}`, `proposed open question: ${p.question}`];
   const parent = getNode(graph, p.parentId);
   if (!parent) {
     lines.push(`(the proposed parent id ${p.parentId} is not in the graph)`);

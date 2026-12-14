@@ -59,6 +59,14 @@ test('stage 1 accepts a dependency stated open question with depends_on', () => 
   assert.equal(validateSchema(record, 1).valid, true);
 });
 
+test('stage 1 accepts the implementation stated-open-question kind', () => {
+  const record = loadStage1();
+  record.stated_open_questions = [
+    { question: 'Would a larger calibration set reduce the error?', kind: 'implementation', evidence_anchor: 'Discussion' }
+  ];
+  assert.equal(validateSchema(record, 1).valid, true);
+});
+
 test('stage 1 rejects a stated open question with an unknown kind', () => {
   const record = loadStage1();
   record.stated_open_questions = [{ question: 'Q?', kind: 'guess', evidence_anchor: 'Discussion' }];

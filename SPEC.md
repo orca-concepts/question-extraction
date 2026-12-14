@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.3.1. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.3.2. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -68,7 +68,7 @@ Every change to the graph passes these tests. The tests are applied by the model
 | Meaningfulness | Every new open question | A researcher in the field would plausibly find it a worthwhile goal to pursue, not a relabeling of something already in the graph. |
 | Novelty | Generated gap questions | No closed question in the graph already answers it, and the seed review does not already state it in the same terms. |
 | Actionability | Gap questions | A research project could plausibly take it on, either directly (as a future closed question) or by decomposing it further. |
-| Shape | Any change | The change keeps the graph within the shape bounds, or moves it toward them (see "Graph shape"). |
+| Shape | Any change | The change keeps the graph within the shape bounds, or moves it toward them (see "Graph shape"). The test compares the change with what happens without it: a new goal proposed to hold a question that would otherwise go under the same over-full parent does not fail the shape test on that parent's account. |
 
 A change that fails any applicable test is not made. Rejections are recorded with the failed test, so that the rate and the reasons can be reported.
 
@@ -121,8 +121,11 @@ Papers also state what they did not answer. These statements are recorded during
 | `future_work` | Names a specific next step | "Future work should test X on Y." |
 | `dependency` | Says one question must be answered before another | "Before X can be addressed, we first need to know Y." |
 | `vague` | Calls for more work without a specific question | "More research is needed." |
+| `implementation` | Names a follow-up that only concerns the paper's own implementation | "A larger calibration set might reduce the error further." |
 
 Each stated open question is rewritten to the writing rules (except `vague` ones, which are recorded as stated) and kept with its evidence anchor. `dependency` statements are a researcher stating a parent-child relationship in their own words, and are used when placing questions. `vague` statements are recorded only for the metrics.
+
+Not every stated open question belongs in the graph. A follow-up that only concerns the paper's own implementation (a hyperparameter to try, a larger calibration set, an estimator to swap in) is recorded as `implementation` and never placed. A stated open question enters the graph as a gap question only if it passes the novelty, meaningfulness and actionability tests in self-review: a researcher outside the paper's team would plausibly take it up.
 
 Extraction also records whether the paper explicitly connects its work to a larger goal (`goal_link`: `explicit`, `vague` or `none`).
 
@@ -134,7 +137,7 @@ Extract as many closed questions as pass all three tests below, and merge any tw
 2. **Search test.** A researcher could plausibly look for this question on its own, without knowing this paper exists.
 3. **Divergence test.** This question would plausibly be filed under a different open question than every other question extracted from the paper.
 
-The divergence test is the core rule, and it is the paper-level form of the gap-gain test. The reason to split a paper into several questions is that its parts advance different goals. If two candidates would always be filed together, splitting them adds clutter without making the paper reachable from anywhere new, so they become one question.
+The divergence test is the core rule, and it is the paper-level form of the gap-gain test. In practice: write down, for each candidate, the goal it serves; candidates that serve the same goal are merged into one question, broad enough to cover their shared evidence and still scoped to what the paper tested. Results that vary one setting of the same experiment (a layer, a dictionary size, a sparsity level, a baseline) are one question, with the variation described in the answer. The reason to split a paper into several questions is that its parts advance different goals. If two candidates would always be filed together, splitting them adds clutter without making the paper reachable from anywhere new, so they become one question.
 
 This rule avoids both common failures:
 
@@ -219,7 +222,8 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 6 repeat as 
    2. Otherwise, place it under the most specific open question it fits.
    3. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain and meaningfulness tests in self-review. If the proposal is rejected, place the closed question directly under that ancestor.
    4. If no ancestor fits at all, hold the closed question as unplaced.
-   Stated open questions are placed the same way, as gap questions, if they pass the novelty test against the graph.
+   When several of a paper's questions would need the same new open question, it is proposed once and all of them go under it if it is accepted.
+   Stated open questions are placed the same way, as gap questions, if they pass self-review (see "Stated open questions").
 5. **Source.** For open questions below `fan_out_min` with no stated gaps, search outside the corpus for papers that answer questions under that goal, within the run's time window and sourcing budget. Found papers go through steps 2 to 4.
 6. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. Each passes the decision tests and self-review.
 7. **Generate gaps.** For each open question, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent.
@@ -289,7 +293,7 @@ Each paper produces one record holding the paper's identifier, its closed questi
 | `questions[].confidence` | Question | Yes | `low`, `medium` or `high` |
 | `questions[].review_status` | Question | Yes | `proposed`, `author_confirmed`, `editor_confirmed`, `edited`, `rejected` |
 | `stated_open_questions[].question` | Stated | Yes | The rewritten question, or the statement as written for `vague` |
-| `stated_open_questions[].kind` | Stated | Yes | `explicit`, `future_work`, `dependency`, `vague` |
+| `stated_open_questions[].kind` | Stated | Yes | `explicit`, `future_work`, `dependency`, `vague`, `implementation` |
 | `stated_open_questions[].depends_on` | Stated | No | For `dependency`: the question that must be answered first |
 | `stated_open_questions[].evidence_anchor` | Stated | Yes | Where the paper states it |
 

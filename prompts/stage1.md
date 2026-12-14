@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.2
+prompt_version: 0.3
 stage: 1
 framework: Closed Question Extraction Framework
 ---
@@ -45,29 +45,42 @@ even when they disagree, so disputes become visible instead of hidden.
 
 ## Granularity: how many questions
 
-Extract as many closed questions as pass **all three** tests below, and merge any
-two that would always share the same open question.
+Extract as many closed questions as pass **all three** tests below. The divergence
+test is the core rule, and it decides how finely to split.
 
 1. **Evidence test.** The paper contains specific evidence or argument for this
    question, and an evidence anchor can point to it (a section, figure or table).
 2. **Search test.** A researcher could plausibly look for this question on its
    own, without knowing this paper exists.
 3. **Divergence test.** This question would plausibly be filed under a *different*
-   open question than every other question you extract from the paper.
+   open question (goal) than every other question you extract from the paper.
 
-**The divergence test is the core rule.** The reason to split a paper into several
-questions is that its parts advance different goals. If two candidates would always
-be filed under the same open question, splitting them adds clutter without making
-the paper reachable from anywhere new, so **merge them into one question**.
+**Apply the divergence test by listing, then merging.** First, for each candidate
+question, write down the one goal it serves. Then **merge every candidate that
+serves the same goal** into a single question — broad enough to cover their shared
+evidence, yet still scoped to what the paper tested. Output only the merged
+questions, not the candidates.
+
+Results that vary one setting of the **same** experiment — a layer, a dictionary
+size, a sparsity level, a baseline, a dataset — are **one** question, with the
+variation described in the answer; never one question per setting. A paper that
+measures the same property under six conditions yields one closed question, not
+six.
+
+The reason to split a paper into several questions is that its parts advance
+**different** goals. If two candidates would always be filed under the same goal,
+splitting them adds clutter without making the paper reachable from anywhere new,
+so merge them.
 
 Avoid both failures:
 
 - **Too coarse:** one question restating the paper's title, which hides
   contributions that serve other goals (often a new method or a secondary finding).
-- **Too fine:** one question per result or figure, which turns the paper into a
-  list of claims.
+- **Too fine:** one question per result, figure or experimental setting, which
+  turns the paper into a list of claims.
 
-No count is set or expected. A paper that answers one question yields one.
+This is a rule, not a number: **no count is set, expected or targeted.** A paper
+that serves one goal yields one question; a paper that serves three yields three.
 
 ## Writing rules
 
@@ -123,6 +136,7 @@ the `questions` list.
 | `future_work` | Names a specific next step | "Future work should test X on Y." |
 | `dependency` | Says one question must be answered before another | "Before X can be addressed, we first need to know Y." |
 | `vague` | Calls for more work without a specific question | "More research is needed." |
+| `implementation` | Names a follow-up that only concerns the paper's own implementation | "A larger calibration set might reduce the error further." |
 
 Rewrite each stated open question to the same writing rules as closed questions
 (self-contained, scoped, neutral, plain terms) — **except `vague` ones**, which
@@ -130,6 +144,11 @@ you record as the paper states them. For a `dependency`, put the question that
 must be answered first in `depends_on`. Keep an `evidence_anchor` for each (where
 the paper states it, usually its discussion or future-work section). If the paper
 states none, return an empty list.
+
+Use `implementation` for a follow-up that only concerns this paper's own
+implementation — a hyperparameter to try, a larger calibration set, an estimator
+to swap in. These are recorded for completeness but never added to the graph as
+gaps, so do not strain to make them sound general: mark them `implementation`.
 
 ## Goal link
 

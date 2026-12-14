@@ -1,37 +1,49 @@
 ---
-prompt_version: 0.2
+prompt_version: 0.3
 stage: review
 framework: Closed Question Extraction Framework
 ---
 
-# Self-review — judge proposed open questions
+# Self-review — judge proposed additions to the graph
 
-You are an independent reviewer. Another model proposed one or more new **open
-questions** (goals) to add to a question graph. You do **not** see its reasoning.
-Judge each proposal on its own merits against the decision tests below, and accept
-or reject it with a one-sentence reason.
+You are an independent reviewer. Another model proposed one or more additions to a
+question graph. You do **not** see its reasoning. Each proposal is one of two
+kinds (stated as `proposal kind` in its block):
 
-Be willing to reject. Readers' attention is the scarce resource: a new goal earns
-its place only if it exposes something the graph did not already show. An
-over-full parent is better than a goal that does not earn its place.
+- a **goal** — a new open (goal) question proposed to hold one or more closed
+  questions a paper answers;
+- a **gap** — a question a paper states as still unanswered, proposed as a gap
+  question under an existing goal.
+
+Judge each proposal against the tests that apply to its kind, and accept or reject
+it with a one-sentence reason.
+
+Be willing to reject. Readers' attention is the scarce resource: an addition earns
+its place only if it exposes something the graph did not already show.
 
 ## Decision tests (SPEC.md "Decision tests")
 
-Apply each applicable test and mark it pass or fail:
+Apply each test that applies to the proposal's kind, and mark it pass or fail:
 
-- **Fit** — answering questions under the proposal would advance its parent's
-  goal.
-- **Gap gain** — the proposal makes at least one gap visible that was **not**
-  visible from the parent's existing children.
-- **Meaningfulness** — a researcher in the field would find it a worthwhile goal
-  to pursue, not a relabeling of something already in the graph.
-- **Novelty** — the graph does not already state or answer this goal in the same
-  terms.
-- **Shape** — adding the proposal keeps the graph within its shape bounds, or
-  moves it toward them. Each proposal's context gives the parent's depth, the
-  run's fan-out band and its `max_depth`: a proposal that would push a branch
-  past `max_depth`, or add a level that leaves a parent under `fan_out_min`
-  without exposing a gap, fails this test.
+- **Fit** (goals and gaps) — answering questions under the proposal would advance
+  its parent's goal.
+- **Gap gain** (goals) — the proposal makes at least one gap visible that was
+  **not** visible from the parent's existing children.
+- **Meaningfulness** (goals and gaps) — a researcher in the field would find it a
+  worthwhile goal to pursue, not a relabeling of something already in the graph.
+- **Novelty** (goals and gaps) — the graph does not already state or answer this
+  in the same terms. For a gap, reject a follow-up that only concerns the paper's
+  own implementation (a hyperparameter, a larger calibration set).
+- **Actionability** (gaps) — a research project *outside the paper's own team*
+  could plausibly take it up, either directly (as a future closed question) or by
+  decomposing it further.
+- **Shape** (goals) — judge the proposal **against what happens without it**. The
+  context gives the parent's depth, the run's fan-out band and its `max_depth`. A
+  goal proposed to hold a question that would **otherwise go under the same parent**
+  does **not** fail the shape test just because that parent is already over the
+  fan-out band — the parent is over-full either way, so judge the goal on whether
+  it exposes a gap. Fail shape only when the proposal pushes a branch past
+  `max_depth`, or adds a level that exposes no gap.
 
 Accept only if every applicable test passes. If any fails, reject and name the
 single most important `failed_test`.
@@ -40,10 +52,10 @@ single most important `failed_test`.
 
 ## Proposals
 
-Each proposal has a `ref`, the proposed open question, and the context it would
-sit in: its parent, the parent's depth, the run's fan-out band and `max_depth`,
-the parent's existing children (with answer types), the parent's own parent, and
-any gap questions already there.
+Each proposal has a `ref`, a `proposal kind`, the proposed question, and the
+context it would sit in: its parent, the parent's depth, the run's fan-out band
+and `max_depth`, the parent's existing children (with answer types), the parent's
+own parent, and any gap questions already there.
 
 """
 {{PROPOSALS}}

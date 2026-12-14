@@ -182,6 +182,17 @@ Write `report.json` with every metric in SPEC.md "The objective > Metrics", plus
 - **The reviewer needs the shape.** `prompts/review.md` adds the **Shape** test (SPEC.md "Decision tests"), and each proposal's context includes the parent's depth, the run's fan-out band and `max_depth`. Bump it to `prompt_version: 0.2`.
 - **SPEC.md is now v0.3.1:** `generated` covers goal questions proposed during placement (the current behavior), history rejections carry the proposed question and tests (the current behavior), and a rejected proposal places the closed question under the ancestor (the current behavior). Check that the graph schema's descriptions match.
 
+### B7. Fixes from the pilot run (SPEC.md v0.3.2)
+
+The first real pilot (10 papers) showed four problems. Fix them before Phase C.
+
+- **Identical proposals within a paper.** When several closed questions from one paper get the same `propose_open` (same question text and parent), the tool sends each as a separate proposal; the reviewer accepts the first and rejects the rest as duplicates, and the rejected ones fall back to the parent. In the pilot this put 12 questions directly under the root and inflated the rejection rate to 78%. Group identical proposals (same normalized question text and same parent) into one proposal before review; if accepted, place every closed question that proposed it under the new node. Also, before review, if a proposal's text matches an existing active open node under the same parent, place the questions under that node instead of proposing.
+- **Extraction is too fine.** Papers yielded 4 to 8 closed questions, mostly serving one goal (one paper's 6 seed-stability questions; another's 7 questions about explanation faithfulness). Update `prompts/stage1.md` (to `prompt_version: 0.3`) to apply the divergence test as SPEC.md v0.3.2 now describes: the model first lists candidates with the goal each serves, then merges candidates serving the same goal, and outputs only the merged questions. Results that vary one setting of the same experiment become one question, with the variation in the answer. Keep this a rule, not a number: do not state a target count.
+- **Stated open questions need review.** The pilot placed 37 stated gaps against 61 closed questions, many of them paper-internal follow-ups ("would calibrating on 100 thousand prompts help?"). Two changes: `prompts/stage1.md` records such implementation follow-ups with a new `kind` value, `implementation`, which is never placed; and every other stated open question that the place model wants to place goes through self-review (novelty, meaningfulness, actionability, fit) in the same review call as the paper's goal proposals. Rejected stated gaps are recorded with `recordRejection` and the report counts them. Add `implementation` to the stage 1 schema's `kind` enum (SPEC.md v0.3.2 already lists it).
+- **Shape test misapplied.** The reviewer rejected a new goal because its parent was already over the fan-out band, but the question then went under that same parent anyway. Update `prompts/review.md` (to `prompt_version: 0.3`) with SPEC.md's clarified shape test: judge a proposal against what happens without it.
+
+Tests: grouping of identical proposals (one review call entry, all questions placed under the accepted node); proposal text matching an existing node; stated gaps reviewed and rejected ones recorded; `implementation` stated questions never placed.
+
 ## Phase C: restructure, gaps, sourcing, feedback, `qx run`
 
 ### C0. Before starting Phase C
