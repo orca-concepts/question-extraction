@@ -336,12 +336,14 @@ export function corpusStatus({ dir, logger = console }) {
   const screen = { pending: 0, in_scope: 0, out_of_scope: 0 };
   const text = { pending: 0, full_text: 0, abstract: 0, failed: 0 };
   let processed = 0;
+  let extractErrors = 0;
   let minDate = null;
   let maxDate = null;
   for (const p of state.papers) {
     screen[p.screen] = (screen[p.screen] || 0) + 1;
     text[p.text_status] = (text[p.text_status] || 0) + 1;
     if (p.processed) processed += 1;
+    if (p.extract_error) extractErrors += 1;
     if (p.published) {
       if (minDate === null || p.published < minDate) minDate = p.published;
       if (maxDate === null || p.published > maxDate) maxDate = p.published;
@@ -355,5 +357,6 @@ export function corpusStatus({ dir, logger = console }) {
     `  text:   ${text.pending} pending, ${text.full_text} full text, ${text.abstract} abstract, ${text.failed} failed`
   );
   logger.log(`  processed (extracted): ${processed}`);
-  return { total, screen, text, processed, range: { from: minDate, to: maxDate } };
+  logger.log(`  extract errors: ${extractErrors}`);
+  return { total, screen, text, processed, extractErrors, range: { from: minDate, to: maxDate } };
 }

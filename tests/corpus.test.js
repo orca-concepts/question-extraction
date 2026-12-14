@@ -342,6 +342,67 @@ test('extract-run processes every fetched paper once and is resumable', async ()
   }
 });
 
+test('extract-run continues past a failing paper, records extract_error, and retries it next run', async () => {
+  const { base, dir } = setupRun();
+  try {
+    await corpusSearch({ dir, client: searchClient(), logger: silent });
+    const screenCall = async () => ({
+      text: JSON.stringify({ in_scope: true, reason: 'in scope' }),
+      usage: { inputTokens: 1, outputTokens: 1 }
+    });
+    await corpusScreen({ dir, env: ENV, callModelImpl: screenCall, now: at, logger: silent });
+    const extractImpl = async () => 'Extracted PDF text. '.repeat(30);
+    await corpusFetch({ dir, client: fetchClient(), extractImpl, minChars: 100, logger: silent });
+
+    const okResponse = {
+      text: JSON.stringify({
+        goal_link: 'none',
+        questions: [
+          {
+            question: 'Does X hold?',
+            answer: 'Yes.',
+            answer_type: 'direct',
+            evidence_anchor: 'Results 1',
+            confidence: 'high',
+            review_status: 'proposed'
+          }
+        ],
+        stated_open_questions: []
+      }),
+      usage: { inputTokens: 100, outputTokens: 20 }
+    };
+    // Fail only the PDF paper (arxiv-2501.00002, whose cached text is the PDF marker).
+    const failingModel = async (_config, prompt) => {
+      if (prompt.includes('Extracted PDF text.')) throw new Error('model exploded');
+      return okResponse;
+    };
+
+    const first = await extractRun({ dir, env: ENV, callModelImpl: failingModel, now: at, logger: silent });
+    assert.equal(first.processed, 2);
+    assert.equal(first.failed, 1);
+
+    let byId = Object.fromEntries(readPapers(dir).papers.map((p) => [p.id, p]));
+    assert.equal(byId['arxiv-2501.00002'].processed, false);
+    assert.match(byId['arxiv-2501.00002'].extract_error, /model exploded/);
+    assert.equal(byId['arxiv-2501.00001'].processed, true);
+    assert.equal(byId['arxiv-2501.00001'].extract_error, undefined);
+
+    // corpus status reports the one extract error.
+    assert.equal(corpusStatus({ dir, logger: silent }).extractErrors, 1);
+
+    // The next run retries only the failed paper; on success the error is cleared.
+    const second = await extractRun({ dir, env: ENV, callModelImpl: async () => okResponse, now: at, logger: silent });
+    assert.equal(second.processed, 1);
+    assert.equal(second.failed, 0);
+    byId = Object.fromEntries(readPapers(dir).papers.map((p) => [p.id, p]));
+    assert.equal(byId['arxiv-2501.00002'].processed, true);
+    assert.equal(byId['arxiv-2501.00002'].extract_error, undefined);
+    assert.equal(corpusStatus({ dir, logger: silent }).extractErrors, 0);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
 test('init refuses an existing run folder', () => {
   const { base, dir } = setupRun();
   try {

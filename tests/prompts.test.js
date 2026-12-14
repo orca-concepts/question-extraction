@@ -44,6 +44,28 @@ test('fillPlaceholders throws when a placeholder is left unfilled', () => {
   assert.throws(() => fillPlaceholders('before {{PAPER_TEXT}} after', {}), /unfilled placeholders/i);
 });
 
+test('fillPlaceholders validates the template only, so "{{...}}" inside a value passes through', () => {
+  const template = 'Type: {{INPUT_TYPE}}\n"""\n{{PAPER_TEXT}}\n"""';
+  const paper = 'We set the loss to {{AMAD}} and also write {{PAPER_TEXT}} in the body.';
+  const out = fillPlaceholders(template, { INPUT_TYPE: 'full_text', PAPER_TEXT: paper });
+  // The real template placeholders are filled...
+  assert.ok(out.startsWith('Type: full_text'));
+  // ...and the value's own "{{...}}" sequences are left intact, not flagged.
+  assert.ok(out.includes('We set the loss to {{AMAD}} and also write {{PAPER_TEXT}} in the body.'));
+});
+
+test('fillPlaceholders still fails when a template placeholder has no value', () => {
+  assert.throws(
+    () => fillPlaceholders('a {{A}} b {{B}} c', { A: '1' }),
+    /unfilled placeholders: \{\{B\}\}/
+  );
+});
+
+test('fillPlaceholders never substitutes an inserted value twice', () => {
+  // A's value contains {{B}}; it must stay literal, not be replaced by B's value.
+  assert.equal(fillPlaceholders('{{A}}{{B}}', { A: '{{B}}', B: 'X' }), '{{B}}X');
+});
+
 test('parsePromptVersion reads the front matter', () => {
   assert.equal(parsePromptVersion('---\nprompt_version: 9.9\nstage: 1\n---\nbody'), '9.9');
 });

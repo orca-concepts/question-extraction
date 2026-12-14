@@ -31,13 +31,16 @@ export async function extractRun({
 
   let processed = 0;
   let failed = 0;
-  try {
-    for (const paper of pending) {
-      const textPath = join(dir, paper.text_path);
-      if (!existsSync(textPath)) {
-        logger.error(`Missing cached text for ${paper.id} at ${paper.text_path}; skipping.`);
-        continue;
-      }
+  for (const paper of pending) {
+    const textPath = join(dir, paper.text_path);
+    if (!existsSync(textPath)) {
+      logger.error(`Missing cached text for ${paper.id} at ${paper.text_path}; skipping.`);
+      continue;
+    }
+    // One paper failing (building its prompt, the model call after its retry, or
+    // validation) must not stop the run: record an extract_error, log it, and
+    // move on. The paper stays unprocessed, so the next extract-run retries it.
+    try {
       const paperText = readFileSync(textPath, 'utf8');
       const prompt = fillPlaceholders(template, {
         INPUT_TYPE: paper.input_type,
@@ -71,22 +74,29 @@ export async function extractRun({
       if (result.ok) {
         writeFileAtomic(join(stage1Dir, `${paper.id}.stage1.json`), JSON.stringify(result.record, null, 2) + '\n');
         paper.processed = true;
+        delete paper.extract_error; // cleared on success
         processed += 1;
         writeJsonAtomic(papersPath, state);
         logger.log(`Extracted ${paper.id} (${result.record.questions.length} question(s)).`);
       } else {
         writeFileAtomic(join(stage1Dir, `${paper.id}.invalid.json`), JSON.stringify(result.record, null, 2) + '\n');
+        paper.extract_error = `Validation failed after retry: ${result.errors.join('; ')}`;
         failed += 1;
+        writeJsonAtomic(papersPath, state);
         logger.error(`Extraction failed for ${paper.id} after retry; wrote ${paper.id}.invalid.json`);
       }
+    } catch (err) {
+      // A reached cost budget still stops the whole run cleanly.
+      if (err instanceof BudgetReachedError) {
+        writeJsonAtomic(papersPath, state);
+        logger.error(err.message);
+        return { stopped: true, processed, failed };
+      }
+      paper.extract_error = err.message;
+      failed += 1;
+      writeJsonAtomic(papersPath, state);
+      logger.error(`Extraction failed for ${paper.id}; recorded extract_error and continuing: ${err.message}`);
     }
-  } catch (err) {
-    writeJsonAtomic(papersPath, state);
-    if (err instanceof BudgetReachedError) {
-      logger.error(err.message);
-      return { stopped: true, processed, failed };
-    }
-    throw err;
   }
 
   writeJsonAtomic(papersPath, state);
