@@ -136,6 +136,75 @@ test('the client sends the filter, date window, select, per_page=50, cursor and 
   assert.equal(logs.some((l) => l.includes('secret-key-123')), false);
 });
 
+test('buildWorksFilter in keyword mode leaves the term unquoted (all words, not a phrase)', () => {
+  const f = buildWorksFilter({ term: 'crosscoder feature alignment', from: '2025-01-01', to: '2026-12-31', mode: 'keyword' });
+  assert.ok(f.includes('title_and_abstract.search:crosscoder feature alignment'));
+  assert.equal(f.includes('"'), false, 'no quotes, so OpenAlex matches each word, not one phrase');
+  // The source tie and date window are still applied.
+  assert.ok(f.includes(`locations.source.id:${OPENALEX_ARXIV_SOURCE_ID}`));
+  assert.ok(f.includes('from_publication_date:2025-01-01'));
+});
+
+test('a phrase page request is unchanged: cursor paging, no sort, no page', async () => {
+  let captured = null;
+  const fetchImpl = async (url) => {
+    captured = url;
+    return { ok: true, json: async () => ({ results: [], meta: { next_cursor: null } }) };
+  };
+  const client = createOpenAlexClient({ fetchImpl, apiKey: 'k', now: () => 0, sleep: async () => {} });
+  await client.searchPage(buildWorksFilter({ term: 'monosemanticity', from: '2025-01-01', to: '2026-12-31' }), { cursor: '*' });
+  const u = new URL(captured);
+  assert.equal(u.searchParams.get('cursor'), '*');
+  assert.equal(u.searchParams.get('per_page'), '50');
+  assert.equal(u.searchParams.get('sort'), null);
+  assert.equal(u.searchParams.get('page'), null);
+  assert.ok(u.searchParams.get('filter').includes('title_and_abstract.search:"monosemanticity"'));
+});
+
+test('a keyword page request uses basic page paging with a relevance sort and no cursor', async () => {
+  let captured = null;
+  const fetchImpl = async (url) => {
+    captured = url;
+    return { ok: true, json: async () => ({ results: [], meta: {} }) };
+  };
+  const client = createOpenAlexClient({ fetchImpl, apiKey: 'k', now: () => 0, sleep: async () => {} });
+  await client.searchPage(buildWorksFilter({ term: 'foo bar', from: '2025-01-01', to: '2026-12-31', mode: 'keyword' }), {
+    page: 1,
+    perPage: 50,
+    sort: 'relevance_score:desc'
+  });
+  const u = new URL(captured);
+  assert.equal(u.searchParams.get('page'), '1');
+  assert.equal(u.searchParams.get('sort'), 'relevance_score:desc');
+  assert.equal(u.searchParams.get('cursor'), null, 'relevance_score sort forbids cursor paging');
+  assert.equal(u.searchParams.get('per_page'), '50');
+});
+
+test('openAlexSearchTerm keyword mode fetches one relevance-sorted page of at most 50 and does not follow the cursor', async () => {
+  const work = (id) => ({ primary_location: { landing_page_url: `https://arxiv.org/abs/${id}` }, title: id });
+  const calls = [];
+  const client = {
+    searchPage: async (filter, opts) => {
+      calls.push({ filter, opts });
+      // A next_cursor is present but must be ignored in keyword mode.
+      return { results: [work('2501.00001'), work('2501.00002')], meta: { next_cursor: 'CUR2' } };
+    }
+  };
+  const { entries, found } = await openAlexSearchTerm(client, {
+    term: 'sparse autoencoder vision',
+    from: '2025-01-01',
+    to: '2026-12-31',
+    mode: 'keyword'
+  });
+  assert.equal(calls.length, 1, 'only the first page is requested');
+  assert.equal(calls[0].opts.page, 1);
+  assert.equal(calls[0].opts.sort, 'relevance_score:desc');
+  assert.ok(calls[0].opts.perPage <= 50);
+  assert.equal(calls[0].filter.includes('"'), false, 'the keyword filter is unquoted');
+  assert.equal(found, 2);
+  assert.deepEqual(entries.map((e) => e.arxiv_id), ['2501.00001', '2501.00002']);
+});
+
 // --- Cursor paging -------------------------------------------------------
 
 test('openAlexSearchTerm pages through the cursor and skips works with no arXiv id', async () => {

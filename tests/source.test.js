@@ -58,6 +58,52 @@ test('sourcing searches under an underfilled goal and tags new candidates with f
   }
 });
 
+test('sourcing uses keyword search over OpenAlex and logs per-query counts', async () => {
+  const { base, dir } = temp();
+  try {
+    makeRun(dir, {
+      config: { budgets: { max_sourcing_searches: 20 }, search: { source: 'openalex' } },
+      // Give o3 a stated gap so only o2 is underfilled, hence one query.
+      build: (g) => g.nodes.push({ id: 'og-o3', kind: 'open', question: 'stated gap under o3', parent_ids: ['o3'], origin: 'stated_in_paper', rationale: 'from a paper', status: 'active', review: { verdict: 'machine_accepted', tests: [], reason: 'r' } })
+    });
+    const work = (id) => ({
+      primary_location: { landing_page_url: `https://arxiv.org/abs/${id}` },
+      title: `Work ${id}`,
+      publication_date: '2025-06-01',
+      abstract_inverted_index: { Word: [0] },
+      authorships: []
+    });
+    const calls = [];
+    const client = {
+      searchPage: async (filter, opts) => {
+        calls.push({ filter, opts });
+        // next_cursor present, but keyword mode must not follow it.
+        return { results: [work('2501.11111'), work('2501.22222')], meta: { next_cursor: 'DO_NOT_FOLLOW' } };
+      }
+    };
+    const logs = [];
+    const res = await sourceRun({
+      dir,
+      env: ENV,
+      client,
+      callModelImpl: cannedModel({ queries: () => ({ queries: ['crosscoder feature alignment'] }) }),
+      now: at,
+      logger: { log: (m) => logs.push(m), error: () => {} }
+    });
+    // A single keyword page: unquoted filter, relevance sort, page paging.
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].opts.page, 1);
+    assert.equal(calls[0].opts.sort, 'relevance_score:desc');
+    assert.ok(calls[0].filter.includes('title_and_abstract.search:crosscoder feature alignment'));
+    assert.equal(calls[0].filter.includes('"'), false);
+    // One line per query: query, found, new, pre-filtered.
+    assert.ok(logs.some((l) => l === 'Query "crosscoder feature alignment": 2 found, 2 new, 0 pre-filtered.'));
+    assert.equal(res.added, 2);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
 test('sourcing stops at the max_sourcing_searches budget', async () => {
   const { base, dir } = temp();
   try {

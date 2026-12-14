@@ -79,13 +79,18 @@ export async function sourceRun({
       for (const q of queries) {
         if (searches >= maxSearches) break;
         searches += 1;
+        // Keyword search: the model writes multi-word queries, which rarely
+        // match as an exact phrase. (phrase search is for the config's terms.)
         const res = await searchOneTerm(source, searchClient, {
           term: q,
           categories: config.search.categories,
           from: config.window.from,
           to: config.window.to,
-          fields
+          fields,
+          mode: 'keyword'
         });
+        let newHere = 0;
+        let preFilteredHere = 0;
         for (const entry of res.entries) {
           const record = newPaperRecord(entry);
           if (known.has(record.id)) continue;
@@ -95,12 +100,15 @@ export async function sourceRun({
           if (!passesRequiredTerms(record, requiredTerms)) {
             record.screen = 'out_of_scope';
             record.screen_reason = 'Automatic pre-filter: no machine-learning terms in title or abstract';
-            preFiltered += 1;
+            preFilteredHere += 1;
           }
           state.papers.push(record);
           known.add(record.id);
-          added += 1;
+          newHere += 1;
         }
+        added += newHere;
+        preFiltered += preFilteredHere;
+        logger.log(`Query "${q}": ${res.found} found, ${newHere} new, ${preFilteredHere} pre-filtered.`);
         writeJsonAtomic(papersPath, state);
       }
     }

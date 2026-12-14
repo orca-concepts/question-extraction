@@ -2,10 +2,19 @@ import { QxError } from './errors.js';
 
 // OpenAlex works endpoint. Documentation pages relied on (help.openalex.org,
 // December 2026):
-//   - api-entities/works/search-works   → title_and_abstract.search phrase filter
+//   - api-entities/works/search-works   → title_and_abstract.search. Wrapped in
+//     double quotes it is an exact-phrase match; UNQUOTED it matches works whose
+//     title or abstract contain every word (implicit AND, stemmed, stop words
+//     dropped) in any order and not necessarily adjacent. Phrase search is right
+//     for the config's curated terms; keyword search (unquoted) is right for the
+//     source step's multi-word queries, which rarely occur verbatim as a phrase.
 //   - api-entities/works/filter-works    → from/to_publication_date, locations.source.id
 //   - api-entities/works/work-object     → abstract_inverted_index, ids, locations
-//   - how-to-use-the-api/get-lists-of-entities/paging → cursor paging, per_page
+//   - how-to-use-the-api/get-lists-of-entities/paging → cursor paging, per_page,
+//     and basic (page) paging; relevance_score sorting is NOT available with a
+//     cursor, so a relevance-sorted keyword search uses page paging (page=1).
+//   - how-to-use-the-api/get-lists-of-entities/sort-entities → sort=relevance_score:desc
+//     (only meaningful alongside a .search filter)
 //   - how-to-use-the-api/get-lists-of-entities/select-fields → select (top-level
 //     fields, works with cursor paging; meta.next_cursor still returned)
 //   - how-to-use-the-api/rate-limits-and-authentication → api_key param, 429 responses
@@ -156,16 +165,21 @@ export function createOpenAlexClient({
     return task;
   }
 
-  // One page of a works search for a filter value, using cursor paging. `select`
-  // keeps the payload small (only the fields workToCandidate reads).
-  function searchPage(filterValue, { cursor = '*', perPage = OPENALEX_PER_PAGE } = {}) {
+  // One page of a works search for a filter value. `select` keeps the payload
+  // small (only the fields workToCandidate reads). By default it uses cursor
+  // paging (`cursor`, default '*'); pass `page` (and optionally `sort`) to use
+  // basic page paging instead, which is required for relevance_score sorting
+  // (help.openalex.org .../paging).
+  function searchPage(filterValue, { cursor, page, perPage = OPENALEX_PER_PAGE, sort } = {}) {
     const params = new URLSearchParams({
       filter: filterValue,
       select: OPENALEX_SELECT,
-      per_page: String(perPage),
-      cursor,
-      api_key: apiKey
+      per_page: String(perPage)
     });
+    if (sort) params.set('sort', sort);
+    if (page != null) params.set('page', String(page));
+    else params.set('cursor', cursor || '*');
+    params.set('api_key', apiKey);
     return scheduleJson(`${base}?${params.toString()}`);
   }
 
@@ -173,12 +187,16 @@ export function createOpenAlexClient({
 }
 
 // The works filter for one term: tied to the arXiv source, within the date
-// window, with the term matched as a phrase across title and abstract.
-export function buildWorksFilter({ term, from, to }) {
+// window, with the term matched across title and abstract. `mode` picks how the
+// term is matched: 'phrase' (default) wraps it in quotes for an exact-phrase
+// match (the config's curated terms); 'keyword' leaves it unquoted so every word
+// must appear but not as one phrase (the source step's multi-word queries). See
+// the search-works note at the top of this file.
+export function buildWorksFilter({ term, from, to, mode = 'phrase' }) {
   const parts = [`locations.source.id:${OPENALEX_ARXIV_SOURCE_ID}`];
   if (from) parts.push(`from_publication_date:${from}`);
   if (to) parts.push(`to_publication_date:${to}`);
-  parts.push(`title_and_abstract.search:"${term}"`);
+  parts.push(`title_and_abstract.search:${mode === 'keyword' ? term : `"${term}"`}`);
   return parts.join(',');
 }
 
@@ -268,21 +286,27 @@ export function workInFields(work, fields) {
   return topics.some((t) => t.field && fields.has(normalizeFieldId(t.field.id)));
 }
 
-// Search one term across all cursor pages. Returns the mapped candidates plus how
-// many works were seen, how many were skipped for lacking an arXiv id, and how
-// many were skipped for being outside the configured OpenAlex fields. `fields` is
-// a list of field ids (empty or absent = no field filter).
-export async function openAlexSearchTerm(client, { term, from, to, perPage = OPENALEX_PER_PAGE, fields = [] }) {
-  const filterValue = buildWorksFilter({ term, from, to });
+// Search one term. Returns the mapped candidates plus how many works were seen,
+// how many were skipped for lacking an arXiv id, and how many were skipped for
+// being outside the configured OpenAlex fields. `fields` is a list of field ids
+// (empty or absent = no field filter).
+//
+// `mode: 'phrase'` (default) pages through every matching work via the cursor.
+// `mode: 'keyword'` matches each word rather than the exact phrase and returns
+// only the first page — at most 50 works, sorted by relevance — rather than
+// paging through everything (the source step wants the best few, not all).
+export async function openAlexSearchTerm(
+  client,
+  { term, from, to, perPage = OPENALEX_PER_PAGE, fields = [], mode = 'phrase' }
+) {
+  const filterValue = buildWorksFilter({ term, from, to, mode });
   const fieldSet = new Set((fields || []).map(normalizeFieldId));
   const entries = [];
   let found = 0;
   let skippedNoId = 0;
   let skippedOffField = 0;
-  let cursor = '*';
-  for (;;) {
-    const page = await client.searchPage(filterValue, { cursor, perPage });
-    const results = (page && page.results) || [];
+
+  const collect = (results) => {
     for (const work of results) {
       found += 1;
       const candidate = workToCandidate(work);
@@ -296,6 +320,23 @@ export async function openAlexSearchTerm(client, { term, from, to, perPage = OPE
       }
       entries.push(candidate);
     }
+  };
+
+  if (mode === 'keyword') {
+    const page = await client.searchPage(filterValue, {
+      page: 1,
+      perPage: Math.min(perPage, OPENALEX_PER_PAGE),
+      sort: 'relevance_score:desc'
+    });
+    collect((page && page.results) || []);
+    return { entries, found, skippedNoId, skippedOffField };
+  }
+
+  let cursor = '*';
+  for (;;) {
+    const page = await client.searchPage(filterValue, { cursor, perPage });
+    const results = (page && page.results) || [];
+    collect(results);
     cursor = page && page.meta ? page.meta.next_cursor : null;
     if (!cursor || results.length === 0) break;
   }

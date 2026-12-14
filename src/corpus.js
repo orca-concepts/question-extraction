@@ -53,10 +53,12 @@ export function newPaperRecord(entry) {
 
 // Search one term from the configured source. Returns the candidate entries, how
 // many works were found, how many were skipped for no arXiv id, and how many were
-// skipped for being outside the configured OpenAlex fields.
-export async function searchOneTerm(source, client, { term, categories, from, to, fields }) {
+// skipped for being outside the configured OpenAlex fields. `mode` ('phrase' |
+// 'keyword') is honored by OpenAlex (phrase = exact, keyword = all words, first
+// relevance-sorted page only); arXiv's own query is unaffected.
+export async function searchOneTerm(source, client, { term, categories, from, to, fields, mode = 'phrase' }) {
   if (source === 'openalex') {
-    return openAlexSearchTerm(client, { term, from, to, fields });
+    return openAlexSearchTerm(client, { term, from, to, fields, mode });
   }
   const entries = await searchTerm(client, { categories, term, from, to });
   return { entries, found: entries.length, skippedNoId: 0, skippedOffField: 0 };
