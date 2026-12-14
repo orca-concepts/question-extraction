@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { initRun } from '../src/init.js';
@@ -70,6 +70,41 @@ test('seed logs a usage line under the seed step', async () => {
     const lines = readUsageLines(runPaths(dir).usage);
     assert.equal(lines.length, 1);
     assert.equal(lines[0].step, 'seed');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('seed --force re-fetches the seed review text instead of reusing cache/seed.txt', async () => {
+  const { base, dir } = setup();
+  try {
+    const bigBody = 'lorem '.repeat(2000); // keeps the converted text over 8,000 chars
+    const makeClient = (marker) => ({
+      request: async () =>
+        `<html><body><article><section><h2>Seed</h2><p>${marker} ${bigBody}</p></section></article></body></html>`,
+      requestBytes: async () => {
+        throw new Error('no pdf');
+      }
+    });
+    const seedCache = join(runPaths(dir).cacheDir, 'seed.txt');
+
+    // First seed (no --force) fetches and caches the first version.
+    await seedRun({ dir, env: ENV, callModelImpl: mockModel(), client: makeClient('FIRSTVERSION'), now: at, logger: silent });
+    assert.ok(readFileSync(seedCache, 'utf8').includes('FIRSTVERSION'));
+
+    // Re-seed with --force and a changed page: the cache must be re-fetched.
+    await seedRun({
+      dir,
+      env: ENV,
+      callModelImpl: mockModel(),
+      client: makeClient('SECONDVERSION'),
+      force: true,
+      now: at,
+      logger: silent
+    });
+    const cached = readFileSync(seedCache, 'utf8');
+    assert.ok(cached.includes('SECONDVERSION'));
+    assert.equal(cached.includes('FIRSTVERSION'), false);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

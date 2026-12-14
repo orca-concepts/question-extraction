@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, unlinkSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { readConfig, readPapers, runPaths, arxivPaperId } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
@@ -8,7 +8,7 @@ import {
   ARXIV_HTML_BASE,
   ARXIV_PDF_BASE
 } from './arxiv.js';
-import { htmlToText, stripReferences } from './text.js';
+import { htmlToText, stripReferences, MIN_FULL_TEXT_CHARS } from './text.js';
 import { pdfToText } from './pdf.js';
 import { getRunProviderConfig } from './provider.js';
 import { createRunModel, BudgetReachedError } from './usage.js';
@@ -157,18 +157,20 @@ export async function corpusScreen({
   return { stopped: false, screened, inScope, outOfScope };
 }
 
-const MIN_FULL_TEXT_CHARS = 200;
-
-// Try the arXiv HTML rendering, then the PDF, then fall back to the abstract.
+// Try the arXiv HTML rendering, then the PDF, then fall back to the abstract. A
+// converted text under `minChars` is treated as a failed attempt (it is usually
+// just the page header and table of contents), and the next source is tried.
 // Returns { text, inputType, textStatus }.
-async function fetchPaperText(arxiv, paper, { extractImpl, logger }) {
+async function fetchPaperText(arxiv, paper, { extractImpl, logger, minChars = MIN_FULL_TEXT_CHARS }) {
   // 1. HTML version.
   try {
     const html = await arxiv.request(`${ARXIV_HTML_BASE}/${paper.arxiv_id}`);
     const text = stripReferences(htmlToText(html));
-    if (text.trim().length >= MIN_FULL_TEXT_CHARS) {
+    const len = text.trim().length;
+    if (len >= minChars) {
       return { text, inputType: 'full_text', textStatus: 'full_text' };
     }
+    logger.error(`HTML text for ${paper.id} was only ${len} chars (< ${minChars}); trying the PDF.`);
   } catch (err) {
     logger.error(`HTML fetch failed for ${paper.id}: ${err.message}`);
   }
@@ -177,9 +179,11 @@ async function fetchPaperText(arxiv, paper, { extractImpl, logger }) {
   try {
     const bytes = await arxiv.requestBytes(`${ARXIV_PDF_BASE}/${paper.arxiv_id}`);
     const text = stripReferences(await pdfToText(bytes, { extractImpl }));
-    if (text.trim().length >= MIN_FULL_TEXT_CHARS) {
+    const len = text.trim().length;
+    if (len >= minChars) {
       return { text, inputType: 'full_text', textStatus: 'full_text' };
     }
+    logger.error(`PDF text for ${paper.id} was only ${len} chars (< ${minChars}); falling back to the abstract.`);
   } catch (err) {
     logger.error(`PDF fetch failed for ${paper.id}: ${err.message}`);
   }
@@ -191,6 +195,23 @@ async function fetchPaperText(arxiv, paper, { extractImpl, logger }) {
   return { text: null, inputType: null, textStatus: 'failed' };
 }
 
+// Write a paper's fetched text into cache/ and record its path, length and type
+// on the paper record (or clear them when the fetch failed).
+function recordFetchedText(dir, cacheDir, paper, { text, inputType, textStatus }) {
+  if (text != null) {
+    const textPath = join(cacheDir, `${paper.id}.txt`);
+    writeFileSync(textPath, text);
+    paper.text_path = relative(dir, textPath).split('\\').join('/');
+    paper.char_count = text.length;
+    paper.input_type = inputType;
+  } else {
+    paper.text_path = null;
+    paper.char_count = 0;
+    paper.input_type = null;
+  }
+  paper.text_status = textStatus;
+}
+
 // qx corpus fetch: for in-scope papers (earliest first, up to max_papers), fetch
 // full text into cache/, falling back to the abstract, and record the result.
 export async function corpusFetch({
@@ -198,6 +219,7 @@ export async function corpusFetch({
   client,
   fetchImpl,
   extractImpl,
+  minChars = MIN_FULL_TEXT_CHARS,
   now = () => new Date(),
   logger = console
 }) {
@@ -219,20 +241,9 @@ export async function corpusFetch({
       counts[paper.text_status] = (counts[paper.text_status] || 0) + 1;
       continue;
     }
-    const { text, inputType, textStatus } = await fetchPaperText(arxiv, paper, { extractImpl, logger });
-    if (text != null) {
-      const textPath = join(cacheDir, `${paper.id}.txt`);
-      writeFileSync(textPath, text);
-      paper.text_path = relative(dir, textPath).split('\\').join('/');
-      paper.char_count = text.length;
-      paper.input_type = inputType;
-    } else {
-      paper.text_path = null;
-      paper.char_count = 0;
-      paper.input_type = null;
-    }
-    paper.text_status = textStatus;
-    counts[textStatus] = (counts[textStatus] || 0) + 1;
+    const result = await fetchPaperText(arxiv, paper, { extractImpl, logger, minChars });
+    recordFetchedText(dir, cacheDir, paper, result);
+    counts[result.textStatus] = (counts[result.textStatus] || 0) + 1;
     fetched += 1;
     writeJsonAtomic(papersPath, state);
   }
@@ -242,6 +253,49 @@ export async function corpusFetch({
     `Fetched ${fetched} this run; ${counts.full_text} full text, ${counts.abstract} abstract, ${counts.failed} failed.`
   );
   return { fetched, counts };
+}
+
+// qx corpus refetch: re-fetch papers whose cached text is under `minChars` (or
+// every fetched paper with `all`), re-convert and re-cache them, then mark each
+// unprocessed and delete its stage1 record so extract-run redoes it.
+export async function corpusRefetch({
+  dir,
+  client,
+  fetchImpl,
+  extractImpl,
+  all = false,
+  minChars = MIN_FULL_TEXT_CHARS,
+  now = () => new Date(),
+  logger = console
+}) {
+  const { papers: papersPath, cacheDir, stage1Dir } = runPaths(dir);
+  const state = readPapers(dir);
+  const arxiv = client || createArxivClient({ fetchImpl, now: () => now().getTime() });
+  mkdirSync(cacheDir, { recursive: true });
+
+  // Only papers that have already been through fetch are candidates.
+  const fetchedPapers = state.papers.filter((p) => p.text_status !== 'pending');
+  const targets = all ? fetchedPapers : fetchedPapers.filter((p) => (p.char_count || 0) < minChars);
+
+  const resetIds = [];
+  for (const paper of targets) {
+    const result = await fetchPaperText(arxiv, paper, { extractImpl, logger, minChars });
+    recordFetchedText(dir, cacheDir, paper, result);
+    // Make extract-run redo this paper.
+    paper.processed = false;
+    const stage1Path = join(stage1Dir, `${paper.id}.stage1.json`);
+    if (existsSync(stage1Path)) unlinkSync(stage1Path);
+    resetIds.push(paper.id);
+    writeJsonAtomic(papersPath, state);
+  }
+
+  writeJsonAtomic(papersPath, state);
+  if (resetIds.length) {
+    logger.log(`Re-fetched and reset ${resetIds.length} paper(s): ${resetIds.join(', ')}.`);
+  } else {
+    logger.log('No papers needed re-fetching.');
+  }
+  return { reset: resetIds };
 }
 
 // qx corpus status: counts by screen result and text status, plus the date range.

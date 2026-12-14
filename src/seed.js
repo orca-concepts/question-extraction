@@ -8,39 +8,47 @@ import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
 import { createArxivClient, ARXIV_HTML_BASE, ARXIV_PDF_BASE } from './arxiv.js';
-import { htmlToText, stripReferences } from './text.js';
+import { htmlToText, stripReferences, MIN_FULL_TEXT_CHARS } from './text.js';
 import { pdfToText } from './pdf.js';
 import { computeShape } from './shape.js';
 import { createGraph, addOpen } from './graph.js';
 import { QxError } from './errors.js';
-
-const MIN_SEED_CHARS = 200;
 
 // The arXiv id from a seed review id like "arXiv:2501.16496".
 function seedArxivId(id) {
   return String(id).replace(/^arxiv:/i, '').replace(/v\d+$/, '');
 }
 
-// Fetch the seed review's text (HTML, then PDF), cached in cache/seed.txt.
-async function fetchSeedText(dir, config, { client, fetchImpl, extractImpl, now, logger }) {
+// Fetch the seed review's text (HTML, then PDF), cached in cache/seed.txt. A
+// conversion under MIN_FULL_TEXT_CHARS is treated as failed and the next source
+// is tried. With `force`, the cache is ignored and the text is re-fetched.
+async function fetchSeedText(dir, config, { client, fetchImpl, extractImpl, force = false, now, logger }) {
   const { cacheDir } = runPaths(dir);
   const cached = join(cacheDir, 'seed.txt');
-  if (existsSync(cached)) return readFileSync(cached, 'utf8');
+  if (!force && existsSync(cached)) return readFileSync(cached, 'utf8');
 
   const arxiv = client || createArxivClient({ fetchImpl, now: () => now().getTime() });
   const id = seedArxivId(config.seed_review.id);
   let text = null;
   try {
-    text = stripReferences(htmlToText(await arxiv.request(`${ARXIV_HTML_BASE}/${id}`)));
-    if (text.trim().length < MIN_SEED_CHARS) text = null;
+    const converted = stripReferences(htmlToText(await arxiv.request(`${ARXIV_HTML_BASE}/${id}`)));
+    if (converted.trim().length >= MIN_FULL_TEXT_CHARS) {
+      text = converted;
+    } else {
+      logger.error(`Seed HTML text was only ${converted.trim().length} chars (< ${MIN_FULL_TEXT_CHARS}); trying the PDF.`);
+    }
   } catch (err) {
     logger.error(`Seed HTML fetch failed: ${err.message}`);
   }
   if (!text) {
     try {
       const bytes = await arxiv.requestBytes(`${ARXIV_PDF_BASE}/${id}`);
-      text = stripReferences(await pdfToText(bytes, { extractImpl }));
-      if (text.trim().length < MIN_SEED_CHARS) text = null;
+      const converted = stripReferences(await pdfToText(bytes, { extractImpl }));
+      if (converted.trim().length >= MIN_FULL_TEXT_CHARS) {
+        text = converted;
+      } else {
+        logger.error(`Seed PDF text was only ${converted.trim().length} chars (< ${MIN_FULL_TEXT_CHARS}).`);
+      }
     } catch (err) {
       logger.error(`Seed PDF fetch failed: ${err.message}`);
     }
@@ -76,7 +84,8 @@ export async function seedRun({
     throw new QxError('This run already has a graph.json. Re-seed with --force to replace it.');
   }
 
-  const text = seedText ?? (await fetchSeedText(dir, config, { client, fetchImpl, extractImpl, now, logger }));
+  const text =
+    seedText ?? (await fetchSeedText(dir, config, { client, fetchImpl, extractImpl, force, now, logger }));
 
   const providerConfig = getRunProviderConfig(env, config.models.judge);
   const { text: template } = loadPromptByName('seed');

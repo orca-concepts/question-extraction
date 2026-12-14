@@ -3,6 +3,11 @@
 // everything after it is dropped, since it is noise for question extraction and
 // not redistributed.
 
+// A converted paper shorter than this is treated as a failed fetch (usually just
+// arXiv's page header and table of contents, with no body), so the next fallback
+// is tried. Used by `corpus fetch`, `corpus refetch` and the seed text fetch.
+export const MIN_FULL_TEXT_CHARS = 8000;
+
 function decodeEntities(s) {
   return s
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
@@ -19,11 +24,82 @@ function stripTags(s) {
   return decodeEntities(s.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 }
 
+// The value of a class attribute from an opening tag's attribute string.
+function classOf(attrs) {
+  const m = attrs.match(/class\s*=\s*"([^"]*)"/i) || attrs.match(/class\s*=\s*'([^']*)'/i);
+  return m ? m[1] : '';
+}
+
+// Remove every element whose opening tag satisfies `shouldRemove(name, class)`,
+// along with its contents, matching nested same-name tags so the close is the
+// right one. A small balanced remover is enough for arXiv's stable HTML and
+// avoids an HTML-parser dependency.
+function removeMatchingElements(html, shouldRemove) {
+  const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*?)(\/?)>/g;
+  let result = '';
+  let lastIndex = 0;
+  let m;
+  while ((m = tagRe.exec(html)) !== null) {
+    const [, slash, name, attrs, selfClose] = m;
+    if (slash || selfClose) continue;
+    if (!shouldRemove(name, classOf(attrs))) continue;
+
+    result += html.slice(lastIndex, m.index);
+    // Find the matching close tag, counting nested elements of the same name.
+    const nestRe = new RegExp(`<(/?)${name}\\b[^>]*?(/?)>`, 'gi');
+    nestRe.lastIndex = tagRe.lastIndex;
+    let depth = 1;
+    let end = html.length;
+    let n;
+    while ((n = nestRe.exec(html)) !== null) {
+      if (n[2] === '/') continue; // self-closing
+      if (n[1] === '/') {
+        depth -= 1;
+        if (depth === 0) {
+          end = nestRe.lastIndex;
+          break;
+        }
+      } else {
+        depth += 1;
+      }
+    }
+    lastIndex = end;
+    tagRe.lastIndex = end;
+  }
+  return result + html.slice(lastIndex);
+}
+
+// Cut the HTML at the start of the first element whose class contains `token`.
+function cutAtClass(html, token) {
+  const tagRe = /<([a-zA-Z][a-zA-Z0-9]*)\b([^>]*?)\/?>/g;
+  let m;
+  while ((m = tagRe.exec(html)) !== null) {
+    if (classOf(m[2]).includes(token)) return html.slice(0, m.index);
+  }
+  return html;
+}
+
 // Convert HTML to plain text, keeping section headings as "# Heading" lines.
 export function htmlToText(html) {
   let s = html;
   s = s.replace(/<script[\s\S]*?<\/script>/gi, ' ');
   s = s.replace(/<style[\s\S]*?<\/style>/gi, ' ');
+
+  // arXiv's LaTeXML rendering wraps the paper in <article>; keep only its body,
+  // so the page chrome (site header, footer, navigation) is dropped.
+  const article = s.match(/<article\b[^>]*>([\s\S]*)<\/article>/i);
+  if (article) s = article[1];
+
+  // Drop navigation, header and footer elements, and arXiv's in-page table of
+  // contents and page navbar (whose "References" link otherwise fools the
+  // reference stripper into cutting the whole body).
+  s = removeMatchingElements(s, (name) => name === 'nav' || name === 'header' || name === 'footer');
+  s = removeMatchingElements(s, (_name, cls) => cls.includes('ltx_TOC') || cls.includes('ltx_page_navbar'));
+
+  // Drop the bibliography and everything after it (references and any trailing
+  // appendices), at the first element marked as the bibliography.
+  s = cutAtClass(s, 'ltx_bibliography');
+
   // Keep headings, marking their level so structure survives.
   s = s.replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, lvl, inner) => {
     const text = stripTags(inner);
@@ -44,14 +120,22 @@ export function htmlToText(html) {
   return s + '\n';
 }
 
-// Drop the references/bibliography heading and everything after it.
+// Drop the references/bibliography heading and everything after it. A paper's
+// table of contents lists "References" too, near the top, so cut only at the
+// LAST such heading that falls beyond the first 30% of the text — never at an
+// earlier one, which would throw the body away.
 export function stripReferences(text) {
-  const lines = text.split('\n');
   const re = /^(#{1,6}\s*)?(\d+\.?\s*)?(references|bibliography)\s*$/i;
+  const lines = text.split('\n');
+  const threshold = text.length * 0.3;
+  let offset = 0;
+  let cutLine = -1;
   for (let i = 0; i < lines.length; i++) {
-    if (re.test(lines[i].trim())) {
-      return lines.slice(0, i).join('\n').trimEnd() + '\n';
+    if (offset >= threshold && re.test(lines[i].trim())) {
+      cutLine = i; // keep the last qualifying match
     }
+    offset += lines[i].length + 1; // + 1 for the newline
   }
-  return text;
+  if (cutLine === -1) return text;
+  return lines.slice(0, cutLine).join('\n').trimEnd() + '\n';
 }

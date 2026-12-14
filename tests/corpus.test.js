@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { initRun } from '../src/init.js';
-import { corpusSearch, corpusScreen, corpusFetch, corpusStatus } from '../src/corpus.js';
+import { corpusSearch, corpusScreen, corpusFetch, corpusStatus, corpusRefetch } from '../src/corpus.js';
 import { extractRun } from '../src/extract-run.js';
 import { createArxivClient } from '../src/arxiv.js';
 import { readPapers, readConfig, runPaths } from '../src/runs.js';
@@ -176,8 +176,8 @@ test('corpus fetch uses HTML, then PDF, then the abstract fallback', async () =>
     });
     await corpusScreen({ dir, env: ENV, callModelImpl, now: at, logger: silent });
 
-    const extractImpl = async () => 'Extracted PDF text. '.repeat(30); // > 200 chars
-    const result = await corpusFetch({ dir, client: fetchClient(), extractImpl, logger: silent });
+    const extractImpl = async () => 'Extracted PDF text. '.repeat(30); // short, but over the test threshold
+    const result = await corpusFetch({ dir, client: fetchClient(), extractImpl, minChars: 100, logger: silent });
     assert.equal(result.counts.full_text, 2);
     assert.equal(result.counts.abstract, 1);
 
@@ -196,6 +196,100 @@ test('corpus fetch uses HTML, then PDF, then the abstract fallback', async () =>
   }
 });
 
+test('corpus fetch falls back to the PDF when the converted HTML is under 8,000 chars', async () => {
+  const { base, dir } = setupRun();
+  try {
+    await corpusSearch({ dir, client: searchClient(), logger: silent });
+    const callModelImpl = async () => ({
+      text: JSON.stringify({ in_scope: true, reason: 'in scope' }),
+      usage: { inputTokens: 1, outputTokens: 1 }
+    });
+    await corpusScreen({ dir, env: ENV, callModelImpl, now: at, logger: silent });
+
+    // HTML converts to a few characters (just a page header, as the bug produced);
+    // the PDF yields a real body over the 8,000-char minimum.
+    const client = {
+      request: async () => '<html><body><article><p>tiny stub body</p></article></body></html>',
+      requestBytes: async () => new Uint8Array([37, 80, 68, 70])
+    };
+    const extractImpl = async () => 'PDF-LONG '.repeat(1000); // 9,000 chars
+    const logs = [];
+    const result = await corpusFetch({
+      dir,
+      client,
+      extractImpl,
+      logger: { log: () => {}, error: (m) => logs.push(m) }
+    });
+
+    assert.equal(result.counts.full_text, 3);
+    const byId = Object.fromEntries(readPapers(dir).papers.map((p) => [p.id, p]));
+    assert.equal(byId['arxiv-2501.00001'].input_type, 'full_text');
+    const cached = readFileSync(join(dir, byId['arxiv-2501.00001'].text_path), 'utf8');
+    assert.ok(cached.includes('PDF-LONG'));
+    // It logged why the HTML attempt was abandoned.
+    assert.ok(logs.some((l) => /HTML text for .* was only \d+ chars \(< 8000\)/.test(l)));
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('corpus refetch re-fetches and resets the short papers (and all with --all)', async () => {
+  const { base, dir } = setupRun();
+  try {
+    const { stage1Dir, papers: papersPath } = runPaths(dir);
+    const paper = (id, charCount) => ({
+      id: `arxiv-${id}`,
+      arxiv_id: id,
+      title: `T${id}`,
+      abstract: `A${id}`,
+      authors: [],
+      published: '2025-01-01',
+      primary_category: 'cs.LG',
+      url: `https://arxiv.org/abs/${id}`,
+      screen: 'in_scope',
+      screen_reason: 'r',
+      text_status: 'full_text',
+      input_type: 'full_text',
+      text_path: `cache/arxiv-${id}.txt`,
+      char_count: charCount,
+      processed: true
+    });
+    writeJsonAtomic(papersPath, { papers: [paper('short', 500), paper('long', 12000)] });
+    writeJsonAtomic(join(stage1Dir, 'arxiv-short.stage1.json'), { stub: true });
+    writeJsonAtomic(join(stage1Dir, 'arxiv-long.stage1.json'), { stub: true });
+
+    // Re-fetch now yields a long HTML body.
+    const bigBody = 'word '.repeat(2000);
+    const client = {
+      request: async () => `<html><body><article><section><h2>Body</h2><p>${bigBody}</p></section></article></body></html>`,
+      requestBytes: async () => {
+        throw new QxError('no pdf');
+      }
+    };
+
+    const result = await corpusRefetch({ dir, client, logger: silent });
+    assert.deepEqual(result.reset, ['arxiv-short']);
+
+    const byId = Object.fromEntries(readPapers(dir).papers.map((p) => [p.id, p]));
+    assert.equal(byId['arxiv-short'].processed, false);
+    assert.ok(byId['arxiv-short'].char_count >= 8000);
+    assert.equal(byId['arxiv-short'].text_status, 'full_text');
+    assert.equal(existsSync(join(stage1Dir, 'arxiv-short.stage1.json')), false);
+    // The long paper is left alone.
+    assert.equal(byId['arxiv-long'].processed, true);
+    assert.equal(byId['arxiv-long'].char_count, 12000);
+    assert.ok(existsSync(join(stage1Dir, 'arxiv-long.stage1.json')));
+
+    // --all resets every fetched paper.
+    const all = await corpusRefetch({ dir, client, all: true, logger: silent });
+    assert.deepEqual(all.reset.sort(), ['arxiv-long', 'arxiv-short']);
+    assert.ok(readPapers(dir).papers.every((p) => p.processed === false));
+    assert.equal(existsSync(join(stage1Dir, 'arxiv-long.stage1.json')), false);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
 test('extract-run processes every fetched paper once and is resumable', async () => {
   const { base, dir } = setupRun();
   try {
@@ -206,7 +300,7 @@ test('extract-run processes every fetched paper once and is resumable', async ()
     });
     await corpusScreen({ dir, env: ENV, callModelImpl: screenCall, now: at, logger: silent });
     const extractImpl = async () => 'Extracted PDF text. '.repeat(30);
-    await corpusFetch({ dir, client: fetchClient(), extractImpl, logger: silent });
+    await corpusFetch({ dir, client: fetchClient(), extractImpl, minChars: 100, logger: silent });
 
     let extractCalls = 0;
     const extractModel = async () => {

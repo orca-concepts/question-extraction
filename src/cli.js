@@ -6,7 +6,7 @@ import { readJson } from './paths.js';
 import { QxError } from './errors.js';
 import { runDirFor } from './runs.js';
 import { initRun } from './init.js';
-import { corpusSearch, corpusScreen, corpusFetch, corpusStatus } from './corpus.js';
+import { corpusSearch, corpusScreen, corpusFetch, corpusStatus, corpusRefetch } from './corpus.js';
 import { extractRun } from './extract-run.js';
 import { seedRun } from './seed.js';
 import { placeRun } from './place.js';
@@ -25,6 +25,7 @@ Run mode (corpus in runs/<name>/):
   qx corpus search <run>         query arXiv for the config's terms; record candidates
   qx corpus screen <run>         judge each candidate in/out of scope
   qx corpus fetch <run>          fetch full text (HTML, then PDF, then abstract)
+  qx corpus refetch <run> [--all]  re-fetch short (or all) cached papers; reset them for extraction
   qx corpus status <run>         counts by screen result and text status
   qx extract-run <run>           extract every fetched, unprocessed paper
   qx seed <run> [--force]        create root and open questions from the seed review
@@ -122,10 +123,12 @@ async function main(argv) {
       await corpusScreen({ dir });
     } else if (sub === 'fetch') {
       await corpusFetch({ dir });
+    } else if (sub === 'refetch') {
+      await corpusRefetch({ dir, all: Boolean(flags.all) });
     } else if (sub === 'status') {
       corpusStatus({ dir });
     } else {
-      throw new QxError(`Unknown corpus subcommand: "${sub}" (expected search, screen, fetch or status).`);
+      throw new QxError(`Unknown corpus subcommand: "${sub}" (expected search, screen, fetch, refetch or status).`);
     }
     return 0;
   }
