@@ -8,9 +8,9 @@ import { noteSummary } from './notes.js';
 function describeNode(node) {
   if (node.kind === 'closed') {
     const types = (node.answers || []).map((a) => a.answer_type).join(', ');
-    return `[closed${types ? `, answers: ${types}` : ''}] ${node.question}`;
+    return `(${node.id}) [closed${types ? `, answers: ${types}` : ''}] ${node.question}`;
   }
-  return `[open goal] ${node.question}`;
+  return `(${node.id}) [open goal] ${node.question}`;
 }
 
 // The context block shown to the reviewer for one proposal: its parent, the
@@ -26,6 +26,18 @@ function buildProposalBlock(graph, p, shape, notes = {}) {
   if (Array.isArray(p.members) && p.members.length) {
     lines.push('questions that would go under this proposal:');
     for (const m of p.members) lines.push(`  - ${m.question}${m.relation ? ` — relation: ${m.relation}` : ''}`);
+  }
+  // For a generated gap: its type and the nodes or papers it rests on, each with
+  // its text, so the Grounding test can be applied (SPEC.md "Decision tests").
+  if (p.gapType) lines.push(`gap type: ${p.gapType}`);
+  if (Array.isArray(p.grounds) && p.grounds.length) {
+    lines.push('grounds:');
+    for (const id of p.grounds) {
+      const node = getNode(graph, id);
+      const paper = node ? null : graph.papers.find((pp) => pp.id === id);
+      const text = node ? node.question : paper ? paper.title || '(untitled paper)' : '(unknown id)';
+      lines.push(`  - ${id}: ${text}`);
+    }
   }
   const parent = getNode(graph, p.parentId);
   if (!parent) {

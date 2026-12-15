@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { readConfig, readPapers, readGraph, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
@@ -82,6 +82,23 @@ export async function seedRun({
 
   if (readGraph(dir) && !force) {
     throw new QxError('This run already has a graph.json. Re-seed with --force to replace it.');
+  }
+
+  // Node ids restart after a re-seed, so files keyed by node id (goal notes and
+  // per-paper summaries) would otherwise be fed to unrelated goals. Clear them.
+  if (force) {
+    const { notes: notesPath } = runPaths(dir);
+    const summariesDir = join(dir, 'summaries');
+    const cleared = [];
+    if (existsSync(notesPath)) {
+      rmSync(notesPath);
+      cleared.push('notes.json');
+    }
+    if (existsSync(summariesDir)) {
+      rmSync(summariesDir, { recursive: true, force: true });
+      cleared.push('summaries/');
+    }
+    if (cleared.length) logger.log(`Re-seed: cleared ${cleared.join(' and ')} (node ids restart).`);
   }
 
   const text =

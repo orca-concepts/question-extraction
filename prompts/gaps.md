@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.2
+prompt_version: 0.3
 stage: gaps
 framework: Closed Question Extraction Framework
 ---
@@ -28,24 +28,24 @@ Propose at most **{{MAX_GENERATED_GAPS}}**. Each must pass, in self-review:
 
 ## Gap type and grounds
 
-Every gap names its **`gap_type`** and the **`grounds`** it rests on — the ids of
-the goal's children (or papers) that show the gap is real. Choose the type that
-fits:
+Every gap names its **`gap_type`** and the **`grounds`** it rests on. **`grounds`
+are always ids** — node ids (`c7`, `o3`) or paper ids — taken from the context
+below; never free text. Every gap type can name ids. Choose the type that fits:
 
-| `gap_type` | What it points at | `grounds` are |
+| `gap_type` | What it points at | `grounds` are (ids) |
 | --- | --- | --- |
-| `missing_aspect` | A side of the goal no child addresses, phrased as a possibility worth pursuing | the goal note's aspects and the goal's wording |
-| `untried_route` | A plausible route to an aspect that no child has tried | the alternatives already tried for that aspect |
+| `missing_aspect` | A side of the goal no child addresses, phrased as a possibility worth pursuing | **the goal's own id**, plus any children (ids) that show the neighbouring aspects |
+| `untried_route` | A plausible route to an aspect that no child has tried | the children (ids) that tried the other routes for that aspect |
 | `missing_comparison` | Alternatives for one aspect that have never been compared directly | the alternative children (ids) |
-| `unresolved_dispute` | Answers that conflict with nothing explaining the conflict | the two conflicting answers (ids) |
-| `unmet_dependency` | A paper says one question must be answered before another, and the first is unanswered | the stated dependency |
-| `shared_assumption` | An assumption the children rely on that none of them tests | the children whose answers rely on it (ids) |
+| `unresolved_dispute` | Answers that conflict with nothing explaining the conflict | the two conflicting answer nodes (ids) |
+| `unmet_dependency` | A paper says one question must be answered before another, and the first is unanswered | the node (id) that states the dependency |
+| `shared_assumption` | An assumption the children rely on that none of them tests | the children (ids) whose answers rely on it |
 
-Put **real node ids** (e.g. `c7`, `o3`) or paper ids from the context in
-`grounds`; a gap whose grounds do not exist in the graph is dropped before review.
-A generalization gap ("does this hold for larger models?") belongs **only** where
-a child's own scope limits make the question consequential for the goal — not as a
-default.
+The context lists every child with its id in parentheses (e.g. `(c7)`); use those
+ids. A gap whose grounds reference an id not in the graph is dropped before
+review. A generalization gap ("does this hold for larger models?") belongs
+**only** where a child's own scope limits make the question consequential for the
+goal — not as a default.
 
 {{FEEDBACK}}
 

@@ -300,6 +300,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
           parentIds: [proposal.parentId],
           origin: 'stated_in_paper',
           sources: [{ source_id: paper.id, anchor: s.evidence_anchor }],
+          dependsOn: s.depends_on,
           rationale: (d && d.reason) || 'Gap stated by the paper.'
         },
         { step: 'place', reason: (d && d.reason) || `Gap placed under ${proposal.parentId}.` }

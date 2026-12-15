@@ -46,7 +46,7 @@ function buildNoteContext(graph, goal, prevNote) {
         lines.push(`  - (${k.id}) ${k.question} [answers: ${types}; earliest: ${date}]${k.relation ? ` — relation: ${k.relation}` : ''}`);
       } else if (isGap(graph, k)) {
         const tag = k.origin === 'stated_in_paper' ? 'gap, stated' : 'gap, generated';
-        lines.push(`  - (${k.id}) [${tag}] ${k.question}`);
+        lines.push(`  - (${k.id}) [${tag}] ${k.question}${k.depends_on ? ` (depends on: ${k.depends_on})` : ''}`);
       } else {
         lines.push(`  - (${k.id}) [open goal] ${k.question}`);
       }

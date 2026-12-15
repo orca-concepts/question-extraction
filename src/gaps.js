@@ -24,14 +24,16 @@ export function buildGoalContext(graph, goal, note = null) {
   if (parent) lines.push(`its parent (${parent.id}): ${parent.question}`);
   const kids = childrenOf(graph, goal.id);
   if (kids.length) {
-    lines.push('children:');
+    lines.push('children (use these ids in grounds):');
     for (const k of kids) {
       if (k.kind === 'closed') {
-        lines.push(`  - ${k.question} [answers: ${(k.answers || []).map((a) => a.answer_type).join(', ')}]`);
+        const types = (k.answers || []).map((a) => a.answer_type).join(', ');
+        const papers = [...new Set((k.answers || []).map((a) => a.paper_id))].join(', ');
+        lines.push(`  - (${k.id}) [closed, answers: ${types}] ${k.question}${papers ? ` [papers: ${papers}]` : ''}`);
       } else if (isGap(graph, k)) {
-        lines.push(`  - [gap] ${k.question}`);
+        lines.push(`  - (${k.id}) [gap] ${k.question}${k.depends_on ? ` (depends on: ${k.depends_on})` : ''}`);
       } else {
-        lines.push(`  - [open goal] ${k.question}`);
+        lines.push(`  - (${k.id}) [open goal] ${k.question}`);
       }
     }
   } else {
@@ -124,7 +126,14 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
         continue;
       }
 
-      const proposals = candidates.map((g, i) => ({ ref: `GG${i}`, kind: 'gap', question: g.question, parentId: goal.id }));
+      const proposals = candidates.map((g, i) => ({
+        ref: `GG${i}`,
+        kind: 'gap',
+        question: g.question,
+        parentId: goal.id,
+        gapType: g.gap_type,
+        grounds: g.grounds
+      }));
       const verdicts = await reviewProposals({
         graph,
         config,

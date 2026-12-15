@@ -90,6 +90,10 @@
           "items": { "type": "string" },
           "description": "For a generated gap question: the node or paper ids the gap rests on."
         },
+        "depends_on": {
+          "type": "string",
+          "description": "For a stated-in-paper gap question of kind `dependency`: the question that must be answered first (carried from the stage 1 record)."
+        },
         "review": { "$ref": "#/$defs/review" },
         "status": {
           "type": "string",

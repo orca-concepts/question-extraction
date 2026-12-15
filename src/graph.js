@@ -55,7 +55,7 @@ function commit(graph, entry) {
   }
 }
 
-function makeOpen({ id, question, parentIds, origin, sources, rationale, relation, ideal, gapType, grounds, review, status }) {
+function makeOpen({ id, question, parentIds, origin, sources, rationale, relation, ideal, gapType, grounds, dependsOn, review, status }) {
   const node = {
     id,
     kind: 'open',
@@ -70,6 +70,7 @@ function makeOpen({ id, question, parentIds, origin, sources, rationale, relatio
   if (ideal) node.ideal = ideal;
   if (gapType) node.gap_type = gapType;
   if (grounds && grounds.length) node.grounds = grounds;
+  if (dependsOn) node.depends_on = dependsOn;
   if (review) node.review = review;
   return node;
 }
@@ -92,11 +93,11 @@ export function addOpen(
 // generated.
 export function addGap(
   graph,
-  { question, parentIds, origin, sources = [], rationale, relation, gapType, grounds, review = null, status = 'active' },
+  { question, parentIds, origin, sources = [], rationale, relation, gapType, grounds, dependsOn, review = null, status = 'active' },
   { step = 'place', reason } = {}
 ) {
   const id = nextId(graph, 'open');
-  graph.nodes.push(makeOpen({ id, question, parentIds, origin, sources, rationale, relation, gapType, grounds, review, status }));
+  graph.nodes.push(makeOpen({ id, question, parentIds, origin, sources, rationale, relation, gapType, grounds, dependsOn, review, status }));
   commit(graph, { step, action: 'add_gap', node_ids: [id], reason: reason || rationale });
   return id;
 }
