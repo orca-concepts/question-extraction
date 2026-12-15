@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.4
+prompt_version: 0.5
 stage: review
 framework: Closed Question Extraction Framework
 ---
@@ -16,9 +16,12 @@ its `proposal kind`:
   question under an existing goal;
 - an **intermediate** — a new open question grouping some of a parent's existing
   children under a narrower shared goal (restructure);
-- a **merge** — folding one near-duplicate open question into another, or several
-  same-paper closed siblings into one closed question (restructure);
-- a **move** — refiling a question under a goal it fits better (restructure).
+- a **merge** — folding one near-duplicate open question into another (restructure);
+- a **merge_closed** — folding several same-paper closed siblings into one closed
+  question (restructure), because they serve one goal (the divergence test);
+- a **move** — refiling a question under a goal it fits better (restructure);
+- a **same_as** — attaching a paper to an existing closed question as the same
+  question; shown with a scope comparison to judge.
 
 Judge each proposal against the tests that apply to its kind, and accept or reject
 it with a one-sentence reason.
@@ -30,13 +33,25 @@ its place only if it exposes something the graph did not already show.
 
 Apply each test that applies to the proposal's kind, and mark it pass or fail:
 
-- **Fit** (goals and gaps) — answering questions under the proposal would advance
-  its parent's goal.
-- **Gap gain** (goals, intermediates, merges, moves) — the change makes at least
-  one gap visible that was **not** visible before. For an intermediate: grouping
-  the named children exposes something the full list hid. For a merge of closed
-  siblings: they truly serve one goal (the divergence test), so one question is
-  more honest than several. For a move: the question fits the new goal better.
+- **Fit** (goals, gaps, moves) — **part-of, not kind-of.** Answering questions
+  under the proposal must *contribute to* the parent's goal — a partial answer
+  that rules out some possibilities or narrows how the goal could be met — and the
+  proposal's stated `relation` must name that contribution. A **shared topic is
+  not fit**: reject a placement justified only by the child and parent being about
+  the same subject, or whose relation does not state a genuine partial answer.
+- **Grounding** (generated gaps) — the gap names its type and the nodes or papers
+  it rests on, and those nodes or papers actually show what the gap claims. Reject
+  a generated gap whose grounds do not support it.
+- **Gap gain** (goals, intermediates, merges, merge_closed, moves) — the change
+  makes at least one gap visible that was **not** visible before. For an
+  intermediate: grouping the named children exposes something the full list hid.
+  For a merge_closed of closed siblings: they truly serve one goal (the divergence
+  test), so one question is more honest than several. For a move: the question fits
+  the new goal better.
+- **Scope** (same_as) — when a `same_as` is shown with a scope comparison, accept
+  it only if the two questions share meaning **and** compatible scope. If the
+  scopes differ in a way the wording hides (different model families, scales or
+  settings), reject it so the paper is filed as a separate sibling instead.
 - **Meaningfulness** (goals and gaps) — a researcher in the field would find it a
   worthwhile goal to pursue, not a relabeling of something already in the graph.
 - **Novelty** (goals and gaps) — the graph does not already state or answer this
@@ -45,7 +60,7 @@ Apply each test that applies to the proposal's kind, and mark it pass or fail:
 - **Actionability** (gaps) — a research project *outside the paper's own team*
   could plausibly take it up, either directly (as a future closed question) or by
   decomposing it further.
-- **Shape** (goals, intermediates, merges, moves) — judge the proposal **against
+- **Shape** (goals, intermediates, merges, merge_closed, moves) — judge the proposal **against
   what happens without it**. The context gives the parent's depth, the run's
   fan-out band and its `max_depth`. A goal or intermediate proposed to hold
   questions that would **otherwise go under the same parent** does **not** fail

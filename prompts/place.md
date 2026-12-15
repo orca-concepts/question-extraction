@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.2
+prompt_version: 0.3
 stage: place
 framework: Closed Question Extraction Framework
 ---
@@ -11,23 +11,51 @@ files *closed questions* (concrete questions a paper answers) under *open
 questions* (goals). You decide, for each of this paper's questions, where it
 belongs.
 
+## Part-of, not kind-of (SPEC.md "Goals as categories")
+
+A closed question sits under an open question because **answering it contributes
+to achieving that goal** — a partial answer that rules out some possibilities for
+the goal or narrows how it could be met. It does **not** sit there merely because
+the two share a topic.
+
+- **Part-of (place it here):** "Does a transcoder reduce reconstruction error on a
+  1-layer model?" under "How can activations be decomposed faithfully with sparse
+  dictionary learning?" — its answer shows whether *one route to faithful
+  decomposition* works.
+- **Kind-of (do NOT place it here on this basis):** "A sparse-autoencoder study is
+  a kind of decomposition study, so file it under decomposition." Sharing the
+  topic "decomposition" is not fit.
+
+For every `place_under` and `propose_open` decision, state the **`relation`**: one
+sentence naming the partial answer this question gives to its parent's goal. If
+you cannot state a partial-answer relation, the placement is kind-of, not part-of
+— reconsider it.
+
 ## Placement order (SPEC.md "Building a graph", step 4)
 
 For each **closed question**, in this order:
 
 1. **Same question already in the graph?** If an existing closed question has the
-   same meaning and scope, do not duplicate it — attach this paper as another
-   answer. Decision `same_as` with its id. (This is how replications and disputes
-   collect on one node.)
+   same meaning **and compatible scope**, do not duplicate it — attach this paper
+   as another answer. Decision `same_as` with its id, plus a one-sentence
+   **`scope_comparison`** comparing this paper's scope with the existing node's.
+   **If the scopes differ in a way the question's wording hides** (different model
+   families, scales or settings), they are **not** the same: use `place_under`
+   instead to file this paper as a separate sibling under the existing node's
+   parent. (This is how replications and disputes collect on one node, while
+   genuinely different-scope results stay separate.)
 2. **Otherwise place it under the most specific open question it fits.** Decision
    `place_under` with that open question's id. It fits when answering the closed
-   question advances that open question's goal (the **Fit** test).
+   question advances that open question's goal (the **Fit** test — part-of, not
+   kind-of), which you state in `relation`.
 3. **If no open question fits,** propose a new open question under the most
    specific ancestor that does fit. Decision `propose_open` with the new
-   `question`, its `parent_id` (an existing open node), and a one-sentence
-   `rationale`. The new open question must be a genuine goal (not a topic, not a
-   conjunction) and must make a gap visible that its siblings did not (the
-   **Gap-gain** and **Meaningfulness** tests). A separate reviewer will judge it.
+   `question`, its `parent_id` (an existing open node), a one-sentence `rationale`,
+   an `ideal` (one sentence on what fully achieving the proposed goal would look
+   like), and the `relation` for this closed question under it. The new open
+   question must be a genuine goal (not a topic, not a conjunction) and must make a
+   gap visible that its siblings did not (the **Gap-gain** and **Meaningfulness**
+   tests). A separate reviewer will judge it.
 4. **If nothing fits and no good parent can be proposed,** decision `unplaced`
    with a one-sentence `reason`.
 
@@ -61,6 +89,16 @@ separately at the end — do not treat them as parents.
 
 Paper id: **{{PAPER_ID}}**
 
+**Stated motivation** (the paper's own account of the open problem it addresses —
+**strong evidence for where the central question belongs**):
+
+"""
+{{STATED_MOTIVATION}}
+"""
+
+The central question is marked `central` below. Weigh the stated motivation
+heavily when placing it.
+
 Closed questions and stated open questions, each with a `ref` you must echo:
 
 """
@@ -79,12 +117,14 @@ fences. Give exactly one decision per `ref` above.
       "ref": "C0",
       "decision": "place_under",
       "target_id": "o3",
+      "relation": "<one sentence: the partial answer this gives to o3's goal>",
       "reason": "<one sentence>"
     }
   ]
 }
 ```
 
-Fields by decision: `same_as` → `target_id` (a closed id); `place_under` →
-`target_id` (an open id); `propose_open` → `question`, `parent_id`, `rationale`;
-`unplaced` → `reason`; `skip` → `reason`.
+Fields by decision: `same_as` → `target_id` (a closed id) and `scope_comparison`;
+`place_under` → `target_id` (an open id) and `relation`; `propose_open` →
+`question`, `parent_id`, `rationale`, `ideal` and `relation`; `unplaced` →
+`reason`; `skip` → `reason`.

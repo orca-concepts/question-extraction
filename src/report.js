@@ -90,12 +90,18 @@ export function computeReport(dir) {
   const statedByKind = { explicit: 0, future_work: 0, dependency: 0, vague: 0 };
   let statedTotal = 0;
   const statedPerPaper = {};
+  // Verification outcomes over placed papers (SPEC.md "The paper's own framing").
+  const verification = { faithful: 0, corrected: 0, removed: 0, papers_verified: 0 };
   for (const p of placedPapers) {
     const s1 = readStage1(dir, p.id);
     const list = (s1 && s1.stated_open_questions) || [];
     statedPerPaper[p.id] = list.length;
     statedTotal += list.length;
     for (const s of list) statedByKind[s.kind] = (statedByKind[s.kind] || 0) + 1;
+    if (s1 && Array.isArray(s1.verification)) {
+      verification.papers_verified += 1;
+      for (const v of s1.verification) verification[v.status] = (verification[v.status] || 0) + 1;
+    }
   }
   const vagueShare = statedTotal ? statedByKind.vague / statedTotal : 0;
 
@@ -123,7 +129,8 @@ export function computeReport(dir) {
     depth_beyond_max: beyondMax,
     questions_per_paper: questionsPerPaper,
     shared_questions: sharedQuestions,
-    stated_open_questions: { by_kind: statedByKind, total: statedTotal, vague_share: vagueShare, per_paper: statedPerPaper }
+    stated_open_questions: { by_kind: statedByKind, total: statedTotal, vague_share: vagueShare, per_paper: statedPerPaper },
+    verification
   };
 
   return { run: graph.run, totals, metrics, config_name: config.name };
@@ -217,6 +224,8 @@ function renderMarkdown(graph, data) {
   L.push(`| Stated gap questions rejected in review | ${rateCell(rr.stated_gap)} |`);
   L.push(`| Generated gap questions rejected in review | ${rateCell(rr.generated_gap)} |`);
   L.push(`| Questions answered by two or more papers | ${metrics.shared_questions.length} |`);
+  const v = metrics.verification;
+  L.push(`| Answers verified faithful / corrected / removed | ${v.faithful} / ${v.corrected} / ${v.removed} |`);
   L.push(`| Estimated cost so far | $${round2(totals.cost_total)} |`);
   L.push('');
 

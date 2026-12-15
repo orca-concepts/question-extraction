@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.2
+prompt_version: 0.3
 stage: seed
 framework: Closed Question Extraction Framework
 ---
@@ -63,6 +63,13 @@ Keep the review's nesting. Build a tree, not a flat list:
 A subsection that names no sub-problems is itself a lowest-level open question.
 `children` is a recursive list: a child may have its own `children`.
 
+## Give every goal an ideal
+
+For **every** open question (root, subsection and problem alike), write an
+`ideal`: one sentence on what **fully achieving that goal** would look like. The
+ideal is the standard its children are later measured against — what the field
+would have if the goal were met. Keep it to one sentence, specific to the goal.
+
 For example, if a subsection "sparse dictionary learning" names eight specific
 problems, the tree is: root → "How can activations be decomposed with sparse
 dictionary learning?" → the eight problems as its children. Do not put the eight
@@ -78,8 +85,8 @@ cites none there. Omit `cited_papers` on questions that have children.
 ## Output
 
 Return **ONLY** a single JSON object, with no prose, no markdown and no code
-fences. Each node has a `question`, an `anchor`, optionally `children` (nested
-open questions), and `cited_papers` only on leaves:
+fences. Each node has a `question`, an `anchor`, an `ideal`, optionally `children`
+(nested open questions), and `cited_papers` only on leaves:
 
 ```
 {
@@ -87,14 +94,17 @@ open questions), and `cited_papers` only on leaves:
     {
       "question": "<root goal question>",
       "anchor": "<the section heading>",
+      "ideal": "<one sentence: what fully achieving this goal would look like>",
       "children": [
         {
           "question": "<subsection goal question>",
           "anchor": "<the subsection heading>",
+          "ideal": "<one sentence>",
           "children": [
             {
               "question": "<a problem the subsection names>",
               "anchor": "<where the subsection states it>",
+              "ideal": "<one sentence>",
               "cited_papers": 0
             }
           ]
@@ -102,6 +112,7 @@ open questions), and `cited_papers` only on leaves:
         {
           "question": "<a subsection goal that names no sub-problems>",
           "anchor": "<the subsection heading>",
+          "ideal": "<one sentence>",
           "cited_papers": 0
         }
       ]

@@ -56,16 +56,18 @@ test("seed keeps the review's nesting: a subsection's named problems become chil
         {
           question: 'How can a neural network be decomposed into interpretable parts?',
           anchor: '2.1.2',
+          ideal: 'A full faithful decomposition of any network.',
           children: [
             {
               question: 'How can activations be decomposed with sparse dictionary learning?',
               anchor: '2.1.2c',
+              ideal: 'Activations decompose into a sparse monosemantic basis.',
               children: [
-                { question: 'How can superposition be characterized?', anchor: '2.1.2c', cited_papers: 3 },
-                { question: 'How can a dictionary size be chosen?', anchor: '2.1.2c', cited_papers: 2 }
+                { question: 'How can superposition be characterized?', anchor: '2.1.2c', ideal: 'Superposition is fully characterized.', cited_papers: 3 },
+                { question: 'How can a dictionary size be chosen?', anchor: '2.1.2c', ideal: 'Dictionary size is chosen on principle.', cited_papers: 2 }
               ]
             },
-            { question: 'How can parameters be decomposed into components?', anchor: '2.1.2b', cited_papers: 4 }
+            { question: 'How can parameters be decomposed into components?', anchor: '2.1.2b', ideal: 'Parameters decompose into interpretable components.', cited_papers: 4 }
           ]
         }
       ]

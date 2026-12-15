@@ -54,10 +54,12 @@ async function seededRun({ questions, statedOpen = [], decisions, reviewVerdict 
   const stage1 = {
     paper_doi: 'arXiv:2501.00099',
     input_type: 'full_text',
-    provenance: { model: 'm', prompt_version: '0.3', framework_version: '0.3.0', run_date: '2026-12-05' },
+    provenance: { model: 'm', prompt_version: '0.4', framework_version: '0.3.0', run_date: '2026-12-05' },
     goal_link: 'none',
+    stated_motivation: { statement: 'A decomposition study.', cites_seed_review: false },
     questions,
-    stated_open_questions: statedOpen
+    stated_open_questions: statedOpen,
+    verification: questions.map((q) => ({ question: q.question, status: 'faithful' }))
   };
   writeFileAtomic(join(runPaths(dir).stage1Dir, 'arxiv-2501.00099.stage1.json'), JSON.stringify(stage1));
 

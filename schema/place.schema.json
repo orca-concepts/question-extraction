@@ -22,6 +22,18 @@
           "question": { "type": "string" },
           "parent_id": { "type": "string" },
           "rationale": { "type": "string" },
+          "relation": {
+            "type": "string",
+            "description": "For place_under and propose_open: one sentence on the partial answer this question gives to its parent's goal (part-of, not kind-of)."
+          },
+          "scope_comparison": {
+            "type": "string",
+            "description": "For same_as: one sentence comparing this question's scope with the existing node's; if they differ in a way the wording hides, use place_under for a sibling instead."
+          },
+          "ideal": {
+            "type": "string",
+            "description": "For propose_open: one sentence on what fully achieving the proposed goal would look like."
+          },
           "reason": { "type": "string" }
         }
       }

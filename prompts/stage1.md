@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.3
+prompt_version: 0.4
 stage: 1
 framework: Closed Question Extraction Framework
 ---
@@ -42,6 +42,11 @@ even when they disagree, so disputes become visible instead of hidden.
 | `replication` | repeats an earlier test of the same question | Does X increase Y in population Z? (repeating an earlier study) |
 | `dispute` | reports a result that conflicts with earlier answers | Does X increase Y in population Z? (contrary to earlier work) |
 | `theoretical` | answers by argument, proof or model rather than data | Is account A consistent with observation O? |
+
+Use `dispute` **only when the paper itself names the earlier result it conflicts
+with**; then put that earlier result in `disputes`. A result that merely goes
+against general expectation, with no named earlier result, is `direct`, `partial`
+or `null`, not `dispute`.
 
 ## Granularity: how many questions
 
@@ -150,6 +155,20 @@ implementation — a hyperparameter to try, a larger calibration set, an estimat
 to swap in. These are recorded for completeness but never added to the graph as
 gaps, so do not strain to make them sound general: mark them `implementation`.
 
+## The paper's own framing
+
+Authors know best what their paper is for. Record two things about how the paper
+frames itself (SPEC.md "The paper's own framing"):
+
+- **Central question.** Mark **exactly one** closed question `central: true` — the
+  one that matches the **main claim of the paper's abstract** — and **list it
+  first**. Every other question is `central: false`. A paper always has exactly
+  one central question among those it answers.
+- **Stated motivation.** In one sentence, the open problem the paper says it
+  addresses (`stated_motivation.statement`), and whether it cites the seed review
+  for that problem (`stated_motivation.cites_seed_review`, a boolean). This is the
+  paper's own account of the larger goal its central question serves.
+
 ## Goal link
 
 Record `goal_link`: whether the paper explicitly connects its work to a larger
@@ -158,15 +177,18 @@ without naming it), or `none` (it does not).
 
 ## Your fields
 
-Return `goal_link` (one of `explicit`, `vague`, `none`) and `stated_open_questions`
-(a list, possibly empty) as above.
+Return `goal_link` (one of `explicit`, `vague`, `none`), `stated_motivation` (as
+above) and `stated_open_questions` (a list, possibly empty) as above.
 
 For each closed question, provide:
 
 - `question` — the closed question, following the writing rules above.
 - `answer` — one or two sentences in plain words stating what the paper found.
+- `central` — `true` for exactly one question (listed first), `false` otherwise.
 - `answer_type` — one of: `direct`, `partial`, `null`, `method`, `replication`,
   `dispute`, `theoretical`.
+- `disputes` — **only for `dispute`:** the earlier result the paper names as
+  conflicting. Omit it for every other answer type.
 - `scope` — *(optional)* population, organism, setting or conditions, as separate
   tags in a list.
 - `evidence_anchor` — the section, figure or table where the evidence sits (a
@@ -200,11 +222,17 @@ fences. It must contain exactly these fields:
 {
   "paper_doi": "<only if found in the text; otherwise omit>",
   "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "<one sentence: the open problem the paper says it addresses>",
+    "cites_seed_review": false
+  },
   "questions": [
     {
       "question": "...",
       "answer": "...",
+      "central": true,
       "answer_type": "direct",
+      "disputes": "<only for answer_type dispute; otherwise omit>",
       "scope": ["..."],
       "evidence_anchor": "...",
       "suggested_open_questions": ["..."],

@@ -76,6 +76,21 @@ export function validateConfig(config) {
   return { valid: true, errors: [] };
 }
 
+// Stage 1 rules the schema cannot express (SPEC.md "The paper's own framing"):
+// exactly one question is the central contribution, and it is listed first.
+export function stage1SemanticErrors(record) {
+  const errors = [];
+  const questions = record.questions || [];
+  if (questions.length === 0) return errors; // a paper may yield no closed questions
+  const centralCount = questions.filter((q) => q.central === true).length;
+  if (centralCount !== 1) {
+    errors.push(`Exactly one question must be central (central: true); found ${centralCount}.`);
+  } else if (questions[0].central !== true) {
+    errors.push('The central question must be listed first.');
+  }
+  return errors;
+}
+
 // Stage 2 rules that the schema cannot express:
 // ids unique within the record, and every closed_question_ids entry resolves.
 export function stage2SemanticErrors(record) {
@@ -110,9 +125,7 @@ export function stage2SemanticErrors(record) {
 export function validateRecord(record, stage) {
   const { valid, errors } = validateSchema(record, stage);
   if (!valid) return { valid: false, errors };
-  if (stage === 2) {
-    const semantic = stage2SemanticErrors(record);
-    if (semantic.length) return { valid: false, errors: semantic };
-  }
+  const semantic = stage === 1 ? stage1SemanticErrors(record) : stage === 2 ? stage2SemanticErrors(record) : [];
+  if (semantic.length) return { valid: false, errors: semantic };
   return { valid: true, errors: [] };
 }

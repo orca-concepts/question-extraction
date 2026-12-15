@@ -33,10 +33,12 @@ function tempWorkspace() {
 
 const validQuestions = {
   goal_link: 'explicit',
+  stated_motivation: { statement: 'Whether X drives Y in population Z.', cites_seed_review: false },
   questions: [
     {
       question: 'Does X increase Y in population Z?',
       answer: 'Yes; X raised Y in the tested population.',
+      central: true,
       answer_type: 'direct',
       evidence_anchor: 'Results 3.1, Figure 2',
       confidence: 'high',
@@ -90,7 +92,7 @@ test('response handling strips fences and merges tool-filled fields', async () =
   assert.equal(record.paper_doi, '10.1234/supplied');
   assert.equal(record.input_type, 'abstract');
   assert.equal(record.provenance.model, 'test-model');
-  assert.equal(record.provenance.prompt_version, '0.3');
+  assert.equal(record.provenance.prompt_version, '0.4');
   assert.equal(record.provenance.framework_version, '0.3.0');
   assert.equal(record.provenance.run_date, '2026-12-05');
   assert.equal(record.goal_link, 'explicit');

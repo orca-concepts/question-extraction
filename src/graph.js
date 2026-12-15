@@ -55,7 +55,7 @@ function commit(graph, entry) {
   }
 }
 
-function makeOpen({ id, question, parentIds, origin, sources, rationale, review, status }) {
+function makeOpen({ id, question, parentIds, origin, sources, rationale, relation, ideal, review, status }) {
   const node = {
     id,
     kind: 'open',
@@ -66,18 +66,21 @@ function makeOpen({ id, question, parentIds, origin, sources, rationale, review,
     status
   };
   if (sources && sources.length) node.sources = sources;
+  if (relation) node.relation = relation;
+  if (ideal) node.ideal = ideal;
   if (review) node.review = review;
   return node;
 }
 
-// Add an open (goal) question node.
+// Add an open (goal) question node. `ideal` is one sentence on what fully
+// achieving the goal would look like (SPEC.md "Goal notes").
 export function addOpen(
   graph,
-  { question, parentIds = [], origin, sources = [], rationale, review = null, status = 'active' },
+  { question, parentIds = [], origin, sources = [], rationale, relation, ideal, review = null, status = 'active' },
   { step = 'place', reason } = {}
 ) {
   const id = nextId(graph, 'open');
-  graph.nodes.push(makeOpen({ id, question, parentIds, origin, sources, rationale, review, status }));
+  graph.nodes.push(makeOpen({ id, question, parentIds, origin, sources, rationale, relation, ideal, review, status }));
   commit(graph, { step, action: 'add_open', node_ids: [id], reason: reason || rationale });
   return id;
 }
@@ -99,7 +102,7 @@ export function addGap(
 // Add a closed (leaf) question node, with its first answer.
 export function addClosed(
   graph,
-  { question, parentIds = [], answers = [], origin = 'extracted', rationale, review = null, status = 'active' },
+  { question, parentIds = [], answers = [], origin = 'extracted', rationale, relation, review = null, status = 'active' },
   { step = 'place', reason } = {}
 ) {
   const id = nextId(graph, 'closed');
@@ -113,6 +116,7 @@ export function addClosed(
     rationale,
     status
   };
+  if (relation) node.relation = relation;
   if (review) node.review = review;
   graph.nodes.push(node);
   commit(graph, { step, action: 'add_closed', node_ids: [id], reason: reason || rationale });
@@ -153,13 +157,13 @@ export function addAnswer(graph, closedId, answer, { step = 'place', reason } = 
 // Insert an intermediate open question between a parent and some of its children.
 export function insertIntermediate(
   graph,
-  { question, parentId, childIds, rationale, review = null },
+  { question, parentId, childIds, rationale, ideal, review = null },
   { step = 'restructure', reason } = {}
 ) {
   requireNode(graph, parentId);
   const id = nextId(graph, 'open');
   graph.nodes.push(
-    makeOpen({ id, question, parentIds: [parentId], origin: 'restructure', sources: [], rationale, review, status: 'active' })
+    makeOpen({ id, question, parentIds: [parentId], origin: 'restructure', sources: [], rationale, ideal, review, status: 'active' })
   );
   for (const childId of childIds) {
     const child = requireNode(graph, childId);
@@ -293,6 +297,10 @@ export function buildGraphOutline(graph) {
   const lines = [];
   const render = (node, depth, ancestry) => {
     lines.push(`${'  '.repeat(depth)}- ${outlineLine(node)}`);
+    // Show an open question's ideal on its own indented line, shortened to one line.
+    if (node.kind === 'open' && node.ideal) {
+      lines.push(`${'  '.repeat(depth + 1)}ideal: ${String(node.ideal).replace(/\s+/g, ' ').trim()}`);
+    }
     if (ancestry.has(node.id)) return; // guard against an accidental cycle
     const next = new Set(ancestry).add(node.id);
     for (const child of childrenOf(graph, node.id)) render(child, depth + 1, next);

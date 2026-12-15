@@ -13,9 +13,9 @@ export function todayIso(now) {
 }
 
 // Build a complete stage 1 record from the model's parsed output and the fields
-// the tool owns. The model fills goal_link, questions and stated_open_questions;
-// the tool fills paper_doi, input_type and provenance. Shared by `extract` (loose
-// files) and `extract-run` (a corpus run).
+// the tool owns. The model fills goal_link, stated_motivation, questions (with the
+// central flag) and stated_open_questions; the tool fills paper_doi, input_type and
+// provenance. Shared by `extract` (loose files) and `extract-run` (a corpus run).
 export function buildStage1Record(parsed, { doi, inputType, model, promptVersion, runDate }) {
   return {
     paper_doi: doi,
@@ -27,6 +27,7 @@ export function buildStage1Record(parsed, { doi, inputType, model, promptVersion
       run_date: runDate
     },
     goal_link: parsed.goal_link,
+    stated_motivation: parsed.stated_motivation,
     questions: Array.isArray(parsed.questions) ? parsed.questions : [],
     stated_open_questions: Array.isArray(parsed.stated_open_questions)
       ? parsed.stated_open_questions

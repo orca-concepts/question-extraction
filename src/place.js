@@ -20,11 +20,13 @@ import { reviewProposals } from './review.js';
 import { QxError } from './errors.js';
 
 // Present a paper's questions with refs (C0.. for closed, S0.. for stated open).
+// The central question is marked, since placement treats it (and the paper's
+// stated motivation) as strong evidence for where it belongs.
 function buildPaperQuestions(stage1) {
   const lines = [];
   (stage1.questions || []).forEach((q, i) => {
     lines.push(
-      `C${i} [closed, ${q.answer_type}] ${q.question}\n` +
+      `C${i} [closed, ${q.answer_type}${q.central ? ', central' : ''}] ${q.question}\n` +
         `    answer: ${q.answer}\n` +
         `    scope: ${(q.scope || []).join('; ')}\n` +
         `    evidence: ${q.evidence_anchor}`
@@ -38,6 +40,13 @@ function buildPaperQuestions(stage1) {
     );
   });
   return lines.join('\n\n') || '(this paper yielded no questions)';
+}
+
+// The paper's own account of the open problem it addresses, for the place prompt.
+function buildStatedMotivation(stage1) {
+  const m = stage1.stated_motivation;
+  if (!m || !m.statement) return '(none recorded)';
+  return `${m.statement} (cites the seed review: ${m.cites_seed_review ? 'yes' : 'no'})`;
 }
 
 function answerOf(paperId, q) {
@@ -57,6 +66,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
   const prompt = fillPlaceholders(template, {
     GRAPH_OUTLINE: buildGraphOutline(graph),
     PAPER_ID: paper.id,
+    STATED_MOTIVATION: buildStatedMotivation(stage1),
     PAPER_QUESTIONS: buildPaperQuestions(stage1)
   });
   const runModel = createRunModel({
@@ -110,7 +120,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     }
     const key = `${d.parent_id}\n${norm(d.question)}`;
     if (!proposeGroups.has(key)) {
-      proposeGroups.set(key, { parentId: d.parent_id, question: d.question, rationale: d.rationale, members: [] });
+      proposeGroups.set(key, { parentId: d.parent_id, question: d.question, rationale: d.rationale, ideal: d.ideal, members: [] });
     }
     proposeGroups.get(key).members.push(i);
   });
@@ -157,6 +167,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
           parentIds: [g.parentId],
           origin: 'generated',
           rationale: g.rationale || g.question,
+          ideal: g.ideal,
           review: { verdict: 'machine_accepted', tests: verdict.tests || [], reason: verdict.reason }
         },
         { step: 'place', reason: 'Proposed open question accepted in self-review.' }
@@ -201,7 +212,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
         closedIds.push(
           addClosed(
             graph,
-            { question: q.question, parentIds: [d.target_id], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q) },
+            { question: q.question, parentIds: [d.target_id], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
             { step: 'place', reason: d.reason || `Placed under ${d.target_id}.` }
           )
         );
@@ -216,7 +227,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
         closedIds.push(
           addClosed(
             graph,
-            { question: q.question, parentIds: [openId], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q) },
+            { question: q.question, parentIds: [openId], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
             { step: 'place', reason: `Placed under existing goal ${openId}.` }
           )
         );
@@ -227,7 +238,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
         closedIds.push(
           addClosed(
             graph,
-            { question: q.question, parentIds: [placement.openId], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q) },
+            { question: q.question, parentIds: [placement.openId], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
             { step: 'place' }
           )
         );
@@ -239,7 +250,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
           closedIds.push(
             addClosed(
               graph,
-              { question: q.question, parentIds: [placement.fallbackParent], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q) },
+              { question: q.question, parentIds: [placement.fallbackParent], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
               { step: 'place', reason: `Proposed open question rejected; placed under ${placement.fallbackParent}.` }
             )
           );
@@ -335,6 +346,12 @@ export async function placeRun({
     const stage1 = readStage1(dir, paper.id);
     if (!stage1) {
       logger.error(`No stage 1 record for ${paper.id}; skipping.`);
+      continue;
+    }
+    // Papers are placed only after verification (SPEC.md "The paper's own
+    // framing > Answer verification"): skip any not yet verified by "qx verify".
+    if (!Array.isArray(stage1.verification)) {
+      logger.error(`${paper.id} is not verified yet; run "qx verify" first — skipping.`);
       continue;
     }
     // Drop any prior record for this paper (e.g. a previous place_error) so a

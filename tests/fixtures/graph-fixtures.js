@@ -9,15 +9,18 @@ export const SEED_RESPONSE = {
     {
       question: 'How can a neural network be decomposed into interpretable parts?',
       anchor: '2.1.2',
+      ideal: 'A full, faithful decomposition of any network into human-interpretable parts.',
       children: [
         {
           question: "How can a model's activations be decomposed with sparse dictionary learning?",
           anchor: '2.1.2 (a)',
+          ideal: 'Activations decompose into a sparse basis of monosemantic features.',
           cited_papers: 6
         },
         {
           question: "How can a model's parameters be decomposed into interpretable components?",
           anchor: '2.1.2 (b)',
+          ideal: 'Parameters decompose into interpretable components explaining behaviour.',
           cited_papers: 4
         }
       ]
@@ -58,12 +61,14 @@ export const PLACE_P2 = {
 export const STAGE1_P1 = {
   paper_doi: 'arXiv:2501.00010',
   input_type: 'full_text',
-  provenance: { model: 'm', prompt_version: '0.2', framework_version: '0.3.0', run_date: '2026-12-05' },
+  provenance: { model: 'm', prompt_version: '0.4', framework_version: '0.3.0', run_date: '2026-12-05' },
   goal_link: 'explicit',
+  stated_motivation: { statement: 'Whether sparse autoencoders yield interpretable features.', cites_seed_review: true },
   questions: [
     {
       question: 'Do sparse autoencoders recover monosemantic features in a small transformer?',
       answer: 'Yes; most learned dictionary features were monosemantic.',
+      central: true,
       answer_type: 'direct',
       evidence_anchor: 'Results 4',
       confidence: 'high',
@@ -72,6 +77,7 @@ export const STAGE1_P1 = {
     {
       question: 'Can decomposition quality be scored without ground-truth features?',
       answer: 'A proposed metric tracks recovery of known features.',
+      central: false,
       answer_type: 'method',
       evidence_anchor: 'Results 5',
       confidence: 'medium',
@@ -84,18 +90,24 @@ export const STAGE1_P1 = {
       kind: 'future_work',
       evidence_anchor: 'Discussion'
     }
+  ],
+  verification: [
+    { question: 'Do sparse autoencoders recover monosemantic features in a small transformer?', status: 'faithful' },
+    { question: 'Can decomposition quality be scored without ground-truth features?', status: 'faithful' }
   ]
 };
 
 export const STAGE1_P2 = {
   paper_doi: 'arXiv:2501.00020',
   input_type: 'full_text',
-  provenance: { model: 'm', prompt_version: '0.2', framework_version: '0.3.0', run_date: '2026-12-05' },
+  provenance: { model: 'm', prompt_version: '0.4', framework_version: '0.3.0', run_date: '2026-12-05' },
   goal_link: 'vague',
+  stated_motivation: { statement: 'Whether SAE monosemanticity replicates and how it relates to probing.', cites_seed_review: false },
   questions: [
     {
       question: 'Do sparse autoencoders recover monosemantic features in a small transformer?',
       answer: 'Replicated on another model; features were again mostly monosemantic.',
+      central: true,
       answer_type: 'replication',
       evidence_anchor: 'Results 3',
       confidence: 'high',
@@ -104,6 +116,7 @@ export const STAGE1_P2 = {
     {
       question: 'How can sparse autoencoders and probing be combined?',
       answer: 'A combined pipeline is sketched.',
+      central: false,
       answer_type: 'direct',
       evidence_anchor: 'Results 6',
       confidence: 'low',
@@ -112,13 +125,19 @@ export const STAGE1_P2 = {
     {
       question: 'Does feature splitting increase with dictionary size on vision models?',
       answer: 'Unclear from the data shown.',
+      central: false,
       answer_type: 'partial',
       evidence_anchor: 'Results 7',
       confidence: 'low',
       review_status: 'proposed'
     }
   ],
-  stated_open_questions: []
+  stated_open_questions: [],
+  verification: [
+    { question: 'Do sparse autoencoders recover monosemantic features in a small transformer?', status: 'faithful' },
+    { question: 'How can sparse autoencoders and probing be combined?', status: 'faithful' },
+    { question: 'Does feature splitting increase with dictionary size on vision models?', status: 'faithful' }
+  ]
 };
 
 export const PAPERS = {

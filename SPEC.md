@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.3.2. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.4. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -44,6 +44,10 @@ Both parts work toward one objective, stated in "The objective" below: a graph t
 | Seed review | A review article (or a section of one) that defines the scope of a graph and supplies its root questions. |
 | Run | One build of a graph from a defined corpus, with its settings, budgets and report. |
 | Self-review | A separate model pass that judges a proposed node or change against this spec before it is accepted. |
+| Relation | One sentence on what answering a node contributes to its parent: the partial answer it gives. |
+| Aspect | One side of a goal; different aspects are different things the goal needs. |
+| Alternative | One of several rival routes to the same aspect of a goal. |
+| Goal note | A working note kept for each open question: its ideal, its current aspects and the routes tried, and the thread of work under it. |
 
 A parent open question should be a genuine abstraction over its children, never a conjunction of them. If a parent reads as "X and Y", it is listing its children rather than naming their shared goal.
 
@@ -56,6 +60,16 @@ A graph is good when it shows a field where it could go next. Two aims follow, a
 
 The two aims constrain each other. Exposing gaps argues for more structure; interest argues against structure that does not earn its place. A division is superfluous when it adds a level or a node without exposing anything that was not already visible.
 
+### Goals as categories
+
+An open question is a goal-derived category: it holds together whatever serves its goal. The graph is meant to support creative thinking about where a field could go, so it treats every goal's structure as a working hypothesis, never as settled.
+
+- **Part-of, not kind-of.** A child sits under a parent because answering the child contributes to achieving the parent's goal, not because the two share a topic. "A sparse autoencoder study is a kind of decomposition study" is not a reason to place it; "its answer shows whether one route to faithful decomposition works" is.
+- **A child is a partial answer.** A child's answer, once known, rules out some possibilities for the parent or narrows how the parent could be achieved. Every placement states this contribution in one sentence (the node's `relation`).
+- **Aspects and alternatives.** A goal's children relate to one another in two ways, and one goal usually has both. *Aspects* address different sides of the goal (for faithful sparse dictionary learning: reconstruction error, cost at scale, feature geometry). *Alternatives* are rival routes to the same side (transcoders, Matryoshka training and tilted objectives all attacking reconstruction error). Neither list is ever complete.
+- **Never complete.** The graph never claims that a goal's children cover it. Gaps are invitations, not deficits: they point at a side of the goal no one has worked on, or a route no one has tried.
+- **Goal notes.** Each open question has a working note (see "Goal notes") that records the current hypothesis about its aspects and the routes tried under each. The note is revised as papers arrive.
+
 ### Decision tests
 
 Every change to the graph passes these tests. The tests are applied by the model that proposes the change and again in self-review.
@@ -63,10 +77,11 @@ Every change to the graph passes these tests. The tests are applied by the model
 | Test | Applies to | Passes when |
 | --- | --- | --- |
 | Evidence | Closed questions | The paper presents its own evidence, and an evidence anchor points to it. |
-| Fit | Any placement | The node's goal is served by its parent's goal: answering the child advances the parent. |
+| Fit | Any placement | Answering the child contributes to the parent's goal (part-of, not kind-of), and the node's `relation` states that contribution as a partial answer. Shared topic alone is not fit. |
 | Gap gain | New open questions, intermediate questions | The node makes at least one gap visible that was not visible from its parent's existing children. |
 | Meaningfulness | Every new open question | A researcher in the field would plausibly find it a worthwhile goal to pursue, not a relabeling of something already in the graph. |
 | Novelty | Generated gap questions | No closed question in the graph already answers it, and the seed review does not already state it in the same terms. |
+| Grounding | Generated gap questions | The gap names its type and the nodes or papers it rests on (see "Generated questions and self-review"), and those nodes or papers actually show what the gap claims. |
 | Actionability | Gap questions | A research project could plausibly take it on, either directly (as a future closed question) or by decomposing it further. |
 | Shape | Any change | The change keeps the graph within the shape bounds, or moves it toward them (see "Graph shape"). The test compares the change with what happens without it: a new goal proposed to hold a question that would otherwise go under the same over-full parent does not fail the shape test on that parent's account. |
 
@@ -88,6 +103,8 @@ Each run reports these, so that successive runs can be compared.
 | Questions per paper | Empirical | Distribution of closed questions per paper |
 | Shared questions | Empirical | Closed questions answered by two or more papers, with their answer types (replications, disputes) |
 | Stated open questions | Empirical | Per paper: stated open questions by kind, and the share that are vague (see "Stated open questions") |
+| Verification | Faithfulness | Share of extracted answers verified as faithful, corrected, or removed |
+| Gap types | Gap exposure | Accepted gap questions by type |
 
 ## Definition of a closed question
 
@@ -102,6 +119,8 @@ A question qualifies as a closed question for a paper when the paper presents it
 | `replication` | repeats an earlier test of the same question | Does X increase Y in population Z? (repeating an earlier study) |
 | `dispute` | reports a result that conflicts with earlier answers | Does X increase Y in population Z? (contrary to earlier work) |
 | `theoretical` | answers by argument, proof or model rather than data | Is account A consistent with observation O? |
+
+An answer is labeled `dispute` only when the paper itself names the earlier result it conflicts with; a result that goes against general expectation, without a named earlier result, is `direct`, `partial` or `null`. The conflicting work is recorded with the answer.
 
 The question text stays the same across answer types; the type and the answer carry the difference. This lets two papers attach to the same closed question even when they disagree, which is how disputes become visible instead of hidden.
 
@@ -145,6 +164,14 @@ This rule avoids both common failures:
 - **Too fine:** one question per result or figure, which turns the paper into a list of claims.
 
 No count is set or expected. A paper that answers one question yields one.
+
+## The paper's own framing
+
+Authors know best what their paper is for, and the graph should not contradict that without reason. Extraction therefore records three things about the paper's own framing:
+
+- **Central question.** Exactly one closed question is marked as the paper's central contribution: the one that matches the main claim of its abstract. It is listed first.
+- **Stated motivation.** The open problem the paper says it addresses, in one sentence, and whether it cites the seed review for it. Placement treats this as strong evidence for where the central question belongs.
+- **Answer verification.** After extraction, a separate pass compares each answer with the paper's text at its evidence anchor. An answer that drops the paper's conditions or hedges is corrected; an answer the text does not support is removed and recorded. The pass never adds new questions.
 
 ## Writing rules
 
@@ -212,30 +239,61 @@ Later in the run, "How does sleep loss affect memory during development?" holds 
 
 ## Building a graph
 
-A run builds or extends one graph from a defined corpus. Steps 3 to 6 repeat as papers are added; the order of papers is chronological, so the graph evolves the way the field did.
+A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as papers are added; the order of papers is chronological, so the graph evolves the way the field did.
 
 1. **Seed.** Read the seed review (or the chosen section of it). Create the root questions and the open questions the review states beneath them, each with the review section as its source. Estimate the fan-out band and depth (see "Graph shape").
 2. **Collect.** Gather the corpus: papers matching the run's scope and time window, screened for relevance from title and abstract, with full text where available.
-3. **Extract.** For each paper, extract closed questions and stated open questions (see the definitions above).
+3. **Extract and verify.** For each paper, extract closed questions and stated open questions, mark the central question and the stated motivation, then run the verification pass (see "The paper's own framing").
 4. **Place.** For each closed question, in this order:
-   1. If the graph already holds the same closed question (same meaning and scope), add the paper as another answer to it.
+   1. If the graph already holds the same closed question, add the paper as another answer to it. "Same" requires the same meaning and compatible scope: if the papers tested different model families, scales or settings in a way the question's wording would hide, the questions stay separate siblings.
    2. Otherwise, place it under the most specific open question it fits.
    3. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain and meaningfulness tests in self-review. If the proposal is rejected, place the closed question directly under that ancestor.
    4. If no ancestor fits at all, hold the closed question as unplaced.
    When several of a paper's questions would need the same new open question, it is proposed once and all of them go under it if it is accepted.
    Stated open questions are placed the same way, as gap questions, if they pass self-review (see "Stated open questions").
-5. **Source.** For open questions below `fan_out_min` with no stated gaps, search outside the corpus for papers that answer questions under that goal, within the run's time window and sourcing budget. Found papers go through steps 2 to 4.
-6. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. Each passes the decision tests and self-review.
-7. **Generate gaps.** For each open question, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent.
-8. **Report.** Write the metrics, the unplaced questions, the rejected proposals and their reasons, and a readable outline of the graph.
+   Every placement records its `relation` (see "Goals as categories").
+5. **Update goal notes.** Refresh the notes of goals whose children changed (see "Goal notes").
+6. **Source.** For open questions below `fan_out_min` with no stated gaps, search outside the corpus for papers that answer questions under that goal, within the run's time window and sourcing budget. Found papers go through steps 2 to 5.
+7. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
+8. **Generate gaps.** For each open question, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent.
+9. **Report.** Write the metrics, the unplaced questions, the rejected proposals and their reasons, and a readable outline of the graph.
 
 ## Generated questions and self-review
 
 The framework allows the model to pose its own open questions, because the purpose of the graph is to show what is missing. Generated questions are held to a higher bar than extracted ones.
 
-**Generating.** A gap question is generated in the context of one parent: the parent, its children with their answers, its own parent, and any stated open questions already placed there. The prompt asks what the goal still needs that the children do not provide.
+**Generating.** A gap question is generated in the context of one parent: the parent, its goal note, its children with their answers, its own parent, and any stated open questions already placed there. Each proposed gap names its type and the nodes or papers it rests on:
 
-**Self-review.** A separate model pass, given the same context but not the generator's reasoning, judges each proposal against the novelty, actionability, meaningfulness and fit tests, and states whether it would likely yield valuable results. It accepts or rejects each proposal with a one-sentence reason. The same review pass judges proposed intermediate questions, new open questions and merges.
+| Gap type | What it points at | Rests on |
+| --- | --- | --- |
+| `missing_aspect` | A side of the goal that no child addresses, phrased as a possibility worth pursuing | The goal note's aspects and the parent's wording |
+| `untried_route` | A plausible route to an aspect that no child has tried | The alternatives already tried for that aspect |
+| `missing_comparison` | Alternatives for the same aspect that have never been compared directly | The alternative children |
+| `unresolved_dispute` | Answers that conflict and nothing explains the conflict | The two conflicting answers |
+| `unmet_dependency` | A paper says one question must be answered before another, and the first is unanswered | The stated dependency |
+| `shared_assumption` | An assumption the children rely on that none of them tests | The children whose answers rely on it |
+
+Generalization gaps ("does this hold for larger models?") belong only where a paper's own scope limits make the question consequential for the goal, not as a default.
+
+**Self-review.** A separate model pass, given the same context but not the generator's reasoning, judges each proposal against the novelty, grounding, actionability, meaningfulness and fit tests, and states whether it would likely yield valuable results. It accepts or rejects each proposal with a one-sentence reason. The same review pass judges proposed intermediate questions, new open questions and merges.
+
+**Display.** A gap question means that no paper in this graph answers it, not that no one has. Platforms that display gap questions should say so.
+
+## Goal notes
+
+Each open question carries a working note that the tool writes, revises and rereads whenever it places, restructures or proposes gaps under that goal. Notes are working material for the tool and for anyone checking its reasoning; they are not the graph itself.
+
+| Part | Content |
+| --- | --- |
+| `ideal` | One sentence on what fully achieving the goal would look like, written when the goal is created |
+| `aspects` | The current working list of the goal's sides, each with the children that address it and the routes tried |
+| `thread` | How the children built on one another over time, in date order |
+| `disputes` | Conflicting answers among the children |
+| `dependencies` | Stated dependencies involving the children |
+| `sources` | The review paragraphs or papers the goal came from |
+| `updated` | When the note was last revised, and how many children it covered |
+
+The `aspects` list is a hypothesis about the goal, marked as provisional and revised as papers arrive; it never claims to be complete.
 
 **Provenance.** Every generated node is marked `origin: generated` and keeps its review verdict and reason. Platforms that display the graph should let readers tell generated questions from questions stated in the literature.
 
@@ -284,9 +342,13 @@ Each paper produces one record holding the paper's identifier, its closed questi
 | `input_type` | Paper | Yes | `full_text`, `abstract`, or `abstract_captions` |
 | `provenance` | Paper | Yes | Model name, prompt version, framework version, run date |
 | `goal_link` | Paper | Yes | `explicit`, `vague` or `none`: whether the paper connects its work to a larger goal |
+| `stated_motivation` | Paper | Yes | One sentence: the open problem the paper says it addresses, and whether it cites the seed review for it |
+| `verification` | Paper | Yes (after verification) | Per question: `faithful`, `corrected` (with the original answer kept) or `removed` (with the reason) |
 | `questions[].question` | Question | Yes | The closed question, following the writing rules |
 | `questions[].answer` | Question | Yes | One or two sentences in plain words stating what the paper found |
+| `questions[].central` | Question | Yes | `true` for exactly one question: the paper's central contribution, listed first |
 | `questions[].answer_type` | Question | Yes | `direct`, `partial`, `null`, `method`, `replication`, `dispute`, `theoretical` |
+| `questions[].disputes` | Question | Only for `dispute` | The earlier result the paper names as conflicting |
 | `questions[].scope` | Question | No | Population, organism, model family, setting or conditions, as separate tags |
 | `questions[].evidence_anchor` | Question | Yes | Section, figure or table where the evidence sits |
 | `questions[].suggested_open_questions` | Question | No | Up to three candidate parent questions |
@@ -334,12 +396,15 @@ One file holds the whole graph for a run and is updated in place as the run proc
 | `nodes[].sources` | For open questions: where they were stated (paper or review identifier and anchor), if anywhere |
 | `nodes[].answers` | For closed questions: one entry per paper with `paper_id`, `answer`, `answer_type`, `evidence_anchor` |
 | `nodes[].rationale` | One sentence on why the node is here (its goal, or the gap it exposes) |
+| `nodes[].relation` | For placed nodes: one sentence on what answering this node contributes to its parent (a partial answer) |
+| `nodes[].ideal` | For open questions: one sentence on what fully achieving the goal would look like |
+| `nodes[].gap_type`, `nodes[].grounds` | For generated gap questions: the gap type and the node or paper identifiers it rests on |
 | `nodes[].review` | Verdict (`machine_accepted`, `machine_rejected`, or a human status), the tests applied, and a one-sentence reason |
 | `nodes[].status` | `active`, `unplaced`, `merged_into:<id>`, `removed` |
 | `papers[]` | Identifier, title, link, publication date, `screen` result, `processed` flag, and the closed questions it answers |
 | `history[]` | Every change: step, action (`add_closed`, `add_answer`, `add_open`, `add_gap`, `insert_intermediate`, `merge`, `move`, `reject`), node identifiers, reason; for rejections also the proposed question, the tests applied and the failed test. An unplaced question is recorded as `add_closed` with the node's status `unplaced`. |
 
-Rejected proposals stay in `history` but not in `nodes`, so the graph stays clean and the reasons stay inspectable.
+Rejected proposals stay in `history` but not in `nodes`, so the graph stays clean and the reasons stay inspectable. Goal notes are kept in a separate file (`notes.json`), keyed by node identifier.
 
 ## Review
 

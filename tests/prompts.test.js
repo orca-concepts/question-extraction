@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadPrompt, fillPlaceholders, parsePromptVersion } from '../src/prompts.js';
+import { loadPrompt, loadPromptByName, fillPlaceholders, parsePromptVersion } from '../src/prompts.js';
 
-test('stage 1 declares prompt_version 0.3 and stage 2 declares 0.2', () => {
-  assert.equal(loadPrompt(1).version, '0.3');
+test('stage 1 declares prompt_version 0.4 and stage 2 declares 0.2', () => {
+  assert.equal(loadPrompt(1).version, '0.4');
   assert.equal(loadPrompt(2).version, '0.2');
 });
 
@@ -22,7 +22,7 @@ test('stage 1 prompt covers stated open questions and goal_link', () => {
   assert.equal(/one to five/.test(text), false);
 });
 
-test('stage 1 prompt (v0.3) states the list-then-merge divergence rule and the implementation kind', () => {
+test('stage 1 prompt (v0.4) states the list-then-merge divergence rule and the implementation kind', () => {
   const { text } = loadPrompt(1);
   // List the goal each candidate serves, then merge same-goal candidates.
   assert.ok(/listing, then merging/i.test(text));
@@ -31,6 +31,34 @@ test('stage 1 prompt (v0.3) states the list-then-merge divergence rule and the i
   assert.ok(/no count is set, expected or targeted/i.test(text));
   // The new stated-open-question kind.
   assert.ok(/`implementation`/.test(text));
+});
+
+test('stage 1 prompt (v0.4) covers the central question, stated motivation, and the dispute rule', () => {
+  const { text } = loadPrompt(1);
+  assert.ok(/exactly one closed question/i.test(text) || /exactly one question/i.test(text));
+  assert.ok(/central/i.test(text));
+  assert.ok(/stated_motivation/.test(text));
+  assert.ok(/cites_seed_review/.test(text));
+  // Dispute only when the paper names the conflicting result.
+  assert.ok(/names the earlier result/i.test(text));
+});
+
+test('review prompt (v0.5) states part-of fit, the grounding test, same_as scope, and merge_closed', () => {
+  const { text, version } = loadPromptByName('review');
+  assert.equal(version, '0.5');
+  assert.ok(/part-of, not kind-of/i.test(text));
+  assert.ok(/shared topic is\s+not fit/i.test(text));
+  assert.ok(/\*\*Grounding\*\*/.test(text));
+  assert.ok(/\bmerge_closed\b/.test(text));
+  assert.ok(/\bsame_as\b/.test(text) && /scope/i.test(text));
+});
+
+test('place prompt (v0.3) states part-of vs kind-of and asks for a relation', () => {
+  const { text, version } = loadPromptByName('place');
+  assert.equal(version, '0.3');
+  assert.ok(/Part-of, not kind-of/i.test(text));
+  assert.ok(/`relation`/.test(text));
+  assert.ok(/\{\{STATED_MOTIVATION\}\}/.test(text));
 });
 
 test('stage 2 prompt assembly fills every placeholder', () => {

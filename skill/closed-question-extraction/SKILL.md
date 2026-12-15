@@ -27,7 +27,9 @@ question, not the finding.
   questions are work done in support of it. An open question must be a genuine
   abstraction over its children, never a conjunction ("X and Y").
 - **Answer type:** how the paper bears on a closed question — one of `direct`,
-  `partial`, `null`, `method`, `replication`, `dispute`, `theoretical`.
+  `partial`, `null`, `method`, `replication`, `dispute`, `theoretical`. Use
+  `dispute` only when the paper names the earlier result it conflicts with (put it
+  in `disputes`); otherwise a contrary result is `direct`, `partial` or `null`.
 - **Evidence anchor:** a pointer (section, figure or table) where the evidence
   can be checked — never a copied passage.
 
@@ -54,12 +56,19 @@ others, or a restated background fact.
    "which", "how much", "under what conditions" forms; leave "why"/"how" to the
    open-question level.
 4. For each question record: `question`, `answer` (one or two plain sentences),
-   `answer_type`, optional `scope` tags, `evidence_anchor`, optional
-   `suggested_open_questions` (at most three), `confidence` (`low`/`medium`/`high`),
-   and `review_status` = `proposed`.
-5. Record the paper's **stated open questions** — the gaps it names itself — in a
+   `central` (`true` for exactly one question, listed first; `false` otherwise),
+   `answer_type`, `disputes` (only for a `dispute` answer), optional `scope` tags,
+   `evidence_anchor`, optional `suggested_open_questions` (at most three),
+   `confidence` (`low`/`medium`/`high`), and `review_status` = `proposed`.
+5. Record the paper's own framing: exactly one **central** question (the abstract's
+   main claim, listed first), and `stated_motivation` — one sentence on the open
+   problem the paper says it addresses, with `cites_seed_review` (boolean).
+6. Record the paper's **stated open questions** — the gaps it names itself — in a
    separate list (see below). Record `goal_link`: whether the paper connects its
    work to a larger goal (`explicit`, `vague` or `none`).
+7. A separate **verification** pass then checks each answer against the paper at
+   its anchor, marking it `faithful`, `corrected` or `removed`; it never adds
+   questions.
 
 This is a rule, not a number: no count is set, expected or targeted. A paper that
 serves one goal yields one question; a paper that serves three yields three. Avoid
@@ -104,7 +113,8 @@ for placement, and each is kept only if it passes self-review; `vague` and
 
 - **Stage 1 record (one per paper):** `paper_doi`, `input_type`, `provenance`
   (`model`, `prompt_version`, `framework_version`, `run_date`), `goal_link`,
-  `questions[]` and `stated_open_questions[]` as above. JSON Schema:
+  `stated_motivation`, `questions[]` (each with `central`), `stated_open_questions[]`
+  as above, and a `verification[]` list added by the verification pass. JSON Schema:
   `../../schema/stage1.schema.json`.
 - **Stage 2 record (one per corpus):** `input_papers`, `provenance`,
   `closed_questions[]`, `open_questions[]` as above. JSON Schema:

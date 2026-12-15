@@ -308,10 +308,12 @@ test('extract-run processes every fetched paper once and is resumable', async ()
       return {
         text: JSON.stringify({
           goal_link: 'none',
+          stated_motivation: { statement: 'Whether moss cools roofs.', cites_seed_review: false },
           questions: [
             {
               question: 'Does moss cool roofs in population Z?',
               answer: 'Yes.',
+              central: true,
               answer_type: 'direct',
               evidence_anchor: 'Results 3',
               confidence: 'high',
@@ -357,10 +359,12 @@ test('extract-run continues past a failing paper, records extract_error, and ret
     const okResponse = {
       text: JSON.stringify({
         goal_link: 'none',
+        stated_motivation: { statement: 'Whether X holds.', cites_seed_review: false },
         questions: [
           {
             question: 'Does X hold?',
             answer: 'Yes.',
+            central: true,
             answer_type: 'direct',
             evidence_anchor: 'Results 1',
             confidence: 'high',

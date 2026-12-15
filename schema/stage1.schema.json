@@ -4,7 +4,7 @@
   "title": "Stage 1 record (one per paper)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["paper_doi", "input_type", "provenance", "goal_link", "questions", "stated_open_questions"],
+  "required": ["paper_doi", "input_type", "provenance", "goal_link", "stated_motivation", "questions", "stated_open_questions"],
   "properties": {
     "paper_doi": {
       "type": "string",
@@ -18,6 +18,31 @@
       "type": "string",
       "enum": ["explicit", "vague", "none"],
       "description": "Whether the paper connects its work to a larger goal."
+    },
+    "stated_motivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "cites_seed_review"],
+      "description": "The open problem the paper says it addresses (one sentence), and whether it cites the seed review for it. Strong evidence for where the central question belongs.",
+      "properties": {
+        "statement": { "type": "string" },
+        "cites_seed_review": { "type": "boolean" }
+      }
+    },
+    "verification": {
+      "type": "array",
+      "description": "Written by the verification pass (after extraction): one entry per question checked, keeping corrected and removed answers. Absent until the paper is verified.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "status"],
+        "properties": {
+          "question": { "type": "string", "description": "The question text this verdict is about." },
+          "status": { "type": "string", "enum": ["faithful", "corrected", "removed"] },
+          "original_answer": { "type": "string", "description": "For `corrected`: the extracted answer before correction." },
+          "reason": { "type": "string", "description": "For `corrected` or `removed`: one sentence on why." }
+        }
+      }
     },
     "provenance": {
       "type": "object",
@@ -38,10 +63,20 @@
         "required": [
           "question",
           "answer",
+          "central",
           "answer_type",
           "evidence_anchor",
           "confidence",
           "review_status"
+        ],
+        "allOf": [
+          {
+            "if": { "properties": { "answer_type": { "const": "dispute" } } },
+            "then": {
+              "required": ["disputes"],
+              "description": "A `dispute` answer must name the conflicting earlier result."
+            }
+          }
         ],
         "properties": {
           "question": {
@@ -51,6 +86,10 @@
           "answer": {
             "type": "string",
             "description": "One or two sentences in plain words stating what the paper found."
+          },
+          "central": {
+            "type": "boolean",
+            "description": "True for exactly one question: the paper's central contribution, matching the abstract's main claim, listed first."
           },
           "answer_type": {
             "type": "string",
@@ -63,6 +102,10 @@
               "dispute",
               "theoretical"
             ]
+          },
+          "disputes": {
+            "type": "string",
+            "description": "For a `dispute` answer only: the earlier result the paper names as conflicting."
           },
           "scope": {
             "type": "array",

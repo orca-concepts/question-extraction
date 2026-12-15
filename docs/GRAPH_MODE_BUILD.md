@@ -262,6 +262,101 @@ Restructure with a fixture graph: overflow leads to a partial intermediate group
 - *`qx run` (C5).* `runAll` (`src/run-all.js`) runs `search, screen, fetch, extract, seed, place, source, restructure, gaps, report` in order; `seed` is skipped when a graph already exists, each step skips work already done, and a `BudgetReachedError` or a step's `{ stopped: true }` breaks the loop cleanly. The report is always written at the end when it is among the selected steps and a graph exists, including after a budget stop. `--until <step>` and `--steps a,b,c` select a subset. Injectables (`callModelImpl`, `client`, `fetchImpl`, …) thread through so tests drive it with a mocked model and no network.
 - *Tests (C6).* `tests/restructure.test.js`, `tests/gaps.test.js`, `tests/source.test.js` and `tests/run.test.js` (fixtures and a mocked model in `tests/fixtures/run-fixtures.js`) cover partial grouping, a flagged over-band parent on rejection, `merge_closed`/`move` keeping answers, the gaps cap and generated-gap rejection recording, the sourcing budget and `found_by`, feedback reaching the prompts, and the end-to-end `qx run` including a budget stop and clean resume. Full suite: 182 tests pass.
 
+## Phase D: SPEC v0.4 (goals as categories, the paper's own framing, typed gaps)
+
+SPEC.md v0.4 adds the sections "Goals as categories", "The paper's own framing" and "Goal notes", typed gaps with grounding, and tighter dispute and merge rules. These come from reading the pilot as the papers' authors would. Implement them in two parts, D1 to D4 and then D5 to D9.
+
+### D1. Extraction v0.4 (`prompts/stage1.md` to `prompt_version: 0.4`, `schema/stage1.schema.json`)
+
+- `questions[].central`: exactly one question is `true`, the one matching the abstract's main claim, and it is listed first. Validation rejects zero or several.
+- `stated_motivation` (paper level): one sentence, plus `cites_seed_review` (boolean).
+- `answer_type: "dispute"` only when the paper names the conflicting earlier result; then `questions[].disputes` (required for disputes) holds it. Otherwise use `direct`, `partial` or `null`.
+- Update the skill, the examples and the tests.
+
+### D2. Verification pass (`qx verify <run>`, `prompts/verify.md`, new `verify` model in config)
+
+For each extracted paper not yet verified, one call with the paper's text and its stage 1 record. For each closed question the model returns `faithful`, `corrected` (with a corrected answer that restores the paper's conditions and hedges, and a one-sentence reason) or `removed` (the text does not support it; reason). The tool rewrites the stage 1 record: corrected answers replace the originals (originals kept in `verification`), removed questions are dropped (kept in `verification`). If the central question is removed, the remaining question that best matches the abstract becomes central (the model names it). The pass never adds questions. Papers are placed only after verification. Config: add `models.verify` (default `claude-haiku-5-5`; must be priced). The report counts outcomes.
+
+### D3. Placement v0.3 (`prompts/place.md` to `prompt_version: 0.3`)
+
+- Each placement decision includes `relation`: one sentence on the partial answer the question gives to its parent (SPEC.md "Goals as categories"). Stored on the node. The prompt states the part-of, not kind-of, rule with an example of each.
+- The paper's `stated_motivation` is shown and treated as strong evidence for where the central question belongs.
+- `same_as` decisions must include a one-sentence scope comparison; if the scopes differ in a way the wording hides, the model places a separate sibling instead (SPEC.md "Building a graph", step 4.1).
+- New open questions (seeded, proposed, intermediate) get an `ideal` sentence when created; the seed prompt (to `prompt_version: 0.3`) writes one for every seeded goal. The graph outline shows each open question's `ideal` beneath it, shortened to one line.
+
+### D4. Review v0.5 (`prompts/review.md`)
+
+Fit is now part-of with a stated relation (reject topical placement); add the Grounding test for generated gaps; judge `same_as` scope comparisons when shown. Separate `merge` and `merge_closed` proposal kinds.
+
+**Implemented (D1–D4).**
+
+- *Extraction v0.4 (D1).* `schema/stage1.schema.json` adds a required paper-level
+  `stated_motivation` (`{ statement, cites_seed_review }`), a required per-question
+  `central` boolean, an optional per-question `disputes` (required by an `if/then`
+  when `answer_type` is `dispute`), and an optional `verification` array the verify
+  pass writes. `validateRecord(record, 1)` now runs `stage1SemanticErrors`
+  (`src/validate.js`): exactly one question is `central` and it is listed first
+  (zero or several are rejected; an empty question list is allowed). `buildStage1Record`
+  passes `stated_motivation` through. `prompts/stage1.md` → `prompt_version: 0.4`
+  (central question, stated motivation, the "dispute only when the paper names the
+  conflicting result" rule). Example, skill and tests updated.
+- *Verification (D2).* `qx verify` (`src/verify.js`, `prompts/verify.md` `0.1`,
+  `schema/verify.schema.json`) makes one `verify`-model call per extracted,
+  not-yet-verified paper with the paper text and its questions, and returns per
+  question `faithful` / `corrected` / `removed`. `applyVerification` rewrites the
+  stage 1 record: corrected answers replace the originals (originals kept in
+  `verification`), removed questions are dropped (kept in `verification`), and if
+  the central question is removed the model-named survivor (`new_central_ref`, else
+  the first survivor) becomes central and is moved first; the pass never adds
+  questions and re-validates the record. `models.verify` (default
+  `claude-haiku-5-5`, priced) was added to the config template and schema.
+  **Placement now gates on verification:** `placeRun` skips any paper whose stage 1
+  record has no `verification` array. The report counts faithful/corrected/removed.
+  (Wiring `verify` into `qx run`'s step order is D9 and is deliberately left out;
+  until then, run `qx verify` between `qx extract-run` and `qx place`.)
+- *Placement v0.3 (D3).* `prompts/place.md` → `prompt_version: 0.3` states the
+  part-of-not-kind-of rule with an example of each, requires a one-sentence
+  `relation` on every `place_under`/`propose_open`, shows the paper's
+  `stated_motivation` (a new `{{STATED_MOTIVATION}}` field) as strong evidence for
+  the central question's placement, and requires a `scope_comparison` on `same_as`
+  (filing a sibling via `place_under` when scopes differ). New open questions carry
+  an `ideal`: `prompts/seed.md` → `0.3` and `schema/seed.schema.json` require one
+  per seeded goal; `propose_open` supplies one; `addOpen`/`addClosed`/`insertIntermediate`
+  store `relation`/`ideal` (added to `schema/graph.schema.json`); `buildGraphOutline`
+  prints each goal's `ideal` on its own line.
+- *Review v0.5 (D4).* `prompts/review.md` → `prompt_version: 0.5`: Fit is now
+  part-of with a stated `relation` (a shared topic is rejected), a **Grounding**
+  test is added for generated gaps, a **Scope** test judges `same_as` scope
+  comparisons when shown, and `merge` and `merge_closed` are separate kinds
+  (`src/restructure.js` now tags same-paper closed-sibling merges `merge_closed`).
+- *Tests.* `tests/extraction-v04.test.js` (exactly-one-central incl. zero/several
+  and not-first; dispute without `disputes` rejected), `tests/verify.test.js`
+  (`applyVerification` correcting + removing + central reassignment; `verifyRun`
+  end to end and its report counts; placement skipping an unverified paper),
+  `tests/place-d3.test.js` (relation stored; stated motivation and goal ideal in
+  the prompt; a differing-scope `same_as` placed as a sibling), and review/place
+  prompt-content checks in `tests/prompts.test.js`. Full suite: 203 pass.
+
+### D5. Goal notes (`qx notes <run>`, `prompts/notes.md`, `notes.json`)
+
+`notes.json` holds one note per open question with the parts in SPEC.md "Goal notes". `qx notes` refreshes the note of every active open question whose children changed since its note was written (compare child ids), using the `place` model. Input: the goal, its ideal, its parent, its children with answers, relations and dates, stated gaps and dependencies, and the previous note. The `aspects` list is labeled provisional and never claimed complete. Notes are included in the restructure, gaps and review prompts for that goal. Report: how many notes were refreshed.
+
+### D6. Typed gaps (`prompts/gaps.md` to `prompt_version: 0.2`)
+
+Each proposed gap carries `gap_type` (the six types in SPEC.md) and `grounds` (node or paper ids). Generalization gaps only where SPEC.md allows. The tool rejects, before review, any gap whose `grounds` reference ids that do not exist. Stored on the node; the report groups accepted gaps by type and prints their grounds.
+
+### D7. Restructure v0.2 (`prompts/restructure.md`)
+
+Use the goal note: prefer intermediate questions that gather the alternatives attacking one aspect. Moves must state the corrected relation.
+
+### D8. Paper summary for author emails (`qx paper-summary <run> <paper-id>`)
+
+Prints plain text an email can include: the paper's title; its closed questions (central first) with answers; for each, the goal it sits under and the path above it; the gap questions under those goals, each marked stated or generated; and a link placeholder for the graph position. Also `--all` writes one text file per placed paper into `runs/<name>/summaries/`.
+
+### D9. `qx run` order, report, tests
+
+Order: search, screen, fetch, extract, verify, seed if needed, place, notes, source, restructure, notes, gaps, report. Report additions: verification outcomes, gap types, the list of `same_as` merges with their scope comparisons. Tests for every item above with mocked models, including: exactly one central question enforced; a dispute without `disputes` rejected; verification correcting and removing answers; a relation stored on placement; a `same_as` with differing scope placed as a sibling; notes refreshed only for changed goals; a gap with nonexistent grounds rejected before review; the paper summary text.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

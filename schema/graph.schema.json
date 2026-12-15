@@ -65,6 +65,14 @@
         "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
         "answers": { "type": "array", "items": { "$ref": "#/$defs/answer" } },
         "rationale": { "type": "string" },
+        "relation": {
+          "type": "string",
+          "description": "For a placed node: one sentence on the partial answer it gives to its parent's goal (SPEC.md \"Goals as categories\")."
+        },
+        "ideal": {
+          "type": "string",
+          "description": "For an open question: one sentence on what fully achieving the goal would look like."
+        },
         "review": { "$ref": "#/$defs/review" },
         "status": {
           "type": "string",

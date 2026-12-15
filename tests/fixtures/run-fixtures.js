@@ -13,15 +13,22 @@ import { readFileSync } from 'node:fs';
 export const STAGE1 = {
   paper_doi: 'arXiv:2501.00010',
   input_type: 'full_text',
-  provenance: { model: 'm', prompt_version: '0.3', framework_version: '0.3.0', run_date: '2026-12-05' },
+  provenance: { model: 'm', prompt_version: '0.4', framework_version: '0.3.0', run_date: '2026-12-05' },
   goal_link: 'explicit',
+  stated_motivation: { statement: 'Whether sparse autoencoders recover monosemantic features at small scale.', cites_seed_review: true },
   questions: [
-    { question: 'Do sparse autoencoders recover monosemantic features in a 1-layer transformer?', answer: 'Yes.', answer_type: 'direct', evidence_anchor: 'R1', confidence: 'high', review_status: 'proposed' },
-    { question: 'Do sparse autoencoders recover monosemantic features in a 2-layer transformer?', answer: 'Yes.', answer_type: 'direct', evidence_anchor: 'R2', confidence: 'high', review_status: 'proposed' },
-    { question: 'Does a 4x dictionary size change reconstruction loss?', answer: 'Slightly.', answer_type: 'partial', evidence_anchor: 'R3', confidence: 'medium', review_status: 'proposed' },
-    { question: 'Does an 8x dictionary size change reconstruction loss?', answer: 'More.', answer_type: 'partial', evidence_anchor: 'R4', confidence: 'medium', review_status: 'proposed' }
+    { question: 'Do sparse autoencoders recover monosemantic features in a 1-layer transformer?', answer: 'Yes.', central: true, answer_type: 'direct', evidence_anchor: 'R1', confidence: 'high', review_status: 'proposed' },
+    { question: 'Do sparse autoencoders recover monosemantic features in a 2-layer transformer?', answer: 'Yes.', central: false, answer_type: 'direct', evidence_anchor: 'R2', confidence: 'high', review_status: 'proposed' },
+    { question: 'Does a 4x dictionary size change reconstruction loss?', answer: 'Slightly.', central: false, answer_type: 'partial', evidence_anchor: 'R3', confidence: 'medium', review_status: 'proposed' },
+    { question: 'Does an 8x dictionary size change reconstruction loss?', answer: 'More.', central: false, answer_type: 'partial', evidence_anchor: 'R4', confidence: 'medium', review_status: 'proposed' }
   ],
-  stated_open_questions: []
+  stated_open_questions: [],
+  verification: [
+    { question: 'Do sparse autoencoders recover monosemantic features in a 1-layer transformer?', status: 'faithful' },
+    { question: 'Do sparse autoencoders recover monosemantic features in a 2-layer transformer?', status: 'faithful' },
+    { question: 'Does a 4x dictionary size change reconstruction loss?', status: 'faithful' },
+    { question: 'Does an 8x dictionary size change reconstruction loss?', status: 'faithful' }
+  ]
 };
 
 export const PAPER = {

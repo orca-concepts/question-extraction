@@ -3,15 +3,20 @@
   "input_type": "full_text",
   "provenance": {
     "model": "example-model",
-    "prompt_version": "0.2",
+    "prompt_version": "0.4",
     "framework_version": "0.3.0",
     "run_date": "2026-12-05"
   },
   "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The paper addresses how cities can cheaply cool rooftops and improve near-surface air with living surfaces.",
+    "cites_seed_review": false
+  },
   "questions": [
     {
       "question": "Do moss mats lower midday rooftop surface temperature compared with bare membrane on flat commercial roofs in a temperate city?",
       "answer": "Yes; across twelve roofs, midday surface temperature over moss was on average 6.8 °C lower than over paired bare membrane.",
+      "central": true,
       "answer_type": "direct",
       "scope": ["flat commercial rooftops", "temperate mid-size city", "one summer"],
       "evidence_anchor": "Results 3.1, Figure 2",
@@ -22,6 +27,7 @@
     {
       "question": "Do moss mats reduce near-surface PM2.5 above flat commercial rooftops compared with bare membrane?",
       "answer": "Partly; PM2.5 over moss was lower than over bare membrane only on low-wind days, with no difference on windy days.",
+      "central": false,
       "answer_type": "partial",
       "scope": ["flat commercial rooftops", "low-wind conditions", "PM2.5 measured 30 cm above surface"],
       "evidence_anchor": "Results 3.2, Figure 3",
@@ -32,6 +38,7 @@
     {
       "question": "Can a low-cost open-hardware optical particle counter measure rooftop PM2.5 reliably enough for a moss-versus-bare comparison?",
       "answer": "Yes; during a two-week co-location the low-cost sensor tracked a reference-grade monitor closely enough for the rooftop comparison.",
+      "central": false,
       "answer_type": "method",
       "scope": ["open-hardware optical particle counter", "two-week co-location"],
       "evidence_anchor": "Results 3.3, Table 1",

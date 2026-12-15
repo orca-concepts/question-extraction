@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/verify.schema.json",
+  "title": "Verification verdicts for one paper's extracted answers",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verifications"],
+  "properties": {
+    "verifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "status"],
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "const": "corrected" } } },
+            "then": { "required": ["corrected_answer", "reason"] }
+          },
+          {
+            "if": { "properties": { "status": { "const": "removed" } } },
+            "then": { "required": ["reason"] }
+          }
+        ],
+        "properties": {
+          "ref": { "type": "string" },
+          "status": { "type": "string", "enum": ["faithful", "corrected", "removed"] },
+          "corrected_answer": { "type": "string", "description": "For `corrected`: the answer with the paper's conditions and hedges restored." },
+          "reason": { "type": "string", "description": "For `corrected` or `removed`: one sentence on why." }
+        }
+      }
+    },
+    "new_central_ref": {
+      "type": "string",
+      "description": "Only when the central question was removed: the ref of the surviving question that best matches the abstract."
+    }
+  }
+}

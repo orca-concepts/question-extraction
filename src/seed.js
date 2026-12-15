@@ -159,6 +159,7 @@ export async function seedRun({
         origin: 'seed_review',
         sources: [{ source_id: config.seed_review.id, anchor: node.anchor || config.seed_review.section }],
         rationale: isRoot ? 'Root goal from the seed review section.' : 'Open goal nested under its parent by the seed review.',
+        ideal: node.ideal,
         review
       },
       { step: 'seed', reason: isRoot ? 'Root question from the seed review.' : 'Open question stated by the seed review.' }

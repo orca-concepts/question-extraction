@@ -56,7 +56,7 @@ function toReviewProposal(graph, p, ref) {
     const context =
       `merge these same-paper closed siblings under ${parent.id} into one closed question:\n` +
       children.map((c) => `  - ${quote(c)} [answers: ${(c.answers || []).map((a) => a.answer_type).join(', ')}]`).join('\n');
-    return { ref, kind: 'merge', question: p.question, parentId: parent.id, context };
+    return { ref, kind: 'merge_closed', question: p.question, parentId: parent.id, context };
   }
   if (p.kind === 'move') {
     const node = getNode(graph, p.node_id);

@@ -20,24 +20,24 @@
 
 - `schema/` — JSON Schemas (draft 2020-12): `stage1`, `stage2`, `config` (a run's
   `config.json`), `screen` (relevance-screen response), `graph` (the graph
-  record), and the graph-mode step responses `seed`, `place`, `review`,
+  record), and the graph-mode step responses `seed`, `place`, `review`, `verify`,
   `restructure`, `gaps` and `source`.
 - `prompts/` — standalone, paste-ready prompts with `{{PLACEHOLDER}}` fields and a
   `prompt_version` (`stage1`, `stage2`, `screen`, `seed`, `place`, `review`,
-  `restructure`, `gaps`, `source-queries`).
+  `verify`, `restructure`, `gaps`, `source-queries`).
 - `src/` — the `qx` CLI and modules. Batch mode: `extract`, `group`, `validate`.
-  Run mode: `init`, `corpus search|screen|fetch|status`, `extract-run`, `seed`,
-  `place`, `source`, `restructure`, `gaps`, `report`, `cost`, and `run` (every
-  step in order, resuming and stopping at budgets). Supporting modules: provider
-  selection and token usage (`provider.js`), prompt filling, response parsing,
-  validation, the retry runner (`run.js`), run-folder helpers (`runs.js`, incl.
-  `readFeedback`), atomic writes (`atomic.js`), the rate-limited arXiv and
+  Run mode: `init`, `corpus search|screen|fetch|status`, `extract-run`, `verify`,
+  `seed`, `place`, `source`, `restructure`, `gaps`, `report`, `cost`, and `run`
+  (every step in order, resuming and stopping at budgets). Supporting modules:
+  provider selection and token usage (`provider.js`), prompt filling, response
+  parsing, validation, the retry runner (`run.js`), run-folder helpers (`runs.js`,
+  incl. `readFeedback`), atomic writes (`atomic.js`), the rate-limited arXiv and
   OpenAlex search clients (`arxiv.js`, `openalex.js`; `search.source` picks one,
   shared via `buildSearchClient`/`searchOneTerm` in `corpus.js`), HTML/PDF text
   conversion (`text.js`, `pdf.js`), cost tracking (`usage.js`, `cost.js`), the
   graph record and its operations (`graph.js`), shape computation (`shape.js`),
-  and the step runners (`seed.js`, `place.js`, `source.js`, `restructure.js`,
-  `gaps.js`, `review.js`, `report.js`, `run-all.js`).
+  and the step runners (`seed.js`, `verify.js`, `place.js`, `source.js`,
+  `restructure.js`, `gaps.js`, `review.js`, `report.js`, `run-all.js`).
 - `runs/<name>/` — one corpus run: `config.json`, `papers.json`,
   `stage1/<id>.stage1.json`, `graph.json`, `report.md`/`report.json`,
   `usage.jsonl`, and a git-ignored `cache/` of downloaded paper text. Paper ids

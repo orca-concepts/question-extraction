@@ -51,6 +51,7 @@ export function configTemplate(name) {
     models: {
       screen: 'claude-haiku-5-5',
       extract: 'claude-sonnet-5-5',
+      verify: 'claude-haiku-5-5',
       place: 'claude-sonnet-5-5',
       judge: 'claude-opus-5-5'
     },

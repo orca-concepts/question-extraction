@@ -9,10 +9,15 @@
     "node": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["question", "anchor"],
+      "required": ["question", "anchor", "ideal"],
       "properties": {
         "question": { "type": "string", "minLength": 1 },
         "anchor": { "type": "string" },
+        "ideal": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence on what fully achieving this goal would look like (SPEC.md \"Goal notes\")."
+        },
         "cited_papers": {
           "type": "integer",
           "minimum": 0,

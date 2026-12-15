@@ -8,6 +8,7 @@ import { runDirFor } from './runs.js';
 import { initRun } from './init.js';
 import { corpusSearch, corpusScreen, corpusFetch, corpusStatus, corpusRefetch } from './corpus.js';
 import { extractRun } from './extract-run.js';
+import { verifyRun } from './verify.js';
 import { seedRun } from './seed.js';
 import { placeRun } from './place.js';
 import { restructureRun } from './restructure.js';
@@ -32,6 +33,7 @@ Run mode (corpus in runs/<name>/):
   qx corpus refetch <run> [--all]  re-fetch short (or all) cached papers; reset them for extraction
   qx corpus status <run>         counts by screen result and text status
   qx extract-run <run>           extract every fetched, unprocessed paper
+  qx verify <run>                check each extracted answer against the paper text
   qx seed <run> [--force]        create root and open questions from the seed review
   qx place <run>                 file each paper's questions into the graph
   qx source <run>                search for papers under thinly covered goals
@@ -145,6 +147,13 @@ async function main(argv) {
     const name = positionals[0];
     if (!name) throw new QxError('extract-run needs a <run> name.');
     await extractRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'verify') {
+    const name = positionals[0];
+    if (!name) throw new QxError('verify needs a <run> name.');
+    await verifyRun({ dir: runDirFor(name) });
     return 0;
   }
 
