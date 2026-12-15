@@ -27,6 +27,12 @@ export function computeReport(dir) {
   const gapDensity = goals.length ? gaps.length / goals.length : 0;
   const statedGaps = gaps.filter((g) => g.origin === 'stated_in_paper').length;
   const gapSupport = gaps.length ? statedGaps / gaps.length : 0;
+  // Accepted generated gaps grouped by type (SPEC.md "Metrics > Gap types").
+  const gapTypes = {};
+  for (const g of gaps.filter((n) => n.origin === 'generated')) {
+    const t = g.gap_type || 'untyped';
+    gapTypes[t] = (gapTypes[t] || 0) + 1;
+  }
 
   // Interest.
   const rejections = graph.history.filter((h) => h.action === 'reject');
@@ -130,7 +136,8 @@ export function computeReport(dir) {
     questions_per_paper: questionsPerPaper,
     shared_questions: sharedQuestions,
     stated_open_questions: { by_kind: statedByKind, total: statedTotal, vague_share: vagueShare, per_paper: statedPerPaper },
-    verification
+    verification,
+    gap_types: gapTypes
   };
 
   return { run: graph.run, totals, metrics, config_name: config.name };
@@ -232,6 +239,43 @@ function renderMarkdown(graph, data) {
   L.push('## The question graph');
   L.push('');
   L.push(renderOutline(graph));
+  L.push('');
+
+  // Generated gaps grouped by type, each with the ids it rests on.
+  const generatedGaps = graph.nodes.filter(
+    (n) => n.status === 'active' && n.kind === 'open' && n.origin === 'generated' && isGap(graph, n)
+  );
+  L.push('## Generated gaps by type');
+  L.push('');
+  if (generatedGaps.length === 0) {
+    L.push('_None generated yet._');
+  } else {
+    const byType = {};
+    for (const g of generatedGaps) (byType[g.gap_type || 'untyped'] = byType[g.gap_type || 'untyped'] || []).push(g);
+    for (const [type, list] of Object.entries(byType)) {
+      L.push(`**${type}** (${list.length}):`);
+      for (const g of list) {
+        const grounds = (g.grounds || []).length ? ` _(rests on: ${g.grounds.join(', ')})_` : '';
+        L.push(`- ${g.question}${grounds}`);
+      }
+      L.push('');
+    }
+  }
+
+  // same_as merges: a paper attached to an existing closed question, with the
+  // scope comparison the place model gave (SPEC.md v0.4; recorded as add_answer).
+  const sameAs = graph.history.filter((h) => h.action === 'add_answer' && h.step === 'place');
+  L.push('## Shared questions (same_as merges)');
+  L.push('');
+  if (sameAs.length === 0) {
+    L.push('_No papers attached to an existing question yet._');
+  } else {
+    for (const h of sameAs) {
+      const node = graph.nodes.find((n) => n.id === h.node_ids[0]);
+      const q = node ? node.question : h.node_ids[0];
+      L.push(`- "${q}" — ${h.reason}`);
+    }
+  }
   L.push('');
 
   // Unplaced questions.

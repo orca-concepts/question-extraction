@@ -1,4 +1,4 @@
-import { readConfig, readGraph, readFeedback, runPaths } from './runs.js';
+import { readConfig, readGraph, readFeedback, readNotes, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
 import { createRunModel, BudgetReachedError } from './usage.js';
@@ -8,6 +8,7 @@ import { validateNamed } from './validate.js';
 import {
   getNode,
   childrenOf,
+  isGap,
   buildGraphOutline,
   insertIntermediate,
   merge,
@@ -16,10 +17,25 @@ import {
   recordRejection
 } from './graph.js';
 import { reviewProposals } from './review.js';
+import { noteSummary } from './notes.js';
 import { QxError } from './errors.js';
 
 function feedbackBlock(text) {
   return text ? `## Owner guidance\n\n${text}\n` : '';
+}
+
+// A block of the goal notes written so far, for the restructure prompt, so it can
+// prefer intermediates that gather the alternatives attacking one aspect.
+function notesBlock(graph, notes) {
+  const goals = graph.nodes.filter((n) => n.status === 'active' && n.kind === 'open' && !isGap(graph, n) && notes[n.id]);
+  if (!goals.length) return '';
+  const lines = ['## Goal notes', ''];
+  for (const g of goals) {
+    lines.push(`### ${g.id}: ${g.question}`);
+    lines.push(noteSummary(notes[g.id]));
+    lines.push('');
+  }
+  return lines.join('\n');
 }
 
 const quote = (node) => (node ? `"${node.question}"` : '(missing)');
@@ -62,8 +78,10 @@ function toReviewProposal(graph, p, ref) {
     const node = getNode(graph, p.node_id);
     const dest = getNode(graph, p.new_parent_id);
     if (!node || !dest || dest.kind !== 'open') return null;
-    const context = `move ${node.id} from its current parent(s) [${node.parent_ids.join(', ') || 'none'}] to ${dest.id} ${quote(dest)}.`;
-    return { ref, kind: 'move', question: node.question, parentId: dest.id, context };
+    const context =
+      `move ${node.id} from its current parent(s) [${node.parent_ids.join(', ') || 'none'}] to ${dest.id} ${quote(dest)}.` +
+      (p.relation ? `\ncorrected relation to the new parent: ${p.relation}` : '');
+    return { ref, kind: 'move', question: node.question, parentId: dest.id, relation: p.relation, context };
   }
   return null;
 }
@@ -106,7 +124,7 @@ function applyRestructure(graph, p, verdict) {
       { step: 'restructure', reason: p.rationale }
     );
   } else if (p.kind === 'move') {
-    move(graph, p.node_id, [p.new_parent_id], { step: 'restructure', reason: p.rationale });
+    move(graph, p.node_id, [p.new_parent_id], { step: 'restructure', reason: p.rationale, relation: p.relation });
   }
 }
 
@@ -120,6 +138,7 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
   const { graph: graphPath, usage: usagePath } = runPaths(dir);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   const feedback = readFeedback(dir);
+  const notes = readNotes(dir);
   const shape = graph.run.shape;
 
   const { text: template } = loadPromptByName('restructure');
@@ -127,6 +146,7 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
     FIELD: config.field,
     SHAPE: `fan-out ${shape.fan_out_min}–${shape.fan_out_max}, max depth ${shape.max_depth}`,
     GRAPH_OUTLINE: buildGraphOutline(graph),
+    NOTES: notesBlock(graph, notes),
     FEEDBACK: feedbackBlock(feedback)
   });
   const runModel = createRunModel({
@@ -177,7 +197,8 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
       fetchImpl,
       callModelImpl,
       now,
-      feedbackText: feedback
+      feedbackText: feedback,
+      notes
     });
     const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
 

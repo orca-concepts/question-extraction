@@ -1,4 +1,4 @@
-import { readConfig, readGraph, readFeedback, runPaths } from './runs.js';
+import { readConfig, readGraph, readFeedback, readNotes, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
 import { createRunModel, BudgetReachedError } from './usage.js';
@@ -7,16 +7,19 @@ import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
 import { getNode, childrenOf, isGap, addGap, recordRejection } from './graph.js';
 import { reviewProposals } from './review.js';
+import { noteSummary } from './notes.js';
 import { QxError } from './errors.js';
 
 function feedbackBlock(text) {
   return text ? `## Owner guidance\n\n${text}\n` : '';
 }
 
-// A readable context block for one goal: the goal, its parent, its children with
-// answer types, and any gaps already placed there. Shared by gaps and sourcing.
-export function buildGoalContext(graph, goal) {
+// A readable context block for one goal: the goal, its ideal, its parent, its
+// children with answer types, any gaps already placed there, and — when one has
+// been written — its goal note. Shared by gaps and sourcing.
+export function buildGoalContext(graph, goal, note = null) {
   const lines = [`goal (${goal.id}): ${goal.question}`];
+  if (goal.ideal) lines.push(`ideal: ${goal.ideal}`);
   const parent = goal.parent_ids[0] ? getNode(graph, goal.parent_ids[0]) : null;
   if (parent) lines.push(`its parent (${parent.id}): ${parent.question}`);
   const kids = childrenOf(graph, goal.id);
@@ -34,6 +37,8 @@ export function buildGoalContext(graph, goal) {
   } else {
     lines.push('children: none yet.');
   }
+  const summary = noteSummary(note);
+  if (summary) lines.push(`\ngoal note:\n${summary}`);
   return lines.join('\n');
 }
 
@@ -47,6 +52,7 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
   const { graph: graphPath, usage: usagePath } = runPaths(dir);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   const feedback = readFeedback(dir);
+  const notes = readNotes(dir);
   const maxGaps = config.budgets.max_generated_gaps;
   const { text: template } = loadPromptByName('gaps');
 
@@ -66,7 +72,7 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
       }
       const prompt = fillPlaceholders(template, {
         MAX_GENERATED_GAPS: String(maxGaps),
-        CONTEXT: buildGoalContext(graph, goal),
+        CONTEXT: buildGoalContext(graph, goal, notes[goal.id]),
         FEEDBACK: feedbackBlock(feedback)
       });
       const runModel = createRunModel({
@@ -90,8 +96,33 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
         logger.error(`Gap generation for ${goal.id} failed after retry: ${result.errors.join('; ')}`);
         continue;
       }
-      const candidates = result.record.gaps || [];
-      if (candidates.length === 0) continue;
+      const rawCandidates = result.record.gaps || [];
+      if (rawCandidates.length === 0) continue;
+
+      // Reject, before review, any gap whose grounds reference ids that are not in
+      // the graph (SPEC.md Grounding test; D6). Known ids are node ids and paper ids.
+      const knownIds = new Set([...graph.nodes.map((n) => n.id), ...graph.papers.map((p) => p.id)]);
+      const candidates = [];
+      for (const g of rawCandidates) {
+        const missing = (g.grounds || []).filter((id) => !knownIds.has(id));
+        if (missing.length) {
+          recordRejection(graph, {
+            proposedQuestion: g.question,
+            failedTest: 'grounding',
+            reason: `Grounds reference ids not in the graph: ${missing.join(', ')}.`,
+            nodeIds: [goal.id],
+            step: 'gaps',
+            category: 'generated_gap'
+          });
+          rejected += 1;
+        } else {
+          candidates.push(g);
+        }
+      }
+      if (candidates.length === 0) {
+        writeJsonAtomic(graphPath, graph);
+        continue;
+      }
 
       const proposals = candidates.map((g, i) => ({ ref: `GG${i}`, kind: 'gap', question: g.question, parentId: goal.id }));
       const verdicts = await reviewProposals({
@@ -103,7 +134,8 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
         fetchImpl,
         callModelImpl,
         now,
-        feedbackText: feedback
+        feedbackText: feedback,
+        notes
       });
       const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
 
@@ -120,6 +152,8 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
               parentIds: [goal.id],
               origin: 'generated',
               rationale: g.rationale || g.question,
+              gapType: g.gap_type,
+              grounds: g.grounds,
               review: { verdict: 'machine_accepted', tests: v.tests || [], reason: v.reason }
             },
             { step: 'gaps', reason: 'Generated gap accepted in self-review.' }

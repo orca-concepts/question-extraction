@@ -21,9 +21,15 @@ function temp() {
 }
 
 // Two candidates for o2 only (matched on its goal line), none for other goals.
+// Grounds reference o2 (an existing node id), so they pass the grounding pre-check.
 const gapsForO2 = (prompt) =>
   prompt.includes('goal (o2):')
-    ? { gaps: [{ question: 'Gap one?', rationale: 'r1' }, { question: 'Gap two?', rationale: 'r2' }] }
+    ? {
+        gaps: [
+          { question: 'Gap one?', rationale: 'r1', gap_type: 'missing_aspect', grounds: ['o2'] },
+          { question: 'Gap two?', rationale: 'r2', gap_type: 'untried_route', grounds: ['o2'] }
+        ]
+      }
     : { gaps: [] };
 
 test('the max_generated_gaps cap is enforced: extra accepted candidates are dropped', async () => {
@@ -39,6 +45,40 @@ test('the max_generated_gaps cap is enforced: extra accepted candidates are drop
     const graph = readGraph(dir);
     const gaps = childrenOf(graph, 'o2').filter((n) => n.origin === 'generated');
     assert.equal(gaps.length, 1);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('a generated gap whose grounds do not exist is rejected before review', async () => {
+  const { base, dir } = temp();
+  try {
+    makeRun(dir, {
+      config: { budgets: { max_generated_gaps: 3 } },
+      build: (g) => addClosed(g, { question: 'c1 q', parentIds: ['o2'], answers: [ans('p1', 'a')], origin: 'extracted', rationale: 'r' }, { step: 'place' })
+    });
+    const prompts = [];
+    const gaps = (prompt) =>
+      prompt.includes('goal (o2):')
+        ? {
+            gaps: [
+              { question: 'Grounded gap?', rationale: 'ok', gap_type: 'missing_aspect', grounds: ['o2'] },
+              { question: 'Ungrounded gap?', rationale: 'bad', gap_type: 'untried_route', grounds: ['c999'] }
+            ]
+          }
+        : { gaps: [] };
+    const res = await gapsRun({ dir, env: ENV, callModelImpl: cannedModel({ gaps, onCall: (p) => prompts.push(p) }), now: at, logger: silent });
+    assert.equal(res.generated, 1, 'only the grounded gap is added');
+    assert.equal(res.rejected, 1, 'the ungrounded gap is rejected');
+
+    const graph = readGraph(dir);
+    const reject = graph.history.find((h) => h.action === 'reject' && h.failed_test === 'grounding');
+    assert.ok(reject, 'the ungrounded gap is rejected on grounding');
+    assert.equal(reject.proposed_question, 'Ungrounded gap?');
+    assert.equal(reject.category, 'generated_gap');
+    // The ungrounded gap never reached the reviewer.
+    const reviewPrompt = prompts.find((p) => p.includes('# Self-review'));
+    assert.ok(reviewPrompt && !reviewPrompt.includes('Ungrounded gap?'), 'the ungrounded gap was dropped before review');
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

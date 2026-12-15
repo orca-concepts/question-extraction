@@ -1,4 +1,4 @@
-import { readConfig, readPapers, readGraph, readStage1, runPaths } from './runs.js';
+import { readConfig, readPapers, readGraph, readStage1, readNotes, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
 import { BudgetReachedError } from './usage.js';
@@ -61,7 +61,7 @@ function answerOf(paperId, q) {
 // Apply one paper's placement decisions to the graph (mutates it). Makes the
 // place call and the self-review call; throws BudgetReachedError if a budget is
 // hit (the caller discards the partial graph for this paper).
-async function placePaper(graph, { paper, stage1, config, placeProvider, judgeProvider, usagePath, fetchImpl, callModelImpl, now, logger }) {
+async function placePaper(graph, { paper, stage1, config, placeProvider, judgeProvider, usagePath, notes, fetchImpl, callModelImpl, now, logger }) {
   const { text: template } = loadPromptByName('place');
   const prompt = fillPlaceholders(template, {
     GRAPH_OUTLINE: buildGraphOutline(graph),
@@ -120,7 +120,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     }
     const key = `${d.parent_id}\n${norm(d.question)}`;
     if (!proposeGroups.has(key)) {
-      proposeGroups.set(key, { parentId: d.parent_id, question: d.question, rationale: d.rationale, ideal: d.ideal, members: [] });
+      proposeGroups.set(key, { parentId: d.parent_id, question: d.question, rationale: d.rationale, ideal: d.ideal, parentRelation: d.parent_relation, members: [] });
     }
     proposeGroups.get(key).members.push(i);
   });
@@ -129,18 +129,28 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
   // Pre-pass over stated open questions: those the place model wants to place and
   // that may enter the graph become gap proposals for self-review. Implementation
   // and vague statements are never placed.
-  const gapProposals = []; // { ref, question, parentId, kind, statedIndex }
+  const gapProposals = []; // { ref, question, parentId, kind, relation, statedIndex }
   statedQs.forEach((s, i) => {
     if (s.kind === 'implementation' || s.kind === 'vague') return;
     const d = byRef.get(`S${i}`);
     if (!d || d.decision !== 'place_under' || !d.target_id) return;
     const target = getNode(graph, d.target_id);
     if (!target || target.kind !== 'open') return;
-    gapProposals.push({ ref: `G${i}`, question: s.question, parentId: d.target_id, kind: 'gap', statedIndex: i });
+    gapProposals.push({ ref: `G${i}`, question: s.question, parentId: d.target_id, kind: 'gap', relation: d.relation, statedIndex: i });
   });
 
-  // One self-review pass over this paper's goal and gap proposals.
-  const goalProposals = groupList.map((g, gi) => ({ ref: `P${gi}`, question: g.question, parentId: g.parentId, kind: 'goal' }));
+  // One self-review pass over this paper's goal and gap proposals. Each goal
+  // proposal carries the new goal's relation to its parent (`relation`) and its
+  // member closed questions with their own relations, so the reviewer can judge
+  // Fit (SPEC.md "Decision tests > Fit": part-of, stated as a relation).
+  const goalProposals = groupList.map((g, gi) => ({
+    ref: `P${gi}`,
+    question: g.question,
+    parentId: g.parentId,
+    kind: 'goal',
+    relation: g.parentRelation,
+    members: g.members.map((i) => ({ question: closedQs[i].question, relation: (byRef.get(`C${i}`) || {}).relation }))
+  }));
   const verdicts = await reviewProposals({
     graph,
     config,
@@ -149,7 +159,8 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     usagePath,
     fetchImpl,
     callModelImpl,
-    now
+    now,
+    notes
   });
   const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
 
@@ -168,6 +179,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
           origin: 'generated',
           rationale: g.rationale || g.question,
           ideal: g.ideal,
+          relation: g.parentRelation,
           review: { verdict: 'machine_accepted', tests: verdict.tests || [], reason: verdict.reason }
         },
         { step: 'place', reason: 'Proposed open question accepted in self-review.' }
@@ -200,7 +212,10 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     if (d.decision === 'same_as') {
       const target = getNode(graph, d.target_id);
       if (target && target.kind === 'closed') {
-        addAnswer(graph, d.target_id, answer, { step: 'place', reason: d.reason || `Same as ${d.target_id}.` });
+        addAnswer(graph, d.target_id, answer, {
+          step: 'place',
+          reason: d.scope_comparison || d.reason || `Same as ${d.target_id}.`
+        });
         closedIds.push(d.target_id);
         return;
       }
@@ -332,6 +347,7 @@ export async function placeRun({
   }
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
+  const notes = readNotes(dir);
 
   // A paper is done only once it is placed successfully (processed: true in the
   // graph). Papers recorded with a place_error are retried on this invocation.
@@ -368,6 +384,7 @@ export async function placeRun({
         placeProvider,
         judgeProvider,
         usagePath,
+        notes,
         fetchImpl,
         callModelImpl,
         now,

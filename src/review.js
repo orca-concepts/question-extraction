@@ -3,6 +3,7 @@ import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
 import { getNode, childrenOf, depthOf } from './graph.js';
+import { noteSummary } from './notes.js';
 
 function describeNode(node) {
   if (node.kind === 'closed') {
@@ -16,8 +17,16 @@ function describeNode(node) {
 // parent's depth and the run's shape bounds (for the Shape test), the parent's
 // children, the parent's own parent, and any gaps already there. The proposing
 // model's reasoning is deliberately not included.
-function buildProposalBlock(graph, p, shape) {
+function buildProposalBlock(graph, p, shape, notes = {}) {
   const lines = [`ref: ${p.ref}`, `proposal kind: ${p.kind || 'goal'}`, `proposed open question: ${p.question}`];
+  // The proposal's own relation to its parent (its stated partial answer), and —
+  // for a goal — the member closed questions with their own relations, so the
+  // reviewer can judge Fit from what is shown (SPEC.md "Decision tests > Fit").
+  if (p.relation) lines.push(`relation (partial answer to the parent's goal): ${p.relation}`);
+  if (Array.isArray(p.members) && p.members.length) {
+    lines.push('questions that would go under this proposal:');
+    for (const m of p.members) lines.push(`  - ${m.question}${m.relation ? ` — relation: ${m.relation}` : ''}`);
+  }
   const parent = getNode(graph, p.parentId);
   if (!parent) {
     lines.push(`(the proposed parent id ${p.parentId} is not in the graph)`);
@@ -38,6 +47,9 @@ function buildProposalBlock(graph, p, shape) {
   } else {
     lines.push('parent has no children yet.');
   }
+  // The parent's goal note, when one has been written (SPEC.md "Goal notes").
+  const summary = noteSummary(notes[parent.id]);
+  if (summary) lines.push(`parent's goal note:\n${summary}`);
   // Restructure and gap proposals supply extra context (which children a merge
   // or intermediate takes, where a move comes from, and so on).
   if (p.context) lines.push(p.context);
@@ -56,7 +68,8 @@ export async function reviewProposals({
   fetchImpl,
   callModelImpl,
   now = () => new Date(),
-  feedbackText = ''
+  feedbackText = '',
+  notes = {}
 }) {
   if (proposals.length === 0) return [];
   const { text: template } = loadPromptByName('review');
@@ -71,7 +84,7 @@ export async function reviewProposals({
   const shape = graph.run.shape;
   const verdicts = [];
   for (const [parentId, group] of groups) {
-    const proposalsText = group.map((p) => buildProposalBlock(graph, p, shape)).join('\n\n');
+    const proposalsText = group.map((p) => buildProposalBlock(graph, p, shape, notes)).join('\n\n');
     const prompt = fillPlaceholders(template, {
       FEEDBACK: feedbackText ? `## Owner guidance\n\n${feedbackText}\n` : '',
       PROPOSALS: proposalsText

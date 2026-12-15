@@ -357,6 +357,54 @@ Prints plain text an email can include: the paper's title; its closed questions 
 
 Order: search, screen, fetch, extract, verify, seed if needed, place, notes, source, restructure, notes, gaps, report. Report additions: verification outcomes, gap types, the list of `same_as` merges with their scope comparisons. Tests for every item above with mocked models, including: exactly one central question enforced; a dispute without `disputes` rejected; verification correcting and removing answers; a relation stored on placement; a `same_as` with differing scope placed as a sibling; notes refreshed only for changed goals; a gap with nonexistent grounds rejected before review; the paper summary text.
 
+**Implemented (fixes F1–F3, then D5–D9).**
+
+- *F1 — relations reach the reviewer.* `propose_open` decisions now carry a
+  `parent_relation` (the new goal's partial answer to its own parent), stored as
+  the new open node's `relation`; `place.js` passes each goal proposal's
+  `parent_relation` and its member closed questions with their own `relation`s, and
+  stated-gap proposals their `relation`, to `reviewProposals`. `review.js`
+  `buildProposalBlock` prints the proposal's `relation` and the member questions.
+  `review.md` judges Fit from the shown relation, falls back to parent+children
+  when none is shown, and never rejects only because the field is missing.
+- *F2 — seed review in extraction.* `prompts/stage1.md` gains a `{{SEED_REVIEW}}`
+  field; `extract-run` fills it with the config's `seed_review` title and id,
+  standalone `qx extract` fills `(none given)`, and the prompt says to set
+  `cites_seed_review` true only when the paper cites that review.
+- *F3 — stale records re-extracted.* `extract-run` re-extracts any fetched paper
+  whose stage 1 record predates `prompts/stage1.md`'s current version
+  (`isOlderVersion`), logging how many it redid; `verify` logs a clear message
+  naming re-extraction as the fix for any record that fails current validation.
+- *Goal notes (D5).* `notes.json` keyed by node id; `qx notes` (`src/notes.js`,
+  `prompts/notes.md` `0.1`, `schema/notes.schema.json`) refreshes the note of every
+  active open goal whose child ids changed since its note was written (`noteIsStale`
+  compares stored `updated.child_ids`), using the `place` model, and records
+  `sources` and `updated`. `aspects` are labeled provisional. `noteSummary` is
+  reread into the gaps context, the restructure prompt (`{{NOTES}}`) and the review
+  block (parent's note).
+- *Typed gaps (D6).* `prompts/gaps.md` → `0.2` and `schema/gaps.schema.json`
+  require `gap_type` (the six SPEC types) and `grounds`; `gaps.js` rejects, before
+  review (category `generated_gap`, failed test `grounding`), any candidate whose
+  grounds reference ids absent from the graph; `gap_type`/`grounds` are stored on
+  the node (`schema/graph.schema.json`) and the report groups accepted gaps by type.
+- *Restructure v0.2 (D7).* `prompts/restructure.md` → `0.2` uses the goal notes
+  (`{{NOTES}}`) and prefers intermediates that gather the alternatives attacking one
+  aspect; a `move` states a corrected `relation`, which `move()` stores.
+- *Paper summary (D8).* `qx paper-summary <run> <paper-id>` (`src/paper-summary.js`)
+  prints the paper's title, its closed questions (central first) with answers, the
+  goal and path above each, the gaps under those goals tagged stated/generated, and
+  a graph-position link placeholder; `--all` writes one file per placed paper into
+  `runs/<name>/summaries/`.
+- *Run order and report (D9).* `run-all.js` order is search, screen, fetch,
+  extract, verify, seed (skipped if a graph exists), place, notes, source,
+  restructure, notes, gaps, report (`notes` runs twice, idempotently). The report
+  adds generated-gaps-by-type (with grounds) and a `same_as` merge list with the
+  scope comparison each carried (recorded as the `add_answer` reason).
+- *Tests.* `tests/fixes.test.js` (F1 review prompt, F2 seed title, F3
+  re-extraction + `isOlderVersion`), `tests/notes.test.js`, the grounding case in
+  `tests/gaps.test.js`, `tests/paper-summary.test.js` and `tests/run-order.test.js`.
+  Full suite: 213 pass.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

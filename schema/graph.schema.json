@@ -73,6 +73,23 @@
           "type": "string",
           "description": "For an open question: one sentence on what fully achieving the goal would look like."
         },
+        "gap_type": {
+          "type": "string",
+          "enum": [
+            "missing_aspect",
+            "untried_route",
+            "missing_comparison",
+            "unresolved_dispute",
+            "unmet_dependency",
+            "shared_assumption"
+          ],
+          "description": "For a generated gap question: the gap type (SPEC.md \"Generated questions and self-review\")."
+        },
+        "grounds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "For a generated gap question: the node or paper ids the gap rests on."
+        },
         "review": { "$ref": "#/$defs/review" },
         "status": {
           "type": "string",

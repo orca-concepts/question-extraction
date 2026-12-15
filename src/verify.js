@@ -105,6 +105,18 @@ export async function verifyRun({
   const totals = { faithful: 0, corrected: 0, removed: 0 };
   try {
     for (const { paper, stage1 } of pending) {
+      // A stage 1 record that does not pass current (v0.4) validation — typically
+      // one from an older prompt version — cannot be verified; name re-extraction
+      // as the fix rather than failing silently (F3).
+      const pre = validateRecord(stage1, 1);
+      if (!pre.valid) {
+        logger.error(
+          `${paper.id} has a stage 1 record that fails current validation (${pre.errors.join('; ')}); ` +
+            're-extract it with "qx extract-run" before verifying.'
+        );
+        failed += 1;
+        continue;
+      }
       const textPath = join(dir, paper.text_path || '');
       if (!paper.text_path || !existsSync(textPath)) {
         logger.error(`Missing cached text for ${paper.id}; skipping verification.`);

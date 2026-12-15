@@ -52,16 +52,20 @@ For each **closed question**, in this order:
    specific ancestor that does fit. Decision `propose_open` with the new
    `question`, its `parent_id` (an existing open node), a one-sentence `rationale`,
    an `ideal` (one sentence on what fully achieving the proposed goal would look
-   like), and the `relation` for this closed question under it. The new open
+   like), a **`parent_relation`** (one sentence on the partial answer the **new
+   goal** gives to its own parent's goal — part-of, not kind-of), and the
+   `relation` for **this closed question** under the new goal. The new open
    question must be a genuine goal (not a topic, not a conjunction) and must make a
    gap visible that its siblings did not (the **Gap-gain** and **Meaningfulness**
-   tests). A separate reviewer will judge it.
+   tests). A separate reviewer will judge it, and sees both the `parent_relation`
+   and each member question's `relation`.
 4. **If nothing fits and no good parent can be proposed,** decision `unplaced`
    with a one-sentence `reason`.
 
 For each **stated open question** (a gap the paper names): place it as a gap
 question under the open question it belongs to — decision `place_under` with that
-open id — **only if** the graph does not already state or answer it (the
+open id and a one-sentence `relation` (what answering the gap would contribute to
+that goal) — **only if** the graph does not already state or answer it (the
 **Novelty** test). If it is already covered, or it is vague, decision `skip` with
 a reason. A `dependency` statement names a prerequisite goal; if that goal is
 already a node, prefer placing the gap near it and say so in the reason.
@@ -126,5 +130,5 @@ fences. Give exactly one decision per `ref` above.
 
 Fields by decision: `same_as` → `target_id` (a closed id) and `scope_comparison`;
 `place_under` → `target_id` (an open id) and `relation`; `propose_open` →
-`question`, `parent_id`, `rationale`, `ideal` and `relation`; `unplaced` →
-`reason`; `skip` → `reason`.
+`question`, `parent_id`, `rationale`, `ideal`, `parent_relation` and `relation`;
+`unplaced` → `reason`; `skip` → `reason`.

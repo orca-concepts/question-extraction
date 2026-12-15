@@ -68,11 +68,14 @@ export async function runExtract({
 
   const { text: template, version: promptVersion } = loadPrompt(1);
 
+  // Standalone extraction has no run config, so no seed review is given.
+  const SEED_REVIEW = '(none given)';
+
   // Dry run assembles and prints each prompt, making no network call.
   if (dryRun) {
     for (const file of files) {
       const paperText = readFileSync(file, 'utf8');
-      const prompt = fillPlaceholders(template, { INPUT_TYPE: inputType, PAPER_TEXT: paperText });
+      const prompt = fillPlaceholders(template, { INPUT_TYPE: inputType, SEED_REVIEW, PAPER_TEXT: paperText });
       logger.log(`----- ${basename(file)} -----`);
       logger.log(prompt);
     }
@@ -87,7 +90,7 @@ export async function runExtract({
   const results = [];
   for (const file of files) {
     const paperText = readFileSync(file, 'utf8');
-    const prompt = fillPlaceholders(template, { INPUT_TYPE: inputType, PAPER_TEXT: paperText });
+    const prompt = fillPlaceholders(template, { INPUT_TYPE: inputType, SEED_REVIEW, PAPER_TEXT: paperText });
 
     const mergeFields = (parsed) =>
       buildStage1Record(parsed, {

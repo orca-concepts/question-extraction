@@ -35,10 +35,14 @@ Apply each test that applies to the proposal's kind, and mark it pass or fail:
 
 - **Fit** (goals, gaps, moves) — **part-of, not kind-of.** Answering questions
   under the proposal must *contribute to* the parent's goal — a partial answer
-  that rules out some possibilities or narrows how the goal could be met — and the
-  proposal's stated `relation` must name that contribution. A **shared topic is
-  not fit**: reject a placement justified only by the child and parent being about
-  the same subject, or whose relation does not state a genuine partial answer.
+  that rules out some possibilities or narrows how the goal could be met — not
+  merely share a topic with it. **When a `relation` is shown** (and, for a goal,
+  the member questions with their relations), judge Fit from it: a **shared topic
+  is not fit**, so reject a relation that only says the child and parent are about
+  the same subject rather than naming a genuine partial answer. **When no relation
+  is shown** (restructure proposals, and generated gaps), judge Fit directly from
+  the parent and its children shown in the context. **Never reject a proposal only
+  because the `relation` field is absent** — judge the fit itself.
 - **Grounding** (generated gaps) — the gap names its type and the nodes or papers
   it rests on, and those nodes or papers actually show what the gap claims. Reject
   a generated gap whose grounds do not support it.

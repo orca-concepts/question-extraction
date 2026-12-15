@@ -175,8 +175,8 @@ function gapsFor(prompt) {
   if (prompt.includes('goal (o2):')) {
     return {
       gaps: [
-        { question: 'Do sparse autoencoders recover monosemantic features in vision transformers?', rationale: 'no child covers vision' },
-        { question: 'Do sparse-autoencoder features transfer across model families?', rationale: 'transfer is untested' }
+        { question: 'Do sparse autoencoders recover monosemantic features in vision transformers?', rationale: 'no child covers vision', gap_type: 'missing_aspect', grounds: ['o2'] },
+        { question: 'Do sparse-autoencoder features transfer across model families?', rationale: 'transfer is untested', gap_type: 'untried_route', grounds: ['o2'] }
       ]
     };
   }

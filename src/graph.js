@@ -55,7 +55,7 @@ function commit(graph, entry) {
   }
 }
 
-function makeOpen({ id, question, parentIds, origin, sources, rationale, relation, ideal, review, status }) {
+function makeOpen({ id, question, parentIds, origin, sources, rationale, relation, ideal, gapType, grounds, review, status }) {
   const node = {
     id,
     kind: 'open',
@@ -68,6 +68,8 @@ function makeOpen({ id, question, parentIds, origin, sources, rationale, relatio
   if (sources && sources.length) node.sources = sources;
   if (relation) node.relation = relation;
   if (ideal) node.ideal = ideal;
+  if (gapType) node.gap_type = gapType;
+  if (grounds && grounds.length) node.grounds = grounds;
   if (review) node.review = review;
   return node;
 }
@@ -90,11 +92,11 @@ export function addOpen(
 // generated.
 export function addGap(
   graph,
-  { question, parentIds, origin, sources = [], rationale, review = null, status = 'active' },
+  { question, parentIds, origin, sources = [], rationale, relation, gapType, grounds, review = null, status = 'active' },
   { step = 'place', reason } = {}
 ) {
   const id = nextId(graph, 'open');
-  graph.nodes.push(makeOpen({ id, question, parentIds, origin, sources, rationale, review, status }));
+  graph.nodes.push(makeOpen({ id, question, parentIds, origin, sources, rationale, relation, gapType, grounds, review, status }));
   commit(graph, { step, action: 'add_gap', node_ids: [id], reason: reason || rationale });
   return id;
 }
@@ -227,10 +229,12 @@ export function mergeClosed(graph, { question, childIds, rationale, review = nul
   return id;
 }
 
-// Move a node to new parents.
-export function move(graph, nodeId, newParentIds, { step = 'restructure', reason } = {}) {
+// Move a node to new parents, optionally updating its relation to the new parent
+// (SPEC.md: a move must state the corrected relation).
+export function move(graph, nodeId, newParentIds, { step = 'restructure', reason, relation } = {}) {
   const node = requireNode(graph, nodeId);
   node.parent_ids = newParentIds;
+  if (relation) node.relation = relation;
   commit(graph, { step, action: 'move', node_ids: [nodeId], reason: reason || `Moved under ${newParentIds.join(', ')}.` });
 }
 

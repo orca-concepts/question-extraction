@@ -11,10 +11,12 @@ import { extractRun } from './extract-run.js';
 import { verifyRun } from './verify.js';
 import { seedRun } from './seed.js';
 import { placeRun } from './place.js';
+import { notesRun } from './notes.js';
 import { restructureRun } from './restructure.js';
 import { gapsRun } from './gaps.js';
 import { sourceRun } from './source.js';
 import { runAll } from './run-all.js';
+import { paperSummary } from './paper-summary.js';
 import { writeReport } from './report.js';
 import { reportCost } from './cost.js';
 
@@ -36,10 +38,12 @@ Run mode (corpus in runs/<name>/):
   qx verify <run>                check each extracted answer against the paper text
   qx seed <run> [--force]        create root and open questions from the seed review
   qx place <run>                 file each paper's questions into the graph
+  qx notes <run>                 refresh goal notes for goals whose children changed
   qx source <run>                search for papers under thinly covered goals
   qx restructure <run>           group, merge and move to tidy the graph's shape
   qx gaps <run>                  generate gap questions and self-review them
   qx report <run>                write report.md and report.json
+  qx paper-summary <run> <paper-id> [--all]   plain-text summary for an author email (--all writes one file per paper)
   qx run <run> [--until <step>] [--steps a,b,c]   run every step in order, resuming and stopping at budgets
   qx cost <run> [--project]      recorded cost totals by step and model (--project estimates remaining)
 
@@ -171,6 +175,13 @@ async function main(argv) {
     return 0;
   }
 
+  if (command === 'notes') {
+    const name = positionals[0];
+    if (!name) throw new QxError('notes needs a <run> name.');
+    await notesRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
   if (command === 'source') {
     const name = positionals[0];
     if (!name) throw new QxError('source needs a <run> name.');
@@ -198,6 +209,16 @@ async function main(argv) {
     const steps = typeof flags.steps === 'string' ? flags.steps.split(',').map((s) => s.trim()).filter(Boolean) : null;
     const until = typeof flags.until === 'string' ? flags.until : null;
     await runAll({ dir: runDirFor(name), until, steps });
+    return 0;
+  }
+
+  if (command === 'paper-summary') {
+    const name = positionals[0];
+    if (!name) throw new QxError('paper-summary needs a <run> name.');
+    const all = Boolean(flags.all);
+    const paperId = positionals[1];
+    if (!all && !paperId) throw new QxError('paper-summary needs a <paper-id> (or --all).');
+    paperSummary({ dir: runDirFor(name), paperId, all });
     return 0;
   }
 

@@ -20,6 +20,7 @@ export function runPaths(dir) {
     papers: join(dir, 'papers.json'),
     stage1Dir: join(dir, 'stage1'),
     graph: join(dir, 'graph.json'),
+    notes: join(dir, 'notes.json'),
     reportMd: join(dir, 'report.md'),
     reportJson: join(dir, 'report.json'),
     usage: join(dir, 'usage.jsonl'),
@@ -51,6 +52,13 @@ export function readGraph(dir) {
   const { graph } = runPaths(dir);
   if (!existsSync(graph)) return null;
   return readJson(graph);
+}
+
+// Read notes.json (goal notes keyed by node id), or {} if none written yet.
+export function readNotes(dir) {
+  const { notes } = runPaths(dir);
+  if (!existsSync(notes)) return {};
+  return readJson(notes);
 }
 
 // Read the stage 1 record for a paper id, or null if it is not extracted yet.

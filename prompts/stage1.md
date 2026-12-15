@@ -169,6 +169,11 @@ frames itself (SPEC.md "The paper's own framing"):
   for that problem (`stated_motivation.cites_seed_review`, a boolean). This is the
   paper's own account of the larger goal its central question serves.
 
+  The run's **seed review** is: **{{SEED_REVIEW}}**. Set `cites_seed_review` to
+  `true` **only if** this paper cites *that* review for the problem it addresses.
+  If the seed review above is "(none given)", or the paper does not cite it, set
+  `cites_seed_review` to `false`.
+
 ## Goal link
 
 Record `goal_link`: whether the paper explicitly connects its work to a larger

@@ -1,0 +1,60 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { initRun } from '../src/init.js';
+import { runAll } from '../src/run-all.js';
+import { runPaths } from '../src/runs.js';
+import { writeJsonAtomic, writeFileAtomic } from '../src/atomic.js';
+import { createGraph, addOpen } from '../src/graph.js';
+
+const ENV = { QX_PROVIDER: 'anthropic', QX_MODEL: 'm', ANTHROPIC_API_KEY: 'k' };
+const at = () => new Date('2026-12-05T00:00:00Z');
+const review = { verdict: 'machine_accepted', tests: [], reason: 'seed' };
+
+test('qx run runs selected steps in canonical order, with verify before place and notes after', async () => {
+  const base = mkdtempSync(join(tmpdir(), 'qx-order-'));
+  const dir = join(base, 'run');
+  try {
+    initRun({ dir, name: 'run' });
+    const paths = runPaths(dir);
+    mkdirSync(paths.cacheDir, { recursive: true });
+    writeFileSync(join(paths.cacheDir, 'arxiv-p.txt'), 'text');
+
+    // One paper already extracted (current version), verified, and placed, so each
+    // step finds nothing pending and no model call is needed.
+    writeJsonAtomic(paths.papers, { papers: [{
+      id: 'arxiv-p', arxiv_id: 'p', title: 'P', abstract: 'a', authors: [], published: '2025-02-01',
+      primary_category: 'cs.LG', url: 'u', screen: 'in_scope', screen_reason: 'r', text_status: 'full_text',
+      input_type: 'full_text', text_path: 'cache/arxiv-p.txt', char_count: 100, processed: true
+    }] });
+    writeFileAtomic(join(paths.stage1Dir, 'arxiv-p.stage1.json'), JSON.stringify({
+      paper_doi: 'arXiv:p', input_type: 'full_text',
+      provenance: { model: 'm', prompt_version: '0.4', framework_version: '0.3.0', run_date: '2026-12-05' },
+      goal_link: 'none', stated_motivation: { statement: 'x', cites_seed_review: false },
+      questions: [{ question: 'Q?', answer: 'A.', central: true, answer_type: 'direct', evidence_anchor: 'R1', confidence: 'high', review_status: 'proposed' }],
+      stated_open_questions: [], verification: [{ question: 'Q?', status: 'faithful' }]
+    }));
+
+    const g = createGraph({ name: 'run', field: 'f', seed_review: { id: 'arXiv:1', title: 't', url: 'u', section: 's' }, window: { from: '2025-01-01', to: '2026-12-31' }, shape: { fan_out_min: 2, fan_out_max: 3, max_depth: 4 } });
+    addOpen(g, { question: 'Root goal?', origin: 'seed_review', rationale: 'root', ideal: 'met.', review }, { step: 'seed' });
+    g.papers.push({ id: 'arxiv-p', title: 'P', link: 'u', published: '2025-02-01', screen: 'in_scope', processed: true, closed_question_ids: [] });
+    writeJsonAtomic(paths.graph, g);
+
+    // o1 has no children; a note covering [] keeps notes from running the model.
+    writeJsonAtomic(paths.notes, { o1: { ideal: 'met.', aspects: [], thread: '', disputes: '', dependencies: '', updated: { date: '2026-12-05', child_ids: [], children_covered: 0 } } });
+
+    const order = [];
+    const logger = { log: (m) => { const mm = /^== (\w+) ==$/.exec(m); if (mm) order.push(mm[1]); }, error: () => {} };
+    // Pass the steps scrambled; run-all must put them in canonical order.
+    const model = () => { throw new Error('no model call expected'); };
+    const res = await runAll({ dir, env: ENV, steps: ['notes', 'place', 'verify', 'extract'], callModelImpl: model, now: at, logger });
+    assert.equal(res.stopped, false);
+    assert.deepEqual(order, ['extract', 'verify', 'place', 'notes']);
+    assert.ok(order.indexOf('verify') < order.indexOf('place'), 'verify runs before place');
+    assert.ok(order.indexOf('place') < order.indexOf('notes'), 'notes runs after place');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});

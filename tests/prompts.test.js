@@ -9,7 +9,7 @@ test('stage 1 declares prompt_version 0.4 and stage 2 declares 0.2', () => {
 
 test('stage 1 prompt assembly fills every placeholder', () => {
   const { text } = loadPrompt(1);
-  const filled = fillPlaceholders(text, { INPUT_TYPE: 'full_text', PAPER_TEXT: 'Some paper body.' });
+  const filled = fillPlaceholders(text, { INPUT_TYPE: 'full_text', SEED_REVIEW: '(none given)', PAPER_TEXT: 'Some paper body.' });
   assert.equal(/\{\{[A-Z0-9_]+\}\}/.test(filled), false);
   assert.ok(filled.includes('full_text'));
   assert.ok(filled.includes('Some paper body.'));
@@ -47,7 +47,7 @@ test('review prompt (v0.5) states part-of fit, the grounding test, same_as scope
   const { text, version } = loadPromptByName('review');
   assert.equal(version, '0.5');
   assert.ok(/part-of, not kind-of/i.test(text));
-  assert.ok(/shared topic is\s+not fit/i.test(text));
+  assert.ok(/shared topic\s+is\s+not fit/i.test(text));
   assert.ok(/\*\*Grounding\*\*/.test(text));
   assert.ok(/\bmerge_closed\b/.test(text));
   assert.ok(/\bsame_as\b/.test(text) && /scope/i.test(text));

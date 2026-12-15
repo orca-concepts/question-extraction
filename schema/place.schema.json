@@ -26,6 +26,10 @@
             "type": "string",
             "description": "For place_under and propose_open: one sentence on the partial answer this question gives to its parent's goal (part-of, not kind-of)."
           },
+          "parent_relation": {
+            "type": "string",
+            "description": "For propose_open: one sentence on the partial answer the proposed goal gives to its own parent's goal. Stored as the new open node's relation."
+          },
           "scope_comparison": {
             "type": "string",
             "description": "For same_as: one sentence comparing this question's scope with the existing node's; if they differ in a way the wording hides, use place_under for a sibling instead."

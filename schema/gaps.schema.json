@@ -11,10 +11,26 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["question", "rationale"],
+        "required": ["question", "rationale", "gap_type", "grounds"],
         "properties": {
           "question": { "type": "string", "minLength": 1 },
-          "rationale": { "type": "string" }
+          "rationale": { "type": "string" },
+          "gap_type": {
+            "type": "string",
+            "enum": [
+              "missing_aspect",
+              "untried_route",
+              "missing_comparison",
+              "unresolved_dispute",
+              "unmet_dependency",
+              "shared_assumption"
+            ]
+          },
+          "grounds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Node or paper ids the gap rests on (SPEC.md gap-type table)."
+          }
         }
       }
     }

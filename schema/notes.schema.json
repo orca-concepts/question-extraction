@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/notes.schema.json",
+  "title": "Goal note (model response for one open question)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ideal", "aspects", "thread"],
+  "properties": {
+    "ideal": { "type": "string" },
+    "aspects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["aspect"],
+        "properties": {
+          "aspect": { "type": "string" },
+          "children": { "type": "array", "items": { "type": "string" } },
+          "routes": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "thread": { "type": "string" },
+    "disputes": { "type": "string" },
+    "dependencies": { "type": "string" }
+  }
+}

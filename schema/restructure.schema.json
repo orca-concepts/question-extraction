@@ -21,6 +21,10 @@
           "target_id": { "type": "string" },
           "node_id": { "type": "string" },
           "new_parent_id": { "type": "string" },
+          "relation": {
+            "type": "string",
+            "description": "For a move: the corrected one-sentence relation of the moved node to its new parent's goal."
+          },
           "rationale": { "type": "string" }
         }
       }
