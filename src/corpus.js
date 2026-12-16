@@ -27,6 +27,27 @@ export function buildSearchClient(source, { client, fetchImpl, env = process.env
   return createArxivClient({ fetchImpl, now: () => now().getTime(), logger });
 }
 
+// New-style arXiv ids are YYMM.NNNNN (optionally with a version suffix). When
+// OpenAlex knows only a paper's year it dates it January 1; if the id's own
+// year-month differs, that Jan-1 date places the paper out of chronological
+// order. Correct `published` to the first day of the id's month, keeping the
+// original value in `published_source`. Every other paper is left alone: a real
+// Jan-1 date whose id month is also January, a non-January date (day-level
+// differences between arXiv submission and announcement are expected), and an
+// old-style or non-arXiv id. Idempotent: a record already carrying
+// `published_source` is never re-dated. Returns true when it changed the record.
+export function redateByArxivId(record) {
+  if (!record || record.published_source || !record.published || !record.arxiv_id) return false;
+  if (!/^\d{4}-01-01$/.test(record.published)) return false;
+  const m = /^(\d{2})(\d{2})\.\d{4,5}$/.exec(String(record.arxiv_id).replace(/v\d+$/, ''));
+  if (!m) return false; // old-style or otherwise non-new-style id
+  const corrected = `${2000 + Number(m[1])}-${m[2]}-01`;
+  if (corrected === record.published) return false; // id month is also January
+  record.published_source = record.published;
+  record.published = corrected;
+  return true;
+}
+
 // A new paper record from a search entry, before screening or fetching. Works
 // for both arXiv and OpenAlex entries (OpenAlex entries carry `found_via`).
 export function newPaperRecord(entry) {
@@ -48,6 +69,8 @@ export function newPaperRecord(entry) {
     processed: false
   };
   if (entry.found_via) record.found_via = entry.found_via;
+  // Fix a year-only (January 1) OpenAlex date against the arXiv id's own month.
+  redateByArxivId(record);
   return record;
 }
 
@@ -423,6 +446,26 @@ export async function corpusRefetch({
     logger.log('No papers needed re-fetching.');
   }
   return { reset: resetIds };
+}
+
+// qx corpus redate: apply the year-only date fix (redateByArxivId) to an existing
+// papers.json, printing one line per change (id, old date, new date) and a total.
+// Running it again changes nothing, because a re-dated record carries
+// `published_source` and is skipped.
+export function corpusRedate({ dir, logger = console }) {
+  const { papers: papersPath } = runPaths(dir);
+  const state = readPapers(dir);
+  let changed = 0;
+  for (const paper of state.papers) {
+    const old = paper.published;
+    if (redateByArxivId(paper)) {
+      changed += 1;
+      logger.log(`${paper.id}: ${old} -> ${paper.published}`);
+    }
+  }
+  if (changed) writeJsonAtomic(papersPath, state);
+  logger.log(`Redated ${changed} paper(s).`);
+  return { changed };
 }
 
 // qx corpus status: counts by screen result and text status, plus the date range.

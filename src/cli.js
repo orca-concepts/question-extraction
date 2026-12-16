@@ -6,7 +6,7 @@ import { readJson } from './paths.js';
 import { QxError } from './errors.js';
 import { runDirFor } from './runs.js';
 import { initRun } from './init.js';
-import { corpusSearch, corpusScreen, corpusFetch, corpusStatus, corpusRefetch } from './corpus.js';
+import { corpusSearch, corpusScreen, corpusFetch, corpusStatus, corpusRefetch, corpusRedate } from './corpus.js';
 import { extractRun } from './extract-run.js';
 import { verifyRun } from './verify.js';
 import { seedRun } from './seed.js';
@@ -34,6 +34,7 @@ Run mode (corpus in runs/<name>/):
   qx corpus screen <run>         judge each candidate in/out of scope
   qx corpus fetch <run>          fetch full text (HTML, then PDF, then abstract)
   qx corpus refetch <run> [--all]  re-fetch short (or all) cached papers; reset them for extraction
+  qx corpus redate <run>         fix year-only (Jan 1) dates against the arXiv id's month
   qx corpus status <run>         counts by screen result and text status
   qx extract-run <run>           extract every fetched, unprocessed paper
   qx verify <run>                check each extracted answer against the paper text
@@ -141,10 +142,12 @@ async function main(argv) {
       await corpusFetch({ dir });
     } else if (sub === 'refetch') {
       await corpusRefetch({ dir, all: Boolean(flags.all) });
+    } else if (sub === 'redate') {
+      corpusRedate({ dir });
     } else if (sub === 'status') {
       corpusStatus({ dir });
     } else {
-      throw new QxError(`Unknown corpus subcommand: "${sub}" (expected search, screen, fetch, refetch or status).`);
+      throw new QxError(`Unknown corpus subcommand: "${sub}" (expected search, screen, fetch, refetch, redate or status).`);
     }
     return 0;
   }
