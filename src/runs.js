@@ -21,6 +21,7 @@ export function runPaths(dir) {
     stage1Dir: join(dir, 'stage1'),
     graph: join(dir, 'graph.json'),
     notes: join(dir, 'notes.json'),
+    rootCandidates: join(dir, 'root_candidates.json'),
     reportMd: join(dir, 'report.md'),
     reportJson: join(dir, 'report.json'),
     usage: join(dir, 'usage.jsonl'),
@@ -59,6 +60,14 @@ export function readNotes(dir) {
   const { notes } = runPaths(dir);
   if (!existsSync(notes)) return {};
   return readJson(notes);
+}
+
+// Read root_candidates.json (candidate root questions for unplaced closed
+// questions, written by "qx roots"), or null if the step has not run yet.
+export function readRootCandidates(dir) {
+  const { rootCandidates } = runPaths(dir);
+  if (!existsSync(rootCandidates)) return null;
+  return readJson(rootCandidates);
 }
 
 // Read the stage 1 record for a paper id, or null if it is not extracted yet.

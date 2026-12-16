@@ -17,11 +17,34 @@ import {
   recordRejection
 } from './graph.js';
 import { reviewProposals } from './review.js';
-import { noteSummary } from './notes.js';
+import { noteSummary, notesConfig } from './notes.js';
 import { QxError } from './errors.js';
 
 function feedbackBlock(text) {
   return text ? `## Owner guidance\n\n${text}\n` : '';
+}
+
+// The goals whose accumulated surprise has reached the threshold, highest first,
+// each with its load and the surprises since it was last restructured (SPEC.md
+// "Prediction and surprise > Surprise directs restructuring"). Those surprises are
+// the tail of the note's cumulative list, of length surprise_load.
+function surpriseBlock(graph, notes, threshold) {
+  const goals = graph.nodes.filter(
+    (n) => n.status === 'active' && n.kind === 'open' && !isGap(graph, n) && notes[n.id] && (notes[n.id].surprise_load || 0) >= threshold
+  );
+  if (!goals.length) return 'No goal has reached the surprise threshold.';
+  goals.sort((a, b) => (notes[b.id].surprise_load || 0) - (notes[a.id].surprise_load || 0) || a.id.localeCompare(b.id));
+  const lines = [];
+  for (const g of goals) {
+    const note = notes[g.id];
+    const load = note.surprise_load || 0;
+    lines.push(`${g.id} (surprise load ${load}): ${g.question}`);
+    const since = load ? (note.surprises || []).slice(-load) : [];
+    for (const s of since) {
+      lines.push(`  - ${s.outcome} on "${s.aspect}" (child ${s.child}): ${s.reason}`);
+    }
+  }
+  return lines.join('\n');
 }
 
 // A block of the goal notes written so far, for the restructure prompt, so it can
@@ -102,7 +125,8 @@ function describeProposal(p) {
 }
 
 // Apply one accepted restructure proposal. Throws (and is logged, skipped) if the
-// change cannot be made cleanly.
+// change cannot be made cleanly. Returns the ids of the goals whose child ids
+// changed through the change, so their accumulated surprise can be reset (E4).
 function applyRestructure(graph, p, verdict) {
   const review = { verdict: 'machine_accepted', tests: verdict.tests || [], reason: verdict.reason };
   if (p.kind === 'intermediate') {
@@ -110,22 +134,33 @@ function applyRestructure(graph, p, verdict) {
     if (remaining.length === 0) {
       throw new QxError('an intermediate that takes all of the parent\'s children is a superfluous level');
     }
-    insertIntermediate(
+    const id = insertIntermediate(
       graph,
       { question: p.question, parentId: p.parent_id, childIds: p.child_ids, rationale: p.rationale, review },
       { step: 'restructure', reason: p.rationale }
     );
-  } else if (p.kind === 'merge') {
+    return [p.parent_id, id];
+  }
+  if (p.kind === 'merge') {
     merge(graph, p.source_id, p.target_id, { step: 'restructure', reason: p.rationale });
-  } else if (p.kind === 'merge_closed') {
+    return [p.source_id, p.target_id];
+  }
+  if (p.kind === 'merge_closed') {
+    const parents = [...new Set(p.child_ids.flatMap((id) => (getNode(graph, id) || { parent_ids: [] }).parent_ids))];
     mergeClosed(
       graph,
       { question: p.question, childIds: p.child_ids, rationale: p.rationale, review },
       { step: 'restructure', reason: p.rationale }
     );
-  } else if (p.kind === 'move') {
-    move(graph, p.node_id, [p.new_parent_id], { step: 'restructure', reason: p.rationale, relation: p.relation });
+    return parents;
   }
+  if (p.kind === 'move') {
+    const node = getNode(graph, p.node_id);
+    const oldParents = node ? [...node.parent_ids] : [];
+    move(graph, p.node_id, [p.new_parent_id], { step: 'restructure', reason: p.rationale, relation: p.relation });
+    return [...oldParents, p.new_parent_id];
+  }
+  return [];
 }
 
 // qx restructure: ask the judge model to propose intermediate questions, merges
@@ -135,17 +170,19 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
   const config = readConfig(dir);
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
-  const { graph: graphPath, usage: usagePath } = runPaths(dir);
+  const { graph: graphPath, notes: notesPath, usage: usagePath } = runPaths(dir);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   const feedback = readFeedback(dir);
   const notes = readNotes(dir);
   const shape = graph.run.shape;
+  const { surprise_threshold: surpriseThreshold } = notesConfig(config);
 
   const { text: template } = loadPromptByName('restructure');
   const prompt = fillPlaceholders(template, {
     FIELD: config.field,
     SHAPE: `fan-out ${shape.fan_out_min}–${shape.fan_out_max}, max depth ${shape.max_depth}`,
     GRAPH_OUTLINE: buildGraphOutline(graph),
+    SURPRISE: surpriseBlock(graph, notes, surpriseThreshold),
     NOTES: notesBlock(graph, notes),
     FEEDBACK: feedbackBlock(feedback)
   });
@@ -202,12 +239,13 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
     });
     const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
 
+    const affected = new Set();
     for (const [ref, p] of propByRef) {
       const v = verdictByRef.get(ref);
       if (!v) continue;
       if (v.verdict === 'accept') {
         try {
-          applyRestructure(graph, p, v);
+          for (const id of applyRestructure(graph, p, v)) affected.add(id);
           applied += 1;
         } catch (err) {
           logger.error(`Restructure ${ref} (${p.kind}) could not be applied: ${err.message}`);
@@ -225,6 +263,18 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
         rejected += 1;
       }
     }
+
+    // A restructure that changes a goal's children resets its accumulated
+    // surprise (SPEC.md "Prediction and surprise"); the surprises list is kept as
+    // history. New nodes (an intermediate) have no note yet and are skipped.
+    let resetCount = 0;
+    for (const id of affected) {
+      if (notes[id] && (notes[id].surprise_load || 0) !== 0) {
+        notes[id].surprise_load = 0;
+        resetCount += 1;
+      }
+    }
+    if (resetCount) writeJsonAtomic(notesPath, notes);
   } catch (err) {
     if (err instanceof BudgetReachedError) {
       writeJsonAtomic(graphPath, graph);

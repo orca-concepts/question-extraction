@@ -1,4 +1,4 @@
-import { readConfig, readPapers, readGraph, readStage1, runPaths } from './runs.js';
+import { readConfig, readPapers, readGraph, readStage1, readNotes, readRootCandidates, runPaths } from './runs.js';
 import { writeFileAtomic } from './atomic.js';
 import { summarizeUsage } from './usage.js';
 import { childrenOf, isGap, depthOf } from './graph.js';
@@ -111,6 +111,32 @@ export function computeReport(dir) {
   }
   const vagueShare = statedTotal ? statedByKind.vague / statedTotal : 0;
 
+  // Surprise (SPEC.md "Metrics > Surprise"): outcome shares summed over every
+  // goal's cumulative check counts, and the goals with the most accumulated
+  // surprise. Notes are kept in a separate file, keyed by node id.
+  const notes = readNotes(dir);
+  const surpriseCounts = { expected: 0, new_route: 0, new_aspect: 0, conflict: 0, unchecked: 0 };
+  for (const id of Object.keys(notes)) {
+    const cc = notes[id].check_counts;
+    if (cc) for (const k of Object.keys(surpriseCounts)) surpriseCounts[k] += cc[k] || 0;
+  }
+  const surpriseTotal = Object.values(surpriseCounts).reduce((a, b) => a + b, 0);
+  const surpriseShares = {};
+  for (const k of Object.keys(surpriseCounts)) surpriseShares[k] = surpriseTotal ? surpriseCounts[k] / surpriseTotal : 0;
+  const topSurprise = goals
+    .filter((g) => notes[g.id] && (notes[g.id].surprise_load || 0) > 0)
+    .map((g) => {
+      const note = notes[g.id];
+      const load = note.surprise_load || 0;
+      return { id: g.id, question: g.question, surprise_load: load, surprises: (note.surprises || []).slice(-load) };
+    })
+    .sort((a, b) => b.surprise_load - a.surprise_load || a.id.localeCompare(b.id))
+    .slice(0, 10);
+
+  // Surprise at the top: candidate root questions for the unplaced questions,
+  // written by "qx roots" (null until that step runs).
+  const rootCandidates = readRootCandidates(dir);
+
   const totals = {
     papers_total: papersState.papers.length,
     screened: papersState.papers.filter((p) => p.screen !== 'pending').length,
@@ -137,10 +163,11 @@ export function computeReport(dir) {
     shared_questions: sharedQuestions,
     stated_open_questions: { by_kind: statedByKind, total: statedTotal, vague_share: vagueShare, per_paper: statedPerPaper },
     verification,
-    gap_types: gapTypes
+    gap_types: gapTypes,
+    surprise: { by_outcome: surpriseCounts, total: surpriseTotal, shares: surpriseShares }
   };
 
-  return { run: graph.run, totals, metrics, config_name: config.name };
+  return { run: graph.run, totals, metrics, top_surprise: topSurprise, root_candidates: rootCandidates, config_name: config.name };
 }
 
 function pct(x) {
@@ -278,6 +305,35 @@ function renderMarkdown(graph, data) {
   }
   L.push('');
 
+  // Surprise: outcome shares over every goal's checks, and the goals carrying the
+  // most accumulated surprise (SPEC.md "Prediction and surprise").
+  const sp = metrics.surprise;
+  L.push('## Surprise');
+  L.push('');
+  if (sp.total === 0) {
+    L.push('_No children have been checked against a goal note yet._');
+  } else {
+    L.push(`Across ${sp.total} checked child(ren):`);
+    L.push('');
+    L.push('| Outcome | Share | Count |');
+    L.push('| --- | --- | --- |');
+    for (const k of ['expected', 'new_route', 'new_aspect', 'conflict', 'unchecked']) {
+      L.push(`| ${k} | ${pct(sp.shares[k])} | ${sp.by_outcome[k]} |`);
+    }
+    L.push('');
+    if (data.top_surprise.length) {
+      L.push('**Goals with the most accumulated surprise:**');
+      L.push('');
+      for (const g of data.top_surprise) {
+        L.push(`- **${g.question}** (${g.id}, surprise load ${g.surprise_load})`);
+        for (const s of g.surprises) {
+          L.push(`  - ${s.outcome} on _${s.aspect}_ (child ${s.child}): ${s.reason}`);
+        }
+      }
+      L.push('');
+    }
+  }
+
   // Unplaced questions.
   const unplaced = graph.nodes.filter((n) => n.status === 'unplaced');
   L.push('## Questions that did not fit anywhere');
@@ -291,6 +347,32 @@ function renderMarkdown(graph, data) {
     }
   }
   L.push('');
+
+  // Surprise at the top: candidate root questions grouped from the unplaced
+  // questions, for a person to decide on (SPEC.md "Prediction and surprise").
+  L.push('## Surprise at the top (candidate roots)');
+  L.push('');
+  const rc = data.root_candidates;
+  if (!rc) {
+    L.push('_Not computed yet — run `qx roots`._');
+  } else if (!rc.groups.length) {
+    L.push('_No unplaced questions share a goal yet; no candidate roots proposed._');
+  } else {
+    L.push('Candidates are proposals for a person to decide on; they are never added to the graph automatically.');
+    L.push('');
+    const questionById = Object.fromEntries(graph.nodes.map((n) => [n.id, n.question]));
+    for (const g of rc.groups) {
+      L.push(`- **${g.question}**`);
+      if (g.ideal) L.push(`  - _ideal:_ ${g.ideal}`);
+      for (const id of g.member_ids) L.push(`  - ${questionById[id] || id} (${id})`);
+    }
+    L.push('');
+    if (rc.ungrouped.length) {
+      L.push('Still ungrouped (one unplaced question is not yet evidence of a missing goal):');
+      for (const id of rc.ungrouped) L.push(`- ${questionById[id] || id} (${id})`);
+      L.push('');
+    }
+  }
 
   // Rejected proposals, grouped by failed test.
   const rejections = graph.history.filter((h) => h.action === 'reject');

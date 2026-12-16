@@ -5,8 +5,19 @@ import { createRunModel, BudgetReachedError } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
-import { getNode, childrenOf, isGap } from './graph.js';
+import { getNode, childrenOf, isGap, depthOf } from './graph.js';
 import { QxError } from './errors.js';
+
+// The `notes` config with its defaults applied, so a run whose config omits the
+// object still works (SPEC.md "Corpus definition > Notes"). `refresh_every_papers`
+// is how often goal notes are refreshed during placement; `surprise_threshold` is
+// how much accumulated surprise flags a goal for restructuring.
+export function notesConfig(config) {
+  const n = (config && config.notes) || {};
+  const refresh = Number.isInteger(n.refresh_every_papers) && n.refresh_every_papers >= 1 ? n.refresh_every_papers : 25;
+  const threshold = Number.isInteger(n.surprise_threshold) && n.surprise_threshold >= 1 ? n.surprise_threshold : 3;
+  return { refresh_every_papers: refresh, surprise_threshold: threshold };
+}
 
 // The active child ids of a goal, sorted, so a note can tell when the children
 // changed since it was written.
@@ -18,16 +29,65 @@ export function childIdsOf(graph, goalId) {
 
 const sameIds = (a = [], b = []) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-// Does the goal's note need refreshing? True when there is no note, or the child
-// ids it covered differ from the goal's current children.
+// Does the goal's note need refreshing? True when there is no note, when the note
+// is explicitly marked `needs_refresh` (surprise flowed up to it, E3), or when the
+// child ids it covered differ from the goal's current children.
 export function noteIsStale(note, currentChildIds) {
   if (!note || !note.updated) return true;
+  if (note.needs_refresh) return true;
   return !sameIds(note.updated.child_ids || [], currentChildIds);
 }
 
+// The paper ids behind a child: a closed question's answer papers, or, for a
+// child goal, every paper under its subtree. Recorded with a surprise so the
+// report can show which papers produced it (SPEC.md "Prediction and surprise").
+function papersBehind(graph, node, seen = new Set()) {
+  if (seen.has(node.id)) return [];
+  seen.add(node.id);
+  if (node.kind === 'closed') return [...new Set((node.answers || []).map((a) => a.paper_id))];
+  const ids = new Set();
+  for (const k of childrenOf(graph, node.id)) for (const p of papersBehind(graph, k, seen)) ids.add(p);
+  return [...ids];
+}
+
+// Which children the note should check: those new since the previous note (ids
+// not in its `updated.child_ids`), and child goals whose own note has changed
+// since this goal last saw it (`child_goal_revisions`). Returns id -> tag.
+// A goal's first note (no previous note) checks nothing.
+function markedChildren(graph, goal, prevNote, notes) {
+  const marked = new Map();
+  if (!prevNote) return marked;
+  const prevChildIds = new Set((prevNote.updated && prevNote.updated.child_ids) || []);
+  const prevRevs = prevNote.child_goal_revisions || {};
+  for (const k of childrenOf(graph, goal.id)) {
+    if (!prevChildIds.has(k.id)) {
+      marked.set(k.id, 'NEW');
+      continue;
+    }
+    if (k.kind === 'open' && !isGap(graph, k)) {
+      const current = (notes[k.id] && notes[k.id].revision) || 0;
+      const seen = prevRevs[k.id] || 0;
+      if (current !== seen) marked.set(k.id, 'CHANGED');
+    }
+  }
+  return marked;
+}
+
+// The current revision recorded for each of a goal's child goals, so the next
+// refresh can tell which child goals have changed since (E3).
+function childGoalRevisions(graph, goal, notes) {
+  const revs = {};
+  for (const k of childrenOf(graph, goal.id)) {
+    if (k.kind === 'open' && !isGap(graph, k)) revs[k.id] = (notes[k.id] && notes[k.id].revision) || 0;
+  }
+  return revs;
+}
+
 // Context for the notes model: the goal, its ideal, its parent, its children with
-// answer types, relations and dates, the gaps already there, and the previous note.
-function buildNoteContext(graph, goal, prevNote) {
+// answer types, relations and dates (marked [NEW] or [CHANGED] where a check is
+// due), child goals with their aspects and recent surprises, the goal's source for
+// a first note, and the previous note.
+function buildNoteContext(graph, goal, prevNote, marked, notes) {
   const paperDate = (paperId) => {
     const p = graph.papers.find((x) => x.id === paperId);
     return p && p.published ? String(p.published).slice(0, 10) : 'n/d';
@@ -40,19 +100,49 @@ function buildNoteContext(graph, goal, prevNote) {
   if (kids.length) {
     lines.push('children:');
     for (const k of kids) {
+      const tag = marked.has(k.id) ? ` [${marked.get(k.id)}]` : '';
       if (k.kind === 'closed') {
         const types = (k.answers || []).map((a) => a.answer_type).join(', ');
         const date = (k.answers || []).map((a) => paperDate(a.paper_id)).sort()[0] || 'n/d';
-        lines.push(`  - (${k.id}) ${k.question} [answers: ${types}; earliest: ${date}]${k.relation ? ` — relation: ${k.relation}` : ''}`);
+        lines.push(`  - (${k.id})${tag} ${k.question} [answers: ${types}; earliest: ${date}]${k.relation ? ` — relation: ${k.relation}` : ''}`);
       } else if (isGap(graph, k)) {
-        const tag = k.origin === 'stated_in_paper' ? 'gap, stated' : 'gap, generated';
-        lines.push(`  - (${k.id}) [${tag}] ${k.question}${k.depends_on ? ` (depends on: ${k.depends_on})` : ''}`);
+        const gtag = k.origin === 'stated_in_paper' ? 'gap, stated' : 'gap, generated';
+        lines.push(`  - (${k.id})${tag} [${gtag}] ${k.question}${k.depends_on ? ` (depends on: ${k.depends_on})` : ''}`);
       } else {
-        lines.push(`  - (${k.id}) [open goal] ${k.question}`);
+        // A child goal: show its own note's aspects and its surprises since this
+        // goal last saw it, so the parent can classify a changed child goal.
+        lines.push(`  - (${k.id})${tag} [open goal] ${k.question}`);
+        const childNote = notes[k.id];
+        if (childNote) {
+          const aspectNames = (childNote.aspects || []).map((a) => a.aspect).join('; ');
+          if (aspectNames) lines.push(`      child goal's aspects: ${aspectNames}`);
+          const seenRev = (prevNote && prevNote.child_goal_revisions && prevNote.child_goal_revisions[k.id]) || 0;
+          // The surprises since the parent last refreshed are the tail of the
+          // child's cumulative list, of length surprise_load.
+          const load = childNote.surprise_load || 0;
+          const since = load ? (childNote.surprises || []).slice(-load) : [];
+          if (childNote.revision !== seenRev && since.length) {
+            lines.push('      child goal recent surprises:');
+            for (const s of since) lines.push(`        - ${s.outcome} on ${s.aspect}: ${s.reason}`);
+          }
+        }
       }
     }
   } else {
     lines.push('children: none yet.');
+    // A first note for a childless goal is written from its question, its ideal
+    // and its source — for a seeded goal, the seed review's title and section, so
+    // the review's own account becomes the graph's first expectation.
+    const sr = graph.run && graph.run.seed_review;
+    for (const s of goal.sources || []) {
+      const title = sr && s.source_id === sr.id ? sr.title : s.source_id;
+      lines.push(`source: ${title} — ${s.anchor}`);
+    }
+  }
+  if (marked.size) {
+    lines.push(`\nmarked children to check (against the previous note): ${[...marked.keys()].join(', ')}`);
+  } else {
+    lines.push('\nno marked children: check nothing (first note, or no change).');
   }
   if (prevNote) {
     lines.push('\nprevious note:');
@@ -81,8 +171,81 @@ export function noteSummary(note) {
   return parts.join('\n');
 }
 
+const SURPRISE_OUTCOMES = new Set(['new_route', 'new_aspect', 'conflict']);
+const emptyCounts = () => ({ expected: 0, new_route: 0, new_aspect: 0, conflict: 0, unchecked: 0 });
+const aspectNameSet = (note) => new Set(((note && note.aspects) || []).map((a) => a.aspect));
+const setsEqual = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
+
+// Build the stored note for one goal from the model's response and the previous
+// note: fold in the checks (counting outcomes, recording surprises), bump the
+// revision, carry the cumulative counts and surprise load, and record the child
+// goal revisions. Returns { note, recordedSurprise, aspectsChanged }.
+function buildStoredNote(graph, goal, prevNote, marked, record, now, notes, logger) {
+  const date = now().toISOString().slice(0, 10);
+  const returned = new Map();
+  for (const c of record.checks || []) {
+    if (!marked.has(c.child)) {
+      logger.error(`Notes ${goal.id}: check for unmarked child ${c.child} ignored.`);
+      continue;
+    }
+    returned.set(c.child, c);
+  }
+
+  const counts = { ...emptyCounts(), ...(prevNote && prevNote.check_counts) };
+  const surprises = [...((prevNote && prevNote.surprises) || [])];
+  let recordedSurprise = false;
+  for (const childId of marked.keys()) {
+    const check = returned.get(childId);
+    if (!check) {
+      counts.unchecked += 1;
+      logger.error(`Notes ${goal.id}: marked child ${childId} got no check; counted as unchecked.`);
+      continue;
+    }
+    if (check.outcome === 'expected') {
+      counts.expected += 1;
+      continue;
+    }
+    if (SURPRISE_OUTCOMES.has(check.outcome)) {
+      counts[check.outcome] += 1;
+      recordedSurprise = true;
+      const child = getNode(graph, childId);
+      surprises.push({
+        child: childId,
+        outcome: check.outcome,
+        aspect: check.aspect || '',
+        reason: check.reason || '',
+        paper_ids: child ? papersBehind(graph, child) : [],
+        date
+      });
+    }
+  }
+
+  const surpriseLoad = ((prevNote && prevNote.surprise_load) || 0) + (recordedSurprise ? surprises.length - ((prevNote && prevNote.surprises) || []).length : 0);
+  const aspectsChanged = Boolean(prevNote) && !setsEqual(aspectNameSet(prevNote), aspectNameSet(record));
+  const currentChildIds = childIdsOf(graph, goal.id);
+
+  const note = {
+    ideal: record.ideal,
+    aspects: record.aspects || [],
+    thread: record.thread || '',
+    disputes: record.disputes || '',
+    dependencies: record.dependencies || '',
+    revision: ((prevNote && prevNote.revision) || 0) + 1,
+    surprises,
+    check_counts: counts,
+    surprise_load: surpriseLoad,
+    needs_refresh: false,
+    child_goal_revisions: childGoalRevisions(graph, goal, notes),
+    sources: goal.sources || [],
+    updated: { date, child_ids: currentChildIds, children_covered: currentChildIds.length }
+  };
+  return { note, recordedSurprise, aspectsChanged };
+}
+
 // qx notes: refresh the note of every active open question whose children changed
-// since its note was written (SPEC.md "Goal notes"). Uses the place model.
+// (or whose note was flagged by surprise flowing up), deepest goals first, so a
+// parent sees its child goals' new aspects in the same pass (SPEC.md "Prediction
+// and surprise"). Uses the place model.
 export async function notesRun({ dir, env = process.env, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
   const config = readConfig(dir);
   const graph = readGraph(dir);
@@ -95,15 +258,22 @@ export async function notesRun({ dir, env = process.env, fetchImpl, callModelImp
   const goals = graph.nodes.filter((n) => n.status === 'active' && n.kind === 'open' && !isGap(graph, n));
 
   let refreshed = 0;
-  let skipped = 0;
+  const everStale = new Set();
+  const processed = new Set();
   try {
-    for (const goal of goals) {
-      const currentChildIds = childIdsOf(graph, goal.id);
-      if (!noteIsStale(notes[goal.id], currentChildIds)) {
-        skipped += 1;
-        continue;
-      }
-      const prompt = fillPlaceholders(template, { CONTEXT: buildNoteContext(graph, goal, notes[goal.id]) });
+    // Process stale goals deepest-first, re-collecting as we go: a parent marked
+    // by a child's surprise is refreshed in this same pass, after the child.
+    for (;;) {
+      const stale = goals.filter((g) => !processed.has(g.id) && noteIsStale(notes[g.id], childIdsOf(graph, g.id)));
+      if (!stale.length) break;
+      stale.sort((a, b) => depthOf(graph, b) - depthOf(graph, a) || a.id.localeCompare(b.id));
+      const goal = stale[0];
+      processed.add(goal.id);
+      everStale.add(goal.id);
+
+      const prevNote = notes[goal.id];
+      const marked = markedChildren(graph, goal, prevNote, notes);
+      const prompt = fillPlaceholders(template, { CONTEXT: buildNoteContext(graph, goal, prevNote, marked, notes) });
       const runModel = createRunModel({
         usagePath,
         prices: config.prices_usd_per_mtok,
@@ -125,23 +295,31 @@ export async function notesRun({ dir, env = process.env, fetchImpl, callModelImp
         logger.error(`Note refresh for ${goal.id} failed after retry: ${result.errors.join('; ')}`);
         continue;
       }
-      notes[goal.id] = {
-        ...result.record,
-        sources: goal.sources || [],
-        updated: { date: now().toISOString().slice(0, 10), child_ids: currentChildIds, children_covered: currentChildIds.length }
-      };
+      const { note, recordedSurprise, aspectsChanged } = buildStoredNote(graph, goal, prevNote, marked, result.record, now, notes, logger);
+      notes[goal.id] = note;
       refreshed += 1;
+
+      // Surprise flows up: a refresh that recorded a surprise, or changed its set
+      // of aspect names, marks each parent goal's note for refresh (it never
+      // creates a note — a goal without one is stale anyway).
+      if (recordedSurprise || aspectsChanged) {
+        for (const pid of goal.parent_ids) {
+          const parent = getNode(graph, pid);
+          if (parent && parent.kind === 'open' && !isGap(graph, parent) && notes[pid]) notes[pid].needs_refresh = true;
+        }
+      }
       writeJsonAtomic(notesPath, notes);
     }
   } catch (err) {
     if (err instanceof BudgetReachedError) {
       writeJsonAtomic(notesPath, notes);
       logger.error(err.message);
-      return { stopped: true, refreshed, skipped };
+      return { stopped: true, refreshed, skipped: goals.length - everStale.size };
     }
     throw err;
   }
 
+  const skipped = goals.length - everStale.size;
   writeJsonAtomic(notesPath, notes);
   logger.log(`Notes: refreshed ${refreshed}, ${skipped} unchanged.`);
   return { stopped: false, refreshed, skipped };

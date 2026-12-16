@@ -17,6 +17,7 @@ import {
   recordRejection
 } from './graph.js';
 import { reviewProposals } from './review.js';
+import { notesRun, notesConfig } from './notes.js';
 import { QxError } from './errors.js';
 
 // Present a paper's questions with refs (C0.. for closed, S0.. for stated open).
@@ -348,7 +349,8 @@ export async function placeRun({
   }
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
-  const notes = readNotes(dir);
+  let notes = readNotes(dir);
+  const { refresh_every_papers: refreshEvery } = notesConfig(config);
 
   // A paper is done only once it is placed successfully (processed: true in the
   // graph). Papers recorded with a place_error are retried on this invocation.
@@ -359,6 +361,7 @@ export async function placeRun({
 
   let placedCount = 0;
   let failedCount = 0;
+  let sinceRefresh = 0;
   for (const paper of pending) {
     const stage1 = readStage1(dir, paper.id);
     if (!stage1) {
@@ -394,7 +397,19 @@ export async function placeRun({
       graph = draft;
       writeJsonAtomic(graphPath, graph);
       placedCount += 1;
+      sinceRefresh += 1;
       logger.log(`Placed ${paper.id}.`);
+
+      // Refresh goal notes every `refresh_every_papers` successfully placed
+      // papers, so each batch is checked against a current expectation (SPEC.md
+      // "Building a graph" step 4, "Prediction and surprise"). A failed paper does
+      // not count toward the batch. A budget stop from notes stops placement too.
+      if (sinceRefresh >= refreshEvery) {
+        sinceRefresh = 0;
+        const nr = await notesRun({ dir, env, fetchImpl, callModelImpl, now, logger });
+        notes = readNotes(dir);
+        if (nr.stopped) return { stopped: true, placed: placedCount, failed: failedCount, graph };
+      }
     } catch (err) {
       if (err instanceof BudgetReachedError) {
         logger.error(err.message);

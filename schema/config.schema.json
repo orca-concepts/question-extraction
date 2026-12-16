@@ -75,6 +75,15 @@
         "max_depth": { "type": ["integer", "null"], "minimum": 1 }
       }
     },
+    "notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How goal notes are refreshed during placement and how much surprise flags a goal for restructuring (SPEC.md \"Corpus definition > Notes\"). Optional; defaults apply when absent.",
+      "properties": {
+        "refresh_every_papers": { "type": "integer", "minimum": 1, "description": "Refresh goal notes after this many successfully placed papers (default 25)." },
+        "surprise_threshold": { "type": "integer", "minimum": 1, "description": "A goal with at least this much accumulated surprise is examined first in restructuring (default 3)." }
+      }
+    },
     "budgets": {
       "type": "object",
       "additionalProperties": false,

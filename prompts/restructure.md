@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.2
+prompt_version: 0.3
 stage: restructure
 framework: Closed Question Extraction Framework
 ---
@@ -14,8 +14,18 @@ Field: **{{FIELD}}**
 
 Shape bounds for this run: **{{SHAPE}}**
 
-## When to propose a change (SPEC.md "Graph shape", "Building a graph" step 6)
+## When to propose a change (SPEC.md "Graph shape", "Building a graph" step 7)
 
+- **Accumulated surprise.** Examine the goals in the **Accumulated surprise** block
+  below **first**: their notes' expectations have failed often enough that their
+  structure is most likely out of date (SPEC.md "Prediction and surprise"). For
+  each, ask whether the goal's grouping still fits what its children show. A
+  `new_aspect` that **several children share** may deserve an **intermediate** goal
+  for that aspect; a child that keeps looking misfiled may deserve a **move**.
+  Surprise decides **where to look, not what to change**: every change you propose
+  here still has to pass the decision tests and self-review like any other, and a
+  surprise that is really a repeated **conflict** is left to the gap step — do not
+  propose gap questions here.
 - **Over-full parents.** When an open question has more children than the fan-out
   maximum, look for an **intermediate** question that groups some of them under a
   narrower shared goal. **Use the goal note below:** a useful intermediate often
@@ -46,6 +56,15 @@ before, and must keep the graph within its bounds or move it toward them. A merg
 of closed siblings must satisfy the divergence test (they truly share one goal).
 
 {{FEEDBACK}}
+
+## Accumulated surprise
+
+The goals whose notes' expectations have failed most, highest first. Examine these
+first; an empty list means no goal has reached the surprise threshold.
+
+"""
+{{SURPRISE}}
+"""
 
 {{NOTES}}
 

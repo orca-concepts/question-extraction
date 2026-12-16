@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { initRun } from '../src/init.js';
-import { runAll } from '../src/run-all.js';
+import { runAll, ORDER } from '../src/run-all.js';
 import { runPaths } from '../src/runs.js';
 import { writeJsonAtomic, writeFileAtomic } from '../src/atomic.js';
 import { createGraph, addOpen } from '../src/graph.js';
@@ -47,14 +47,28 @@ test('qx run runs selected steps in canonical order, with verify before place an
 
     const order = [];
     const logger = { log: (m) => { const mm = /^== (\w+) ==$/.exec(m); if (mm) order.push(mm[1]); }, error: () => {} };
-    // Pass the steps scrambled; run-all must put them in canonical order.
+    // Pass the steps scrambled; run-all must put them in canonical order. With
+    // --steps each distinct step runs once, so notes appears once (before place).
     const model = () => { throw new Error('no model call expected'); };
-    const res = await runAll({ dir, env: ENV, steps: ['notes', 'place', 'verify', 'extract'], callModelImpl: model, now: at, logger });
+    const res = await runAll({ dir, env: ENV, steps: ['place', 'roots', 'notes', 'verify', 'extract'], callModelImpl: model, now: at, logger });
     assert.equal(res.stopped, false);
-    assert.deepEqual(order, ['extract', 'verify', 'place', 'notes']);
+    assert.deepEqual(order, ['extract', 'verify', 'notes', 'place', 'roots']);
     assert.ok(order.indexOf('verify') < order.indexOf('place'), 'verify runs before place');
-    assert.ok(order.indexOf('place') < order.indexOf('notes'), 'notes runs after place');
+    assert.ok(order.indexOf('notes') < order.indexOf('place'), 'notes runs before place');
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
+});
+
+test('the full run order is the SPEC v0.5 sequence: notes before and after place, roots before report', () => {
+  assert.deepEqual(ORDER, [
+    'search', 'screen', 'fetch', 'extract', 'verify', 'seed',
+    'notes', 'place', 'notes', 'source', 'restructure', 'notes', 'gaps', 'roots', 'report'
+  ]);
+  // notes runs three times; the first is before place, the last before gaps.
+  const notesAt = ORDER.map((s, i) => (s === 'notes' ? i : -1)).filter((i) => i >= 0);
+  assert.equal(notesAt.length, 3);
+  assert.ok(notesAt[0] < ORDER.indexOf('place'), 'first notes is before place');
+  assert.ok(ORDER.indexOf('roots') < ORDER.indexOf('report'), 'roots is before report');
+  assert.ok(ORDER.indexOf('restructure') < notesAt[2], 'the third notes follows restructure');
 });

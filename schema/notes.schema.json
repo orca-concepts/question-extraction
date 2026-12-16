@@ -22,6 +22,21 @@
     },
     "thread": { "type": "string" },
     "disputes": { "type": "string" },
-    "dependencies": { "type": "string" }
+    "dependencies": { "type": "string" },
+    "checks": {
+      "type": "array",
+      "description": "One entry per marked child (new since the previous note, or a changed child goal): the outcome of checking it against the previous note's expectation (SPEC.md \"Prediction and surprise\").",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["child", "outcome"],
+        "properties": {
+          "child": { "type": "string" },
+          "outcome": { "type": "string", "enum": ["expected", "new_route", "new_aspect", "conflict"] },
+          "aspect": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    }
   }
 }

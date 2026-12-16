@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/roots.schema.json",
+  "title": "Root candidates (model response for unplaced closed questions)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["groups", "ungrouped"],
+  "properties": {
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "ideal", "member_ids", "rationale"],
+        "properties": {
+          "question": { "type": "string" },
+          "ideal": { "type": "string" },
+          "member_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+    "ungrouped": { "type": "array", "items": { "type": "string" } }
+  }
+}

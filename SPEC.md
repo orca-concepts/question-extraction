@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.4. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.5. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -69,6 +69,7 @@ An open question is a goal-derived category: it holds together whatever serves i
 - **Aspects and alternatives.** A goal's children relate to one another in two ways, and one goal usually has both. *Aspects* address different sides of the goal (for faithful sparse dictionary learning: reconstruction error, cost at scale, feature geometry). *Alternatives* are rival routes to the same side (transcoders, Matryoshka training and tilted objectives all attacking reconstruction error). Neither list is ever complete.
 - **Never complete.** The graph never claims that a goal's children cover it. Gaps are invitations, not deficits: they point at a side of the goal no one has worked on, or a route no one has tried.
 - **Goal notes.** Each open question has a working note (see "Goal notes") that records the current hypothesis about its aspects and the routes tried under each. The note is revised as papers arrive.
+- **Prediction and surprise.** A goal's note is its current expectation of what its children will provide. Each arriving paper is checked against it, and goals whose expectations keep failing are where the structure gets revised (see "Prediction and surprise").
 
 ### Decision tests
 
@@ -105,6 +106,8 @@ Each run reports these, so that successive runs can be compared.
 | Stated open questions | Empirical | Per paper: stated open questions by kind, and the share that are vague (see "Stated open questions") |
 | Verification | Faithfulness | Share of extracted answers verified as faithful, corrected, or removed |
 | Gap types | Gap exposure | Accepted gap questions by type |
+| Surprise | Interest | Share of checked children by outcome (expected, new route, new aspect, conflict), and the goals with the most accumulated surprise |
+| Top-level surprise | Interest | Unplaced closed questions, grouped, with the candidate root questions proposed for them |
 
 ## Definition of a closed question
 
@@ -205,7 +208,7 @@ Further conventions:
 
 A graph that grows without limit stops working as a set of categories: a goal with forty closed children reads as a list, and a chain of six goals reads as bureaucracy. Each run sets shape bounds and keeps the graph inside them.
 
-**Roots.** Root questions come from the seed review's own division of the field, one root per section or goal the review treats as distinct. New roots are not created during a run; a closed question that fits no root is held as unplaced and reported.
+**Roots.** Root questions come from the seed review's own division of the field, one root per section or goal the review treats as distinct. New roots are not created during a run; a closed question that fits no root is held as unplaced and reported. The report groups such questions and proposes candidate roots for a person to decide on (see "Prediction and surprise").
 
 **Fan-out band.** Each open question should have between `fan_out_min` and `fan_out_max` children. The band is set per run:
 
@@ -241,7 +244,7 @@ Later in the run, "How does sleep loss affect memory during development?" holds 
 
 A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as papers are added; the order of papers is chronological, so the graph evolves the way the field did.
 
-1. **Seed.** Read the seed review (or the chosen section of it). Create the root questions and the open questions the review states beneath them, each with the review section as its source. Estimate the fan-out band and depth (see "Graph shape").
+1. **Seed.** Read the seed review (or the chosen section of it). Create the root questions and the open questions the review states beneath them, each with the review section as its source. Estimate the fan-out band and depth (see "Graph shape"). Write each seeded goal's first note: the aspects the review names are the graph's first expectation.
 2. **Collect.** Gather the corpus: papers matching the run's scope and time window, screened for relevance from title and abstract, with full text where available.
 3. **Extract and verify.** For each paper, extract closed questions and stated open questions, mark the central question and the stated motivation, then run the verification pass (see "The paper's own framing").
 4. **Place.** For each closed question, in this order:
@@ -252,11 +255,12 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as 
    When several of a paper's questions would need the same new open question, it is proposed once and all of them go under it if it is accepted.
    Stated open questions are placed the same way, as gap questions, if they pass self-review (see "Stated open questions").
    Every placement records its `relation` (see "Goals as categories").
-5. **Update goal notes.** Refresh the notes of goals whose children changed (see "Goal notes").
+   Goal notes are refreshed every `refresh_every_papers` papers during placement (step 5), so each batch of papers is placed and checked against a current expectation.
+5. **Update goal notes and check predictions.** Refresh the notes of goals whose children changed, classify each new child against the previous note, and pass surprise upward (see "Prediction and surprise").
 6. **Source.** For open questions below `fan_out_min` with no stated gaps, search outside the corpus for papers that answer questions under that goal, within the run's time window and sourcing budget. Found papers go through steps 2 to 5.
-7. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
+7. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Goals whose accumulated surprise has reached `surprise_threshold` are examined first, because their structure is most likely out of date. Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
 8. **Generate gaps.** For each open question, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent.
-9. **Report.** Write the metrics, the unplaced questions, the rejected proposals and their reasons, and a readable outline of the graph.
+9. **Report.** Write the metrics, the unplaced questions (grouped, with candidate roots; see "Prediction and surprise"), the rejected proposals and their reasons, and a readable outline of the graph.
 
 ## Generated questions and self-review
 
@@ -290,12 +294,38 @@ Each open question carries a working note that the tool writes, revises and rere
 | `thread` | How the children built on one another over time, in date order |
 | `disputes` | Conflicting answers among the children |
 | `dependencies` | Stated dependencies involving the children |
+| `surprises` | Children (and child goals) that did not match the note's expectation when they arrived, each with its outcome, aspect and a one-sentence reason, and the number accumulated since the goal was last restructured |
 | `sources` | The review paragraphs or papers the goal came from |
 | `updated` | When the note was last revised, and how many children it covered |
 
 The `aspects` list is a hypothesis about the goal, marked as provisional and revised as papers arrive; it never claims to be complete.
 
 **Provenance.** Every generated node is marked `origin: generated` and keeps its review verdict and reason. Platforms that display the graph should let readers tell generated questions from questions stated in the literature.
+
+## Prediction and surprise
+
+A goal's note is an expectation: its ideal and aspects say what the goal's children should provide. The graph learns by checking each arriving paper against that expectation and revising its structure where the expectation keeps failing. The design follows predictive accounts of concepts, in which higher-level concepts send predictions toward incoming detail and mainly what was not predicted travels back up (Barrett, 2017). One difference is deliberate. A brain treats prediction error as a cost to reduce; a research community treats well-supported error as its most valuable signal. The graph therefore reports surprise prominently instead of smoothing it away.
+
+**Check.** When a goal's note is refreshed, each child added since the previous note is classified against that previous note:
+
+| Outcome | The new child… |
+| --- | --- |
+| `expected` | addresses an aspect the note already lists, by a route consistent with it |
+| `new_route` | addresses an aspect the note lists, by a route not yet tried under it |
+| `new_aspect` | addresses a side of the goal the note does not list |
+| `conflict` | gives an answer that conflicts with an existing child's answer on the same aspect |
+
+The last three are surprises. Each is recorded in the note with the child, the aspect, the papers behind it and one sentence on what was not expected. A goal's first note checks nothing: it is the expectation that later children are checked against. Seeded goals take their first note from the review, so the review's own account of each goal is the graph's first expectation. A goal created during placement takes its first note at the next refresh, and the children that led to its creation are not checked.
+
+**Timing.** Notes are refreshed during placement every `refresh_every_papers` papers (default 25), and after each later step that changes children. Papers arrive in publication order, so each batch is checked against what the field had shown before it.
+
+**Surprise flows up.** When a goal's refresh records a surprise or changes its list of aspects, its parent's note is marked for refresh. Refreshes run deepest goals first, so a parent sees its child goals' new aspects in the same pass, and classifies a changed child goal the same way it classifies a new child.
+
+**Surprise directs restructuring.** Each note counts its surprises since the goal was last restructured. Goals at or above `surprise_threshold` (default 3) are listed first for the restructure step, which asks whether the goal's grouping still fits what its children show: a new aspect that several children share may deserve an intermediate goal, and repeated conflicts may mark a dispute worth a gap question. Every proposed change still passes the decision tests and self-review; surprise decides where to look, not what to change. A restructure that changes a goal's children resets its count.
+
+**Surprise at the top.** A closed question that fits no root is a surprise for the seed review's division of the field. The report groups unplaced questions by the goal they appear to share and proposes a candidate root question for each group of two or more, with an ideal and its member questions. Candidates are never added to the graph automatically; a person decides.
+
+Reference: Barrett, L. F. (2017). The theory of constructed emotion: an active inference account of interoception and categorization. *Social Cognitive and Affective Neuroscience*, 12(1), 1–23.
 
 ## Inputs and corpus
 
@@ -320,6 +350,7 @@ Each run states its corpus in a configuration file:
 - **Sources:** where papers are found and fetched, respecting each source's access terms and rate limits.
 - **Relevance screen:** each candidate's title and abstract are judged against the scope; out-of-scope papers are recorded and skipped.
 - **Budgets:** the maximum papers, sourcing searches, model calls and cost for the run.
+- **Notes:** how often goal notes are refreshed during placement (`refresh_every_papers`) and how much surprise flags a goal for restructuring (`surprise_threshold`).
 
 ## Pipeline modes
 

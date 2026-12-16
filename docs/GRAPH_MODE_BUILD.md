@@ -405,6 +405,102 @@ Order: search, screen, fetch, extract, verify, seed if needed, place, notes, sou
   `tests/gaps.test.js`, `tests/paper-summary.test.js` and `tests/run-order.test.js`.
   Full suite: 213 pass.
 
+## Phase E: SPEC v0.5 (prediction and surprise)
+
+Source of truth: SPEC.md v0.5, "Prediction and surprise", plus the edits to "Goals as categories", "Metrics", "Graph shape > Roots", "Building a graph" steps 1, 4, 5, 7 and 9, "Goal notes" and "Corpus definition". Implement E1 to E6 only.
+
+### E1. Prediction check in goal notes (`prompts/notes.md` to `prompt_version: 0.2`)
+
+- The note context marks which children are **new since the previous note** (ids not in the previous note's `updated.child_ids`) and which child goals have **changed** since the parent's last refresh (see E3). The prompt asks for one `check` per marked child: `{ "child": "<id>", "outcome": "expected" | "new_route" | "new_aspect" | "conflict", "aspect": "<aspect name>", "reason": "<one sentence on what was or was not expected>" }`, judged against the **previous** note's aspects and routes, before the model revises the note. The four outcomes and their meanings are the SPEC table, copied into the prompt.
+- A goal's **first note** checks nothing (no marked children, `checks` empty). For a goal with no children yet, the first note is written from its question, its ideal and its source: for seeded goals, the seed review's title and section, so that the aspects the review names become the first expectation.
+- `schema/notes.schema.json`: add an optional `checks` array with the shape above.
+- Stored note (in `notes.json`) adds: `revision` (integer, +1 per refresh); `surprises` (cumulative list of `{ child, outcome, aspect, reason, paper_ids, date }` for the three surprise outcomes; `paper_ids` are the papers behind the child); `check_counts` (cumulative `{ expected, new_route, new_aspect, conflict, unchecked }`); `surprise_load` (surprises since the goal was last restructured); `needs_refresh` (boolean, see E3).
+- A check whose `child` was not marked is ignored and logged. A marked child with no check is counted as `unchecked` and logged; it is never treated as expected.
+
+### E2. Refresh timing
+
+- `config.json` gains an optional `notes` object: `refresh_every_papers` (integer at least 1, default 25) and `surprise_threshold` (integer at least 1, default 3). Update `schema/config.schema.json`, `qx init`'s template, and a defaults helper so runs without the object still work.
+- `placeRun` calls `notesRun` (with the same injectables) after every `refresh_every_papers` successfully placed papers, and handles a budget stop from it like its own. A failed paper does not count toward the batch.
+- Run order in `run-all.js` becomes: search, screen, fetch, extract, verify, seed, notes, place, notes, source, restructure, notes, gaps, roots, report. The first `notes` writes the seeded goals' first notes (cheap and idempotent when a graph already has notes).
+
+### E3. Surprise flows up
+
+- `noteIsStale` also returns true when the note's `needs_refresh` is set.
+- After a refresh that records at least one surprise, or whose set of aspect names differs from the previous note's, set `needs_refresh` on every parent goal's note (creating no note; a goal without a note is stale anyway).
+- `notesRun` processes stale goals **deepest first** (by depth, ties by id), and re-collects stale goals as it goes, so a parent marked in this pass is refreshed in the same pass after its children.
+- The parent's context lists each child goal with its note's aspects and its surprises since the parent's last refresh. The parent stores `child_goal_revisions` (child goal id to the child note's `revision` it last saw); a child goal whose current `revision` differs is marked as changed and gets a check. `needs_refresh` is cleared after a successful refresh.
+
+### E4. Surprise directs restructuring (`prompts/restructure.md` to `prompt_version: 0.3`)
+
+- `restructure.js` lists the goals whose `surprise_load` is at least `surprise_threshold`, highest first, in a new `{{SURPRISE}}` block: each goal's id and question, its load, and its surprises since the last restructure (outcome, aspect, reason, child ids). An empty block says "No goal has reached the surprise threshold."
+- The prompt adds an "Accumulated surprise" item to "When to propose a change", examined first: ask whether the goal's grouping still fits what its children show; a `new_aspect` shared by several children may deserve an intermediate goal for that aspect; misfiled children may deserve a move. State plainly that surprise decides where to look, not what to change, and that every change still passes the decision tests and self-review. Repeated conflicts are left to the gap step (restructure creates no gap questions).
+- After restructure applies its accepted changes, reset `surprise_load` to 0 for every goal whose child ids changed through those changes (the parent of a new intermediate, the intermediate itself, both sides of a merge, both parents of a move). Keep the `surprises` list as history.
+
+### E5. Surprise at the top (`qx roots <run>`, `prompts/roots.md`, `schema/roots.schema.json`)
+
+- New step and command. Input: the unplaced closed questions (id, question, first answer) and the current roots with their ideals. If fewer than two questions are unplaced, write the file with no groups and make no model call. Uses the `place` model.
+- Output `root_candidates.json`: `{ "groups": [ { "question": "<a candidate root, written to the open-question rules>", "ideal": "<one sentence>", "member_ids": ["c41", "c57"], "rationale": "<one sentence on the shared goal>" } ], "ungrouped": ["c63"], "generated_on": "<date>" }`. Validate: each group has at least two members, every member id is an unplaced node, no id appears in two groups; drop invalid groups with a log line and put their members in `ungrouped`.
+- The step never changes `graph.json`. Candidates are for a person to decide on.
+
+### E6. Report and tests
+
+- Report: a "Surprise" section (outcome shares from `check_counts`, summed over goals, including `unchecked`; the ten goals with the highest `surprise_load` with their surprises) and a "Surprise at the top" section (each candidate root with its ideal and member questions, then the ungrouped unplaced questions). The existing unplaced list stays.
+- Tests with mocked models: a first note has no checks; a refresh classifies only the new children against the previous note and stores surprises, counts and load; an unchecked marked child is counted as unchecked; `placeRun` with 5 papers and `refresh_every_papers` 2 calls notes after the 2nd and 4th placed papers; a surprise sets the parent's `needs_refresh` and the parent refreshes after the child in the same pass; a parent marks a child goal changed by revision; the restructure prompt contains the surprise block and loads reset only for goals whose children changed; `qx roots` writes valid groups, drops a group naming a placed node, makes no call with fewer than two unplaced, and leaves `graph.json` byte-identical; config defaults apply when `notes` is absent; the new run order.
+
+**Implemented (E1–E6).**
+
+- *Prediction check (E1).* `prompts/notes.md` → `0.2` adds the four-outcome check
+  table (`expected`/`new_route`/`new_aspect`/`conflict`) and asks for one `check`
+  per marked child, judged against the **previous** note; a first note checks
+  nothing. `schema/notes.schema.json` gains an optional `checks` array. `notes.js`
+  marks children **[NEW]** (ids not in the previous note's `updated.child_ids`) and
+  child goals **[CHANGED]** (revision moved since `child_goal_revisions` last saw
+  them), folds the model's checks into the stored note — `revision` (+1 per
+  refresh), cumulative `surprises` (`{ child, outcome, aspect, reason, paper_ids,
+  date }` for the three surprise outcomes; `paper_ids` from `papersBehind`),
+  cumulative `check_counts` (incl. `unchecked`), `surprise_load` (since the last
+  restructure), `needs_refresh`, `child_goal_revisions` — ignores a check for an
+  unmarked child (logged) and counts a marked child with no check as `unchecked`
+  (logged). A childless goal's first note shows its source (the seed review title
+  and section for seeded goals).
+- *Refresh timing (E2).* `config.notes` (`refresh_every_papers` default 25,
+  `surprise_threshold` default 3) is optional in `schema/config.schema.json`, in
+  the `qx init` template, and resolved by `notesConfig(config)` so runs without it
+  still work. `placeRun` calls `notesRun` (same injectables) after every
+  `refresh_every_papers` successfully placed papers (a failed paper does not count)
+  and treats a budget stop from it as its own. `run-all.js` order is now search,
+  screen, fetch, extract, verify, seed, **notes**, place, notes, source,
+  restructure, notes, gaps, **roots**, report (`ORDER` is exported for the test).
+- *Surprise flows up (E3).* `noteIsStale` is also true when `needs_refresh` is set.
+  A refresh that records a surprise or changes its set of aspect names sets
+  `needs_refresh` on every parent goal's existing note (it creates none). `notesRun`
+  processes stale goals **deepest first** (by depth, ties by id), re-collecting as
+  it goes, so a parent flagged by a child is refreshed in the same pass after the
+  child; the parent's context lists each child goal with its aspects and recent
+  surprises, marks a changed child goal **[CHANGED]**, and clears `needs_refresh`.
+- *Surprise directs restructuring (E4).* `prompts/restructure.md` → `0.3` adds the
+  "Accumulated surprise" item (examined first; surprise decides where to look, not
+  what to change; conflicts left to the gap step) and a `{{SURPRISE}}` block.
+  `restructure.js` builds the block from goals with `surprise_load` ≥
+  `surprise_threshold` (highest first, with their surprises since the last
+  restructure) and, after applying accepted changes, resets `surprise_load` to 0
+  for every goal whose child ids changed (keeping the `surprises` list as history).
+- *Surprise at the top (E5).* `qx roots` (`src/roots.js`, `prompts/roots.md` `0.1`,
+  `schema/roots.schema.json`) groups the unplaced closed questions and proposes a
+  candidate root per group of two or more, using the `place` model; it makes no
+  model call with fewer than two unplaced, validates groups (≥2 members, every
+  member an unplaced node, no id in two groups — dropping invalid groups to
+  `ungrouped`), writes `root_candidates.json`, and never changes `graph.json`.
+- *Report (E6).* `report.json`/`report.md` add a "Surprise" section (outcome shares
+  summed over every goal's `check_counts`, incl. `unchecked`, and the ten goals
+  with the most `surprise_load` with their surprises) and a "Surprise at the top"
+  section (the candidate roots with their ideals and member questions, then the
+  ungrouped unplaced questions); the existing unplaced list stays.
+- *Tests.* `tests/notes-check.test.js`, `tests/refresh-timing.test.js`,
+  `tests/restructure-surprise.test.js`, `tests/roots.test.js`,
+  `tests/report-surprise.test.js`, prompt-version checks in `tests/prompts.test.js`,
+  and the new run order in `tests/run-order.test.js`. Full suite: 233 pass.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

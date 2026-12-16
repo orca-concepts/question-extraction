@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.1
+prompt_version: 0.2
 stage: notes
 framework: Closed Question Extraction Framework
 ---
@@ -11,9 +11,40 @@ note is not part of the graph; it is scratch material that the place, restructur
 and gap steps reread, so it should capture the current hypothesis about the goal
 and the work done under it (SPEC.md "Goal notes").
 
+The note is also the goal's **expectation**: its ideal and aspects say what the
+goal's children should provide. Each child that has arrived since the previous
+note is **checked against that previous note** before you revise it (SPEC.md
+"Prediction and surprise"). Well-supported surprise is the most valuable signal a
+graph produces, so classify honestly — do not smooth a surprise into an
+expectation.
+
 Revise the note from the goal's current children and the previous note. Keep it
 honest and provisional: the `aspects` list is a **working hypothesis about the
 goal's sides, never a claim to be complete**, and you revise it as papers arrive.
+
+## Check the marked children first (before revising)
+
+The context marks some children as **[NEW]** (arrived since the previous note) or
+**[CHANGED]** (a child goal whose own note has changed since this goal last saw
+it). For **each marked child**, return one `check`, judged against the
+**previous** note's aspects and routes — not against the note you are about to
+write:
+
+| `outcome` | The child… |
+| --- | --- |
+| `expected` | addresses an aspect the previous note already lists, by a route consistent with it |
+| `new_route` | addresses an aspect the previous note lists, by a route not yet tried under it |
+| `new_aspect` | addresses a side of the goal the previous note does not list |
+| `conflict` | gives an answer that conflicts with an existing child's answer on the same aspect |
+
+The last three are **surprises**. Give each check a `child` (its id), an
+`outcome`, the `aspect` it concerns (a short name), and a one-sentence `reason`
+on what was or was not expected. Check **only** the marked children: do not check
+a child that is not marked, and do not leave a marked child out.
+
+If the context marks no children (this is the goal's **first note**, or nothing
+has changed), return `checks: []` and simply write the note. A first note sets the
+expectation; it checks nothing.
 
 ## What each part holds
 
@@ -27,6 +58,7 @@ goal's sides, never a claim to be complete**, and you revise it as papers arrive
   time, in date order.
 - `disputes` — conflicting answers among the children, or "" if none.
 - `dependencies` — stated dependencies involving the children, or "" if none.
+- `checks` — one entry per marked child, as above (or `[]`).
 
 ## The goal and its context
 
@@ -47,6 +79,9 @@ fences:
   ],
   "thread": "<how the children built on one another, in date order>",
   "disputes": "<conflicting answers among the children, or empty>",
-  "dependencies": "<stated dependencies among the children, or empty>"
+  "dependencies": "<stated dependencies among the children, or empty>",
+  "checks": [
+    { "child": "c7", "outcome": "new_aspect", "aspect": "<aspect name>", "reason": "<one sentence on what was or was not expected>" }
+  ]
 }
 ```

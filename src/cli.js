@@ -14,6 +14,7 @@ import { placeRun } from './place.js';
 import { notesRun } from './notes.js';
 import { restructureRun } from './restructure.js';
 import { gapsRun } from './gaps.js';
+import { rootsRun } from './roots.js';
 import { sourceRun } from './source.js';
 import { runAll } from './run-all.js';
 import { paperSummary } from './paper-summary.js';
@@ -42,6 +43,7 @@ Run mode (corpus in runs/<name>/):
   qx source <run>                search for papers under thinly covered goals
   qx restructure <run>           group, merge and move to tidy the graph's shape
   qx gaps <run>                  generate gap questions and self-review them
+  qx roots <run>                 propose candidate root questions for unplaced questions
   qx report <run>                write report.md and report.json
   qx paper-summary <run> <paper-id> [--all]   plain-text summary for an author email (--all writes one file per paper)
   qx run <run> [--until <step>] [--steps a,b,c]   run every step in order, resuming and stopping at budgets
@@ -200,6 +202,13 @@ async function main(argv) {
     const name = positionals[0];
     if (!name) throw new QxError('gaps needs a <run> name.');
     await gapsRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'roots') {
+    const name = positionals[0];
+    if (!name) throw new QxError('roots needs a <run> name.');
+    await rootsRun({ dir: runDirFor(name) });
     return 0;
   }
 

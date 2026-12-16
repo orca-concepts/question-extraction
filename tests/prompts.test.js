@@ -61,6 +61,32 @@ test('place prompt (v0.3) states part-of vs kind-of and asks for a relation', ()
   assert.ok(/\{\{STATED_MOTIVATION\}\}/.test(text));
 });
 
+test('notes prompt (v0.2) carries the four check outcomes and asks for per-child checks', () => {
+  const { text, version } = loadPromptByName('notes');
+  assert.equal(version, '0.2');
+  for (const outcome of ['expected', 'new_route', 'new_aspect', 'conflict']) {
+    assert.ok(new RegExp(`\`${outcome}\``).test(text), `names the ${outcome} outcome`);
+  }
+  assert.ok(/marked children first/i.test(text) || /check the marked children/i.test(text));
+  assert.ok(/first note/i.test(text) && /checks nothing/i.test(text));
+});
+
+test('restructure prompt (v0.3) has the Accumulated surprise item and the surprise block', () => {
+  const { text, version } = loadPromptByName('restructure');
+  assert.equal(version, '0.3');
+  assert.ok(/Accumulated surprise/.test(text));
+  assert.ok(/\{\{SURPRISE\}\}/.test(text));
+  assert.ok(/where to look, not what to change/i.test(text));
+});
+
+test('roots prompt (v0.1) proposes candidate roots with member_ids', () => {
+  const { text, version } = loadPromptByName('roots');
+  assert.equal(version, '0.1');
+  assert.ok(/candidate root/i.test(text));
+  assert.ok(/member_ids/.test(text));
+  assert.ok(/two or more/i.test(text));
+});
+
 test('stage 2 prompt assembly fills every placeholder', () => {
   const { text } = loadPrompt(2);
   const filled = fillPlaceholders(text, { STAGE1_RECORDS: '[{"paper_doi":"x"}]' });
