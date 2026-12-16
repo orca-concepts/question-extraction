@@ -31,12 +31,12 @@ test('G1/G2: the gap context shows child ids and papers; the review shows gap ty
   try {
     makeRun(dir, {
       config: { budgets: { max_generated_gaps: 3 } },
-      build: (g) =>
-        addClosed(
-          g,
-          { question: 'Does an SAE recover features on model A?', parentIds: ['o2'], answers: [ans('arxiv-p1', 'Yes.')], origin: 'extracted', rationale: 'leaf' },
-          { step: 'place' }
-        )
+      // Three closed from two papers so o2 qualifies for generated gaps (v0.7).
+      build: (g) => {
+        addClosed(g, { question: 'Does an SAE recover features on model A?', parentIds: ['o2'], answers: [ans('arxiv-p1', 'Yes.')], origin: 'extracted', rationale: 'leaf' }, { step: 'place' });
+        addClosed(g, { question: 'Does an SAE recover features on model B?', parentIds: ['o2'], answers: [ans('arxiv-p2', 'Yes.')], origin: 'extracted', rationale: 'leaf' }, { step: 'place' });
+        addClosed(g, { question: 'Does an SAE recover features on model C?', parentIds: ['o2'], answers: [ans('arxiv-p1', 'Yes.')], origin: 'extracted', rationale: 'leaf' }, { step: 'place' });
+      }
     });
     // Register the paper id so it is a known id and can appear in the context.
     const g0 = readGraph(dir);
@@ -74,7 +74,12 @@ test('G3: a missing_aspect gap grounded only on the goal\'s own id passes the gr
   try {
     makeRun(dir, {
       config: { budgets: { max_generated_gaps: 3 } },
-      build: (g) => addClosed(g, { question: 'c1 q', parentIds: ['o2'], answers: [ans('p1', 'a')], origin: 'extracted', rationale: 'r' }, { step: 'place' })
+      // Three closed from two papers so o2 qualifies for generated gaps (v0.7).
+      build: (g) => {
+        addClosed(g, { question: 'c1 q', parentIds: ['o2'], answers: [ans('p1', 'a')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+        addClosed(g, { question: 'c2 q', parentIds: ['o2'], answers: [ans('p2', 'b')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+        addClosed(g, { question: 'c3 q', parentIds: ['o2'], answers: [ans('p1', 'c')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+      }
     });
     const gaps = (prompt) =>
       prompt.includes('goal (o2):')

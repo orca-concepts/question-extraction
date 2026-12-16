@@ -87,11 +87,11 @@
     "budgets": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["max_papers", "max_sourcing_searches", "max_generated_gaps", "max_cost_usd"],
+      "required": ["max_papers", "max_sourcing_searches", "max_cost_usd"],
       "properties": {
         "max_papers": { "type": "integer", "minimum": 0 },
         "max_sourcing_searches": { "type": "integer", "minimum": 0 },
-        "max_generated_gaps": { "type": "integer", "minimum": 0 },
+        "max_generated_gaps": { "type": "integer", "minimum": 0, "default": 1, "description": "Most accepted generated gap questions per parent (SPEC.md \"Building a graph\" step 8). Optional; defaults to 1 when absent." },
         "max_cost_usd": { "type": "number", "minimum": 0 }
       }
     },

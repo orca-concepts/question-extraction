@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.5
+prompt_version: 0.6
 stage: gaps
 framework: Closed Question Extraction Framework
 ---
@@ -9,8 +9,14 @@ framework: Closed Question Extraction Framework
 You are proposing **gap questions** for one open (goal) question: questions the
 goal still needs answered that its current children do not provide. The purpose of
 the graph is to show what is missing, so a good gap points a researcher at work
-worth doing. A separate reviewer judges each proposal, so propose freely but only
-where a gap earns its place.
+worth doing.
+
+A generated gap is a **finishing touch**, not a main output: this goal already
+has several closed questions beneath it, so a gap here rounds out a goal the field
+has already worked on. Most open questions in a graph come from the seed review or
+from the papers themselves; a generated gap is added only where one **clearly
+earns its place**. Return **no gap** rather than one that merely restates the goal
+or pads the list. A separate reviewer judges each proposal.
 
 A gap question is an open question with no answer yet, placed under the goal to
 state what is missing (SPEC.md "Generated questions and self-review"). Write it to

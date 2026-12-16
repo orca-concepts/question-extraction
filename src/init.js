@@ -46,7 +46,7 @@ export function configTemplate(name) {
     budgets: {
       max_papers: 120,
       max_sourcing_searches: 20,
-      max_generated_gaps: 3,
+      max_generated_gaps: 1,
       max_cost_usd: 60
     },
     models: {

@@ -120,7 +120,14 @@ test('restructure: an intermediate over 250 characters is rejected before review
 test('gaps: a generated gap over 250 characters is rejected before review with writing', async () => {
   const { base, dir } = temp('ph-gaps');
   try {
-    makeRun(dir, { config: { budgets: { max_generated_gaps: 3 } }, build: (g) => closed(g, 'o2', 'c1 q', [ans('p1')]) });
+    makeRun(dir, {
+      config: { budgets: { max_generated_gaps: 3 } },
+      build: (g) => {
+        closed(g, 'o2', 'c1 q', [ans('p1')]);
+        closed(g, 'o2', 'c2 q', [ans('p2')]);
+        closed(g, 'o2', 'c3 q', [ans('p1')]);
+      }
+    });
     const prompts = [];
     const gaps = (prompt) =>
       prompt.includes('goal (o2):')
@@ -207,7 +214,7 @@ test('Phase H prompt versions are bumped', () => {
   assert.equal(loadPromptByName('seed').version, '0.4');
   assert.equal(loadPromptByName('place').version, '0.5');
   assert.equal(loadPromptByName('restructure').version, '0.5');
-  assert.equal(loadPromptByName('gaps').version, '0.5');
+  assert.equal(loadPromptByName('gaps').version, '0.6');
   assert.equal(loadPromptByName('roots').version, '0.2');
 });
 

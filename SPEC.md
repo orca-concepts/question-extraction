@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.6. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.7. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -264,14 +264,14 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as 
 5. **Update goal notes and check predictions.** Refresh the notes of goals whose children changed, classify each new child against the previous note, and pass surprise upward (see "Prediction and surprise").
 6. **Source.** For open questions below `fan_out_min` with no stated gaps, search outside the corpus for papers that answer questions under that goal, within the run's time window and sourcing budget. Found papers go through steps 2 to 5.
 7. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Goals whose accumulated surprise has reached `surprise_threshold` are examined first, because their structure is most likely out of date. Closed questions from one paper that sit together are merged into one question when they serve one goal, or left where they are; they never get an intermediate question of their own (the breadth test). Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
-8. **Generate gaps.** For each open question with at least one closed question beneath it (at any depth), propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent.
+8. **Generate gaps.** For each open question with at least three closed questions beneath it (at any depth) from at least two papers, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent (default 1).
 9. **Report.** Write the metrics, the unplaced questions (grouped, with candidate roots; see "Prediction and surprise"), the rejected proposals and their reasons, and a readable outline of the graph.
 
 ## Generated questions and self-review
 
 The framework allows the model to pose its own open questions, because the purpose of the graph is to show what is missing. Generated questions are held to a higher bar than extracted ones.
 
-**Generating.** Gaps are generated only under open questions with at least one closed question beneath them, at any depth. An open question with nothing answered beneath it is already shown as open in its own right, and a gap generated there would mostly restate it. A gap question is generated in the context of one parent: the parent, its goal note, its children with their answers, its own parent, and any stated open questions already placed there. Each proposed gap names its type and the nodes or papers it rests on:
+**Generating.** Generated gaps are a finishing touch, not a main output: most open questions in a graph should come from the seed review or from the papers themselves. Gaps are generated only under open questions with at least three closed questions beneath them, at any depth, from at least two papers, so that each gap rounds out a goal the field has already worked on. An open question with little answered beneath it is already shown as open in its own right, and a gap generated there would mostly restate it. A gap question is generated in the context of one parent: the parent, its goal note, its children with their answers, its own parent, and any stated open questions already placed there. Each proposed gap names its type and the nodes or papers it rests on:
 
 | Gap type | What it points at | Rests on |
 | --- | --- | --- |
@@ -331,6 +331,12 @@ The last three are surprises. Each is recorded in the note with the child, the a
 **Surprise at the top.** A closed question that fits no root is a surprise for the seed review's division of the field. The report groups unplaced questions by the goal they appear to share and proposes a candidate root question for each group of two or more, with an ideal and its member questions. Candidates are never added to the graph automatically; a person decides.
 
 Reference: Barrett, L. F. (2017). The theory of constructed emotion: an active inference account of interoception and categorization. *Social Cognitive and Affective Neuroscience*, 12(1), 1–23.
+
+## Future direction: results reshaping the graph
+
+Today the prediction check reads what a new paper asks and the one-sentence relation that says how it serves its goal. It detects new aspects and new routes, so its main effect is to keep each goal's sub-questions representative of the work done toward it and to direct restructuring where that coverage changes. It does not yet weigh what papers found: answer text is not shown to the check, so conflicts between results are rarely detected.
+
+The longer-term aim, once graphs are in use and receive feedback from their communities, is for results to reshape the structure the way prediction error reshapes concepts. A run of null or failed results along one route could mark that route as weakening; a finding that changes what a goal requires could split, merge or reword it; accumulated conflicts could surface a dispute as a question in its own right; and the tool could take a more active part in proposing new questions where results point. Every such change would remain a proposal that passes the decision tests and, where a graph has owners, is decided by people.
 
 ## Inputs and corpus
 

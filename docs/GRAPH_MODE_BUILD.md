@@ -652,6 +652,43 @@ prompt- and tool-level cap of 250 characters (a small margin under 255).
   the 250-character limit. The version assertions in `tests/prompts.test.js` and
   `tests/phase-f.test.js` are updated.
 
+## Phase I: SPEC v0.7 (generated-gap threshold, answered stated gaps)
+
+Source of truth: SPEC.md v0.7 ("Building a graph" step 8, "Generated questions
+and self-review > Generating"). Two changes; SPEC.md is unchanged by this phase
+(it already carries v0.7), only the tool and prompt are brought into step.
+
+- *Generated-gap threshold (I1).* `gaps.js` generates gaps only under an open
+  question with **at least three closed questions beneath it** (at any depth)
+  whose answers come from **at least two distinct papers**, so each gap rounds out
+  a goal the field has already worked on; a goal with little answered beneath it
+  is already shown as open in its own right, and a gap there would mostly restate
+  it. The old rule (any single closed descendant) is replaced: `answeredBeneath`
+  returns the set of closed descendants and the set of papers behind them, and a
+  goal below either threshold is counted and logged as "skipped, too little
+  answered beneath" (the return field is `skipped_too_little`, formerly
+  `skipped_nothing_beneath`). `max_generated_gaps` **defaults to 1** — the config
+  schema (now a documented `default`, with the key made optional in `budgets`),
+  the `qx init` template, and a `maxGeneratedGaps(config)` defaults helper in
+  `gaps.js` (returns 1 when the key is absent, mirroring `notesConfig`).
+  `prompts/gaps.md` → `prompt_version: 0.6`: a generated gap is a finishing touch
+  that rounds out a goal the field has already worked on, and no gap is returned
+  unless one clearly earns its place.
+- *Stated open questions later answered (I2).* The report adds **Stated open
+  questions later answered**: the number (and list) of placed `stated_in_paper`
+  open questions that have since gained at least one closed question beneath them
+  (`metrics.stated_open_answered` in `report.json`; a summary row and a short
+  section in `report.md`). Once answered such a node has children and is no longer
+  a gap, so this surfaces gaps a paper named that the graph has since moved on.
+- *Tests.* `tests/gaps.test.js` gains the threshold cases (under three closed, or
+  three closed from one paper, skipped as too little; three closed from two papers
+  earns a gap) and its existing cases give o2 a qualifying set of children;
+  `tests/report-stated-answered.test.js` covers I2. The gaps prompt-version
+  assertions (0.6) in `tests/phase-f.test.js` and `tests/phase-h.test.js`, the
+  renamed `skipped_too_little` field, and the qualifying builds in
+  `tests/phase-f.test.js`, `tests/phase-h.test.js` and `tests/g-fixes.test.js`
+  are updated.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

@@ -26,6 +26,13 @@ const silent = { log: () => {}, error: () => {} };
 const at = () => new Date('2026-12-05T00:00:00Z');
 const ans = (paper, text = 'a', type = 'direct') => ({ paper_id: paper, answer: text, answer_type: type, evidence_anchor: 'R1' });
 const closed = (g, parent, q, answers) => addClosed(g, { question: q, parentIds: [parent], answers, origin: 'extracted', rationale: 'r' }, { step: 'place' });
+// A goal (o2) that qualifies for generated gaps: at least three closed questions
+// beneath it from at least two papers (SPEC.md "Building a graph" step 8; v0.7).
+const qualify = (g) => {
+  closed(g, 'o2', 'c1 q', [ans('p1')]);
+  closed(g, 'o2', 'c2 q', [ans('p2')]);
+  closed(g, 'o2', 'c3 q', [ans('p1')]);
+};
 
 function temp(tag) {
   const base = mkdtempSync(join(tmpdir(), `qx-${tag}-`));
@@ -161,16 +168,16 @@ test('F4: new gap children are not marked, while new closed children and changed
 
 // --- F5: generated gaps ---------------------------------------------------
 
-test('F5: a goal with nothing answered beneath it is skipped by gaps', async () => {
+test('F5/v0.7: a goal with too little answered beneath it is skipped by gaps', async () => {
   const { base, dir } = temp('f5a');
   try {
-    // o2 gets a closed child; o3 stays empty (nothing answered beneath it).
-    makeRun(dir, { config: { budgets: { max_generated_gaps: 3 } }, build: (g) => closed(g, 'o2', 'c1 q', [ans('p1')]) });
+    // o2 qualifies (three closed from two papers); o3 stays empty.
+    makeRun(dir, { config: { budgets: { max_generated_gaps: 3 } }, build: qualify });
     const prompts = [];
     const gaps = (prompt) => (prompt.includes('goal (o2):') ? { gaps: [{ question: 'A gap for o2?', rationale: 'r', gap_type: 'missing_aspect', grounds: ['o2'] }] } : { gaps: [] });
     const res = await gapsRun({ dir, env: ENV, callModelImpl: cannedModel({ gaps, onCall: (p) => prompts.push(p) }), now: at, logger: silent });
 
-    assert.equal(res.skipped_nothing_beneath, 1, 'o3 (nothing answered beneath) is skipped');
+    assert.equal(res.skipped_too_little, 1, 'o3 (nothing answered beneath) is skipped, too little');
     const askedO3 = prompts.some((p) => p.includes('goal (o3):'));
     assert.equal(askedO3, false, 'no gap-generation call was made for the empty goal o3');
   } finally {
@@ -181,7 +188,7 @@ test('F5: a goal with nothing answered beneath it is skipped by gaps', async () 
 test('F5: a two-question or two-sentence generated gap is rejected before review with writing', async () => {
   const { base, dir } = temp('f5b');
   try {
-    makeRun(dir, { config: { budgets: { max_generated_gaps: 3 } }, build: (g) => closed(g, 'o2', 'c1 q', [ans('p1')]) });
+    makeRun(dir, { config: { budgets: { max_generated_gaps: 3 } }, build: qualify });
     const prompts = [];
     const gaps = (prompt) =>
       prompt.includes('goal (o2):')
@@ -211,7 +218,7 @@ test('F5: a two-question or two-sentence generated gap is rejected before review
 test('F5: abbreviations and decimals are not mistaken for a second sentence', async () => {
   const { base, dir } = temp('f5c');
   try {
-    makeRun(dir, { config: { budgets: { max_generated_gaps: 3 } }, build: (g) => closed(g, 'o2', 'c1 q', [ans('p1')]) });
+    makeRun(dir, { config: { budgets: { max_generated_gaps: 3 } }, build: qualify });
     const gaps = (prompt) =>
       prompt.includes('goal (o2):')
         ? {
@@ -271,6 +278,6 @@ test('F7: Phase F prompt versions are bumped (and later phases on top)', () => {
   assert.equal(loadPromptByName('restructure').version, '0.5');
   assert.equal(loadPromptByName('review').version, '0.6');
   assert.equal(loadPromptByName('notes').version, '0.3');
-  assert.equal(loadPromptByName('gaps').version, '0.5');
+  assert.equal(loadPromptByName('gaps').version, '0.6');
   assert.equal(loadPromptByName('verify').version, '0.3');
 });

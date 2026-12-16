@@ -165,6 +165,19 @@ export function computeReport(dir) {
     goals: singlePaperGoalsList
   };
 
+  // Stated open questions later answered (SPEC.md "Stated open questions"): placed
+  // stated-in-paper open questions that have since gained at least one closed
+  // question beneath them. A gap a paper named that the graph later answered is a
+  // sign the field moved on it, so it is counted and listed. (Once answered, such
+  // a node has children and is no longer a gap.)
+  const statedAnsweredList = [];
+  for (const o of opens.filter((n) => n.origin === 'stated_in_paper')) {
+    if (closedDescendantPaperIds(graph, o.id).size > 0) {
+      statedAnsweredList.push({ id: o.id, question: o.question });
+    }
+  }
+  const statedOpenAnswered = { count: statedAnsweredList.length, questions: statedAnsweredList };
+
   // Answers that break the answer-writing rules (SPEC.md "Writing the answer";
   // prompts/stage1.md): more than two sentences, or more than 50 words. Measured
   // over the answers on placed closed questions (active, with a parent).
@@ -243,6 +256,7 @@ export function computeReport(dir) {
     gap_types: gapTypes,
     surprise: { by_outcome: surpriseCounts, total: surpriseTotal, shares: surpriseShares },
     single_paper_goals: singlePaperGoals,
+    stated_open_answered: statedOpenAnswered,
     long_answers: longAnswers,
     questions_over_250: questionsOver250
   };
@@ -351,6 +365,8 @@ function renderMarkdown(graph, data) {
   L.push(`| Questions answered by two or more papers | ${metrics.shared_questions.length} |`);
   const spg = metrics.single_paper_goals;
   L.push(`| Goals whose answered content all comes from one paper | ${pct(spg.share)} (${spg.count}/${spg.goals_with_closed}) |`);
+  const soa = metrics.stated_open_answered;
+  L.push(`| Stated open questions later answered | ${soa.count} |`);
   const v = metrics.verification;
   L.push(`| Answers verified faithful / corrected / removed | ${v.faithful} / ${v.corrected} / ${v.removed} |`);
   const la = metrics.long_answers;
@@ -414,6 +430,21 @@ function renderMarkdown(graph, data) {
         'rest on a single paper:'
     );
     for (const g of spg.goals) L.push(`- **${g.question}** (${g.id}, only ${g.paper_id})`);
+  }
+  L.push('');
+
+  // Stated open questions later answered: gaps a paper named that the graph has
+  // since gained a closed question beneath (SPEC.md "Stated open questions").
+  L.push('## Stated open questions later answered');
+  L.push('');
+  if (soa.count === 0) {
+    L.push('_None yet — no stated open question has gained a closed question beneath it._');
+  } else {
+    L.push(
+      `${soa.count} stated open question(s) that a paper raised have since gained at least one ` +
+        'closed question beneath them:'
+    );
+    for (const q of soa.questions) L.push(`- **${q.question}** (${q.id})`);
   }
   L.push('');
 

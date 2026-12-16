@@ -14,17 +14,35 @@ function feedbackBlock(text) {
   return text ? `## Owner guidance\n\n${text}\n` : '';
 }
 
-// Does the goal have at least one closed question beneath it, at any depth?
-// (SPEC.md "Generated questions and self-review"; F5.) A goal with nothing
-// answered beneath it is already open in its own right, so no gap is generated.
-function hasClosedDescendant(graph, goalId, seen = new Set()) {
-  if (seen.has(goalId)) return false;
+// The closed descendants of a goal, at any depth, and the distinct papers behind
+// their answers (SPEC.md "Building a graph" step 8, "Generating"). A gap is
+// generated only under a goal with at least three closed questions beneath it
+// from at least two papers, so each gap rounds out a goal the field has already
+// worked on; a goal with little answered beneath it is already open in its own
+// right, and a gap generated there would mostly restate it.
+function answeredBeneath(graph, goalId, seen = new Set(), closed = new Set(), papers = new Set()) {
+  if (seen.has(goalId)) return { closed, papers };
   seen.add(goalId);
   for (const k of childrenOf(graph, goalId)) {
-    if (k.kind === 'closed') return true;
-    if (k.kind === 'open' && hasClosedDescendant(graph, k.id, seen)) return true;
+    if (k.kind === 'closed') {
+      closed.add(k.id);
+      for (const a of k.answers || []) papers.add(a.paper_id);
+    } else if (k.kind === 'open') {
+      answeredBeneath(graph, k.id, seen, closed, papers);
+    }
   }
-  return false;
+  return { closed, papers };
+}
+
+const ENOUGH_CLOSED = 3;
+const ENOUGH_PAPERS = 2;
+
+// The run's generated-gap cap, defaulting to 1 when the config omits it (SPEC.md
+// "Building a graph" step 8: at most `max_generated_gaps` per parent, default 1).
+// Optional in the config, like the notes object, so older runs still work.
+export function maxGeneratedGaps(config) {
+  const n = config && config.budgets && config.budgets.max_generated_gaps;
+  return Number.isInteger(n) && n >= 0 ? n : 1;
 }
 
 // A generated gap must be one question in one sentence (SPEC.md "Writing rules >
@@ -93,7 +111,7 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   const feedback = readFeedback(dir);
   const notes = readNotes(dir);
-  const maxGaps = config.budgets.max_generated_gaps;
+  const maxGaps = maxGeneratedGaps(config);
   const { text: template } = loadPromptByName('gaps');
 
   const goals = graph.nodes.filter((n) => n.status === 'active' && n.kind === 'open' && !isGap(graph, n));
@@ -101,14 +119,16 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
   let generated = 0;
   let rejected = 0;
   let skipped = 0;
-  let skippedNothingBeneath = 0;
+  let skippedTooLittle = 0;
   try {
     for (const goal of goals) {
-      // Skip goals with no closed question beneath them at any depth: a gap there
-      // would mostly restate the goal (SPEC.md "Generated questions and
-      // self-review"; F5).
-      if (!hasClosedDescendant(graph, goal.id)) {
-        skippedNothingBeneath += 1;
+      // Skip goals with too little answered beneath them: a gap is generated only
+      // under a goal with at least three closed questions beneath it (at any
+      // depth) from at least two papers (SPEC.md "Building a graph" step 8,
+      // "Generating"). A gap under a thinly answered goal would mostly restate it.
+      const { closed, papers } = answeredBeneath(graph, goal.id);
+      if (closed.size < ENOUGH_CLOSED || papers.size < ENOUGH_PAPERS) {
+        skippedTooLittle += 1;
         continue;
       }
       const existing = childrenOf(graph, goal.id).filter(
@@ -262,7 +282,7 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
     if (err instanceof BudgetReachedError) {
       writeJsonAtomic(graphPath, graph);
       logger.error(err.message);
-      return { stopped: true, generated, rejected, skipped, skipped_nothing_beneath: skippedNothingBeneath, graph };
+      return { stopped: true, generated, rejected, skipped, skipped_too_little: skippedTooLittle, graph };
     }
     throw err;
   }
@@ -270,7 +290,7 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
   writeJsonAtomic(graphPath, graph);
   logger.log(
     `Gaps: generated ${generated}, rejected ${rejected}; ${skipped} goal(s) already at the cap, ` +
-      `${skippedNothingBeneath} skipped, nothing answered beneath.`
+      `${skippedTooLittle} skipped, too little answered beneath.`
   );
-  return { stopped: false, generated, rejected, skipped, skipped_nothing_beneath: skippedNothingBeneath, graph };
+  return { stopped: false, generated, rejected, skipped, skipped_too_little: skippedTooLittle, graph };
 }
