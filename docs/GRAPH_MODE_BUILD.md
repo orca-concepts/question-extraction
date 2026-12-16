@@ -501,6 +501,97 @@ Source of truth: SPEC.md v0.5, "Prediction and surprise", plus the edits to "Goa
   `tests/report-surprise.test.js`, prompt-version checks in `tests/prompts.test.js`,
   and the new run order in `tests/run-order.test.js`. Full suite: 233 pass.
 
+## Phase F: SPEC v0.6 (fixes from the fourth pilot)
+
+Source of truth: SPEC.md v0.6 ("Decision tests" Breadth row, "Metrics" Single-paper goals, "Stated open questions", "Granularity", "The paper's own framing", "Writing rules > Open questions", "Building a graph" steps 4, 7 and 8, "Generated questions and self-review", "Prediction and surprise > Check"). The fourth pilot (13 papers) produced goals that were really one paper (named after its method or testbed, five of them made by restructure from same-paper siblings), AI-written gaps that broke the writing rules and were accepted 95% of the time, placed "does our method scale" follow-ups, and long, jargon-filled corrected answers. Implement F1 to F7 only.
+
+### F1. Breadth test (placement, restructure, review)
+
+- `prompts/place.md` to `prompt_version: 0.4`: a `propose_open` question must be an aim that work beyond this paper could serve; it names no method, model, dataset or testbed that only this paper uses. Give the SPEC's good/bad example. If the only goal you can state is the paper's own method, place the question under the most specific existing goal instead.
+- `prompts/restructure.md` to `prompt_version: 0.4`: replace the "same-paper siblings" item. Closed questions from one paper that sit together are merged into one closed question (`merge_closed`) when they serve one goal, or left where they are. Never propose an intermediate for them. Intermediates must gather questions from at least two papers.
+- `restructure.js`: before review, reject (failed test `breadth`, recorded like other rejections) any intermediate whose selected closed children all come from one paper (the union of their answers' paper ids has one element). An intermediate selecting no closed children is not affected by this check.
+- `prompts/review.md` to `prompt_version: 0.6`: add the **Breadth** test for goals and intermediates, worded as in the SPEC table, and add `breadth` to the tests a review may mark. Also check the open-question writing rules for goals and gaps: one question, one sentence (fail as `writing`). Update `schema/review.schema.json` if it enumerates test names.
+
+### F2. Extraction granularity (`prompts/stage1.md` to `prompt_version: 0.5`)
+
+- Add the SPEC's new Granularity sentences: the parts of one contribution (design choices, ablations, hyperparameter studies, repeats on further models, datasets or settings) belong to the question about that method or finding; a paper with more than three candidates after merging rechecks every pair and keeps two apart only when it can name the two different goals they serve. Keep "No count is set or expected."
+- The version bump makes `extract-run` re-extract the pilot papers automatically (F3 from Phase D).
+
+### F3. `scope_extension` stated-gap kind
+
+- Add `scope_extension` to the stated-open-question kind enum (`schema/stage1.schema.json`), to `prompts/stage1.md` (definition and example from the SPEC table), and to the rule that stated questions are rewritten without names the paper coined for its own method, model or benchmark.
+- `place.js`: never propose `scope_extension` statements as gaps, exactly as for `implementation` and `vague`. The report counts them by kind like the others.
+
+### F4. Surprise checks only closed questions and changed child goals
+
+- `notes.js` `markedChildren`: mark only new **closed** children and changed child **goals** (non-gap open children). New gap children are listed in the context as before but never marked or checked. `prompts/notes.md` to `prompt_version: 0.3`: say that gap questions are not checked because they are expectations, not evidence.
+
+### F5. Generated gaps (`prompts/gaps.md` to `prompt_version: 0.4`)
+
+- `gaps.js`: skip goals with no closed question beneath them at any depth (log the count as "skipped, nothing answered beneath"). Such goals get no generated gaps.
+- Prompt: each gap is one question in one sentence, with no second question joined by "and" and no follow-up sentence; return `{ "gaps": [] }` when no gap earns its place.
+- Before review, reject (failed test `writing`) any generated gap containing more than one question mark, or more than one sentence (a full stop, exclamation or question mark followed by a space and a capital letter before the end).
+
+### F6. Verification corrections keep the writing rules (`prompts/verify.md` to `prompt_version: 0.2`)
+
+- A `corrected_answer` changes only what was wrong and keeps the answer writing rules: one or two sentences in the field's plain terms, with no abbreviations or labels the paper coined, no internal identifiers (such as latent or neuron numbers), and no table or figure references. Restore the condition or hedge in as few words as possible.
+
+### F7. Report and tests
+
+- Report summary adds **Single-paper goals**: the share of active open questions (not gaps) with at least one closed descendant whose closed descendants all come from one paper, and lists them in a short section. Count of `scope_extension` statements appears with the other stated kinds.
+- Tests with mocked models: an intermediate over closed children from one paper is rejected before review with `breadth`, and one over two papers reaches review; a stated `scope_extension` is never proposed as a gap; new gap children are not marked for checks while new closed children and changed child goals are; goals with nothing answered beneath them are skipped by gaps; a two-question or two-sentence generated gap is rejected before review with `writing`; the single-paper-goals metric; prompt versions (stage1 0.5, place 0.4, restructure 0.4, review 0.6, notes 0.3, gaps 0.4, verify 0.2).
+
+**Implemented (F1–F7).**
+
+- *Breadth (F1).* `prompts/place.md` → `0.4` adds the Breadth rule to `propose_open`
+  (an aim work beyond this paper could serve; names no method/model/dataset/testbed
+  only this paper uses; the SPEC good/bad example; otherwise `place_under` the most
+  specific existing goal). `prompts/restructure.md` → `0.4` replaces the same-paper
+  siblings item (merge into one closed question or leave; never an intermediate;
+  intermediates gather ≥2 papers). `restructure.js` rejects before review, with
+  failed test `breadth` (category `goal`), any intermediate whose selected closed
+  children all come from one paper (`intermediatePaperIds`); an intermediate
+  selecting no closed children is unaffected. `prompts/review.md` → `0.6` adds the
+  **Breadth** test (goals, intermediates) and a **Writing** test (one question, one
+  sentence; fail as `writing`). `schema/review.schema.json` already leaves `test`
+  a free string, so it needed no change.
+- *Granularity (F2).* `prompts/stage1.md` → `0.5` adds the SPEC Granularity
+  sentences (the parts of one contribution — design choices, ablations,
+  hyperparameter studies, repeats on further models/datasets/settings — belong to
+  the one question about that method or finding; >3 candidates after merging
+  recheck every pair and keep two apart only when two different goals can be named)
+  and keeps "no count is set, expected or targeted." The bump re-extracts pilot
+  papers automatically (F3 from Phase D).
+- *`scope_extension` (F3).* Added to `schema/stage1.schema.json`'s stated-kind
+  enum, to `prompts/stage1.md` (definition, example, and the "rewrite without names
+  the paper coined" rule) and the skill. `place.js` never proposes
+  `scope_extension` statements as gaps (alongside `implementation` and `vague`); the
+  report's `stated_open_questions.by_kind` now lists `implementation` and
+  `scope_extension` so they appear even at zero.
+- *Surprise scope (F4).* `notes.js` `markedChildren` marks only **new closed**
+  children (NEW) and **changed child goals** (CHANGED, by revision); new **gap**
+  children are listed in the context but never marked or checked.
+  `prompts/notes.md` → `0.3` says gap questions are not checked (they are
+  expectations, not evidence).
+- *Generated gaps (F5).* `prompts/gaps.md` → `0.4` requires one question in one
+  sentence and `{ "gaps": [] }` when none earns its place. `gaps.js` skips goals
+  with no closed descendant at any depth (`hasClosedDescendant`, counted as
+  `skipped_nothing_beneath` and logged "skipped, nothing answered beneath") and
+  rejects before review, with failed test `writing`, any gap with more than one
+  question mark or more than one sentence (`violatesWriting`).
+- *Verification writing (F6).* `prompts/verify.md` → `0.2` constrains a
+  `corrected_answer` to change only what was wrong and keep the answer writing
+  rules (one or two plain sentences; no coined labels, internal identifiers or
+  table/figure references; restore the condition or hedge in as few words as
+  possible).
+- *Report and tests (F7).* `report.js` computes `single_paper_goals`
+  (`closedDescendantPaperIds`): among active goals with ≥1 closed descendant, those
+  whose closed descendants all come from one paper — a summary row and a short
+  section. `tests/phase-f.test.js` covers F1 (both directions), F3, F4
+  (`markedChildren`, now exported), F5 (both), the single-paper-goals metric and
+  the seven prompt versions; the `qx run` fixture gained a second paper so its
+  intermediate spans two papers. Full suite: 249 pass.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

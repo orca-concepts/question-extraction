@@ -88,12 +88,15 @@ rewritten to the writing rules — except `vague` ones, kept as stated:
 - `vague` — calls for more work without a specific question.
 - `implementation` — a follow-up that only concerns the paper's own implementation
   (a hyperparameter, a larger calibration set); recorded but never placed as a gap.
+- `scope_extension` — asks whether the paper's own method or result holds at larger
+  scale, or on other models, datasets or tasks; recorded but never placed as a gap.
 
-Each has a `question`, a `kind`, an optional `depends_on`, and an
-`evidence_anchor`. Return an empty list if the paper states none. When a graph is
-built, only `explicit`, `future_work` and `dependency` statements are considered
-for placement, and each is kept only if it passes self-review; `vague` and
-`implementation` statements are never placed.
+Rewrite each (except `vague`) with no name the paper coined for its own method,
+model or benchmark. Each has a `question`, a `kind`, an optional `depends_on`, and
+an `evidence_anchor`. Return an empty list if the paper states none. When a graph
+is built, only `explicit`, `future_work` and `dependency` statements are considered
+for placement, and each is kept only if it passes self-review; `vague`,
+`implementation` and `scope_extension` statements are never placed.
 
 ## Stage 2 — across a corpus
 

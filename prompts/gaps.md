@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.3
+prompt_version: 0.4
 stage: gaps
 framework: Closed Question Extraction Framework
 ---
@@ -16,6 +16,11 @@ A gap question is an open question with no answer yet, placed under the goal to
 state what is missing (SPEC.md "Generated questions and self-review"). Write it to
 the open-question rules: a goal ("How…?", "What determines…?"), self-contained,
 scoped, neutral, in the field's plain terms.
+
+**Each gap is one question in one sentence.** No second question joined by "and",
+and no follow-up sentence — a gap with more than one question mark, or more than
+one sentence, is dropped before review. Only propose a gap that **earns its
+place**: return `{ "gaps": [] }` when none does, rather than padding the list.
 
 Propose at most **{{MAX_GENERATED_GAPS}}**. Each must pass, in self-review:
 

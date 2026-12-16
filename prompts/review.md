@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.5
+prompt_version: 0.6
 stage: review
 framework: Closed Question Extraction Framework
 ---
@@ -56,6 +56,17 @@ Apply each test that applies to the proposal's kind, and mark it pass or fail:
   it only if the two questions share meaning **and** compatible scope. If the
   scopes differ in a way the wording hides (different model families, scales or
   settings), reject it so the paper is filed as a separate sibling instead.
+- **Breadth** (goals, intermediates) — the goal is an aim that **work beyond one
+  paper could serve**. Its wording names **no method, model, dataset or testbed
+  that only one paper uses**, and an intermediate does **not** gather closed
+  questions that all come from one paper. Reject a goal written around one paper's
+  own technique (e.g. "Does gradient-aware TopK selection yield steerable
+  latents?") rather than a broad aim (e.g. "How can SAE latents be grounded in
+  their effect on the model's output?").
+- **Writing** (goals, gaps) — the open question obeys the writing rules: it is
+  **one question in one sentence** — no second question joined by "and", and no
+  follow-up sentence. Reject as `writing` a proposal that is two questions or more
+  than one sentence.
 - **Meaningfulness** (goals and gaps) — a researcher in the field would find it a
   worthwhile goal to pursue, not a relabeling of something already in the graph.
 - **Novelty** (goals and gaps) — the graph does not already state or answer this

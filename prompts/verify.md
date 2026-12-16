@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.1
+prompt_version: 0.2
 stage: verify
 framework: Closed Question Extraction Framework
 ---
@@ -22,6 +22,20 @@ scope of the set — only judge the answers you are given.
 
 Correct an answer rather than remove it whenever the question itself is still one
 the paper answers; remove only when the paper does not answer it.
+
+## How to write a `corrected_answer`
+
+A correction **changes only what was wrong** and keeps the answer within the
+answer writing rules:
+
+- **One or two sentences** in the field's **plain terms**.
+- **No abbreviations or labels the paper coined** for its own method, model or
+  benchmark.
+- **No internal identifiers** (such as latent or neuron numbers).
+- **No table or figure references.**
+
+Restore the dropped condition or missing hedge in **as few words as possible** —
+do not rewrite the whole answer or add detail that was already faithful.
 
 ## The central question
 

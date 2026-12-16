@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.3
+prompt_version: 0.4
 stage: place
 framework: Closed Question Extraction Framework
 ---
@@ -57,8 +57,9 @@ For each **closed question**, in this order:
    `relation` for **this closed question** under the new goal. The new open
    question must be a genuine goal (not a topic, not a conjunction) and must make a
    gap visible that its siblings did not (the **Gap-gain** and **Meaningfulness**
-   tests). A separate reviewer will judge it, and sees both the `parent_relation`
-   and each member question's `relation`.
+   tests). It must also pass the **Breadth** test (below). A separate reviewer will
+   judge it, and sees both the `parent_relation` and each member question's
+   `relation`.
 4. **If nothing fits and no good parent can be proposed,** decision `unplaced`
    with a one-sentence `reason`.
 
@@ -75,6 +76,19 @@ already a node, prefer placing the gap near it and say so in the reason.
 Any open question you propose must be: a **goal** ("How…?", "What determines…?"),
 an **abstraction** over its children (never "X and Y"), broad enough to leave room
 but specific enough to group, and **meaningful** to a researcher in the field.
+
+**Breadth (SPEC.md "Decision tests").** A `propose_open` question must be an aim
+that **work beyond this paper could serve**. It names **no method, model, dataset
+or testbed that only this paper uses**.
+
+- **Good (broad enough):** "How can SAE latents be grounded in their effect on the
+  model's output?"
+- **Bad (names this paper's own method):** "Does gradient-aware TopK selection
+  yield steerable latents?"
+
+If the only goal you can state is **the paper's own method** (a goal named after
+this paper's technique, model or testbed), do **not** propose it — place the
+question under the **most specific existing goal** instead (`place_under`).
 
 ## The graph so far
 

@@ -132,7 +132,9 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
   // and vague statements are never placed.
   const gapProposals = []; // { ref, question, parentId, kind, relation, statedIndex }
   statedQs.forEach((s, i) => {
-    if (s.kind === 'implementation' || s.kind === 'vague') return;
+    // implementation, vague and scope_extension statements are never placed as
+    // gaps (SPEC.md "Stated open questions"; F3).
+    if (s.kind === 'implementation' || s.kind === 'vague' || s.kind === 'scope_extension') return;
     const d = byRef.get(`S${i}`);
     if (!d || d.decision !== 'place_under' || !d.target_id) return;
     const target = getNode(graph, d.target_id);

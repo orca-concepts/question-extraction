@@ -92,7 +92,7 @@ test('response handling strips fences and merges tool-filled fields', async () =
   assert.equal(record.paper_doi, '10.1234/supplied');
   assert.equal(record.input_type, 'abstract');
   assert.equal(record.provenance.model, 'test-model');
-  assert.equal(record.provenance.prompt_version, '0.4');
+  assert.equal(record.provenance.prompt_version, '0.5');
   assert.equal(record.provenance.framework_version, '0.3.0');
   assert.equal(record.provenance.run_date, '2026-12-05');
   assert.equal(record.goal_link, 'explicit');

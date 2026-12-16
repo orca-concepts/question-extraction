@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPrompt, loadPromptByName, fillPlaceholders, parsePromptVersion } from '../src/prompts.js';
 
-test('stage 1 declares prompt_version 0.4 and stage 2 declares 0.2', () => {
-  assert.equal(loadPrompt(1).version, '0.4');
+test('stage 1 declares prompt_version 0.5 and stage 2 declares 0.2', () => {
+  assert.equal(loadPrompt(1).version, '0.5');
   assert.equal(loadPrompt(2).version, '0.2');
 });
 
@@ -43,9 +43,9 @@ test('stage 1 prompt (v0.4) covers the central question, stated motivation, and 
   assert.ok(/names the earlier result/i.test(text));
 });
 
-test('review prompt (v0.5) states part-of fit, the grounding test, same_as scope, and merge_closed', () => {
+test('review prompt (v0.6) states part-of fit, the grounding test, same_as scope, and merge_closed', () => {
   const { text, version } = loadPromptByName('review');
-  assert.equal(version, '0.5');
+  assert.equal(version, '0.6');
   assert.ok(/part-of, not kind-of/i.test(text));
   assert.ok(/shared topic\s+is\s+not fit/i.test(text));
   assert.ok(/\*\*Grounding\*\*/.test(text));
@@ -53,17 +53,17 @@ test('review prompt (v0.5) states part-of fit, the grounding test, same_as scope
   assert.ok(/\bsame_as\b/.test(text) && /scope/i.test(text));
 });
 
-test('place prompt (v0.3) states part-of vs kind-of and asks for a relation', () => {
+test('place prompt (v0.4) states part-of vs kind-of and asks for a relation', () => {
   const { text, version } = loadPromptByName('place');
-  assert.equal(version, '0.3');
+  assert.equal(version, '0.4');
   assert.ok(/Part-of, not kind-of/i.test(text));
   assert.ok(/`relation`/.test(text));
   assert.ok(/\{\{STATED_MOTIVATION\}\}/.test(text));
 });
 
-test('notes prompt (v0.2) carries the four check outcomes and asks for per-child checks', () => {
+test('notes prompt (v0.3) carries the four check outcomes and asks for per-child checks', () => {
   const { text, version } = loadPromptByName('notes');
-  assert.equal(version, '0.2');
+  assert.equal(version, '0.3');
   for (const outcome of ['expected', 'new_route', 'new_aspect', 'conflict']) {
     assert.ok(new RegExp(`\`${outcome}\``).test(text), `names the ${outcome} outcome`);
   }
@@ -71,9 +71,9 @@ test('notes prompt (v0.2) carries the four check outcomes and asks for per-child
   assert.ok(/first note/i.test(text) && /checks nothing/i.test(text));
 });
 
-test('restructure prompt (v0.3) has the Accumulated surprise item and the surprise block', () => {
+test('restructure prompt (v0.4) has the Accumulated surprise item and the surprise block', () => {
   const { text, version } = loadPromptByName('restructure');
-  assert.equal(version, '0.3');
+  assert.equal(version, '0.4');
   assert.ok(/Accumulated surprise/.test(text));
   assert.ok(/\{\{SURPRISE\}\}/.test(text));
   assert.ok(/where to look, not what to change/i.test(text));

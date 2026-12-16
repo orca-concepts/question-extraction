@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.2
+prompt_version: 0.3
 stage: notes
 framework: Closed Question Extraction Framework
 ---
@@ -41,6 +41,11 @@ The last three are **surprises**. Give each check a `child` (its id), an
 `outcome`, the `aspect` it concerns (a short name), and a one-sentence `reason`
 on what was or was not expected. Check **only** the marked children: do not check
 a child that is not marked, and do not leave a marked child out.
+
+Only **closed children** and **changed child goals** are ever marked. **Gap
+questions are not checked** — a gap states what an author or the tool *expects* is
+still missing, not evidence the goal has received — so a gap child is never marked
+and never gets a check.
 
 If the context marks no children (this is the goal's **first note**, or nothing
 has changed), return `checks: []` and simply write the note. A first note sets the

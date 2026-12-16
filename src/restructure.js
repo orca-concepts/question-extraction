@@ -63,6 +63,21 @@ function notesBlock(graph, notes) {
 
 const quote = (node) => (node ? `"${node.question}"` : '(missing)');
 
+// The set of paper ids behind an intermediate's selected closed children: the
+// union of those children's answer paper ids. An intermediate whose closed
+// children all come from one paper fails the Breadth test (SPEC.md "Decision
+// tests > Breadth"; F1). An intermediate selecting no closed children (it groups
+// open children) is not subject to this check.
+function intermediatePaperIds(graph, p) {
+  const closedChildren = (p.child_ids || [])
+    .map((id) => getNode(graph, id))
+    .filter((n) => n && n.kind === 'closed');
+  if (closedChildren.length === 0) return null;
+  const papers = new Set();
+  for (const c of closedChildren) for (const a of c.answers || []) papers.add(a.paper_id);
+  return papers;
+}
+
 // Turn a restructure proposal into a self-review proposal, or null if the ids it
 // references are not in the graph (such a proposal is skipped, not reviewed).
 function toReviewProposal(graph, p, ref) {
@@ -217,12 +232,30 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
     proposals.forEach((p, i) => {
       const ref = `R${i}`;
       const rp = toReviewProposal(graph, p, ref);
-      if (rp) {
-        reviewProps.push(rp);
-        propByRef.set(ref, p);
-      } else {
+      if (!rp) {
         logger.error(`Restructure proposal ${ref} (${p.kind}) references missing nodes; skipping.`);
+        return;
       }
+      // Breadth pre-check (F1): reject, before review, any intermediate whose
+      // selected closed children all come from one paper (a goal named after one
+      // paper). `toReviewProposal` has already normalized p.child_ids.
+      if (p.kind === 'intermediate') {
+        const papers = intermediatePaperIds(graph, p);
+        if (papers && papers.size <= 1) {
+          recordRejection(graph, {
+            proposedQuestion: describeProposal(p),
+            failedTest: 'breadth',
+            reason: 'An intermediate over closed questions from a single paper is a goal named after that one paper.',
+            nodeIds: nodeIdsOf(p).filter((id) => getNode(graph, id)),
+            step: 'restructure',
+            category: 'goal'
+          });
+          rejected += 1;
+          return;
+        }
+      }
+      reviewProps.push(rp);
+      propByRef.set(ref, p);
     });
 
     const verdicts = await reviewProposals({

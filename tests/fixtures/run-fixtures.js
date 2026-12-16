@@ -49,6 +49,45 @@ export const PAPER = {
   processed: true
 };
 
+// A second paper, published later, so placement runs it after the first. Its
+// questions land under the same goal (o2); one of them joins the intermediate so
+// that the intermediate gathers closed questions from two papers (the F1 breadth
+// test — a single-paper intermediate is rejected before review).
+export const STAGE1_2 = {
+  paper_doi: 'arXiv:2501.00020',
+  input_type: 'full_text',
+  provenance: { model: 'm', prompt_version: '0.5', framework_version: '0.3.0', run_date: '2026-12-05' },
+  goal_link: 'explicit',
+  stated_motivation: { statement: 'Whether sparse autoencoders transfer across model families.', cites_seed_review: false },
+  questions: [
+    { question: 'Do sparse autoencoders recover monosemantic features in a 6-layer transformer?', answer: 'Mostly.', central: true, answer_type: 'direct', evidence_anchor: 'R1', confidence: 'high', review_status: 'proposed' },
+    { question: 'Do sparse-autoencoder features transfer between two model families?', answer: 'Partly.', central: false, answer_type: 'partial', evidence_anchor: 'R2', confidence: 'medium', review_status: 'proposed' }
+  ],
+  stated_open_questions: [],
+  verification: [
+    { question: 'Do sparse autoencoders recover monosemantic features in a 6-layer transformer?', status: 'faithful' },
+    { question: 'Do sparse-autoencoder features transfer between two model families?', status: 'faithful' }
+  ]
+};
+
+export const PAPER2 = {
+  id: 'arxiv-2501.00020',
+  arxiv_id: '2501.00020',
+  title: 'Sparse autoencoder features across model families',
+  abstract: 'We test sparse autoencoders on larger and different transformers.',
+  authors: ['B. Researcher'],
+  published: '2025-03-01',
+  primary_category: 'cs.LG',
+  url: 'https://arxiv.org/abs/2501.00020',
+  screen: 'in_scope',
+  screen_reason: 'decomposition method',
+  text_status: 'full_text',
+  input_type: 'full_text',
+  text_path: 'cache/arxiv-2501.00020.txt',
+  char_count: 1000,
+  processed: true
+};
+
 const PLACE = {
   decisions: [
     { ref: 'C0', decision: 'place_under', target_id: 'o2', reason: 'a sparse dictionary learning result' },
@@ -59,12 +98,14 @@ const PLACE = {
 };
 
 const MERGED_QUESTION = 'How well do sparse autoencoders recover monosemantic features in small transformers?';
-const INTERMEDIATE_QUESTION = 'How does dictionary size affect a sparse autoencoder reconstruction?';
+const INTERMEDIATE_QUESTION = 'How do sparse autoencoders behave as model and dictionary size grow?';
 
 const RESTRUCTURE = {
   proposals: [
     { kind: 'merge_closed', parent_id: 'o2', question: MERGED_QUESTION, child_ids: ['c1', 'c2'], rationale: 'same paper, same goal (divergence test)' },
-    { kind: 'intermediate', parent_id: 'o2', question: INTERMEDIATE_QUESTION, child_ids: ['c3', 'c4'], rationale: 'a narrower shared goal that exposes the size sweep' }
+    // The intermediate gathers c3 (paper 1) and c5 (paper 2), so it spans two
+    // papers and passes the F1 breadth pre-check.
+    { kind: 'intermediate', parent_id: 'o2', question: INTERMEDIATE_QUESTION, child_ids: ['c3', 'c5'], rationale: 'a narrower shared goal spanning two papers' }
   ]
 };
 
@@ -80,8 +121,9 @@ export function setupRunFixture(dir) {
   config.budgets.max_generated_gaps = 1;
   writeJsonAtomic(paths.config, config);
 
-  writeJsonAtomic(paths.papers, { papers: [PAPER] });
+  writeJsonAtomic(paths.papers, { papers: [PAPER, PAPER2] });
   writeFileAtomic(join(paths.stage1Dir, 'arxiv-2501.00010.stage1.json'), JSON.stringify(STAGE1));
+  writeFileAtomic(join(paths.stage1Dir, 'arxiv-2501.00020.stage1.json'), JSON.stringify(STAGE1_2));
 
   const graph = createGraph({
     name: 'run',

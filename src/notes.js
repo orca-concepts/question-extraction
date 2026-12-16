@@ -50,20 +50,25 @@ function papersBehind(graph, node, seen = new Set()) {
   return [...ids];
 }
 
-// Which children the note should check: those new since the previous note (ids
-// not in its `updated.child_ids`), and child goals whose own note has changed
-// since this goal last saw it (`child_goal_revisions`). Returns id -> tag.
-// A goal's first note (no previous note) checks nothing.
-function markedChildren(graph, goal, prevNote, notes) {
+// Which children the note should check (SPEC.md "Prediction and surprise >
+// Check"; F4): new **closed** children (ids not in the previous note's
+// `updated.child_ids`), and child **goals** whose own note has changed since this
+// goal last saw it (`child_goal_revisions`). **Gap children are never marked or
+// checked** — they state what authors or the tool expect, not evidence. Returns
+// id -> tag. A goal's first note (no previous note) checks nothing.
+export function markedChildren(graph, goal, prevNote, notes) {
   const marked = new Map();
   if (!prevNote) return marked;
   const prevChildIds = new Set((prevNote.updated && prevNote.updated.child_ids) || []);
   const prevRevs = prevNote.child_goal_revisions || {};
   for (const k of childrenOf(graph, goal.id)) {
-    if (!prevChildIds.has(k.id)) {
-      marked.set(k.id, 'NEW');
+    if (k.kind === 'closed') {
+      if (!prevChildIds.has(k.id)) marked.set(k.id, 'NEW');
       continue;
     }
+    // A child goal (non-gap open node): marked when its revision has moved since
+    // this goal last saw it (a new child goal with a note counts as changed from
+    // revision 0). Gap children fall through and are never marked.
     if (k.kind === 'open' && !isGap(graph, k)) {
       const current = (notes[k.id] && notes[k.id].revision) || 0;
       const seen = prevRevs[k.id] || 0;

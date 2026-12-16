@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.5. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.6. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -81,6 +81,7 @@ Every change to the graph passes these tests. The tests are applied by the model
 | Fit | Any placement | Answering the child contributes to the parent's goal (part-of, not kind-of), and the node's `relation` states that contribution as a partial answer. Shared topic alone is not fit. |
 | Gap gain | New open questions, intermediate questions | The node makes at least one gap visible that was not visible from its parent's existing children. |
 | Meaningfulness | Every new open question | A researcher in the field would plausibly find it a worthwhile goal to pursue, not a relabeling of something already in the graph. |
+| Breadth | New open questions, intermediate questions | The goal is an aim that work beyond one paper could serve. Its wording names no method, model, dataset or testbed that only one paper uses, and an intermediate question does not gather closed questions that all come from one paper. |
 | Novelty | Generated gap questions | No closed question in the graph already answers it, and the seed review does not already state it in the same terms. |
 | Grounding | Generated gap questions | The gap names its type and the nodes or papers it rests on (see "Generated questions and self-review"), and those nodes or papers actually show what the gap claims. |
 | Actionability | Gap questions | A research project could plausibly take it on, either directly (as a future closed question) or by decomposing it further. |
@@ -108,6 +109,7 @@ Each run reports these, so that successive runs can be compared.
 | Gap types | Gap exposure | Accepted gap questions by type |
 | Surprise | Interest | Share of checked children by outcome (expected, new route, new aspect, conflict), and the goals with the most accumulated surprise |
 | Top-level surprise | Interest | Unplaced closed questions, grouped, with the candidate root questions proposed for them |
+| Single-paper goals | Interest | Share of open questions whose closed descendants all come from one paper |
 
 ## Definition of a closed question
 
@@ -144,10 +146,11 @@ Papers also state what they did not answer. These statements are recorded during
 | `dependency` | Says one question must be answered before another | "Before X can be addressed, we first need to know Y." |
 | `vague` | Calls for more work without a specific question | "More research is needed." |
 | `implementation` | Names a follow-up that only concerns the paper's own implementation | "A larger calibration set might reduce the error further." |
+| `scope_extension` | Asks whether the paper's own method or result holds at larger scale, or on other models, datasets or tasks | "Future work should test whether our method scales to larger models." |
 
-Each stated open question is rewritten to the writing rules (except `vague` ones, which are recorded as stated) and kept with its evidence anchor. `dependency` statements are a researcher stating a parent-child relationship in their own words, and are used when placing questions. `vague` statements are recorded only for the metrics.
+Each stated open question is rewritten to the writing rules (except `vague` ones, which are recorded as stated) and kept with its evidence anchor. The rewrite uses no name the paper coined for its own method, model or benchmark. `dependency` statements are a researcher stating a parent-child relationship in their own words, and are used when placing questions. `vague` statements are recorded only for the metrics.
 
-Not every stated open question belongs in the graph. A follow-up that only concerns the paper's own implementation (a hyperparameter to try, a larger calibration set, an estimator to swap in) is recorded as `implementation` and never placed. A stated open question enters the graph as a gap question only if it passes the novelty, meaningfulness and actionability tests in self-review: a researcher outside the paper's team would plausibly take it up.
+Not every stated open question belongs in the graph. A follow-up that only concerns the paper's own implementation (a hyperparameter to try, a larger calibration set, an estimator to swap in) is recorded as `implementation` and never placed. A follow-up that asks whether the paper's own method or result holds more widely is recorded as `scope_extension` and never placed either: whether a result generalizes is a gap worth stating only where it matters for a goal, which the gap step judges with the whole goal in view. A stated open question enters the graph as a gap question only if it passes the novelty, meaningfulness and actionability tests in self-review: a researcher outside the paper's team would plausibly take it up.
 
 Extraction also records whether the paper explicitly connects its work to a larger goal (`goal_link`: `explicit`, `vague` or `none`).
 
@@ -159,7 +162,7 @@ Extract as many closed questions as pass all three tests below, and merge any tw
 2. **Search test.** A researcher could plausibly look for this question on its own, without knowing this paper exists.
 3. **Divergence test.** This question would plausibly be filed under a different open question than every other question extracted from the paper.
 
-The divergence test is the core rule, and it is the paper-level form of the gap-gain test. In practice: write down, for each candidate, the goal it serves; candidates that serve the same goal are merged into one question, broad enough to cover their shared evidence and still scoped to what the paper tested. Results that vary one setting of the same experiment (a layer, a dictionary size, a sparsity level, a baseline) are one question, with the variation described in the answer. The reason to split a paper into several questions is that its parts advance different goals. If two candidates would always be filed together, splitting them adds clutter without making the paper reachable from anywhere new, so they become one question.
+The divergence test is the core rule, and it is the paper-level form of the gap-gain test. In practice: write down, for each candidate, the goal it serves; candidates that serve the same goal are merged into one question, broad enough to cover their shared evidence and still scoped to what the paper tested. Results that vary one setting of the same experiment (a layer, a dictionary size, a sparsity level, a baseline) are one question, with the variation described in the answer. The same holds for the parts of one contribution: a method's design choices, ablations and hyperparameter studies, and repeats of a test on further models, datasets or settings, belong to the question about that method or finding. A paper with more than three candidates after merging rechecks every pair, and keeps two questions apart only when it can name the two different goals they serve. The reason to split a paper into several questions is that its parts advance different goals. If two candidates would always be filed together, splitting them adds clutter without making the paper reachable from anywhere new, so they become one question.
 
 This rule avoids both common failures:
 
@@ -174,7 +177,7 @@ Authors know best what their paper is for, and the graph should not contradict t
 
 - **Central question.** Exactly one closed question is marked as the paper's central contribution: the one that matches the main claim of its abstract. It is listed first.
 - **Stated motivation.** The open problem the paper says it addresses, in one sentence, and whether it cites the seed review for it. Placement treats this as strong evidence for where the central question belongs.
-- **Answer verification.** After extraction, a separate pass compares each answer with the paper's text at its evidence anchor. An answer that drops the paper's conditions or hedges is corrected; an answer the text does not support is removed and recorded. The pass never adds new questions.
+- **Answer verification.** After extraction, a separate pass compares each answer with the paper's text at its evidence anchor. An answer that drops the paper's conditions or hedges is corrected; an answer the text does not support is removed and recorded. A correction changes only what was wrong and keeps the answer within the writing rules: one or two sentences in the field's plain terms, with no labels, identifiers or table references taken from the paper. The pass never adds new questions.
 
 ## Writing rules
 
@@ -202,6 +205,8 @@ Further conventions:
 - **A goal, not a topic.** "How can X be achieved?" or "What determines X?", never a noun phrase such as "X methods".
 - **An abstraction, not a list.** Never a conjunction of its children.
 - **Broad enough to leave room, specific enough to group.** An open question should sit at a level comparable to a section of a review article: it surveys what has been done toward one aim and suggests what is left. If every plausible child is already present, it is too narrow; if its children share nothing but a field, it is too broad.
+- **Named by aim, not by method.** No method, model, dataset or testbed name that only one paper uses. "How can SAE latents be grounded in their effect on the model's output?", not "Does gradient-aware TopK selection yield steerable latents?" (the breadth test).
+- **One question, one sentence.** No second question joined by "and", and no follow-up sentence.
 - **Stable wording.** Reword an open question only when its meaning has changed, because its children are filed against that meaning.
 
 ## Graph shape
@@ -250,7 +255,7 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as 
 4. **Place.** For each closed question, in this order:
    1. If the graph already holds the same closed question, add the paper as another answer to it. "Same" requires the same meaning and compatible scope: if the papers tested different model families, scales or settings in a way the question's wording would hide, the questions stay separate siblings.
    2. Otherwise, place it under the most specific open question it fits.
-   3. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain and meaningfulness tests in self-review. If the proposal is rejected, place the closed question directly under that ancestor.
+   3. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain, meaningfulness and breadth tests in self-review. If the proposal is rejected, place the closed question directly under that ancestor.
    4. If no ancestor fits at all, hold the closed question as unplaced.
    When several of a paper's questions would need the same new open question, it is proposed once and all of them go under it if it is accepted.
    Stated open questions are placed the same way, as gap questions, if they pass self-review (see "Stated open questions").
@@ -258,15 +263,15 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as 
    Goal notes are refreshed every `refresh_every_papers` papers during placement (step 5), so each batch of papers is placed and checked against a current expectation.
 5. **Update goal notes and check predictions.** Refresh the notes of goals whose children changed, classify each new child against the previous note, and pass surprise upward (see "Prediction and surprise").
 6. **Source.** For open questions below `fan_out_min` with no stated gaps, search outside the corpus for papers that answer questions under that goal, within the run's time window and sourcing budget. Found papers go through steps 2 to 5.
-7. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Goals whose accumulated surprise has reached `surprise_threshold` are examined first, because their structure is most likely out of date. Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
-8. **Generate gaps.** For each open question, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent.
+7. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Goals whose accumulated surprise has reached `surprise_threshold` are examined first, because their structure is most likely out of date. Closed questions from one paper that sit together are merged into one question when they serve one goal, or left where they are; they never get an intermediate question of their own (the breadth test). Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
+8. **Generate gaps.** For each open question with at least one closed question beneath it (at any depth), propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent.
 9. **Report.** Write the metrics, the unplaced questions (grouped, with candidate roots; see "Prediction and surprise"), the rejected proposals and their reasons, and a readable outline of the graph.
 
 ## Generated questions and self-review
 
 The framework allows the model to pose its own open questions, because the purpose of the graph is to show what is missing. Generated questions are held to a higher bar than extracted ones.
 
-**Generating.** A gap question is generated in the context of one parent: the parent, its goal note, its children with their answers, its own parent, and any stated open questions already placed there. Each proposed gap names its type and the nodes or papers it rests on:
+**Generating.** Gaps are generated only under open questions with at least one closed question beneath them, at any depth. An open question with nothing answered beneath it is already shown as open in its own right, and a gap generated there would mostly restate it. A gap question is generated in the context of one parent: the parent, its goal note, its children with their answers, its own parent, and any stated open questions already placed there. Each proposed gap names its type and the nodes or papers it rests on:
 
 | Gap type | What it points at | Rests on |
 | --- | --- | --- |
@@ -279,7 +284,7 @@ The framework allows the model to pose its own open questions, because the purpo
 
 Generalization gaps ("does this hold for larger models?") belong only where a paper's own scope limits make the question consequential for the goal, not as a default.
 
-**Self-review.** A separate model pass, given the same context but not the generator's reasoning, judges each proposal against the novelty, grounding, actionability, meaningfulness and fit tests, and states whether it would likely yield valuable results. It accepts or rejects each proposal with a one-sentence reason. The same review pass judges proposed intermediate questions, new open questions and merges.
+**Self-review.** A separate model pass, given the same context but not the generator's reasoning, judges each proposal against the novelty, grounding, actionability, meaningfulness and fit tests, and states whether it would likely yield valuable results. It also checks the open-question writing rules, rejecting a gap that is more than one question or more than one sentence. It accepts or rejects each proposal with a one-sentence reason. The same review pass judges proposed intermediate questions, new open questions and merges.
 
 **Display.** A gap question means that no paper in this graph answers it, not that no one has. Platforms that display gap questions should say so.
 
@@ -306,7 +311,7 @@ The `aspects` list is a hypothesis about the goal, marked as provisional and rev
 
 A goal's note is an expectation: its ideal and aspects say what the goal's children should provide. The graph learns by checking each arriving paper against that expectation and revising its structure where the expectation keeps failing. The design follows predictive accounts of concepts, in which higher-level concepts send predictions toward incoming detail and mainly what was not predicted travels back up (Barrett, 2017). One difference is deliberate. A brain treats prediction error as a cost to reduce; a research community treats well-supported error as its most valuable signal. The graph therefore reports surprise prominently instead of smoothing it away.
 
-**Check.** When a goal's note is refreshed, each child added since the previous note is classified against that previous note:
+**Check.** When a goal's note is refreshed, each closed question added beneath it since the previous note, and each child goal whose note has changed, is classified against that previous note. Gap questions are not checked: they state what authors or the tool expect, not evidence.
 
 | Outcome | The new child… |
 | --- | --- |
@@ -386,7 +391,7 @@ Each paper produces one record holding the paper's identifier, its closed questi
 | `questions[].confidence` | Question | Yes | `low`, `medium` or `high` |
 | `questions[].review_status` | Question | Yes | `proposed`, `author_confirmed`, `editor_confirmed`, `edited`, `rejected` |
 | `stated_open_questions[].question` | Stated | Yes | The rewritten question, or the statement as written for `vague` |
-| `stated_open_questions[].kind` | Stated | Yes | `explicit`, `future_work`, `dependency`, `vague`, `implementation` |
+| `stated_open_questions[].kind` | Stated | Yes | `explicit`, `future_work`, `dependency`, `vague`, `implementation`, `scope_extension` |
 | `stated_open_questions[].depends_on` | Stated | No | For `dependency`: the question that must be answered first |
 | `stated_open_questions[].evidence_anchor` | Stated | Yes | Where the paper states it |
 

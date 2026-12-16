@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.3
+prompt_version: 0.4
 stage: restructure
 framework: Closed Question Extraction Framework
 ---
@@ -39,11 +39,14 @@ Shape bounds for this run: **{{SHAPE}}**
 - **Near-duplicate goals.** When two open questions state the same goal in
   different words, propose a **merge** of one into the other.
 - **Same-paper siblings.** When several closed questions from the **same paper**
-  sit under one parent, either (a) group them under an **intermediate** question
-  that passes the gap-gain test, or (b) **merge** them into one closed question
-  (`merge_closed`) when they serve the same goal (the divergence test, applied
-  against the actual graph) — the merged question is broad enough to cover their
-  shared evidence and still scoped to what the paper tested.
+  sit together under one parent, either **merge** them into one closed question
+  (`merge_closed`) when they serve one goal (the divergence test, applied against
+  the actual graph — the merged question is broad enough to cover their shared
+  evidence and still scoped to what the paper tested), or **leave them where they
+  are**. **Never propose an intermediate for them**: an intermediate that gathers
+  closed questions from only one paper is a goal named after that one paper, which
+  fails the **Breadth** test. An **intermediate must gather closed questions from
+  at least two papers**.
 - **Misplacements.** When a closed question fits a sibling or cousin goal better
   than its current parent (for example a sparse-autoencoder study filed under a
   dimensionality-reduction goal), propose a **move**, and state the **corrected
@@ -54,6 +57,9 @@ Shape bounds for this run: **{{SHAPE}}**
 Gap gain and shape come first: a change must expose a gap that was not visible
 before, and must keep the graph within its bounds or move it toward them. A merge
 of closed siblings must satisfy the divergence test (they truly share one goal).
+An intermediate must pass **Breadth**: it gathers closed questions from at least
+two papers, and names no method, model, dataset or testbed that only one paper
+uses.
 
 {{FEEDBACK}}
 

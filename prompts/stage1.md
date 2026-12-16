@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.4
+prompt_version: 0.5
 stage: 1
 framework: Closed Question Extraction Framework
 ---
@@ -72,6 +72,15 @@ variation described in the answer; never one question per setting. A paper that
 measures the same property under six conditions yields one closed question, not
 six.
 
+The **parts of one contribution** belong to the question about that method or
+finding, not to questions of their own: a method's **design choices, ablations
+and hyperparameter studies**, and **repeats of a test on further models, datasets
+or settings**, are all part of the one question about that method or finding.
+
+A paper with **more than three candidates after merging** should recheck **every
+pair** and keep two apart **only when it can name the two different goals they
+serve**. If you cannot name two distinct goals, the two are one question.
+
 The reason to split a paper into several questions is that its parts advance
 **different** goals. If two candidates would always be filed under the same goal,
 splitting them adds clutter without making the paper reachable from anywhere new,
@@ -142,18 +151,27 @@ the `questions` list.
 | `dependency` | Says one question must be answered before another | "Before X can be addressed, we first need to know Y." |
 | `vague` | Calls for more work without a specific question | "More research is needed." |
 | `implementation` | Names a follow-up that only concerns the paper's own implementation | "A larger calibration set might reduce the error further." |
+| `scope_extension` | Asks whether the paper's own method or result holds at larger scale, or on other models, datasets or tasks | "Future work should test whether our method scales to larger models." |
 
 Rewrite each stated open question to the same writing rules as closed questions
 (self-contained, scoped, neutral, plain terms) — **except `vague` ones**, which
-you record as the paper states them. For a `dependency`, put the question that
-must be answered first in `depends_on`. Keep an `evidence_anchor` for each (where
-the paper states it, usually its discussion or future-work section). If the paper
-states none, return an empty list.
+you record as the paper states them. The rewrite uses **no name the paper coined
+for its own method, model or benchmark**. For a `dependency`, put the question
+that must be answered first in `depends_on`. Keep an `evidence_anchor` for each
+(where the paper states it, usually its discussion or future-work section). If the
+paper states none, return an empty list.
 
 Use `implementation` for a follow-up that only concerns this paper's own
 implementation — a hyperparameter to try, a larger calibration set, an estimator
 to swap in. These are recorded for completeness but never added to the graph as
 gaps, so do not strain to make them sound general: mark them `implementation`.
+
+Use `scope_extension` for a follow-up that asks whether this paper's **own method
+or result holds more widely** — at larger scale, or on other models, datasets or
+tasks ("Future work should test whether our method scales to larger models"). Like
+`implementation`, these are recorded but **never placed as gaps**: whether a
+result generalizes is worth stating only where it matters for a goal, which the
+gap step judges with the whole goal in view.
 
 ## The paper's own framing
 

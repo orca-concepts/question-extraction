@@ -52,13 +52,14 @@ test('qx run drives place, restructure (grouping + same-paper merge), gaps (cap)
     assert.equal(c1.status, `merged_into:${merged.id}`);
     assert.equal(c2.status, `merged_into:${merged.id}`);
 
-    // restructure grouped c3, c4 under a new intermediate (partial grouping that
-    // leaves o2 with other children).
+    // restructure grouped c3 (paper 1) and c5 (paper 2) under a new intermediate:
+    // a partial grouping that spans two papers (so it passes the breadth test) and
+    // leaves o2 with other children.
     const inter = graph.nodes.find((n) => n.question === RUN_FIXTURE.INTERMEDIATE_QUESTION);
     assert.ok(inter, 'an intermediate goal exists');
     assert.equal(inter.origin, 'restructure');
     const interKids = childrenOf(graph, inter.id).map((n) => n.id).sort();
-    assert.deepEqual(interKids, ['c3', 'c4']);
+    assert.deepEqual(interKids, ['c3', 'c5']);
     const o2Kids = childrenOf(graph, 'o2').map((n) => n.id);
     assert.ok(o2Kids.includes(merged.id) && o2Kids.includes(inter.id), 'o2 keeps the merged node and the intermediate');
 
@@ -83,9 +84,12 @@ test('qx run drives place, restructure (grouping + same-paper merge), gaps (cap)
 test('qx run stops cleanly at a cost budget and resumes to completion', async () => {
   const { base, dir } = setup();
   try {
-    // Tighten the budget so place's one call is allowed but restructure's is not.
+    // Tighten the budget so place's two calls (one per paper) are allowed but
+    // restructure's is not. Each place call costs ~0.0007; 0.0010 lets both
+    // through (the second checks a total of 0.0007) and stops before restructure
+    // (a total of 0.0014).
     const config = readConfig(dir);
-    config.budgets.max_cost_usd = 0.0005;
+    config.budgets.max_cost_usd = 0.0010;
     writeJsonAtomic(runPaths(dir).config, config);
 
     const first = await runAll({

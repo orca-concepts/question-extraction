@@ -14,6 +14,39 @@ function feedbackBlock(text) {
   return text ? `## Owner guidance\n\n${text}\n` : '';
 }
 
+// Does the goal have at least one closed question beneath it, at any depth?
+// (SPEC.md "Generated questions and self-review"; F5.) A goal with nothing
+// answered beneath it is already open in its own right, so no gap is generated.
+function hasClosedDescendant(graph, goalId, seen = new Set()) {
+  if (seen.has(goalId)) return false;
+  seen.add(goalId);
+  for (const k of childrenOf(graph, goalId)) {
+    if (k.kind === 'closed') return true;
+    if (k.kind === 'open' && hasClosedDescendant(graph, k.id, seen)) return true;
+  }
+  return false;
+}
+
+// A generated gap must be one question in one sentence (SPEC.md "Writing rules >
+// Open questions"; F5): no second question (more than one "?"), and no second
+// sentence (a full stop, exclamation or question mark followed by a space and a
+// capital letter before the end).
+// Full stops that are not sentence ends: common abbreviations (whose trailing
+// full stop is followed by a capital) and decimals (a full stop between digits).
+// Masked before the second-sentence check so "e.g. GPT-2" or "vs. TopK" is not
+// mistaken for two sentences.
+const ABBREVIATIONS = /\b(?:e\.g|i\.e|vs|cf|etc|et al|approx|fig|eq|no)\./gi;
+
+function violatesWriting(text) {
+  const s = String(text || '');
+  if ((s.match(/\?/g) || []).length > 1) return true;
+  const masked = s
+    .replace(ABBREVIATIONS, (m) => m.replace(/\./g, '·'))
+    .replace(/(\d)\.(\d)/g, '$1·$2');
+  if (/[.!?]\s+[A-Z]/.test(masked)) return true;
+  return false;
+}
+
 // A readable context block for one goal: the goal, its ideal, its parent, its
 // children with answer types, any gaps already placed there, and — when one has
 // been written — its goal note. Shared by gaps and sourcing.
@@ -63,8 +96,16 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
   let generated = 0;
   let rejected = 0;
   let skipped = 0;
+  let skippedNothingBeneath = 0;
   try {
     for (const goal of goals) {
+      // Skip goals with no closed question beneath them at any depth: a gap there
+      // would mostly restate the goal (SPEC.md "Generated questions and
+      // self-review"; F5).
+      if (!hasClosedDescendant(graph, goal.id)) {
+        skippedNothingBeneath += 1;
+        continue;
+      }
       const existing = childrenOf(graph, goal.id).filter(
         (c) => c.kind === 'open' && c.origin === 'generated' && isGap(graph, c)
       ).length;
@@ -106,6 +147,20 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
       const knownIds = new Set([...graph.nodes.map((n) => n.id), ...graph.papers.map((p) => p.id)]);
       const candidates = [];
       for (const g of rawCandidates) {
+        // Reject a gap that breaks the one-question, one-sentence writing rule
+        // before it reaches the reviewer (SPEC.md "Writing rules"; F5).
+        if (violatesWriting(g.question)) {
+          recordRejection(graph, {
+            proposedQuestion: g.question,
+            failedTest: 'writing',
+            reason: 'A gap must be one question in one sentence (no second question or follow-up sentence).',
+            nodeIds: [goal.id],
+            step: 'gaps',
+            category: 'generated_gap'
+          });
+          rejected += 1;
+          continue;
+        }
         const missing = (g.grounds || []).filter((id) => !knownIds.has(id));
         if (missing.length) {
           recordRejection(graph, {
@@ -188,12 +243,15 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
     if (err instanceof BudgetReachedError) {
       writeJsonAtomic(graphPath, graph);
       logger.error(err.message);
-      return { stopped: true, generated, rejected, skipped, graph };
+      return { stopped: true, generated, rejected, skipped, skipped_nothing_beneath: skippedNothingBeneath, graph };
     }
     throw err;
   }
 
   writeJsonAtomic(graphPath, graph);
-  logger.log(`Gaps: generated ${generated}, rejected ${rejected}; ${skipped} goal(s) already at the cap.`);
-  return { stopped: false, generated, rejected, skipped, graph };
+  logger.log(
+    `Gaps: generated ${generated}, rejected ${rejected}; ${skipped} goal(s) already at the cap, ` +
+      `${skippedNothingBeneath} skipped, nothing answered beneath.`
+  );
+  return { stopped: false, generated, rejected, skipped, skipped_nothing_beneath: skippedNothingBeneath, graph };
 }

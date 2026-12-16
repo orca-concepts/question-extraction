@@ -4,6 +4,22 @@ import { summarizeUsage } from './usage.js';
 import { childrenOf, isGap, depthOf } from './graph.js';
 import { QxError } from './errors.js';
 
+// The set of paper ids among a goal's closed descendants, at any depth. Used for
+// the Single-paper goals metric (SPEC.md "Metrics > Single-paper goals"; F7).
+function closedDescendantPaperIds(graph, goalId, seen = new Set()) {
+  if (seen.has(goalId)) return new Set();
+  seen.add(goalId);
+  const papers = new Set();
+  for (const k of childrenOf(graph, goalId)) {
+    if (k.kind === 'closed') {
+      for (const a of k.answers || []) papers.add(a.paper_id);
+    } else if (k.kind === 'open') {
+      for (const p of closedDescendantPaperIds(graph, k.id, seen)) papers.add(p);
+    }
+  }
+  return papers;
+}
+
 // Compute every metric in SPEC.md "The objective > Metrics", plus run totals.
 export function computeReport(dir) {
   const config = readConfig(dir);
@@ -93,7 +109,7 @@ export function computeReport(dir) {
     .filter((c) => (c.answers || []).length >= 2)
     .map((c) => ({ question: c.question, answer_types: c.answers.map((a) => a.answer_type) }));
 
-  const statedByKind = { explicit: 0, future_work: 0, dependency: 0, vague: 0 };
+  const statedByKind = { explicit: 0, future_work: 0, dependency: 0, vague: 0, implementation: 0, scope_extension: 0 };
   let statedTotal = 0;
   const statedPerPaper = {};
   // Verification outcomes over placed papers (SPEC.md "The paper's own framing").
@@ -110,6 +126,26 @@ export function computeReport(dir) {
     }
   }
   const vagueShare = statedTotal ? statedByKind.vague / statedTotal : 0;
+
+  // Single-paper goals (SPEC.md "Metrics > Single-paper goals"; F7): among active
+  // goals with at least one closed descendant, those whose closed descendants all
+  // come from one paper. Reported as a share of goals with a closed descendant.
+  const singlePaperGoalsList = [];
+  let goalsWithClosed = 0;
+  for (const g of goals) {
+    const papers = closedDescendantPaperIds(graph, g.id);
+    if (papers.size === 0) continue;
+    goalsWithClosed += 1;
+    if (papers.size === 1) {
+      singlePaperGoalsList.push({ id: g.id, question: g.question, paper_id: [...papers][0] });
+    }
+  }
+  const singlePaperGoals = {
+    count: singlePaperGoalsList.length,
+    goals_with_closed: goalsWithClosed,
+    share: goalsWithClosed ? singlePaperGoalsList.length / goalsWithClosed : 0,
+    goals: singlePaperGoalsList
+  };
 
   // Surprise (SPEC.md "Metrics > Surprise"): outcome shares summed over every
   // goal's cumulative check counts, and the goals with the most accumulated
@@ -164,7 +200,8 @@ export function computeReport(dir) {
     stated_open_questions: { by_kind: statedByKind, total: statedTotal, vague_share: vagueShare, per_paper: statedPerPaper },
     verification,
     gap_types: gapTypes,
-    surprise: { by_outcome: surpriseCounts, total: surpriseTotal, shares: surpriseShares }
+    surprise: { by_outcome: surpriseCounts, total: surpriseTotal, shares: surpriseShares },
+    single_paper_goals: singlePaperGoals
   };
 
   return { run: graph.run, totals, metrics, top_surprise: topSurprise, root_candidates: rootCandidates, config_name: config.name };
@@ -258,6 +295,8 @@ function renderMarkdown(graph, data) {
   L.push(`| Stated gap questions rejected in review | ${rateCell(rr.stated_gap)} |`);
   L.push(`| Generated gap questions rejected in review | ${rateCell(rr.generated_gap)} |`);
   L.push(`| Questions answered by two or more papers | ${metrics.shared_questions.length} |`);
+  const spg = metrics.single_paper_goals;
+  L.push(`| Goals whose answered content all comes from one paper | ${pct(spg.share)} (${spg.count}/${spg.goals_with_closed}) |`);
   const v = metrics.verification;
   L.push(`| Answers verified faithful / corrected / removed | ${v.faithful} / ${v.corrected} / ${v.removed} |`);
   L.push(`| Estimated cost so far | $${round2(totals.cost_total)} |`);
@@ -302,6 +341,21 @@ function renderMarkdown(graph, data) {
       const q = node ? node.question : h.node_ids[0];
       L.push(`- "${q}" — ${h.reason}`);
     }
+  }
+  L.push('');
+
+  // Single-paper goals: active goals whose answered content all comes from one
+  // paper — a sign a goal may really be one paper (SPEC.md "Metrics"; F7).
+  L.push('## Single-paper goals');
+  L.push('');
+  if (spg.count === 0) {
+    L.push('_None — every goal with answers draws on more than one paper._');
+  } else {
+    L.push(
+      `${spg.count} of ${spg.goals_with_closed} goal(s) with answered content (${pct(spg.share)}) ` +
+        'rest on a single paper:'
+    );
+    for (const g of spg.goals) L.push(`- **${g.question}** (${g.id}, only ${g.paper_id})`);
   }
   L.push('');
 
