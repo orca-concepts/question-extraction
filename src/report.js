@@ -147,6 +147,29 @@ export function computeReport(dir) {
     goals: singlePaperGoalsList
   };
 
+  // Answers that break the answer-writing rules (SPEC.md "Writing the answer";
+  // prompts/stage1.md): more than two sentences, or more than 50 words. Measured
+  // over the answers on placed closed questions (active, with a parent).
+  const longAnswersList = [];
+  let placedAnswerTotal = 0;
+  for (const c of closes) {
+    if (!c.parent_ids.length) continue;
+    for (const a of c.answers || []) {
+      placedAnswerTotal += 1;
+      const sentences = countSentences(a.answer || '');
+      const words = countWords(a.answer || '');
+      if (sentences > 2 || words > 50) {
+        longAnswersList.push({ id: c.id, question: c.question, paper_id: a.paper_id, answer: a.answer, sentences, words });
+      }
+    }
+  }
+  const longAnswers = {
+    count: longAnswersList.length,
+    total: placedAnswerTotal,
+    share: placedAnswerTotal ? longAnswersList.length / placedAnswerTotal : 0,
+    answers: longAnswersList.slice(0, 10)
+  };
+
   // Surprise (SPEC.md "Metrics > Surprise"): outcome shares summed over every
   // goal's cumulative check counts, and the goals with the most accumulated
   // surprise. Notes are kept in a separate file, keyed by node id.
@@ -201,7 +224,8 @@ export function computeReport(dir) {
     verification,
     gap_types: gapTypes,
     surprise: { by_outcome: surpriseCounts, total: surpriseTotal, shares: surpriseShares },
-    single_paper_goals: singlePaperGoals
+    single_paper_goals: singlePaperGoals,
+    long_answers: longAnswers
   };
 
   return { run: graph.run, totals, metrics, top_surprise: topSurprise, root_candidates: rootCandidates, config_name: config.name };
@@ -209,6 +233,17 @@ export function computeReport(dir) {
 
 function pct(x) {
   return `${Math.round(x * 100)}%`;
+}
+
+// Word count: non-empty whitespace-separated tokens.
+function countWords(text) {
+  const t = text.trim();
+  return t ? t.split(/\s+/).length : 0;
+}
+
+// Sentence count: pieces separated by runs of sentence-ending punctuation.
+function countSentences(text) {
+  return text.split(/[.!?]+/).map((s) => s.trim()).filter(Boolean).length;
 }
 
 function round2(x) {
@@ -299,6 +334,8 @@ function renderMarkdown(graph, data) {
   L.push(`| Goals whose answered content all comes from one paper | ${pct(spg.share)} (${spg.count}/${spg.goals_with_closed}) |`);
   const v = metrics.verification;
   L.push(`| Answers verified faithful / corrected / removed | ${v.faithful} / ${v.corrected} / ${v.removed} |`);
+  const la = metrics.long_answers;
+  L.push(`| Answers longer than two sentences or 50 words | ${pct(la.share)} (${la.count}/${la.total}) |`);
   L.push(`| Estimated cost so far | $${round2(totals.cost_total)} |`);
   L.push('');
 
@@ -356,6 +393,23 @@ function renderMarkdown(graph, data) {
         'rest on a single paper:'
     );
     for (const g of spg.goals) L.push(`- **${g.question}** (${g.id}, only ${g.paper_id})`);
+  }
+  L.push('');
+
+  // Answers that break the length rule: placed closed questions' answers that run
+  // longer than two sentences or 50 words (SPEC.md "Writing the answer").
+  L.push('## Answers longer than two sentences or 50 words');
+  L.push('');
+  if (la.count === 0) {
+    L.push('_None — every placed answer is within two sentences and 50 words._');
+  } else {
+    L.push(
+      `${la.count} of ${la.total} placed answer(s) (${pct(la.share)}) run longer than two sentences ` +
+        `or 50 words (showing up to ten):`
+    );
+    for (const a of la.answers) {
+      L.push(`- **${a.question}** (${a.paper_id}; ${a.sentences} sentences, ${a.words} words): ${a.answer}`);
+    }
   }
   L.push('');
 

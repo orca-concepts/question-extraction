@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.2
+prompt_version: 0.3
 stage: verify
 framework: Closed Question Extraction Framework
 ---
@@ -28,7 +28,7 @@ the paper answers; remove only when the paper does not answer it.
 A correction **changes only what was wrong** and keeps the answer within the
 answer writing rules:
 
-- **One or two sentences** in the field's **plain terms**.
+- **At most two sentences and about 40 words**, in the field's **plain terms**.
 - **No abbreviations or labels the paper coined** for its own method, model or
   benchmark.
 - **No internal identifiers** (such as latent or neuron numbers).

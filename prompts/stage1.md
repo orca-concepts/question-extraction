@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.5
+prompt_version: 0.6
 stage: 1
 framework: Closed Question Extraction Framework
 ---
@@ -119,6 +119,22 @@ Further conventions:
 - Use a field's existing standard question form where one exists (for example
   population, intervention, comparison and outcome in clinical research).
 
+## Writing the answer
+
+Each `answer` states what the paper found, in the field's plain terms and within a
+strict length:
+
+- **At most two sentences and about 40 words.** Keep the result's conditions and
+  hedges; cut everything else. An answer that runs to three or four sentences is
+  too long.
+- **Spell out abbreviations and labels the paper coined** for its own method,
+  model, benchmark or metric. Write "sparse autoencoders specialized to a
+  subdomain", not "SSAEs"; write out a coined measure in words rather than its
+  acronym. Keep only abbreviations the field uses widely, such as SAE, MLP, L0 or
+  LLM.
+- **No internal identifiers** (such as latent or neuron numbers) and **no table or
+  figure references** in the answer; `evidence_anchor` carries the pointer.
+
 ## Worked example
 
 A hypothetical paper on sleep restriction in adolescent mice yields three closed
@@ -206,7 +222,9 @@ above) and `stated_open_questions` (a list, possibly empty) as above.
 For each closed question, provide:
 
 - `question` — the closed question, following the writing rules above.
-- `answer` — one or two sentences in plain words stating what the paper found.
+- `answer` — what the paper found, following the answer-writing rules above (at
+  most two sentences and about 40 words, coined abbreviations and labels spelled
+  out).
 - `central` — `true` for exactly one question (listed first), `false` otherwise.
 - `answer_type` — one of: `direct`, `partial`, `null`, `method`, `replication`,
   `dispute`, `theoretical`.
@@ -235,6 +253,13 @@ Paper text:
 """
 {{PAPER_TEXT}}
 """
+
+## Final check before returning
+
+Before you return, reread **each** `answer` against the limits above: at most two
+sentences and about 40 words, with abbreviations and labels the paper coined
+spelled out. Shorten any answer that exceeds them, keeping its conditions and
+hedges intact.
 
 ## Output
 

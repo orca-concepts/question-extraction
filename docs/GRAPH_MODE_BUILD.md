@@ -592,6 +592,31 @@ Source of truth: SPEC.md v0.6 ("Decision tests" Breadth row, "Metrics" Single-pa
   the seven prompt versions; the `qx run` fixture gained a second paper so its
   intermediate spans two papers. Full suite: 249 pass.
 
+## Phase G: answer length (fifth-pilot fix)
+
+In the fifth pilot, extracted answers broke the answer-writing rules: they averaged
+47 words, often ran to three or four sentences, and used abbreviations the paper
+coined (GSAEs, SSAEs, AMAD, FVU). This is a prompt-level concretization of SPEC.md's
+existing rule ("Writing the answer" / "Answer verification": one or two sentences in
+the field's plain terms, no coined labels), not a SPEC change.
+
+- *Extraction (`prompts/stage1.md` → `prompt_version: 0.6`).* A "Writing the answer"
+  section states the rule concretely: at most two sentences and about 40 words;
+  spell out abbreviations and labels the paper coined (write "sparse autoencoders
+  specialized to a subdomain", not "SSAEs"), keeping only field-wide abbreviations
+  (SAE, MLP, L0, LLM); no internal identifiers or table/figure references. A final
+  self-check before returning rereads each answer against these limits and shortens
+  it, keeping its conditions and hedges. The version bump re-extracts pilot papers
+  automatically (F3 from Phase D).
+- *Verification (`prompts/verify.md` → `prompt_version: 0.3`).* A `corrected_answer`
+  also stays within at most two sentences and about 40 words.
+- *Report.* The summary adds "Answers longer than two sentences or 50 words" (count
+  and share of placed closed questions' answers) and a short section listing up to
+  ten of them. `metrics.long_answers` in `report.json` carries the figures.
+- *Tests.* The prompt-version checks (stage1 0.6, verify 0.3) are updated;
+  `tests/report-long-answers.test.js` checks that the measure counts a three-sentence
+  answer and a 60-word answer but not a 30-word two-sentence one.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

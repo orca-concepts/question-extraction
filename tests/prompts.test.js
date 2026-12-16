@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPrompt, loadPromptByName, fillPlaceholders, parsePromptVersion } from '../src/prompts.js';
 
-test('stage 1 declares prompt_version 0.5 and stage 2 declares 0.2', () => {
-  assert.equal(loadPrompt(1).version, '0.5');
+test('stage 1 declares prompt_version 0.6 and stage 2 declares 0.2', () => {
+  assert.equal(loadPrompt(1).version, '0.6');
   assert.equal(loadPrompt(2).version, '0.2');
 });
 
