@@ -50,6 +50,12 @@ function buildStatedMotivation(stage1) {
   return `${m.statement} (cites the seed review: ${m.cites_seed_review ? 'yes' : 'no'})`;
 }
 
+// The Orca app stores a question in at most 255 characters; keep a small margin.
+// A proposed open question longer than this is rejected before review, with the
+// failed test `writing`, like the one-question/one-sentence check elsewhere.
+const MAX_QUESTION_CHARS = 250;
+const overLong = (q) => String(q || '').length > MAX_QUESTION_CHARS;
+
 function answerOf(paperId, q) {
   return {
     paper_id: paperId,
@@ -146,14 +152,20 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
   // proposal carries the new goal's relation to its parent (`relation`) and its
   // member closed questions with their own relations, so the reviewer can judge
   // Fit (SPEC.md "Decision tests > Fit": part-of, stated as a relation).
-  const goalProposals = groupList.map((g, gi) => ({
-    ref: `P${gi}`,
-    question: g.question,
-    parentId: g.parentId,
-    kind: 'goal',
-    relation: g.parentRelation,
-    members: g.members.map((i) => ({ question: closedQs[i].question, relation: (byRef.get(`C${i}`) || {}).relation }))
-  }));
+  // Reject, before review, any proposed goal question longer than 250 characters
+  // (the failed `writing` test); it is not sent to the reviewer, and its members
+  // fall back to the proposed parent, exactly as a review rejection does.
+  const goalProposals = groupList
+    .map((g, gi) => ({ g, gi }))
+    .filter(({ g }) => !overLong(g.question))
+    .map(({ g, gi }) => ({
+      ref: `P${gi}`,
+      question: g.question,
+      parentId: g.parentId,
+      kind: 'goal',
+      relation: g.parentRelation,
+      members: g.members.map((i) => ({ question: closedQs[i].question, relation: (byRef.get(`C${i}`) || {}).relation }))
+    }));
   const verdicts = await reviewProposals({
     graph,
     config,
@@ -172,6 +184,20 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
   // proposed parent.
   const goalPlacement = new Map(); // closed index -> { openId } | { fallbackParent }
   groupList.forEach((g, gi) => {
+    // Over-long proposals were kept out of review above: record the writing
+    // rejection and fall the members back to the proposed parent.
+    if (overLong(g.question)) {
+      recordRejection(graph, {
+        proposedQuestion: g.question,
+        failedTest: 'writing',
+        reason: `A proposed goal question must be at most ${MAX_QUESTION_CHARS} characters.`,
+        nodeIds: [g.parentId],
+        step: 'place',
+        category: 'goal'
+      });
+      for (const i of g.members) goalPlacement.set(i, { fallbackParent: g.parentId });
+      return;
+    }
     const verdict = verdictByRef.get(`P${gi}`);
     if (verdict && verdict.verdict === 'accept') {
       const openId = addOpen(

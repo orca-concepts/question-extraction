@@ -37,6 +37,11 @@ function hasClosedDescendant(graph, goalId, seen = new Set()) {
 // mistaken for two sentences.
 const ABBREVIATIONS = /\b(?:e\.g|i\.e|vs|cf|etc|et al|approx|fig|eq|no)\./gi;
 
+// The Orca app stores a question in at most 255 characters; a gap longer than
+// this is rejected before review too (failed test `writing`).
+const MAX_QUESTION_CHARS = 250;
+const overLong = (q) => String(q || '').length > MAX_QUESTION_CHARS;
+
 function violatesWriting(text) {
   const s = String(text || '');
   if ((s.match(/\?/g) || []).length > 1) return true;
@@ -147,6 +152,20 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
       const knownIds = new Set([...graph.nodes.map((n) => n.id), ...graph.papers.map((p) => p.id)]);
       const candidates = [];
       for (const g of rawCandidates) {
+        // Reject a gap longer than 250 characters before it reaches the reviewer
+        // (the Orca storage limit), as `writing`.
+        if (overLong(g.question)) {
+          recordRejection(graph, {
+            proposedQuestion: g.question,
+            failedTest: 'writing',
+            reason: `A gap question must be at most ${MAX_QUESTION_CHARS} characters.`,
+            nodeIds: [goal.id],
+            step: 'gaps',
+            category: 'generated_gap'
+          });
+          rejected += 1;
+          continue;
+        }
         // Reject a gap that breaks the one-question, one-sentence writing rule
         // before it reaches the reviewer (SPEC.md "Writing rules"; F5).
         if (violatesWriting(g.question)) {

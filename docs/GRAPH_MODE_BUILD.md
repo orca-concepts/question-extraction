@@ -617,6 +617,41 @@ the field's plain terms, no coined labels), not a SPEC change.
   `tests/report-long-answers.test.js` checks that the measure counts a three-sentence
   answer and a 60-word answer but not a 30-word two-sentence one.
 
+## Phase H: question length (sixth-pilot fix)
+
+The Orca app stores a question in at most 255 characters, and 7 of the 124
+questions in the latest pilot ran longer (up to 314). This is a storage constraint
+of the reference consumer, **not** a SPEC change (SPEC.md is unchanged); it is a
+prompt- and tool-level cap of 250 characters (a small margin under 255).
+
+- *Writing rules (every prompt that writes a question).* `prompts/stage1.md` →
+  `prompt_version: 0.7` (closed questions and rewritten stated open questions),
+  `prompts/seed.md` → `0.4`, `prompts/place.md` → `0.5` (`propose_open`),
+  `prompts/restructure.md` → `0.5` (intermediate questions), `prompts/gaps.md` →
+  `0.5` and `prompts/roots.md` → `0.2` each add "at most 250 characters" to the
+  question-writing rules, and say to move detail (specific models, datasets or
+  settings) into the answer or the closed questions beneath the goal rather than
+  into the question. The `prompts/review.md` version is unchanged (it writes no
+  questions). The stage1 bump re-extracts pilot papers automatically (F3 from
+  Phase D).
+- *Reject over-long proposed open questions before review.* Like the existing
+  one-question/one-sentence check, a proposed open question longer than 250
+  characters is rejected before self-review with the failed test `writing`:
+  `place.js` (`propose_open` groups — the question is kept out of review and its
+  closed questions fall back to the proposed parent), `restructure.js`
+  (intermediate questions, checked before the breadth pre-check) and `gaps.js`
+  (generated gaps, alongside `violatesWriting`).
+- *Report, not a failure, for extracted questions.* An extracted closed question
+  or a stated open question over 250 characters does **not** fail the paper.
+  `report.js` counts them (`metrics.questions_over_250`: `count`, `closed`,
+  `stated`, and the list) with a summary row "Questions over 250 characters" and a
+  section listing each (kind, character count, paper id, text).
+- *Tests.* `tests/phase-h.test.js` covers the place, restructure and gaps
+  pre-review `writing` rejections, the report count/list (and that the paper is not
+  failed), the bumped prompt versions, and that each question-writing prompt states
+  the 250-character limit. The version assertions in `tests/prompts.test.js` and
+  `tests/phase-f.test.js` are updated.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

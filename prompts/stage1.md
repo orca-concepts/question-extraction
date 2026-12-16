@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.6
+prompt_version: 0.7
 stage: 1
 framework: Closed Question Extraction Framework
 ---
@@ -118,6 +118,10 @@ Further conventions:
   when the evidence is limited to them. Concreteness lives in these qualifiers.
 - Use a field's existing standard question form where one exists (for example
   population, intervention, comparison and outcome in clinical research).
+- **At most 250 characters.** Keep each question within 250 characters. When a
+  question runs long, move detail — the specific models, datasets or settings the
+  evidence covers — into the `answer` rather than the question, keeping only the
+  scope qualifiers that make the question self-contained.
 
 ## Writing the answer
 
@@ -170,12 +174,14 @@ the `questions` list.
 | `scope_extension` | Asks whether the paper's own method or result holds at larger scale, or on other models, datasets or tasks | "Future work should test whether our method scales to larger models." |
 
 Rewrite each stated open question to the same writing rules as closed questions
-(self-contained, scoped, neutral, plain terms) — **except `vague` ones**, which
-you record as the paper states them. The rewrite uses **no name the paper coined
-for its own method, model or benchmark**. For a `dependency`, put the question
-that must be answered first in `depends_on`. Keep an `evidence_anchor` for each
-(where the paper states it, usually its discussion or future-work section). If the
-paper states none, return an empty list.
+(self-contained, scoped, neutral, plain terms, **at most 250 characters**) —
+**except `vague` ones**, which you record as the paper states them. The rewrite
+uses **no name the paper coined for its own method, model or benchmark**, which
+also keeps it short; move any remaining detail out of the question when it would
+run past 250 characters. For a `dependency`, put the question that must be answered
+first in `depends_on`. Keep an `evidence_anchor` for each (where the paper states
+it, usually its discussion or future-work section). If the paper states none,
+return an empty list.
 
 Use `implementation` for a follow-up that only concerns this paper's own
 implementation — a hyperparameter to try, a larger calibration set, an estimator

@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.4
+prompt_version: 0.5
 stage: restructure
 framework: Closed Question Extraction Framework
 ---
@@ -59,7 +59,9 @@ before, and must keep the graph within its bounds or move it toward them. A merg
 of closed siblings must satisfy the divergence test (they truly share one goal).
 An intermediate must pass **Breadth**: it gathers closed questions from at least
 two papers, and names no method, model, dataset or testbed that only one paper
-uses.
+uses. An intermediate question must also be **at most 250 characters**: state the
+shared goal plainly and leave the specific models, datasets or settings to the
+closed questions beneath it.
 
 {{FEEDBACK}}
 

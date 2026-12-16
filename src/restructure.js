@@ -24,6 +24,11 @@ function feedbackBlock(text) {
   return text ? `## Owner guidance\n\n${text}\n` : '';
 }
 
+// The Orca app stores a question in at most 255 characters; an intermediate
+// question longer than this is rejected before review (failed test `writing`).
+const MAX_QUESTION_CHARS = 250;
+const overLong = (q) => String(q || '').length > MAX_QUESTION_CHARS;
+
 // The goals whose accumulated surprise has reached the threshold, highest first,
 // each with its load and the surprises since it was last restructured (SPEC.md
 // "Prediction and surprise > Surprise directs restructuring"). Those surprises are
@@ -234,6 +239,20 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
       const rp = toReviewProposal(graph, p, ref);
       if (!rp) {
         logger.error(`Restructure proposal ${ref} (${p.kind}) references missing nodes; skipping.`);
+        return;
+      }
+      // Writing pre-check: reject, before review, any intermediate question
+      // longer than 250 characters (the Orca storage limit), as `writing`.
+      if (p.kind === 'intermediate' && overLong(p.question)) {
+        recordRejection(graph, {
+          proposedQuestion: describeProposal(p),
+          failedTest: 'writing',
+          reason: `An intermediate question must be at most ${MAX_QUESTION_CHARS} characters.`,
+          nodeIds: nodeIdsOf(p).filter((id) => getNode(graph, id)),
+          step: 'restructure',
+          category: 'goal'
+        });
+        rejected += 1;
         return;
       }
       // Breadth pre-check (F1): reject, before review, any intermediate whose

@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.4
+prompt_version: 0.5
 stage: gaps
 framework: Closed Question Extraction Framework
 ---
@@ -19,8 +19,11 @@ scoped, neutral, in the field's plain terms.
 
 **Each gap is one question in one sentence.** No second question joined by "and",
 and no follow-up sentence — a gap with more than one question mark, or more than
-one sentence, is dropped before review. Only propose a gap that **earns its
-place**: return `{ "gaps": [] }` when none does, rather than padding the list.
+one sentence, is dropped before review. **Keep each gap at most 250 characters**;
+a longer one is dropped before review too, so state the goal plainly and leave
+specific models, datasets or settings to the closed questions that would answer
+it. Only propose a gap that **earns its place**: return `{ "gaps": [] }` when none
+does, rather than padding the list.
 
 Propose at most **{{MAX_GENERATED_GAPS}}**. Each must pass, in self-review:
 

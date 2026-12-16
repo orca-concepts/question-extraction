@@ -52,9 +52,10 @@ others, or a restated background fact.
      with the variation in the answer — never one per setting.
 3. Write each question to the **writing rules**: self-contained, scope included,
    one question only, neutral (no answer baked in), plain field terms (no labels
-   coined in the paper), and no result inside the question text. Prefer yes/no,
-   "which", "how much", "under what conditions" forms; leave "why"/"how" to the
-   open-question level.
+   coined in the paper), no result inside the question text, and **at most 250
+   characters** (move detail such as specific models, datasets or settings into
+   the answer when a question runs long). Prefer yes/no, "which", "how much",
+   "under what conditions" forms; leave "why"/"how" to the open-question level.
 4. For each question record: `question`, `answer` (one or two plain sentences),
    `central` (`true` for exactly one question, listed first; `false` otherwise),
    `answer_type`, `disputes` (only for a `dispute` answer), optional `scope` tags,

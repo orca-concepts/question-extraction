@@ -114,6 +114,10 @@ export function computeReport(dir) {
   const statedPerPaper = {};
   // Verification outcomes over placed papers (SPEC.md "The paper's own framing").
   const verification = { faithful: 0, corrected: 0, removed: 0, papers_verified: 0 };
+  // Extracted closed questions and stated open questions longer than 250
+  // characters (the Orca storage limit). These do not fail the paper; they are
+  // counted and listed so they can be shortened by a reviewer.
+  const overLongList = [];
   for (const p of placedPapers) {
     const s1 = readStage1(dir, p.id);
     const list = (s1 && s1.stated_open_questions) || [];
@@ -124,8 +128,22 @@ export function computeReport(dir) {
       verification.papers_verified += 1;
       for (const v of s1.verification) verification[v.status] = (verification[v.status] || 0) + 1;
     }
+    for (const q of (s1 && s1.questions) || []) {
+      const text = q.question || '';
+      if (text.length > 250) overLongList.push({ paper_id: p.id, kind: 'closed', question: text, chars: text.length });
+    }
+    for (const s of list) {
+      const text = s.question || '';
+      if (text.length > 250) overLongList.push({ paper_id: p.id, kind: 'stated', question: text, chars: text.length });
+    }
   }
   const vagueShare = statedTotal ? statedByKind.vague / statedTotal : 0;
+  const questionsOver250 = {
+    count: overLongList.length,
+    closed: overLongList.filter((q) => q.kind === 'closed').length,
+    stated: overLongList.filter((q) => q.kind === 'stated').length,
+    questions: overLongList
+  };
 
   // Single-paper goals (SPEC.md "Metrics > Single-paper goals"; F7): among active
   // goals with at least one closed descendant, those whose closed descendants all
@@ -225,7 +243,8 @@ export function computeReport(dir) {
     gap_types: gapTypes,
     surprise: { by_outcome: surpriseCounts, total: surpriseTotal, shares: surpriseShares },
     single_paper_goals: singlePaperGoals,
-    long_answers: longAnswers
+    long_answers: longAnswers,
+    questions_over_250: questionsOver250
   };
 
   return { run: graph.run, totals, metrics, top_surprise: topSurprise, root_candidates: rootCandidates, config_name: config.name };
@@ -336,6 +355,8 @@ function renderMarkdown(graph, data) {
   L.push(`| Answers verified faithful / corrected / removed | ${v.faithful} / ${v.corrected} / ${v.removed} |`);
   const la = metrics.long_answers;
   L.push(`| Answers longer than two sentences or 50 words | ${pct(la.share)} (${la.count}/${la.total}) |`);
+  const q250 = metrics.questions_over_250;
+  L.push(`| Questions over 250 characters | ${q250.count} (${q250.closed} closed, ${q250.stated} stated) |`);
   L.push(`| Estimated cost so far | $${round2(totals.cost_total)} |`);
   L.push('');
 
@@ -409,6 +430,23 @@ function renderMarkdown(graph, data) {
     );
     for (const a of la.answers) {
       L.push(`- **${a.question}** (${a.paper_id}; ${a.sentences} sentences, ${a.words} words): ${a.answer}`);
+    }
+  }
+  L.push('');
+
+  // Extracted closed and stated open questions over the Orca 250-character
+  // storage limit. These do not fail the paper; they are listed to be shortened.
+  L.push('## Questions over 250 characters');
+  L.push('');
+  if (q250.count === 0) {
+    L.push('_None — every extracted question is within 250 characters._');
+  } else {
+    L.push(
+      `${q250.count} extracted question(s) run over 250 characters ` +
+        `(${q250.closed} closed, ${q250.stated} stated open):`
+    );
+    for (const q of q250.questions) {
+      L.push(`- [${q.kind}, ${q.chars} chars] (${q.paper_id}) ${q.question}`);
     }
   }
   L.push('');

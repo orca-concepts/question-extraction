@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.1
+prompt_version: 0.2
 stage: roots
 framework: Closed Question Extraction Framework
 ---
@@ -21,7 +21,9 @@ of a missing goal.
 
 - A candidate root is an **open question**: a goal ("How can X be achieved?",
   "What determines X?"), never a noun phrase, written self-contained and in the
-  field's plain terms (SPEC.md "Writing rules > Open questions").
+  field's plain terms, **at most 250 characters** (SPEC.md "Writing rules > Open
+  questions"). State the goal plainly; leave specific models, datasets or settings
+  to the questions beneath it.
 - It must be a **genuine new goal**, not a restatement of one of the existing
   roots shown below. If an unplaced question really belongs under an existing
   root, leave it ungrouped — placement, not this step, files it.

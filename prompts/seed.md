@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.3
+prompt_version: 0.4
 stage: seed
 framework: Closed Question Extraction Framework
 ---
@@ -49,6 +49,9 @@ Open questions"):
   suggests what is left.
 - **Meaningful.** A researcher in the field would find it a worthwhile goal to
   pursue, not a relabeling of something already named.
+- **At most 250 characters.** Keep each open question within 250 characters.
+  State the goal plainly; detail such as specific models, datasets or settings
+  belongs in the closed questions and answers filed beneath it, not in the goal.
 
 ## Mirror the review's own hierarchy
 

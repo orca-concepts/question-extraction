@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPrompt, loadPromptByName, fillPlaceholders, parsePromptVersion } from '../src/prompts.js';
 
-test('stage 1 declares prompt_version 0.6 and stage 2 declares 0.2', () => {
-  assert.equal(loadPrompt(1).version, '0.6');
+test('stage 1 declares prompt_version 0.7 and stage 2 declares 0.2', () => {
+  assert.equal(loadPrompt(1).version, '0.7');
   assert.equal(loadPrompt(2).version, '0.2');
 });
 
@@ -53,9 +53,9 @@ test('review prompt (v0.6) states part-of fit, the grounding test, same_as scope
   assert.ok(/\bsame_as\b/.test(text) && /scope/i.test(text));
 });
 
-test('place prompt (v0.4) states part-of vs kind-of and asks for a relation', () => {
+test('place prompt (v0.5) states part-of vs kind-of and asks for a relation', () => {
   const { text, version } = loadPromptByName('place');
-  assert.equal(version, '0.4');
+  assert.equal(version, '0.5');
   assert.ok(/Part-of, not kind-of/i.test(text));
   assert.ok(/`relation`/.test(text));
   assert.ok(/\{\{STATED_MOTIVATION\}\}/.test(text));
@@ -71,17 +71,17 @@ test('notes prompt (v0.3) carries the four check outcomes and asks for per-child
   assert.ok(/first note/i.test(text) && /checks nothing/i.test(text));
 });
 
-test('restructure prompt (v0.4) has the Accumulated surprise item and the surprise block', () => {
+test('restructure prompt (v0.5) has the Accumulated surprise item and the surprise block', () => {
   const { text, version } = loadPromptByName('restructure');
-  assert.equal(version, '0.4');
+  assert.equal(version, '0.5');
   assert.ok(/Accumulated surprise/.test(text));
   assert.ok(/\{\{SURPRISE\}\}/.test(text));
   assert.ok(/where to look, not what to change/i.test(text));
 });
 
-test('roots prompt (v0.1) proposes candidate roots with member_ids', () => {
+test('roots prompt (v0.2) proposes candidate roots with member_ids', () => {
   const { text, version } = loadPromptByName('roots');
-  assert.equal(version, '0.1');
+  assert.equal(version, '0.2');
   assert.ok(/candidate root/i.test(text));
   assert.ok(/member_ids/.test(text));
   assert.ok(/two or more/i.test(text));

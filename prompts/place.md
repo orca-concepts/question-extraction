@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.4
+prompt_version: 0.5
 stage: place
 framework: Closed Question Extraction Framework
 ---
@@ -75,7 +75,10 @@ already a node, prefer placing the gap near it and say so in the reason.
 
 Any open question you propose must be: a **goal** ("How…?", "What determines…?"),
 an **abstraction** over its children (never "X and Y"), broad enough to leave room
-but specific enough to group, and **meaningful** to a researcher in the field.
+but specific enough to group, **meaningful** to a researcher in the field, and
+**at most 250 characters**. Keep the goal's wording plain; detail such as specific
+models, datasets or settings belongs in the closed question and its answer, not in
+the goal.
 
 **Breadth (SPEC.md "Decision tests").** A `propose_open` question must be an aim
 that **work beyond this paper could serve**. It names **no method, model, dataset
