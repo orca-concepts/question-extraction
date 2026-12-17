@@ -42,7 +42,8 @@ export function configTemplate(name) {
       required_terms: []
     },
     shape: { fan_out_min: null, fan_out_max: null, max_depth: null },
-    notes: { refresh_every_papers: 25, surprise_threshold: 3 },
+    notes: { refresh_every_papers: 25, surprise_threshold: 3, split_during_place: true },
+    restructure: { max_prompt_tokens: 150000 },
     budgets: {
       max_papers: 120,
       max_sourcing_searches: 20,

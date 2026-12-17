@@ -1,3 +1,4 @@
+import { existsSync, rmSync } from 'node:fs';
 import { readConfig, readGraph, readFeedback, readNotes, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
@@ -67,6 +68,19 @@ function notesBlock(graph, notes) {
 }
 
 const quote = (node) => (node ? `"${node.question}"` : '(missing)');
+
+// The largest restructure prompt the model is asked to handle in one call. Above
+// this many estimated tokens the step skips and leaves over-full goals to the
+// split step (J4). Optional in the config (`restructure.max_prompt_tokens`),
+// defaulting to 150,000.
+function restructureMaxPromptTokens(config) {
+  const n = config && config.restructure && config.restructure.max_prompt_tokens;
+  return Number.isInteger(n) && n >= 1 ? n : 150000;
+}
+
+// A rough token estimate from a prompt's character count (SPEC-independent rule
+// of thumb: about four characters per token).
+const estimateTokens = (text) => Math.round(String(text).length / 4);
 
 // The set of paper ids behind an intermediate's selected closed children: the
 // union of those children's answer paper ids. An intermediate whose closed
@@ -206,6 +220,23 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
     NOTES: notesBlock(graph, notes),
     FEEDBACK: feedbackBlock(feedback)
   });
+
+  // Size guard (J4): a whole-graph restructure prompt that is too large for one
+  // call is skipped; splitting handles over-full goals. Exit successfully so a
+  // chain continues. Record the skip for the report; clear any stale marker when
+  // the step runs normally.
+  const { restructureSkip: skipPath } = runPaths(dir);
+  const estTokens = estimateTokens(prompt);
+  const maxPromptTokens = restructureMaxPromptTokens(config);
+  if (estTokens > maxPromptTokens) {
+    writeJsonAtomic(skipPath, { skipped: true, estimated_tokens: estTokens, max_prompt_tokens: maxPromptTokens, date: now().toISOString().slice(0, 10) });
+    logger.log(
+      `Restructure skipped: the graph is too large for one call (about ${estTokens} tokens); splitting handles over-full goals`
+    );
+    return { stopped: false, applied: 0, rejected: 0, skipped: true, graph };
+  }
+  if (existsSync(skipPath)) rmSync(skipPath, { force: true });
+
   const runModel = createRunModel({
     usagePath,
     prices: config.prices_usd_per_mtok,

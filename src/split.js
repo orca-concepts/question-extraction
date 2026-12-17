@@ -1,0 +1,317 @@
+import { readConfig, readGraph, readNotes, runPaths } from './runs.js';
+import { writeJsonAtomic } from './atomic.js';
+import { getRunProviderConfig } from './provider.js';
+import { createRunModel, BudgetReachedError } from './usage.js';
+import { runWithRetry } from './run.js';
+import { loadPromptByName, fillPlaceholders } from './prompts.js';
+import { validateNamed } from './validate.js';
+import { getNode, childrenOf, isGap, depthOf, insertIntermediate, recordRejection } from './graph.js';
+import { reviewProposals } from './review.js';
+import { violatesWriting } from './gaps.js';
+import { QxError } from './errors.js';
+
+// Whether placement runs the split step after each periodic notes refresh
+// (SPEC.md "Splitting over-full goals"; J2). Lives in `config.notes`, defaults to
+// true when absent, like the rest of the notes defaults (kept here rather than in
+// notesConfig so notes.js stays unchanged).
+export function splitDuringPlace(config) {
+  const n = (config && config.notes) || {};
+  return n.split_during_place === undefined ? true : Boolean(n.split_during_place);
+}
+
+// The Orca app stores a question in at most 255 characters; keep a small margin.
+const MAX_QUESTION_CHARS = 250;
+const overLong = (q) => String(q || '').length > MAX_QUESTION_CHARS;
+
+const MAX_ROUNDS = 4;
+const MIN_MEMBERS = 3;
+const MIN_PAPERS = 2;
+
+// An active open goal (not a gap) with more than `fanOutMax` direct active
+// children is over-full (SPEC.md "Splitting over-full goals > When").
+function overFullGoals(graph, fanOutMax) {
+  return graph.nodes.filter(
+    (n) =>
+      n.status === 'active' &&
+      n.kind === 'open' &&
+      !isGap(graph, n) &&
+      childrenOf(graph, n.id).length > fanOutMax
+  );
+}
+
+// The distinct paper ids beneath a node: a closed question's answer papers, or,
+// for an open child, the papers behind its closed descendants. Used for the
+// Breadth check (an intermediate must gather work from at least two papers).
+function papersUnder(graph, node, seen = new Set()) {
+  if (seen.has(node.id)) return [];
+  seen.add(node.id);
+  if (node.kind === 'closed') return [...new Set((node.answers || []).map((a) => a.paper_id))];
+  const ids = new Set();
+  for (const k of childrenOf(graph, node.id)) for (const p of papersUnder(graph, k, seen)) ids.add(p);
+  return [...ids];
+}
+
+// The context block for one over-full goal: the goal (id, question, ideal), its
+// parent, its goal note's aspects with their child ids and routes, and every
+// direct child as `(id) [kind, papers: ...] question`.
+function buildSplitContext(graph, goal, note) {
+  const lines = [`goal (${goal.id}): ${goal.question}`];
+  if (goal.ideal) lines.push(`ideal: ${goal.ideal}`);
+  const parent = goal.parent_ids[0] ? getNode(graph, goal.parent_ids[0]) : null;
+  if (parent) lines.push(`its parent (${parent.id}): ${parent.question}`);
+  const aspects = (note && note.aspects) || [];
+  if (aspects.length) {
+    lines.push('goal note aspects (provisional):');
+    for (const a of aspects) {
+      const kids = a.children && a.children.length ? ` [children: ${a.children.join(', ')}]` : '';
+      const routes = a.routes && a.routes.length ? ` {routes: ${a.routes.join('; ')}}` : '';
+      lines.push(`  - ${a.aspect}${kids}${routes}`);
+    }
+  } else {
+    lines.push('goal note aspects: none recorded yet.');
+  }
+  lines.push('direct children:');
+  for (const k of childrenOf(graph, goal.id)) {
+    const kind = k.kind === 'closed' ? 'closed' : isGap(graph, k) ? 'gap' : 'open goal';
+    const papers = (k.kind === 'closed' ? [...new Set((k.answers || []).map((a) => a.paper_id))] : papersUnder(graph, k)).join(', ');
+    lines.push(`  - (${k.id}) [${kind}, papers: ${papers || 'none'}] ${k.question}`);
+  }
+  return lines.join('\n');
+}
+
+// Propose intermediates for one over-full goal, run the code checks, self-review
+// the survivors, and apply the accepted ones. Mutates the graph. Returns the
+// counts for this goal and whether it changed. Throws BudgetReachedError up.
+async function splitGoal(graph, { goal, config, placeProvider, judgeProvider, usagePath, notes, fetchImpl, callModelImpl, now, logger }) {
+  const shape = graph.run.shape;
+  const { text: template } = loadPromptByName('split');
+  const prompt = fillPlaceholders(template, {
+    FIELD: config.field,
+    SHAPE: `fan-out ${shape.fan_out_min}–${shape.fan_out_max}, max depth ${shape.max_depth}`,
+    CONTEXT: buildSplitContext(graph, goal, notes[goal.id])
+  });
+  const runModel = createRunModel({
+    usagePath,
+    prices: config.prices_usd_per_mtok,
+    step: 'split',
+    id: goal.id,
+    maxCostUsd: config.budgets.max_cost_usd,
+    now,
+    callModelImpl
+  });
+  const result = await runWithRetry({
+    config: placeProvider,
+    basePrompt: prompt,
+    mergeFields: (parsed) => parsed,
+    validate: (record) => validateNamed(record, 'split'),
+    fetchImpl,
+    callModelImpl: runModel
+  });
+
+  const counts = { proposed: 0, accepted: 0, rejected: 0, byTest: {} };
+  if (!result.ok) {
+    logger.error(`Split proposal for ${goal.id} failed after retry: ${result.errors.join('; ')}`);
+    return { counts, changed: false };
+  }
+  const intermediates = result.record.intermediates || [];
+  counts.proposed = intermediates.length;
+  if (intermediates.length === 0) return { counts, changed: false };
+
+  const childIdSet = new Set(childrenOf(graph, goal.id).map((n) => n.id));
+  const used = new Set(); // a child may go under at most one intermediate
+  const reject = (question, failedTest, reason) => {
+    recordRejection(graph, {
+      proposedQuestion: question || '(an intermediate)',
+      failedTest,
+      reason,
+      nodeIds: [goal.id],
+      step: 'split',
+      category: 'goal'
+    });
+    counts.rejected += 1;
+    counts.byTest[failedTest] = (counts.byTest[failedTest] || 0) + 1;
+  };
+
+  // Code checks before review (SPEC.md "Splitting over-full goals > Checks").
+  const reviewProps = [];
+  const propByRef = new Map();
+  intermediates.forEach((it, i) => {
+    const members = it.member_ids || [];
+    // Membership: every id must be a direct active child of this goal.
+    if (members.length === 0 || members.some((id) => !childIdSet.has(id))) {
+      reject(it.question, 'shape', 'An intermediate may only group this goal\'s own direct children.');
+      return;
+    }
+    // Overlap: no child may appear in two intermediates (drop the later one).
+    if (members.some((id) => used.has(id))) {
+      reject(it.question, 'shape', 'A child was already taken by another intermediate.');
+      return;
+    }
+    // Writing: one question in one sentence, at most 250 characters.
+    if (overLong(it.question) || violatesWriting(it.question)) {
+      reject(it.question, 'writing', `An intermediate must be one question in one sentence, at most ${MAX_QUESTION_CHARS} characters.`);
+      return;
+    }
+    // Breadth: at least three members whose closed questions (including closed
+    // descendants of member goals) come from at least two papers.
+    const papers = new Set();
+    for (const id of members) for (const p of papersUnder(graph, getNode(graph, id))) papers.add(p);
+    if (members.length < MIN_MEMBERS || papers.size < MIN_PAPERS) {
+      reject(it.question, 'breadth', `An intermediate must gather at least ${MIN_MEMBERS} children from at least ${MIN_PAPERS} papers.`);
+      return;
+    }
+    for (const id of members) used.add(id);
+    const ref = `I${i}`;
+    reviewProps.push({
+      ref,
+      kind: 'intermediate',
+      question: it.question,
+      parentId: goal.id,
+      relation: it.relation,
+      members: members.map((id) => ({ question: (getNode(graph, id) || {}).question, relation: (getNode(graph, id) || {}).relation })),
+      context: `proposed ideal: ${it.ideal}\naspect: ${it.aspect}\nmembers: ${members.join(', ')}`
+    });
+    propByRef.set(ref, it);
+  });
+
+  if (reviewProps.length === 0) return { counts, changed: false };
+
+  const verdicts = await reviewProposals({
+    graph,
+    config,
+    providerConfig: judgeProvider,
+    proposals: reviewProps,
+    usagePath,
+    fetchImpl,
+    callModelImpl,
+    now,
+    notes
+  });
+  const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
+
+  let changed = false;
+  for (const [ref, it] of propByRef) {
+    const v = verdictByRef.get(ref);
+    if (!v) continue;
+    if (v.verdict === 'accept') {
+      const review = { verdict: 'machine_accepted', tests: v.tests || [], reason: v.reason };
+      insertIntermediate(
+        graph,
+        { question: it.question, parentId: goal.id, childIds: it.member_ids, rationale: it.rationale, ideal: it.ideal, relation: it.relation, review },
+        { step: 'split', reason: `Split along aspect "${it.aspect}": ${it.rationale}` }
+      );
+      counts.accepted += 1;
+      changed = true;
+    } else {
+      recordRejection(graph, {
+        proposedQuestion: it.question,
+        failedTest: v.failed_test,
+        tests: v.tests,
+        reason: v.reason,
+        nodeIds: [goal.id],
+        step: 'split',
+        category: 'goal'
+      });
+      counts.rejected += 1;
+      counts.byTest[v.failed_test || 'unspecified'] = (counts.byTest[v.failed_test || 'unspecified'] || 0) + 1;
+    }
+  }
+  return { counts, changed };
+}
+
+// qx split: turn over-full goals' aspects into intermediate questions, deepest
+// (and fullest) first, in up to four rounds. Resumable — a re-run examines
+// whatever is still over-full (SPEC.md "Building a graph" step 7).
+export async function splitRun({ dir, env = process.env, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
+  const config = readConfig(dir);
+  const graph = readGraph(dir);
+  if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
+  const { graph: graphPath, notes: notesPath } = runPaths(dir);
+  const usagePath = runPaths(dir).usage;
+  const placeProvider = getRunProviderConfig(env, config.models.place);
+  const judgeProvider = getRunProviderConfig(env, config.models.judge);
+  const notes = readNotes(dir);
+  const fanOutMax = graph.run.shape.fan_out_max;
+
+  const splitGoalIds = new Set();
+  let proposed = 0;
+  let accepted = 0;
+  let rejected = 0;
+  const byTest = {};
+  try {
+    for (let round = 1; round <= MAX_ROUNDS; round += 1) {
+      const goals = overFullGoals(graph, fanOutMax);
+      if (goals.length === 0) break;
+      // Deepest first, then by how far over the band (children minus the max),
+      // descending, with the id as a stable tiebreak.
+      goals.sort(
+        (a, b) =>
+          depthOf(graph, b) - depthOf(graph, a) ||
+          childrenOf(graph, b.id).length - childrenOf(graph, a.id).length ||
+          a.id.localeCompare(b.id)
+      );
+
+      let acceptedThisRound = 0;
+      let proposedThisRound = 0;
+      let rejectedThisRound = 0;
+      for (const goal of goals) {
+        const { counts, changed } = await splitGoal(graph, {
+          goal,
+          config,
+          placeProvider,
+          judgeProvider,
+          usagePath,
+          notes,
+          fetchImpl,
+          callModelImpl,
+          now,
+          logger
+        });
+        proposed += counts.proposed;
+        accepted += counts.accepted;
+        rejected += counts.rejected;
+        proposedThisRound += counts.proposed;
+        acceptedThisRound += counts.accepted;
+        rejectedThisRound += counts.rejected;
+        for (const [t, n] of Object.entries(counts.byTest)) byTest[t] = (byTest[t] || 0) + n;
+        if (changed) splitGoalIds.add(goal.id);
+      }
+      writeJsonAtomic(graphPath, graph);
+      logger.log(
+        `Split round ${round}: examined ${goals.length} over-full goal(s), proposed ${proposedThisRound}, ` +
+          `accepted ${acceptedThisRound}, rejected ${rejectedThisRound}.`
+      );
+      // Stop when a round accepts nothing (no further progress is possible).
+      if (acceptedThisRound === 0) break;
+    }
+  } catch (err) {
+    if (err instanceof BudgetReachedError) {
+      writeJsonAtomic(graphPath, graph);
+      flagSplitGoals(notes, splitGoalIds, notesPath);
+      logger.error(err.message);
+      return { stopped: true, proposed, accepted, rejected, rejected_by_test: byTest, graph };
+    }
+    throw err;
+  }
+
+  writeJsonAtomic(graphPath, graph);
+  // Afterwards: flag every split goal's note for refresh and reset its surprise
+  // load (its new intermediates have no note, so they are stale anyway).
+  flagSplitGoals(notes, splitGoalIds, notesPath);
+  logger.log(`Split: accepted ${accepted} intermediate(s), rejected ${rejected}; ${splitGoalIds.size} goal(s) changed.`);
+  return { stopped: false, proposed, accepted, rejected, rejected_by_test: byTest, graph };
+}
+
+// Set `needs_refresh` and reset `surprise_load` on every split goal's note, then
+// persist notes.json. Goals without a note are stale anyway and need no mark.
+function flagSplitGoals(notes, splitGoalIds, notesPath) {
+  let touched = false;
+  for (const id of splitGoalIds) {
+    if (notes[id]) {
+      notes[id].needs_refresh = true;
+      notes[id].surprise_load = 0;
+      touched = true;
+    }
+  }
+  if (touched) writeJsonAtomic(notesPath, notes);
+}

@@ -22,6 +22,7 @@ export function runPaths(dir) {
     graph: join(dir, 'graph.json'),
     notes: join(dir, 'notes.json'),
     rootCandidates: join(dir, 'root_candidates.json'),
+    restructureSkip: join(dir, 'restructure_skip.json'),
     reportMd: join(dir, 'report.md'),
     reportJson: join(dir, 'report.json'),
     usage: join(dir, 'usage.jsonl'),
@@ -68,6 +69,14 @@ export function readRootCandidates(dir) {
   const { rootCandidates } = runPaths(dir);
   if (!existsSync(rootCandidates)) return null;
   return readJson(rootCandidates);
+}
+
+// Read restructure_skip.json (written by "qx restructure" when it skipped because
+// the graph was too large for one call; J4), or null when the step ran normally.
+export function readRestructureSkip(dir) {
+  const { restructureSkip } = runPaths(dir);
+  if (!existsSync(restructureSkip)) return null;
+  return readJson(restructureSkip);
 }
 
 // Read the stage 1 record for a paper id, or null if it is not extracted yet.

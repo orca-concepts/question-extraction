@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.7. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.8. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -110,6 +110,7 @@ Each run reports these, so that successive runs can be compared.
 | Surprise | Interest | Share of checked children by outcome (expected, new route, new aspect, conflict), and the goals with the most accumulated surprise |
 | Top-level surprise | Interest | Unplaced closed questions, grouped, with the candidate root questions proposed for them |
 | Single-paper goals | Interest | Share of open questions whose closed descendants all come from one paper |
+| Splits | Gap exposure | Intermediate questions created by splitting, rejected splits with reasons, and goals still over `fan_out_max` after splitting |
 
 ## Definition of a closed question
 
@@ -227,7 +228,7 @@ A graph that grows without limit stops working as a set of categories: a goal wi
 
 - **Mixed children are allowed.** An open question may have both closed children and open children with their own closed children. This is a field digging deeper into one area that is still a sibling of some closed questions.
 - **Partial grouping is allowed.** An intermediate question may group some of a parent's closed children while the others stay under the parent. The rest of the level does not have to be built at the same time.
-- **Overflow triggers grouping, not a split.** When a parent exceeds `fan_out_max`, look for intermediate questions that pass the gap-gain test. If none passes, leave the parent over the band and report it; an over-full parent is better than a superfluous level.
+- **Overflow triggers grouping along aspects.** When a parent exceeds `fan_out_max`, group its children under intermediate questions, one per aspect its goal note already records (see "Splitting over-full goals"). Each intermediate must pass the decision tests. If none passes, leave the parent over the band and report it; an over-full parent is better than a superfluous level.
 - **Underfilled parents are fine** when they carry gap questions. A goal with two answered questions and three stated gaps is an accurate picture of a young area.
 - **Multiple parents are rare.** A closed question may sit under a second parent only when it genuinely advances both goals and the second placement passes the fit and gap-gain tests on its own.
 
@@ -263,9 +264,10 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as 
    Goal notes are refreshed every `refresh_every_papers` papers during placement (step 5), so each batch of papers is placed and checked against a current expectation.
 5. **Update goal notes and check predictions.** Refresh the notes of goals whose children changed, classify each new child against the previous note, and pass surprise upward (see "Prediction and surprise").
 6. **Source.** For open questions below `fan_out_min` with no stated gaps, search outside the corpus for papers that answer questions under that goal, within the run's time window and sourcing budget. Found papers go through steps 2 to 5.
-7. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Goals whose accumulated surprise has reached `surprise_threshold` are examined first, because their structure is most likely out of date. Closed questions from one paper that sit together are merged into one question when they serve one goal, or left where they are; they never get an intermediate question of their own (the breadth test). Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
-8. **Generate gaps.** For each open question with at least three closed questions beneath it (at any depth) from at least two papers, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent (default 1).
-9. **Report.** Write the metrics, the unplaced questions (grouped, with candidate roots; see "Prediction and surprise"), the rejected proposals and their reasons, and a readable outline of the graph.
+7. **Split over-full goals.** For each open question with more than `fan_out_max` children, propose intermediate questions along the aspects in its goal note (see "Splitting over-full goals"), deepest and fullest first, repeating until no goal is over-full or no proposal passes. During placement this also runs after each periodic notes refresh.
+8. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Goals whose accumulated surprise has reached `surprise_threshold` are examined first, because their structure is most likely out of date. Closed questions from one paper that sit together are merged into one question when they serve one goal, or left where they are; they never get an intermediate question of their own (the breadth test). Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
+9. **Generate gaps.** For each open question with at least three closed questions beneath it (at any depth) from at least two papers, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent (default 1).
+10. **Report.** Write the metrics, the unplaced questions (grouped, with candidate roots; see "Prediction and surprise"), the rejected proposals and their reasons, and a readable outline of the graph.
 
 ## Generated questions and self-review
 
@@ -337,6 +339,23 @@ Reference: Barrett, L. F. (2017). The theory of constructed emotion: an active i
 Today the prediction check reads what a new paper asks and the one-sentence relation that says how it serves its goal. It detects new aspects and new routes, so its main effect is to keep each goal's sub-questions representative of the work done toward it and to direct restructuring where that coverage changes. It does not yet weigh what papers found: answer text is not shown to the check, so conflicts between results are rarely detected.
 
 The longer-term aim, once graphs are in use and receive feedback from their communities, is for results to reshape the structure the way prediction error reshapes concepts. A run of null or failed results along one route could mark that route as weakening; a finding that changes what a goal requires could split, merge or reword it; accumulated conflicts could surface a dispute as a question in its own right; and the tool could take a more active part in proposing new questions where results point. Every such change would remain a proposal that passes the decision tests and, where a graph has owners, is decided by people.
+
+## Splitting over-full goals
+
+A goal that keeps receiving papers grows a long, flat list of sub-questions. Placement cannot fix this on its own: a single paper may not start a goal of its own (the breadth test), so new levels have to come from grouping work that has accumulated. The goal note already does most of that work: its aspects list which children address which side of the goal. Splitting turns those aspects into intermediate questions.
+
+**When.** A goal is over-full when it has more than `fan_out_max` direct children. Split runs as its own step after placement, and during placement after each periodic notes refresh, so goals never grow far past the band. Goals are handled deepest first, then by how far over the band they are. A new intermediate that is itself over-full is split in a later round; rounds repeat until no goal is over-full or a round accepts nothing.
+
+**Proposal.** One call per over-full goal sees the goal, its ideal, its parent, its note's aspects with their children, and each child (id, kind, question, the papers behind it). It proposes intermediate questions, each with:
+- an open question naming that aspect as an aim (the open-question writing rules, at most 250 characters, the breadth test);
+- an `ideal` and a `relation` (the partial answer the intermediate gives the goal);
+- its members: at least three of the goal's children, from at least two papers; each child in at most one intermediate.
+
+Children that fit no proposed intermediate stay directly under the goal. Stated and generated gap questions move with the aspect they belong to.
+
+**Checks.** Membership rules (size, papers, overlap, ids that are real children) are checked in code before review. Self-review judges each intermediate with the decision tests (fit, breadth, gap gain, meaningfulness, writing) in one batched call per goal, and each accepted intermediate is applied as a group-under-new-question move: closed questions keep their answers, and nothing is deleted.
+
+**Afterwards.** The split goal and its new intermediates get fresh notes (the intermediates' first notes come from the aspect they were built from), and the split goal's surprise count resets.
 
 ## Inputs and corpus
 

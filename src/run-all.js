@@ -6,6 +6,7 @@ import { verifyRun } from './verify.js';
 import { seedRun } from './seed.js';
 import { placeRun } from './place.js';
 import { notesRun } from './notes.js';
+import { splitRun } from './split.js';
 import { sourceRun } from './source.js';
 import { restructureRun } from './restructure.js';
 import { gapsRun } from './gaps.js';
@@ -13,12 +14,13 @@ import { rootsRun } from './roots.js';
 import { writeReport } from './report.js';
 import { QxError } from './errors.js';
 
-// The full pipeline in order (SPEC.md "Building a graph", E2). `notes` runs three
+// The full pipeline in order (SPEC.md "Building a graph", J3). `notes` runs four
 // times: once before place (to write the seeded goals' first notes, cheap and
-// idempotent), once after place, and once after restructure. It is idempotent —
-// it refreshes only goals whose children changed or whose note was flagged by
-// surprise flowing up, so the extra runs are cheap.
-export const ORDER = ['search', 'screen', 'fetch', 'extract', 'verify', 'seed', 'notes', 'place', 'notes', 'source', 'restructure', 'notes', 'gaps', 'roots', 'report'];
+// idempotent), once after place, once after split, and once after restructure. It
+// is idempotent — it refreshes only goals whose children changed or whose note was
+// flagged by surprise flowing up, so the extra runs are cheap. `split` turns
+// over-full goals' aspects into intermediate questions after placement.
+export const ORDER = ['search', 'screen', 'fetch', 'extract', 'verify', 'seed', 'notes', 'place', 'notes', 'split', 'notes', 'source', 'restructure', 'notes', 'gaps', 'roots', 'report'];
 const STEP_NAMES = [...new Set(ORDER)];
 
 // qx run: run every step in order, skipping work already done, stopping cleanly at
@@ -70,6 +72,7 @@ export async function runAll({
     },
     place: () => placeRun(common),
     notes: () => notesRun(common),
+    split: () => splitRun(common),
     source: () => sourceRun({ dir, env, fetchImpl, client, callModelImpl, now, logger }),
     restructure: () => restructureRun(common),
     gaps: () => gapsRun(common),

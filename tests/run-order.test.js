@@ -60,15 +60,19 @@ test('qx run runs selected steps in canonical order, with verify before place an
   }
 });
 
-test('the full run order is the SPEC v0.5 sequence: notes before and after place, roots before report', () => {
+test('the full run order is the SPEC v0.8 sequence: split after place, notes around it, roots before report', () => {
   assert.deepEqual(ORDER, [
     'search', 'screen', 'fetch', 'extract', 'verify', 'seed',
-    'notes', 'place', 'notes', 'source', 'restructure', 'notes', 'gaps', 'roots', 'report'
+    'notes', 'place', 'notes', 'split', 'notes', 'source', 'restructure', 'notes', 'gaps', 'roots', 'report'
   ]);
-  // notes runs three times; the first is before place, the last before gaps.
+  // notes runs four times; the first is before place, the last before gaps.
   const notesAt = ORDER.map((s, i) => (s === 'notes' ? i : -1)).filter((i) => i >= 0);
-  assert.equal(notesAt.length, 3);
+  assert.equal(notesAt.length, 4);
   assert.ok(notesAt[0] < ORDER.indexOf('place'), 'first notes is before place');
+  // split sits after place, between two notes refreshes.
+  assert.ok(ORDER.indexOf('place') < ORDER.indexOf('split'), 'split runs after place');
+  assert.ok(notesAt[1] < ORDER.indexOf('split') && ORDER.indexOf('split') < notesAt[2], 'notes bracket split');
+  assert.ok(ORDER.indexOf('split') < ORDER.indexOf('restructure'), 'split runs before restructure');
   assert.ok(ORDER.indexOf('roots') < ORDER.indexOf('report'), 'roots is before report');
-  assert.ok(ORDER.indexOf('restructure') < notesAt[2], 'the third notes follows restructure');
+  assert.ok(ORDER.indexOf('restructure') < notesAt[3], 'the fourth notes follows restructure');
 });

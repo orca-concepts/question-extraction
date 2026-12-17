@@ -18,6 +18,7 @@ import {
 } from './graph.js';
 import { reviewProposals } from './review.js';
 import { notesRun, notesConfig } from './notes.js';
+import { splitRun, splitDuringPlace } from './split.js';
 import { QxError } from './errors.js';
 
 // Present a paper's questions with refs (C0.. for closed, S0.. for stated open).
@@ -437,6 +438,21 @@ export async function placeRun({
         const nr = await notesRun({ dir, env, fetchImpl, callModelImpl, now, logger });
         notes = readNotes(dir);
         if (nr.stopped) return { stopped: true, placed: placedCount, failed: failedCount, graph };
+
+        // Split over-full goals after the periodic refresh, so goals never grow
+        // far past the band (SPEC.md "Splitting over-full goals"; J2). Split
+        // mutates graph.json on disk, so reload it here; then refresh notes again,
+        // which touches only the goals the split changed (they were flagged
+        // `needs_refresh`, and new intermediates have no note yet).
+        if (splitDuringPlace(config)) {
+          const sr = await splitRun({ dir, env, fetchImpl, callModelImpl, now, logger });
+          graph = readGraph(dir);
+          notes = readNotes(dir);
+          if (sr.stopped) return { stopped: true, placed: placedCount, failed: failedCount, graph };
+          const nr2 = await notesRun({ dir, env, fetchImpl, callModelImpl, now, logger });
+          notes = readNotes(dir);
+          if (nr2.stopped) return { stopped: true, placed: placedCount, failed: failedCount, graph };
+        }
       }
     } catch (err) {
       if (err instanceof BudgetReachedError) {

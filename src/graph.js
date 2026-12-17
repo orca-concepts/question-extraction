@@ -158,15 +158,18 @@ export function addAnswer(graph, closedId, answer, { step = 'place', reason } = 
 }
 
 // Insert an intermediate open question between a parent and some of its children.
+// `relation` is one sentence on the partial answer the intermediate gives the
+// parent's goal (stored on the node when supplied; SPEC.md "Splitting over-full
+// goals").
 export function insertIntermediate(
   graph,
-  { question, parentId, childIds, rationale, ideal, review = null },
+  { question, parentId, childIds, rationale, ideal, relation, review = null },
   { step = 'restructure', reason } = {}
 ) {
   requireNode(graph, parentId);
   const id = nextId(graph, 'open');
   graph.nodes.push(
-    makeOpen({ id, question, parentIds: [parentId], origin: 'restructure', sources: [], rationale, ideal, review, status: 'active' })
+    makeOpen({ id, question, parentIds: [parentId], origin: 'restructure', sources: [], rationale, relation, ideal, review, status: 'active' })
   );
   for (const childId of childIds) {
     const child = requireNode(graph, childId);

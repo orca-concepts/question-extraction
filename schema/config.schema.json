@@ -81,7 +81,16 @@
       "description": "How goal notes are refreshed during placement and how much surprise flags a goal for restructuring (SPEC.md \"Corpus definition > Notes\"). Optional; defaults apply when absent.",
       "properties": {
         "refresh_every_papers": { "type": "integer", "minimum": 1, "description": "Refresh goal notes after this many successfully placed papers (default 25)." },
-        "surprise_threshold": { "type": "integer", "minimum": 1, "description": "A goal with at least this much accumulated surprise is examined first in restructuring (default 3)." }
+        "surprise_threshold": { "type": "integer", "minimum": 1, "description": "A goal with at least this much accumulated surprise is examined first in restructuring (default 3)." },
+        "split_during_place": { "type": "boolean", "description": "Whether placement runs the split step after each periodic notes refresh (default true)." }
+      }
+    },
+    "restructure": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Restructure-step settings (J4). Optional; defaults apply when absent.",
+      "properties": {
+        "max_prompt_tokens": { "type": "integer", "minimum": 1, "default": 150000, "description": "Above this estimated prompt size, restructure skips (the graph is too large for one call) and splitting handles over-full goals." }
       }
     },
     "budgets": {

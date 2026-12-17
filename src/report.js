@@ -1,4 +1,4 @@
-import { readConfig, readPapers, readGraph, readStage1, readNotes, readRootCandidates, runPaths } from './runs.js';
+import { readConfig, readPapers, readGraph, readStage1, readNotes, readRootCandidates, readRestructureSkip, runPaths } from './runs.js';
 import { writeFileAtomic } from './atomic.js';
 import { summarizeUsage } from './usage.js';
 import { childrenOf, isGap, depthOf } from './graph.js';
@@ -223,6 +223,46 @@ export function computeReport(dir) {
     .sort((a, b) => b.surprise_load - a.surprise_load || a.id.localeCompare(b.id))
     .slice(0, 10);
 
+  // Splits (SPEC.md "Metrics > Splits"): intermediate questions created by the
+  // split step, split proposals rejected by test, and goals still over
+  // `fan_out_max`. Split history entries carry `step: "split"`.
+  const splitInserts = graph.history.filter((h) => h.step === 'split' && h.action === 'insert_intermediate');
+  const splitRejections = graph.history.filter((h) => h.step === 'split' && h.action === 'reject');
+  const splitRejectedByTest = {};
+  for (const r of splitRejections) {
+    const t = r.failed_test || 'unspecified';
+    splitRejectedByTest[t] = (splitRejectedByTest[t] || 0) + 1;
+  }
+  const goalsOverMax = goals
+    .filter((g) => childrenOf(graph, g.id).length > band.fan_out_max)
+    .map((g) => ({ id: g.id, question: g.question, children: childrenOf(graph, g.id).length }));
+  // Each split goal with the intermediates split created beneath it (by the
+  // intermediate node's current parent).
+  const splitsByGoal = new Map();
+  for (const h of splitInserts) {
+    const inter = graph.nodes.find((n) => n.id === h.node_ids[0]);
+    if (!inter) continue;
+    const goalId = inter.parent_ids[0] || '(unknown)';
+    if (!splitsByGoal.has(goalId)) splitsByGoal.set(goalId, []);
+    splitsByGoal.get(goalId).push({ id: inter.id, question: inter.question });
+  }
+  const splitByGoalList = [...splitsByGoal.entries()].map(([goalId, intermediates]) => {
+    const g = graph.nodes.find((n) => n.id === goalId);
+    return { goal_id: goalId, goal_question: g ? g.question : goalId, intermediates };
+  });
+  const splits = {
+    intermediates_created: splitInserts.length,
+    rejected_total: splitRejections.length,
+    rejected_by_test: splitRejectedByTest,
+    goals_over_max_count: goalsOverMax.length,
+    goals_over_max: goalsOverMax,
+    by_goal: splitByGoalList
+  };
+
+  // Whether the restructure step skipped because the graph was too large for one
+  // call (J4); null when it ran normally.
+  const restructureSkipped = readRestructureSkip(dir);
+
   // Surprise at the top: candidate root questions for the unplaced questions,
   // written by "qx roots" (null until that step runs).
   const rootCandidates = readRootCandidates(dir);
@@ -258,10 +298,19 @@ export function computeReport(dir) {
     single_paper_goals: singlePaperGoals,
     stated_open_answered: statedOpenAnswered,
     long_answers: longAnswers,
-    questions_over_250: questionsOver250
+    questions_over_250: questionsOver250,
+    splits
   };
 
-  return { run: graph.run, totals, metrics, top_surprise: topSurprise, root_candidates: rootCandidates, config_name: config.name };
+  return {
+    run: graph.run,
+    totals,
+    metrics,
+    top_surprise: topSurprise,
+    root_candidates: rootCandidates,
+    restructure_skipped: restructureSkipped,
+    config_name: config.name
+  };
 }
 
 function pct(x) {
@@ -373,6 +422,9 @@ function renderMarkdown(graph, data) {
   L.push(`| Answers longer than two sentences or 50 words | ${pct(la.share)} (${la.count}/${la.total}) |`);
   const q250 = metrics.questions_over_250;
   L.push(`| Questions over 250 characters | ${q250.count} (${q250.closed} closed, ${q250.stated} stated) |`);
+  const spl = metrics.splits;
+  L.push(`| Intermediates created by splitting | ${spl.intermediates_created} |`);
+  L.push(`| Goals still over the fan-out max ${run.shape.fan_out_max} | ${spl.goals_over_max_count} |`);
   L.push(`| Estimated cost so far | $${round2(totals.cost_total)} |`);
   L.push('');
 
@@ -481,6 +533,44 @@ function renderMarkdown(graph, data) {
     }
   }
   L.push('');
+
+  // Splits: intermediate questions the split step created along goal aspects, the
+  // proposals it rejected by test, goals still over the fan-out max, and whether
+  // the restructure step skipped because the graph was too large (SPEC.md
+  // "Splitting over-full goals"; J5).
+  L.push('## Splits');
+  L.push('');
+  if (data.restructure_skipped && data.restructure_skipped.skipped) {
+    L.push(
+      `_Restructure was skipped: the graph is too large for one call ` +
+        `(about ${data.restructure_skipped.estimated_tokens} tokens); splitting handles over-full goals._`
+    );
+    L.push('');
+  }
+  L.push(
+    `Split created **${spl.intermediates_created}** intermediate question(s) and rejected ` +
+      `**${spl.rejected_total}**. ${spl.goals_over_max_count} goal(s) remain over the fan-out max ` +
+      `(${run.shape.fan_out_max}).`
+  );
+  L.push('');
+  if (Object.keys(spl.rejected_by_test).length) {
+    L.push('Rejected split proposals by test:');
+    for (const [t, n] of Object.entries(spl.rejected_by_test)) L.push(`- ${t}: ${n}`);
+    L.push('');
+  }
+  if (spl.by_goal.length) {
+    L.push('Goals split into intermediates:');
+    for (const g of spl.by_goal) {
+      L.push(`- **${g.goal_question}** (${g.goal_id}):`);
+      for (const it of g.intermediates) L.push(`  - ${it.question} (${it.id})`);
+    }
+    L.push('');
+  }
+  if (spl.goals_over_max.length) {
+    L.push('Goals still over the fan-out max:');
+    for (const g of spl.goals_over_max) L.push(`- **${g.question}** (${g.id}, ${g.children} children)`);
+    L.push('');
+  }
 
   // Surprise: outcome shares over every goal's checks, and the goals carrying the
   // most accumulated surprise (SPEC.md "Prediction and surprise").

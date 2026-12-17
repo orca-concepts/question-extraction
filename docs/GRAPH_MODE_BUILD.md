@@ -689,6 +689,75 @@ and self-review > Generating"). Two changes; SPEC.md is unchanged by this phase
   `tests/phase-f.test.js`, `tests/phase-h.test.js` and `tests/g-fixes.test.js`
   are updated.
 
+## Phase J: SPEC v0.8 (splitting over-full goals)
+
+Source of truth: SPEC.md v0.8, "Splitting over-full goals", "Graph shape" (overflow rule) and "Building a graph" step 7. The first full run (mechinterp-decomposition) placed about 400 papers under only 45 goals: median 21 children, largest 187, against a band of 3 to 10. The breadth test stops a single paper from starting a goal, and the whole-graph restructure step runs only once, at the end, over a graph too large for one call. Splitting uses the aspects the goal notes already record. Implement J1 to J5 only.
+
+### J1. `qx split <run>` (`src/split.js`, `prompts/split.md` 0.1, `schema/split.schema.json`)
+- Over-full goal: an active open question (not a gap) with more than `fan_out_max` direct active children. Order: deepest first, then by children minus `fan_out_max`, descending.
+- One call per over-full goal (the `place` model). Context: the goal (id, question, ideal), its parent, its goal note's aspects with their child ids and routes, and every direct child as `(id) [kind, papers: ...] question`, where a child goal's papers are those of its closed descendants. Output: `{ "intermediates": [ { "question", "ideal", "relation", "member_ids": [...], "aspect": "<the note aspect it comes from>", "rationale" } ] }`.
+- Prompt rules (SPEC wording): one intermediate per aspect that gathers enough work; the question names the aspect as an aim (open-question writing rules, at most 250 characters, no method or testbed of one paper); members are the goal's own children; stated and generated gap questions go with their aspect; children that fit no aspect stay; return no intermediates when no grouping earns its place.
+- Checks in code before review, each rejection recorded with its failed test: member ids must be direct active children (`shape`); at least 3 members whose closed questions (including closed descendants of member goals) come from at least 2 papers (`breadth`); no child in two intermediates (`shape`; drop the later proposal); question over 250 characters or more than one sentence (`writing`, reusing the existing checks).
+- Self-review: one batched `reviewProposals` call per goal for its surviving proposals, proposal kind `intermediate`, with the goal, the proposed question, ideal, relation and members shown with their text. Tests: fit, breadth, gap gain, meaningfulness, writing.
+- Apply each accepted intermediate with the same graph operation restructure uses for intermediates (new open node under the goal with `ideal` and `relation`, members moved under it; answers, relations and tags of moved nodes unchanged; nothing deleted). Record history entries with `step: "split"` and the `aspect`.
+- Rounds: repeat (re-collecting over-full goals, including new intermediates) until none is over-full or a round accepts nothing; at most 4 rounds. Log per round: goals examined, intermediates proposed, accepted, rejected by test.
+- Afterwards: set `needs_refresh` on the notes of every split goal (new intermediates have no note, so they are stale anyway) and reset the split goal's `surprise_load` to 0.
+- Budget: respects `max_cost_usd` like other steps; resumable (re-running examines whatever is still over-full).
+
+### J2. During placement
+- `placeRun` calls `splitRun` after each periodic notes refresh when `config.notes.split_during_place` is true (default true; add to the config schema, `qx init` template and defaults helper), then refreshes notes again only for goals the split changed.
+
+### J3. Run order
+- `qx run` order becomes: search, screen, fetch, extract, verify, seed, notes, place, notes, split, notes, source, restructure, notes, gaps, roots, report.
+
+### J4. Restructure size guard
+- Before calling the model, `restructure` estimates its prompt size (characters / 4). Above `restructure.max_prompt_tokens` (config, default 150,000) it skips with the log line "Restructure skipped: the graph is too large for one call (about N tokens); splitting handles over-full goals", records the skip in the report, and exits successfully so a chain continues.
+
+### J5. Report and tests
+- Report: the "Splits" metric (intermediates created, rejected by test, goals still over `fan_out_max`) and a short section listing each split goal with its new intermediates.
+- Tests with mocked models: over-full detection and ordering; a proposal with members from one paper rejected before review (`breadth`); one with a non-child id or overlapping member rejected (`shape`); an accepted split moves the members and keeps their answers and tags; a second round splits an over-full intermediate; rounds stop when nothing is accepted; notes flagged and surprise load reset; placeRun calls split after a periodic refresh when enabled and not when disabled; the restructure size guard skips and exits successfully; prompt versions.
+
+**Implemented (J1–J5).**
+
+- *Split step (J1).* `qx split` (`src/split.js`, `prompts/split.md` `0.1`, validated
+  by `schema/split.schema.json`) finds over-full goals (active, non-gap open
+  questions with more than `fan_out_max` direct active children), orders them
+  deepest first then by overage, and makes one `place`-model call per goal with the
+  goal, its parent, its goal note's aspects (with child ids and routes) and every
+  direct child as `(id) [kind, papers: ...] question` (a child goal's papers are
+  those of its closed descendants). Before review it rejects, each recorded with its
+  failed test (`category: goal`): a proposal naming a non-child or no member
+  (`shape`), a member already taken by an earlier intermediate (`shape`; the later
+  proposal is dropped), a question over 250 characters or more than one sentence
+  (`writing`, reusing `violatesWriting` exported from `gaps.js`), and an
+  intermediate with fewer than three members or whose members' papers number fewer
+  than two (`breadth`). Survivors go through one batched `reviewProposals` call per
+  goal (kind `intermediate`), and accepted ones are applied with `insertIntermediate`
+  (now also storing the intermediate's `relation`) under `step: "split"` with the
+  aspect in the reason. Rounds re-collect over-full goals (including new
+  intermediates) until none is over-full or a round accepts nothing, at most four;
+  afterwards every changed goal's note is flagged `needs_refresh` and its
+  `surprise_load` reset. Budgets and resumability match the other steps.
+- *During placement (J2).* `placeRun` calls `splitRun` after each periodic notes
+  refresh when `config.notes.split_during_place` is true (default true;
+  `splitDuringPlace` helper, config schema and `qx init` template updated), reloads
+  the graph split wrote, then refreshes notes again (touching only the goals split
+  flagged). A budget stop from split stops placement like its own.
+- *Run order (J3).* `run-all.js` `ORDER` is now search, screen, fetch, extract,
+  verify, seed, notes, place, notes, **split**, notes, source, restructure, notes,
+  gaps, roots, report (`notes` four times). A `split` step and `qx split` command
+  were added.
+- *Restructure size guard (J4).* `restructure` estimates its built prompt size
+  (characters / 4); above `config.restructure.max_prompt_tokens` (default 150,000)
+  it logs "Restructure skipped: the graph is too large for one call (about N
+  tokens); splitting handles over-full goals", writes `restructure_skip.json`, and
+  returns `{ skipped: true }` successfully. A normal run clears the marker.
+- *Report (J5).* `report.json`/`report.md` add `metrics.splits` (intermediates
+  created, rejected by test, goals still over `fan_out_max`) and a "## Splits"
+  section listing each split goal with its new intermediates and surfacing the
+  restructure skip. `tests/split.test.js` covers every J5 item; `tests/run-order.test.js`
+  is updated for the new order. Full suite: 274 pass.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

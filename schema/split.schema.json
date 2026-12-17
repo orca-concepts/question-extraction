@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/split.schema.json",
+  "title": "Intermediate questions proposed to split one over-full goal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["intermediates"],
+  "properties": {
+    "intermediates": {
+      "type": "array",
+      "description": "One intermediate per aspect of the goal that gathers enough work; empty when no grouping earns its place.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "ideal", "relation", "member_ids", "aspect", "rationale"],
+        "properties": {
+          "question": { "type": "string", "minLength": 1, "description": "The intermediate goal, to the open-question writing rules, at most 250 characters." },
+          "ideal": { "type": "string", "minLength": 1, "description": "One sentence on what fully achieving this aspect would look like." },
+          "relation": { "type": "string", "minLength": 1, "description": "One sentence on the partial answer this intermediate gives the goal." },
+          "member_ids": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The goal's own children moved under this intermediate (at least three, from at least two papers; each child in at most one intermediate)."
+          },
+          "aspect": { "type": "string", "description": "The goal-note aspect this intermediate comes from." },
+          "rationale": { "type": "string", "description": "One sentence on what grouping these children exposes." }
+        }
+      }
+    }
+  }
+}

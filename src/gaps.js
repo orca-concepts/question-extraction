@@ -60,7 +60,7 @@ const ABBREVIATIONS = /\b(?:e\.g|i\.e|vs|cf|etc|et al|approx|fig|eq|no)\./gi;
 const MAX_QUESTION_CHARS = 250;
 const overLong = (q) => String(q || '').length > MAX_QUESTION_CHARS;
 
-function violatesWriting(text) {
+export function violatesWriting(text) {
   const s = String(text || '');
   if ((s.match(/\?/g) || []).length > 1) return true;
   const masked = s
