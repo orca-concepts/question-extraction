@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.6
+prompt_version: 0.7
 stage: review
 framework: Closed Question Extraction Framework
 ---
@@ -20,6 +20,10 @@ its `proposal kind`:
 - a **merge_closed** — folding several same-paper closed siblings into one closed
   question (restructure), because they serve one goal (the divergence test);
 - a **move** — refiling a question under a goal it fits better (restructure);
+- a **match** — moving a closed question beneath an open question a paper **raised**,
+  because the closed question **answers** it (matching); shown as the raised
+  question, the paper that raised it and its date, and the candidate's question,
+  answer, paper and date;
 - a **same_as** — attaching a paper to an existing closed question as the same
   question; shown with a scope comparison to judge.
 
@@ -33,19 +37,23 @@ its place only if it exposes something the graph did not already show.
 
 Apply each test that applies to the proposal's kind, and mark it pass or fail:
 
-- **Fit** (goals, gaps, moves) — **part-of, not kind-of.** Answering questions
-  under the proposal must *contribute to* the parent's goal — a partial answer
-  that rules out some possibilities or narrows how the goal could be met — not
-  merely share a topic with it. **When a `relation` is shown** (and, for a goal,
+- **Fit** (goals, gaps, moves, matches) — **part-of, not kind-of.** Answering
+  questions under the proposal must *contribute to* the parent's goal — a partial
+  answer that rules out some possibilities or narrows how the goal could be met —
+  not merely share a topic with it. For a **match**, the candidate must give a
+  partial answer to the **raised question**; a candidate that only shares the topic
+  (the same method or area) is not a match. **When a `relation` is shown** (and, for a goal,
   the member questions with their relations), judge Fit from it: a **shared topic
   is not fit**, so reject a relation that only says the child and parent are about
   the same subject rather than naming a genuine partial answer. **When no relation
   is shown** (restructure proposals, and generated gaps), judge Fit directly from
   the parent and its children shown in the context. **Never reject a proposal only
   because the `relation` field is absent** — judge the fit itself.
-- **Grounding** (generated gaps) — the gap names its type and the nodes or papers
-  it rests on, and those nodes or papers actually show what the gap claims. Reject
-  a generated gap whose grounds do not support it.
+- **Grounding** (generated gaps, matches) — the gap names its type and the nodes or
+  papers it rests on, and those nodes or papers actually show what the gap claims.
+  Reject a generated gap whose grounds do not support it. For a **match**, the
+  candidate's **answer must actually address what the raised question asked**;
+  reject a match whose answer does not bear on the raised question.
 - **Gap gain** (goals, intermediates, merges, merge_closed, moves) — the change
   makes at least one gap visible that was **not** visible before. For an
   intermediate: grouping the named children exposes something the full list hid.

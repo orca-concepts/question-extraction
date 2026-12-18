@@ -758,6 +758,67 @@ Source of truth: SPEC.md v0.8, "Splitting over-full goals", "Graph shape" (overf
   restructure skip. `tests/split.test.js` covers every J5 item; `tests/run-order.test.js`
   is updated for the new order. Full suite: 274 pass.
 
+## Phase K: SPEC v0.9 (matching raised questions to later answers)
+
+Source of truth: SPEC.md v0.9, "Matching raised questions to later answers" and "Building a graph" step 7. In the first full run only 3 of 395 placed stated-in-paper open questions had a closed question beneath them. Implement K1 to K4 only.
+
+### K1. `qx match <run>` (`src/match.js`, `prompts/match.md` 0.1, `schema/match.schema.json`)
+- Raised questions: active open nodes with origin `stated_in_paper`. The raising paper and its date come from the node's `sources[0].source_id` and papers.json.
+- Candidates (code): active closed nodes in the subtree of the raised question's parent goal, excluding the raised question's own subtree, whose earliest answer is from a paper other than the raising paper and is published in the raising paper's month or later. Over 40: keep the 40 with the most shared content words (lowercased, stop words and words under 4 letters removed). No candidates: skip without a model call.
+- One call per raised question (the `place` model): the raised question, raising paper title and date, and candidates as `(id) question — answer [paper id, YYYY-MM]`. Output `{ "matches": [ { "id", "relation", "closeness": "full" | "partial" } ] }`. Prompt (SPEC wording): part-of, not kind-of; a candidate answers only if its finding addresses what was raised; most raised questions have no match; return `{ "matches": [] }` then.
+- Checks in code: ids must be candidates (`shape`). A closed question matched to several raised questions keeps the match with closeness `full` over `partial`, ties to the earliest raised question; others are dropped and logged.
+- Self-review: one batched `reviewProposals` call per raised question with surviving matches, proposal kind `match`, showing the raised question, raising paper and date, and each match with its answer, paper, date and relation. Tests: fit, grounding. Add the `match` kind to `prompts/review.md` (bump its version).
+- Apply each accepted match with the existing move operation (closed node moved beneath the raised question; answers and tags unchanged; `relation` set to the match's relation). History entries with `step: "match"`. Set `needs_refresh` on the notes of every goal whose children changed (old parents and the raised question's ancestors).
+- Resumable: record processed raised question ids in `runs/<run>/match_done.json`; a rerun skips them. Respects `max_cost_usd`.
+- Log: raised questions examined, skipped without candidates, matched, matches proposed, accepted, rejected by test.
+
+### K2. Run order
+- `qx run` order becomes: search, screen, fetch, extract, verify, seed, notes, place, notes, match, notes, split, notes, source, restructure, notes, gaps, roots, report.
+
+### K3. Report
+- Extend "Stated open questions later answered" with, per raised question: the raising paper and date, the answering papers and dates, and the months between; plus the median lag. Add the "Raised and answered" metric.
+
+### K4. Tests
+- Candidate selection (subtree scope, own subtree excluded, raising paper excluded, earlier papers excluded, 40-candidate cap by word overlap); no call without candidates; invalid id rejected; a closed question matched twice keeps the full match / earliest raised; an accepted match moves the node and sets its relation, keeping answers; notes flagged; resumability via match_done.json; the review prompt shows a match block; prompt versions.
+
+**Implemented (K1–K4).**
+
+- *Match step (K1).* `qx match` (`src/match.js`, `prompts/match.md` `0.1`, validated
+  by `schema/match.schema.json`) takes each active `stated_in_paper` open node as a
+  raised question (its raising paper and date from `sources[0].source_id` and
+  papers.json). `computeCandidates` gathers the active closed nodes in the raised
+  question's parent-goal subtree, excluding the raised question's own subtree, whose
+  earliest answer is from another paper published in the raising month or later; over
+  40 it keeps the 40 sharing the most content words (lowercased, stop words and
+  words under four letters removed). A raised question with no candidates is skipped
+  with no model call. One `place`-model call per raised question returns
+  `{ matches: [ { id, relation, closeness } ] }`. In code, a match naming a non-candidate
+  id is dropped (`shape`), and a closed question matched to several raised questions
+  keeps the closest match (full over partial, ties to the earliest raising paper
+  then id). Survivors go through one batched `reviewProposals` call per raised
+  question (new kind `match`, judged by fit and grounding; `prompts/review.md` →
+  `0.7`, with a `match` branch in `buildProposalBlock`). Each accepted match is
+  applied with `move` (the closed node beneath the raised question, answers and tags
+  unchanged, `relation` set), under `step: "match"`; the raised question keeps its
+  origin. Notes are flagged `needs_refresh` for every old parent and the raised
+  question's ancestors. Resumable via `runs/<run>/match_done.json`; respects
+  `max_cost_usd`.
+- *Run order (K2).* `run-all.js` `ORDER` is now search, screen, fetch, extract,
+  verify, seed, notes, place, notes, **match**, notes, split, notes, source,
+  restructure, notes, gaps, roots, report (`notes` five times). A `match` step and
+  `qx match` command were added.
+- *Report (K3).* "Stated open questions later answered" now lists, per raised
+  question, the raising paper and date, the answering papers and dates, and the lag
+  in months, with the median lag; `metrics.raised_and_answered`
+  (`{ count, total, share, median_lag_months }`) and a summary row were added.
+- *Tests (K4).* `tests/match.test.js` covers candidate selection (scope, own
+  subtree, raising/earlier exclusions, the 40-cap by word overlap), no call without
+  candidates, an invalid id dropped as `shape`, full-over-partial dedup, an accepted
+  move with its relation and answers, notes flagged, `match_done.json` resumability,
+  the match review block, and prompt versions; `tests/run-order.test.js`,
+  `tests/prompts.test.js` and `tests/phase-f.test.js` are updated for the new order
+  and review version. Full suite: 283 pass.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

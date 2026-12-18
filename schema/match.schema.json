@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/match.schema.json",
+  "title": "Matches of candidate closed questions to one raised open question",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["matches"],
+  "properties": {
+    "matches": {
+      "type": "array",
+      "description": "The candidates that answer the raised question, fully or in part; empty when none does.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "relation", "closeness"],
+        "properties": {
+          "id": { "type": "string", "description": "A candidate closed question's id." },
+          "relation": { "type": "string", "minLength": 1, "description": "One sentence on the partial answer this candidate gives the raised question." },
+          "closeness": { "type": "string", "enum": ["full", "partial"], "description": "Whether the candidate fully answers the raised question or only in part." }
+        }
+      }
+    }
+  }
+}

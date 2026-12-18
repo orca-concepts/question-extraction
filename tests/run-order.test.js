@@ -60,19 +60,21 @@ test('qx run runs selected steps in canonical order, with verify before place an
   }
 });
 
-test('the full run order is the SPEC v0.8 sequence: split after place, notes around it, roots before report', () => {
+test('the full run order is the SPEC v0.9 sequence: match before split, notes around each, roots before report', () => {
   assert.deepEqual(ORDER, [
     'search', 'screen', 'fetch', 'extract', 'verify', 'seed',
-    'notes', 'place', 'notes', 'split', 'notes', 'source', 'restructure', 'notes', 'gaps', 'roots', 'report'
+    'notes', 'place', 'notes', 'match', 'notes', 'split', 'notes', 'source', 'restructure', 'notes', 'gaps', 'roots', 'report'
   ]);
-  // notes runs four times; the first is before place, the last before gaps.
+  // notes runs five times; the first is before place, the last before gaps.
   const notesAt = ORDER.map((s, i) => (s === 'notes' ? i : -1)).filter((i) => i >= 0);
-  assert.equal(notesAt.length, 4);
+  assert.equal(notesAt.length, 5);
   assert.ok(notesAt[0] < ORDER.indexOf('place'), 'first notes is before place');
-  // split sits after place, between two notes refreshes.
-  assert.ok(ORDER.indexOf('place') < ORDER.indexOf('split'), 'split runs after place');
-  assert.ok(notesAt[1] < ORDER.indexOf('split') && ORDER.indexOf('split') < notesAt[2], 'notes bracket split');
+  // match sits after place and before split, each bracketed by a notes refresh.
+  assert.ok(ORDER.indexOf('place') < ORDER.indexOf('match'), 'match runs after place');
+  assert.ok(ORDER.indexOf('match') < ORDER.indexOf('split'), 'match runs before split');
+  assert.ok(notesAt[1] < ORDER.indexOf('match') && ORDER.indexOf('match') < notesAt[2], 'notes bracket match');
+  assert.ok(notesAt[2] < ORDER.indexOf('split') && ORDER.indexOf('split') < notesAt[3], 'notes bracket split');
   assert.ok(ORDER.indexOf('split') < ORDER.indexOf('restructure'), 'split runs before restructure');
   assert.ok(ORDER.indexOf('roots') < ORDER.indexOf('report'), 'roots is before report');
-  assert.ok(ORDER.indexOf('restructure') < notesAt[3], 'the fourth notes follows restructure');
+  assert.ok(ORDER.indexOf('restructure') < notesAt[4], 'the fifth notes follows restructure');
 });

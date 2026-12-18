@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.8. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.9. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -110,6 +110,7 @@ Each run reports these, so that successive runs can be compared.
 | Surprise | Interest | Share of checked children by outcome (expected, new route, new aspect, conflict), and the goals with the most accumulated surprise |
 | Top-level surprise | Interest | Unplaced closed questions, grouped, with the candidate root questions proposed for them |
 | Single-paper goals | Interest | Share of open questions whose closed descendants all come from one paper |
+| Raised and answered | Interest | Raised questions matched to later answers, the papers involved, and the months between raising and answering |
 | Splits | Gap exposure | Intermediate questions created by splitting, rejected splits with reasons, and goals still over `fan_out_max` after splitting |
 
 ## Definition of a closed question
@@ -264,10 +265,11 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as 
    Goal notes are refreshed every `refresh_every_papers` papers during placement (step 5), so each batch of papers is placed and checked against a current expectation.
 5. **Update goal notes and check predictions.** Refresh the notes of goals whose children changed, classify each new child against the previous note, and pass surprise upward (see "Prediction and surprise").
 6. **Source.** For open questions below `fan_out_min` with no stated gaps, search outside the corpus for papers that answer questions under that goal, within the run's time window and sourcing budget. Found papers go through steps 2 to 5.
-7. **Split over-full goals.** For each open question with more than `fan_out_max` children, propose intermediate questions along the aspects in its goal note (see "Splitting over-full goals"), deepest and fullest first, repeating until no goal is over-full or no proposal passes. During placement this also runs after each periodic notes refresh.
-8. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Goals whose accumulated surprise has reached `surprise_threshold` are examined first, because their structure is most likely out of date. Closed questions from one paper that sit together are merged into one question when they serve one goal, or left where they are; they never get an intermediate question of their own (the breadth test). Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
-9. **Generate gaps.** For each open question with at least three closed questions beneath it (at any depth) from at least two papers, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent (default 1).
-10. **Report.** Write the metrics, the unplaced questions (grouped, with candidate roots; see "Prediction and surprise"), the rejected proposals and their reasons, and a readable outline of the graph.
+7. **Match raised questions to later answers.** For each open question a paper raised, find closed questions from later papers in the same goal that answer it, and move them beneath it (see "Matching raised questions to later answers").
+8. **Split over-full goals.** For each open question with more than `fan_out_max` children, propose intermediate questions along the aspects in its goal note (see "Splitting over-full goals"), deepest and fullest first, repeating until no goal is over-full or no proposal passes. During placement this also runs after each periodic notes refresh.
+9. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Goals whose accumulated surprise has reached `surprise_threshold` are examined first, because their structure is most likely out of date. Closed questions from one paper that sit together are merged into one question when they serve one goal, or left where they are; they never get an intermediate question of their own (the breadth test). Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
+10. **Generate gaps.** For each open question with at least three closed questions beneath it (at any depth) from at least two papers, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent (default 1).
+11. **Report.** Write the metrics, the unplaced questions (grouped, with candidate roots; see "Prediction and surprise"), the rejected proposals and their reasons, and a readable outline of the graph.
 
 ## Generated questions and self-review
 
@@ -339,6 +341,20 @@ Reference: Barrett, L. F. (2017). The theory of constructed emotion: an active i
 Today the prediction check reads what a new paper asks and the one-sentence relation that says how it serves its goal. It detects new aspects and new routes, so its main effect is to keep each goal's sub-questions representative of the work done toward it and to direct restructuring where that coverage changes. It does not yet weigh what papers found: answer text is not shown to the check, so conflicts between results are rarely detected.
 
 The longer-term aim, once graphs are in use and receive feedback from their communities, is for results to reshape the structure the way prediction error reshapes concepts. A run of null or failed results along one route could mark that route as weakening; a finding that changes what a goal requires could split, merge or reword it; accumulated conflicts could surface a dispute as a question in its own right; and the tool could take a more active part in proposing new questions where results point. Every such change would remain a proposal that passes the decision tests and, where a graph has owners, is decided by people.
+
+## Matching raised questions to later answers
+
+Placement files each new paper under the goal it serves, so a question one paper raised and the later paper that answers it can end up side by side under a broad goal instead of one beneath the other. The first full run placed 395 raised questions, and only 3 had a later paper beneath them. Matching makes the graph show that a question raised in one paper was taken up by another.
+
+**Candidates.** For each active open question raised by a paper (origin `stated_in_paper`), the candidates are the active closed questions in the subtree of its parent goal whose earliest answer is from a different paper, published in the same month as the raising paper or later. When there are more than 40, the 40 sharing the most content words with the raised question are shown.
+
+**Proposal.** One call per raised question sees the question, the paper that raised it and its date, and the candidates (id, question, answer, paper and date). It returns the candidates that answer it, fully or in part, each with a one-sentence `relation`: the partial answer it gives the raised question. A candidate that merely shares the topic does not answer it (part-of, not kind-of). Returning none is expected for most raised questions.
+
+**Checks.** Ids must be candidates; a closed question matched to several raised questions goes to the one the model rated the closest answer, ties to the earliest raised. Self-review judges each match (fit, grounding: does the answer actually address what was raised) in one batched call per raised question with matches.
+
+**Apply.** Each accepted match moves the closed question beneath the raised question, with its answers and tags, and records the new `relation`. The raised question keeps its origin, so it stays visible as a question a paper raised, now with the work that took it up. Notes are refreshed for every goal whose children changed.
+
+**Metric.** "Stated open questions later answered" counts raised questions with at least one closed question beneath them, and the report lists each with the raising paper, the answering papers and the time between them.
 
 ## Splitting over-full goals
 

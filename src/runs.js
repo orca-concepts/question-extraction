@@ -23,6 +23,7 @@ export function runPaths(dir) {
     notes: join(dir, 'notes.json'),
     rootCandidates: join(dir, 'root_candidates.json'),
     restructureSkip: join(dir, 'restructure_skip.json'),
+    matchDone: join(dir, 'match_done.json'),
     reportMd: join(dir, 'report.md'),
     reportJson: join(dir, 'report.json'),
     usage: join(dir, 'usage.jsonl'),
@@ -77,6 +78,15 @@ export function readRestructureSkip(dir) {
   const { restructureSkip } = runPaths(dir);
   if (!existsSync(restructureSkip)) return null;
   return readJson(restructureSkip);
+}
+
+// Read match_done.json (the raised-question ids "qx match" has already processed,
+// so a rerun skips them; K1), returning the array of ids ([] when absent).
+export function readMatchDone(dir) {
+  const { matchDone } = runPaths(dir);
+  if (!existsSync(matchDone)) return [];
+  const parsed = readJson(matchDone);
+  return Array.isArray(parsed) ? parsed : parsed.done || [];
 }
 
 // Read the stage 1 record for a paper id, or null if it is not extracted yet.

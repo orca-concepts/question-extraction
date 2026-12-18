@@ -18,6 +18,24 @@ function describeNode(node) {
 // children, the parent's own parent, and any gaps already there. The proposing
 // model's reasoning is deliberately not included.
 function buildProposalBlock(graph, p, shape, notes = {}) {
+  // A match proposal moves a closed question beneath an open question a paper
+  // raised, because the closed question answers it (SPEC.md "Matching raised
+  // questions to later answers"). Show the raised question, the paper that raised
+  // it and its date, and the candidate answer, so the reviewer can judge fit and
+  // grounding.
+  if (p.kind === 'match') {
+    const m = p.match || {};
+    return [
+      `ref: ${p.ref}`,
+      'proposal kind: match',
+      `raised question (${p.parentId}): ${p.question}`,
+      `raised by: ${p.raisedPaper || p.raisedPaperId || '(unknown)'} [${p.raisedPaperId || '?'}, ${p.raisedDate || 'date unknown'}]`,
+      'candidate answer to move beneath it:',
+      `  - (${m.id}) ${m.question}`,
+      `    answer: ${m.answer} [${m.paper || '?'}, ${m.date || 'date unknown'}]`,
+      `    relation (partial answer to the raised question): ${p.relation || m.relation || ''}`
+    ].join('\n');
+  }
   const lines = [`ref: ${p.ref}`, `proposal kind: ${p.kind || 'goal'}`, `proposed open question: ${p.question}`];
   // The proposal's own relation to its parent (its stated partial answer), and —
   // for a goal — the member closed questions with their own relations, so the

@@ -28,6 +28,13 @@ export function computeReport(dir) {
   const papersState = readPapers(dir);
   const usage = summarizeUsage(runPaths(dir).usage);
 
+  // Paper id -> { title, published }, for dating raised questions and their later
+  // answers (K3). papers.json is authoritative, with the graph's own records as a
+  // fallback.
+  const paperInfo = new Map();
+  for (const p of papersState.papers) paperInfo.set(p.id, { title: p.title, published: p.published });
+  for (const p of graph.papers) if (!paperInfo.has(p.id)) paperInfo.set(p.id, { title: p.title, published: p.published });
+
   const active = graph.nodes.filter((n) => n.status === 'active');
   const opens = active.filter((n) => n.kind === 'open');
   const closes = active.filter((n) => n.kind === 'closed');
@@ -170,13 +177,45 @@ export function computeReport(dir) {
   // question beneath them. A gap a paper named that the graph later answered is a
   // sign the field moved on it, so it is counted and listed. (Once answered, such
   // a node has children and is no longer a gap.)
+  // Each answered raised question carries the raising paper and date, the answering
+  // papers and dates, and the lag in months (K3; SPEC.md "Matching raised questions
+  // to later answers > Metric").
+  const allRaised = opens.filter((n) => n.origin === 'stated_in_paper');
   const statedAnsweredList = [];
-  for (const o of opens.filter((n) => n.origin === 'stated_in_paper')) {
-    if (closedDescendantPaperIds(graph, o.id).size > 0) {
-      statedAnsweredList.push({ id: o.id, question: o.question });
-    }
+  const lags = [];
+  for (const o of allRaised) {
+    const answerPapers = [...closedDescendantPaperIds(graph, o.id)];
+    if (answerPapers.length === 0) continue;
+    const raisingId = (o.sources && o.sources[0] && o.sources[0].source_id) || null;
+    const raisingInfo = raisingId ? paperInfo.get(raisingId) : null;
+    const raisingMonth = monthOf(raisingInfo && raisingInfo.published);
+    const answering = answerPapers
+      .map((pid) => {
+        const info = paperInfo.get(pid) || {};
+        return { paper: pid, title: info.title || pid, date: monthOf(info.published) };
+      })
+      .sort((a, b) => String(a.date || '9999-99').localeCompare(String(b.date || '9999-99')));
+    const earliest = answering.map((a) => a.date).filter(Boolean).sort()[0] || null;
+    const lag = raisingMonth && earliest ? monthsBetween(raisingMonth, earliest) : null;
+    if (lag !== null) lags.push(lag);
+    statedAnsweredList.push({
+      id: o.id,
+      question: o.question,
+      raising_id: raisingId,
+      raising_title: (raisingInfo && raisingInfo.title) || raisingId,
+      raising_date: raisingMonth,
+      answering,
+      lag_months: lag
+    });
   }
-  const statedOpenAnswered = { count: statedAnsweredList.length, questions: statedAnsweredList };
+  const medianLag = median(lags);
+  const statedOpenAnswered = { count: statedAnsweredList.length, questions: statedAnsweredList, median_lag_months: medianLag };
+  const raisedAndAnswered = {
+    count: statedAnsweredList.length,
+    total: allRaised.length,
+    share: allRaised.length ? statedAnsweredList.length / allRaised.length : 0,
+    median_lag_months: medianLag
+  };
 
   // Answers that break the answer-writing rules (SPEC.md "Writing the answer";
   // prompts/stage1.md): more than two sentences, or more than 50 words. Measured
@@ -297,6 +336,7 @@ export function computeReport(dir) {
     surprise: { by_outcome: surpriseCounts, total: surpriseTotal, shares: surpriseShares },
     single_paper_goals: singlePaperGoals,
     stated_open_answered: statedOpenAnswered,
+    raised_and_answered: raisedAndAnswered,
     long_answers: longAnswers,
     questions_over_250: questionsOver250,
     splits
@@ -315,6 +355,27 @@ export function computeReport(dir) {
 
 function pct(x) {
   return `${Math.round(x * 100)}%`;
+}
+
+// The 'YYYY-MM' month of a publication date, or null when unparseable.
+function monthOf(published) {
+  const m = /^(\d{4})-(\d{2})/.exec(String(published || ''));
+  return m ? `${m[1]}-${m[2]}` : null;
+}
+
+// Whole months from one 'YYYY-MM' to another.
+function monthsBetween(fromMonth, toMonth) {
+  const [y1, m1] = fromMonth.split('-').map(Number);
+  const [y2, m2] = toMonth.split('-').map(Number);
+  return (y2 - y1) * 12 + (m2 - m1);
+}
+
+// The median of a list of numbers, or null when the list is empty.
+function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
 // Word count: non-empty whitespace-separated tokens.
@@ -416,6 +477,9 @@ function renderMarkdown(graph, data) {
   L.push(`| Goals whose answered content all comes from one paper | ${pct(spg.share)} (${spg.count}/${spg.goals_with_closed}) |`);
   const soa = metrics.stated_open_answered;
   L.push(`| Stated open questions later answered | ${soa.count} |`);
+  const rae = metrics.raised_and_answered;
+  const lagCell = rae.median_lag_months === null ? 'n/a' : `${rae.median_lag_months} months`;
+  L.push(`| Raised questions with a later answer | ${rae.count}/${rae.total} (median lag ${lagCell}) |`);
   const v = metrics.verification;
   L.push(`| Answers verified faithful / corrected / removed | ${v.faithful} / ${v.corrected} / ${v.removed} |`);
   const la = metrics.long_answers;
@@ -485,18 +549,27 @@ function renderMarkdown(graph, data) {
   }
   L.push('');
 
-  // Stated open questions later answered: gaps a paper named that the graph has
-  // since gained a closed question beneath (SPEC.md "Stated open questions").
+  // Stated open questions later answered: a question a paper raised that the graph
+  // has since gained a closed question beneath, with the raising paper, the
+  // answering papers and the lag between them (SPEC.md "Matching raised questions
+  // to later answers > Metric"; K3).
   L.push('## Stated open questions later answered');
   L.push('');
   if (soa.count === 0) {
     L.push('_None yet — no stated open question has gained a closed question beneath it._');
   } else {
+    const lagText = soa.median_lag_months === null ? 'not datable' : `${soa.median_lag_months} months`;
     L.push(
-      `${soa.count} stated open question(s) that a paper raised have since gained at least one ` +
-        'closed question beneath them:'
+      `${rae.count} of ${rae.total} raised question(s) have since gained at least one closed question ` +
+        `beneath them (median lag ${lagText}):`
     );
-    for (const q of soa.questions) L.push(`- **${q.question}** (${q.id})`);
+    for (const q of soa.questions) {
+      L.push(`- **${q.question}** (${q.id})`);
+      const raised = q.raising_title ? `${q.raising_title} (${q.raising_date || 'date unknown'})` : '(raising paper unknown)';
+      const answers = q.answering.map((a) => `${a.title} (${a.date || 'date unknown'})`).join('; ');
+      const lag = q.lag_months === null ? 'lag not datable' : `${q.lag_months} month(s) later`;
+      L.push(`  - raised by ${raised}; answered by ${answers} — ${lag}`);
+    }
   }
   L.push('');
 
