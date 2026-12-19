@@ -1,0 +1,133 @@
+{
+  "paper_doi": "arXiv:2610.20139",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Differences in design assumptions, evaluation objectives and experimental settings make it hard to judge whether sparse autoencoders recover, explain and usefully control language-model features in NLP.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "What evidence distinguishes a semantically interpretable or behaviorally useful sparse autoencoder feature from a faithful account of the computation a language model actually uses?",
+      "answer": "Semantic interpretability needs discriminating predictions, and faithfulness needs evidence of the model's own computation. Controlled edits alone do not establish the pathway, and a feature can stay useful for control even when its mechanistic reading fails.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse autoencoders",
+        "language models",
+        "literature synthesis"
+      ],
+      "evidence_anchor": "Section 4, Table 1, Answer to RQ2",
+      "suggested_open_questions": [
+        "How can the faithfulness of sparse autoencoder feature explanations be validated?",
+        "How should interpretability claims about learned features be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which design assumptions in sparse autoencoders (representation geometry, sparsity allocation, training data coverage, inference procedure) change what feature structure they can recover?",
+      "answer": "Recoverability has separable bottlenecks: representation and geometry, sparse allocation, training coverage and inference. Reconstruction, recovery against a specified reference, and behavioral preservation should remain separate endpoints. Synthetic tests with known ground truth show sensitivity to allocation and coverage assumptions.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse autoencoders",
+        "language-model activations",
+        "survey of published results"
+      ],
+      "evidence_anchor": "Section 3, Answer to RQ1",
+      "suggested_open_questions": [
+        "What limits the ability of sparse autoencoders to recover the true features of a model?",
+        "How should sparse autoencoder architectures be compared?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why do NLP studies reach different conclusions about the usefulness of sparse autoencoder features across tasks such as language control, classification, retrieval-augmented generation, reasoning and behavioral regulation?",
+      "answer": "Usefulness depends on the task objective, representation, baseline, available supervision and intervention pipeline. Apparent disagreements, such as on language identity, can reflect these differences. Attributing any one factor as the cause needs controlled experiments.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "sparse autoencoders",
+        "NLP tasks",
+        "comparative reanalysis of published results"
+      ],
+      "evidence_anchor": "Section 5, Answer to RQ3",
+      "suggested_open_questions": [
+        "When do sparse autoencoders outperform simpler baselines for prediction and control?",
+        "How can the practical utility of interpretability methods be evaluated fairly?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can studies of sparse autoencoders in NLP be organized into a taxonomy that makes them comparable by dictionary design, feature operation and NLP function?",
+      "answer": "The paper proposes a three-facet taxonomy of dictionary design, feature operation and NLP function. It records qualifiers such as model, activation site, data, supervision and intervention protocol, which may explain disagreements across studies.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "138 studies",
+        "sparse autoencoders in NLP"
+      ],
+      "evidence_anchor": "Section 2, Figure 1, Appendix A-B",
+      "suggested_open_questions": [
+        "How can the literature on sparse autoencoders be organized to allow comparison across studies?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do temporal-structure sparse autoencoders capture discourse-relevant distinctions, such as entity and state tracking, beyond what lexical persistence explains?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.1, discourse structure versus temporal persistence"
+    },
+    {
+      "question": "Does matching sparse autoencoder features across seeds, paraphrases and languages predict whether an independently specified intervention effect is preserved?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.1, feature matching versus intervention transfer"
+    },
+    {
+      "question": "Are differences in prediction and control performance attributable to the sparse autoencoder dictionary, the feature selection rule or the static versus gated controller?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.1, selection and controller versus dictionary"
+    },
+    {
+      "question": "Do corresponding sparse autoencoder features preserve a specified linguistic contrast and intervention effect across languages?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.1"
+    }
+  ],
+  "verification": [
+    {
+      "question": "What evidence distinguishes a semantically interpretable or behaviorally useful sparse autoencoder feature from a faithful account of the computation a language model actually uses?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which design assumptions in sparse autoencoders (representation geometry, sparsity allocation, training data coverage, inference procedure) change what feature structure they can recover?",
+      "status": "corrected",
+      "original_answer": "Recoverability has separable bottlenecks in representation and geometry, sparse allocation, training coverage and inference. Reconstruction, recovery against a specified reference, and behavioral preservation should be kept as distinct endpoints. Synthetic results show sensitivity to allocation and coverage assumptions.",
+      "reason": "The allocation and coverage sensitivity comes from synthetic experiments with known ground truth, and the paper says it is not an NLP ranking, so that condition needs restoring."
+    },
+    {
+      "question": "Why do NLP studies reach different conclusions about the usefulness of sparse autoencoder features across tasks such as language control, classification, retrieval-augmented generation, reasoning and behavioral regulation?",
+      "status": "corrected",
+      "original_answer": "Usefulness depends on the task objective, representation, baseline, available supervision and intervention pipeline. Apparent disagreements, such as on language identity or probing, are reconciled by these differences. Causal attribution to any one factor needs controlled experiments.",
+      "reason": "The paper hedges the reconciliation: for probing, the gap is not fully explained by baseline choice without matched comparisons, so 'reconciled' overstates it."
+    },
+    {
+      "question": "Can studies of sparse autoencoders in NLP be organized into a taxonomy that makes them comparable by dictionary design, feature operation and NLP function?",
+      "status": "corrected",
+      "original_answer": "The paper proposes a three-facet taxonomy of dictionary design, feature operation and NLP function. It records qualifiers such as model, activation site, data, supervision and intervention protocol to explain disagreements across studies.",
+      "reason": "The paper says these qualifiers may explain apparent disagreements, not that they do, so the hedge needs restoring."
+    }
+  ]
+}

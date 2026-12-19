@@ -1,0 +1,89 @@
+{
+  "paper_doi": "arXiv:2512.15987",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Superposition, where features outnumber dimensions, is a key obstacle to extracting interpretable features, and the paper studies it from a computational learning theory perspective, asking whether features can be provably learned from queries.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can an efficient query algorithm recover the feature directions and the function of a sum of ridge functions with arbitrary Lipschitz responses in the overcomplete regime, with only a direction-separation condition?",
+      "answer": "Yes: with polynomially many noisy queries and time, it recovers every direction with a non-degenerate response and reconstructs the function on a bounded domain, assuming Lipschitz responses and directions separated in angle by γ.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "sum of ridge functions",
+        "overcomplete regime (n > d)",
+        "noisy black-box query access",
+        "bounded domain"
+      ],
+      "evidence_anchor": "Theorem 2.5, Theorem 2.7, Corollary 2.8; Sections 5-8",
+      "suggested_open_questions": [
+        "Can features in superposition be provably extracted from a model?",
+        "Can feature extraction algorithms come with learning-theoretic guarantees?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are individual feature directions identifiable in superposition when the number of features exceeds the dimension and the response functions are nonlinear?",
+      "answer": "Yes: under Lipschitz responses and angle separation, each direction is identifiable up to sign when its response is non-degenerate, i.e. varies nontrivially on a bounded interval. Linear responses are, in a sense, the only obstruction.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sums of ridge functions",
+        "overcomplete regime"
+      ],
+      "evidence_anchor": "Introduction (Takeaway); Section 3.3; Lemma 4.9; Corollary 2.8",
+      "suggested_open_questions": [
+        "Is superposition a fundamental barrier to identifying interpretable features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can Fourier mass of a Gaussian-reweighted function on hyperplane-like slices be estimated from black-box queries and used to search Euclidean Fourier space for hidden directions with bounded branching?",
+      "answer": "Yes: a two-point-correlation identity gives a sampling estimator of weighted Fourier mass, and an iterative coordinate-wise search over a random basis recurses on at most one candidate per coordinate when the first two basis vectors are separating, which holds with high probability.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Euclidean Fourier space",
+        "query access"
+      ],
+      "evidence_anchor": "Section 5 (Claim 5.2, Corollary 5.3); Section 6 (Algorithm 2, Claims 6.5-6.8, Lemma 6.9)",
+      "suggested_open_questions": [
+        "How can sparse Fourier search methods be generalized to continuous high-dimensional spaces?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can an efficient query algorithm recover the feature directions and the function of a sum of ridge functions with arbitrary Lipschitz responses in the overcomplete regime, with only a direction-separation condition?",
+      "status": "corrected",
+      "original_answer": "Yes: with polynomially many noisy queries and polynomial runtime, the algorithm recovers every direction whose response is non-degenerate and reconstructs the function uniformly on a bounded domain, requiring only Lipschitz responses and non-identical directions.",
+      "reason": "The answer's 'non-identical directions' drops the paper's quantitative angle-separation condition (sine of pairwise angles at least γ) and the non-degeneracy qualifier on recovered directions."
+    },
+    {
+      "question": "Are individual feature directions identifiable in superposition when the number of features exceeds the dimension and the response functions are nonlinear?",
+      "status": "corrected",
+      "original_answer": "Yes: directions are identifiable up to sign whenever their response functions are non-degenerate, i.e. not constant or close to linear. Linear responses are the only obstruction, since they allow non-unique decompositions.",
+      "reason": "The paper defines non-degeneracy as a nontrivial variation on a bounded interval and only says linear responses are the obstruction 'in some sense', not that 'close to linear' is the criterion, and it requires the separation and Lipschitz assumptions."
+    },
+    {
+      "question": "Can Fourier mass of a Gaussian-reweighted function on hyperplane-like slices be estimated from black-box queries and used to search Euclidean Fourier space for hidden directions with bounded branching?",
+      "status": "corrected",
+      "original_answer": "Yes: a two-point-correlation identity gives a sampling estimator of weighted Fourier mass, and an iterative coordinate-wise search with random basis and multi-scale Gaussian widths recurses on at most one candidate per coordinate, giving polynomial complexity.",
+      "reason": "Claim 6.8's one-candidate bound is conditional on the first two basis vectors being separating, which the paper establishes only with high probability for a random basis (Claim 6.5)."
+    }
+  ]
+}

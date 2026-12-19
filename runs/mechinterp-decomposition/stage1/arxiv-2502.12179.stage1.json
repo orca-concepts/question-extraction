@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2502.12179",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders are not guaranteed to be identifiable and may entangle concepts, so steering vectors taken from them can change unrelated properties; the paper seeks identifiable unsupervised recovery of steering vectors.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoding of embedding differences between text pairs that vary in multiple unknown concepts, but not all, provably identify individual concept shifts up to permutation and rescaling?",
+      "answer": "Under a linear representation assumption, an injective mixing submatrix and diverse sparse multi-concept shifts, a sparsity-constrained autoencoder identifies the shifts of varying concepts up to permutation and scaling. Without sparsity, only linear identifiability follows.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "linear representation hypothesis",
+        "paired observations with sparse multi-concept shifts",
+        "last-layer LLM embeddings"
+      ],
+      "evidence_anchor": "Section 4 (Propositions 1 and 2, Assumptions 1-4); Appendix A",
+      "suggested_open_questions": [
+        "Under what conditions are concept representations in LLMs identifiable?",
+        "How can interpretability methods provably recover the underlying concepts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can decoder columns of an autoencoder trained on sparse embedding shifts be used as unsupervised steering vectors that change a single concept in LLM embeddings?",
+      "answer": "Under identifiability assumptions, decoder columns are valid single-concept steering vectors. In Gemma-2-2B, they steer more accurately than SAE baselines in harder multi-concept settings, transfer better out of distribution, and increase female pronouns relative to GemmaScope in generated text.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B",
+        "Pythia-70M",
+        "semi-synthetic word datasets",
+        "Bias in Bios",
+        "last-layer embeddings"
+      ],
+      "evidence_anchor": "Sections 4 (extracting steering vectors) and 5.2; Figures 2, 3, 4",
+      "suggested_open_questions": [
+        "How can steering vectors be discovered without concept labels or contrastive supervision?",
+        "Do identifiable features improve LLM steering reliability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained on embedding shifts recover ground-truth concepts more faithfully than standard sparse autoencoder variants on language datasets with known concept labels?",
+      "answer": "Mean correlation coefficients were generally higher than for unsupervised sparse autoencoder baselines, especially with correlated concepts. The supervised linear probe was higher on several real datasets, and the paper claims no universal superiority.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B",
+        "Pythia-70M",
+        "semi-synthetic datasets",
+        "TruthfulQA",
+        "sycophancy",
+        "refusal",
+        "Bias in Bios"
+      ],
+      "evidence_anchor": "Section 5.1; Table 1; Appendix B.4",
+      "suggested_open_questions": [
+        "Do sparse autoencoders learn features that correspond to true concepts?",
+        "How does identifiability compare across unsupervised concept discovery methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does shift-based sparse autoencoding yield accurate steering on embeddings from more complex datasets and more challenging tasks, including LLM alignment settings?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7 (Conclusion)"
+    },
+    {
+      "question": "How do identifiable steering methods perform in large-scale real-world evaluations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 (Conclusion)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoding of embedding differences between text pairs that vary in multiple unknown concepts, but not all, provably identify individual concept shifts up to permutation and rescaling?",
+      "status": "corrected",
+      "original_answer": "Under a linear representation assumption, an injective mixing submatrix and sufficiently diverse sparse multi-concept shifts, a sparsity-constrained autoencoder on embedding differences identifies concept shifts up to permutation and scaling. Without sparsity, only linear identifiability follows.",
+      "reason": "The answer omits that identification covers only the concepts that can vary across pairs and that the result needs a suitable sparsity budget."
+    },
+    {
+      "question": "Can decoder columns of an autoencoder trained on sparse embedding shifts be used as unsupervised steering vectors that change a single concept in LLM embeddings?",
+      "status": "corrected",
+      "original_answer": "Identifiability implies decoder columns are valid single-concept steering vectors. Empirically, in Gemma-2-2B and Pythia-70M, they steer more accurately than sparse autoencoder baselines, transfer better out of distribution, and increase female pronouns in generated text.",
+      "reason": "The answer drops the identifiability condition, overgeneralises the accuracy advantage beyond the multi-concept settings, and attributes the generation result to both models when it was run only on Gemma-2B against GemmaScope."
+    },
+    {
+      "question": "Do sparse autoencoders trained on embedding shifts recover ground-truth concepts more faithfully than standard sparse autoencoder variants on language datasets with known concept labels?",
+      "status": "faithful"
+    }
+  ]
+}

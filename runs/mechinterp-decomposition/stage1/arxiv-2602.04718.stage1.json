@@ -1,0 +1,78 @@
+{
+  "paper_doi": "arXiv:2602.04718",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Feature entanglement and interference in language model representations make interventions on a single feature spill over to others, so reliable isolated interventions require less interfering, more modular features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does regularizing a sparse autoencoder dictionary toward almost orthogonal features enable more isolated concept interventions in a language model on math word problems, without hurting performance?",
+      "answer": "In Gemma 2 2B with a middle-layer TopK SAE, stronger orthogonality penalties lowered decoder coherence, kept GSM8K accuracy comparable, and increased correct name substitution after feature swaps (about 75% vs 62%). Other interference metrics improved only at the strongest penalty.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "TopK SAE after layer 13",
+        "mathematical reasoning (GSM8K, MetaMathQA)",
+        "first-name, location and animal concepts",
+        "replicated on Llama 3.2 1B"
+      ],
+      "evidence_anchor": "Sections 5.1-5.3, Figures 2-4, Table 1, Appendix C",
+      "suggested_open_questions": [
+        "How can feature interventions in language models be made reliable and isolated?",
+        "How can SAE features be made more modular or identifiable without losing performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the expected mismatch between an idealized single-feature intervention and the model's actual output be upper-bounded by the self-coherence of the feature dictionary under a linear latent model?",
+      "answer": "Under a linear latent model with exponential-family outputs, the feature-averaged post-intervention discrepancy is bounded by a baseline reconstruction term plus a term proportional to the dictionary's mean self-coherence. A small numerical example agrees: lower coherence gives lower mismatch.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "linear latent-feature model",
+        "exponential-family output distribution",
+        "sparse latent with uniform random support"
+      ],
+      "evidence_anchor": "Section 4, Theorem 4.1, Appendix B",
+      "suggested_open_questions": [
+        "How does feature interference from superposition limit causal interventions in language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does enforcing greater feature orthogonality reduce superposition and thereby mitigate adversarial vulnerabilities in language models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Discussion"
+    },
+    {
+      "question": "Do orthogonality-regularized feature dictionaries enable isolated interventions on tasks other than mathematical reasoning, and at other layers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does regularizing a sparse autoencoder dictionary toward almost orthogonal features enable more isolated concept interventions in a language model on math word problems, without hurting performance?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the expected mismatch between an idealized single-feature intervention and the model's actual output be upper-bounded by the self-coherence of the feature dictionary under a linear latent model?",
+      "status": "corrected",
+      "original_answer": "Under a linear representation and exponential-family output model, the averaged post-intervention discrepancy is bounded by terms proportional to the dictionary's mean self-coherence. A small numerical example agrees: lower coherence gives lower mismatch.",
+      "reason": "The answer omits the baseline term ||(G−I)Z||² that is not a coherence term, and it does not note that the bound is averaged over features."
+    }
+  ]
+}

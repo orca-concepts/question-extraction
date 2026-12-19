@@ -1,0 +1,83 @@
+{
+  "note": "Hand-picked decomposition work published outside arXiv. Dates are month-level (the first of the month). Edit freely; the tool treats every entry as in scope.",
+  "sources": [
+    {
+      "id": "tc-2025-crosscoder-diffing",
+      "title": "Insights on Crosscoder Model Diffing",
+      "url": "https://transformer-circuits.pub/2025/crosscoder-diffing-update/index.html",
+      "published": "2025-02-01",
+      "authors": []
+    },
+    {
+      "id": "tc-2025-circuit-tracing-methods",
+      "title": "Circuit Tracing: Revealing Computational Graphs in Language Models",
+      "url": "https://transformer-circuits.pub/2025/attribution-graphs/methods.html",
+      "published": "2025-03-01",
+      "authors": [
+        "Ameisen et al."
+      ]
+    },
+    {
+      "id": "tc-2025-sparse-mixtures-linear-transforms",
+      "title": "Sparse mixtures of linear transforms",
+      "url": "https://transformer-circuits.pub/2025/bulk-update/index.html",
+      "published": "2025-07-01",
+      "authors": []
+    },
+    {
+      "id": "tc-2025-interference-weights-toy-model",
+      "title": "A Toy Model of Interference Weights",
+      "url": "https://transformer-circuits.pub/2025/interference-weights/index.html",
+      "published": "2025-07-01",
+      "authors": []
+    },
+    {
+      "id": "tc-2025-faithfulness-toy-model",
+      "title": "A Toy Model of Mechanistic (Un)Faithfulness",
+      "url": "https://transformer-circuits.pub/2025/faithfulness-toy-model/index.html",
+      "published": "2025-07-01",
+      "authors": []
+    },
+    {
+      "id": "tc-2025-attention-qk-tracing",
+      "title": "Tracing Attention Computation Through Feature Interactions",
+      "url": "https://transformer-circuits.pub/2025/attention-qk/index.html",
+      "published": "2025-07-01",
+      "authors": [
+        "Kamath et al."
+      ]
+    },
+    {
+      "id": "tc-2026-natural-language-autoencoders",
+      "title": "Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations",
+      "url": "https://transformer-circuits.pub/2026/nla/index.html",
+      "published": "2026-05-01",
+      "authors": [
+        "Fraser-Taliente, Kantamneni, Ong, et al."
+      ]
+    },
+    {
+      "id": "tc-2026-interference-weights-tiny-lm",
+      "title": "Characterizing interference weights in a tiny language model",
+      "url": "https://transformer-circuits.pub/2026/interference_effectiveness_helpfulness/index.html",
+      "published": "2026-08-01",
+      "authors": []
+    },
+    {
+      "id": "af-2025-gdm-negative-results-saes",
+      "title": "Negative Results for SAEs On Downstream Tasks and Deprioritising SAE Research (GDM Mech Interp Team Progress Update #2)",
+      "url": "https://www.alignmentforum.org/posts/4uXCAJNuPKtKBsi28/negative-results-for-saes-on-downstream-tasks",
+      "published": "2025-03-01",
+      "authors": [
+        "Lewis Smith",
+        "Senthooran Rajamanoharan",
+        "Arthur Conmy",
+        "Callum McDougall",
+        "János Kramár",
+        "Tom Lieberum",
+        "Rohin Shah",
+        "Neel Nanda"
+      ]
+    }
+  ]
+}

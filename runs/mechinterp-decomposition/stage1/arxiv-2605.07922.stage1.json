@@ -1,0 +1,118 @@
+{
+  "paper_doi": "arXiv:2605.07922",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoders treat features as independent and miss the hierarchical structure of concepts, causing feature absorption and splitting, and existing methods for identifying parent-child feature pairs rely on activation coverage alone.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder with an explicit tree structure and multi-level reconstruction loss learn more semantically coherent parent-child feature pairs than Top-k, Matryoshka and matching pursuit SAEs on GPT-2 small?",
+      "answer": "Yes. The tree-structured SAE had a substantially higher proportion of parent-child pairs satisfying both activation coverage and the reconstruction condition than the other SAEs, using either its tree structure or masked cosine similarity to find pairs. This held on GPT-2 small layer 5.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small layer 5",
+        "24k-feature SAEs",
+        "L0 32 to 80"
+      ],
+      "evidence_anchor": "Section 4; Section 5.2; Figures 4-5",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be made to learn hierarchical feature structure?",
+        "How can feature absorption and splitting in sparse autoencoders be mitigated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is activation coverage (a child feature activating only when its parent does) sufficient to identify semantically meaningful parent-child feature pairs in sparse autoencoders?",
+      "answer": "No, activation coverage is necessary but insufficient. Case studies show it yields spurious pairs, such as dense uninterpretable parents or low incidental activations, where parent and child are unrelated; a reconstruction score separates these cases.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Prior work on Matryoshka and matching pursuit SAEs identifies parent-child pairs using masked cosine similarity based on activation coverage, treating the resulting pairs as hierarchical.",
+      "scope": [
+        "GPT-2 small",
+        "case studies of selected features across several SAEs"
+      ],
+      "evidence_anchor": "Section 2.2; Section 3; Figure 1; Appendices E-F",
+      "suggested_open_questions": [
+        "How should hierarchical parent-child relations between SAE features be defined and measured?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a tree-structured sparse autoencoder match Matryoshka SAEs on feature absorption, splitting, composition, reconstruction, interpretability and scaling on GPT-2 small?",
+      "answer": "Tree SAEs are competitive with Matryoshka on absorption, splitting and interpretability, slightly worse on composition, and scale better at smaller dictionary sizes. Their reconstruction beats Top-k SAEs, though Matryoshka is only comparable.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 small layer 5",
+        "multiple sparsity levels and dictionary sizes"
+      ],
+      "evidence_anchor": "Sections 5.1, 5.3, 5.4; Figures 3, 6-8",
+      "suggested_open_questions": [
+        "Does imposing hierarchy on SAEs preserve reconstruction quality and interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the explicit tree structure of a hierarchical sparse autoencoder be used to analyze child-concept subspace geometry and how a language model splits concepts into finer sub-concepts?",
+      "answer": "Qualitatively yes: child feature vectors usually point toward child activation clusters in a PCA subspace, though not always, and parent features split into interpretable specialised children with low co-activation (under 3%).",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 small",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Section 6; Figure 9; Table 2",
+      "suggested_open_questions": [
+        "How do language models represent concepts across levels of granularity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can soft-gating on the tree structure reduce the high number of dead features in tree-structured sparse autoencoders better than improved allocation optimisation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 Limitations"
+    },
+    {
+      "question": "Can the reconstruction condition be incorporated more gracefully into SAE training so that learned parent-child pairs stop violating it?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder with an explicit tree structure and multi-level reconstruction loss learn more semantically coherent parent-child feature pairs than Top-k, Matryoshka and matching pursuit SAEs on GPT-2 small?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is activation coverage (a child feature activating only when its parent does) sufficient to identify semantically meaningful parent-child feature pairs in sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "No. Case studies show activation coverage yields spurious pairs, such as dense uninterpretable parent features or low incidental parent activations, where parent and child concepts are unrelated. A reconstruction-based score separates these cases from genuine pairs.",
+      "reason": "The paper calls activation coverage necessary but insufficient, and the reconstruction score's separation is shown only through a few case studies, which the answer should state."
+    },
+    {
+      "question": "Does a tree-structured sparse autoencoder match Matryoshka SAEs on feature absorption, splitting, composition, reconstruction, interpretability and scaling on GPT-2 small?",
+      "status": "corrected",
+      "original_answer": "It is competitive with Matryoshka SAEs on absorption, splitting and interpretability, slightly worse on composition, better on reconstruction, and scales better at smaller dictionary sizes. Matching pursuit SAEs are worse on most metrics but best on reconstruction.",
+      "reason": "The paper shows lower reconstruction loss than Top-k SAEs but describes Matryoshka only as comparable on reconstruction, so 'better on reconstruction' overstates the comparison."
+    },
+    {
+      "question": "Can the explicit tree structure of a hierarchical sparse autoencoder be used to analyze child-concept subspace geometry and how a language model splits concepts into finer sub-concepts?",
+      "status": "faithful"
+    }
+  ]
+}

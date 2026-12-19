@@ -1,0 +1,121 @@
+{
+  "paper_doi": "arXiv:2505.16077",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "A single sparse autoencoder captures only a limited subset of the features extractable from activations, so the paper asks whether combining multiple sparse autoencoders can improve performance.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does ensembling sparse autoencoders of the same architecture, by naive bagging or boosting, improve reconstruction, connectivity and stability over a single larger sparse autoencoder with the same total feature count?",
+      "answer": "Boosting beat the expanded sparse autoencoder on reconstruction and stability, with similar connectivity, across three language models. Naive bagging gave much higher stability but worse reconstruction on two of the three models.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GELU-1L, Pythia-160M, Gemma 2-2B",
+        "ReLU, TopK, JumpReLU sparse autoencoders",
+        "ensembles of 8"
+      ],
+      "evidence_anchor": "Section 5.2.3, Table 1, Figure 2",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training be improved to capture more of the features in model activations?",
+        "How can the reliability and stability of sparse autoencoder features be improved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do ensembles of sparse autoencoders (naive bagging or boosting) improve performance on downstream concept detection and spurious correlation removal compared with a single larger sparse autoencoder?",
+      "answer": "On average, ensembles slightly beat the expanded autoencoder in concept detection, with naive bagging generally ahead of boosting for the top feature. Boosting beat the expanded autoencoder on spurious correlation removal for all four profession pairs; naive bagging did not.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-70M ReLU sparse autoencoder",
+        "four concept datasets",
+        "Bias in Bios profession pairs",
+        "additional SAEBench metrics"
+      ],
+      "evidence_anchor": "Sections 5.4-5.6, Tables 4-6",
+      "suggested_open_questions": [
+        "How should sparse autoencoders be evaluated on downstream tasks?",
+        "Do sparse autoencoders provide practical utility for interpretability tasks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the features of ensembled sparse autoencoders as interpretable as those of a single sparse autoencoder, despite the larger aggregate L0 norm?",
+      "answer": "On average, automated interpretability scores for ensembles were similar to or higher than the expanded autoencoder and similar or better than the base autoencoder, despite larger aggregate L0. This suggests L0 is not a reliable proxy here. In examples, later boosted autoencoders tended to learn more specific features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GELU-1L, Pythia-160M, Gemma 2-2B",
+        "automated interpretability scoring"
+      ],
+      "evidence_anchor": "Section 5.3, Tables 2-3",
+      "suggested_open_questions": [
+        "Is sparsity a valid proxy for feature interpretability in sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is ensembling the reconstructions of sparse autoencoders equivalent to concatenating their features, and do bagging and boosting reduce reconstruction error in theory?",
+      "answer": "A proposition shows an ensemble's output equals one reconstruction using concatenated decoder features and coefficients. Further propositions justify naive bagging as variance reduction and boosting as bias bounding in the bias-variance decomposition.",
+      "central": false,
+      "answer_type": "theoretical",
+      "evidence_anchor": "Sections 3.2, 4.1, 4.2, Proposition 3.1, Appendix A",
+      "suggested_open_questions": [
+        "What theoretical frameworks explain sparse autoencoder reconstruction and feature learning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can ensembling different sparse autoencoder architectures, such as Matryoshka or Switch sparse autoencoders, or autoencoders trained on different data subdomains, improve performance?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Discussion"
+    },
+    {
+      "question": "Does ensembling sparse autoencoders also help for autoencoders trained on activations of models from other input domains, such as vision models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Discussion"
+    },
+    {
+      "question": "Can ensembling of sparse autoencoders be analyzed theoretically beyond reconstruction, for example with respect to feature identification?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does ensembling sparse autoencoders of the same architecture, by naive bagging or boosting, improve reconstruction, connectivity and stability over a single larger sparse autoencoder with the same total feature count?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do ensembles of sparse autoencoders (naive bagging or boosting) improve performance on downstream concept detection and spurious correlation removal compared with a single larger sparse autoencoder?",
+      "status": "corrected",
+      "original_answer": "Ensembling was slightly better than the expanded autoencoder on concept detection (bagging better for the single top feature, boosting from the top two features). Boosting outperformed all baselines on spurious correlation removal while naive bagging did not.",
+      "reason": "Boosting was below the expanded autoencoder on European Parliament and the top-feature bagging advantage is only general, while the top-two boosting gain was over naive bagging, not the expanded autoencoder."
+    },
+    {
+      "question": "Are the features of ensembled sparse autoencoders as interpretable as those of a single sparse autoencoder, despite the larger aggregate L0 norm?",
+      "status": "corrected",
+      "original_answer": "Automated interpretability scores for ensembled autoencoders were similar or higher than for expanded and base autoencoders despite larger aggregate L0. This suggests L0 is not a reliable interpretability proxy here; later boosted autoencoders learn more specific features.",
+      "reason": "The answer drops the averaging and the suggestive hedge, and the 'more specific features' claim rests only on qualitative examples, not a general finding."
+    },
+    {
+      "question": "Is ensembling the reconstructions of sparse autoencoders equivalent to concatenating their features, and do bagging and boosting reduce reconstruction error in theory?",
+      "status": "faithful"
+    }
+  ]
+}

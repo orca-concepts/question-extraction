@@ -1,0 +1,110 @@
+{
+  "paper_doi": "arXiv:2505.21364",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Neuron-level sparse approximations of MLP layers (e.g., Transcoders) reconstruct the original layer poorly, trading faithfulness for interpretability, so the paper seeks decompositions that stay faithful at high sparsity.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does layer-level sparsity (a sparse mixture of linear decoder experts) reconstruct pretrained LLM MLP layers more faithfully than Transcoders and Skip Transcoders at matched parameters and sparsity?",
+      "answer": "Yes. Across four LLMs up to 3B parameters, mixture-of-decoders layers gave lower loss than Transcoders and Skip Transcoders at matched sparsity, with reconstruction errors up to an order of magnitude smaller. Generation matching was checked only on two models.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT2-124M, Pythia-410M, Pythia-1.4B, Llama-3.2-3B",
+        "MLP layer replacement",
+        "TopK sparsity",
+        "parameter-matched baselines"
+      ],
+      "evidence_anchor": "Section 3.1 (Figures 3, 4, 9); Appendix B",
+      "suggested_open_questions": [
+        "How can sparse layer approximations be made faithful to the original model without sacrificing interpretability?",
+        "How can sparsity-accuracy trade-offs in interpretable model components be overcome?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual experts of sparse mixture-of-decoder layers capture specialized, human-interpretable language features comparably to Transcoder features, as measured by sparse probing and steering?",
+      "answer": "Experts were competitive with Transcoder features on binary probing tasks and on LLM-judged steering for coherence versus concept presence. Evidence is for K=32 models, with steering scored by two LLM judges.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "K=32 sparse layers",
+        "SAEBench probing tasks",
+        "steering with first 100 features",
+        "LLM judges"
+      ],
+      "evidence_anchor": "Section 3.2 (Figures 5, 6); Appendix B.7",
+      "suggested_open_questions": [
+        "Do features learned by faithful sparse layer replacements remain interpretable?",
+        "How should the interpretability of learned sparse features be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a Hadamard-product-factorized mixture of linear experts give each expert full-rank decoder weights while scaling to tens of thousands of experts parameter-efficiently?",
+      "answer": "Yes, under mild technical conditions (nonzero diagonal coefficients), each expert's weight matrix inherits the rank of the decoder, and the forward pass reduces to a Hadamard product with O·(N+H) parameters rather than N·H·O.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "MLP and gated linear unit layers"
+      ],
+      "evidence_anchor": "Sections 2.2-2.5; Lemmas 1 and 2; Appendix A",
+      "suggested_open_questions": [
+        "How can mixture-of-experts layers be scaled efficiently for fine-grained specialization?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the accuracy advantage of mixture-of-decoder sparse layers hold for LLMs with tens of billions of parameters or more?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 3.1; Limitations"
+    },
+    {
+      "question": "Can hierarchical expert structures or efficient retrieval reduce the inference-time cost of gating and encoders in sparse layer approximations?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Can mixtures of linear transformations be used effectively for cross-layer features or transformations in interpretability?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    },
+    {
+      "question": "Would load-balancing or diversity losses help encourage expert diversity in sparse mixture-of-decoder layers or when training interpretable architectures end-to-end?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does layer-level sparsity (a sparse mixture of linear decoder experts) reconstruct pretrained LLM MLP layers more faithfully than Transcoders and Skip Transcoders at matched parameters and sparsity?",
+      "status": "corrected",
+      "original_answer": "Yes. Across four LLMs up to 3B parameters, the mixture-of-decoders layers gave lower next-token cross-entropy and reconstruction error at all sparsity levels, and matched original generations better, than Transcoders and Skip Transcoders.",
+      "reason": "The paper reports output-generation matching only for Pythia-410m and GPT2-124M, and the reconstruction gain is 'up to an order of magnitude', not uniform across all sparsity levels."
+    },
+    {
+      "question": "Do individual experts of sparse mixture-of-decoder layers capture specialized, human-interpretable language features comparably to Transcoder features, as measured by sparse probing and steering?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a Hadamard-product-factorized mixture of linear experts give each expert full-rank decoder weights while scaling to tens of thousands of experts parameter-efficiently?",
+      "status": "corrected",
+      "original_answer": "Yes. Proofs show each expert's weight matrix inherits the rank of the base decoder, and the forward pass reduces to a Hadamard product, with parameters scaling as O·(N+H) rather than N·H·O.",
+      "reason": "Lemma 1's rank preservation holds only under mild conditions on the diagonal coefficients, which the answer omits."
+    }
+  ]
+}

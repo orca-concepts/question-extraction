@@ -1,0 +1,142 @@
+{
+  "paper_doi": "arXiv:2608.22007",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Little is known about how the many attention heads, neurons and other components of a transformer communicate through the residual stream, because prior work maps connections one circuit at a time.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the potential communication channels between all attention heads, MLP neurons and interface matrices of a transformer be charted from the model weights alone, and how are they distributed relative to chance?",
+      "answer": "Yes. A generalized composition-score coefficient with exact chance levels, computed by factored algorithms, maps seven GPT-2, GPT-Neo and Pythia models. 70–89% of head pairs lie far from chance, either super-coupled or avoidant; neurons are directly wired.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 small/medium/large",
+        "GPT-Neo-125M",
+        "Pythia-160m/2.8B/6.9B",
+        "weight-based analysis"
+      ],
+      "evidence_anchor": "Sections 3.1-3.2, Table 1, Figure 2, Appendix B",
+      "suggested_open_questions": [
+        "How do components of a transformer communicate through the residual stream?",
+        "How can whole-model structure be analyzed from weights without activations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a weight-derived head-to-head graph of GPT-2 recover the known induction circuit, and does ablating the community containing the induction heads destroy in-context copying?",
+      "answer": "The map groups heads into communities, and one holds all five induction heads and two of three indirect-object-identification name-mover heads. Ablating it removes 94.7% of GPT-2 small's induction gain versus 1.9% for random controls; the ablation replicates across six models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "six models for replication",
+        "in-context copying"
+      ],
+      "evidence_anchor": "Sections 3.4-3.5, Figure 3, Table 11",
+      "suggested_open_questions": [
+        "How can circuits and modular subnetworks be discovered without choosing a behavior in advance?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "When during training do super-coupled and avoidant head pairs emerge in Pythia models, and does a randomly initialized model sit at chance?",
+      "answer": "At initialization all channels sit at chance. Super-coupling appears within the first thousand steps in Pythia-160m and 2.8B, where most K- and Q-composition pairs are already above chance, while avoidance appears only between steps 1,000 and 4,000 and keeps growing.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160m",
+        "Pythia-2.8B",
+        "training checkpoints"
+      ],
+      "evidence_anchor": "Section 3.2 Initialization and training, Appendix B.7, Table 9, Figure 6",
+      "suggested_open_questions": [
+        "How does internal structure of transformers develop over training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a two-dimensional residual stream subspace identified from pooled head coupling in the weights be deleted to abolish induction, and does it differ from activation PCA and outlier-dimension subspaces?",
+      "answer": "Deleting the weight-derived two-dimensional subspace destroys 82–96% of induction gain in six models up to Pythia-6.9B, at a cost of 1.3–9.7 nats of natural-text loss.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small/medium/large",
+        "Pythia-160m/2.8B/6.9B",
+        "in-context copying"
+      ],
+      "evidence_anchor": "Section 4, Table 2, Section 4.4, Appendix D",
+      "suggested_open_questions": [
+        "Which residual stream directions are causally important for specific capabilities?",
+        "Can important directions be identified from weights alone?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why do value-composition channels in trained transformers contain more avoidant head pairs than super-coupled ones?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.2, V-composition discussion"
+    },
+    {
+      "question": "Can a feature-level communication map be built using sparse autoencoder or transcoder features as readers and writers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 2 and Section 5 conclusion"
+    },
+    {
+      "question": "Which weight-permitted channels between transformer components actually carry traffic on a given input?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, first limitation"
+    },
+    {
+      "question": "What functions do the other head communities of a transformer's head graph serve beyond in-context copying?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, second limitation"
+    },
+    {
+      "question": "Does the neuron-level structure of weight-derived communication maps predict causal effects under neuron-level interventions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, third limitation"
+    },
+    {
+      "question": "Do the map's structure and the induction-critical subspace result hold for transformers above 10 billion parameters?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, fourth limitation"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the potential communication channels between all attention heads, MLP neurons and interface matrices of a transformer be charted from the model weights alone, and how are they distributed relative to chance?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a weight-derived head-to-head graph of GPT-2 recover the known induction circuit, and does ablating the community containing the induction heads destroy in-context copying?",
+      "status": "faithful"
+    },
+    {
+      "question": "When during training do super-coupled and avoidant head pairs emerge in Pythia models, and does a randomly initialized model sit at chance?",
+      "status": "corrected",
+      "original_answer": "At initialization all channels sit at chance. Super-coupling appears within the first thousand steps in Pythia-160m and 2.8B, while avoidance appears only between steps 1,000 and 4,000 and keeps growing.",
+      "reason": "The paper's early super-coupling result is specific to the K- and Q-composition channels, which the answer drops."
+    },
+    {
+      "question": "Can a two-dimensional residual stream subspace identified from pooled head coupling in the weights be deleted to abolish induction, and does it differ from activation PCA and outlier-dimension subspaces?",
+      "status": "corrected",
+      "original_answer": "Deleting the weight-derived plane destroys 82–96% of induction gain in six models up to Pythia-6.9B, with small natural-text loss increases. Its planes differ from activation PCA, outlier and positional-PCA planes, which are less effective or inconsistent across scales.",
+      "reason": "The paper reports natural-text loss increases of 1.3 to 9.7 nats, which are not small, so the word 'small' is unsupported."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2502.16681",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "There is no ground truth for checking whether sparse autoencoders recover the concepts an LLM uses, so the paper tests whether they beat strong baselines on a real downstream task, activation probing.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do probes trained on sparse autoencoder latents outperform standard activation probes on LLM hidden states under data scarcity, class imbalance, label noise and covariate shift?",
+      "answer": "No consistent advantage. SAE probes occasionally win on individual datasets, but adding them gave no average test AUC gain under data scarcity or class imbalance, showed no meaningful gain over logistic regression under label noise, and baselines outperformed them under covariate shift.",
+      "central": true,
+      "answer_type": "null",
+      "scope": [
+        "Gemma-2-9B",
+        "Llama-3.1-8B replication",
+        "113 binary classification datasets",
+        "last-token probing"
+      ],
+      "evidence_anchor": "Sections 3.1-3.3, Figures 4-7, Appendix F",
+      "suggested_open_questions": [
+        "Do sparse autoencoders improve performance on downstream tasks beyond simple baselines?",
+        "How should the usefulness of interpretability methods be evaluated against strong baselines?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder latents reveal spurious correlations and dataset labeling errors in probing datasets in ways that simple non-SAE baseline probes cannot?",
+      "answer": "Latents flagged ungrammatical mislabeled examples in a linguistic acceptability dataset and a punctuation artifact in a human-versus-AI text dataset. Logistic regression baselines also found these issues, though one latent classifier beat logistic regression on mislabeled CoLA examples.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "Gemma-2-9B",
+        "GLUE CoLA",
+        "human vs ChatGPT-3.5 text",
+        "autointerp latent descriptions"
+      ],
+      "evidence_anchor": "Sections 4.1-4.3, Figures 8-10",
+      "suggested_open_questions": [
+        "Do sparse autoencoders provide interpretability insights that baselines cannot?",
+        "Can interpretability tools help detect dataset quality problems?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the reported advantage of multi-token sparse autoencoder probes over baseline probes persist when baselines use attention-pooled probes rather than max-pooled activations?",
+      "answer": "No. On 60 random datasets, max-pooled SAE probes beat last-token baselines more often (19.6% vs 2.2%), but with attention-pooled baselines chosen via the quiver of arrows, their win rate fell to 8.7%, suggesting the earlier advantage came from weak baselines.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Bricken et al. (2024a) reported that sparse autoencoder probes slightly outperform baseline probes.",
+      "scope": [
+        "Gemma-2-9B",
+        "60 datasets",
+        "multi-token probing"
+      ],
+      "evidence_anchor": "Section 5, Figure 11, Table 9",
+      "suggested_open_questions": [
+        "Do sparse autoencoder probes outperform well-tuned baselines?",
+        "How do weak baselines create illusory advantages for interpretability methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Have newer sparse autoencoder architectures improved probing performance relative to earlier architectures?",
+      "answer": "Only a slight upward trend in probe performance with more recently released architectures appeared, and it was not statistically significant in standard conditions. Other regimes hinted at possible slight improvement.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "16k-width sparse autoencoders",
+        "eight architectures"
+      ],
+      "evidence_anchor": "Section 6, Figure 12, Appendix I",
+      "suggested_open_questions": [
+        "Do improvements in sparse autoencoder architecture translate into better downstream utility?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a basis of true model features, as in toy models where the features are known, give probes a larger advantage than a standard dense basis of activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "Would further optimization of sparse autoencoder probes, such as multi-token aggregation, latent binarization or using all latents, make them beat well-optimized baselines?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do probes trained on sparse autoencoder latents outperform standard activation probes on LLM hidden states under data scarcity, class imbalance, label noise and covariate shift?",
+      "status": "corrected",
+      "original_answer": "No consistent advantage. Sparse autoencoder probes occasionally win on individual datasets, but adding them to the set of available probing methods did not improve average test AUC in any regime, and they generalized worse under covariate shift.",
+      "reason": "The label-noise result was a head-to-head comparison with logistic regression rather than a quiver-of-arrows test, and the covariate-shift result compared only against logistic regression."
+    },
+    {
+      "question": "Can sparse autoencoder latents reveal spurious correlations and dataset labeling errors in probing datasets in ways that simple non-SAE baseline probes cannot?",
+      "status": "corrected",
+      "original_answer": "Latents flagged ungrammatical mislabeled examples in a linguistic acceptability dataset and a punctuation artifact in a human-versus-AI text dataset. Logistic regression baselines found the same issues, so no unique advantage was shown.",
+      "reason": "The answer's claim of 'no unique advantage was shown' omits the paper's Figure 9 result that the latent classifier outperformed the baseline on misclassified CoLA examples."
+    },
+    {
+      "question": "Does the reported advantage of multi-token sparse autoencoder probes over baseline probes persist when baselines use attention-pooled probes rather than max-pooled activations?",
+      "status": "corrected",
+      "original_answer": "No. Max-pooled sparse autoencoder probes beat last-token baselines more often (19.6% vs 2.2% of datasets), but with attention-pooled baselines their win rate fell to 8.7%, suggesting the earlier advantage came from weak baselines.",
+      "reason": "The paper's multi-token comparison used only 60 random datasets and selected between pooled and last-token strategies via the quiver, which the answer omits."
+    },
+    {
+      "question": "Have newer sparse autoencoder architectures improved probing performance relative to earlier architectures?",
+      "status": "faithful"
+    }
+  ]
+}

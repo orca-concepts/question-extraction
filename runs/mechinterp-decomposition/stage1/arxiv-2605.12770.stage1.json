@@ -1,0 +1,156 @@
+{
+  "paper_doi": "arXiv:2605.12770",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Residual-stream sparse autoencoders have vector atoms and cannot replace the matrix-shaped updates that recurrent language models write into their state cache, so features of recurrent state are hard to interpret and causally test.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a learned rank-1 sparse autoencoder atom replace a Gated DeltaNet layer's native matrix cache write and preserve the output distribution better than deleting the write?",
+      "answer": "On Qwen3.5-0.8B, the atom gave lower final-distribution KL than deleting the write at 92.4% of 4,851 positions pooled over three layers at one head. Averaged per atom at one layer-head, the rate was 89.8%, and random-atom controls were also beaten.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Qwen3.5-0.8B Gated DeltaNet",
+        "layers 1, 9, 17, head 4",
+        "OpenWebText"
+      ],
+      "evidence_anchor": "Section 3.2, Fig. 3, Table 2",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be applied to recurrent or state-space model states?",
+        "How can interpretability features be validated causally?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a closed-form formula using the forget gate, read query and output embedding predict the logit change from adding a rank-1 write to Gated DeltaNet's cache?",
+      "answer": "In Gated DeltaNet at one layer-head, it predicts measured logit changes with median R² of 0.98 without fitted parameters. On Mamba-2 and Qwen3.5-4B the same formula gives negative R², so it does not transfer.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen3.5-0.8B layer 9 head 4",
+        "Mamba-2-370M",
+        "Qwen3.5-4B"
+      ],
+      "evidence_anchor": "Sections 2, 3.2, 6.2, App. A",
+      "suggested_open_questions": [
+        "How can the effect of a feature on model outputs be predicted without running interventions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can cache writes along a formula-chosen direction steer generation in a Gated DeltaNet language model?",
+      "answer": "At one layer-head of Qwen3.5-0.8B, writing the formula's direction at three consecutive positions at 3x the model's write norm raised target inclusion from 33.3% to 100% for tokens ranked 100–1000. Pooled over target sets it rose from 8.3% to 25.0%; Mamba-2 generation edits failed.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Qwen3.5-0.8B layer 9 head 4",
+        "greedy decoding, 20-token continuations"
+      ],
+      "evidence_anchor": "Section 4, Fig. 5, Table 3, Section 6.2",
+      "suggested_open_questions": [
+        "How can model behavior be steered through internal interventions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the replacement test transfer to Mamba-2 and RWKV-7, and does alignment between atoms and native writes depend on the host's write rule?",
+      "answer": "On Mamba-2-370M, atoms beat deleting the write on 88.1% of firings, but no RWKV-7 replacement rate is reported. Median register cosine to the native write was highest for Gated DeltaNet (0.262), then RWKV-7 (0.180), then Mamba-2 (0.0575).",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Mamba-2-370M",
+        "RWKV-7-1.5B",
+        "DeltaNet",
+        "GLA",
+        "Qwen3.5 0.8B/4B/27B"
+      ],
+      "evidence_anchor": "Section 3.3, Fig. 4",
+      "suggested_open_questions": [
+        "Do interpretability methods generalize across model architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does amplifying sentence-boundary features of a rank-1 sparse autoencoder on Gated DeltaNet state change newline rate in generations from Qwen3.5-4B-Base?",
+      "answer": "Post hoc selection of a 5x dose reduced newlines per 400 tokens from 16.8 to 11.2 (p=0.001 raw, 0.004 Bonferroni-adjusted), while a random-feature control at 10x raised them to 19.0. A proper-noun feature edit at another head had no effect.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen3.5-4B-Base layer 9",
+        "40 prompts",
+        "dictionary transferred from 0.8B"
+      ],
+      "evidence_anchor": "Section 4 (newline-rate edit, controls), Fig. 6, Table 4",
+      "suggested_open_questions": [
+        "How can model behavior be steered through internal interventions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can a training objective aligned with write direction give firing-level substitution effects at larger scale (Qwen3.5-4B) where reconstruction-trained atoms fail?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 6.1, 6.2"
+    },
+    {
+      "question": "What closed-form logit-shift formula applies to state-space layers without multiplicative gates, such as Mamba-2?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 6.1, 6.2"
+    },
+    {
+      "question": "Can substitutions handling several simultaneously active atoms, and multi-feature cache edits, be made to work?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.1"
+    },
+    {
+      "question": "Does matching atom shape to the write rule hold for new state-input geometries such as those in Mamba-3?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sections 5, 6.1"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a learned rank-1 sparse autoencoder atom replace a Gated DeltaNet layer's native matrix cache write and preserve the output distribution better than deleting the write?",
+      "status": "corrected",
+      "original_answer": "On Qwen3.5-0.8B, the atom gave lower final-distribution KL than deleting the write at 92.4% of 4,851 positions (89.8% averaged per atom), and beat random-atom controls. Results hold for both atom classes; the same recipe at 4B was at chance.",
+      "reason": "The 92.4% figure pools layers 1, 9 and 17 at head 4, and the 89.8% is a per-atom average from a separate L9 population test, so the answer conflates them."
+    },
+    {
+      "question": "Does a closed-form formula using the forget gate, read query and output embedding predict the logit change from adding a rank-1 write to Gated DeltaNet's cache?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can cache writes along a formula-chosen direction steer generation in a Gated DeltaNet language model?",
+      "status": "corrected",
+      "original_answer": "Writing the direction at three consecutive positions at 3x native norm raised target inclusion from 33.3% to 100% for tokens ranked 100–1000; pooled over target sets it rose from 8.3% to 25.0%. Single-position sign prediction was right 84.6% of the time; Mamba-2 edits failed.",
+      "reason": "The generation result comes from one layer-head of a single 0.8B model, and the answer omits that scope while presenting it as general Gated DeltaNet steering."
+    },
+    {
+      "question": "Does the replacement test transfer to Mamba-2 and RWKV-7, and does alignment between atoms and native writes depend on the host's write rule?",
+      "status": "corrected",
+      "original_answer": "On Mamba-2-370M, atoms beat deleting the write on 88.1% of positions. Atom-to-write cosine was highest in Gated DeltaNet (0.262), then RWKV-7 (0.180), then Mamba-2 (0.0575), consistent with write rank mattering.",
+      "reason": "The answer treats transfer as shown across hosts, but the paper reports replacement results only for Gated DeltaNet and Mamba-2, and the cosines are register medians rather than general atom-to-write cosines."
+    },
+    {
+      "question": "Does amplifying sentence-boundary features of a rank-1 sparse autoencoder on Gated DeltaNet state change newline rate in generations from Qwen3.5-4B-Base?",
+      "status": "corrected",
+      "original_answer": "At 5x dose, newlines per 400 tokens fell from 16.8 to 11.2 (p=0.001 raw, 0.004 Bonferroni-adjusted), while a random-feature control raised them. A proper-noun feature edit at another head had no effect.",
+      "reason": "The answer omits that the 5x dose was chosen post hoc from a dose sweep and that the random control was run at 10x, both of which qualify the result."
+    }
+  ]
+}

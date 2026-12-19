@@ -1,0 +1,136 @@
+{
+  "paper_doi": "arXiv:2605.18629",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders suffer from many dead features and instability across training seeds, and existing fixes require extra data, resampling or training.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does constraining each sparse autoencoder feature's encoder-decoder inner product to one improve reconstruction and reduce dead features in LLM activations, versus standard training?",
+      "answer": "Yes. On Pythia 160M and Gemma 2 2B, across dictionary sizes and sparsity levels, the constraint gave Pareto improvements in reconstruction and reduced dead features to near zero, also for TopK and BatchTopK and at 500M tokens.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia 160M layer 8",
+        "Gemma 2 2B layer 12",
+        "ReLU, TopK and BatchTopK SAEs",
+        "dictionary sizes 4K-65K",
+        "50M and 500M training tokens"
+      ],
+      "evidence_anchor": "Sections 4.2-4.3, Figures 2-5, Appendices G-H",
+      "suggested_open_questions": [
+        "How can dead features in sparse autoencoders be eliminated without extra cost?",
+        "How can sparse autoencoder reconstruction quality be improved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does constraining each sparse autoencoder feature's encoder-decoder inner product to one improve consistency of learned dictionaries across random training seeds?",
+      "answer": "Yes, for ReLU and TopK SAEs on Gemma 2 2B layer 12 with 65K features, mean min cosine similarity between seeds was consistently better, with the gap opening early in training, suggesting it is not an initialization artifact.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B layer 12",
+        "dictionary size 65K",
+        "ReLU and TopK SAEs"
+      ],
+      "evidence_anchor": "Section 4.4, Figure 6",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be made stable across training seeds?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the inner product between a sparse autoencoder feature's encoder and decoder directions bimodally distributed and correlated with existing feature quality measures?",
+      "answer": "Across modern SAE architectures the inner product was bimodal and correlated with maximal cosine similarity (Pearson 0.65) and autointerpretability (Pearson 0.32). In a toy model, perfect reconstruction forces it to one.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "modern SAE architectures",
+        "toy model with one feature in two dimensions"
+      ],
+      "evidence_anchor": "Section 3.1, Appendix C",
+      "suggested_open_questions": [
+        "How can sparse autoencoder feature quality be measured cheaply?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the encoder-decoder alignment constraint improve downstream feature disentanglement on the spurious correlation removal benchmark compared with standard sparse autoencoders?",
+      "answer": "Partly. At dictionary size 65K, it outperformed the baseline at all sparsity levels on Pythia 160M, while on Gemma 2 2B standard training was marginally better at very low L0 and the constraint won beyond.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia 160M",
+        "Gemma 2 2B",
+        "dictionary size 65K",
+        "SAEBench spurious correlation removal"
+      ],
+      "evidence_anchor": "Section 4.6, Figure 9",
+      "suggested_open_questions": [
+        "Do improved sparse autoencoder training methods yield better downstream interpretability performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the encoder-decoder alignment constraint combine with p-annealing to improve dead features and reconstruction over p-annealing alone in ReLU sparse autoencoders?",
+      "answer": "On Pythia 160M layer 8 with 4K features, the combination reduced dead features to near zero versus about 73% alive for p-annealing alone, with higher explained variance at most sparsity levels; p-annealing alone was slightly better on cross-entropy recovery at the highest sparsity.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia 160M layer 8",
+        "dictionary size 4096",
+        "3 seeds"
+      ],
+      "evidence_anchor": "Section 4.5, Figures 7-8",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training techniques be combined effectively?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the benefits of the encoder-decoder alignment constraint for sparse autoencoders persist at larger model scales or under substantially different training regimes?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does constraining each sparse autoencoder feature's encoder-decoder inner product to one improve reconstruction and reduce dead features in LLM activations, versus standard training?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does constraining each sparse autoencoder feature's encoder-decoder inner product to one improve consistency of learned dictionaries across random training seeds?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the inner product between a sparse autoencoder feature's encoder and decoder directions bimodally distributed and correlated with existing feature quality measures?",
+      "status": "corrected",
+      "original_answer": "Across modern SAE architectures the inner product was bimodal, correlating with maximal cosine similarity across seeds (Pearson 0.65) and with autointerpretability scores (Pearson 0.32); a toy model shows perfect reconstruction forces it to one.",
+      "reason": "The paper does not say the MCS correlation was measured across seeds; the 'across seeds' qualifier is not supported by the text at the anchor."
+    },
+    {
+      "question": "Does the encoder-decoder alignment constraint improve downstream feature disentanglement on the spurious correlation removal benchmark compared with standard sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the encoder-decoder alignment constraint combine with p-annealing to improve dead features and reconstruction over p-annealing alone in ReLU sparse autoencoders?",
+      "status": "faithful"
+    }
+  ]
+}

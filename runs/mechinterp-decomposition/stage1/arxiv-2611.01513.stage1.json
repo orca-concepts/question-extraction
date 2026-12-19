@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2611.01513",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The mechanistic question of where lexical and semantic processing live in CLIP's vision encoder, and at what granularity they can be separated, has been underexplored, leaving typographic-attack vulnerability poorly understood.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can suppressing attention heads that carry rendered-text information, identified without class labels, restore zero-shot object classification under typographic attacks in CLIP vision transformers?",
+      "answer": "Yes. Reweighting class-token attention away from patches in identified lexical heads recovered attacked accuracy by up to 46.9 points across five OpenCLIP ViT variants and four typographic benchmarks, with up to 1% clean accuracy loss, outperforming Defense-Prefix and Dyslexify.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "OpenCLIP ViT-B/16 to bigG/14 pretrained on LAION-2B",
+        "RTA-100, Disentangling, PAINT and synthetic typographic benchmarks"
+      ],
+      "evidence_anchor": "Sections 4.2-4.3, Table 1, Figure 3",
+      "suggested_open_questions": [
+        "How can typographic-attack vulnerability in vision-language models be mitigated mechanistically?",
+        "Can circuit-level interventions improve robustness without hurting clean performance?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do CLIP vision encoder attention heads separate into lexical (text-reading) and semantic (object) populations, and can unsupervised cluster-concentration and text-attribution metrics identify them?",
+      "answer": "Per-head latents split into semantically concentrated and visually disparate text-driven populations. Clarity Score and normalized Text Attribution Score are strongly anti-correlated in late layers across tested ViT variants, and Clarity Score identifies lexical heads without labels.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "late layers (last 20% of blocks) of OpenCLIP ViTs"
+      ],
+      "evidence_anchor": "Sections 4.5-4.6, Figures 4-5",
+      "suggested_open_questions": [
+        "Where in vision-language encoders do lexical and semantic processing reside?",
+        "How can attention heads be assigned functional roles without labels?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a sparse transcoder with a separate encoder per attention head produce head-specific interpretable concept dictionaries for CLIP vision transformer attention modules?",
+      "answer": "A per-head encoder with joint decoder reconstructing the post-projection attention output, trained with Top-128 sparsity and 16x expansion on late blocks, yielded head-attributable latents that supported the circuit mining. The comparison with a monolithic dictionary is in the supplement.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "last 20% of blocks of OpenCLIP ViTs",
+        "trained on ImageNet"
+      ],
+      "evidence_anchor": "Section 3.2, Section 4.1, Figure 5",
+      "suggested_open_questions": [
+        "How can sparse dictionary learning be adapted to the structure of attention heads?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can gating head suppression on whether a head's output norm exceeds its clean-image statistics preserve typographic robustness while reducing clean-accuracy loss in CLIP ViTs?",
+      "answer": "Yes. Input-conditional gating kept most of the attacked-accuracy recovery and cut average clean cost to about 0.2-0.3 points, e.g. from -2.9 to -0.4 on ViT-bigG/14. It extended the robustness-accuracy Pareto frontier.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "five OpenCLIP ViT variants",
+        "ImageNet-100 clean and typographic benchmarks"
+      ],
+      "evidence_anchor": "Section 3.4, Section 4.4, Table 2, Figure 3",
+      "suggested_open_questions": [
+        "Can test-time interventions avoid the robustness-perception tradeoff?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can suppressing attention heads that carry rendered-text information, identified without class labels, restore zero-shot object classification under typographic attacks in CLIP vision transformers?",
+      "status": "corrected",
+      "original_answer": "Yes. Reweighting class-token attention away from patches in identified lexical heads recovered attacked accuracy by up to 46.9 points across five OpenCLIP ViT variants and four typographic benchmarks, with about 1% clean accuracy loss, outperforming Defense-Prefix and Dyslexify.",
+      "reason": "The paper reports 'up to 1%' clean accuracy loss, not a fixed 'about 1%' cost."
+    },
+    {
+      "question": "Do CLIP vision encoder attention heads separate into lexical (text-reading) and semantic (object) populations, and can unsupervised cluster-concentration and text-attribution metrics identify them?",
+      "status": "corrected",
+      "original_answer": "Per-head latents split into semantically concentrated and visually disparate text-driven populations. Clarity Score and normalized Text Attribution Score are strongly anti-correlated in late layers across all ViT variants, and both pick out lexical heads without labels.",
+      "reason": "The paper says only Clarity Score-based identification is fully label-free, since the nTAS threshold is tuned on a synthetic typographic subset, and the anti-correlation is reported for tested variants."
+    },
+    {
+      "question": "Can a sparse transcoder with a separate encoder per attention head produce head-specific interpretable concept dictionaries for CLIP vision transformer attention modules?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can gating head suppression on whether a head's output norm exceeds its clean-image statistics preserve typographic robustness while reducing clean-accuracy loss in CLIP ViTs?",
+      "status": "faithful"
+    }
+  ]
+}

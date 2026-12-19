@@ -1,0 +1,110 @@
+{
+  "paper_doi": "arXiv:2605.31183",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Earlier benchmarking reported that sparse autoencoder feature steering performs poorly against simple baselines, and the authors ask whether this reflects the SAEs or the way their features were selected and labelled.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoder feature steering on AxBench approach LoRA performance when features are labelled by supervised matching to labelled datasets instead of LLM-generated labels?",
+      "answer": "With features labelled by matching to Stack Exchange tags, Gemma Scope SAE steering on Gemma-2-9b-it improved over previously reported results. On several forums it was roughly on par with the LoRA reference, but still below prompting.",
+      "central": true,
+      "answer_type": "dispute",
+      "disputes": "Wu et al. (2025) reported on AxBench that sparse autoencoder steering performed poorly relative to simple baselines such as LoRA and prompting.",
+      "scope": [
+        "Gemma-2-9b-it",
+        "Gemma Scope 131k-width residual SAEs",
+        "AxBench",
+        "Stack Exchange forums",
+        "layers 17 and 32"
+      ],
+      "evidence_anchor": "Section 4, Figure 2",
+      "suggested_open_questions": [
+        "How do SAE-based interventions compare with simple baselines for steering model behavior?",
+        "How can SAE features be reliably labelled?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder features be labelled with a supervised pipeline based on single-feature probes and a calibrated F1 match against multi-label datasets such as Stack Exchange tags?",
+      "answer": "The pipeline's labels mostly causally steer toward the labelled concept, as shown by concept ratings, though performance varies across forums. Even without its output score, it selected features that steered better than random Neuronpedia-labelled features.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma Scope",
+        "Gemma-2-9b",
+        "Stack Exchange tags",
+        "layers 17 and 32"
+      ],
+      "evidence_anchor": "Sections 3.1, 4; Figures 6, 7, 8",
+      "suggested_open_questions": [
+        "How can SAE features be reliably labelled and validated as causal?",
+        "Do interpretable SAE features correspond to causal effects on model outputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is high sparsity (low L0) needed for sparse autoencoder features to steer Gemma-2-9b-it successfully when features are selected by interpretability?",
+      "answer": "In an ablation comparing low- and high-sparsity SAEs, high sparsity seemingly did not greatly affect steering performance. This suggests both can be used for steering, contrary to the earlier finding by Wang et al. that low L0 was most beneficial.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Wang et al. (2025) found that the link between feature interpretability and steering utility is most pronounced for JumpReLU SAEs with low L0 (high sparsity).",
+      "scope": [
+        "Gemma Scope JumpReLU SAEs",
+        "Gemma-2-9b-it",
+        "AxBench"
+      ],
+      "evidence_anchor": "Section 4 Ablation, Figures 7 and 8",
+      "suggested_open_questions": [
+        "How does SAE sparsity affect steering and interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the GPT-4o-based judge in AxBench favor some steering methods differently than human raters would?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, AxBench paragraph"
+    },
+    {
+      "question": "Would few-shot prompting improve the accuracy and alignment of an LLM judge that rates concept incorporation in steered text?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, AxBench paragraph"
+    },
+    {
+      "question": "Does a supervised feature-labelling pipeline work for models outside text, such as computer vision or EEG models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Applications"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoder feature steering on AxBench approach LoRA performance when features are labelled by supervised matching to labelled datasets instead of LLM-generated labels?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder features be labelled with a supervised pipeline based on single-feature probes and a calibrated F1 match against multi-label datasets such as Stack Exchange tags?",
+      "status": "corrected",
+      "original_answer": "The pipeline assigns labels whose features causally steer toward the labelled concept, as shown by concept ratings in steering. Even without its output-score component, which proxies steering ability, it selected features that steered better than random Neuronpedia-labelled features.",
+      "reason": "The answer drops the paper's hedges: the causal steering effect was mostly observed and varied between forums, rather than holding uniformly."
+    },
+    {
+      "question": "Is high sparsity (low L0) needed for sparse autoencoder features to steer Gemma-2-9b-it successfully when features are selected by interpretability?",
+      "status": "corrected",
+      "original_answer": "In an ablation comparing low-L0 and high-L0 Gemma Scope SAEs, high sparsity did not greatly affect steering performance. This suggests both can be used for steering, contrary to the earlier finding that low L0 was most beneficial.",
+      "reason": "The paper says high sparsity 'seemingly' does not greatly impact steering and only gives 'indications' that both can be used, so the answer's certainty needs the hedge restored."
+    }
+  ]
+}

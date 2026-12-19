@@ -1,0 +1,135 @@
+{
+  "paper_doi": "arXiv:2502.12892",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders used for concept extraction are unstable across training runs, yielding different dictionaries and undermining their reliability as an interpretability tool.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does constraining sparse autoencoder dictionary atoms to the convex hull of the data (with a mild relaxation) improve stability across training runs without hurting reconstruction in large vision models?",
+      "answer": "Yes. Convex-hull-constrained dictionaries, including the mildly relaxed variant, reached stability near that of classical NMF methods (about 0.93 vs about 0.54 for TopK on DINOv2) while matching TopK reconstruction. Relaxation size trades off flexibility and stability.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "vision models (DINOv2, SigLIP, ViT, ConvNeXt, ResNet50)",
+        "ImageNet activations",
+        "TopK SAE base"
+      ],
+      "evidence_anchor": "Sections 3-4, Figures 3-4, Table 1",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training be made stable and reproducible across runs?",
+        "How can sparse dictionary learning for interpretability be improved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How unstable are the dictionaries learned by standard sparse autoencoders across training runs on large vision models, compared with classical dictionary learning methods?",
+      "answer": "Standard SAEs reconstruct better than classical methods but are less stable across seeds: TopK on DINOv2 (over 250M tokens) has cosine stability around 0.5, which as a first approximation means roughly half the concepts change between runs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "vision models",
+        "ImageNet activations",
+        "seed changes; small dataset perturbations show similar trend"
+      ],
+      "evidence_anchor": "Section 3, Figures 2-3, Table 1",
+      "suggested_open_questions": [
+        "How reliable and reproducible are sparse autoencoder features across training runs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do dictionaries from convex-hull-constrained sparse autoencoders align better with a vision classifier's class directions than standard TopK sparse autoencoders do?",
+      "answer": "Yes. Across ConvNeXt, ResNet and ViT and dictionary sizes, the constrained variants gave higher alignment with classification head weights than TopK baselines, which stayed limited even with very large dictionaries. Effects varied with relaxation level.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ConvNeXt, ResNet, ViT",
+        "dictionary sizes 512 to 32k"
+      ],
+      "evidence_anchor": "Section 5.2, Table 2",
+      "suggested_open_questions": [
+        "Do sparse autoencoders recover the features a model actually uses?",
+        "How should sparse autoencoder dictionary quality be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders and other dictionary learning methods recover ground-truth object concepts from vision model activations of synthetic collage images?",
+      "answer": "Convex-hull-constrained sparse autoencoders recovered the objects far better (accuracy about 0.95-0.96) than standard sparse autoencoders, NMF, PCA, ICA and K-Means (about 0.76-0.84), across four vision models on twelve synthetic datasets.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "twelve synthetic collage datasets",
+        "DINOv2, ResNet, SigLIP, ViT"
+      ],
+      "evidence_anchor": "Section 5.3, Table 3, Figure 6",
+      "suggested_open_questions": [
+        "How can the identifiability of concepts learned by sparse autoencoders be evaluated?",
+        "How should sparse autoencoder dictionary quality be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do convex-hull-constrained sparse autoencoders yield more structured dictionaries and codes than standard sparse autoencoders on DINOv2, including qualitatively distinct concepts?",
+      "answer": "Constrained dictionaries had lower out-of-distribution scores, lower rank and less negative interference than standard sparse autoencoders. Qualitatively they gave separate rabbit-part concepts, concept clusters, and unusual concepts such as shadows and barbers.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "DINOv2",
+        "90% sparse dictionary with 2000 concepts for metrics",
+        "qualitative examples from a 16k dictionary"
+      ],
+      "evidence_anchor": "Section 5.1 Table 1; Section 5.4 Figures 7-9",
+      "suggested_open_questions": [
+        "What concepts do large vision models represent internally?",
+        "How can sparse autoencoder dictionary quality be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can convex-hull-constrained sparse autoencoders enable more reliable concept discovery in large language models and other modalities?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does constraining sparse autoencoder dictionary atoms to the convex hull of the data (with a mild relaxation) improve stability across training runs without hurting reconstruction in large vision models?",
+      "status": "faithful"
+    },
+    {
+      "question": "How unstable are the dictionaries learned by standard sparse autoencoders across training runs on large vision models, compared with classical dictionary learning methods?",
+      "status": "corrected",
+      "original_answer": "Standard sparse autoencoders reconstruct better than classical methods but are much less stable across seeds, with cosine stability around 0.5 for TopK on DINOv2, so about half the concepts change between runs. Classical methods are more stable.",
+      "reason": "The paper gives the 0.5 figure for TopK on DINOv2 at over 250 million tokens and presents the half-concepts reading only as a first approximation, which the answer drops."
+    },
+    {
+      "question": "Do dictionaries from convex-hull-constrained sparse autoencoders align better with a vision classifier's class directions than standard TopK sparse autoencoders do?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoders and other dictionary learning methods recover ground-truth object concepts from vision model activations of synthetic collage images?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do convex-hull-constrained sparse autoencoders yield more structured dictionaries and codes than standard sparse autoencoders on DINOv2, including qualitatively distinct concepts?",
+      "status": "faithful"
+    }
+  ]
+}

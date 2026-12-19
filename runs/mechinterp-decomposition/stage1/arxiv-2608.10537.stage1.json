@@ -1,0 +1,126 @@
+{
+  "paper_doi": "arXiv:2608.10537",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Steering success and auto-interpretation labels do not reveal whether an SAE feature is a surface lexical feature or a genuinely high-level one, so a label-free measure of abstraction level is needed to evaluate mechanistic explanations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does the entropy of per-position gradient influence on an SAE feature's activation (a label-free nonlocality measure) track how semantically abstract the feature is, versus token-driven?",
+      "answer": "Higher nonlocality correlates with lower token-injection susceptibility (Spearman about -0.4 to -0.46) and higher paraphrase robustness (0.27). It separates context-dependent from token-driven reasoning features (AUC 0.73-0.84) and agrees with auto-interp descriptions.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "SAE features",
+        "DeepSeek-R1-Distill-Llama-8B reasoning features",
+        "Gemma-2-2B examples",
+        "correlational evidence"
+      ],
+      "evidence_anchor": "Sections 'Method: Feature Nonlocality' and 'Nonlocality and Semantic Abstractness'; Tables 2; Figures 3-4",
+      "suggested_open_questions": [
+        "How can we distinguish token-level from genuinely abstract SAE features?",
+        "How can SAE-based mechanistic explanations be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the nonlocality ranking of SAE features stable across text corpora, and how does it vary with layer depth and decoder-vector similarity?",
+      "answer": "Nonlocality rankings are largely preserved across WikiText, GSM8K and Python code, less so for Llama-3-8B, and rise with depth then plateau. In Gemma-2-2B, features with similar decoder directions have similar nonlocality.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Llama-3-8B",
+        "Qwen3-8B",
+        "residual-stream SAEs"
+      ],
+      "evidence_anchor": "Section 'Experiments: Initial Investigations'; Table 1, Figures 1-2; Appendix A, Table S1",
+      "suggested_open_questions": [
+        "What intrinsic properties do SAE features have that are stable across inputs?",
+        "How does contextual reach of features vary across depth?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the SAE features that mitigate wrapper-style jailbreaks in DeepSeek-R1-Distill-Llama-8B recognize harmful intent, or act as surface positional features?",
+      "answer": "21 of 25 selected features had zero nonlocality, firing at the first position of plain harmful prompts. Steering only these positional features gave most of the out-of-distribution defense gain, while the four content-aware features stayed near baseline.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DeepSeek-R1-Distill-Llama-8B",
+        "layer-17 residual SAE",
+        "few-shot JSON wrapper attack"
+      ],
+      "evidence_anchor": "Section 'Auditing Jailbreaking-mitigation mechanisms'; Table 3",
+      "suggested_open_questions": [
+        "What mechanisms underlie SAE-feature-based jailbreak mitigation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering the highest-nonlocality SAE features improve MATH-500 accuracy of reasoning-distilled LLMs more than steering low-nonlocality, random, or token-cue-selected features?",
+      "answer": "On DeepSeek-R1-Distill-Llama-8B, high-nonlocality steering raised accuracy 4.6 points, versus 3.8 for low-nonlocality and 3.6 for random, a marginal advantage. Gains did not transfer to other models, where steering fell below baselines.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "DeepSeek-R1-Distill-Llama-8B layer 19",
+        "MATH-500",
+        "also Gemma-2-9B and Qwen3-8B"
+      ],
+      "evidence_anchor": "Section 'FNL-Guided Steering'; Table 4; Appendix B, Tables S3-S4",
+      "suggested_open_questions": [
+        "How should SAE features be selected for effective steering?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What mechanism explains why positional, low-nonlocality SAE features mitigate out-of-distribution jailbreak attacks?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 'Auditing Jailbreaking-mitigation mechanisms'"
+    },
+    {
+      "question": "How do alternative influence normalizations and entropy definitions, such as Rényi entropy or inverse participation ratio, compare for measuring feature contextual reach?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 'Method: Feature Nonlocality'"
+    },
+    {
+      "question": "Does the residual stream decompose into directions of differing contextual reach, with SAE features forming a sparse overcomplete basis of that organization?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 'Feature nonlocality and Feature Geometry'"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does the entropy of per-position gradient influence on an SAE feature's activation (a label-free nonlocality measure) track how semantically abstract the feature is, versus token-driven?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the nonlocality ranking of SAE features stable across text corpora, and how does it vary with layer depth and decoder-vector similarity?",
+      "status": "corrected",
+      "original_answer": "Feature rankings are largely preserved across WikiText, GSM8K and Python code in Gemma-2-2B, Llama-3-8B and Qwen3-8B, though less so in Llama-3-8B. Nonlocality rises then plateaus by middle layers, and features with similar decoder directions have similar nonlocality.",
+      "reason": "The answer omits that the decoder-similarity result was shown only for Gemma-2-2B layer 12, and it does not state that cross-corpus agreement is weaker for Llama-3-8B and falls with depth."
+    },
+    {
+      "question": "Do the SAE features that mitigate wrapper-style jailbreaks in DeepSeek-R1-Distill-Llama-8B recognize harmful intent, or act as surface positional features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does steering the highest-nonlocality SAE features improve MATH-500 accuracy of reasoning-distilled LLMs more than steering low-nonlocality, random, or token-cue-selected features?",
+      "status": "faithful"
+    }
+  ]
+}

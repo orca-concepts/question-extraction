@@ -1,0 +1,118 @@
+{
+  "paper_doi": "arXiv:2604.28119",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders assume concepts are independent linear directions, yet many concepts lie on low-dimensional manifolds, so it is unclear whether and how SAEs capture such geometric structure.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders trained on Llama3.1-8B layer-19 activations capture continuous concept manifolds as compact atom groups, or spread them across many localized features?",
+      "answer": "They do not capture manifolds compactly. Variance explained plateaus well beyond each manifold's dimension, and features act as localized, overlapping detectors, a fragmented regime mixing global-subspace and local-tiling solutions. Synthetic manifold mixtures show the same regimes as sparsity varies.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama3.1-8B residual stream layer 19",
+        "five SAE architectures",
+        "synthetic manifold mixtures",
+        "TopK SAEs on synthetic data"
+      ],
+      "evidence_anchor": "Sec. 4.2 and Sec. 5, Figs. 4-8",
+      "suggested_open_questions": [
+        "How do sparse autoencoders represent non-linear concept geometry?",
+        "Are individual SAE features the right unit of interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Under what conditions can a sparse autoencoder capture a low-dimensional manifold, either as a compact subspace or by tiling it with localized features?",
+      "answer": "Theorem 1 shows that if a group of k atoms spans the manifold's subspace, the atoms are incoherent, and reconstruction error is low, an idealized sparse decoder captures the manifold. With more atoms than dimensions, features can instead tile the manifold locally.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "additive mixture of manifolds model",
+        "sparse dictionary learning"
+      ],
+      "evidence_anchor": "Sec. 4, Theorem 1, Defs. 2-3, App. A and D",
+      "suggested_open_questions": [
+        "What theoretical guarantees exist for SAE recovery of structured concept geometry?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do continuous concepts such as days, colors, temperature and years form curved low-dimensional manifolds in LLM activations that causally affect model outputs?",
+      "answer": "Yes in Llama3.1-8B layer 19. PCA reveals curved geometries where nearby points have similar meanings, and steering between concept centroids changes outputs smoothly for concept-dependent tasks.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama3.1-8B layer 19",
+        "template-generated continuous concepts"
+      ],
+      "evidence_anchor": "Sec. 3, Fig. 2",
+      "suggested_open_questions": [
+        "Is the linear representation hypothesis sufficient to describe LLM representation geometry?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can groups of SAE features that jointly represent a manifold be discovered without supervision, and which feature-similarity measure works best?",
+      "answer": "Pairwise Ising couplings on binarized feature activations, like conditional co-activation, recover manifold groups, while decoder cosine similarity and Pearson correlation do not. On a BatchTopK SAE the method recovers known manifolds and surfaces a new epistemic-uncertainty one, though it is unreliable under mixed selectivity.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic manifolds",
+        "BatchTopK SAE on Llama3.1-8B layer 19"
+      ],
+      "evidence_anchor": "Sec. 4.1, Sec. 6, Figs. 4C-D, 9, 10",
+      "suggested_open_questions": [
+        "How can structured concept groups be discovered post hoc from SAE features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do real neural network representations satisfy the strict differential-geometric definition of a manifold, and is 'manifold' the right name for their structure?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 1, footnote on the word manifold"
+    },
+    {
+      "question": "Can featurization methods be developed that treat geometric objects such as manifolds, rather than individual directions, as the basic unit of representation?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 limitation and Sec. 7 conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders trained on Llama3.1-8B layer-19 activations capture continuous concept manifolds as compact atom groups, or spread them across many localized features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Under what conditions can a sparse autoencoder capture a low-dimensional manifold, either as a compact subspace or by tiling it with localized features?",
+      "status": "corrected",
+      "original_answer": "A theorem shows a manifold is captured as a subspace when reconstruction error is low, sparsity matches the manifold's dimension, and the dictionary is incoherent. With more atoms than dimensions, features can instead tile the manifold locally.",
+      "reason": "The answer omits the theorem's requirement that a k-atom group spans the manifold's subspace and its claim concerns an idealized decoder, not the trained encoder."
+    },
+    {
+      "question": "Do continuous concepts such as days, colors, temperature and years form curved low-dimensional manifolds in LLM activations that causally affect model outputs?",
+      "status": "corrected",
+      "original_answer": "Yes in Llama3.1-8B layer 19. PCA reveals curved geometries where nearby points have similar meanings, and steering between concept centroids changes output token probabilities smoothly.",
+      "reason": "The paper reports smooth output changes only for tasks that depend on the underlying variable, and it frames the causal link as an indication rather than a settled result."
+    },
+    {
+      "question": "Can groups of SAE features that jointly represent a manifold be discovered without supervision, and which feature-similarity measure works best?",
+      "status": "faithful"
+    }
+  ]
+}

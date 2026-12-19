@@ -1,0 +1,121 @@
+{
+  "paper_doi": "arXiv:2609.35367",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Reliably interpreting the many features of sparse autoencoders remains open, because existing methods characterize only the input or the output side and rely on costly corpus scans.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can an agent that refines separate input-side, output-side and functional hypotheses interpret sparse autoencoder features more accurately than existing input-only and output-only automated methods on Gemma-2-2B?",
+      "answer": "On 100 GemmaScope features, the agent scored 91.4% versus 78.3% for SAGE on input and 66.7% versus 27.8% for Token Change on output. Its token cost matched SAGE's but exceeded Token Change's; short-context probing avoided full-corpus scans.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "GemmaScope residual-stream SAEs",
+        "100 features",
+        "LLM-judged scores"
+      ],
+      "evidence_anchor": "Section 4.2 Table 1; Section 4.3 Table 2; Section 3",
+      "suggested_open_questions": [
+        "How can SAE features be interpreted reliably and at scale?",
+        "How can automated feature interpretation be made cheaper?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In Gemma-2-2B GemmaScope SAEs, how often do the semantics that activate a feature differ from the output semantics promoted by intervening on it, among features with reliable endpoint interpretations?",
+      "answer": "Among 215 features with passing input and output interpretations, 70.7% had non-equivalent endpoints: 63.7% were semantic shifts and 7.0% had no established connection. Only 29.3% were equivalent.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "GemmaScope",
+        "215 features with passing endpoint interpretations",
+        "LLM-assisted classification with author review"
+      ],
+      "evidence_anchor": "Section 4.4, Table 4 and Figure 4",
+      "suggested_open_questions": [
+        "What do SAE features represent and how do their activating inputs relate to their output effects?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do interpretation skills distilled from earlier successful refinements improve an agent's quality and efficiency on unseen SAE features and in a different model–SAE setting?",
+      "answer": "Accumulating skills over 120 features raised the held-out joint pass rate from 58.0% to 92.0% and cut refinement rounds. Transfer to Qwen3-1.7B-Base improved all three scores and reduced token use by 14.5%.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B GemmaScope held-out suite",
+        "Qwen3-1.7B-Base with Qwen-Scope",
+        "100 transfer features"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 3 and Table 3",
+      "suggested_open_questions": [
+        "How can interpretability agents accumulate and transfer experience across models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does selecting steering features using joint input-side, output-side and functional interpretations improve steering scores over output-score filtering on AxBench Concept500 with Gemma-2-2B layer 20?",
+      "answer": "The interpretation-based filter achieved a 30.5% higher area under the score-coverage curve than the output-score filter and 23.2% above the unfiltered baseline, under a fixed steering procedure.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "AxBench Concept500",
+        "500 concept–feature pairs",
+        "Gemma-2-2B layer 20",
+        "GemmaScope"
+      ],
+      "evidence_anchor": "Section 4.5, Figure 5",
+      "suggested_open_questions": [
+        "Can feature interpretations improve the selection of features for model steering?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can lower-cost methods for interpreting sparse autoencoder features be developed?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Conclusion"
+    },
+    {
+      "question": "Can functional interpretations of sparse autoencoder features support downstream model editing?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can an agent that refines separate input-side, output-side and functional hypotheses interpret sparse autoencoder features more accurately than existing input-only and output-only automated methods on Gemma-2-2B?",
+      "status": "corrected",
+      "original_answer": "On 100 GemmaScope features, the agent scored 91.4% versus 78.3% for SAGE on input and 66.7% versus 27.8% for Token Change on output, at similar token cost. Short-context token probing avoided full-corpus scans.",
+      "reason": "The 'similar token cost' claim holds only against SAGE, since Token Change used about 0.005M tokens per feature versus DAFI's 0.758M."
+    },
+    {
+      "question": "In Gemma-2-2B GemmaScope SAEs, how often do the semantics that activate a feature differ from the output semantics promoted by intervening on it, among features with reliable endpoint interpretations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do interpretation skills distilled from earlier successful refinements improve an agent's quality and efficiency on unseen SAE features and in a different model–SAE setting?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does selecting steering features using joint input-side, output-side and functional interpretations improve steering scores over output-score filtering on AxBench Concept500 with Gemma-2-2B layer 20?",
+      "status": "faithful"
+    }
+  ]
+}

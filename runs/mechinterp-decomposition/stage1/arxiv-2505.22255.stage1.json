@@ -1,0 +1,146 @@
+{
+  "paper_doi": "arXiv:2505.22255",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoders treat the latent dictionary as a flat set of independent coordinates, so hierarchy and feature interactions are not built into the architecture and must emerge implicitly.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a Kronecker-factorized encoder with an AND-like interaction improve the interpretability of sparse autoencoder latents on language-model residual streams, compared with a standard TopK sparse autoencoder?",
+      "answer": "Yes, in Qwen2.5-1.5B and Gemma-2-2B, automated detection and fuzzing scores improve relative to TopK as the base dimension grows. With base dimension 2 or more, the factorized variants match or exceed their baselines. Features are also more token-specific.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen2.5-1.5B",
+        "Gemma-2-2B",
+        "residual stream",
+        "16K dictionary, middle layer"
+      ],
+      "evidence_anchor": "Section 4 (Interpretability trade-off, Figure 5); Section 6.2 (Figure 11)",
+      "suggested_open_questions": [
+        "How can sparse autoencoder architectures be designed to yield more interpretable features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a Kronecker-factorized sparse autoencoder encoder reduce encoder compute while matching TopK sparse autoencoder reconstruction (explained variance) at an equal token budget?",
+      "answer": "At 250M tokens, it reaches explained variance comparable to TopK with fewer encoder parameters. Some frontier configurations cut encoder FLOPs by over 40% for under a 1% drop. It also pairs with Switch and Matryoshka SAEs at similar quality.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Qwen2.5-1.5B",
+        "Gemma-2-2B",
+        "dictionary sizes 16K–65K",
+        "250M tokens"
+      ],
+      "evidence_anchor": "Section 4 (Figures 3, 4, 6; Appendices A–C)",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be trained efficiently at large dictionary sizes without losing reconstruction quality?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a Kronecker-factorized, AND-like sparse autoencoder encoder reduce feature absorption relative to TopK and Matryoshka sparse autoencoders on Gemma-2-2B?",
+      "answer": "Across sparsity levels 8 to 64 with a 16K dictionary, the factorized variants tend to lower the mean absorption fraction and full-absorption score. Feature splitting stays at a similar rate. The mechanism is hypothesized, not tested.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B",
+        "16K dictionary",
+        "SAEBench absorption metrics"
+      ],
+      "evidence_anchor": "Section 6.1 (Figure 10)",
+      "suggested_open_questions": [
+        "How can feature absorption in sparse autoencoders be reduced?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does an encoder built from grouped pairwise compositions place correlated features within the same head, in real language-model activations and in a synthetic block-correlated toy model?",
+      "answer": "Correlated TopK features map to same-head features far above chance. For one selected configuration, within-head correlations exceed cross-head ones and grow with training. In a synthetic block-structure check, it recovers the structure better than TopK.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "synthetic block-correlated toy model"
+      ],
+      "evidence_anchor": "Section 5.1 (Figures 7, 8); Section 5.2 (Figure 9)",
+      "suggested_open_questions": [
+        "Can sparse autoencoders capture the correlated and hierarchical structure of model features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do post-latents of a Kronecker-factorized sparse autoencoder behave like a logical AND of their parent pre-latents, and are post-latents more interpretable than pre-latents?",
+      "answer": "In qualitative examples on Gemma-2-2B, a polysemantic base pre-latent is narrowed by each extension pre-latent into a more specific, more interpretable post-latent. Other interaction types also occur, and some post-latents inherit meaning from one parent only.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "16K dictionary",
+        "case-study examples"
+      ],
+      "evidence_anchor": "Section 6.2 (Table 1, Figure 11)",
+      "suggested_open_questions": [
+        "How do compositional latent structures encode semantics in sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What techniques can identify the fine-grained structure of interactions between parent latents in a factorized sparse autoencoder?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.2 (Semantic retrieval and interpretable interactions)"
+    },
+    {
+      "question": "Does the same linear direction encode different concepts depending on context in a sparse autoencoder pre-latent?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.2 (SAE properties and encoding mechanism)"
+    },
+    {
+      "question": "Does the factorized sparse autoencoder retain its benefits on models larger than mid-sized transformers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a Kronecker-factorized encoder with an AND-like interaction improve the interpretability of sparse autoencoder latents on language-model residual streams, compared with a standard TopK sparse autoencoder?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a Kronecker-factorized sparse autoencoder encoder reduce encoder compute while matching TopK sparse autoencoder reconstruction (explained variance) at an equal token budget?",
+      "status": "corrected",
+      "original_answer": "Yes. At 250M tokens on Qwen2.5-1.5B and Gemma-2-2B, it reaches explained variance comparable to TopK with fewer encoder parameters. Encoder FLOPs fall by over 40% with under a 1% explained-variance drop. It also combines with Switch and Matryoshka SAEs at similar quality.",
+      "reason": "The 40% FLOP reduction and under-1% EV drop hold only for some configurations on the Pareto frontier, not in general."
+    },
+    {
+      "question": "Does a Kronecker-factorized, AND-like sparse autoencoder encoder reduce feature absorption relative to TopK and Matryoshka sparse autoencoders on Gemma-2-2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does an encoder built from grouped pairwise compositions place correlated features within the same head, in real language-model activations and in a synthetic block-correlated toy model?",
+      "status": "corrected",
+      "original_answer": "Correlated TopK features map to same-head features far above chance, and within-head correlations exceed cross-head ones and strengthen with training. In a synthetic block-structured setup, it recovers the block structure better than TopK.",
+      "reason": "The within-head versus cross-head and training-strengthening result comes from one selected configuration, and the synthetic test is described as a sanity check."
+    },
+    {
+      "question": "Do post-latents of a Kronecker-factorized sparse autoencoder behave like a logical AND of their parent pre-latents, and are post-latents more interpretable than pre-latents?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "paper_doi": "arXiv:2506.15538",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Automated feature description methods assume each neuron encodes a single concept and lack robustness, despite evidence of polysemanticity, so they cannot capture the full range of behaviors a feature encodes.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can clustering high-activating text and labeling each cluster with an LLM give multi-concept descriptions of LLM neurons and SAE features that match activations better than single-description methods?",
+      "answer": "Best-matching-description scores were highest on most models and feature types for multi-concept descriptions (GPT-2 XL, Llama 3.1 8B, GPT-2 Small). On Gemma Scope SAE features, Neuronpedia scored higher. Averaged over all descriptions, scores were not consistently better.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 XL",
+        "Llama 3.1 8B Instruct",
+        "GPT-2 Small SAE",
+        "Gemma Scope SAE",
+        "early/middle/late layers"
+      ],
+      "evidence_anchor": "Sections 3.1, 4.1, 4.4, Table 1; ablations Section 4.2 and sanity checks Section 4.3",
+      "suggested_open_questions": [
+        "How can individual features of language models be described automatically and faithfully?",
+        "How can polysemantic features be captured by feature description methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the semantic similarity among a feature's multiple concept descriptions provide a polysemanticity measure that agrees with human judgments of polysemanticity?",
+      "answer": "In a small study of seven participants rating eight features, human polysemanticity ratings overall showed strong, consistent alignment with the PRISM polysemanticity score. Scores varied across models and layers with no consistent trend by layer depth; Gemma Scope SAE features appeared most monosemantic.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "8 features",
+        "7 human annotators",
+        "GPT-2 XL, Gemma Scope, GPT-2 Small"
+      ],
+      "evidence_anchor": "Section 5.2, Figures 5-6, Figure 3(b), Appendix A.8",
+      "suggested_open_questions": [
+        "How can polysemanticity of neural network features be measured?",
+        "How can feature descriptions be evaluated with human judgments?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What kinds of concepts do language model neurons and SAE features encode when each feature is described by multiple concepts, and do clusters of the descriptions form interpretable categories?",
+      "answer": "Clustering all generated descriptions yielded human-interpretable meta-clusters spanning semantic, domain-specific, syntactic and combined categories, in GPT-2 XL neurons and GPT-2 Small SAE features. This is qualitative and indicates features encode diverse, heterogeneous concepts.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 XL neurons",
+        "GPT-2 Small SAE features"
+      ],
+      "evidence_anchor": "Section 5.1, Figure 4, Appendix A.7",
+      "suggested_open_questions": [
+        "What concepts and representations do language model features encode?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are neuron-level features of language models more reliably interpretable than SAE features, and how does interpretability vary across layers?",
+      "answer": "Description quality was higher for MLP neurons than for SAE features. Quality generally peaked in middle layers, except in Llama 3.1 8B Instruct where it rose in the late layer.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "four LLMs",
+        "three layers per model",
+        "selected features"
+      ],
+      "evidence_anchor": "Section 4.4, Table 1, Figure 3(a)",
+      "suggested_open_questions": [
+        "Do sparse autoencoders improve interpretability over raw neurons?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does the quality of multi-concept feature descriptions change as the number of clusters varies?",
+      "kind": "future_work",
+      "evidence_anchor": "Future Work"
+    },
+    {
+      "question": "Can alternative clustering techniques uncover a hierarchical organization of the concepts in a feature's descriptions?",
+      "kind": "future_work",
+      "evidence_anchor": "Future Work"
+    },
+    {
+      "question": "What rigorously designed human-evaluation protocols and community benchmarks can provide standardized measures of progress in automated interpretability?",
+      "kind": "future_work",
+      "evidence_anchor": "Future Work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can clustering high-activating text and labeling each cluster with an LLM give multi-concept descriptions of LLM neurons and SAE features that match activations better than single-description methods?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the semantic similarity among a feature's multiple concept descriptions provide a polysemanticity measure that agrees with human judgments of polysemanticity?",
+      "status": "corrected",
+      "original_answer": "In a small study with seven participants rating eight features, human polysemanticity ratings aligned strongly with the embedding-similarity score. Scores varied across models and layers with no consistent trend by layer depth; Gemma Scope SAE features appeared most monosemantic.",
+      "reason": "The paper describes the human-model alignment as 'overall' strong and consistent, so the answer needs that hedge."
+    },
+    {
+      "question": "What kinds of concepts do language model neurons and SAE features encode when each feature is described by multiple concepts, and do clusters of the descriptions form interpretable categories?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are neuron-level features of language models more reliably interpretable than SAE features, and how does interpretability vary across layers?",
+      "status": "faithful"
+    }
+  ]
+}

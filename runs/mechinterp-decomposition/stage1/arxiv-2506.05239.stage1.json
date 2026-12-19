@@ -1,0 +1,66 @@
+{
+  "paper_doi": "arXiv:2506.05239",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders used for interpretability are rarely evaluated in controlled settings, and their one-shot inference may limit extraction of correlated features, so the paper tests them on MNIST and proposes an iterative alternative.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do shallow sparse autoencoders (ReLU, JumpReLU, TopK, BatchTopK) rely on near-orthogonal dictionaries because of one-shot sparse inference, limiting extraction of correlated features, when trained on MNIST?",
+      "answer": "Shallow sparse autoencoders learned structurally different dictionaries depending on sparsity mechanism. Their selected atoms were more correlated when the dictionary was more coherent, consistent with an implicit near-orthogonality preference from one-shot inference.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "MNIST",
+        "ReLU, JumpReLU, TopK and BatchTopK sparse autoencoders",
+        "10 active atoms, 1000-atom dictionary"
+      ],
+      "evidence_anchor": "Section 4 (Learned Concepts, Coherence), Figures 3 and 5",
+      "suggested_open_questions": [
+        "What structural assumptions do sparse autoencoder architectures impose on the features they can recover?",
+        "How well do sparse autoencoders recover correlated or hierarchical features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does an iterative sparse autoencoder that unrolls Matching Pursuit reconstruct MNIST better and learn coarse-to-fine hierarchical atoms compared with shallow sparse autoencoders?",
+      "answer": "The Matching Pursuit autoencoder was more expressive across sparsity levels and improved with dictionary size, where shallow ones plateaued. Early atoms resembled digit prototypes refined by later pen strokes, only hinting at a coarse-to-fine hierarchy; it chose less coherent subsets.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "MNIST",
+        "compared against ReLU, JumpReLU, TopK and BatchTopK",
+        "small-scale experiments"
+      ],
+      "evidence_anchor": "Section 4 (Expressivity, Hints of Hierarchy, Coherence), Figures 2, 4, 5; Section 3",
+      "suggested_open_questions": [
+        "Can sparse autoencoder architectures be designed to recover hierarchical, correlated features?",
+        "Does iterative inference improve sparse autoencoder interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Do shallow sparse autoencoders (ReLU, JumpReLU, TopK, BatchTopK) rely on near-orthogonal dictionaries because of one-shot sparse inference, limiting extraction of correlated features, when trained on MNIST?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does an iterative sparse autoencoder that unrolls Matching Pursuit reconstruct MNIST better and learn coarse-to-fine hierarchical atoms compared with shallow sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "The Matching Pursuit autoencoder reconstructed better across sparsity levels and kept improving with dictionary size while shallow ones plateaued. Early-selected atoms resembled digit prototypes refined by later pen-stroke atoms; it selected low-coherence subsets from a more coherent dictionary.",
+      "reason": "The paper presents the coarse-to-fine hierarchy only as a hint or suggestion, not an established result, so the answer needs that hedge."
+    }
+  ]
+}

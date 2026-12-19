@@ -1,0 +1,113 @@
+{
+  "paper_doi": "arXiv:2511.20273",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing circuit-discovery methods treat attention heads and MLPs as atomic units, overlooking functional substructure and multiplexed subfunctions inside them.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can learned masks over singular directions of attention and MLP weight matrices reproduce GPT-2 Small's behavior on IOI, Greater-Than and gender pronoun tasks, and do they match known circuit heads?",
+      "answer": "Sparse masks keep roughly 3–9% of singular directions while reproducing behavior with high fidelity (KL 0.13–0.23) and beat top-magnitude and random baselines. Known IOI circuit heads show high mask values; other components show near zero.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "Indirect Object Identification",
+        "Greater Than",
+        "Gender Pronoun"
+      ],
+      "evidence_anchor": "Section 4, Table 1, Figures 1, 5, 6, 7; App. B",
+      "suggested_open_questions": [
+        "How can circuits be identified at finer granularity than whole components?",
+        "Are transformer components monolithic or do they hold multiple superposed subfunctions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual singular directions within a single attention head, such as head 9.6 in GPT-2 Small on indirect object identification, encode distinct, interpretable subfunctions?",
+      "answer": "In head 9.6, separate directions appear to separate entities from action tokens, signal named-entity salience, and mark the first token of a sequence. This suggests multiplexed subfunctions, though the interpretations are qualitative and some directions remain hard to interpret.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 Small",
+        "attention head 9.6",
+        "Indirect Object Identification"
+      ],
+      "evidence_anchor": "Section 5, Tables 7–9, Figure 8",
+      "suggested_open_questions": [
+        "What computations do individual attention heads implement?",
+        "Are transformer components monolithic or do they hold multiple superposed subfunctions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do transformer layers in GPT-2 Small contain fixed logit-space directions tied to specific tokens that scalar interventions can use to control gender pronoun predictions?",
+      "answer": "Directions tied to 'he' and 'she' were found whose activation varies with context. Scalar interventions along them flipped gender pronoun predictions with reported perfect accuracy.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "Gender Pronoun task"
+      ],
+      "evidence_anchor": "Section 4, Figure 2, App. B.2",
+      "suggested_open_questions": [
+        "How can model behavior be controlled through interpretable low-rank directions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does decomposing components along singular directions scale to more complex reasoning tasks, larger models, or instruction-tuned models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "Can the causal role of each singular direction in end-to-end model behavior be established, separating true causal mediation from representational correlation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "How do singular directions communicate across attention heads and layers to form higher-level behaviors, and can they define micro-circuits within components?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Discussion"
+    },
+    {
+      "question": "Would L0 regularization select sparse sets of singular directions better than L1 regularization?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 3, Optimization Objective"
+    },
+    {
+      "question": "Would allowing controlled perturbations of singular directions, rather than fixed axis-aligned masks, capture finer task-dependent variation?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can learned masks over singular directions of attention and MLP weight matrices reproduce GPT-2 Small's behavior on IOI, Greater-Than and gender pronoun tasks, and do they match known circuit heads?",
+      "status": "corrected",
+      "original_answer": "Sparse masks keep roughly 3–9% of singular directions per component while reproducing behavior with moderate KL divergence, and beat top-magnitude and random baselines. Heads from known indirect object identification circuits show high mask values; other components show near zero.",
+      "reason": "The paper describes reconstruction as high-fidelity with minimal impact on performance, not moderate, and the near-zero claim applies to components not associated with known circuits."
+    },
+    {
+      "question": "Do individual singular directions within a single attention head, such as head 9.6 in GPT-2 Small on indirect object identification, encode distinct, interpretable subfunctions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do transformer layers in GPT-2 Small contain fixed logit-space directions tied to specific tokens that scalar interventions can use to control gender pronoun predictions?",
+      "status": "faithful"
+    }
+  ]
+}

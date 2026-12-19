@@ -1,0 +1,111 @@
+{
+  "paper_doi": "arXiv:2505.19440",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Prior work on emergence tracks aggregate metrics such as accuracy and reveals little about how internal features form over training, depth and model size, so the authors use sparse autoencoders to map when and where categorical concepts emerge.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "During pretraining of a 12B-parameter Pythia model, at which training steps do subject-aligned sparse autoencoder features for academic domains become active?",
+      "answer": "Fewer than 3% of concepts are active in the first thousand steps, with a large surge around 40,000 steps and over 99% active by the end. Physics, mathematics, economics, law and philosophy appear early; history, biology, chemistry and business appear late.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-12B",
+        "25 training checkpoints",
+        "MMLU and MMLU-Pro",
+        "nine academic domains"
+      ],
+      "evidence_anchor": "Section 4, Figure 3",
+      "suggested_open_questions": [
+        "When during training do interpretable features and knowledge emerge in language models?",
+        "How do internal representations develop over the course of training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Across transformer layers of Pythia-12B, do interpretable features found by layer-specific sparse autoencoders stay local to their layer or reappear at other depths?",
+      "answer": "Features from early-layer autoencoders (Layers 0 and 2) activate strongly early, decline mid-network, then partly reappear in later layers, especially the final one. Mid-layer features stay localized near their training layer; upper-layer features persist across higher layers.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-12B",
+        "36 layers",
+        "final checkpoint",
+        "MMLU and MMLU-Pro"
+      ],
+      "evidence_anchor": "Section 5, Figure 4",
+      "suggested_open_questions": [
+        "How do feature representations change across depth in transformer language models?",
+        "Are features persistent across layers of the residual stream?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "At what model size do subject-aligned interpretable features become active across the Pythia suite from 14M to 12B parameters?",
+      "answer": "Below about 200M parameters fewer than 5% of concepts are active; a single jump between 160M and 410M brings activation to about 95%, saturating above 98%. Business concepts rise more gradually, stabilizing only beyond 1B parameters.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia 14M–12B",
+        "final checkpoints",
+        "MMLU and MMLU-Pro",
+        "activations aligned across sizes with orthogonal Procrustes"
+      ],
+      "evidence_anchor": "Section 6.2, Figure 5",
+      "suggested_open_questions": [
+        "How does model scale affect the emergence of interpretable features and capabilities?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Which factors, such as training data distribution or internal circuitry, explain why different knowledge domains' features emerge at different training steps, layers and model sizes?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8, Conclusion"
+    },
+    {
+      "question": "Is the temporary dip in active concepts between 20,000 and 30,000 training steps caused by feature reorganization or by reduced optimization efficacy?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, Global pattern"
+    },
+    {
+      "question": "Why do early-layer features reappear in later layers of a transformer language model?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Would other interpretability methods or concept-matching criteria reveal feature dynamics that this sparse autoencoder approach misses?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "During pretraining of a 12B-parameter Pythia model, at which training steps do subject-aligned sparse autoencoder features for academic domains become active?",
+      "status": "faithful"
+    },
+    {
+      "question": "Across transformer layers of Pythia-12B, do interpretable features found by layer-specific sparse autoencoders stay local to their layer or reappear at other depths?",
+      "status": "corrected",
+      "original_answer": "Features from early-layer autoencoders activate strongly early, decline across middle layers, then partly reappear at later layers, especially the final one. Mid-layer features are localized near their training layer, while upper-layer features persist over later layers.",
+      "reason": "The answer generalizes from the Layer 0 and 2 SAEs to all early-layer features and omits that the reappearance is partial and that the paper's probes were limited to those specific layers."
+    },
+    {
+      "question": "At what model size do subject-aligned interpretable features become active across the Pythia suite from 14M to 12B parameters?",
+      "status": "faithful"
+    }
+  ]
+}

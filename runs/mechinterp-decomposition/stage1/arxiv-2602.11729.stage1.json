@@ -1,0 +1,108 @@
+{
+  "paper_doi": "arXiv:2602.11729",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Model diffing has mostly been limited to comparing a base model with its finetune, so methods that work across different architectures are needed to find unknown behavioral differences in new LLM releases.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can crosscoders trained across different LLM architectures surface, without supervision, features that correspond to real behavioral differences between the models?",
+      "answer": "Yes. Across Llama-3.1-8B-Instruct vs Qwen3-8B and GPT-OSS-20B vs DeepSeek-R1-0528-Qwen3-8B, exclusive features for CCP alignment, American exceptionalism and copyright refusal were found and shown by steering to cause the behaviors. Most exclusive features were not meaningful, and discovery varied with seed and partition size.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Llama-3.1-8B-Instruct vs Qwen3-8B",
+        "GPT-OSS-20B vs DeepSeek-R1-0528-Qwen3-8B",
+        "middle-layer activations",
+        "activation steering validation"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 1, Figure 6, Appendices C.4-C.7",
+      "suggested_open_questions": [
+        "How can model diffing uncover unknown behavioral differences between models with different architectures?",
+        "Can interpretability methods find safety-relevant behaviors that evaluations did not anticipate?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a crosscoder with a feature dictionary partitioned into model-exclusive and shared sets isolate model-exclusive features better than a standard crosscoder?",
+      "answer": "In a toy model, the partitioned crosscoder recovered more true exclusive concepts, especially with small dictionaries, at the cost of more false positives. On Llama vs Qwen it gave some evidence of more highly exclusive features, with no meaningful change in standard metrics.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic toy model with ground-truth concepts",
+        "Llama-3.1-8B-Instruct vs Qwen3-8B",
+        "compared with standard and designated-shared-feature crosscoders"
+      ],
+      "evidence_anchor": "Section 3.2.1, Section 3.2.2, Figures 4-5, Table 1",
+      "suggested_open_questions": [
+        "How can crosscoder architectures be improved to isolate model-specific features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a crosscoder trained on two different LLM architectures learn an aligned representation space that lets steering vectors transfer between the models?",
+      "answer": "Yes, in one case. Persona steering vectors found in Llama, which were not redundant with crosscoder features, transferred to Qwen through shared features and induced similar behavior, such as sycophancy. This was tested on one Llama–Qwen crosscoder.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-3.1-8B-Instruct to Qwen3-8B",
+        "evil, hallucinating and sycophantic persona vectors",
+        "one crosscoder with 5% exclusive features"
+      ],
+      "evidence_anchor": "Section 3.1, Figure 3, Appendix C.3",
+      "suggested_open_questions": [
+        "Do different language models share aligned internal representations that transfer across architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can the stability of feature discovery across crosscoder training runs and exclusive-partition sizes be improved?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2"
+    },
+    {
+      "question": "Do cross-architecture crosscoder diffing results hold across a wider variety of model pairs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.2"
+    },
+    {
+      "question": "Why do crosscoders struggle to isolate model-specific features in base vs finetune comparisons, where mirror features appear?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2"
+    },
+    {
+      "question": "What is the provenance of model-exclusive features, such as explicit training versus data artifacts?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can crosscoders trained across different LLM architectures surface, without supervision, features that correspond to real behavioral differences between the models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a crosscoder with a feature dictionary partitioned into model-exclusive and shared sets isolate model-exclusive features better than a standard crosscoder?",
+      "status": "corrected",
+      "original_answer": "In a synthetic toy model, the partitioned crosscoder recovered more true exclusive concepts, especially with small dictionaries, at the cost of more false positives. On Llama vs Qwen it gave more highly exclusive features, with unchanged reconstruction and interpretability metrics.",
+      "reason": "The paper hedges the real-model exclusivity result as 'some evidence' and reports 'no meaningful difference' in performance metrics, not 'unchanged' ones."
+    },
+    {
+      "question": "Does a crosscoder trained on two different LLM architectures learn an aligned representation space that lets steering vectors transfer between the models?",
+      "status": "faithful"
+    }
+  ]
+}

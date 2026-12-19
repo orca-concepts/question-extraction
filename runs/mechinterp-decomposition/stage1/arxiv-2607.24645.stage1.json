@@ -1,0 +1,126 @@
+{
+  "paper_doi": "arXiv:2607.24645",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "SAE features with clear activation descriptions often have inconsistent or unexpected causal effects on model outputs, and there is no diagnostic of how a feature's intervention effects are organized across contexts.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do ablation effects of a single SAE feature on next-token logits collapse to one consistent direction across contexts, in Gemma-2-2B residual-stream SAEs?",
+      "answer": "Rarely. Across ReLU, TopK and Matryoshka Batch TopK SAEs, only a handful of features have directed-ray effects; most effect clouds are undefined, diffuse or multi-dimensional, so single-vector steering is the exception.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "post-layer-12 residual stream",
+        "65k-width SAEs",
+        "ReLU, TopK, Matryoshka Batch TopK",
+        "feature ablation"
+      ],
+      "evidence_anchor": "Sections 6.1, 6.2; Tables 4 and 5",
+      "suggested_open_questions": [
+        "How reliable are SAE features for steering and controlling model behavior?",
+        "What do SAE features' causal effects look like geometrically?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features tied to factual attributes (value-like) have more structured, low-dimensional downstream effects than features tied to prompt-local operations (pointer-like)?",
+      "answer": "Yes, partially. Among geometry-eligible features, 14–36% of factual-attribute features show low-dimensional structure, typically spanning several directions, whereas mapped copying, rule-following and translation features are overwhelmingly diffuse. Many features lacked sufficient evidence or a defined label.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B",
+        "RAVEL city-country features",
+        "copying, word content, PrOntoQA and translation tasks",
+        "65k-width SAEs"
+      ],
+      "evidence_anchor": "Sections 6.1, 6.2; Tables 4 and 5; Figures 5, 6",
+      "suggested_open_questions": [
+        "How do SAE features for static concepts differ from those for context-dependent operations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are small sets of SAE features recurrently active across in-context tasks shared between tasks, and do they causally affect task accuracy when ablated, in Gemma-2-2B?",
+      "answer": "Selected feature sets recur across tasks, more so for TopK and Matryoshka Batch TopK than ReLU, and none overlap with factual-attribute candidates. Jointly ablating them lowers accuracy more than matched random ablations in all twelve pairs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "post-layer-12 residual stream",
+        "literal copying, word content, PrOntoQA, token translation"
+      ],
+      "evidence_anchor": "Sections 4.2–4.5; Figure 2; Tables 1, 2",
+      "suggested_open_questions": [
+        "Which SAE features implement in-context learning and induction-like operations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the geometry of a feature's downstream logit-effect cloud be measured and classified without supervision, using ablation relative to the SAE reconstruction?",
+      "answer": "Yes. An unsupervised framework tests for a shared ray, axis, directional mixture, low-dimensional span or residual structure, with stability checks and magnitude flags, and was applied to thousands of features across three SAE types.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "SAE feature interventions",
+        "logit-space effects",
+        "Gemma-2-2B"
+      ],
+      "evidence_anchor": "Section 5; Figures 3, 4; Table 3",
+      "suggested_open_questions": [
+        "How can the downstream effects of SAE feature interventions be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the predominance of diffuse downstream effects among prompt-local SAE features persist in larger models, wider SAEs, or other intervention layers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8, Limitations and Future Work"
+    },
+    {
+      "question": "How do pointer-like routing and value-like retrieval features interact in less constrained generation, such as multi-step or chain-of-thought generation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8, Limitations and Future Work"
+    },
+    {
+      "question": "At which layers does a localized SAE feature effect disperse into a high-dimensional vocabulary-level effect?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8, Limitations and Future Work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do ablation effects of a single SAE feature on next-token logits collapse to one consistent direction across contexts, in Gemma-2-2B residual-stream SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do features tied to factual attributes (value-like) have more structured, low-dimensional downstream effects than features tied to prompt-local operations (pointer-like)?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are small sets of SAE features recurrently active across in-context tasks shared between tasks, and do they causally affect task accuracy when ablated, in Gemma-2-2B?",
+      "status": "corrected",
+      "original_answer": "Small feature sets recur across tasks, with more overlap in TopK and Matryoshka Batch TopK than ReLU, and none overlap with factual-attribute features. Jointly ablating them lowers accuracy more than matched random ablations in all twelve task–architecture pairs.",
+      "reason": "The paper limits the no-overlap result to the selected candidate sets and says it does not imply the whole dictionary separates, which the answer omits."
+    },
+    {
+      "question": "Can the geometry of a feature's downstream logit-effect cloud be measured and classified without supervision, using ablation relative to the SAE reconstruction?",
+      "status": "faithful"
+    }
+  ]
+}

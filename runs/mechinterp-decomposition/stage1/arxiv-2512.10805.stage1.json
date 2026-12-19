@@ -1,0 +1,128 @@
+{
+  "paper_doi": "arXiv:2512.10805",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders on vision and vision-language models often have features that are neither interpretable nor steerable and miss user-desired concepts, limiting their practical use for interpretation and control.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does pruning low-utility sparse autoencoder neurons and adding a concept bottleneck aligned to a user-defined concept set improve interpretability and steerability for vision encoders used in LLaVA and UnCLIP?",
+      "answer": "Yes. The pruned-and-augmented autoencoder beat baseline SAEs on interpretability and steerability for two LLaVA variants and UnCLIP, with average gains of about 32% and 14.5%. Ablations show consistent gains across SAE types, pruning scores, retained-neuron counts and the steerability loss; steerability gains on UnCLIP were small.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP and DINOv2 vision encoders",
+        "LLaVA-1.5-7B, LLaVA-MORE, UnCLIP",
+        "ImageNet-1k",
+        "Matryoshka Batch Top-k SAE baseline"
+      ],
+      "evidence_anchor": "Sec. 5, Sec. 6.2-6.3, Tables 1-2, Fig. 5, Appendix Tables 3-6",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be made both interpretable and steerable?",
+        "How can user-specified concepts be incorporated into sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What fraction of neurons in a vision-encoder sparse autoencoder are both interpretable and steerable, and are interpretability and steerability aligned?",
+      "answer": "Only about 12–20% of neurons were both highly interpretable and highly steerable, while roughly 30–36% were low on both. Interpretability and steerability are related but distinct, and interpretable neurons may not be steerable.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SAE with 65,536 neurons on CLIP ViT-L/14-336",
+        "also DINOv2 and UnCLIP setups",
+        "Broden concept set"
+      ],
+      "evidence_anchor": "Sec. 4 Expt. 1, Fig. 3, Appendix C.2 Fig. 8",
+      "suggested_open_questions": [
+        "What is the relationship between interpretability and steerability of sparse autoencoder features?",
+        "How useful are individual sparse autoencoder features for downstream tasks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a large sparse autoencoder trained on a CLIP vision encoder cover user-specified concept sets?",
+      "answer": "Coverage was high for the small Broden set (96%) but dropped to roughly 28–73% for larger or more diverse sets, and 27–45% of ImageNet-derived concepts were missing despite ImageNet training. Concept assignment used a neuron-labeling method.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "65,536-neuron Matryoshka Batch Top-k SAE",
+        "CLIP ViT-L/14-336 layer 22",
+        "five concept sets"
+      ],
+      "evidence_anchor": "Sec. 4 Expt. 2",
+      "suggested_open_questions": [
+        "Do sparse autoencoders discover all the concepts a model represents?",
+        "How complete is concept coverage in sparse autoencoder dictionaries?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the interpretability and steerability of individual sparse autoencoder neurons be measured cheaply with a neuron-labeling tool and steered-output similarity to the assigned concept?",
+      "answer": "The paper defines an interpretability score from neuron-labeling similarity and a steerability score from steered outputs. For LLaVA, steered text is compared with the assigned concept; for UnCLIP, steered images are compared with top-activating images. Interpretability gains held across several CLIP-like evaluators.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "vision SAEs",
+        "LLaVA and UnCLIP steering"
+      ],
+      "evidence_anchor": "Sec. 3, Sec. 6.1, Appendix Table 6",
+      "suggested_open_questions": [
+        "How can sparse autoencoder feature quality be evaluated at scale?",
+        "How can steerability of sparse autoencoder features be measured?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can transcoders or other unsupervised concept discovery methods be combined with user-specified concept control methods in a hybrid approach?",
+      "kind": "future_work",
+      "evidence_anchor": "Appendix A"
+    },
+    {
+      "question": "Is feature splitting in sparse autoencoders connected to their limited coverage of user-specified concepts?",
+      "kind": "explicit",
+      "evidence_anchor": "Appendix A"
+    },
+    {
+      "question": "Can more steerability-focused or task-specific training objectives improve the steerability of concept bottleneck neurons beyond that of retained sparse autoencoder neurons?",
+      "kind": "implementation",
+      "evidence_anchor": "Sec. 6.3, Appendix C.3"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does pruning low-utility sparse autoencoder neurons and adding a concept bottleneck aligned to a user-defined concept set improve interpretability and steerability for vision encoders used in LLaVA and UnCLIP?",
+      "status": "faithful"
+    },
+    {
+      "question": "What fraction of neurons in a vision-encoder sparse autoencoder are both interpretable and steerable, and are interpretability and steerability aligned?",
+      "status": "corrected",
+      "original_answer": "Only about 12–20% of neurons were both highly interpretable and highly steerable, while roughly 30–36% were low on both. Interpretability and steerability were only loosely aligned, in an SAE on CLIP layer 22 and on other encoders tested.",
+      "reason": "The paper says the two properties are related but capture distinct aspects, and that interpretable neurons may not be steerable; it does not describe them as only loosely aligned."
+    },
+    {
+      "question": "Does a large sparse autoencoder trained on a CLIP vision encoder cover user-specified concept sets?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the interpretability and steerability of individual sparse autoencoder neurons be measured cheaply with a neuron-labeling tool and steered-output similarity to the assigned concept?",
+      "status": "corrected",
+      "original_answer": "The paper defines an interpretability score from the neuron-labeling similarity and a steerability score from similarity between steered LLaVA or UnCLIP outputs and the assigned concept. It applied them at scale to tens of thousands of neurons; the interpretability score was robust across several CLIP-like evaluators.",
+      "reason": "For UnCLIP the steerability score compares steered images with top-activating images in DINOv2 space, not with the assigned concept, and the evaluator-robustness claim concerns consistent CB-SAE gains across CLIP-like models."
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "paper_doi": "arXiv:2512.05534",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse dictionary learning methods consistently produce polysemantic features, feature absorption and dead neurons, yet there is no unified theory explaining why, and existing theory covers only tied-weight sparse autoencoders.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Under the linear representation hypothesis, what does the optimization landscape of sparse dictionary learning (SAEs, transcoders, crosscoders) look like, and is the global solution identifiable?",
+      "answer": "Within fixed activation patterns, the approximate loss is piecewise biconvex. Feature-recovering configurations only have a bounded loss, and when latents outnumber features, zero-loss solutions are underdetermined, some recovering no ground-truth features.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse dictionary learning",
+        "linear representation hypothesis",
+        "approximate loss with high feature sparsity"
+      ],
+      "evidence_anchor": "Section 3.1-3.3 (Theorems 3.1-3.4); Figure 4",
+      "suggested_open_questions": [
+        "Why do sparse dictionary learning methods fail to recover ground-truth features?",
+        "What theoretical guarantees exist for sparse dictionary learning in interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can spurious partial minima with polysemantic neurons, feature absorption and dead neurons be explained theoretically in sparse dictionary learning?",
+      "answer": "With at least two features and at least as many latents as features, every realizable polysemantic pattern that partitions the features yields a partial minimum with positive loss. Hierarchical concept structures induce realizable absorption patterns, a theoretical account of feature absorption.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse dictionary learning",
+        "hierarchical concepts"
+      ],
+      "evidence_anchor": "Sections 3.4-3.5 (Theorems 3.6, 3.8; Examples 3.5, 3.7)",
+      "suggested_open_questions": [
+        "What causes feature absorption and dead latents in sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can anchoring a subset of encoder and decoder directions to known semantic directions improve feature recovery across sparse dictionary learning methods on synthetic data and CLIP image embeddings?",
+      "answer": "Anchoring generally improved ground-truth feature recovery, with small gains for TopK-style SAEs, transcoders and crosscoders on synthetic data, and larger gains on CLIP ImageNet embeddings using class-mean proxies. Evaluation used held-out non-anchored features.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic linear representation benchmark",
+        "CLIP ViT-B/32 ImageNet-1K embeddings",
+        "SAE, transcoder, crosscoder variants"
+      ],
+      "evidence_anchor": "Section 4; Sections 5.1-5.2 (Tables 1-2, Figure 6)",
+      "suggested_open_questions": [
+        "How can sparse dictionary learning be made to recover ground-truth features more reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a synthetic benchmark that follows the linear representation hypothesis with fully known ground-truth features expose failures of sparse dictionary learning methods?",
+      "answer": "A synthetic benchmark with sparse non-negative features and known directions shows methods reaching near-zero reconstruction loss without recovering ground-truth features. ReLU and JumpReLU SAEs recovered almost none at the strict threshold, while TopK variants recovered most.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic data",
+        "1000 features, 768-dimensional representations"
+      ],
+      "evidence_anchor": "Section 5.1 (Table 1, Figure 6); Figure 4",
+      "suggested_open_questions": [
+        "How can sparse dictionary learning methods be evaluated with ground-truth features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does resampling dead neurons during sparse autoencoder training reduce final loss on large language model activations?",
+      "answer": "On Llama 3.1 8B Instruct layer 12 activations, periodic resampling after 5000 steps gave lower final loss than standard training, consistent with escaping spurious partial minima. Evidence is a single training comparison.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama 3.1 8B Instruct",
+        "layer 12",
+        "FineWeb-Edu",
+        "131k latents"
+      ],
+      "evidence_anchor": "Section 5.3 (Figure 7)",
+      "suggested_open_questions": [
+        "How can dead latents in sparse autoencoders be mitigated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Under the linear representation hypothesis, what does the optimization landscape of sparse dictionary learning (SAEs, transcoders, crosscoders) look like, and is the global solution identifiable?",
+      "status": "corrected",
+      "original_answer": "Sparse dictionary learning is piecewise biconvex within fixed activation patterns. A feature-recovering global minimum exists, but the zero-loss solution set is underdetermined when latents outnumber features, so some zero-loss solutions recover no ground-truth features.",
+      "reason": "Theorem 3.3 gives only an upper bound on the approximate loss for the feature-recovering configuration, not proof of a global minimum, and the results hold for the approximate loss under stated conditions."
+    },
+    {
+      "question": "Can spurious partial minima with polysemantic neurons, feature absorption and dead neurons be explained theoretically in sparse dictionary learning?",
+      "status": "corrected",
+      "original_answer": "Every realizable, polysemantic activation pattern forming a partition of the features yields a partial minimum with positive loss. Hierarchical concept structures induce realizable absorption patterns, giving a theoretical account of feature absorption and dead neurons.",
+      "reason": "The partial-minima result requires n ≥ 2 and n_q ≥ n, and the paper's absorption result shows only that absorbing patterns are realizable, not a direct account of dead neurons."
+    },
+    {
+      "question": "Can anchoring a subset of encoder and decoder directions to known semantic directions improve feature recovery across sparse dictionary learning methods on synthetic data and CLIP image embeddings?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a synthetic benchmark that follows the linear representation hypothesis with fully known ground-truth features expose failures of sparse dictionary learning methods?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does resampling dead neurons during sparse autoencoder training reduce final loss on large language model activations?",
+      "status": "faithful"
+    }
+  ]
+}

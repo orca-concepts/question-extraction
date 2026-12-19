@@ -1,0 +1,135 @@
+{
+  "paper_doi": "arXiv:2601.05770",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Superposition and entangled representations in standard Transformers make it hard to extract executable, interpretable programs, so a way to bridge continuous representations and discrete symbolic logic is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can executable, human-readable programs be extracted from Transformers trained on algorithmic tasks, using a discretized architecture with hypothesis testing for attention and symbolic regression for MLPs?",
+      "answer": "Yes. On a benchmark of small algorithmic tasks, extracted programs reach accuracy 1.00 on most tasks, matching the recurrent-network baseline, and recover algebraically equivalent expressions. Some tasks (e.g., magnetic, div_3) fail or are only partly solved.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "small decoder-only Transformers",
+        "algorithmic and physics-style benchmark tasks",
+        "temperature-annealed discrete sampling"
+      ],
+      "evidence_anchor": "Sections 3-5; Table 1; Figures 2-4",
+      "suggested_open_questions": [
+        "How can interpretable algorithms be recovered from trained Transformer weights?",
+        "How can superposition be avoided to make Transformer computation symbolically interpretable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can mechanistic-interpretability-based program synthesis extract algorithms for tasks with continuous-valued intermediate computations, which the prior recurrent-network integer-autoencoder method cannot handle?",
+      "answer": "Yes. The architecture works natively on continuous variables and yields programs with low error on five continuous-dynamics tasks, such as exponential moving average and free fall, which the earlier method does not cover. Evidence is qualitative with RMSE only.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "five continuous-valued dynamics tasks",
+        "comparison to recurrent-network baseline"
+      ],
+      "evidence_anchor": "Section 5 Results; Table 1 (Continuous Dynamics)",
+      "suggested_open_questions": [
+        "How can program extraction from neural networks be extended beyond discrete-state tasks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "During temperature-annealed training of a discretized Transformer, does functional convergence occur before the model's discrete structure settles?",
+      "answer": "Yes. Soft loss falls first, while the gap between hard and soft loss drops slightly later, as agreement with the final discrete structure approaches 1.0. This suggests a two-stage process, shown on a few tasks.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "small algorithmic tasks including spring, freebody, sum_last2, diff_last2, parity_last2",
+        "geometric temperature annealing 10 to 0.1"
+      ],
+      "evidence_anchor": "Section 6.1; Figure 5",
+      "suggested_open_questions": [
+        "How does discretization emerge during training of interpretable architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can architectural constraints steer a discretized Transformer toward different but equivalent extracted programs for the same task?",
+      "answer": "Yes. Removing sub-MLPs made the model solve maximum_prev2 via a windowed-max attention pattern, and masking recent history in the spring task produced an equivalent higher-order recurrence. Shown on two tasks only.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "maximum_prev2 and spring tasks",
+        "architectural and information-flow interventions"
+      ],
+      "evidence_anchor": "Section 6.2",
+      "suggested_open_questions": [
+        "How do architectural inductive biases shape the algorithms neural networks learn?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do the number of layers, attention heads and sub-MLPs affect convergence and extracted-program complexity in a discretized Transformer?",
+      "answer": "Once capacity meets minimal task requirements, models generally reach near-zero loss and executable programs. Excess capacity can add redundant lines, which mild ℓ1 regularization on the output head can reduce; slower annealing can ease instability.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "tested tasks and architecture configurations",
+        "small models"
+      ],
+      "evidence_anchor": "Section 5 robustness paragraph; Appendix G",
+      "suggested_open_questions": [
+        "How robust is algorithm extraction to model capacity and hyperparameters?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can router-style discretized Transformers be extended to larger models, richer program classes and more compositionally complex tasks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7 Limitations"
+    },
+    {
+      "question": "Can interpretable Transformer architectures combine algorithm extraction with richer compositional expressivity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can executable, human-readable programs be extracted from Transformers trained on algorithmic tasks, using a discretized architecture with hypothesis testing for attention and symbolic regression for MLPs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can mechanistic-interpretability-based program synthesis extract algorithms for tasks with continuous-valued intermediate computations, which the prior recurrent-network integer-autoencoder method cannot handle?",
+      "status": "faithful"
+    },
+    {
+      "question": "During temperature-annealed training of a discretized Transformer, does functional convergence occur before the model's discrete structure settles?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can architectural constraints steer a discretized Transformer toward different but equivalent extracted programs for the same task?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do the number of layers, attention heads and sub-MLPs affect convergence and extracted-program complexity in a discretized Transformer?",
+      "status": "corrected",
+      "original_answer": "Once minimal functional capacity is met, models reach near-zero loss and yield executable programs. Excess capacity adds redundant program lines, reducible by L1 regularization on the output head, and slower annealing helps optimization stability.",
+      "reason": "The paper hedges these results as general tendencies (\"generally,\" \"can,\" \"mild\" regularization, \"alleviates\"), which the answer drops."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "paper_doi": "arXiv:2501.16374",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Superposition in neural networks makes models harder to interpret, and little research addresses controlling how features are distributed across neurons to improve interpretability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can regularizing feature superposition during training (monosemantic for important tokens, polysemantic for correlated token pairs) improve interpretability of a single-layer transformer on sentiment classification without hurting accuracy?",
+      "answer": "On SST-2 and IMDB, removing the top 30% capacity tokens hurt the regularized model more than the baseline (SRS 17.21 vs 4.00; 28.48 vs 3.54). Unperturbed accuracy was slightly higher on SST-2 but lower on IMDB; excessive weights lowered accuracy.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "single-layer transformer",
+        "random embeddings",
+        "SST-2 and IMDB",
+        "text classification"
+      ],
+      "evidence_anchor": "Section 5 (SAFR Improves Interpretability), Tables 1-2, Figure 3",
+      "suggested_open_questions": [
+        "Can training-time regularization make superposition in neural networks more interpretable?",
+        "How can neuron-level feature allocation be controlled for interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In a single-layer transformer trained with superposition regularization, do important tokens receive higher representational capacity and lower polysemanticity in the first feedforward layer than less important tokens?",
+      "answer": "Important tokens (top 30% by learned importance mask) had higher average capacity than other tokens on SST-2 and IMDB. In the first feedforward layer, they showed greater monosemanticity, and correlated token pairs showed higher interference. Evidence is mostly visualization and averages.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "single-layer transformer",
+        "first feedforward layer",
+        "SST-2 and IMDB"
+      ],
+      "evidence_anchor": "Section 5 (Average Capacity, Neuron Allocation Across Layers, Visualization of FC1), Table 3, Figure 2",
+      "suggested_open_questions": [
+        "How do neurons in transformer layers allocate representation capacity across tokens?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does superposition regularization for interpretability scale to more complex, multi-layer transformer architectures?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8 (Limitation)"
+    },
+    {
+      "question": "Does superposition regularization apply to NLP tasks beyond classification, such as natural language inference, question answering and text generation?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8 (Limitation)"
+    },
+    {
+      "question": "What more comprehensive and standardized evaluation metrics could assess interpretability gains from superposition regularization?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8 (Limitation)"
+    },
+    {
+      "question": "What causal mechanisms underlie a model's decision-making, beyond what neuron-allocation regularization reveals?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8 (Limitation)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can regularizing feature superposition during training (monosemantic for important tokens, polysemantic for correlated token pairs) improve interpretability of a single-layer transformer on sentiment classification without hurting accuracy?",
+      "status": "corrected",
+      "original_answer": "On SST-2 and IMDB, the regularized model removed the highest-capacity 30% of tokens with a larger accuracy drop than the baseline (17.21 vs 4.00; 28.48 vs 3.54). Test accuracy stayed comparable or slightly higher. Excessive regularization weights lowered accuracy.",
+      "reason": "The answer reports the SRS metric as an accuracy drop and says accuracy stayed comparable or higher, but IMDB accuracy (78.45) is below the baseline (80.14)."
+    },
+    {
+      "question": "In a single-layer transformer trained with superposition regularization, do important tokens receive higher representational capacity and lower polysemanticity in the first feedforward layer than less important tokens?",
+      "status": "faithful"
+    }
+  ]
+}

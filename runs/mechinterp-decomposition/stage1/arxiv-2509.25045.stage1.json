@@ -1,0 +1,149 @@
+{
+  "paper_doi": "arXiv:2509.25045",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing interpretability methods (supervised probes, sparse autoencoders, logit-based inspection) cannot jointly analyze input-aligned features and output behavior in LLM representations due to constraints on how latent features are defined.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a neural encoder map LLM residual-stream embeddings into hyperdimensional (vector symbolic) representations of bounded concept sets so that in-context concepts can be recovered by hypervector algebra?",
+      "answer": "A neural encoder maps compressed LLM embeddings to hypervectors, reaching cosine similarity 0.89 for the best model and 0.94 average binary accuracy (about 0.5 for a permuted null). Target-concept retrieval averaged about 83% precision.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "six open-weight LLMs (355M-109B parameters)",
+        "analogy-style completion tasks",
+        "held-out template at test time"
+      ],
+      "evidence_anchor": "Sections 4.3-4.5, 5.2; Figure 4; Table 1; Appendix D, F",
+      "suggested_open_questions": [
+        "How can the features represented in LLM activations be decoded and named in a way that is general and bounded?",
+        "How can supervised probing and dictionary-based methods be unified for interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does clustering and sum-pooling the second-half layers of the residual stream allow probing without selecting a single hidden layer?",
+      "answer": "Adjacent-layer embeddings are highly correlated (about 0.9) and roughly low-rank. Five k-means centroids summed into one vector let the probe work without layer selection and cut encoder parameters about tenfold compared with skipping compression.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "last-token embeddings",
+        "second half of layers",
+        "six LLMs"
+      ],
+      "evidence_anchor": "Section 4.3; Appendix O.1-O.5",
+      "suggested_open_questions": [
+        "How can probing avoid costly layer-by-layer selection of the representation to analyze?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do LLMs internally represent the in-context concepts, key-value associations and target answer of analogy prompts, and does this vary across input types and models?",
+      "answer": "The probe usually finds the target and its key (about 76% on average; 60% for GPT-2, 85% for Llama 3.1). Empty representations vary by input type (about 1% for morphology, 89% for math analogies, averaged over Llama 4 and OLMo-2) and are most frequent in GPT-2.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "six LLMs",
+        "analogy-style prompts from Google analogy set, BATS and arithmetic analogies"
+      ],
+      "evidence_anchor": "Sections 5.2; Tables 1-2; Figure 4",
+      "suggested_open_questions": [
+        "What concepts and relations do LLM internal states encode before producing an output?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does hyperdimensional probing yield more informative concept extraction than logit-lens-style attribution or sparse autoencoders on analogy completion tasks?",
+      "answer": "Direct logit attribution yielded no concepts in about 30% of cases (versus 12% for the probe) and was more variable. Sparse autoencoders needed top-100 neurons to match probe precision and mostly returned out-of-context concepts, so the probe was cleaner in this bounded concept setting.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "six LLMs",
+        "analogy completion",
+        "SAEs with 4x width and top-k sparsity",
+        "fuzzy token-to-concept matching"
+      ],
+      "evidence_anchor": "Sections 5.3, 5.4; Tables 3-4; Figure 4",
+      "suggested_open_questions": [
+        "How do supervised probes, sparse autoencoders and logit-based methods compare for interpreting LLM representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do concepts decoded from an LLM's internal state before and after generating an answer in extractive question answering relate to its incorrect answers?",
+      "answer": "In Llama 3.1-8B, question-related concepts declined after generation (8% in error cases) while answer concepts were unchanged overall and slightly rose in errors, suggesting lost question focus. GPT-2-medium showed no error-specific differences.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama 3.1-8B and GPT-2-medium",
+        "SQuAD, 10,000 sampled items",
+        "observational, no causal intervention"
+      ],
+      "evidence_anchor": "Section 6; Figure 5; Appendix J, K",
+      "suggested_open_questions": [
+        "Can interpretability explain why LLMs produce incorrect answers?",
+        "How do internal concept representations evolve during text generation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can a probe based on a one-way mapping from embeddings to hypervectors be validated causally, for example by steering text generation with a bidirectional mapping?",
+      "kind": "future_work",
+      "evidence_anchor": "Introduction; Conclusions, Limitations; Appendix I.4"
+    },
+    {
+      "question": "Can probe-induced learning be separated from genuine information decoding when the information encoded in LLM embeddings is not explicitly known?",
+      "kind": "explicit",
+      "evidence_anchor": "Conclusions, Limitations"
+    },
+    {
+      "question": "Can hypervector-based probing be extended to other NLP tasks and to multi-modal latent features?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Conclusions; Appendix I, P"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a neural encoder map LLM residual-stream embeddings into hyperdimensional (vector symbolic) representations of bounded concept sets so that in-context concepts can be recovered by hypervector algebra?",
+      "status": "corrected",
+      "original_answer": "Yes: a three-layer MLP on compressed embeddings from six LLMs reproduced target hypervectors (cosine similarity about 0.89, binary accuracy 0.94 for the best model), versus about 0.5 for a permuted-embedding null. Probing recovered the target concept in about 83% of analogy cases.",
+      "reason": "The 0.89 cosine is for the best model (Llama 3.1-8B), but the 0.94 binary accuracy is an average across models, and the 83% is a binary precision average, which the answer does not make clear."
+    },
+    {
+      "question": "Does clustering and sum-pooling the second-half layers of the residual stream allow probing without selecting a single hidden layer?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do LLMs internally represent the in-context concepts, key-value associations and target answer of analogy prompts, and does this vary across input types and models?",
+      "status": "corrected",
+      "original_answer": "The probe usually finds the target and its key (about 76% on average; 60% for GPT-2, 85% for Llama 3.1). Empty representations vary widely by input type (about 1% for morphology, 89% for math analogies) and are most frequent in GPT-2.",
+      "reason": "The input-type percentages come from Table 2, which covers only two models (Llama 4 and OLMo-2), and the answer does not state this restriction."
+    },
+    {
+      "question": "Does hyperdimensional probing yield more informative concept extraction than logit-lens-style attribution or sparse autoencoders on analogy completion tasks?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do concepts decoded from an LLM's internal state before and after generating an answer in extractive question answering relate to its incorrect answers?",
+      "status": "corrected",
+      "original_answer": "In Llama 3.1-8B, question-related concepts declined after generation (8% in error cases) while answer concepts held, suggesting loss of question focus. GPT-2-medium showed no error-specific differences and over-represented input-related concepts.",
+      "reason": "The paper reports answer-related concepts as unchanged overall, with only a slight rise in the error subset, not as holding steady, and the 8% decline is specific to the error subset."
+    }
+  ]
+}

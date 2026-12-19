@@ -1,0 +1,152 @@
+{
+  "paper_doi": "arXiv:2605.31245",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Trained sparse autoencoders give unstable concept dictionaries and sparse codes across training runs, undermining their use for interpretation and steering, and the conditions for statistical identifiability are poorly understood.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can architecture and training changes (absolute-value TopK, approximate restricted isometry regularization, multistep encoder) make TopK sparse autoencoders more stable across training runs on synthetic, language-model and vision activations?",
+      "answer": "On synthetic data the changes improve reconstruction and dictionary stability, and the multistep encoder makes codes nearly perfectly stable. On Pythia-160M and DINOv2 gains are mixed: regularization helps the oracle solver, while the multistep encoder lowers reconstruction error but worsens stability.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "TopK sparse autoencoders",
+        "synthetic data",
+        "Pythia-160M layer 12",
+        "DINOv2-Base patch tokens",
+        "4096-atom dictionaries"
+      ],
+      "evidence_anchor": "Section 4.1-4.3, Tables 1-2",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be made to learn consistent features across training runs?",
+        "What architecture and training choices improve sparse autoencoder stability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is a stable sparse autoencoder dictionary sufficient for identifiable sparse codes, and under what conditions are dictionary and codes provably near-identifiable?",
+      "answer": "An impossibility theorem shows that, for a constructed dictionary, a stable dictionary can still admit non-identifiable codes. If the dictionary satisfies an approximate restricted isometry condition on observed supports, with sufficient support richness and diversity and low reconstruction error, both are provably near-identifiable.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "k-sparse sparse autoencoders",
+        "identifiability up to signed permutation"
+      ],
+      "evidence_anchor": "Section 3.3, Theorems 3.2 and 3.6, Appendix B",
+      "suggested_open_questions": [
+        "Under what conditions are sparse autoencoder features statistically identifiable?",
+        "What theory connects sparse autoencoders to classical dictionary learning?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can run-to-run stability of sparse autoencoder sparse codes, not only dictionaries, be measured empirically, and does dictionary cosine similarity predict code stability?",
+      "answer": "Code stability can be measured by matching atoms across runs and computing intersection-over-union of supports and normalized ℓ2 error, with an orthogonal matching pursuit oracle as reference. Dictionary similarity does not reliably predict code stability.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "TopK sparse autoencoders",
+        "synthetic data",
+        "Pythia-160M",
+        "DINOv2"
+      ],
+      "evidence_anchor": "Section 4 Metrics, Tables 1-2, Discussion",
+      "suggested_open_questions": [
+        "How should sparse autoencoder stability and identifiability be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the approximate restricted isometry condition on a learned sparse autoencoder dictionary be measured cheaply and used as a training regularizer?",
+      "answer": "A single-sample estimator of average eigenvalue deviation of Gram submatrices on encoder-selected supports is cheap, adds negligible training overhead, and reduces the measured condition in several settings. Effects on identifiability depend on the dataset.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "sparse autoencoders",
+        "4096-atom dictionaries"
+      ],
+      "evidence_anchor": "Section 3.3 (Measuring aRIP), Section 4.2, Discussion",
+      "suggested_open_questions": [
+        "How can dictionary conditioning be measured and improved in sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do identifiability-oriented sparse autoencoder variants change downstream interpretability benchmark performance relative to TopK on Pythia-160M?",
+      "answer": "The multistep-encoder variant has the best cross-entropy loss and targeted probe perturbation. TopK is best on sparse probing and spurious correlation removal, with small differences. The regularized variant consistently beats the absolute-value TopK baseline.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-160M",
+        "SAEBench"
+      ],
+      "evidence_anchor": "Section 4.4, Table 3",
+      "suggested_open_questions": [
+        "Does sparse autoencoder stability relate to downstream interpretability performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does a multistep encoder affect identifiability and performance in ReLU sparse autoencoders?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Discussion, Limitations"
+    },
+    {
+      "question": "Can more realistic synthetic data-generating processes be developed to study sparse autoencoder failure modes and speed up model development?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, Limitations"
+    },
+    {
+      "question": "Is the remaining instability of sparse codes on real activations mainly due to optimization or to limited dictionary capacity?",
+      "kind": "explicit",
+      "evidence_anchor": "Discussion, Limitations"
+    },
+    {
+      "question": "How does sparse autoencoder identifiability vary across model and dictionary sizes?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Discussion, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can architecture and training changes (absolute-value TopK, approximate restricted isometry regularization, multistep encoder) make TopK sparse autoencoders more stable across training runs on synthetic, language-model and vision activations?",
+      "status": "corrected",
+      "original_answer": "On synthetic data the changes sharply improve reconstruction and dictionary and code stability, nearly perfectly with the multistep encoder. On Pythia-160M and DINOv2 gains are mixed: regularization helps the oracle solver, while the multistep encoder lowers reconstruction error but worsens stability.",
+      "reason": "The answer credits the changes collectively with sharply improving code stability on synthetic data, but the paper attributes the near-perfect code stability to the multistep encoder, and the regularizer alone gave only marginal SAE code gains."
+    },
+    {
+      "question": "Is a stable sparse autoencoder dictionary sufficient for identifiable sparse codes, and under what conditions are dictionary and codes provably near-identifiable?",
+      "status": "corrected",
+      "original_answer": "An impossibility theorem shows a stable dictionary can still admit non-identifiable codes. If the dictionary satisfies an approximate restricted isometry condition on observed supports, with sufficient support richness and diversity and low reconstruction error, both are provably near-identifiable.",
+      "reason": "The paper's impossibility result applies to a specifically constructed dictionary and says non-identifiability 'may be the case', and the near-identifiability guarantee holds only up to error terms."
+    },
+    {
+      "question": "Can run-to-run stability of sparse autoencoder sparse codes, not only dictionaries, be measured empirically, and does dictionary cosine similarity predict code stability?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the approximate restricted isometry condition on a learned sparse autoencoder dictionary be measured cheaply and used as a training regularizer?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do identifiability-oriented sparse autoencoder variants change downstream interpretability benchmark performance relative to TopK on Pythia-160M?",
+      "status": "faithful"
+    }
+  ]
+}

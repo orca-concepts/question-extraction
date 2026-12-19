@@ -1,0 +1,148 @@
+{
+  "paper_doi": "arXiv:2611.14168",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether the internal representations of neural networks can be understood in terms of rigorously defined, reliably identifiable basic units, and how these units relate to human conceptual structure.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders with bidirectional learnable activation thresholds identify dictionary units with both high reconstruction fidelity and high distinguishability across language and diffusion models, compared with other SAE variants?",
+      "answer": "Under appropriate conditions, threshold-activated SAEs can identify atoms. A bidirectional-threshold SAE had the highest fidelity and stability in all eight model–dataset settings, with stability above 98.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma2, Qwen3.5 and Olmo-Hybrid language models",
+        "Stable Diffusion v1.5 and FLUX.2 diffusion models",
+        "Wikipedia, Wikidata and LAION-COCO representations"
+      ],
+      "evidence_anchor": "Results: Threshold-activated SAEs identify representational atoms (Table 1); Methods: Identification of atoms (Theorem 11)",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be improved to recover the true features of neural representations?",
+        "Can the basic units of neural network representations be identified reliably?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can fundamental representational units be formally defined via sparse linear composition and evaluated by reconstruction fidelity and a coherence-based distinguishability (stability) criterion?",
+      "answer": "The paper defines atoms as approximately orthogonal units under a representation-induced inner product, with sparse linear composition. It derives a coherence-based distinguishability condition for unique sparse decomposition and turns it into two metrics, fidelity (R²) and stability (maximum satisfying quantile).",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "internal representation spaces, architecture-independent"
+      ],
+      "evidence_anchor": "Results: Representational atoms; Methods: Representational atoms theoretical framework, Evaluation of atoms (Theorems 2, 8, 9)",
+      "suggested_open_questions": [
+        "What is the correct unit of analysis for neural network representations?",
+        "How can interpretability units be evaluated in a principled, quantitative way?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do neurons and publicly released SAE features compare in reconstruction fidelity and distinguishability as candidate basic representational units in Gemma2 and Llama3.1 models?",
+      "answer": "Neurons have high fidelity but low stability, while pretrained learned features (Gemma Scope, Llama Scope) have higher stability but lower fidelity. Neither approaches the ideal on both criteria, across layers, model scales and feature widths.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma2-2B",
+        "Gemma2-9B",
+        "Llama3.1-8B",
+        "all layers",
+        "last-token entity prompts"
+      ],
+      "evidence_anchor": "Results: Limitations of existing representational units (Fig. 2)",
+      "suggested_open_questions": [
+        "Do SAE features or neurons better capture the basic units of model computation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the distinguishability (stability) of SAE-identified units positively associated with their monosemanticity across language and diffusion models and SAE architectures?",
+      "answer": "Yes. Across 40 dataset–model–SAE combinations, stability correlates positively with monosemanticity (Spearman 0.71), and positive correlations hold within each dataset and each individual model (0.37 to 0.93). Monosemanticity was scored by LLM judges and manual checks on sampled units.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "five SAE architectures",
+        "language and diffusion models",
+        "sampled units, 10 per setting"
+      ],
+      "evidence_anchor": "Results: Stable atoms are more monosemantic (Fig. 3)",
+      "suggested_open_questions": [
+        "What properties of learned features make them interpretable and monosemantic?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are human semantic primitives (HowNet sememes) represented by single SAE-identified units or by compositions of units across layers in Gemma2 and Llama3.1?",
+      "answer": "Single-unit matches are rare (about 1% of sememes); most sememes need more than six atoms across layers, and combinations give much higher F1 than the best single atom. Combination gains do not depend on search width, and some mismatches seem to reflect annotation errors.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma2-2B",
+        "Gemma2-9B",
+        "Llama3.1-8B",
+        "2,135 HowNet sememes",
+        "cross-layer greedy search"
+      ],
+      "evidence_anchor": "Results: Atoms compositionally encode sememe structures (Figs. 4, 5)",
+      "suggested_open_questions": [
+        "How do neural network representations relate to human concepts?",
+        "How are concepts distributed across features and layers in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the atom-based framework generalize to a wider range of neural networks and internal representation spaces, such that stable and semantically meaningful atoms emerge?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Discussion, penultimate paragraph"
+    },
+    {
+      "question": "Do interventions such as knowledge editing and representation steering fail partially or cause side effects because concepts are composed of multiple overlapping atoms?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, paragraph on interventions"
+    },
+    {
+      "question": "Does superposition of overlapping representational components explain catastrophic forgetting in continual learning?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, paragraph on continual learning"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders with bidirectional learnable activation thresholds identify dictionary units with both high reconstruction fidelity and high distinguishability across language and diffusion models, compared with other SAE variants?",
+      "status": "corrected",
+      "original_answer": "Yes. Under stated theoretical conditions, threshold-activated SAEs provably recover the atoms. The bidirectional-threshold JumpReLU variant achieved the best fidelity and stability (above 98 stability) in all eight model–dataset settings, outperforming ReLU, TopK, AbsTopK and JumpReLU SAEs.",
+      "reason": "The answer calls the variant a 'JumpReLU' SAE, although the paper's bidirectional-threshold SAE is a distinct architecture, and it states the identification as 'provably' without the paper's 'under appropriate conditions' hedge."
+    },
+    {
+      "question": "Can fundamental representational units be formally defined via sparse linear composition and evaluated by reconstruction fidelity and a coherence-based distinguishability (stability) criterion?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do neurons and publicly released SAE features compare in reconstruction fidelity and distinguishability as candidate basic representational units in Gemma2 and Llama3.1 models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the distinguishability (stability) of SAE-identified units positively associated with their monosemanticity across language and diffusion models and SAE architectures?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are human semantic primitives (HowNet sememes) represented by single SAE-identified units or by compositions of units across layers in Gemma2 and Llama3.1?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "paper_doi": "arXiv:2606.07617",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder features are hard to characterize reliably, since Logit Lens misses input-side causes and indirect, module-mediated effects, leaving many features uninterpretable.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does accounting for indirect module-mediated effects, with separate encoder (key) and decoder (value) projections, give token descriptions of SAE features that better match activating inputs and steering outputs than Logit Lens?",
+      "answer": "Across GPT-2 Small, Gemma-3 (270M, 1B) and Qwen-3-1.7B, the key variant best matched activating inputs and the value variant best matched steered outputs. Both beat Logit Lens, Tuned Lens and ablation baselines, and an LLM judge rated their token sets as more coherent.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "Gemma-3 270M and 1B",
+        "Qwen-3-1.7B",
+        "residual-stream SAE features",
+        "top-25 tokens"
+      ],
+      "evidence_anchor": "Section 4.2, Tables 1-2, Figures 2-4",
+      "suggested_open_questions": [
+        "How can individual SAE features be reliably interpreted and characterized?",
+        "How can feature interpretations be made faithful to a feature's causal effect on model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do downstream attention and MLP modules read an SAE feature through layer-specific low-dimensional subspaces in GPT-2 Small?",
+      "answer": "Learned low-rank maps from features to module responses showed higher subspace overlap for maps sharing a destination layer than for different destinations. Overlap decayed as the distance between destination layers grew, supporting layer-specific channels in GPT-2 Small.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "1000 sampled decoder features per layer",
+        "rank-64 linear maps"
+      ],
+      "evidence_anchor": "Section 5, Figure 5",
+      "suggested_open_questions": [
+        "How do features written to the residual stream get read and used by downstream model components?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What function does the querying of features by downstream modules serve: why do features develop this form, and how does it shape model behavior?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Conclusion"
+    },
+    {
+      "question": "Can subspace channels through which downstream modules read features be used for practical applications such as model editing?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does accounting for indirect module-mediated effects, with separate encoder (key) and decoder (value) projections, give token descriptions of SAE features that better match activating inputs and steering outputs than Logit Lens?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do downstream attention and MLP modules read an SAE feature through layer-specific low-dimensional subspaces in GPT-2 Small?",
+      "status": "faithful"
+    }
+  ]
+}

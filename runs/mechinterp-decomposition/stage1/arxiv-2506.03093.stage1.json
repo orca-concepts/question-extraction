@@ -1,0 +1,115 @@
+{
+  "paper_doi": "arXiv:2506.03093",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders are motivated by the linear representation hypothesis, but representations with hierarchical, nonlinear and multi-dimensional structure fall outside it, so it is unclear whether SAEs can capture such features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can standard sparse autoencoders (ReLU, BatchTopK, Matryoshka) recover both within-level and across-level structure in synthetic hierarchical concept data with conditionally orthogonal features?",
+      "answer": "No. Vanilla and BatchTopK suffer feature absorption and collapse hierarchy, while Matryoshka preserves hierarchy but distorts within-level structure. Only the matching pursuit sparse autoencoder recovered both, under low to moderate within-level interference.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic two-level concept tree",
+        "20 ground-truth concepts",
+        "fixed L0 sparsity"
+      ],
+      "evidence_anchor": "Sec. 4.1, Fig. 4",
+      "suggested_open_questions": [
+        "Can sparse autoencoders capture hierarchical features in neural network representations?",
+        "How well do SAEs handle feature structure that violates the linear representation hypothesis?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a sparse autoencoder with a sequential, residual-guided matching pursuit encoder reconstruct pretrained vision model representations better than standard sparse autoencoders at equal sparsity?",
+      "answer": "At expansion factor 25 on SigLIP, DINOv2, CLIP and ViT, it reached higher R² at comparable sparsity, and its effective rank grew with sparsity. Its full dictionary showed more global interference, but its selected features had lower interference.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ImageNet-1K-trained SAEs",
+        "SigLIP, DINOv2, CLIP, ViT final layer",
+        "expansion factor 25"
+      ],
+      "evidence_anchor": "Sec. 3, Sec. 4.2 (Expressivity, Rank, Coherence), Figs. 5-7",
+      "suggested_open_questions": [
+        "Can new SAE architectures recover features that are not linearly accessible?",
+        "How can SAE architectures be improved to capture nonlinear features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders trained on joint image-text embeddings of vision-language models recover features shared across modalities rather than split by modality?",
+      "answer": "Standard SAEs gave sharply bimodal modality scores. The matching pursuit SAE gave a flatter distribution with substantial midrange mass on CLIP with COCO, suggesting multimodal units, with consistent results for AIMv2, SigLIP and SigLIP2.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP, AIMv2, SigLIP, SigLIP2",
+        "COCO images and captions"
+      ],
+      "evidence_anchor": "Sec. 4.2 (Recovering Multimodal Concepts), Fig. 9",
+      "suggested_open_questions": [
+        "Why do SAEs trained on multimodal models learn modality-split dictionaries?",
+        "What shared structure exists across modalities in vision-language representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a sparse autoencoder's number of active features be changed at inference time, without retraining, while reconstruction error keeps improving?",
+      "answer": "With a matching pursuit encoder, reconstruction error improved monotonically as inference steps increased across architectures and representation types tested. TopK SAEs degraded under sparsity mismatch and ReLU SAEs plateaued.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv2 and other pretrained vision representations",
+        "TopK and ReLU SAE baselines"
+      ],
+      "evidence_anchor": "Sec. 4.2 (Adaptive Inference-Time Sparsity), Fig. 8",
+      "suggested_open_questions": [
+        "How can SAEs be made robust to unknown or varying true sparsity of representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a sparse encoder based on matching pursuit remain effective on language-model representations, where concept representations vary flexibly with context?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 4.2 intro (language preliminary results deferred to appendix)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can standard sparse autoencoders (ReLU, BatchTopK, Matryoshka) recover both within-level and across-level structure in synthetic hierarchical concept data with conditionally orthogonal features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a sparse autoencoder with a sequential, residual-guided matching pursuit encoder reconstruct pretrained vision model representations better than standard sparse autoencoders at equal sparsity?",
+      "status": "corrected",
+      "original_answer": "Across SigLIP, DINOv2, CLIP and ViT final-layer representations at expansion factor 25, it reached higher R² at comparable sparsity. Its effective rank grew with sparsity, and its inference-time selected features were less coherent despite a more coherent dictionary.",
+      "reason": "The paper says the MP-SAE dictionary has higher (less coherent) Babel scores than standard SAEs, while its inference-time selected features have lower Babel scores, so the answer reverses both coherence claims."
+    },
+    {
+      "question": "Can sparse autoencoders trained on joint image-text embeddings of vision-language models recover features shared across modalities rather than split by modality?",
+      "status": "corrected",
+      "original_answer": "Standard SAEs gave sharply bimodal modality scores, indicating modality-specific features. The matching pursuit SAE gave a flatter distribution with many multimodal units on CLIP with COCO, with consistent results for AIMv2, SigLIP and SigLIP2.",
+      "reason": "The paper describes the flatter distribution and multimodal units as suggestive, not as a confirmed count of many multimodal units, so the answer drops that hedge."
+    },
+    {
+      "question": "Can a sparse autoencoder's number of active features be changed at inference time, without retraining, while reconstruction error keeps improving?",
+      "status": "faithful"
+    }
+  ]
+}

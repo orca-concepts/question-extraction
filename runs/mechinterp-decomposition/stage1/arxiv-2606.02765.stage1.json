@@ -1,0 +1,149 @@
+{
+  "paper_doi": "arXiv:2606.02765",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The role of model dimension in setting the geometric limits on how many features a transformer language model can represent as near-orthogonal directions is under-explored.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How many near-orthogonal directions can a transformer language model's latent space support, given its model dimension and an embedding-derived tolerance for deviation from orthogonality?",
+      "answer": "An adjusted bound depending on the ratio of vectors to dimensions yields roughly 10^5 to 10^10–10^11 directions for most low-tolerance models, with one outlier (Llama 2 70B) near 10^15. Capacity is exponentially sensitive to tolerance, bounds geometric possibility rather than realized usage, and relies on a heuristic tolerance estimate.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "open-source transformer language models",
+        "low-tolerance class",
+        "embedding-derived tolerance estimate"
+      ],
+      "evidence_anchor": "Sections 3.4-3.6, Appendix D Table 1",
+      "suggested_open_questions": [
+        "How many features can a model represent in superposition?",
+        "How does model dimension limit the number of features a language model can represent?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the standard Johnson-Lindenstrauss bound for random vectors predict how many near-orthogonal directions can be packed by optimized vectors?",
+      "answer": "No: even with an empirically tightened constant, the standard bound limits Llama 2 7B to under 300 directions, versus a 32,000-token vocabulary. Replacing ln(k) with ln(k/d) cut fit error about 123 times on optimized-vector data, with one free parameter.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "The standard Johnson-Lindenstrauss bound on near-orthogonal directions, which depends on the raw vector count, as applied to superposition in trained models.",
+      "scope": [
+        "numerically optimized unit vectors",
+        "dimensions 32 to 4096",
+        "2,000 to 32,000 vectors"
+      ],
+      "evidence_anchor": "Sections 3.2-3.3, Figures 6-8",
+      "suggested_open_questions": [
+        "What are the geometric limits on packing near-orthogonal feature directions in neural networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do pairwise cosine similarities of token embeddings in open-source language models fall into distinct classes of near-orthogonality?",
+      "answer": "Across dozens of models, two classes appear: high-tolerance models (above 0.2) with embeddings lacking near-orthogonal structure, mostly with tied embeddings, and low-tolerance models (below 0.1). Larger models within the low class tend toward tighter tolerance, on limited data.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "dozens of open-source language models",
+        "token embedding matrices"
+      ],
+      "evidence_anchor": "Section 2.5, Figure 5, Appendix D Table 1",
+      "suggested_open_questions": [
+        "Do language models use superposition, and what determines it across architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the accepted deviation from orthogonality in a language model's latent space be estimated from the cosine-similarity distribution of its token embeddings?",
+      "answer": "A heuristic estimate, the distribution mean plus two standard deviations, marks the boundary between lexical and semantic token relationships and incidental similarity. Extending it to intermediate latents and features remains an untested hypothesis.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "token embedding matrices",
+        "decoder-based language models"
+      ],
+      "evidence_anchor": "Sections 2.2-2.4, Figures 1-4",
+      "suggested_open_questions": [
+        "How can the geometry of feature representations in the residual stream be measured?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the embedding-derived tolerance for near-orthogonality hold for intermediate latent representations across inputs and layers of the residual stream?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Future work"
+    },
+    {
+      "question": "Does representational capacity correlate with benchmark performance, suggesting a scaling law for choosing model dimension?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Future work"
+    },
+    {
+      "question": "What architectural or training factors cause language models to split into high and low orthogonality-tolerance classes?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, Future work; Section 2.5"
+    },
+    {
+      "question": "Is there a critical scale at which language models transition into using superposition?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, Future work"
+    },
+    {
+      "question": "Do language models whose embeddings show no near-orthogonal structure use superposition internally at the feature level?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.5; Section 4, Future work"
+    },
+    {
+      "question": "Why do larger language models favor tighter orthogonality: a stability-capacity trade-off, a ceiling on useful concepts, or confounding with overall model scale?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.5; Abstract"
+    },
+    {
+      "question": "Does representational capacity predict what a language model can learn, rather than only what it can store?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, Closing remarks"
+    },
+    {
+      "question": "How many of the available near-orthogonal directions can a given architecture effectively learn and process, given depth, width and attention budget?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Limitations and Future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How many near-orthogonal directions can a transformer language model's latent space support, given its model dimension and an embedding-derived tolerance for deviation from orthogonality?",
+      "status": "corrected",
+      "original_answer": "An adjusted Johnson-Lindenstrauss-style bound depending on the ratio of vectors to dimensions yields capacities from about 10^5 to 10^11 for low-tolerance models, exponentially sensitive to the tolerance. It bounds geometric possibility, not realized feature usage, and relies on a heuristic tolerance estimate.",
+      "reason": "The answer's range omits the paper's Llama 2 70B exception (about 10^15) and the 'most models' qualifier on the 10^5–10^10–10^11 range."
+    },
+    {
+      "question": "Does the standard Johnson-Lindenstrauss bound for random vectors predict how many near-orthogonal directions can be packed by optimized vectors?",
+      "status": "corrected",
+      "original_answer": "No: it badly underestimates packing, bounding Llama 2 7B at under 300 directions versus a 32,000-token vocabulary. Replacing ln(k) with ln(k/d) cut fit error by about 123 times on optimized-vector data with one free parameter.",
+      "reason": "The under-300 figure comes from the JL formula refit with a tightened constant (C ≈ 3.03), not the standard JL bound, which gives about 8 directions."
+    },
+    {
+      "question": "Do pairwise cosine similarities of token embeddings in open-source language models fall into distinct classes of near-orthogonality?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the accepted deviation from orthogonality in a language model's latent space be estimated from the cosine-similarity distribution of its token embeddings?",
+      "status": "faithful"
+    }
+  ]
+}

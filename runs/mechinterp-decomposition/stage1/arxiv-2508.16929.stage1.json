@@ -1,0 +1,97 @@
+{
+  "paper_doi": "arXiv:2508.16929",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse dictionary learning for interpretability is hard to scale because many learned features are dead, and the paper traces this to the low-rank geometry of transformer attention outputs.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do multi-head self-attention outputs in transformer language models occupy a lower-dimensional subspace than MLP outputs and the residual stream, and does the output projection matrix contribute to this?",
+      "answer": "Attention outputs have an effective rank of about 60% of the full dimension, versus about 90% for MLP outputs and residual streams, across layers, model families and datasets. The output projection matrix further compresses the head outputs into a lower-dimensional subspace.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2, Llama 3.1, Gemma 2, Qwen 3",
+        "multiple datasets and layers",
+        "effective rank and singular value analysis"
+      ],
+      "evidence_anchor": "Section 4 (Figures 2-4, Appendix D)",
+      "suggested_open_questions": [
+        "What is the geometry of activations in transformer components?",
+        "How is information organized in the residual stream subspaces written by attention?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is low effective dimensionality of activations associated with more dead features in sparse autoencoders trained on transformer attention outputs, MLP outputs and residual streams?",
+      "answer": "In the open-source Llama Scope sparse autoencoders, activation sites with lower effective rank (all attention output layers and the last two MLP output layers) have more dead features. The evidence is correlational; the causal mechanism is unresolved.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama Scope sparse autoencoders",
+        "Llama-3.1-8B",
+        "correlational evidence"
+      ],
+      "evidence_anchor": "Section 5.1, Figure 5, Appendix F",
+      "suggested_open_questions": [
+        "Why do dead features arise in sparse dictionary learning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does initializing sparse autoencoder feature directions within the active subspace of activations reduce dead features and improve reconstruction, including at large dictionary sizes and in other sparse dictionary methods?",
+      "answer": "Initializing in the top singular subspace reduces dead features versus TopK and improves reconstruction across 16K to 1M features, but leaves more dead features than AuxK at extreme scale. With SparseAdam, dead features fall below 1% at 1M.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "TopK sparse autoencoders on Llama-3.1-8B attention outputs",
+        "16K to 1M features",
+        "low-rank sparse attention replacement models"
+      ],
+      "evidence_anchor": "Sections 5.2-5.4, Figures 6-9, Appendices H-L",
+      "suggested_open_questions": [
+        "How can sparse dictionary learning be scaled efficiently, with fewer dead features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What causal mechanism links low-rank activation geometry to dead features in sparse autoencoder training: optimization dynamics or feature competition?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Causality between Low-Rank Structure and Dead Features"
+    },
+    {
+      "question": "Can transformer architectures be improved in capacity or expressivity by explicitly mitigating the low-rank collapse of attention outputs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Low-rank attention outputs suggest a new direction for model improvement"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do multi-head self-attention outputs in transformer language models occupy a lower-dimensional subspace than MLP outputs and the residual stream, and does the output projection matrix contribute to this?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is low effective dimensionality of activations associated with more dead features in sparse autoencoders trained on transformer attention outputs, MLP outputs and residual streams?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does initializing sparse autoencoder feature directions within the active subspace of activations reduce dead features and improve reconstruction, including at large dictionary sizes and in other sparse dictionary methods?",
+      "status": "corrected",
+      "original_answer": "Initializing in the top singular subspace cuts dead features and beats standard TopK and auxiliary-loss training from 16K to 1M features. With SparseAdam, dead features fall from 87% to below 1% at 1M. It also reduces dead parameters in a sparse attention replacement model.",
+      "reason": "The paper shows ASI beats TopK and AuxK on reconstruction across scales, but on dead features it beats only TopK and produces more dead features than AuxK at the largest scales."
+    }
+  ]
+}

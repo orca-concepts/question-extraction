@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2605.05341",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Standard L1 sparse autoencoders suffer from feature starvation and shrinkage bias, and existing fixes are heuristic or nondifferentiable, so the geometric root cause of starvation needs to be addressed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a differentiable sparse autoencoder combining adaptive L1 reweighting with an L2 penalty reduce dead features relative to TopK without resampling or proxy gradients, on synthetic data, Pythia 70M and Llama 3.1 8B?",
+      "answer": "Yes, partly. It cut dead features versus TopK on coherent synthetic data, Pythia 70M at higher sparsity, and Llama 3.1 8B (about 80% to 39%), though some remain dead. Explained variance was lower on the LLMs but higher on the synthetic model.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "synthetic spiked dictionaries",
+        "Pythia 70M layer 3",
+        "Llama 3.1 8B layer 16",
+        "TopK baseline"
+      ],
+      "evidence_anchor": "Sections 4.1-4.3; Tables 1-4; Figures 2-3",
+      "suggested_open_questions": [
+        "How can feature starvation (dead latents) in sparse autoencoders be eliminated without heuristic auxiliary losses?",
+        "How can sparse autoencoder architectures be improved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Under mild assumptions, does adding an L2 term and adaptive L1 weights make the sparse coding map Lipschitz-continuous and recover the true feature support?",
+      "answer": "The paper argues that the combined objective gives a Lipschitz-continuous sparse coding map with a bounded stability constant and oracle-like support recovery, under a timescale-separation assumption in an idealized setting.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "idealized setting",
+        "timescale separation assumption"
+      ],
+      "evidence_anchor": "Section 3; Appendix A",
+      "suggested_open_questions": [
+        "Can sparse autoencoder training be given theoretical guarantees from sparse recovery theory?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does dictionary coherence in overcomplete sparse autoencoders drive instability and feature starvation across L1, elastic net, adaptive LASSO and TopK variants?",
+      "answer": "In a synthetic spiked model, high coherence caused instability: TopK lost over 95% of the dictionary, and adaptive LASSO often collapsed. On LLM activations, the baselines failed in distinct ways, consistent with coherence as a primary driver.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "synthetic spiked dictionaries",
+        "Pythia 70M",
+        "Llama 3.1 8B"
+      ],
+      "evidence_anchor": "Section 4.1, Section 4.2 (coherence as failure modality), Section 4.3",
+      "suggested_open_questions": [
+        "What causes dead features in sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can adaptive L1 weights for sparse autoencoders be computed online from streaming activations with negligible overhead, using hyperparameters that transfer from Pythia 70M to Llama 3.1 8B?",
+      "answer": "A moving-average, scale-invariant weighting scheme added under 0.1% compute versus TopK. Structural hyperparameters tuned on Pythia 70M transferred to Llama 3.1 8B, with only the sparsity penalty retuned.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "streaming training",
+        "Pythia 70M to Llama 3.1 8B"
+      ],
+      "evidence_anchor": "Section 3; Section 4.2 hyperparameters and efficiency; Section 4.3 hyperparameter transfer",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be trained efficiently at scale?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can adaptive or self-tuning sparsity mechanisms let L1-based sparse autoencoders reach a target sparsity without manually tuning the penalty?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, limitations and future work"
+    },
+    {
+      "question": "Is the remaining feature inactivity in very large dictionaries caused by finite training horizons that cannot activate specialized features, rather than by optimization failure?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.3 and Section 5, second limitation"
+    },
+    {
+      "question": "Do sparse autoencoders trained with adaptive elastic net regularization yield more interpretable features under human-centered evaluation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, third limitation"
+    },
+    {
+      "question": "Does combining geometry-aware regularization with coherence- or utilization-based resampling, or adding adaptive L2 anchors to Matryoshka sparse autoencoders, improve stability and multi-level abstraction?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, final paragraph"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a differentiable sparse autoencoder combining adaptive L1 reweighting with an L2 penalty reduce dead features relative to TopK without resampling or proxy gradients, on synthetic data, Pythia 70M and Llama 3.1 8B?",
+      "status": "corrected",
+      "original_answer": "Yes, partly. It cut dead features versus TopK on coherent synthetic data, Pythia 70M at higher sparsity, and Llama 3.1 8B (about 80% to 39%), though some remain dead and explained variance is usually lower.",
+      "reason": "The answer says explained variance is usually lower, but the paper reports higher explained variance than TopK in the coherent synthetic setting, so that exception needs stating."
+    },
+    {
+      "question": "Under mild assumptions, does adding an L2 term and adaptive L1 weights make the sparse coding map Lipschitz-continuous and recover the true feature support?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does dictionary coherence in overcomplete sparse autoencoders drive instability and feature starvation across L1, elastic net, adaptive LASSO and TopK variants?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can adaptive L1 weights for sparse autoencoders be computed online from streaming activations with negligible overhead, using hyperparameters that transfer from Pythia 70M to Llama 3.1 8B?",
+      "status": "faithful"
+    }
+  ]
+}

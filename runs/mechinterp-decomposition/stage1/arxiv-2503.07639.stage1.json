@@ -1,0 +1,106 @@
+{
+  "paper_doi": "arXiv:2503.07639",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Polysemantic neurons in language models obstruct interpretability, and post-hoc methods like sparse autoencoders are costly and incomplete, so interpretability should be built into the architecture.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a mixture-of-experts language layer with sparse-activation experts and routing toward sparser experts give more interpretable neurons than dense MLPs and sparse autoencoders at comparable performance?",
+      "answer": "On chess and language tasks, the MoE roughly matched dense perplexity and scored higher on chess interpretability than dense and standard MoE models. On language, it matched SAE-based interpretability at small size and surpassed it at medium size; sparsity-aware routing's benefit was mixed.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "8-layer chess GPT-2-like models",
+        "GPT-2 small/medium scale language models",
+        "8 experts, 2 active"
+      ],
+      "evidence_anchor": "Sections 5.1-5.3, Tables 1-3, Figures 5-9",
+      "suggested_open_questions": [
+        "How can language models be designed to be intrinsically interpretable without post-hoc methods?",
+        "How can polysemanticity be reduced or avoided in neural networks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do wider MLP hidden layers and sparser hidden activations make transformer MLP neurons more interpretable, as measured on chess board-state properties?",
+      "answer": "In 8-layer chess-trained GPT-2-like models, increasing hidden width (especially the hidden-size multiplier) and imposing activation sparsity generally raised interpretability coverage, with larger gains in bigger models. The sparsest setting was not always best.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "chess PGN next-character prediction",
+        "8-layer GPT-2-like transformer",
+        "layer-6 MLP activations"
+      ],
+      "evidence_anchor": "Section 3, Figures 3-4",
+      "suggested_open_questions": [
+        "Which architectural choices reduce superposition and improve neuron interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the number of active neurons in each expert be estimated cheaply, without computing all activations, to route tokens to the experts with the sparsest activations?",
+      "answer": "A Gaussian approximation using column-wise statistics of encoder weights yields routing scores strongly negatively correlated (r below -0.95) with actual expert activation sparsity, at lower computational cost than computing all activations.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "mixture-of-experts with ReLU experts",
+        "chess-trained model"
+      ],
+      "evidence_anchor": "Section 4.3.2, Section 5.3, Figure 9",
+      "suggested_open_questions": [
+        "How can routing in mixture-of-experts models be designed for interpretability rather than only performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do prior architectures claimed to improve interpretability (SoLU, bilinear layers, fine-grained mixtures of experts) actually improve interpretability over a standard GELU transformer?",
+      "answer": "On chess with matched activated parameters, these alternatives (SoLU, GEGLU, Monet, PEER) scored at or below the GELU GPT-2 baseline on coverage and reconstruction, though standard Switch mixture-of-experts improved over it.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "chess PGN models",
+        "matched activated parameters",
+        "8 layers"
+      ],
+      "evidence_anchor": "Section 5.1, Table 1",
+      "suggested_open_questions": [
+        "Do proposed intrinsically interpretable architectures hold up under common evaluation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a mixture-of-experts language layer with sparse-activation experts and routing toward sparser experts give more interpretable neurons than dense MLPs and sparse autoencoders at comparable performance?",
+      "status": "corrected",
+      "original_answer": "On chess and language pretraining, the proposed mixture-of-experts matched dense and standard mixture-of-experts perplexity roughly, and scored higher on chess board-state interpretability and automated interpretability than dense models and sparse autoencoders (the latter at medium size). Ablations show ReLU experts and sparsity-aware routing each help.",
+      "reason": "The answer overstates the SAE comparison, which holds only at medium size on language, and says both ablations help, though sparsity-aware routing alone lowered coverage in Table 3."
+    },
+    {
+      "question": "Do wider MLP hidden layers and sparser hidden activations make transformer MLP neurons more interpretable, as measured on chess board-state properties?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the number of active neurons in each expert be estimated cheaply, without computing all activations, to route tokens to the experts with the sparsest activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do prior architectures claimed to improve interpretability (SoLU, bilinear layers, fine-grained mixtures of experts) actually improve interpretability over a standard GELU transformer?",
+      "status": "faithful"
+    }
+  ]
+}

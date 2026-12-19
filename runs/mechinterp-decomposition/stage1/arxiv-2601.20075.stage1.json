@@ -1,0 +1,160 @@
+{
+  "paper_doi": "arXiv:2601.20075",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpretability is widely assumed to trade off against accuracy, and post-hoc sparse autoencoders on CLIP lose downstream performance and multimodal structure, so the paper asks whether sparsity can be built into CLIP training instead.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can non-negativity constraints and a much larger projection dimension during CLIP training give very sparse embeddings that keep dense-baseline zero-shot performance?",
+      "answer": "Yes. A ViT-L/14 trained from scratch on MetaCLIP with ReLU and 72x dimension expansion matches or slightly exceeds its dense baseline on zero-shot classification, significantly exceeds it on bounding-box classification, but underperforms on COCO retrieval. Post-hoc SAE reconstruction loses 1-2%.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-L/14",
+        "MetaCLIP 2.2B pairs",
+        "zero-shot classification, retrieval",
+        "small-scale ViT-B/32 ablations"
+      ],
+      "evidence_anchor": "Sections 2.2-2.3, Figure 2, Tables 1-2",
+      "suggested_open_questions": [
+        "Is there a tradeoff between interpretability and performance in neural networks?",
+        "Can models be trained to be natively interpretable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are natively sparse CLIP embeddings more interpretable, as measured by average pairwise image similarity among top-activating images, than features from post-hoc CLIP sparse autoencoders?",
+      "answer": "On ImageNet-1k and a MetaCLIP subset, the sparse CLIP models score higher than two open-weights CLIP SAEs on clarity and fraction of active features, with lower L0. The lower-sparsity-cap variant scores highest on clarity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-L/14",
+        "ImageNet-1k train",
+        "MetaCLIP 800k subset",
+        "clarity metric"
+      ],
+      "evidence_anchor": "Section 3.1, Table 3(a)",
+      "suggested_open_questions": [
+        "How can the interpretability of learned features be evaluated and compared across methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are features of a natively sparse CLIP embedding predominantly multimodal, and can they be named by the vocabulary words that activate them most?",
+      "answer": "Most features activate on both images and text, and top-activating words usually match the concepts in top-activating images, so features can be labeled by words. This differs from SAEs on pretrained CLIP, where most features were unimodal.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Papadimitriou et al. (2025) found that SAEs trained on pretrained CLIP's multimodal space yielded mostly unimodal features, activating for only images or only text.",
+      "scope": [
+        "CLIP ViT-L/14",
+        "98,619-word vocabulary",
+        "80K MetaCLIP images"
+      ],
+      "evidence_anchor": "Section 3.1 Figure 3(b); Section 3.2, Figure 4",
+      "suggested_open_questions": [
+        "Do learned sparse features capture cross-modal concepts?",
+        "How can learned features be automatically assigned semantic labels?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do multimodal concept features emerge and change over the course of contrastive CLIP training?",
+      "answer": "Features are already mostly multimodal after about 1% of training. Some concepts later change substantially, for example from red fruits to rose hips to dog rose, or from goatee to a named person, shown qualitatively on selected features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-L/14 sparse",
+        "checkpoints at 1%, 3%, 10%, 30%, 100% of training",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Section 3.3, Figures 5-7",
+      "suggested_open_questions": [
+        "How do representations and concepts develop during training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a vision-language model built on a sparse CLIP encoder keep standard image QA performance and support steering outputs by editing visual feature activations?",
+      "answer": "A Llama 3.1 8B model with a sparse CLIP encoder performs comparably to the dense-encoder baseline on four benchmarks. Zeroing or boosting a few visual features suppresses or introduces concepts, with corruption risk at high strength.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Llama 3.1 8B Instruct",
+        "ImageNet-1k validation steering",
+        "MMMU, AI2D, TextVQA, POPE"
+      ],
+      "evidence_anchor": "Section 4, Table 3, Figure 8",
+      "suggested_open_questions": [
+        "How can interpretable features be used to steer or control model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the performance gains of sparse CLIP come from the added projection-layer parameters or from sparsity itself?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Parameter overhead"
+    },
+    {
+      "question": "How do concepts learned by natively sparse CLIP models compare with those learned by existing dense CLIP models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Training for native interpretability"
+    },
+    {
+      "question": "Are changes in feature concepts during CLIP training driven by knowledge or by noise, how do they correlate with performance, and can they be controlled?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.3, Observation 2"
+    },
+    {
+      "question": "Can sparse CLIP training be made more memory-efficient and faster so that larger dimension expansion factors are feasible on 80GB GPUs?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5, Memory constraints"
+    },
+    {
+      "question": "Does the finding that interpretability and performance can be co-optimized hold across other architectures and modalities?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can non-negativity constraints and a much larger projection dimension during CLIP training give very sparse embeddings that keep dense-baseline zero-shot performance?",
+      "status": "corrected",
+      "original_answer": "Yes. A ViT-L/14 trained from scratch on MetaCLIP with ReLU and 72x dimension expansion matches or slightly exceeds its dense baseline on zero-shot classification and bounding-box classification, but underperforms on COCO retrieval. Post-hoc SAE reconstruction loses 1-2%.",
+      "reason": "The answer understates the bounding-box gain: the paper says both sparse models significantly outperform the baseline there, not merely match or slightly exceed it."
+    },
+    {
+      "question": "Are natively sparse CLIP embeddings more interpretable, as measured by average pairwise image similarity among top-activating images, than features from post-hoc CLIP sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are features of a natively sparse CLIP embedding predominantly multimodal, and can they be named by the vocabulary words that activate them most?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do multimodal concept features emerge and change over the course of contrastive CLIP training?",
+      "status": "corrected",
+      "original_answer": "Features are already mostly multimodal after about 1% of training. Many concepts later change substantially, for example from red fruits to rose hips to dog rose, or from goatee to a named person, shown qualitatively on selected features.",
+      "reason": "The paper says concepts 'sometimes completely transform' and shows only a few examples, so 'many' overgeneralises the qualitative evidence."
+    },
+    {
+      "question": "Can a vision-language model built on a sparse CLIP encoder keep standard image QA performance and support steering outputs by editing visual feature activations?",
+      "status": "faithful"
+    }
+  ]
+}

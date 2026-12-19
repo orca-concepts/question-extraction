@@ -1,0 +1,151 @@
+{
+  "paper_doi": "arXiv:2509.17401",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Vision transformers remain hard to interpret, with poorly understood features across layers and circuits too large for humans, so the paper asks how they represent and process visual information.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a surrogate of a vision transformer built from sparse autoencoder features in the residual stream give faithful, complete, causal and parsimonious circuits at human scale?",
+      "answer": "A residual-stream replacement model with token-aggregated, edge-based circuit discovery and gradient correction yields circuits far more faithful than naive ones and than neuron circuits, in seconds per image, on ImageNet for ViT, CLIP and DINOv2. Causality is moderate.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "vision transformers",
+        "ViT, CLIP, DINOv2",
+        "ImageNet classification"
+      ],
+      "evidence_anchor": "Section 3.1-3.2, Table 1",
+      "suggested_open_questions": [
+        "How can circuits be discovered scalably in vision transformers?",
+        "How can model computation be replaced by interpretable features faithfully?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are sparse autoencoder features in vision transformers more interpretable than raw neurons at every layer, and how do feature types change from early to late layers?",
+      "answer": "In human annotation of 6.6K features in supervised ViT, CLIP and DINOv2, features were rated more interpretable than neurons at all layers, including early layers at patch level. Features generally progress from low-level attributes such as color to semantic concepts.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "supervised ViT, CLIP, DINOv2",
+        "TopK sparse autoencoders",
+        "all layers",
+        "human annotation"
+      ],
+      "evidence_anchor": "Section 2.2, Figure 2",
+      "suggested_open_questions": [
+        "What features do vision transformers learn at different depths?",
+        "Are sparse autoencoder features more interpretable than neurons?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do vision transformers contain curve detectors and position detectors like those in CNNs and language models, and how are they built from lower-level features?",
+      "answer": "Second-layer features tuned to specific curve angles collectively span all angles, and position-detecting features together cover the full patch grid. Curves are built from lines, and the curve circuit resembles InceptionV1 circuits.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "vision transformers",
+        "early layers",
+        "ImageNet-trained ViT"
+      ],
+      "evidence_anchor": "Sections 2.3 and 3.4, Figures 3, 4, 7, 8",
+      "suggested_open_questions": [
+        "Are learned features and circuits universal across architectures?",
+        "How are visual features composed across layers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can feature circuits reveal how a vision transformer composes features from low-level to class-specific across layers during ImageNet classification?",
+      "answer": "A qualitative circuit for one class shows color and shape features in early layers composing a class-specific feature that drives the output. Circuits of same-class images become more similar in deeper layers, while different-class similarity stays low.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ViT-B/16",
+        "ImageNet",
+        "one qualitative example plus top-100 circuit statistics"
+      ],
+      "evidence_anchor": "Section 3.3, Figures 5-6",
+      "suggested_open_questions": [
+        "How do vision transformers process representations to make predictions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can ablating a spurious feature found in a feature circuit of one image reduce an ImageNet vision transformer's reliance on spurious correlations without hurting accuracy?",
+      "answer": "For seven ImageNet classes with known spurious cues, circuits exposed the spurious feature. Ablating it from a single image's circuit raised spurious-versus-target AUC from 0.854 to 0.904, close to a data-driven upper bound, with accuracy barely changed (0.849 to 0.848).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ImageNet",
+        "ViT",
+        "seven classes with known spurious correlations"
+      ],
+      "evidence_anchor": "Section 4, Table 2, Figure 9",
+      "suggested_open_questions": [
+        "How can interpretability be used to debug and mitigate model biases?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can human annotations of vision features be used to develop and evaluate automatic interpretability methods for vision models?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion, Limitation and Future Work"
+    },
+    {
+      "question": "What functions do attention and feed-forward modules explicitly perform in vision transformers, beyond their gradient-based indirect role in circuits?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion, Limitation and Future Work"
+    },
+    {
+      "question": "Would improved sparse autoencoder variants yield better feature quality in vision transformers than TopK sparse autoencoders?",
+      "kind": "implementation",
+      "evidence_anchor": "Conclusion, Limitation and Future Work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a surrogate of a vision transformer built from sparse autoencoder features in the residual stream give faithful, complete, causal and parsimonious circuits at human scale?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are sparse autoencoder features in vision transformers more interpretable than raw neurons at every layer, and how do feature types change from early to late layers?",
+      "status": "corrected",
+      "original_answer": "In human annotation of 6.6K features in supervised ViT, CLIP and DINOv2, features were rated more interpretable than neurons at all layers, including early layers at patch level. Features progress from low-level attributes such as color to semantic concepts.",
+      "reason": "The paper describes a general progression, and notes that middle layers are less interpretable, so the progression should be hedged as general."
+    },
+    {
+      "question": "Do vision transformers contain curve detectors and position detectors like those in CNNs and language models, and how are they built from lower-level features?",
+      "status": "corrected",
+      "original_answer": "Second-layer features tuned to specific curve angles collectively span all angles, and position-detecting features together cover the full patch grid. Circuits show curves built from lines, and broad position features from sharper ones, resembling InceptionV1 circuits.",
+      "reason": "The InceptionV1 resemblance is shown only for the curve circuit, not for the position circuits."
+    },
+    {
+      "question": "Can feature circuits reveal how a vision transformer composes features from low-level to class-specific across layers during ImageNet classification?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can ablating a spurious feature found in a feature circuit of one image reduce an ImageNet vision transformer's reliance on spurious correlations without hurting accuracy?",
+      "status": "corrected",
+      "original_answer": "For seven ImageNet classes with known spurious cues, circuits exposed the spurious feature. Ablating it from a single image's circuit raised spurious-versus-target AUC from 0.854 to 0.904, near a data-driven upper bound, with accuracy unchanged.",
+      "reason": "The paper reports only minimal accuracy loss and an AUC close to, not equal to, the SpuFix upper bound, so 'unchanged' and 'near' overstate it."
+    }
+  ]
+}

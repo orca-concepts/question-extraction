@@ -1,0 +1,138 @@
+{
+  "paper_doi": "arXiv:2606.31394",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Superposition in bottlenecked neural networks is known to hinder interpretability but its corruption of latent-space geometry is overlooked, which undermines representation-based analyses and cross-modal alignment in biological imaging.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does superposition in a dimensionally bottlenecked CNN distort latent-space geometry, and do sparse autoencoders restore it, in contrastive-trained patient-derived Parkinson's iPSC neuron images?",
+      "answer": "A Welch-bound argument shows bottlenecked representations carry unavoidable metric distortion. Empirically, CNN neighborhoods had dispersed cell-death values and low spatial autocorrelation; sparse autoencoders with larger dictionaries reduced dispersion, restored autocorrelation and improved cell-death prediction.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "sparse autoencoders",
+        "CNN trained on iPSC-derived cortical neuron images",
+        "Parkinson's disease mutations (SNCA x3, LRRK2, GBA) and controls"
+      ],
+      "evidence_anchor": "Section 4.3, Fig. 5, Appendix B; Section 4.1, Fig. 3, Table 1",
+      "suggested_open_questions": [
+        "How does superposition affect the geometry of learned representations?",
+        "Can sparse autoencoders recover faithful representation geometry?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained on CNN features of neuron images yield monosemantic, class-specific feature maps that are interpretable without post-hoc attribution methods?",
+      "answer": "Sparse autoencoder features isolated single structures (e.g., nuclear envelopes) that CNN feature maps mixed, and yielded significantly more class-specific maps than the CNN baseline. Matching activation-maximization images supported this, but evidence comes from one CNN architecture.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "gated sparse autoencoders",
+        "CNN on iPSC neuron images"
+      ],
+      "evidence_anchor": "Section 4.2, Fig. 4",
+      "suggested_open_questions": [
+        "How can superposed features in neural networks be disentangled into interpretable units?",
+        "Can intrinsic interpretability replace post-hoc feature attribution in biological imaging?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can single-cell RNA-seq trajectory and graph analysis methods be applied to sparse autoencoder representations of neuron images to recover biologically meaningful cell-death trajectories?",
+      "answer": "Diffusion pseudotime, PHATE and graph abstraction on the representations showed cell death rates falling with distance from the control medoid in all mutation lines, robust across hyperparameters; the steepest trend was in SNCA x3.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "iPSC-derived neurons",
+        "Parkinson's mutations vs controls"
+      ],
+      "evidence_anchor": "Section 5, Fig. 6",
+      "suggested_open_questions": [
+        "Can single-cell transcriptomics analysis tools be transferred to imaging data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can image representations be aligned with single-cell RNA-seq data without reference spatial transcriptomics using Gromov-Wasserstein optimal transport, in Parkinson's SNCA x3 neurons?",
+      "answer": "Unsupervised coupling gave label transfer above chance (barycentric accuracy over 70%) and regressors predicted gene expression from images well above permutation baselines. Gene predictability clustering recovered pathways such as presynaptic architecture and the calcium-axon initial segment scaffold.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "SNCA x3 organoid scRNA-seq",
+        "iPSC neuron images",
+        "intra-class coupling"
+      ],
+      "evidence_anchor": "Section 6, Fig. 7 (cited as Fig. 8 in text)",
+      "suggested_open_questions": [
+        "How can imaging and transcriptomic data be aligned across modalities without spatial reference data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do contrastive-trained CNN representations of organelle-stained neuron images implicitly encode cell death rate, and which layer encodes it best?",
+      "answer": "Despite no cell-death labels in training, ridge regression predicted cell death in all three final layers, best at the last stage-5 layer (cross-validated R2 up to 0.52 for SNCA x3); the final refinement layer showed dimensional collapse.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "custom CNN",
+        "iPSC-derived neurons",
+        "Parkinson's mutation lines"
+      ],
+      "evidence_anchor": "Section 3, Fig. 2",
+      "suggested_open_questions": [
+        "What biological information do image-trained networks encode beyond their training labels?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do geometric contamination by superposition and its recovery by sparse autoencoders hold in other architectures such as Vision Transformers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Discussion, Limitations and Future Directions"
+    },
+    {
+      "question": "Does geometric corruption from superposition and its sparse autoencoder recovery hold across diverse data modalities and clinical domains?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Discussion, Limitations and Future Directions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does superposition in a dimensionally bottlenecked CNN distort latent-space geometry, and do sparse autoencoders restore it, in contrastive-trained patient-derived Parkinson's iPSC neuron images?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoders trained on CNN features of neuron images yield monosemantic, class-specific feature maps that are interpretable without post-hoc attribution methods?",
+      "status": "corrected",
+      "original_answer": "Sparse autoencoder features isolated single structures (e.g., nuclear envelopes) that the CNN's feature maps mixed, gave more class-specific maps, and matched activation-maximization images. Interpretation was qualitative and based on one architecture.",
+      "reason": "The paper quantifies class-specificity via differential activation and does not describe the interpretation as qualitative; the one-architecture caveat is the supported hedge."
+    },
+    {
+      "question": "Can single-cell RNA-seq trajectory and graph analysis methods be applied to sparse autoencoder representations of neuron images to recover biologically meaningful cell-death trajectories?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can image representations be aligned with single-cell RNA-seq data without reference spatial transcriptomics using Gromov-Wasserstein optimal transport, in Parkinson's SNCA x3 neurons?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do contrastive-trained CNN representations of organelle-stained neuron images implicitly encode cell death rate, and which layer encodes it best?",
+      "status": "faithful"
+    }
+  ]
+}

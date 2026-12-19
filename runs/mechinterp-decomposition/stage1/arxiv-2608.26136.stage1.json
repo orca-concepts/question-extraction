@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2608.26136",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders are trained on undifferentiated text and have no preference for features that separate competent from incompetent reasoning, so the paper asks whether the reward from reinforcement learning can aim them at reasoning and what the resulting separation actually measures.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Is the separation of high-reward from low-reward reasoning completions largely explained by solution completeness (length, closed reasoning block, boxed answer) rather than reasoning quality?",
+      "answer": "Largely yes. A text n-gram classifier reaches AUC 0.75–0.83, and three structural cues alone reach about 0.70; 99% of good versus 69% of bad completions contain a boxed answer. Evidence is from single runs on one model.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.1-8B",
+        "GRPO continuations",
+        "1,000 good vs 1,000 bad completions"
+      ],
+      "evidence_anchor": "Section 3.1, Table 1, Figure 1b",
+      "suggested_open_questions": [
+        "Do reward-derived labels for reasoning quality reflect reasoning or superficial completion form?",
+        "How can confounds be controlled when interpreting features found with proxy labels?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a sparse autoencoder trained on activations from reward-filtered GRPO continuations yield features that separate high-reward from low-reward reasoning, where a generic pretrained SAE does not?",
+      "answer": "Only after feature selection, and it is in-sample fitting of a signal largely driven by solution completeness: silhouette 0.79 on selected features versus 0.005 for the full code, while a generic SAE gives about 0.01.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Llama-3.1-8B layer 22",
+        "JumpReLU SAE with 16,384 features",
+        "generic Llama Scope SAE as control"
+      ],
+      "evidence_anchor": "Section 3.1, Figure 1a, generic SAE control paragraph",
+      "suggested_open_questions": [
+        "How can reinforcement learning reward signals be reused as cheap supervision for interpretability methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are individual SAE features that discriminate high-reward from low-reward reasoning completions human-interpretable from their top-activating tokens in Llama-3.1-8B?",
+      "answer": "Partly. One feature fires on symbolic-mathematics tokens, and another on procedural and evaluative language but also on common function words, so its reading is suggestive. No causal role in reasoning is claimed.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-3.1-8B layer 22",
+        "two features",
+        "50 examples"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 2",
+      "suggested_open_questions": [
+        "Can interpretable features related to reasoning be identified in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a sparse autoencoder trained with the same recipe on unfiltered in-domain reasoning data separate good from bad completions, isolating reward filtering from in-domain training?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.1 generic SAE paragraph; Section 4; Section 5"
+    },
+    {
+      "question": "Do causal interventions on discriminative SAE features show that they are responsible for reasoning behavior?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4"
+    },
+    {
+      "question": "Does a concept-alignment metric agree with the interpretations of reward-discriminative SAE features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4"
+    },
+    {
+      "question": "Do reasoning-related SAE features sharpen during the same fine-tuning window in which a model's math accuracy rises?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.3; Section 5"
+    },
+    {
+      "question": "Does adding a reward-weighted term to the SAE training objective improve the extraction of reasoning features?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 2; Section 4; Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Is the separation of high-reward from low-reward reasoning completions largely explained by solution completeness (length, closed reasoning block, boxed answer) rather than reasoning quality?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a sparse autoencoder trained on activations from reward-filtered GRPO continuations yield features that separate high-reward from low-reward reasoning, where a generic pretrained SAE does not?",
+      "status": "corrected",
+      "original_answer": "Yes, but only after selection. A sparse subset of features gives silhouette 0.79 versus 0.005 for the full code, while a generic reward-blind SAE gives about 0.01 and no discriminative features. This is in-sample fitting.",
+      "reason": "The answer says 'Yes' without restoring the paper's point that the separation is mostly completeness and that the 0.79 reflects in-sample fitting rather than reward-independent reasoning structure."
+    },
+    {
+      "question": "Are individual SAE features that discriminate high-reward from low-reward reasoning completions human-interpretable from their top-activating tokens in Llama-3.1-8B?",
+      "status": "faithful"
+    }
+  ]
+}

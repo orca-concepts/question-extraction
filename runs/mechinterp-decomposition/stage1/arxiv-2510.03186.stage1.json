@@ -1,0 +1,149 @@
+{
+  "paper_doi": "arXiv:2510.03186",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Superposition of features in neurons may interfere with representational alignment metrics between neural networks and brains, deflating alignment scores, and it is unclear whether disentangling superposition is needed to reveal true alignment.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does replacing base neurons with sparse autoencoder latents increase soft-matching and linear regression alignment between independently trained neural networks?",
+      "answer": "SAE latents mostly raised soft-matching alignment, except for the smallest toy model and the intermediate ResNet50 layer. Regression improved when latents were mapped onto target neurons, but mapping onto target latents mostly underperformed, except for the 32-neuron toy model.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "toy autoencoder models with 8, 16 and 32 neurons",
+        "ResNet50 and ViT-B/16 trained on ImageNet with different seeds",
+        "soft-matching and ridge regression"
+      ],
+      "evidence_anchor": "Sections 4.2, 5 and 6 (Figures 2, 3, 4)",
+      "suggested_open_questions": [
+        "Does superposition distort representational alignment metrics between neural networks?",
+        "Do different networks converge on the same features (universality)?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does sparse autoencoder disentanglement of DNN activations increase linear predictivity of human ventral visual cortex fMRI responses to natural images?",
+      "answer": "Ridge regression from sparse autoencoder latents of penultimate layers predicted Natural Scenes Dataset voxel responses better than from base neurons, by about 13.9% for ResNet50 and 3.5% for ViT-B/16. Other subjects were reported as consistent.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Natural Scenes Dataset high-level ventral stream voxels",
+        "four subjects",
+        "pretrained ResNet50 and ViT-B/16"
+      ],
+      "evidence_anchor": "Section 6, Figure 5 and Appendix A.6",
+      "suggested_open_questions": [
+        "What factors make DNN representations align with brain representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do permutation-based alignment scores depend on superposition arrangement, and can they reach their maximum after exact sparse recovery of the shared latent features?",
+      "answer": "Permutation scores fall below one unless neurons' whitened mixing weights match up to permutation and sign. With sufficiently sparse latents, a restricted isometry condition and exact sparse recovery, the score reaches one.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "linear superposition of shared sparse features",
+        "permutation-based and semi-matching alignment"
+      ],
+      "evidence_anchor": "Section 3",
+      "suggested_open_questions": [
+        "How do representational alignment metrics behave under different neural basis arrangements?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do identical toy autoencoders trained from different random seeds arrange the same represented features across neurons in different superposition arrangements?",
+      "answer": "For features represented in both seeds, nearly all neurons had maximum matching correlation below 0.5 across seeds, indicating different superposition arrangements. Shared feature overlap grew with the number of neurons.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy tied-weight ReLU autoencoders",
+        "64 sparse features",
+        "8, 16 and 32 neurons"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 2 (left)",
+      "suggested_open_questions": [
+        "What determines how features are arranged in superposition across neurons?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the alignment increase from sparse autoencoders in real networks come from disentangling superposition or from the autoencoder constructing new representations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "Can the theory of alignment under superposition be extended to linear regression and to geometry-based metrics such as representational similarity analysis?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "Do the alignment gains hold across more architectures, cross-architecture comparisons, additional brain datasets and other domains such as language?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "Do other dictionary learning methods or sparse autoencoder architectures give the same alignment increases?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "How do feature sparsity, co-occurrence and task importance shape superposition arrangements, and do these insights transfer to full-scale DNNs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Future Directions"
+    },
+    {
+      "question": "Do biological brains exhibit superposition, and do different networks converge on similar superposition arrangements?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Future Directions"
+    },
+    {
+      "question": "Is the diminishing return of brain predictivity with increasing task performance partly caused by greater superposition in the best-performing models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Future Directions"
+    },
+    {
+      "question": "Are inconsistencies among alignment metrics partly due to metrics being affected differently by superposition?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Future Directions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does replacing base neurons with sparse autoencoder latents increase soft-matching and linear regression alignment between independently trained neural networks?",
+      "status": "corrected",
+      "original_answer": "In toy models and ImageNet ResNet50 and ViT pairs, sparse autoencoder latents mostly raised soft-matching alignment, except for the smallest toy model and the intermediate ResNet50 layer. Regression improved only when latents were mapped onto target neurons, not onto target latents.",
+      "reason": "The answer's 'only' overstates the regression result, since the paper reports SAE→SAE regression improving for the N=32 toy model."
+    },
+    {
+      "question": "Does sparse autoencoder disentanglement of DNN activations increase linear predictivity of human ventral visual cortex fMRI responses to natural images?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do permutation-based alignment scores depend on superposition arrangement, and can they reach their maximum after exact sparse recovery of the shared latent features?",
+      "status": "corrected",
+      "original_answer": "Under linear superposition with whitened features, permutation scores are deflated whenever the neurons' feature mixing weights differ beyond permutation and sign. With restricted isometry and exact sparse recovery, the recovered latents match up to permutation and the score is one.",
+      "reason": "The answer omits the paper's conditions for the score reaching one: sufficiently sparse latents and a restricted isometry bound."
+    },
+    {
+      "question": "Do identical toy autoencoders trained from different random seeds arrange the same represented features across neurons in different superposition arrangements?",
+      "status": "faithful"
+    }
+  ]
+}

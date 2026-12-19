@@ -1,0 +1,69 @@
+{
+  "paper_doi": "arXiv:2607.16295",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse dictionary learning for interpretability is non-identifiable, depends on the Linear Representation Hypothesis and returns unstructured features, so the paper looks for an alternative route to hierarchical monosemantic features via biologically plausible local learning.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a forward-forward-trained module on top of CLIP image embeddings yield monosemantic neurons whose abstraction increases with depth, without sparsity constraints or abstraction supervision?",
+      "answer": "On CLIP ViT-L/14 embeddings of ImageNet-1K and STL-10, a three-layer module gave neurons rated highly monosemantic by LLM judges (alignment about 0.83). Qualitatively, layers progressed from concrete objects to functional groups to background properties.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-L/14 embeddings",
+        "ImageNet-1K",
+        "STL-10",
+        "three-layer module",
+        "LLM-based evaluation"
+      ],
+      "evidence_anchor": "Sections 4.2-4.3, Table 1, Figure 3",
+      "suggested_open_questions": [
+        "How can monosemantic features be recovered from model representations without relying on sparse dictionary learning or linear directions?",
+        "How do neural networks represent concepts at different levels of abstraction?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a forward-forward algorithm with class-specific routing and class-level contrastive learning outperform earlier forward-forward algorithms on image classification when training from scratch?",
+      "answer": "On MNIST, CIFAR-10, STL-10 and CIFAR-100, the algorithm scored slightly above the SCFF baseline (about 0.2 to 1.7 points), and above original FF on MNIST and CIFAR-10 where FF was reported, though below backpropagation.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MNIST",
+        "CIFAR-10",
+        "STL-10",
+        "CIFAR-100",
+        "training from scratch"
+      ],
+      "evidence_anchor": "Section 4.4, Table 2",
+      "suggested_open_questions": [
+        "Can biologically plausible local learning rules match backpropagation performance?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a forward-forward-trained module on top of CLIP image embeddings yield monosemantic neurons whose abstraction increases with depth, without sparsity constraints or abstraction supervision?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a forward-forward algorithm with class-specific routing and class-level contrastive learning outperform earlier forward-forward algorithms on image classification when training from scratch?",
+      "status": "corrected",
+      "original_answer": "On MNIST, CIFAR-10, STL-10 and CIFAR-100, the algorithm scored slightly above the self-contrastive forward-forward baseline and the original forward-forward algorithm, though below backpropagation. Gains over the baseline were about 0.2 to 1.7 points.",
+      "reason": "Table 2 reports original FF results only for MNIST and CIFAR-10 (STL-10 and CIFAR-100 are marked as not reported), so the answer's claim of beating FF on all four datasets is not supported."
+    }
+  ]
+}

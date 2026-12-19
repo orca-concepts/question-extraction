@@ -1,0 +1,170 @@
+{
+  "paper_doi": "arXiv:2610.01821",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing alignment metrics for comparing LLM representations assume linearity and are insensitive to concept-level structure, so the authors seek a non-linear, concept-based way to compare representations across layers, models, languages and training stages.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can non-linear concept manifolds be discovered in LLM residual-stream token activations and compared with a concept-based alignment score that is more sensitive than linear CKA or PCA baselines?",
+      "answer": "Density-based clustering of activations reduced by UMAP gave valid concepts across nine checkpoints. In an adjacent-layer sanity check, the concept-based score separated neighboring layers more clearly than linear CKA, PCA and RBF-kernel CKA, though all methods recovered neighbors almost perfectly.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2, Llama-3.1-8B-Instruct, Qwen3 4B/8B/32B",
+        "residual stream",
+        "English Wikipedia text"
+      ],
+      "evidence_anchor": "Results 0 and 1; Fig. 2, Fig. 3, Table 1",
+      "suggested_open_questions": [
+        "How can representational similarity between neural networks be measured beyond linear metrics?",
+        "Can non-linear feature structure in LLMs be identified and exploited?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does representational alignment between layers within an LLM vary with depth, and do different models share a common layer-wise block structure?",
+      "answer": "In the larger models (not GPT-2), layer alignment shows a band, block, second band and final block, qualitatively similar across the models shown. The 32B Qwen model has finer structure in its central block.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2, Llama-3.1-8B-Instruct, Qwen3 4B/8B/32B",
+        "English text"
+      ],
+      "evidence_anchor": "Result 2; Fig. 4, Fig. 9",
+      "suggested_open_questions": [
+        "How is information organized across the depth of transformer language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do the syntactic versus semantic content and the input versus output orientation of unsupervised concepts change across layers in Llama-3.1-8B-Instruct and Qwen3-8B?",
+      "answer": "Syntactic concepts dominate through the first half to two thirds of the network, then mixed syntactic–semantic concepts rise in later layers. Output-oriented concepts are absent, but concepts with both input and output evidence increase toward the final layers. Labels came from an LLM annotator.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.1-8B-Instruct",
+        "Qwen3-8B",
+        "LLM-annotated concepts",
+        "English text"
+      ],
+      "evidence_anchor": "Result 3; Fig. 5, Fig. 10, Table 5",
+      "suggested_open_questions": [
+        "What kinds of information do LLM layers represent at different depths?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do LLMs share concepts between English and Mandarin translation pairs, and does the amount of sharing depend on the model?",
+      "answer": "Shared mass above the shuffled control is near zero for GPT-2 and about 0.02 to 0.05 for Llama and Qwen, with peaks at layers 2 to 10. This suggests multilingual sharing is training-dependent rather than universal.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "English–Mandarin Tatoeba parallel sentences",
+        "GPT-2, Llama-3.1-8B-Instruct, Qwen3 4B/8B/32B"
+      ],
+      "evidence_anchor": "Result 4; Table 2, Fig. 6, Fig. 11",
+      "suggested_open_questions": [
+        "Do multilingual models use language-agnostic internal representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How similar are the concept structures of different LLMs, both across scales within the Qwen3 family and across model families such as Llama and Qwen?",
+      "answer": "Qwen3 models of different scale show strong depth-structured alignment, including similar early, middle and late regions. Llama-3.1-8B-Instruct versus Qwen3-8B shows much lower alignment, with only a weak diagonal and a middle-layer block remaining.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3 4B/8B/32B",
+        "Llama-3.1-8B-Instruct",
+        "character-span token alignment, 1,024 observations"
+      ],
+      "evidence_anchor": "Result 5; Fig. 7",
+      "suggested_open_questions": [
+        "Do different language models converge on similar internal representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do concept representations change across post-training stages (supervised finetuning, DPO, RLVR) of an 8B Llama-3.1-based model?",
+      "answer": "Alignment is highest between adjacent stages, and the base-to-supervised-finetuning step shifts most. Later preference stages leave early layers largely unchanged, and RLVR mostly preserves DPO's late-layer concepts. All stages stay above 0.8 alignment, with a drop after layer 14.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Tulu-3-8B (base, SFT, DPO, RLVR)",
+        "English text"
+      ],
+      "evidence_anchor": "Result 6; Fig. 8, Fig. 12, Fig. 13, Table 6",
+      "suggested_open_questions": [
+        "How does finetuning change the internal representations of language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do non-linear concept manifolds and their alignment structure hold in LLMs larger than about 32B parameters and in mixture-of-experts architectures?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations and future work"
+    },
+    {
+      "question": "Can a computationally cheaper alternative to density-based clustering enable non-linear concept discovery on many more tokens?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5, Limitations and future work"
+    },
+    {
+      "question": "Would a broader extraction corpus reveal additional highly specific semantic concepts in intermediate layers that Wikipedia text did not sufficiently activate?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations and future work"
+    },
+    {
+      "question": "What do more in-depth studies of the identified concepts, for example those that change at the layer 14 to 15 transition during post-training, reveal?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations and future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can non-linear concept manifolds be discovered in LLM residual-stream token activations and compared with a concept-based alignment score that is more sensitive than linear CKA or PCA baselines?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does representational alignment between layers within an LLM vary with depth, and do different models share a common layer-wise block structure?",
+      "status": "corrected",
+      "original_answer": "Layer-by-layer alignment matrices show a diagonal band, a block, a second band and a final block in the larger models. The patterns are qualitatively similar across the families tested; GPT-2 deviates, and 32B Qwen shows finer structure in the central block.",
+      "reason": "The paper describes the similarity as qualitative across the models shown, not across all families, and the answer drops the GPT-2 exclusion's scope and the figure reference."
+    },
+    {
+      "question": "How do the syntactic versus semantic content and the input versus output orientation of unsupervised concepts change across layers in Llama-3.1-8B-Instruct and Qwen3-8B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do LLMs share concepts between English and Mandarin translation pairs, and does the amount of sharing depend on the model?",
+      "status": "corrected",
+      "original_answer": "Shared concept mass above a shuffled-pair control is near zero for GPT-2 and larger for Llama and Qwen. It is highest in Qwen, peaks in early layers, and suggests sharing depends on training rather than being universal.",
+      "reason": "The paper's peak layers (2 to 10) do not clearly support 'early layers', and the answer should state the magnitudes and the paper's training-dependence hedge more precisely."
+    },
+    {
+      "question": "How similar are the concept structures of different LLMs, both across scales within the Qwen3 family and across model families such as Llama and Qwen?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do concept representations change across post-training stages (supervised finetuning, DPO, RLVR) of an 8B Llama-3.1-based model?",
+      "status": "faithful"
+    }
+  ]
+}

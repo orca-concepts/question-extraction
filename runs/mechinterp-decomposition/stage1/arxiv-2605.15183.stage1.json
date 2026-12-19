@@ -1,0 +1,130 @@
+{
+  "paper_doi": "arXiv:2605.15183",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Mechanistic interpretability lacks a rigorous, dataset-independent, symmetry-invariant and scalable way to verify that two models or decomposed components implement the same computation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a data-free, weight-space similarity measure be defined for multilinear (tensor-based) models that is invariant to weight symmetries and equals one only for functionally equivalent models?",
+      "answer": "Yes. Symmetrising weight tensors (polarisation) with a Gaussian-input metric gives a closed-form cosine similarity equal to one exactly when two models' functions are proportional. A recursive algorithm computes it across layers without building the global tensor.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "bilinear and multilinear transformer models",
+        "weight-based metric"
+      ],
+      "evidence_anchor": "Section 2 (2.2-2.4), Equations 3-5, Appendix A",
+      "suggested_open_questions": [
+        "How can we verify that an interpretable decomposition faithfully preserves the computation of the original model?",
+        "How can functional similarity between neural networks be measured independently of parametrisation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does weight-based tensor similarity track functional reorganisation during training more clearly than behavioural or matrix cosine similarity, in grokking, catastrophic forgetting and language-model training?",
+      "answer": "In small bilinear models, the metric showed block structure matching grokking phases and digit-class forgetting, with grokking shown only for tensor similarity. In a two-layer bilinear transformer on The Pile, it showed sharper regime transitions than existing metrics, which blurred later checkpoints.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "bilinear models",
+        "modular addition",
+        "SVHN",
+        "two-layer bilinear transformer on The Pile"
+      ],
+      "evidence_anchor": "Sections 3.1, 3.2, 3.4; Figures 3-5",
+      "suggested_open_questions": [
+        "How can training dynamics and phase transitions in neural networks be tracked and understood?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a weight-based similarity measure detect an inserted backdoor trigger from clean data alone, where behavioural similarity on clean inputs does not?",
+      "answer": "On SVHN with a 96%-success backdoor, behavioural similarity on clean inputs stayed flat while tensor similarity flagged the change, and the target-class slice sharpened it. Behavioural similarity detected it only on poisoned inputs, which requires knowing the trigger.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SVHN",
+        "bilinear model",
+        "data-poisoning backdoor with a small patch trigger"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 1",
+      "suggested_open_questions": [
+        "How can out-of-distribution mechanisms such as backdoors be detected without access to the triggering inputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can per-output slices of a weight-based similarity measure localise a functional change to the specific output class responsible?",
+      "answer": "In SVHN continued-training experiments, each class slice showed the block pattern predicted by when that digit was in training. The class '9' slice sharpened the block structure that global tensor similarity also showed, while CKA and matrix cosine showed weaker signal.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SVHN",
+        "bilinear model",
+        "catastrophic forgetting setup"
+      ],
+      "evidence_anchor": "Section 3.1, Figure 3",
+      "suggested_open_questions": [
+        "How can changes in model behaviour be attributed to specific model components or outputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can similarity between paths through a deep multilinear transformer be computed locally to attribute functional changes to specific components?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Outlook"
+    },
+    {
+      "question": "Can weight-based similarity reveal mechanisms in transformers with bilinear MLPs beyond the two-layer attention-only induction-head case?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Outlook"
+    },
+    {
+      "question": "Can multilinear architectures match standard non-polynomial architectures in performance at scale?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, Limitations"
+    },
+    {
+      "question": "Can a tractable, symmetry-invariant weight-based similarity be obtained for architectures with non-polynomial nonlinearities between components?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a data-free, weight-space similarity measure be defined for multilinear (tensor-based) models that is invariant to weight symmetries and equals one only for functionally equivalent models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does weight-based tensor similarity track functional reorganisation during training more clearly than behavioural or matrix cosine similarity, in grokking, catastrophic forgetting and language-model training?",
+      "status": "corrected",
+      "original_answer": "In small bilinear models, the metric showed block structure matching grokking phases and digit-class forgetting. In a two-layer bilinear transformer on The Pile it showed sharper regime transitions, where existing metrics blurred later checkpoints.",
+      "reason": "The grokking results were shown only with tensor similarity, so no comparison to behavioural or matrix cosine is supported there, and the 'more clearly' comparison holds only for the forgetting and Pile experiments."
+    },
+    {
+      "question": "Can a weight-based similarity measure detect an inserted backdoor trigger from clean data alone, where behavioural similarity on clean inputs does not?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can per-output slices of a weight-based similarity measure localise a functional change to the specific output class responsible?",
+      "status": "corrected",
+      "original_answer": "In SVHN continued-training experiments, each class slice showed the block pattern expected from when that digit was in training. The class '9' slice isolated the introduction, removal and re-addition of that digit, which global metrics only weakly showed.",
+      "reason": "Global tensor similarity did reveal the block structure, so the claim that global metrics only weakly showed it is wrong; only CKA and matrix cosine were weaker, and the '9' slice groups stages rather than isolating each change."
+    }
+  ]
+}

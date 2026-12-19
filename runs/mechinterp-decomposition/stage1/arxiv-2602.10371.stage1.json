@@ -1,0 +1,139 @@
+{
+  "paper_doi": "arXiv:2602.10371",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard capability and disposition evaluations miss unexpected behavioral differences between models, and no systematic comparison or established evaluation criteria exist for model diffing methods that surface such differences.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How do LLM-based and SAE-based API-only model diffing methods compare on held-out accuracy, frequency, interestingness, abstraction level and acceptance rate of the behavioral hypotheses they generate?",
+      "answer": "Across a misalignment model organism, a user-gender model organism and two Gemini 2.5 Flash Lite revisions, the two methods perform comparably on accuracy, frequency and interestingness. The LLM-based method yields more abstract hypotheses and usually higher acceptance rates.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "API-only model diffing",
+        "WildChat prompts",
+        "Qwen-2.5-7B, gemma-2-9b and Gemini 2.5 Flash Lite",
+        "LLM-judge evaluation"
+      ],
+      "evidence_anchor": "Section 4 (4.1-4.3), Figure 2, Table 1",
+      "suggested_open_questions": [
+        "How should model diffing methods be compared and which approaches work best for surfacing behavioral differences?",
+        "How can unexpected behavioral differences between model versions be discovered automatically?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the quality of model diffing hypotheses be evaluated using held-out generalization (frequency and accuracy), interestingness and abstraction level, beyond acceptance rate or judged frequency difference?",
+      "answer": "The paper proposes metrics for these desiderata using held-out LLM-judge verdicts and averaged LLM autorater scores. The held-out table-usage frequency (11.4%) aligned with the regex-measured difference, suggesting the frequency metric captures real behavioral rates. Absolute autorater scores are hard to interpret, so only relative rankings are considered informative.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "LLM-judge and LLM-autorater evaluation",
+        "WildChat held-out prompts"
+      ],
+      "evidence_anchor": "Section 3, Section 4.2",
+      "suggested_open_questions": [
+        "How can model diffing and hypothesis-generation methods be evaluated without ground truth?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can API-only model diffing detect a finetuned behavior, such as implicitly assuming a female user, using general-purpose WildChat prompts?",
+      "answer": "Neither method detected the implicit female-user assumption in the finetuned gemma-2-9b-it; both surfaced side effects such as shorter responses and generation failures. Post-hoc analysis showed the assumption was rarely and inconsistently verbalized on this prompt set.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "gemma-2-9b-it finetuned for user gender assumption",
+        "WildChat prompts",
+        "API-only access"
+      ],
+      "evidence_anchor": "Section 4.1 (Gemma - User Gender), Appendix D",
+      "suggested_open_questions": [
+        "What are the limits of black-box methods for auditing hidden model behaviors?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does API-only model diffing surface previously undocumented behavioral differences between a stable and a preview release of Gemini 2.5 Flash Lite?",
+      "answer": "Both methods found the preview uses more structured formatting, such as tables; only the SAE-based method explicitly detected more mathematical notation. Manual checks confirmed more Markdown tables (0.7% to 13.9%) and LaTeX equations (5.2% to 11.1%).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemini 2.5 Flash Lite stable vs preview-09-2025",
+        "WildChat prompts"
+      ],
+      "evidence_anchor": "Section 4.2, Table 4",
+      "suggested_open_questions": [
+        "How can behavioral shifts between revisions of deployed models be detected?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can hybrid approaches combining sparse-autoencoder feature detection with LLM-based summarization capture both low-level and abstract behavioral differences between models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Outlook"
+    },
+    {
+      "question": "Can model diffing surface systematic differences in reasoning strategies, failure modes or chain-of-thought faithfulness across reasoning models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Outlook"
+    },
+    {
+      "question": "Would targeted prompt curation increase the sensitivity of model diffing to specific behaviors of interest, such as hidden user assumptions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Outlook"
+    },
+    {
+      "question": "Can model diffing methods that use internal model access detect behaviors, like hidden user assumptions, that do not manifest in outputs?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Can evaluation frameworks assess whether true behavioral differences go undetected by model diffing methods?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Are API-only model diffing methods sufficiently stress-tested to serve as standalone safety audit techniques?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How do LLM-based and SAE-based API-only model diffing methods compare on held-out accuracy, frequency, interestingness, abstraction level and acceptance rate of the behavioral hypotheses they generate?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the quality of model diffing hypotheses be evaluated using held-out generalization (frequency and accuracy), interestingness and abstraction level, beyond acceptance rate or judged frequency difference?",
+      "status": "corrected",
+      "original_answer": "The paper proposes metrics for these desiderata using held-out LLM-judge verdicts and averaged LLM autorater scores. The held-out table-usage hypothesis frequency matched a regex-measured rate. Autorater scores are subjective, so only relative rankings are considered informative.",
+      "reason": "The answer drops the paper's hedge ('suggesting') on the frequency check and reports the alignment as a match rather than an alignment, and it states the autorater caveat more strongly than the paper's 'difficult to interpret' wording."
+    },
+    {
+      "question": "Can API-only model diffing detect a finetuned behavior, such as implicitly assuming a female user, using general-purpose WildChat prompts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does API-only model diffing surface previously undocumented behavioral differences between a stable and a preview release of Gemini 2.5 Flash Lite?",
+      "status": "corrected",
+      "original_answer": "Both methods found that the preview uses more structured formatting such as tables and headings and more mathematical notation. Manual checks confirmed more Markdown tables (0.7% to 13.9%) and LaTeX equations (5.2% to 11.1%).",
+      "reason": "The paper says the LLM-based method captured the mathematical notation change only implicitly, so claiming both methods found it overstates the result."
+    }
+  ]
+}

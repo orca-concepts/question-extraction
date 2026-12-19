@@ -1,0 +1,124 @@
+{
+  "paper_doi": "arXiv:2512.11263",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Feature decomposition research has rarely moved beyond text, and existing work describes which features a model uses rather than why or how the model learns them.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do latent representations of a 3D reconstruction VAE encode positional information as discrete, state-like features rather than continuous ones, as revealed by sparse autoencoders and feature ablation?",
+      "answer": "In a pretrained 3D shape VAE, most sparse autoencoder features encode position as binary, region-like states, suggesting discrete representation. Ablation-response curves are almost sigmoidal, with sharper jumps for high-impact features. In one example, shapes disappeared and reappeared rather than moving continuously.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Dora-VAE",
+        "53k Objaverse-XL objects",
+        "BatchTopK SAE with 512 features"
+      ],
+      "evidence_anchor": "Sections 3.1, 3.2, 4; Figures 2-4",
+      "suggested_open_questions": [
+        "How do models represent continuous quantities in feature space?",
+        "Do SAE features generalize beyond language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders trained on the latents of a 3D reconstruction VAE recover causally meaningful, human-interpretable features, as tested by feature ablation and addition?",
+      "answer": "A BatchTopK sparse autoencoder on Dora-VAE latents yields visually interpretable positional features. In examples, ablating a feature relocated shapes whose position relied on it, suggesting causal relevance. Replacing one feature with another moved shapes while preserving their local structure.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Dora-VAE",
+        "Objaverse-XL",
+        "3D domain"
+      ],
+      "evidence_anchor": "Sections 3.1, 3.2; Figures 2-3",
+      "suggested_open_questions": [
+        "Can SAEs be applied to non-text modalities such as 3D data?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the distribution of transition points in feature-ablation loss curves unimodal for high-impact features and bimodal for low-impact features in a 3D reconstruction VAE?",
+      "answer": "Across 848k ablations, high-impact features have transition points centered near the midpoint. Low-impact ones are bimodal in aggregate, but each individual feature has a single off-center peak. The paper attributes this to superposition interference, a hypothesis not directly tested.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Dora-VAE",
+        "848k ablations over 53k objects"
+      ],
+      "evidence_anchor": "Section 5, 5.1, 5.2; Figures 5-7",
+      "suggested_open_questions": [
+        "How does superposition interference shape which features a model prioritizes?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the gradient decomposition of a model's training step into feature presence and feature identity terms explain why features are learned as discrete states?",
+      "answer": "The paper argues that the identity-learning signal is scaled by feature presence, so models favor features with high presence, producing discrete states. It also argues the loss gradient pushes on/off states away from the transition point. These are theoretical arguments, supported only by consistency with observed ablation behavior.",
+      "central": false,
+      "answer_type": "theoretical",
+      "evidence_anchor": "Section 2.1; Sections 4, 5.1",
+      "suggested_open_questions": [
+        "Why do models learn the particular features they do during training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do discrete state-based feature representations and phase-like transitions also appear in other modalities (text, image) and other models, such as point cloud networks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "How do features flow through a 3D reconstruction VAE's architecture, as shown by circuit detection and attribution graphs, to form discrete patterns?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does probing gradients in toy models support a feature-learning framework in which presence and identity terms drive discretization?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "What determines how a model redistributes superposition interference among features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do latent representations of a 3D reconstruction VAE encode positional information as discrete, state-like features rather than continuous ones, as revealed by sparse autoencoders and feature ablation?",
+      "status": "corrected",
+      "original_answer": "In a pretrained 3D shape VAE, most sparse autoencoder features encode position as binary, region-like states. Ablation-response curves are sigmoidal, with sharper transitions for high-impact features. Shapes appear and disappear rather than moving continuously.",
+      "reason": "The paper says curves are only 'almost sigmoidal', that discreteness is 'suggested', and the shape appearance/disappearance is shown in a single example (feature 313)."
+    },
+    {
+      "question": "Can sparse autoencoders trained on the latents of a 3D reconstruction VAE recover causally meaningful, human-interpretable features, as tested by feature ablation and addition?",
+      "status": "corrected",
+      "original_answer": "A BatchTopK sparse autoencoder on Dora-VAE latents yields visually interpretable positional features. Ablating or adding them moves reconstructed shapes in predictable ways, indicating causal relevance, and replacing one feature with another preserves local structure.",
+      "reason": "The paper reports these causal effects only through illustrative examples, and it does not claim the movements are 'predictable' or that addition was tested in the same way."
+    },
+    {
+      "question": "Is the distribution of transition points in feature-ablation loss curves unimodal for high-impact features and bimodal for low-impact features in a 3D reconstruction VAE?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the gradient decomposition of a model's training step into feature presence and feature identity terms explain why features are learned as discrete states?",
+      "status": "faithful"
+    }
+  ]
+}

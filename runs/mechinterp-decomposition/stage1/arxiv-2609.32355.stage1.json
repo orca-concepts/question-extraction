@@ -1,0 +1,160 @@
+{
+  "paper_doi": "arXiv:2609.32355",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Many interpretability questions concern a concept specified in advance, yet it is unclear which model signal and estimator yield the best single targeted feature for detection and causal intervention.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Across ten language models and 15 tasks, how do model signal (activation values, activation gradients, parameter gradients) and estimator (contrastive mean, learned encoder-decoder) affect targeted feature detection and intervention?",
+      "answer": "Contrastive activation value methods give the strongest detection, while gradient-based methods, especially contrastive mean over parameter gradients, give the strongest intervention. Detection and intervention thus capture complementary properties. Pretrained SAEs are outperformed by the contrastive activation method on detection and have the lowest intervention.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ten open-weight language models, 70M to 9B parameters",
+        "15 tasks",
+        "next-token target behavior"
+      ],
+      "evidence_anchor": "Section 5, Figures 1, 3, 4; Appendix C",
+      "suggested_open_questions": [
+        "Which signals and estimators yield the best features for hypothesis-driven interpretability?",
+        "Does detection performance predict causal intervention effectiveness for features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does contrastive-mean steering with activation gradients improve intervention over activation values in activation space, without parameter space intervention?",
+      "answer": "Yes: activation gradients with a contrastive mean give roughly twice the intervention effect of activation values in the same activation space, with lower detection. The advantage largely disappears without layer selection.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "contrastive mean estimator",
+        "ten language models",
+        "15 tasks"
+      ],
+      "evidence_anchor": "Section 5 (Signal and estimator), Section 6; Appendix C.2",
+      "suggested_open_questions": [
+        "How can activation-space steering be made more effective?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the positional timing of signals (activation values only distinguishing contrasts at the target token) explain the intervention advantage of gradient signals?",
+      "answer": "Only partly: selecting sparse autoencoder features from pre-target activations raises intervention only moderately (mean 0.075 vs 0.050), remaining far below gradient-based methods. Positional alignment may contribute but does not fully explain the gradient advantage.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "pretrained sparse autoencoders",
+        "pre-target vs filled-target features"
+      ],
+      "evidence_anchor": "Section 6 (Positional asymmetry); Appendix C.3",
+      "suggested_open_questions": [
+        "Why do gradient signals yield stronger causal interventions than activation values?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does restricting features to a single transformer layer versus a joint all-layer representation affect detection and intervention of targeted features?",
+      "answer": "For SAE and contrastive mean methods, validation selects a single layer in 93.1% of decisions, which gives higher held-out detection in 83.7% of comparisons. Intervention differences are smaller, and the main pattern holds with all-layer representations.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "sparse autoencoders and contrastive mean methods",
+        "ten language models"
+      ],
+      "evidence_anchor": "Section 5 (Representation scope); Appendix C.2, Figures 7, 8",
+      "suggested_open_questions": [
+        "Where in the model should features be localized for detection versus intervention?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does one-sided feature construction (target-class examples only) match pairwise construction in targeted feature learning performance?",
+      "answer": "On matched tasks, one-sided construction generally matches pairwise performance, except higher detection for the activation and activation gradient encoder-decoder methods and lower intervention for the parameter gradient encoder-decoder. It scales linearly with class count and supports features without an opposing class.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "matched tasks",
+        "ten language models"
+      ],
+      "evidence_anchor": "Section 5 (Feature construction); Appendix C.5",
+      "suggested_open_questions": [
+        "How should concept contrasts be specified for targeted feature learning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a hybrid feature combining activation value encoding with parameter gradient decoding bridge the detection–intervention trade-off?",
+      "answer": "In an exploratory experiment, the hybrid generally improves on single-signal encoder-decoder variants but does not consistently outperform contrastive mean methods. Combining signals looks promising, but the trade-off is not overcome.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "exploratory experiment"
+      ],
+      "evidence_anchor": "Section 6 (Decoupling detection and intervention); Appendix C.8",
+      "suggested_open_questions": [
+        "Can features be built that are strong for both detection and intervention?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the findings on targeted feature learning generalize to other model architectures, scales and feature types?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 (Limitations)"
+    },
+    {
+      "question": "How does intervention on targeted features affect longer generations rather than only the next target token?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 (Limitations)"
+    },
+    {
+      "question": "How can the trade-off between detection and intervention be overcome by combining different model signals?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 (Decoupling detection and intervention)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Across ten language models and 15 tasks, how do model signal (activation values, activation gradients, parameter gradients) and estimator (contrastive mean, learned encoder-decoder) affect targeted feature detection and intervention?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does contrastive-mean steering with activation gradients improve intervention over activation values in activation space, without parameter space intervention?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the positional timing of signals (activation values only distinguishing contrasts at the target token) explain the intervention advantage of gradient signals?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does restricting features to a single transformer layer versus a joint all-layer representation affect detection and intervention of targeted features?",
+      "status": "corrected",
+      "original_answer": "Validation selects a single layer in 93.1% of decisions, and single layers give higher held-out detection in 83.7% of comparisons. Intervention differences are smaller and less systematic, and the main signal-level pattern holds with all-layer representations.",
+      "reason": "The paper's 83.7% figure refers to the validation-best single layer, and the robustness check applies only to SAE and contrastive mean methods, which the answer omits."
+    },
+    {
+      "question": "Does one-sided feature construction (target-class examples only) match pairwise construction in targeted feature learning performance?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a hybrid feature combining activation value encoding with parameter gradient decoding bridge the detection–intervention trade-off?",
+      "status": "faithful"
+    }
+  ]
+}

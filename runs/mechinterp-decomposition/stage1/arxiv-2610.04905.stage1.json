@@ -1,0 +1,128 @@
+{
+  "paper_doi": "arXiv:2610.04905",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders are trained per fixed layer, so their modeling subspace ignores which token-layer states drive each prediction, which contributes to low feature utilization, high redundancy and weak behavioral grounding.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training a sparse autoencoder on per-token, gradient-attribution-selected layer states improve feature count, interpretability, utilization and redundancy over fixed-layer and multi-layer SAEs?",
+      "answer": "On Llama-3.2-1B, it gave about 1.8x more interpretable features than TopK, the highest GPT-4o interpretability score at every sparsity level, near-full utilization and the lowest decoder redundancy of all compared methods.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.2-1B-Instruct",
+        "OpenWebText2",
+        "dictionary size 16,384",
+        "TopK sparsity 48-72",
+        "baselines: ReLU, Gated, TopK, RouteSAE, Crosscoder"
+      ],
+      "evidence_anchor": "Section 3.4, Figure 4; Section 2.2-2.3 for the method",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be improved to give more useful, less redundant features?",
+        "How should the layer or subspace for SAE training be chosen?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can writing back a sparse autoencoder's reconstruction yield lower next-token cross-entropy than the original activations in a language model?",
+      "answer": "With per-token layer selection by predictive relevance, cross-entropy change turned negative from sparsity 56 and Recovered exceeded one, while fixed-layer and router baselines stayed worse than original. The effect persisted when selection used the model's own top-1 prediction instead of ground truth.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.2-1B-Instruct",
+        "residual stream",
+        "sparsity 48-72"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 2, Appendix O",
+      "suggested_open_questions": [
+        "How faithfully can SAE reconstructions preserve model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the lower cross-entropy of a prediction-relevant-subspace SAE's reconstruction caused by its sparse bottleneck removing activation components orthogonal to the prediction gradient?",
+      "answer": "The reconstruction residual was nearly orthogonal to the prediction gradient, and adding back the orthogonal residual reversed the effect. Fine-tuning only the decoder with a KL loss removed the effect, which the authors attribute to the subspace choice rather than architecture.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.2-1B-Instruct",
+        "layers 3-11",
+        "TopK SAE"
+      ],
+      "evidence_anchor": "Section 3.3, Tables 1-4",
+      "suggested_open_questions": [
+        "What do SAE sparse bottlenecks discard from model activations, and how does this affect model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features from a sparse autoencoder trained on gradient-selected layer states steer language model outputs in the expected direction on helpful versus harmful behavior?",
+      "answer": "On HH-RLHF-derived features, it was the only method whose four amplify/suppress win rates followed the expected pattern (62.5%, 35.0%, 35.7%, 62.9%). Baselines were near 50% or inconsistent in at least one direction.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.2-1B-Instruct",
+        "HH-RLHF helpful/harmful features",
+        "GPT-4o pairwise judging"
+      ],
+      "evidence_anchor": "Section 3.5, Table 5, Appendix H, J",
+      "suggested_open_questions": [
+        "Can SAE features be used to causally steer model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features of a sparse autoencoder trained on per-token layer-selected states stay anchored to a single layer rather than drifting across layers?",
+      "answer": "Among 100 analyzed features, 87% drew their selected states entirely from one layer and 95% drew at least 80% from one layer. This is an observed property of the trained dictionary, not enforced by construction.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "100 sampled features",
+        "Llama-3.2-1B-Instruct",
+        "layers 3-11"
+      ],
+      "evidence_anchor": "Section 3.4 Interpretive contract, Appendix L",
+      "suggested_open_questions": [
+        "What does a feature in a multi-layer SAE refer to, and how stable is its referent?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Does training a sparse autoencoder on per-token, gradient-attribution-selected layer states improve feature count, interpretability, utilization and redundancy over fixed-layer and multi-layer SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can writing back a sparse autoencoder's reconstruction yield lower next-token cross-entropy than the original activations in a language model?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the lower cross-entropy of a prediction-relevant-subspace SAE's reconstruction caused by its sparse bottleneck removing activation components orthogonal to the prediction gradient?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do features from a sparse autoencoder trained on gradient-selected layer states steer language model outputs in the expected direction on helpful versus harmful behavior?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do features of a sparse autoencoder trained on per-token layer-selected states stay anchored to a single layer rather than drifting across layers?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "paper_doi": "arXiv:2509.24793",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The representations learned by audio foundation models are poorly understood and mostly analyzed through linear probing, so the paper explores sparse autoencoders to identify the factors these representations encode.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do TopK sparse autoencoders trained on hidden representations of pretrained audio models retain task-relevant information for singing technique classification at high sparsity?",
+      "answer": "For AST, linear probing accuracy on sparse codes stays close to that of the original representations up to about 95% sparsity and drops sharply only at 99%. Reconstruction error rises with sparsity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "AST, HuBERT, WavLM, MERT",
+        "VocalSet singing technique classification",
+        "mean-pooled selected layers"
+      ],
+      "evidence_anchor": "Sections 3.3-3.4, Figure 1 (middle, right)",
+      "suggested_open_questions": [
+        "Can sparse autoencoders be used to interpret the representations of audio foundation models?",
+        "Do sparse autoencoders preserve the information in model representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders make voice attributes (eGeMAPS acoustic features) more disentangled, in terms of informativeness and completeness, in audio foundation model representations?",
+      "answer": "Informativeness is generally preserved except at very high sparsity, while completeness is higher than in the original representation and rises with sparsity, so fewer dimensions predict each factor. Completeness is lower for higher-entropy factors.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "AST, HuBERT, WavLM, MERT",
+        "VocalSet test set",
+        "top-10 factors by metric"
+      ],
+      "evidence_anchor": "Section 4.3.1, Figures 2-3",
+      "suggested_open_questions": [
+        "How can disentangled factors be identified in audio model representations?",
+        "Do sparse autoencoders improve the disentanglement of learned features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which families of voice attributes are best predicted from different layers of HuBERT, WavLM, AST and MERT when using sparse autoencoder codes?",
+      "answer": "Sparsity barely changes which feature families are best predicted, but layer depth matters most for WavLM and HuBERT: pitch is best predicted in early layers and formants in the last layer.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "WavLM and HuBERT layers 1, 3, 12",
+        "VocalSet",
+        "eGeMAPS feature families"
+      ],
+      "evidence_anchor": "Section 4.3.2, Figure 4",
+      "suggested_open_questions": [
+        "What acoustic information is encoded at different layers of audio self-supervised models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Do TopK sparse autoencoders trained on hidden representations of pretrained audio models retain task-relevant information for singing technique classification at high sparsity?",
+      "status": "corrected",
+      "original_answer": "Linear probing accuracy on sparse codes stays close to that of the original representations up to about 95% sparsity and drops sharply only at 99%. Reconstruction error rises with sparsity. Tested on four models (AST, HuBERT, WavLM, MERT) on VocalSet.",
+      "reason": "The 95%/99% accuracy pattern is reported only for AST; the answer generalizes it to all four models, which the paper does not show."
+    },
+    {
+      "question": "Do sparse autoencoders make voice attributes (eGeMAPS acoustic features) more disentangled, in terms of informativeness and completeness, in audio foundation model representations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which families of voice attributes are best predicted from different layers of HuBERT, WavLM, AST and MERT when using sparse autoencoder codes?",
+      "status": "faithful"
+    }
+  ]
+}

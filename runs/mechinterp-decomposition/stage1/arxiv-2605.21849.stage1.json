@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2605.21849",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The faithfulness of dictionary-based explainers such as sparse autoencoders and transcoders under out-of-distribution shift has received little systematic attention, and its mechanism and a principled correction remain unaddressed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a closed-form, gradient-free adaptation of an ID-trained SAE or transcoder decoder, using only unlabeled OOD activations, match or exceed retraining baselines in causal faithfulness under distribution shift?",
+      "answer": "Yes, largely. The method led on all metrics on GPT-2 Small and on most Pythia-1.4B columns, for both transcoders and SAEs, and improved on Llama-3.1-8B for one OOD setting. It also beat generic subspace and covariance alignment, and took seconds rather than hours.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 Small",
+        "Pythia-1.4B",
+        "Llama-3.1-8B",
+        "transcoders and Top-K SAEs",
+        "temporal, domain and adversarial shift"
+      ],
+      "evidence_anchor": "Section 4; Section 5.2.2 (Tables 1-5); Section 5.2.4 step ablation",
+      "suggested_open_questions": [
+        "How can dictionary-based interpretability methods be made robust to distribution shift?",
+        "How can sparse autoencoders be adapted to new distributions cheaply?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does distribution shift in hidden activations misalign the subspace of an in-distribution-trained dictionary explainer from the OOD-active subspace, and does this misalignment bound excess OOD projection loss?",
+      "answer": "Under an eigengap condition, the gap of an ID-trained explainer is bounded by the second-moment shift, and the gap bounds excess OOD projection loss from below and above. In a toy MLP, the unadapted explainer's gap and reconstruction error rise with shift severity.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "rank-r active subspace",
+        "toy 2-layer MLP",
+        "second-moment shift"
+      ],
+      "evidence_anchor": "Section 3 (Propositions 1-2); Section 5.1, Figure 2",
+      "suggested_open_questions": [
+        "Why do dictionary-based explainers lose faithfulness under distribution shift?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does decoder adaptation that leaves sparse feature activations unchanged alter direct logit attribution of selected transcoder features toward the target token class on GPT-2 under shift?",
+      "answer": "In one qualitative GPT-2 case study on a nationality-predicting prompt, the unadapted decoder gave negative class-specificity for three selected features, while the adapted decoder gave positive class-specificity with identical activations. This is anecdotal, with one additional first-name case.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 Small",
+        "transcoder",
+        "single-prompt case study"
+      ],
+      "evidence_anchor": "Section 5.2.3, Figure 3",
+      "suggested_open_questions": [
+        "Does faithful dictionary adaptation improve the reliability of circuit attribution under distribution shift?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can adaptive rank selection be used in subspace-based dictionary adaptation instead of a fixed truncation rank?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusion"
+    },
+    {
+      "question": "Can the sparse encoder of a dictionary explainer also be adapted to out-of-distribution activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusion"
+    },
+    {
+      "question": "How do optimal transport methods on the Grassmannian relate to realigning dictionary subspaces under distribution shift?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusion"
+    },
+    {
+      "question": "Is feature information carried in the residual singular directions beyond the top-r truncation lost when adapting a dictionary?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a closed-form, gradient-free adaptation of an ID-trained SAE or transcoder decoder, using only unlabeled OOD activations, match or exceed retraining baselines in causal faithfulness under distribution shift?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does distribution shift in hidden activations misalign the subspace of an in-distribution-trained dictionary explainer from the OOD-active subspace, and does this misalignment bound excess OOD projection loss?",
+      "status": "corrected",
+      "original_answer": "Theory shows that the subspace gap is bounded by the second-moment shift (inverse eigengap scaled) and bounds excess projection loss both above and below. A toy MLP experiment shows the gap and reconstruction error of an unadapted explainer rising with shift severity.",
+      "reason": "The answer omits that the gap bound (Proposition 1) requires a positive eigengap and an explainer aligned with the ID-active subspace, and that the projection-loss bounds (Proposition 2) are stated in terms of the squared gap."
+    },
+    {
+      "question": "Does decoder adaptation that leaves sparse feature activations unchanged alter direct logit attribution of selected transcoder features toward the target token class on GPT-2 under shift?",
+      "status": "faithful"
+    }
+  ]
+}

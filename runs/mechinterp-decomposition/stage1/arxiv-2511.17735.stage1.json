@@ -1,0 +1,137 @@
+{
+  "paper_doi": "arXiv:2511.17735",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Foundation models in scientific domains are used mainly for confirming pre-specified concepts, and methods for open-ended discovery of unknown visual features from their representations remain underdeveloped and untested.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders with heuristic feature ranking surface semantically meaningful, scientifically relevant visual features from vision foundation models without concept-specific supervision?",
+      "answer": "In controlled rediscovery tests on general scenes, fish anatomy and butterfly mimic traits, sparse autoencoders with heuristic ranking recovered known concepts without concept labels. Prospective discovery of unknown phenomena was not tested.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "DINOv3 ViT-L/16",
+        "ADE20K, FishVista, Heliconius",
+        "rediscovery of known concepts"
+      ],
+      "evidence_anchor": "Abstract; Sections 4.1-4.3; Conclusion",
+      "suggested_open_questions": [
+        "How can interpretability methods enable open-ended scientific discovery from foundation models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained on DINOv3 activations align better with ADE20K segmentation concepts than k-means, PCA or semi-nonnegative matrix factorization?",
+      "answer": "Mostly yes: SAEs beat k-means, PCA and SemiNMF on most downstream concept-alignment metrics, though k-means had higher purity and SAEs did not improve reconstruction-sparsity. TopK plus Matryoshka performed best on ADE20K.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv3 ViT-L/16",
+        "trained on ImageNet-1K, evaluated on ADE20K",
+        "16,384-latent dictionaries"
+      ],
+      "evidence_anchor": "Section 4.1, Tables 1-2, Figure 3",
+      "suggested_open_questions": [
+        "How should sparse autoencoders be evaluated against other decomposition methods for concept recovery?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do reconstruction error and sparsity predict how well individual sparse dictionary features track semantic concepts in vision foundation model activations?",
+      "answer": "No: k-means and PCA were competitive on reconstruction-sparsity tradeoffs yet underperformed sparse autoencoders on concept-alignment metrics, so compression metrics do not capture concept tracking in this setting.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv3 ViT-L/16",
+        "ADE20K"
+      ],
+      "evidence_anchor": "Section 4.1 Results and Discussion, Table 1",
+      "suggested_open_questions": [
+        "What metrics validly evaluate sparse autoencoder interpretability quality?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders on DINOv3 recover expert-annotated body-part anatomy in fish images without part labels, and does concept prevalence affect recovery?",
+      "answer": "Top-K Matryoshka sparse autoencoders learned features aligning with head, dorsal fin, eye and other annotated parts. More prevalent body parts were rediscovered with higher precision, while rare parts were much harder.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "FishVista",
+        "10 annotated body parts",
+        "DINOv3 ViT-L/16"
+      ],
+      "evidence_anchor": "Section 4.2, Table 3, Figures 4-5",
+      "suggested_open_questions": [
+        "Can sparse autoencoders recover expert-defined concepts in scientific imagery?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does ranking sparse autoencoder features by a Mann-Whitney-based selectivity score surface known diagnostic traits distinguishing Heliconius mimic subspecies, using only species labels?",
+      "answer": "Yes: for all three mimic pairs, the top-ranked features matched known diagnostic traits per expert annotation, with 60-100% of the top five doing so. An intermediate layer gave higher selectivity than the last layer.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Heliconius erato and melpomene mimic pairs",
+        "DINOv3 layers 22 and 24",
+        "one expert annotator"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 6, Appendix I",
+      "suggested_open_questions": [
+        "How can feature ranking heuristics efficiently surface candidate scientific traits for expert validation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse autoencoders with heuristic ranking, used with domain experts, extract truly novel scientific phenomena from vision foundation models?",
+      "kind": "future_work",
+      "evidence_anchor": "Abstract; Conclusion"
+    },
+    {
+      "question": "Do scientific applications targeting rare or long-tail visual structures need more data, targeted sampling or new dictionary learning algorithms to recover those structures?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.2 Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders with heuristic feature ranking surface semantically meaningful, scientifically relevant visual features from vision foundation models without concept-specific supervision?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoders trained on DINOv3 activations align better with ADE20K segmentation concepts than k-means, PCA or semi-nonnegative matrix factorization?",
+      "status": "corrected",
+      "original_answer": "Yes on downstream concept-alignment metrics (probe, average precision, coverage), though not on reconstruction-sparsity tradeoff. Top-K and Matryoshka variants improved further, and DINOv3 beat Perception Encoder.",
+      "reason": "The answer overgeneralizes to all downstream metrics, but Table 1 shows k-means with higher purity (0.795 vs 0.748), and the paper's own claims are hedged as 'most' or 'almost all' metrics."
+    },
+    {
+      "question": "Do reconstruction error and sparsity predict how well individual sparse dictionary features track semantic concepts in vision foundation model activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoders on DINOv3 recover expert-annotated body-part anatomy in fish images without part labels, and does concept prevalence affect recovery?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does ranking sparse autoencoder features by a Mann-Whitney-based selectivity score surface known diagnostic traits distinguishing Heliconius mimic subspecies, using only species labels?",
+      "status": "faithful"
+    }
+  ]
+}

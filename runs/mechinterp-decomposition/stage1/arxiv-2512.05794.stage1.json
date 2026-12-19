@@ -1,0 +1,86 @@
+{
+  "paper_doi": "arXiv:2512.05794",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Antibody language models are hard to interpret, which limits trust in their use for drug discovery, and sparse autoencoders had not yet been applied to autoregressive antibody language models to find and steer biologically relevant features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do Ordered sparse autoencoder latents steer germline gene usage in antibody language model generation more reliably than TopK sparse autoencoder latents?",
+      "answer": "In the main antibody model, steering on Ordered SAE latents raised or lowered IGHJ4 usage as predicted (|r| > 0.94), and steered sequences stayed antibody-like. TopK latents could not be steered. For two other models, a single latent was steered on IGHJ6 with significant but weaker correlation for IgLM.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "autoregressive antibody language models",
+        "p-IgGen, IgLM, ProGen2-OAS",
+        "heavy J gene identity",
+        "final-layer activations"
+      ],
+      "evidence_anchor": "Sections 4.2.1, 4.2.2, 4.3; Figures 2, 3; Table 2; Supplementary A.1",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be used to causally steer protein language model generation?",
+        "Does high feature-concept correlation imply causal control over model outputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do TopK sparse autoencoder latents from autoregressive antibody language models capture interpretable concepts such as CDR identity and germline gene identity?",
+      "answer": "TopK latents kept the information in hidden neurons (CDR identity accuracy 0.99 vs 0.98; heavy J gene macro F1 0.93). Visually, latents localised to the expected regions. In two other models, high-scoring features appeared for some heavy J genes but not IGHJ2 or IGHJ5.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "antibody language models",
+        "p-IgGen, IgLM, ProGen2-OAS",
+        "CDR identity and heavy J gene identity",
+        "TopK sparse autoencoders"
+      ],
+      "evidence_anchor": "Sections 4.1.1, 4.1.2, 4.3; Table 1; Figure 1; Supplementary Table 4",
+      "suggested_open_questions": [
+        "Do sparse autoencoders recover biologically meaningful features in protein language models?",
+        "Do interpretability findings transfer across model architectures and scales?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How steerable are TopK and Ordered sparse autoencoder features across many concepts, as measured by exhaustive quantitative steering analyses in antibody language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusions and Future Outlook"
+    },
+    {
+      "question": "Does training sparse autoencoders on larger, functionally annotated antibody datasets yield features for developability and specificity that allow targeted steering of generation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusions and Future Outlook"
+    },
+    {
+      "question": "How can sparse autoencoder features in antibody language models be identified and annotated automatically when labelled antibody datasets are scarce?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Conclusions and Future Outlook"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do Ordered sparse autoencoder latents steer germline gene usage in antibody language model generation more reliably than TopK sparse autoencoder latents?",
+      "status": "corrected",
+      "original_answer": "In the main antibody model, steering on Ordered SAE latents raised or lowered heavy J gene IGHJ4 usage as predicted (|r| > 0.94), and steered sequences stayed antibody-like. TopK latents could not be steered. The result held for two other models, tested on IGHJ6.",
+      "reason": "The answer omits that the IGHJ4 result rests on two selected latents and that the IgLM correlation was clearly weaker (r = 0.872), and it does not note that TopK steering was not tested in the other models."
+    },
+    {
+      "question": "Do TopK sparse autoencoder latents from autoregressive antibody language models capture interpretable concepts such as CDR identity and germline gene identity?",
+      "status": "corrected",
+      "original_answer": "Latents kept the information in the hidden neurons (CDR identity accuracy 0.99 vs 0.98; heavy J gene macro F1 0.93) and localised to the relevant regions. In two other models, strong features appeared for some heavy J genes but not IGHJ2 or IGHJ5.",
+      "reason": "The localisation claim comes from a qualitative visual inspection of one example, not a quantitative test, and the other-model features were only high-scoring predictors rather than shown to be interpretable."
+    }
+  ]
+}

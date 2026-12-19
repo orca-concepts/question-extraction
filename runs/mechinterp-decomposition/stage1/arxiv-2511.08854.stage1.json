@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2511.08854",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Parameter-space decomposition methods have worked on toy models, but the gap to real Transformer models remains unbridged, so the paper extends Stochastic Parameter Decomposition to Transformers.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can parameter decomposition into rank-1 subcomponents, with a sequence-aware causal importance function, recover the expected two-step circuit in a small attention-only induction-head Transformer?",
+      "answer": "Yes. Decomposing a 2-layer attention-only toy model yields very few unique subcomponents, assigned to the relevant token positions and consistent with the two-step induction circuit. Faithfulness error is near zero and it is more minimal than greedy SVD.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "toy 2-layer attention-only Transformer",
+        "induction-head task",
+        "stochastic parameter decomposition"
+      ],
+      "evidence_anchor": "Section 4.1, Section 5.1, Section 6.1, Table 1, Figure 2",
+      "suggested_open_questions": [
+        "How can neural network parameters be decomposed into faithful, minimal, interpretable mechanisms?",
+        "How can parameter-space decomposition scale to real Transformer models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can decomposing GPT-2-small on two factual-recall sentences locate rank-1 parameter subcomponents whose suppression selectively removes the stored athlete-to-sport fact?",
+      "answer": "Suggestively, yes. Suppressing 1–2 rank-1 directions in the first-layer MLP at name tokens significantly reduced the targeted sport prediction for two examples, though evidence is qualitative.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2-small",
+        "two factual-recall prompts (basketball, golf)",
+        "layer 0 MLP"
+      ],
+      "evidence_anchor": "Section 5.2, Section 6.2, Figures 3-4",
+      "suggested_open_questions": [
+        "Where and how are factual associations stored in language model weights?",
+        "How can parameter-space mechanisms be used for targeted model editing or eliciting latent knowledge?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does randomly evaluating only a subset of decomposed layers in the reconstruction losses help prevent a parameter decomposition fit on little data from writing new computation into unused components?",
+      "answer": "The paper introduces randomised partial reconstruction losses, motivated as stopping the decomposed model from relying on consistently important subcomponents. It gives no direct test of this effect.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "decomposition over few examples",
+        "GPT-2-small"
+      ],
+      "evidence_anchor": "Section 5.2, Equations 5-6, Appendix A.3.3",
+      "suggested_open_questions": [
+        "How can parameter decompositions be kept faithful to the original model when fit on small amounts of data?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does parameter-space decomposition of Transformers scale to larger models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7 Discussion"
+    },
+    {
+      "question": "How can the definition of causal importance be improved for computations involving feature interactions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 Discussion"
+    },
+    {
+      "question": "Which quantitative benchmarks can establish that parameter decomposition generalizes across architectures and tasks?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7 Discussion"
+    },
+    {
+      "question": "How can ground truth be established for decompositions even in small toy Transformers?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7 Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can parameter decomposition into rank-1 subcomponents, with a sequence-aware causal importance function, recover the expected two-step circuit in a small attention-only induction-head Transformer?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can decomposing GPT-2-small on two factual-recall sentences locate rank-1 parameter subcomponents whose suppression selectively removes the stored athlete-to-sport fact?",
+      "status": "corrected",
+      "original_answer": "Yes. About 96 active subcomponents were found, and suppressing 1–2 rank-1 directions in the first MLP layer, at name tokens, selectively reduced the targeted sport prediction. Evidence is qualitative and from two examples, plus a synthetic check.",
+      "reason": "The answer states a firm yes and omits the paper's hedges: the effects are suggestive, rest on two qualitative examples, and the paper says it 'may have discovered' the storage location."
+    },
+    {
+      "question": "Does randomly evaluating only a subset of decomposed layers in the reconstruction losses help prevent a parameter decomposition fit on little data from writing new computation into unused components?",
+      "status": "corrected",
+      "original_answer": "The paper introduces randomised partial reconstruction losses for this purpose and uses them to decompose GPT-2-small on two examples. It offers motivation and discussion, with limited direct comparison evidence in the main text.",
+      "reason": "The paper motivates the losses for this purpose but does not show they work, and its text does not clearly state they were used in the GPT-2-small decomposition."
+    }
+  ]
+}

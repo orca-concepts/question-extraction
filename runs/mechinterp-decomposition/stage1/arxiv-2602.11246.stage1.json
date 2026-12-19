@@ -1,0 +1,133 @@
+{
+  "paper_doi": "arXiv:2602.11246",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Current theory does not clearly bound how many features a layer of d neurons can store under the linear representation hypothesis, partly because linear representation and linear accessibility have been treated as equivalent.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How many neurons are needed to store m k-sparse features so that each can be recovered by a linear probe, with approximation error epsilon, when activations are a linear function of the features?",
+      "answer": "Nearly matching bounds: about k² log(m/k)/log k neurons are necessary, for error above roughly k^{3/2}/√m, and k² log m suffice. Linearly accessible features can therefore be exponentially many relative to neurons.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "linear representation",
+        "linear probes",
+        "k-sparse bounded feature vectors",
+        "additive error epsilon"
+      ],
+      "evidence_anchor": "Theorems 2 and 3; Sections 2 and 3",
+      "suggested_open_questions": [
+        "How many features can a layer of a language model store in superposition?",
+        "Is the linear representation hypothesis expressive enough to explain language model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does linear representation of sparse features imply linear accessibility with as few neurons as non-linear decoding such as compressed sensing requires?",
+      "answer": "No. Classical compressed sensing suffices with about k log(m/k) neurons using non-linear decoding. Linear decoding needs on the order of k²/log k · log(m/k) neurons, so linear accessibility is a meaningfully stronger assumption.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "k-sparse features",
+        "linear representation",
+        "linear versus non-linear decoding"
+      ],
+      "evidence_anchor": "Theorem 1 compared with Theorem 3; Section 1.2",
+      "suggested_open_questions": [
+        "What distinguishes linear representation from linear accessibility of features in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What does linear representation with linear accessibility imply about the geometry of feature representation and probe directions, such as orthogonality between features?",
+      "answer": "Representation and probe directions of a feature can be nearly orthogonal and different features can share highly correlated directions. Bounding vector norms forces aligned representation and probe directions and approximately orthogonal directions across features.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "linear representation and accessibility",
+        "sparse features"
+      ],
+      "evidence_anchor": "Section 4, Propositions 9 and 11",
+      "suggested_open_questions": [
+        "What is the geometry of feature directions in language model activations?",
+        "Which sparse autoencoder weights correspond to a feature's true direction?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding a bias and monotonic activation function to a linear probe, or using binary features, change how many neurons are needed to store sparse features?",
+      "answer": "No asymptotic change for k < √m: the same k² log(m/k)/log k lower bound holds for linearly separating binary sparse features. Probes with a bias and monotonic activation cannot asymptotically beat it.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "binary features",
+        "k-sparse inputs",
+        "monotonic activation probes"
+      ],
+      "evidence_anchor": "Section 5, Theorem 12 and Corollary 13",
+      "suggested_open_questions": [
+        "How does decoder complexity affect the number of features a layer can store?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "When is linear accessibility of features possible if features are represented non-linearly in activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Discussion"
+    },
+    {
+      "question": "How many features can be accessed with more sophisticated decoders, such as two-layer neural networks?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Discussion"
+    },
+    {
+      "question": "What is the representational capacity of alternative representation hypotheses, and how plausible are they compared with the linear representation hypothesis?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Discussion"
+    },
+    {
+      "question": "How can multiple layers leverage linear representations in tandem, given each layer only applies linear probes yet appears to do more than extract individual features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How many neurons are needed to store m k-sparse features so that each can be recovered by a linear probe, with approximation error epsilon, when activations are a linear function of the features?",
+      "status": "corrected",
+      "original_answer": "Theorems give nearly matching bounds: about k^2 log(m/k)/log k neurons are necessary and k^2 log m suffice, so linearly accessible features can number exponentially more than neurons. This is quadratic in sparsity, versus linear for non-linear decoding.",
+      "reason": "The lower bound holds only for ε above the threshold k^{3/2}√5/√m, a condition the answer drops."
+    },
+    {
+      "question": "Does linear representation of sparse features imply linear accessibility with as few neurons as non-linear decoding such as compressed sensing requires?",
+      "status": "corrected",
+      "original_answer": "No. Classical compressed sensing needs about k log(m/k) neurons with non-linear decoding, while linear decoding requires roughly quadratic dependence on sparsity k, so linear accessibility is a meaningfully stronger assumption than linear representation.",
+      "reason": "The paper states that k log(m/k) dimensions suffice for non-linear recovery, not that they are required, so 'needs' overstates the result."
+    },
+    {
+      "question": "What does linear representation with linear accessibility imply about the geometry of feature representation and probe directions, such as orthogonality between features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding a bias and monotonic activation function to a linear probe, or using binary features, change how many neurons are needed to store sparse features?",
+      "status": "corrected",
+      "original_answer": "No asymptotic change: the same k^2 log(m/k)/log k lower bound holds for linearly separating binary sparse features. Probes with a bias and monotonic activation function cannot beat it.",
+      "reason": "Theorem 12 and Corollary 13 hold only under the condition k < √m, which the answer omits."
+    }
+  ]
+}

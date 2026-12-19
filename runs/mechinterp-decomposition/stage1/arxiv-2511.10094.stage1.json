@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2511.10094",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "No framework exists to automatically identify and interpret specific physical plausibility error patterns of generative models in natural language, which prevents targeted model improvements.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do Matryoshka-trained transcoders on a physical plausibility classifier find more physical-error-selective, relevant features than sparse autoencoders, transcoders and Matryoshka SAEs?",
+      "answer": "Matryoshka transcoders scored highest on both relevance measures (16.00% population-based, about 13–17.5% description-based; the text and table disagree on the latter) versus 5.7–12.7% for baselines. A smaller dictionary gave higher relevance but fewer relevant features.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "image-based physical plausibility",
+        "CLIP-based classifier",
+        "automatic LMM-judged relevance"
+      ],
+      "evidence_anchor": "Section 4.2.2, Table 1, Figure 4; Section 4.4 ablation, Figure 5",
+      "suggested_open_questions": [
+        "How can sparse dictionary learning methods be improved to find interpretable features for a targeted concept?",
+        "How can hierarchical sparse features be learned at multiple granularities?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can physical plausibility failure modes in generated images be discovered and described in natural language automatically, without manual feature engineering, using a classifier, sparse features and a large multimodal model?",
+      "answer": "The pipeline of a human-annotated plausibility classifier, sparse features and two-stage multimodal model prompting produced diverse interpretable failure modes, such as anatomical distortions, malformed text and implausible drawing styles. Evidence is qualitative examples plus automated relevance scoring.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "generated images",
+        "Claude Sonnet 4.5 interpretation",
+        "top-20 activating images per feature"
+      ],
+      "evidence_anchor": "Sections 3.4, 4.2.1, Figure 3",
+      "suggested_open_questions": [
+        "How can model failure modes be automatically identified and explained in natural language?",
+        "How can automated interpretability of features be scaled using language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do eight text-to-image generative models compare in physical plausibility failures when measured by activation of discovered error-selective features?",
+      "answer": "Mean error-feature counts per image ranged from 38.0 (FLUX) to 74.2 (SDXL-turbo), with Kolors and Stable-Cascame next best, and DALL-E3 (49.8) in the lower half. This ranking is not validated against separate human judgments.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SDXL variants, DALL-E3, FLUX, Kolors, Stable-Cascade",
+        "5,000 test images"
+      ],
+      "evidence_anchor": "Section 4.3, Table 2",
+      "suggested_open_questions": [
+        "How can the physical plausibility of generative models be evaluated beyond semantic alignment and distribution quality?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can discovered physical plausibility features be incorporated into training pipelines to actively reduce physical plausibility failures in generative models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Training integration"
+    },
+    {
+      "question": "How can feature absorption rates be measured for sparse features learned on vision model representations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Feature absorption rate"
+    },
+    {
+      "question": "Can the same feature discovery approach be applied to other quality dimensions of generated images, such as aesthetics, semantic faithfulness and social biases?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Evaluation scope"
+    },
+    {
+      "question": "Are subtle or rare physical violations missed when training data lacks sufficient examples of them?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Feature coverage"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do Matryoshka-trained transcoders on a physical plausibility classifier find more physical-error-selective, relevant features than sparse autoencoders, transcoders and Matryoshka SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can physical plausibility failure modes in generated images be discovered and described in natural language automatically, without manual feature engineering, using a classifier, sparse features and a large multimodal model?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do eight text-to-image generative models compare in physical plausibility failures when measured by activation of discovered error-selective features?",
+      "status": "corrected",
+      "original_answer": "Mean error-feature counts per image ranged from 38.0 (FLUX) to 74.2 (SDXL-turbo), with Kolors and Stable-Cascade next best, and DALL-E3 around the middle. This ranking is not validated against separate human judgments.",
+      "reason": "Table 2 places DALL-E3 (49.8) sixth of eight, so 'around the middle' overstates its position; the rest of the answer matches the table."
+    }
+  ]
+}

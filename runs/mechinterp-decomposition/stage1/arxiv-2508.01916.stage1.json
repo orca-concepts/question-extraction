@@ -1,0 +1,130 @@
+{
+  "paper_doi": "arXiv:2508.01916",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Representation spaces can encode many aspects of inputs, and it is unclear whether these aspects sit in separate subspaces that can be found without supervision to serve as basic units for circuit analysis.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can an unsupervised objective that minimizes nearest-neighbor distances within subspaces find orthogonal, non-basis-aligned subspaces in transformer representations that match circuit variables, in GPT-2 Small?",
+      "answer": "Yes. The method (neighbor distance minimization) outperformed identity, random, PCA and SAE-feature-clustering baselines on five tests from known GPT-2 Small circuits (average concentration 0.71 vs. at most 0.56). Estimated mutual information between subspaces also fell during training.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "IOI and greater-than circuits",
+        "residual stream"
+      ],
+      "evidence_anchor": "Sec. 5.1, Table 1, Fig. 15",
+      "suggested_open_questions": [
+        "How can representation space be decomposed into interpretable units without supervision?",
+        "What are the right basic units for circuit analysis?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does minimizing nearest-neighbor distance recover ground-truth orthogonal feature-group subspaces in toy superposition models whose features are mutually exclusive within groups?",
+      "answer": "Yes. In toy models with varying numbers of features and groups, the learned rotation separated the groups into subspaces close to the ground truth. Toy models also showed that features of different groups become orthogonal while same-group features superpose.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy superposition model",
+        "grouped mutually exclusive features"
+      ],
+      "evidence_anchor": "Sec. 2 toy model, Sec. 4, Fig. 1, App. C",
+      "suggested_open_questions": [
+        "Under what conditions does superposition arise in neural representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are subspaces found without supervision in GPT-2 Small residual streams interpretable and consistent in the information they encode across different inputs?",
+      "answer": "Largely yes. Preimage inspection showed different subspaces in one layer encode distinct aspects (current token, prior token, position, topic), usually consistently across inputs. Some subspaces vary with context and some small ones had no clear interpretation.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 Small",
+        "preimage-based interpretation"
+      ],
+      "evidence_anchor": "Sec. 5.2, Figs. 2-3, App. E.3",
+      "suggested_open_questions": [
+        "How can the information encoded in internal representations be interpreted?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does unsupervised subspace partitioning scale to ~2B-parameter models, finding separate subspaces that mediate context-based versus parametric knowledge routing?",
+      "answer": "Yes, in part. In Qwen2.5-1.5B and Gemma-2-2B, some subspaces affected only parametric or only context routing under patching, unlike baselines. Interpretation is cautious because the true circuits are unknown.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen2.5-1.5B",
+        "Gemma-2-2B",
+        "knowledge conflict prompts"
+      ],
+      "evidence_anchor": "Sec. 5.3, Fig. 5, App. D.6, E.4",
+      "suggested_open_questions": [
+        "Do interpretability methods scale to larger language models?",
+        "How do language models arbitrate between context and parametric knowledge?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can input-independent circuits be built by connecting unsupervised subspaces across layers using model weights?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 1, Sec. 6 Future Directions"
+    },
+    {
+      "question": "Does a finer-grained partition into tiny subspaces reveal intermediate variables that take values from small sets, such as sentiment?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 6 Future Directions and Limitations"
+    },
+    {
+      "question": "Does the subspace method yield more interesting subspaces on larger models or with better partitions on 2B models given more compute?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 6 Future Directions and Limitations"
+    },
+    {
+      "question": "Does the linear representation hypothesis hold well enough for cosine-similarity preimage interpretation of subspace directions?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 6 Future Directions and Limitations"
+    },
+    {
+      "question": "Are the uninterpretable small subspaces caused by insufficient training, the orthogonality assumption, or variables that are hard to interpret from inputs?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 6 Future Directions and Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can an unsupervised objective that minimizes nearest-neighbor distances within subspaces find orthogonal, non-basis-aligned subspaces in transformer representations that match circuit variables, in GPT-2 Small?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does minimizing nearest-neighbor distance recover ground-truth orthogonal feature-group subspaces in toy superposition models whose features are mutually exclusive within groups?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are subspaces found without supervision in GPT-2 Small residual streams interpretable and consistent in the information they encode across different inputs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does unsupervised subspace partitioning scale to ~2B-parameter models, finding separate subspaces that mediate context-based versus parametric knowledge routing?",
+      "status": "faithful"
+    }
+  ]
+}

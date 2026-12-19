@@ -1,0 +1,113 @@
+{
+  "paper_doi": "arXiv:2511.07572",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders trained independently per layer do not encourage sparse cross-layer feature connections, which inflates extracted circuits, and interaction sparsity is neither evaluated nor optimized across general model components.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does weight-sharing across layers (upstream features reused in downstream SAEs) improve interaction sparsity over independently trained TopK SAEs, in a 4-layer toy transformer and GPT-2 Small?",
+      "answer": "Yes by relative interaction sparsity: about 60% (feedforward blocks) and 63% (transformer blocks) in the toy model, and 38.7% in GPT-2 Small. Absolute scores are mixed or worse in later layers because the shared dictionaries are larger.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy 216K-parameter transformer",
+        "GPT-2 Small",
+        "TopK SAEs",
+        "feedforward and transformer blocks"
+      ],
+      "evidence_anchor": "Sections 4.2, 4.3, 4.4; Tables 2-3; Figures 3-4; Appendix J",
+      "suggested_open_questions": [
+        "How can SAE training or architecture yield sparser cross-layer feature interactions and simpler circuits?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can interaction sparsity between pairs of SAEs be quantified by progressively ablating the most important cross-layer feature connections and measuring KL divergence degradation?",
+      "answer": "Yes: ranking connections by integrated-gradient attribution, ablating them progressively and taking the area under the KL-divergence curve gives absolute and relative scores that distinguish SAE architectures. Each score alone can mislead, so both are reported.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "SAE pairs",
+        "toy transformer",
+        "GPT-2 Small"
+      ],
+      "evidence_anchor": "Section 3.4; Figures 3-4; Section 4",
+      "suggested_open_questions": [
+        "How should SAE quality be evaluated beyond reconstruction and per-layer sparsity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a Jacobian-penalty SAE pair improve interaction sparsity over TopK SAEs across a feedforward layer in a 4-layer toy transformer?",
+      "answer": "Partly: aggregated over feedforward layers, Jacobian SAEs improve over TopK by about 8.5%, winning in central layers but losing in peripheral ones. The paper reports they cannot train effectively across transformer blocks.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "toy 216K-parameter transformer",
+        "feedforward layers",
+        "TopK baseline"
+      ],
+      "evidence_anchor": "Section 4.1; Table 1; Figure 4; Appendix G",
+      "suggested_open_questions": [
+        "How can SAE training or architecture yield sparser cross-layer feature interactions and simpler circuits?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual features of SAEs with shared upstream weights remain as human-interpretable as those of standard TopK SAEs in GPT-2 Small?",
+      "answer": "In a blinded human comparison of 1000 features each at one layer, evaluators preferred each type about equally often (348 TopK, 342 shared-weight, 310 indifferent), suggesting no loss of individual interpretability.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "GPT-2 Small",
+        "layer 7",
+        "blinded human evaluation"
+      ],
+      "evidence_anchor": "Section 4.5",
+      "suggested_open_questions": [
+        "Do architectural changes to SAEs trade off feature interpretability against circuit simplicity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the apparent interpretability of SAE features translate into usefulness on downstream tasks?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Downstream uses of SAEs"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does weight-sharing across layers (upstream features reused in downstream SAEs) improve interaction sparsity over independently trained TopK SAEs, in a 4-layer toy transformer and GPT-2 Small?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can interaction sparsity between pairs of SAEs be quantified by progressively ablating the most important cross-layer feature connections and measuring KL divergence degradation?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a Jacobian-penalty SAE pair improve interaction sparsity over TopK SAEs across a feedforward layer in a 4-layer toy transformer?",
+      "status": "corrected",
+      "original_answer": "Partly: aggregated over layers, Jacobian SAEs improve over TopK by about 8.5%. They win in central layers but lose in the peripheral ones, and the Jacobian approach could not be trained across full transformer blocks.",
+      "reason": "The paper says JSAEs cannot train effectively across transformer blocks (Abstract), and the answer drops the 'effectively' hedge while attributing the claim to the Section 4.1 anchor, which only covers feedforward layers."
+    },
+    {
+      "question": "Do individual features of SAEs with shared upstream weights remain as human-interpretable as those of standard TopK SAEs in GPT-2 Small?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "paper_doi": "arXiv:2604.14925",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Choosing the right sparsity level per input in sparse autoencoders remains an open problem, since existing ReLU and TopK activations need extra regularization or a hand-chosen K.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a cross-attention sparse autoencoder with sparsemax activation, trained on reconstruction loss alone, reconstruct activations better than ReLU, JumpReLU, Gated, TopK and BatchTopK SAEs?",
+      "answer": "On GPT-2 Small residual activations at four dictionary sizes, it gave lower normalized MSE and mostly lower cross-entropy degradation than the baselines. On CLIP image features it also scored best on average in zero-shot classification using the top-n concepts.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small layer 8",
+        "CLIP ViT-B/16",
+        "OpenWebText and WikiText-103",
+        "11 image classification datasets"
+      ],
+      "evidence_anchor": "Sec. 4.2.1, 4.2.2, Tables 1-2, Fig. 3",
+      "suggested_open_questions": [
+        "How can sparse autoencoders balance sparsity and reconstruction without hand-tuned hyperparameters?",
+        "How should sparse autoencoder architectures and activation functions be improved?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the sparsemax-based SAE's concepts look clearer and more interpretable than BatchTopK SAE concepts in CLIP image features?",
+      "answer": "In qualitative examples on ImageNet, the sparsemax SAE's top concepts were specific and localized, while BatchTopK sometimes gave redundant or unclear patterns; both extracted relevant concepts. This is a qualitative comparison, not a quantitative measure.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CLIP ViT-B/16",
+        "ImageNet",
+        "image-level and patch-level concepts"
+      ],
+      "evidence_anchor": "Sec. 4.2.5, Figs. 4-5",
+      "suggested_open_questions": [
+        "How can the interpretability of sparse autoencoder concepts be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the average number of active concepts that a sparsemax SAE learns give a better K for TopK and BatchTopK SAEs than the default K of 32?",
+      "answer": "Re-training TopK and BatchTopK SAEs with K=24, the average sparsemax activation count on ImageNet, improved zero-shot classification in most cases on Food101. Tested only on one dataset and one alternative K.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CLIP ViT-B/16",
+        "Food101 zero-shot classification",
+        "K=24 vs K=32"
+      ],
+      "evidence_anchor": "Sec. 4.2.4, Table 4",
+      "suggested_open_questions": [
+        "How should the sparsity level K be chosen for TopK sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the internal semantic structure among learned SAE concepts be modeled with graph-based discovery methods?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 4.2.5, end"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a cross-attention sparse autoencoder with sparsemax activation, trained on reconstruction loss alone, reconstruct activations better than ReLU, JumpReLU, Gated, TopK and BatchTopK SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do the sparsemax-based SAE's concepts look clearer and more interpretable than BatchTopK SAE concepts in CLIP image features?",
+      "status": "corrected",
+      "original_answer": "Qualitative visualizations on ImageNet show the top concepts are specific and localized (e.g., dog nose, cat eyes). BatchTopK sometimes gave redundant or mixed concepts. Evidence is a few hand-picked examples, not a quantitative interpretability metric.",
+      "reason": "The paper's BatchTopK comparison says both models extract relevant concepts and BatchTopK only sometimes gives redundant or unclear patterns; the dog-nose and cat-eye example comes from the patch-level visualization, not the comparison."
+    },
+    {
+      "question": "Does the average number of active concepts that a sparsemax SAE learns give a better K for TopK and BatchTopK SAEs than the default K of 32?",
+      "status": "faithful"
+    }
+  ]
+}

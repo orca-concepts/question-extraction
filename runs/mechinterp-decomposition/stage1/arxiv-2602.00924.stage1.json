@@ -1,0 +1,115 @@
+{
+  "paper_doi": "arXiv:2602.00924",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Unsupervised sparse auto-encoders suffer from the non-smooth L1 penalty, which hurts reconstruction and scalability, and from learned features that are misaligned with human semantics.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a decoder-only sparse auto-encoder with a predefined concept-to-subspace structure and no L1 penalty or encoder reconstruct Stable Diffusion 3.5 prompt embeddings and generalize to unseen concept combinations?",
+      "answer": "Trained on about 1500 prompts, the model produced embeddings for unseen combinations like blond hair with blue eyes. Qualitative checks showed correct hair-colour changes in over 50 images for one possibly easy task; edits were not always neutral to the rest of the image.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Stable Diffusion 3.5 prompt embeddings",
+        "T5 text encoder",
+        "about 1500 prompts",
+        "small concept dictionary",
+        "qualitative evaluation"
+      ],
+      "evidence_anchor": "Section 3 (Methodology); Section 4 (Compositional generalisation); Figures 2-5",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be aligned with human-interpretable concepts?",
+        "How can sparse autoencoders be trained without L1 penalty limitations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training a decoder-only supervised sparse auto-encoder as an unconstrained feature model encourage decorrelation between concept subspaces, supporting compositional generalization?",
+      "answer": "By unconstrained feature model and neural collapse theory, gradient training is argued to encourage approximately decorrelated concept sub-vectors, which would reduce interference between concepts. This is not tested empirically.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "unconstrained feature model theory",
+        "decoder-only supervised sparse auto-encoder"
+      ],
+      "evidence_anchor": "Section 3 (Assessing compositional generalization)",
+      "suggested_open_questions": [
+        "What theoretical principles explain compositional structure in learned feature representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can feature-level intervention on a supervised sparse latent space (removing, inserting or swapping concepts) edit images from Stable Diffusion 3.5 without changing the prompt text?",
+      "answer": "Preliminary qualitative examples show that removing, adding or swapping attributes such as gun, coffee, coca-cola and hair color in the sparse code changes the generated images accordingly. The authors do not claim parity with state-of-the-art editing methods.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Stable Diffusion 3.5 Large Turbo",
+        "prompt embedding editing",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Section 4 (Feature-level modular editing); Figures 2-5",
+      "suggested_open_questions": [
+        "How can interpretable features be used to steer or edit generative model outputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a supervised sparse auto-encoder built on predefined concepts work on other hidden representations, such as U-Net feature maps or transformer hidden states, and in other domains like text or video?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 (Limitations and Future Work)"
+    },
+    {
+      "question": "How does a supervised sparse auto-encoder with a trained encoder perform on inputs unrelated to any training examples?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 (Limitations and Future Work)"
+    },
+    {
+      "question": "How does concept-supervised sparse latent editing compare with state-of-the-art image editing methods when trained on many more prompts?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4 (Feature-level modular editing); Section 6"
+    },
+    {
+      "question": "Can concept dictionaries for supervised sparse auto-encoders be built automatically with large vision-language models at the scale of thousands of attributes?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 (Limitations and Future Work)"
+    },
+    {
+      "question": "Does increasing the concept subspace dimension and the number of training prompts give finer-grained disentanglement of concepts?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4 (Compositional generalisation)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a decoder-only sparse auto-encoder with a predefined concept-to-subspace structure and no L1 penalty or encoder reconstruct Stable Diffusion 3.5 prompt embeddings and generalize to unseen concept combinations?",
+      "status": "corrected",
+      "original_answer": "Trained on about 1500 prompts, the model produced embeddings for unseen concept combinations, such as blond hair with blue eyes. Edited images showed the intended concepts in qualitative checks, including hair color correct in over 50 inspected images, though edits were not always neutral to the rest of the image.",
+      "reason": "The hair-colour result rests on a single task that the authors flag as possibly easy, and the evidence is qualitative visual inspection, which the answer does not convey."
+    },
+    {
+      "question": "Does training a decoder-only supervised sparse auto-encoder as an unconstrained feature model encourage decorrelation between concept subspaces, supporting compositional generalization?",
+      "status": "corrected",
+      "original_answer": "By argument from unconstrained feature model and neural collapse theory, shared concept sub-vectors should become approximately decorrelated under gradient training, which would reduce interference between concepts. This is not tested empirically.",
+      "reason": "The paper presents decorrelation as a theoretical expectation or argument rather than something that should definitively occur, so the answer overstates certainty."
+    },
+    {
+      "question": "Can feature-level intervention on a supervised sparse latent space (removing, inserting or swapping concepts) edit images from Stable Diffusion 3.5 without changing the prompt text?",
+      "status": "faithful"
+    }
+  ]
+}

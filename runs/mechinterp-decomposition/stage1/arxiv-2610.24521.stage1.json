@@ -1,0 +1,173 @@
+{
+  "paper_doi": "arXiv:2610.24521",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Since MLP neurons can recover sparse, interpretable circuits, the paper asks what transcoders contribute to circuit analysis that raw MLP neurons do not already provide.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "What fraction of active features in open-source MLP transcoders have encoder and decoder weights strongly aligned with a single MLP neuron, and how does this vary with layer, model size and width?",
+      "answer": "Across 13 open-source transcoders, neuron-aligned features are a small dictionary share but over half of activations in late layers. In Gemma, dictionary share rises with model size; early-layer prevalence is low.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "13 open-source transcoders",
+        "Gemma, Qwen, Llama models 1B–27B",
+        "dense models",
+        "per-layer transcoders"
+      ],
+      "evidence_anchor": "Section 3.1–3.3, Figures 4–6, Table 4",
+      "suggested_open_questions": [
+        "What do transcoders learn beyond the MLP neuron basis?",
+        "Are MLP neurons a sufficient basis for mechanistic interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the transcoder features that match the MLP's first-order computation, recur across random seeds and move away from random initialization mainly those aligned with individual neurons?",
+      "answer": "On Gemma 3 4B, neuron-aligned features supply nearly all Jacobian alignment with the MLP, and most seed-shared features are neuron-aligned in most training configurations. In TopK training, non-neuron features stay near initialization; wider dictionaries find few new stable features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 3 4B layer 22",
+        "TopK and JumpReLU transcoders",
+        "first-order Jacobian faithfulness only"
+      ],
+      "evidence_anchor": "Sections 3.4–3.6, Figures 7–9, Table 1",
+      "suggested_open_questions": [
+        "Which features learned by sparse dictionaries are faithful to the model's computation?",
+        "How stable are learned dictionary features across training runs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do top-k sparsified MLP neurons compare with transcoders in reconstruction, replacement-model fidelity, sparse probing, bigram detection, monosemanticity and attribution graphs?",
+      "answer": "After a learned linear correction, pruned neurons beat transcoders on KL divergence but lose on reconstruction. Neurons match or beat transcoders on sparse probing and top-activation monosemanticity, but transcoders win on bigrams. Neuron attribution graphs have lower replacement scores than Gemmascope transcoders, but not TopK ones.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Ameisen et al. (2025) report that neurons are Pareto-worse than transcoders on both reconstruction and replacement (KL).",
+      "scope": [
+        "Gemma 3 4B and other Gemma, Qwen, Llama models",
+        "automated metrics only",
+        "sign-split top-k neurons"
+      ],
+      "evidence_anchor": "Section 2.1–2.5, Figures 3, 15, 16",
+      "suggested_open_questions": [
+        "Are MLP neurons or learned sparse dictionaries the better basis for interpretability?",
+        "Can circuits be built from neurons instead of transcoder features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does initializing transcoder encoder rows at MLP neuron directions increase the number of neuron-aligned features after training?",
+      "answer": "On Gemma 3 4B layer 22 at 256k width, neuron initialization raises the share of features with encoder similarity above 0.5 to a neuron from 11% to 92%. It also speeds convergence and reduces dead features.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma 3 4B layer 22",
+        "256k-width transcoder"
+      ],
+      "evidence_anchor": "Section 3.7, Appendix H",
+      "suggested_open_questions": [
+        "How can dictionary training be improved to learn more faithful features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are transcoder features matching previously studied behaviors, such as line-length tracking and base-10 addition, aligned with individual MLP neurons?",
+      "answer": "In Gemma 3 4B layer 20, 7 of 8 clean line-position features track a single neuron's tuning curve. For arithmetic in Llama-3.1-8B, neuron-aligned features for the addition neurons are the only ones with strong causal effects; ablating them drops accuracy from 94.3% to 30.6%.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma 3 4B line-breaking",
+        "arithmetic in three open-source transcoders on Llama-3.1-8B",
+        "case studies"
+      ],
+      "evidence_anchor": "Sections 3.8–3.9, Figures 10–11",
+      "suggested_open_questions": [
+        "Do prior circuit findings from transcoders and neurons describe the same underlying structure?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are the non-neuron features of cross-layer transcoders faithful to the original model's computation, and do the paper's other findings hold for cross-layer transcoders?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Limitations; Appendix Q"
+    },
+    {
+      "question": "Do neuron-aligned features and transcoder features behave similarly in mixture-of-experts models, where same-layer superposition may differ?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Limitations; Appendix O"
+    },
+    {
+      "question": "What do transcoder decoder directions that are not aligned with neurons represent, and why are they not captured by clustering of neuron activations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Can features of MLP output SAEs be related to neurons, and do they learn fewer neuron-aligned features than transcoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "How can diffuse combinations of dozens or hundreds of neurons be understood, and how is a transcoder feature's activation determined by sets of co-firing neurons?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "What degree of alignment with neurons is necessary for the transcoding objective, and can neuron-aligned features be removed from transcoders?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Does faithfulness of transcoder features hold under interventions, rather than only first-order Jacobian faithfulness?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "What fraction of active features in open-source MLP transcoders have encoder and decoder weights strongly aligned with a single MLP neuron, and how does this vary with layer, model size and width?",
+      "status": "corrected",
+      "original_answer": "Across 13 open-source transcoders on Gemma, Qwen and Llama models, neuron-aligned features are a small share of the dictionary but account for about half or more of active features in late layers. Prevalence is low in early layers and rises with model size.",
+      "reason": "The over-half figure applies to activations rather than the dictionary, and the rise with model size was shown only for the Gemma family."
+    },
+    {
+      "question": "Are the transcoder features that match the MLP's first-order computation, recur across random seeds and move away from random initialization mainly those aligned with individual neurons?",
+      "status": "corrected",
+      "original_answer": "On Gemma 3 4B, neuron-aligned features account for nearly all of the Jacobian alignment with the MLP and make up most seed-stable features. Non-neuron features stay closer to their random initialization in TopK training, and wider dictionaries find few new stable features.",
+      "reason": "The seed-stability result holds only for most training configurations (>50% likelihood), which the answer drops."
+    },
+    {
+      "question": "How do top-k sparsified MLP neurons compare with transcoders in reconstruction, replacement-model fidelity, sparse probing, bigram detection, monosemanticity and attribution graphs?",
+      "status": "corrected",
+      "original_answer": "After a learned linear correction, pruned neurons beat transcoders on KL divergence but lose on reconstruction. Neurons match or beat transcoders on sparse probing and top-activation monosemanticity, but transcoders win on bigrams and fine-grained concepts. Neuron-based attribution graphs have lower replacement scores.",
+      "reason": "The attribution-graph replacement-score gap holds only against Gemmascope transcoders, not TopK transcoders, and only around the practical L0 range."
+    },
+    {
+      "question": "Does initializing transcoder encoder rows at MLP neuron directions increase the number of neuron-aligned features after training?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are transcoder features matching previously studied behaviors, such as line-length tracking and base-10 addition, aligned with individual MLP neurons?",
+      "status": "corrected",
+      "original_answer": "In Gemma 3 4B, 7 of 8 line-position features track a single neuron's tuning curve. For arithmetic, neuron-aligned features for the known addition neurons are the only ones with strong causal effects; ablating them drops addition accuracy from 94.3% to 30.6%.",
+      "reason": "The line-position result is specific to layer 20, and the addition study concerns Llama-3.1-8B transcoders, which the answer does not state."
+    }
+  ]
+}

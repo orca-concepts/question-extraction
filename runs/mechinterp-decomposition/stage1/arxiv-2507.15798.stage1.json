@@ -1,0 +1,90 @@
+{
+  "paper_doi": "arXiv:2507.15798",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Researchers lack a mechanistic understanding of how bottleneck architectures use superposition and interference, which limits how efficiently parameters can be reduced in low-parameter vision networks.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does suppressing interference with a superlinear activation (Softmax Linear Unit) reduce accuracy differently across bottleneck architectures in low-parameter image classifiers trained on CIFAR-10?",
+      "answer": "Inverted bottlenecks (MobileNetv2/v3) and batch-norm sandglass bottlenecks lost up to about 40-50% accuracy, while ConvNeXt-like, layer-norm sandglass and NoDepth designs lost little. Depthwise convolution in the input dimension and layer norm lowered reliance on interference.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "low-parameter convolutional bottlenecks",
+        "CIFAR-10",
+        "unified ConvNeXt-style backbone"
+      ],
+      "evidence_anchor": "Section 4.1, Figures 5-6",
+      "suggested_open_questions": [
+        "How do architectural design choices affect reliance on superposition in neural networks?",
+        "How can interpretability insights guide efficient low-parameter vision architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do feature-map alignment patterns (pairwise orthogonality across channels) change when interference is suppressed in low-parameter vision bottleneck networks?",
+      "answer": "In MobileNetv3 and batch-norm MobileNeXt, suppression shifted feature alignment and hurt accuracy, whereas ConvNeXt and layer-norm MobileNeXt kept mostly unchanged alignment. Interference-dependent models were most disrupted.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MobileNetv3",
+        "ConvNeXt",
+        "MobileNeXt",
+        "CIFAR-10"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 7-8",
+      "suggested_open_questions": [
+        "How do feature geometry and interference relate to superposition in convolutional networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can an interference-robust bottleneck design improve accuracy scaling over MobileNetv2 and v3 for image classifiers under about 1.5M parameters on ImageNet?",
+      "answer": "A proof-of-concept bottleneck without the usual depthwise placement matched MobileNetv1 at ultra-low parameter counts and scaled better at higher counts, outperforming MobileNetv2 and v3 on ImageNet. It is computationally expensive and not a new state-of-the-art design.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ImageNet",
+        "low-parameter image classification"
+      ],
+      "evidence_anchor": "Section 4.3, Figures 9-11",
+      "suggested_open_questions": [
+        "How can interpretability insights guide efficient low-parameter vision architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does improving superposition within interference-free architectures lead to better accuracy in low-parameter vision models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does suppressing interference with a superlinear activation (Softmax Linear Unit) reduce accuracy differently across bottleneck architectures in low-parameter image classifiers trained on CIFAR-10?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do feature-map alignment patterns (pairwise orthogonality across channels) change when interference is suppressed in low-parameter vision bottleneck networks?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can an interference-robust bottleneck design improve accuracy scaling over MobileNetv2 and v3 for image classifiers under about 1.5M parameters on ImageNet?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "paper_doi": "arXiv:2412.16247",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unknown whether dictionary learning can extract meaningful high-level concepts from unsupervised vision foundation models trained on scientific data such as cell microscopy, where little prior knowledge exists about which concepts should arise.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse dictionary learning extract features correlated with biological concepts, such as cell types and genetic perturbations, from masked autoencoders trained on cell microscopy images?",
+      "answer": "Yes. Intermediate-layer features were selective for cell types, batches and perturbations, keeping most probing signal for strong phenotypes but less for subtle ones. On a siRNA subset, selectivity was comparable to handcrafted CellProfiler features.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "masked autoencoders on Cell Painting microscopy images",
+        "HUVEC and multiple cell types",
+        "intermediate layer residual stream"
+      ],
+      "evidence_anchor": "Sections 6.1, 6.2; Figures 2-4; Tables 2",
+      "suggested_open_questions": [
+        "Can mechanistic interpretability extract meaningful concepts from scientific foundation models?",
+        "How can sparse dictionary learning be applied to non-text domains lacking prior knowledge?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does an iterative matching-pursuit dictionary learning algorithm with control-based PCA whitening outperform TopK sparse autoencoders on microscopy foundation model representations?",
+      "answer": "It gave higher reconstruction similarity at equal sparsity when PCA whitening was used, far fewer dead features and higher selectivity than TopK SAEs. Linear probing accuracy was similar between the two, while omitting whitening clearly reduced it.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "masked autoencoder representations of cell images",
+        "8192-feature dictionaries",
+        "sparsity 100"
+      ],
+      "evidence_anchor": "Section 4, Table 1, Section 6.3, Figure 4, Figure 8",
+      "suggested_open_questions": [
+        "Which sparse dictionary learning algorithms best recover features from model representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can token-level alignment with learned feature directions reveal interpretable subcellular and single-cell morphological changes under genetic perturbations in cell microscopy images?",
+      "answer": "Token heatmaps matched channel-specific subcellular patterns for several gene perturbations. For an adherens junction feature, heatmaps recovered 87% of control-like cells labeled by an expert in five images, with significant separation between perturbed and control-like cells.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CRISPR perturbations in HUVEC cells",
+        "five annotated images for single-cell analysis",
+        "expert qualitative review"
+      ],
+      "evidence_anchor": "Section 7, Figures 5-6, Table 3",
+      "suggested_open_questions": [
+        "Can interpretability methods support scientific discovery by revealing subtle morphological effects of perturbations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why does linear probing performance of sparse features drop on tasks involving subtle morphological changes: dictionary learning technique, model scale, or lack of linear representation of those changes?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8, Conclusion"
+    },
+    {
+      "question": "Can deep learning-based sparse features with far fewer non-zero elements match the peak selectivity of handcrafted CellProfiler features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.2"
+    },
+    {
+      "question": "Does the iterative matching-pursuit dictionary learning algorithm work well on other modalities such as text?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse dictionary learning extract features correlated with biological concepts, such as cell types and genetic perturbations, from masked autoencoders trained on cell microscopy images?",
+      "status": "corrected",
+      "original_answer": "Yes. Features extracted from intermediate-layer representations were selective for cell types, batches and perturbations, and retained most linear probing signal for strong phenotypes but less for subtle perturbation distinctions. Features were comparable in selectivity to handcrafted CellProfiler features.",
+      "reason": "The CellProfiler comparison was made only on a subset of the siRNA task (Task 3), not across all tasks, and the answer omits this scope."
+    },
+    {
+      "question": "Does an iterative matching-pursuit dictionary learning algorithm with control-based PCA whitening outperform TopK sparse autoencoders on microscopy foundation model representations?",
+      "status": "corrected",
+      "original_answer": "It gave higher reconstruction similarity at equal sparsity, far fewer dead features and higher feature selectivity than TopK SAEs. Linear probing accuracy was similar between the two, while omitting whitening clearly reduced it.",
+      "reason": "The paper reports the reconstruction advantage only when PCA whitening is applied, so that condition needs restoring."
+    },
+    {
+      "question": "Can token-level alignment with learned feature directions reveal interpretable subcellular and single-cell morphological changes under genetic perturbations in cell microscopy images?",
+      "status": "faithful"
+    }
+  ]
+}

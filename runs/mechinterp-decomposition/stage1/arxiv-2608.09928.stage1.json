@@ -1,0 +1,149 @@
+{
+  "paper_doi": "arXiv:2608.09928",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The internal features that drive multimodal LLM behaviors are hard to identify, audit or control, and standard sparse autoencoders neither isolate features changed by multimodal training nor support targeted control.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can features found by diffing a base-LM sparse autoencoder against a multimodal-adapted one be causally removed to selectively degrade spatial, OCR and safety behaviors in multimodal LLMs?",
+      "answer": "Ablating discovered features lowered spatial accuracy by about 10–15% on average across three model families, OCR accuracy by about 17%, and unsafe-attack success by up to 28% per feature, with near-zero effect on general VQA and control sets. Safety and OCR were tested on PaliGemma 2 only.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-MORE, PaliGemma 2, InternVL3.5-2B",
+        "spatial reasoning, OCR, multimodal safety",
+        "projection ablation of decoder directions"
+      ],
+      "evidence_anchor": "Sec. 5.1–5.3, Tables 1, 4, 5",
+      "suggested_open_questions": [
+        "How can interpretable features in multimodal models be used to audit and control behavior?",
+        "How do SAE features enable targeted causal intervention in vision-language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering with multi-layer contrastive directions plus a discovered feature's decoder direction improve spatial and OCR accuracy over single-layer contrastive activation steering in multimodal LLMs?",
+      "answer": "On PaliGemma 2, the combined steering improved spatial accuracy by about 3.6 points and OCR accuracy by about 1.8 points on average over single-layer steering. Gains were uneven, with some features showing no improvement.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "PaliGemma 2 base",
+        "ten spatial features, five OCR features"
+      ],
+      "evidence_anchor": "Sec. 5.1 and 5.3, Tables 3 and 6; App. E.1",
+      "suggested_open_questions": [
+        "How can activation steering in multimodal models be made more effective?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is diffing a base-LM-initialized sparse autoencoder against its multimodal-adapted counterpart necessary to find causally effective, selective spatial features, compared with other selection rules or a randomly initialized SAE?",
+      "answer": "Selection rules lacking the adapted-feature filter either disrupted general VQA by about 24–26% or had almost no task effect; the full pipeline gave a selective drop. A randomly initialized SAE yielded features with no spatial effect.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "PaliGemma 2 selection-rule ablation",
+        "LLaVA-MORE randomly initialized SAE comparison",
+        "spatial task"
+      ],
+      "evidence_anchor": "Sec. 6.1, Table 7",
+      "suggested_open_questions": [
+        "Does model diffing improve feature discovery in multimodal models compared with standard SAE training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are spatial features in PaliGemma 2 acquired during multimodal instruction tuning rather than inherited from the pretrained checkpoint?",
+      "answer": "Ablating the same features in the pretrained checkpoint had on average about one-third the effect seen after instruction tuning, with one feature unchanged and two reversing sign. This suggests spatial features in PaliGemma 2 are predominantly acquired during multimodal training.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "PaliGemma 2 pretrained vs instruction-tuned",
+        "mid-layer spatial features"
+      ],
+      "evidence_anchor": "Sec. 5.1 Cross-stage ablation, Table 2",
+      "suggested_open_questions": [
+        "How do multimodal capabilities emerge in the language backbone during vision-language training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can attribution patching locate attention heads that drive spatial SAE features in a multimodal LLM?",
+      "answer": "For the spatial features examined, attribution scores typically peaked in middle layers, and a small set of heads scored highly, largely consistently across two attribution variants. Some heads recurred across related relations; evidence is qualitative.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "spatially selective features",
+        "attention heads",
+        "mean-embedding visual corruption"
+      ],
+      "evidence_anchor": "Sec. 6.2, Figs. 4, 17, 18",
+      "suggested_open_questions": [
+        "How can circuits underlying SAE features be localized in multimodal models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the feature discovery and control recipe work for additional multimodal model families, including larger, mixture-of-experts and other vision-language architectures?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 8 Limitations"
+    },
+    {
+      "question": "Does the feature-level approach extend to domains such as embodied-AI safety, visual mathematical reasoning and medical-image grounding?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 9 Conclusion"
+    },
+    {
+      "question": "Can steering with a discovered feature direction work when only a base or only an instruction-tuned model is available, without a reference model for the steering direction?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 8 Limitations"
+    },
+    {
+      "question": "Can misaligned features in multimodal models be isolated and used to steer toward safer generations?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 9 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can features found by diffing a base-LM sparse autoencoder against a multimodal-adapted one be causally removed to selectively degrade spatial, OCR and safety behaviors in multimodal LLMs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does steering with multi-layer contrastive directions plus a discovered feature's decoder direction improve spatial and OCR accuracy over single-layer contrastive activation steering in multimodal LLMs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is diffing a base-LM-initialized sparse autoencoder against its multimodal-adapted counterpart necessary to find causally effective, selective spatial features, compared with other selection rules or a randomly initialized SAE?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are spatial features in PaliGemma 2 acquired during multimodal instruction tuning rather than inherited from the pretrained checkpoint?",
+      "status": "corrected",
+      "original_answer": "Ablating the same features in the pretrained checkpoint had about one-third the effect seen after instruction tuning, and two features switched from noise to clearly negative effects. This suggests the spatial behaviors are introduced during multimodal training.",
+      "reason": "The paper reports an average roughly 3× amplification, not a uniform one-third effect; one feature (L4/F14233) is unchanged, and the paper's conclusion is hedged to 'predominantly'."
+    },
+    {
+      "question": "Can attribution patching locate attention heads that drive spatial SAE features in a multimodal LLM?",
+      "status": "corrected",
+      "original_answer": "Attribution scores peaked in middle layers, and a small set of heads scored highly and consistently across two attribution variants. Some heads recurred across related spatial relations, though evidence is qualitative.",
+      "reason": "The answer drops the paper's 'typically' and 'across the features examined' hedges and overstates consistency, which the paper describes as 'largely consistent'."
+    }
+  ]
+}

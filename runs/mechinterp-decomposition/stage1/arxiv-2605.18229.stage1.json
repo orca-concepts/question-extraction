@@ -1,0 +1,88 @@
+{
+  "paper_doi": "arXiv:2605.18229",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Progress on SAE architectures depends on benchmarks that reliably distinguish better SAEs from worse ones, but the proxy metrics in SAEBench have not been audited for reliability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can SAEBench quality metrics reliably distinguish SAE variants, given reseed noise on a fixed SAE and variance across training seeds and checkpoints, on Gemma-2-2b layer 12?",
+      "answer": "Reseed noise varies by nearly two orders of magnitude across metrics. On similar Matryoshka SAEs only 7 of 34 metrics carry clear between-variant signal; the rest are dominated by seed noise. The sae-probes variant of sparse probing is most reliable.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "SAEBench",
+        "Gemma-2-2b layer 12",
+        "Gemma Scope SAE",
+        "BatchTopK and Matryoshka SAEs"
+      ],
+      "evidence_anchor": "Sections 3 and 4, Table 1, Figures 1-2",
+      "suggested_open_questions": [
+        "How can SAE quality be benchmarked reliably?",
+        "Which SAE evaluation metrics can be trusted to guide architecture choices?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse probing, targeted probe perturbation and spurious correlation removal scores track ground-truth SAE quality on synthetic SAEs, and rise as SAEs train?",
+      "answer": "Sparse probing correlates reasonably with ground truth but saturates; TPP is essentially uncorrelated at canonical settings. SCR ranks a perfect oracle below 11 of 35 SAEs, and SCR and TPP decline during training, mainly at large top-N.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic 16k-feature model",
+        "35 trained SAEs plus controls",
+        "canonical settings"
+      ],
+      "evidence_anchor": "Section 5.4, Table 3, Figure 4; Section 4.1 training trajectories",
+      "suggested_open_questions": [
+        "Do SAE proxy metrics measure true feature recovery?",
+        "Which SAE evaluation metrics can be trusted to guide architecture choices?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does increasing the number and variety of datasets used by each SAE benchmark metric improve its reliability?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, SAE metrics struggle with noise and discriminability"
+    },
+    {
+      "question": "Does improving the reliability of internal probing steps in SAE benchmarks reduce metric noise?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, SAE metrics struggle with noise and discriminability"
+    },
+    {
+      "question": "Does replacing random latent sampling with reproducible latent selections that transfer across SAE training runs improve automated interpretation metric reliability?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, SAE metrics struggle with noise and discriminability"
+    },
+    {
+      "question": "Do metrics that pass synthetic and noise checks correctly measure SAE quality on real LLMs, where ground truth is unavailable?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Limitations of our audit"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can SAEBench quality metrics reliably distinguish SAE variants, given reseed noise on a fixed SAE and variance across training seeds and checkpoints, on Gemma-2-2b layer 12?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse probing, targeted probe perturbation and spurious correlation removal scores track ground-truth SAE quality on synthetic SAEs, and rise as SAEs train?",
+      "status": "corrected",
+      "original_answer": "Sparse probing correlates reasonably with ground truth but saturates. Targeted probe perturbation is essentially uncorrelated at canonical settings. Spurious correlation removal ranks a perfect oracle below 11 of 35 trained SAEs and turns negatively correlated at larger top-N. Both decline during training.",
+      "reason": "The answer omits that the training decline holds for TPP and SCR mainly at large top-N (TPP at N≥50, SCR at top-500 and on some SAEs at top-10), not across all settings."
+    }
+  ]
+}

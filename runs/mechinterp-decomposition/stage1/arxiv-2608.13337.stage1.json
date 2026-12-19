@@ -1,0 +1,140 @@
+{
+  "paper_doi": "arXiv:2608.13337",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Ablation-based causal evaluation of sparse autoencoder latents measures each latent at the token where the dictionary itself makes it fire hardest, so comparisons across dictionaries may mix the dictionaries' differences with differences in measurement position.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does measuring each latent at the token where its own dictionary fires it hardest inflate apparent cross-dictionary differences in single-latent ablation effects of sparse autoencoders?",
+      "answer": "Yes, in a controlled six-arm design on Gemma-2-2B and Gemma-3-1B, fixing one shared token cut latent-by-arm variance from 7.6% and 11.9% to 0.0% and 2.4%. Top-token agreement between arms is low, and it falls as the corpus grows.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B and Gemma-3-1B, layer 12",
+        "six sparse autoencoders from a shared initialisation",
+        "released Gemma Scope dictionaries",
+        "WikiText-2 evaluation, 96 to 1536 sequences"
+      ],
+      "evidence_anchor": "Section 4, Figures 1–2, Table 1; Section 5",
+      "suggested_open_questions": [
+        "How reliable are causal and ablation-based evaluations of sparse autoencoders?",
+        "How should sparse autoencoder latents be compared across dictionaries?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do special-token handling and normalising by intervention size change the sign of a single-latent ablation comparison between sparse autoencoder dictionaries on identical data?",
+      "answer": "Yes. Normalising by perturbation norm reversed the sign of one comparison on identical latents, and special-token handling can also flip such a comparison. Including the start-of-sequence position moved a released dictionary's explained variance from 0.863 to −3.5.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Gemma Scope dictionary",
+        "trained versus tied-random dictionary comparison"
+      ],
+      "evidence_anchor": "Section 6 items 2–3, Appendix A",
+      "suggested_open_questions": [
+        "How sensitive are sparse autoencoder evaluation conclusions to analysis choices?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do published papers that zero-ablate single sparse autoencoder latents and read out a magnitude report the measurement position and whether they normalise by perturbation size?",
+      "answer": "Across five audited papers, none reported the position beyond one curated token in one case. Normalisation was largely unstated in the sections reviewed. The audit reflects reporting only, not what authors actually did.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "five published papers",
+        "methods sections reviewed"
+      ],
+      "evidence_anchor": "Section 5, Table 2, Appendix O",
+      "suggested_open_questions": [
+        "What reporting standards make causal interpretability results comparable across papers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a single-token detector, implemented at the specification of an earlier study on Gemma-2-2B layer 12, reproduce that study's reported prevalence?",
+      "answer": "No. The authors' implementation yields about 0.41–0.44 times the reported prevalence at roughly four times the apparent corpus size. They flag this as an unexplained discrepancy about the detector, not the earlier study's causal claim.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Cho et al. (2026) reported prevalence of their single-token detector on Gemma-2-2B layer 12, which this paper's implementation did not reproduce.",
+      "scope": [
+        "Gemma-2-2B",
+        "layer 12"
+      ],
+      "evidence_anchor": "Section 2, Ablation as a causal readout",
+      "suggested_open_questions": [
+        "How reproducible are published sparse autoencoder causal-analysis results?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What distinguishes one token where a sparse autoencoder latent fires from another in determining the size of its ablation effect?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5; Section 7 Limitations and conclusion"
+    },
+    {
+      "question": "Should an ablation-based causal effect for a sparse autoencoder latent be reported as a distribution over tokens, an activation-weighted expectation or a context-conditioned estimand rather than a scalar?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, conclusion"
+    },
+    {
+      "question": "Does the position-selection confound in ablation-based evaluation hold for non-Gemma model architectures?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Two models, one family"
+    },
+    {
+      "question": "Does the controlled six-dictionary position repair hold when dictionaries are trained at production token budgets?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Training scale"
+    },
+    {
+      "question": "Does the position-selection confound affect interchange-intervention scores for sparse autoencoder latents, such as match-rate metrics?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Ablation only; Section 2"
+    },
+    {
+      "question": "Why did a few latents' measured ablation effects dissolve at four times the evaluation corpus size?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Unexplained"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does measuring each latent at the token where its own dictionary fires it hardest inflate apparent cross-dictionary differences in single-latent ablation effects of sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "Yes, in Gemma-2-2B and Gemma-3-1B. Dictionaries agree on the top token for only about 10–14% of latents, including across released Gemma Scope pairs. Fixing one shared token cuts latent-by-dictionary variance from 7.6% and 11.9% to near zero, and agreement worsens with larger corpora.",
+      "reason": "The answer attributes the 10–14% agreement to released Gemma Scope pairs, but that figure comes from the six-arm design, while Gemma Scope pairs agree for 30–48% of matched latents, and it omits that the collapse is shown only in the controlled design."
+    },
+    {
+      "question": "Do special-token handling and normalising by intervention size change the sign of a single-latent ablation comparison between sparse autoencoder dictionaries on identical data?",
+      "status": "corrected",
+      "original_answer": "Yes. For Gemma-2-2B, raw KL favoured the random control, but KL per unit perturbation norm reversed the comparison on identical latents. Including the start-of-sequence position also drops a released dictionary's explained variance from 0.863 to −3.5.",
+      "reason": "The paper states that both conventions can flip a sign, but the sign reversal it documents is for normalisation alone, and the Gemma-2-2B attribution and 'favoured the random control' wording are not stated in the text."
+    },
+    {
+      "question": "Do published papers that zero-ablate single sparse autoencoder latents and read out a magnitude report the measurement position and whether they normalise by perturbation size?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a single-token detector, implemented at the specification of an earlier study on Gemma-2-2B layer 12, reproduce that study's reported prevalence?",
+      "status": "faithful"
+    }
+  ]
+}

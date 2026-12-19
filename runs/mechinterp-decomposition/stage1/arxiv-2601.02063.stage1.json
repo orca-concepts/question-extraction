@@ -1,0 +1,92 @@
+{
+  "paper_doi": "arXiv:2601.02063",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper addresses how many biological details actually constrain the algorithms the brain learns, and whether single-neuron tuning can be used to infer those algorithms, aligning neuroscience with mechanistic interpretability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do a few biological constraints, such as nonnegative firing and energy or space budgets, in task-trained neural networks suffice to constrain learned algorithms and predict single-neuron tuning in the brain?",
+      "answer": "By synthesising prior work, the paper argues that nonnegativity and energy constraints break scale, rotation and permutation symmetries, yielding brain-like single-neuron tuning. It acknowledges the thesis is far from substantiated and is clearest for hippocampus and prefrontal cortex, not vision.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "task-optimised connectionist networks",
+        "hippocampal formation and prefrontal cortex examples"
+      ],
+      "evidence_anchor": "Sections: Knowing about neural networks and behaviour might be nearly enough; Bottom-up biological details break symmetries; Figure 2; Discussion",
+      "suggested_open_questions": [
+        "Which biological details constrain the algorithms the brain learns?",
+        "Why do task-trained neural networks learn brain-like solutions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can single-neuron tuning in a trained one-hidden-layer ReLU network reveal which algorithm it learned on a twisted XOR task, and does an energetic cost account for the choice?",
+      "answer": "In the twisted XOR task, a small separation of the classes along the extra dimension gives four-neuron solutions and a large one gives two-neuron solutions, readable from single neurons. An appendix shows energetic costs of the solutions explain this choice.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "one-hidden-layer ReLU network",
+        "synthetic twisted XOR task"
+      ],
+      "evidence_anchor": "Section: A defence of the single neuron; Figure 3; Appendix A",
+      "suggested_open_questions": [
+        "Can algorithms be inferred from measured single-neuron responses?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do a few biological details constrain neural algorithms in domains like vision, where the underlying task and algorithm are not well characterised?",
+      "kind": "explicit",
+      "evidence_anchor": "Discussion, third paragraph"
+    },
+    {
+      "question": "Why do task-trained neural networks, often universal function approximators, converge on the same solutions as the brain, and what implicit simplicity biases favour them?",
+      "kind": "explicit",
+      "evidence_anchor": "Section: Knowing about neural networks and behaviour might be nearly enough"
+    },
+    {
+      "question": "Which biological details, such as ion channel dynamics, spiking, dendrites or neuromodulation, do or do not break symmetries of the brain's algorithm?",
+      "kind": "explicit",
+      "evidence_anchor": "Discussion, second paragraph"
+    },
+    {
+      "question": "Can a theory relate a task to the algorithm a neural network chooses, beyond post-hoc interpretation?",
+      "kind": "explicit",
+      "evidence_anchor": "Section: Knowing about neural networks and behaviour might be nearly enough"
+    },
+    {
+      "question": "Can cheap interrogation of artificial neural networks replace some animal experimentation in neuroscience?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, first paragraph"
+    },
+    {
+      "question": "Substantiating the thesis requires knowing the computation and deciphering the neural algorithm.",
+      "kind": "vague",
+      "evidence_anchor": "Discussion, third paragraph"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do a few biological constraints, such as nonnegative firing and energy or space budgets, in task-trained neural networks suffice to constrain learned algorithms and predict single-neuron tuning in the brain?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can single-neuron tuning in a trained one-hidden-layer ReLU network reveal which algorithm it learned on a twisted XOR task, and does an energetic cost account for the choice?",
+      "status": "faithful"
+    }
+  ]
+}

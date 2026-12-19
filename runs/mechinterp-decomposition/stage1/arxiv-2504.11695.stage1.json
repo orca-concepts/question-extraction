@@ -1,0 +1,117 @@
+{
+  "paper_doi": "arXiv:2504.11695",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The paper asks how vision-language models organize their joint embedding space to encode meaning and modality, and how cross-modal meaning is expressed in it.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are sparse autoencoder concepts in vision-language embedding spaces mostly single-modality in activation yet near-orthogonal to the modality-separating subspace, so they can encode cross-modal meaning?",
+      "answer": "Most concepts activate predominantly for one modality, and image and text embeddings lie in separate narrow cones. Many concepts are nearly but not fully orthogonal to the modality subspace, and a substantial number are poor modality classifiers, suggesting cross-modal semantics.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "sparse autoencoders",
+        "CLIP, SigLIP, SigLIP2, AIMv2",
+        "COCO image-text data"
+      ],
+      "evidence_anchor": "Section 5.1, 5.2, 5.3; Figures 4-8",
+      "suggested_open_questions": [
+        "How do multimodal models represent meaning and modality in a shared embedding space?",
+        "How is cross-modal alignment implemented in vision-language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the concepts learned by sparse autoencoders on vision-language model embeddings stable across random seeds and across image-to-text training data mixtures?",
+      "answer": "Overall seed-to-seed similarity is low, but the high-energy concepts that carry nearly all activation are stable across seeds and, qualitatively, across data mixtures. Low-energy concepts vary drastically between runs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "sparse autoencoders",
+        "seed test on SigLIP2 with 4096 concepts",
+        "seven image:text data mixtures"
+      ],
+      "evidence_anchor": "Section 4.1, 4.2; Figures 2, 3",
+      "suggested_open_questions": [
+        "Are sparse autoencoder features reliable and reproducible across training runs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which dictionary learning method best trades off reconstruction quality against sparsity on vision-language model embeddings?",
+      "answer": "Sparse autoencoder variants (TopK, JumpReLU, BatchTopK) outperform semi-nonnegative matrix factorization at fixed sparsity, with BatchTopK slightly best overall. TopK and BatchTopK are also more stable and easier to train.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP, SigLIP, SigLIP2, AIMv2",
+        "COCO embeddings"
+      ],
+      "evidence_anchor": "Section 3.2; Figure 1",
+      "suggested_open_questions": [
+        "Which sparse dictionary learning methods best recover interpretable features from model representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can pairs of concepts that link modalities be identified by combining co-activation on aligned image-text pairs with geometric alignment of concept directions?",
+      "answer": "A proposed metric combining co-activation on paired inputs with geometric alignment of concept directions identifies concept pairs that are semantically aligned across modalities. These pairs often reflect many-to-many relationships, shown in illustrative examples.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "vision-language embedding spaces",
+        "sparse autoencoder concepts"
+      ],
+      "evidence_anchor": "Section 3.3 (Bridge Score), Figure 9, Section 6",
+      "suggested_open_questions": [
+        "How can cross-modal connections between features be measured and visualized in multimodal models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What structured alignment mechanisms underlie cross-modal alignment in multimodal models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 Discussion and Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are sparse autoencoder concepts in vision-language embedding spaces mostly single-modality in activation yet near-orthogonal to the modality-separating subspace, so they can encode cross-modal meaning?",
+      "status": "corrected",
+      "original_answer": "Most concepts activate almost exclusively for text or for images, and image and text embeddings lie in separate narrow cones. Yet many concepts are nearly orthogonal to the modality subspace and are poor modality classifiers, suggesting cross-modal semantics. Single-modality concepts can be paired across modalities.",
+      "reason": "The answer states 'almost exclusively' and 'many' without the paper's hedges: concepts activate 'predominantly' for one modality, and only a 'substantial number' are near-chance classifiers, with orthogonality 'not total'."
+    },
+    {
+      "question": "Are the concepts learned by sparse autoencoders on vision-language model embeddings stable across random seeds and across image-to-text training data mixtures?",
+      "status": "corrected",
+      "original_answer": "Overall dictionary similarity across seeds is low, but the few high-energy concepts that account for nearly all activation are very stable across seeds and across data mixtures. Rare low-energy concepts vary drastically between runs.",
+      "reason": "The paper quantifies stability only across random seeds (0.92 for top-512 concepts), while the data-mixture result is a qualitative UMAP observation, so 'very stable' across mixtures overstates it."
+    },
+    {
+      "question": "Which dictionary learning method best trades off reconstruction quality against sparsity on vision-language model embeddings?",
+      "status": "corrected",
+      "original_answer": "Sparse autoencoder variants (including TopK, JumpReLU and BatchTopK) outperform semi-nonnegative matrix factorization at fixed sparsity, with BatchTopK slightly best and easier to train. Tested on four vision-language models using COCO embeddings.",
+      "reason": "The paper attributes the stability and lower tuning burden to TopK and BatchTopK together, not to BatchTopK alone."
+    },
+    {
+      "question": "Can pairs of concepts that link modalities be identified by combining co-activation on aligned image-text pairs with geometric alignment of concept directions?",
+      "status": "corrected",
+      "original_answer": "A proposed metric combining co-activation on paired inputs with cosine similarity of concept directions identifies semantically related concept pairs across modalities, including many-to-many relationships. The evidence is qualitative and illustrative; an interactive explorer of the concepts is also released.",
+      "reason": "The paper says the pairs 'often' reflect many-to-many relationships, and the support is illustrative rather than quantitative, so the answer drops these hedges."
+    }
+  ]
+}

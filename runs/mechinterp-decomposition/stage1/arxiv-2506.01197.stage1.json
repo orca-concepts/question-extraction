@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2506.01197",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoders ignore semantic hierarchy, creating a tension between reconstruction accuracy and interpretability (e.g., feature splitting) as dictionary size grows.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder architecture that explicitly models concept hierarchy improve reconstruction and interpretability over a standard TopK SAE on LLM residual stream activations?",
+      "answer": "A mixture-of-experts-style hierarchical SAE improved reconstruction substantially (explained variance and downstream cross-entropy) over a TopK baseline. It also reduced feature absorption and cross-language feature redundancy, with interpretability at least comparable by inspection.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2-2B layer 20 residual stream",
+        "multilingual Wikipedia text",
+        "TopK SAE baseline"
+      ],
+      "evidence_anchor": "Section 4 (Reconstruction, 4.1 Interpretability), Figures 3-5",
+      "suggested_open_questions": [
+        "How can the reconstruction-interpretability tradeoff of sparse autoencoders be improved?",
+        "How can feature splitting and absorption in SAEs be mitigated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders with a two-level expert structure learn semantically meaningful parent-child concept hierarchies in language model representations?",
+      "answer": "Qualitative examples from Gemma 2-2B embeddings and unembeddings show high-level features (e.g., airports, question words) with coherent low-level sublatents. Low-level features tend to activate strongly when the low-level topic is relevant, and are usually not highly activated otherwise; the evidence is illustrative, not quantitative.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma 2-2B embeddings and unembeddings",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Section 4 Hierarchical Semantics, Figures 1, 4, 6, 7",
+      "suggested_open_questions": [
+        "How is hierarchical conceptual structure represented in language models and recoverable by interpretability tools?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can conditionally activating low-level sparse autoencoders only for active high-level features scale dictionary size with little added compute?",
+      "answer": "Cost analysis shows forward-pass cost is dominated by the top-level SAE when few experts are active and subspaces are low-dimensional, so hierarchy adds negligible overhead. A 64-sublatent hierarchical SAE matched a standard SAE with 32 top-level features at a quarter of the compute.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma 2-2B",
+        "TopK sparsity"
+      ],
+      "evidence_anchor": "Section 3.1 Computational Efficiency; Section 4 Reconstruction",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be scaled efficiently to very large dictionaries?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is the remaining imperfect reconstruction and interpretability of sparse autoencoders a fundamental limit of dictionary learning, or can additional changes yield dramatic improvement?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations and Further Work"
+    },
+    {
+      "question": "Can reconstruction objectives other than Euclidean distance improve the interpretability of sparse autoencoders on language model representations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations and Further Work"
+    },
+    {
+      "question": "Can objectives from causal representation learning be incorporated into sparse autoencoder training for LLM interpretability?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations and Further Work"
+    },
+    {
+      "question": "How can compositionality of learned SAE features be measured empirically?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.2 Auxiliary Losses"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder architecture that explicitly models concept hierarchy improve reconstruction and interpretability over a standard TopK SAE on LLM residual stream activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoders with a two-level expert structure learn semantically meaningful parent-child concept hierarchies in language model representations?",
+      "status": "corrected",
+      "original_answer": "Qualitative examples from Gemma 2-2B embeddings and unembeddings show high-level features (e.g., airports, question words) with coherent low-level sublatents. Low-level features activate strongly only when relevant; evidence is visual and illustrative, not quantitative.",
+      "reason": "The paper says low-level features are usually not highly activated and are strongly activated when relevant, but it does not claim they activate only in that case, and the examples are hand-selected."
+    },
+    {
+      "question": "Can conditionally activating low-level sparse autoencoders only for active high-level features scale dictionary size with little added compute?",
+      "status": "faithful"
+    }
+  ]
+}

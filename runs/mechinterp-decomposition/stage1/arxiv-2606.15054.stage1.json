@@ -1,0 +1,132 @@
+{
+  "paper_doi": "arXiv:2606.15054",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoders score features by inner product, which conflates direction with token norm that normalization discards downstream, so dictionaries spend slots on norm detectors instead of content features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does replacing the inner-product encoder score with a learned-exponent cosine score improve sparse-probing accuracy at matched reconstruction in BatchTopK SAEs trained on Qwen3-8B layer 18?",
+      "answer": "At matched reconstruction, KL and LLM-judged per-feature interpretability, top-1 sparse probing rises about 14% (global exponent) and 14.6% (per-feature exponent) over standard. Learned norm exponents stay well below inner product; sentiment reverses and deep LayerNorm layers lose the advantage.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-8B layer 18",
+        "500M tokens",
+        "BatchTopK",
+        "dictionary size 65,536",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 4.1, Table 1, Figures 1-4",
+      "suggested_open_questions": [
+        "How can sparse autoencoder architectures be improved to yield more interpretable features?",
+        "Which encoder design choices determine whether SAE features align with human-recognizable concepts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why do inner-product SAEs underperform on sparse probing: do they fill dictionary slots with features that track token norm rather than content?",
+      "answer": "Most standard-only features fire mainly on high-norm tokens and crowd out content features. In the representative seed, about 87% of the probing gap comes from features cosine discovers and standard never learns. Equalizing gradients closes only 1.9-6.8% of the gap, pointing to forward-pass selection geometry as the primary, not sole, mechanism.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-8B layer 18",
+        "BatchTopK"
+      ],
+      "evidence_anchor": "Sections 4.2-4.3, Figures 5-7, Appendix G",
+      "suggested_open_questions": [
+        "What do SAE features fail to capture, and why do SAEs learn features that do not reflect model-used concepts?",
+        "How do activation norm outliers distort sparse dictionary learning?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the cosine encoder's advantage over inner-product scoring hold across models, layers, normalization types, sparsity selectors, and with or without the auxiliary dead-feature loss?",
+      "answer": "The advantage holds across Qwen layers, Gemma-2-2B (smaller gain), selectors and sparsity budgets, tracking model dimension. Without the auxiliary loss only the per-feature variant wins; it fades at deep LayerNorm layers.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen3 1.7B-8B",
+        "Gemma-2-2B",
+        "Pythia and Falcon LayerNorm models",
+        "BatchTopK, TopK, AbsTopK"
+      ],
+      "evidence_anchor": "Sections 4.4-4.5, Appendices B.4, E, Figures 8-9",
+      "suggested_open_questions": [
+        "How well do SAE improvements generalize across model architectures and normalization schemes?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is the cosine advantage best explained by TopK selection geometry alone, or by a combination of selection geometry and alignment with RMS-normalized readout?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Why does cosine scoring lose its advantage at deep layers of LayerNorm models, and does LayerNorm's mean subtraction preserve magnitude-correlated structure?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.5"
+    },
+    {
+      "question": "Is decoder unit-norm essential for SAE reconstruction, or could softer regularizers replace it?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Does a cosine score computed after applying the RMSNorm gain align SAE encoders better with what the model reads?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Can cosine-scored SAEs be trained well without the auxiliary dead-feature loss?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Does cosine scoring help with penalty-trained selectors such as JumpReLU and gated SAEs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 2, Section 5"
+    },
+    {
+      "question": "Does the cosine advantage hold at scales above 8B parameters, in instruction-tuned models, and under QK-norm or nGPT architectures?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "How does the learned norm exponent depend on its initialization?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does replacing the inner-product encoder score with a learned-exponent cosine score improve sparse-probing accuracy at matched reconstruction in BatchTopK SAEs trained on Qwen3-8B layer 18?",
+      "status": "faithful"
+    },
+    {
+      "question": "Why do inner-product SAEs underperform on sparse probing: do they fill dictionary slots with features that track token norm rather than content?",
+      "status": "corrected",
+      "original_answer": "Most standard-only features fire mainly on high-norm tokens and crowd out content features; about 87% of the probing gap comes from features cosine discovers and standard never learns. Equalizing gradients across norm levels closes only 1.9-6.8% of the gap, implicating forward-pass selection geometry.",
+      "reason": "The 87% figure is from one representative seed, and the paper says whether the gain is purely TopK selection geometry remains open, so both need hedging."
+    },
+    {
+      "question": "Does the cosine encoder's advantage over inner-product scoring hold across models, layers, normalization types, sparsity selectors, and with or without the auxiliary dead-feature loss?",
+      "status": "corrected",
+      "original_answer": "The advantage holds across Qwen layers, Gemma-2-2B (smaller gain), several selectors, and sparsity budgets, and tracks model dimension rather than dictionary size. Without the auxiliary loss per-feature cosine reduces dead features; it fades at deep layers of LayerNorm models.",
+      "reason": "The answer omits that without the auxiliary loss only the per-feature variant keeps the advantage, since the global variant loses to standard at L18."
+    }
+  ]
+}

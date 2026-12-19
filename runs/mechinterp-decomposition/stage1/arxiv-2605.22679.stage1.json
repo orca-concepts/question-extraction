@@ -1,0 +1,98 @@
+{
+  "paper_doi": "arXiv:2605.22679",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Vision-language embeddings are opaque, and sparse autoencoders that expand dimensionality alter the original geometry and are lossy, so the paper asks whether semantic structure can be revealed by reorganizing embeddings within their original space.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can an invertible, dimension-preserving orthogonal transformation with a top-k sparsity bottleneck match sparse autoencoders' reconstruction–sparsity trade-off on CLIP ViT-L/14 image embeddings?",
+      "answer": "At matched reconstruction error on ImageNet, the method is competitive with four sparse autoencoder variants on sparsity, information capacity, linear probing and structural alignment. It ranks in the top two on information capacity at higher sparsity, but is not best on every metric.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-L/14 class token",
+        "ImageNet-1K",
+        "fixed reconstruction error levels"
+      ],
+      "evidence_anchor": "Section 5, Table 1, Figure 8",
+      "suggested_open_questions": [
+        "Can interpretable sparse features be extracted from model representations without expanding dimensionality?",
+        "How can sparse dictionary learning methods be improved or replaced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do concept explanations from sparse, disentangled coordinates of vision-language embeddings align better with human judgments than those from a Matryoshka sparse autoencoder?",
+      "answer": "In user studies on CoCa embeddings, participants preferred the proposed method's concept sets over a sparse autoencoder baseline's and more often judged them relevant. Qualitative examples suggested more coherent concepts.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CoCa embeddings",
+        "user study",
+        "text-concept alignment"
+      ],
+      "evidence_anchor": "Section 4, Figures 3-6 (Studies 1 and 2)",
+      "suggested_open_questions": [
+        "How can the interpretability of learned features be evaluated against human perception?",
+        "How can vision-language embedding features be labeled with human-interpretable concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse, rotated visual embeddings be decoded by a text decoder into natural-language captions that still describe the image, unlike sparsifying in the original basis?",
+      "answer": "In a user study with a SWIN encoder and GPT-2 decoder, captions from the learned sparse rotated representation were rated close to the dense baseline. Sparsifying directly in the original basis gave mostly low ratings.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "SWIN encoder with GPT-2 decoder",
+        "user study",
+        "BLIP-style generative models"
+      ],
+      "evidence_anchor": "Section 4, Figure 7 (Study 3); Figure 3",
+      "suggested_open_questions": [
+        "How can sentence-level explanations be derived from sparse features in generative vision-language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Would more flexible invertible linear mappings or nonlinear architectures such as normalizing flows give more expressive disentanglement of embeddings than orthogonal transformations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Does adding text-based supervision to the training objective improve the semantic alignment of disentangled embedding coordinates with textual concepts?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can an invertible, dimension-preserving orthogonal transformation with a top-k sparsity bottleneck match sparse autoencoders' reconstruction–sparsity trade-off on CLIP ViT-L/14 image embeddings?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do concept explanations from sparse, disentangled coordinates of vision-language embeddings align better with human judgments than those from a Matryoshka sparse autoencoder?",
+      "status": "corrected",
+      "original_answer": "In user studies on CoCa embeddings, participants preferred the proposed method's concept sets over those of the Matryoshka sparse autoencoder and more often judged its concepts relevant. Qualitative examples also showed more coherent concepts.",
+      "reason": "The preference and relevance findings are supported, but the paper only suggests the qualitative examples show coherent concepts, so the claim needs that hedge."
+    },
+    {
+      "question": "Can sparse, rotated visual embeddings be decoded by a text decoder into natural-language captions that still describe the image, unlike sparsifying in the original basis?",
+      "status": "faithful"
+    }
+  ]
+}

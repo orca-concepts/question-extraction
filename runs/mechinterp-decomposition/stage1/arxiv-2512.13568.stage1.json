@@ -1,0 +1,160 @@
+{
+  "paper_doi": "arXiv:2512.13568",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Superposition lacks a principled way to measure it without ground-truth features, which blocks testing whether superposition causes adversarial vulnerability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the amount of superposition in a layer be measured, without ground-truth features, as the exponential of the Shannon entropy of sparse autoencoder activations divided by the neuron count?",
+      "answer": "In toy models the measure correlates with ground truth (r≈0.94 through the autoencoder, versus a failing weight-norm baseline). It is stable across most hyperparameters, and feature counts plateau with dictionary size under sufficient L1 regularization. Absolute counts depend on the autoencoder configuration.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "toy models of superposition",
+        "sparse autoencoders",
+        "multi-task sparse parity"
+      ],
+      "evidence_anchor": "Sections 4, 5.1, 5.2; Figures 3 and 4(a)",
+      "suggested_open_questions": [
+        "How can superposition be quantified in real neural networks?",
+        "How reliable are sparse autoencoder-based measurements of features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adversarial training reduce superposition in neural networks, as the hypothesis that superposition causes adversarial vulnerability predicts?",
+      "answer": "No, not universally. Adversarial training expanded effective features for simple tasks and high-capacity networks, and reduced them for complex tasks and low-capacity networks. Tested on MLPs, CNNs and ResNet-18 on MNIST, Fashion-MNIST and CIFAR-10.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MLPs, CNNs, ResNet-18",
+        "MNIST, Fashion-MNIST, CIFAR-10",
+        "PGD adversarial training"
+      ],
+      "evidence_anchor": "Section 7; Figures 7, 8, 9",
+      "suggested_open_questions": [
+        "Does superposition cause adversarial vulnerability?",
+        "What mechanisms link interpretability and adversarial robustness?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do dropout and compression of algorithmic-task transformers affect the amount of superposition a network exhibits?",
+      "answer": "Dropout monotonically reduced effective features by up to 50% on sparse parity MLPs, with stronger effects in narrow networks. Compressed algorithmic transformers (reversal, sorting) approached but did not exceed one feature per neuron, likely because inputs are not sparse.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "multi-task sparse parity MLPs",
+        "Tracr-compiled and trained transformers on sequence reversal and sorting"
+      ],
+      "evidence_anchor": "Sections 6.1, 6.2; Figures 4(b), 4(c), 5",
+      "suggested_open_questions": [
+        "What factors determine how much superposition networks use?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the number of effective features change sharply at the generalization transition during grokking on modular arithmetic?",
+      "answer": "Yes, in one two-path MLP on modular addition mod 53. Effective features consolidated sharply at the generalization transition and correlated strongly (r≈0.91) with the smoothly decaying local learning coefficient.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "two-path MLP",
+        "modular addition mod 53"
+      ],
+      "evidence_anchor": "Section 6.3; Figure 6(b)",
+      "suggested_open_questions": [
+        "Can representational measures detect phase transitions during training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the number of effective features vary across layers and component types in Pythia-70M?",
+      "answer": "Feature counts are highest in MLPs, then residual streams, with attention lowest. Counts peak in early MLPs, fall in middle layers and re-expand before the end, resembling the hunchback pattern of intrinsic dimensionality studies.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-70M",
+        "pretrained sparse autoencoders"
+      ],
+      "evidence_anchor": "Section 6.4; Figure 6(a)",
+      "suggested_open_questions": [
+        "How is representational complexity organized across layers in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does superposition causally affect adversarial robustness, when superposition is constrained or manipulated directly rather than only observed alongside adversarial training?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9, Causal intervention experiments; Section 7 end"
+    },
+    {
+      "question": "When a network is adversarially trained, does it add new defensive feature variants or replace vulnerable features with robust ones?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9, Cross-model feature alignment"
+    },
+    {
+      "question": "Can feature co-occurrence structure be used to separate genuine independent features from spurious splitting when sparse autoencoder dictionaries grow?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9, Feature co-occurrence and splitting"
+    },
+    {
+      "question": "What mechanism explains why robust models often appear more interpretable, given that adversarial training can increase feature counts?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Implications for interpretability"
+    },
+    {
+      "question": "Can superposition be measured across layers, accounting for features distributed through residual connections or attention?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9, Multi-scale and cross-layer measurement"
+    },
+    {
+      "question": "Can rate-distortion theory give bounds on the tradeoff between robustness and compression?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9, Connection to model compression"
+    },
+    {
+      "question": "Do the measurement framework and adversarial-training findings hold in billion-parameter language models, vision transformers and diffusion models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 9, Validation at scale"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the amount of superposition in a layer be measured, without ground-truth features, as the exponential of the Shannon entropy of sparse autoencoder activations divided by the neuron count?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adversarial training reduce superposition in neural networks, as the hypothesis that superposition causes adversarial vulnerability predicts?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do dropout and compression of algorithmic-task transformers affect the amount of superposition a network exhibits?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the number of effective features change sharply at the generalization transition during grokking on modular arithmetic?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the number of effective features vary across layers and component types in Pythia-70M?",
+      "status": "faithful"
+    }
+  ]
+}

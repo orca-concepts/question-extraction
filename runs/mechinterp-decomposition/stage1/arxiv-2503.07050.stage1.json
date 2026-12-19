@@ -1,0 +1,93 @@
+{
+  "paper_doi": "arXiv:2503.07050",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Interpretability methods for Diffusion Transformers are largely absent, and existing sparse autoencoder approaches do not handle the temporal, token-based structure of their activations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder with timestep-dependent modulation reconstruct Diffusion Transformer activations across denoising timesteps while preserving diffusion loss better than standard sparse autoencoders?",
+      "answer": "On PixArt-alpha activation layers, timestep modulation plus token subsampling gave slightly better reconstruction and out-of-distribution cosine similarity than plain sparse autoencoders. Reconstructed activations kept diffusion loss near the original model and below other sparse autoencoder variants. Larger latent size and top-k improved reconstruction.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "PixArt-alpha DiT",
+        "28 activation layers",
+        "CC3M training data"
+      ],
+      "evidence_anchor": "Sections: TIDE: Temporal-Aware SAE; Experiments (Table 1, Fig. 4)",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be adapted to interpret diffusion models?",
+        "How should sparse autoencoders be scaled and evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse features from a pretrained Diffusion Transformer (PixArt-alpha) organize hierarchically into 3D-structure, object-class and fine-grained semantic levels?",
+      "answer": "Qualitative token-similarity visualizations on curated image sets show features for depth cues, class and class subcomponents, and localized semantic parts. The authors read this as hierarchical structure learned in pretraining; evidence is qualitative only.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "PixArt-alpha",
+        "penultimate layer",
+        "1K curated images per concept"
+      ],
+      "evidence_anchor": "Section: Diffusion Really Learned Features (Fig. 1)",
+      "suggested_open_questions": [
+        "What features and representations do diffusion models learn?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can manipulating sparse autoencoder latents in a Diffusion Transformer's penultimate layer support controllable image editing, style transfer and safe NSFW content removal without large quality loss?",
+      "answer": "Editing latent features changed concepts such as style, age and architecture shape. On the I2P safety benchmark, attack success rate was 0.64% with FID of 19.72, competitive with existing safety methods at some quality cost. Performance depended on sparsity, latent size and layer.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "PixArt-alpha",
+        "also tested on SDXL and FLUX-dev",
+        "MS-COCO FID",
+        "I2P",
+        "T2I-CompBench"
+      ],
+      "evidence_anchor": "Sections: Potential Application; Ablation Study (Table 2, Fig. 5)",
+      "suggested_open_questions": [
+        "How can interpretability tools be used to control model behavior?",
+        "How can sparse autoencoders enable safe generation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can more flexible sparse mechanisms improve the expressiveness of sparse autoencoders for complex editing of Diffusion Transformer outputs, given current limits from sparsity constraints?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder with timestep-dependent modulation reconstruct Diffusion Transformer activations across denoising timesteps while preserving diffusion loss better than standard sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse features from a pretrained Diffusion Transformer (PixArt-alpha) organize hierarchically into 3D-structure, object-class and fine-grained semantic levels?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can manipulating sparse autoencoder latents in a Diffusion Transformer's penultimate layer support controllable image editing, style transfer and safe NSFW content removal without large quality loss?",
+      "status": "faithful"
+    }
+  ]
+}

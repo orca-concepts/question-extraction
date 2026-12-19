@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2511.06048",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The sheer number of SAE features, together with distortions from dimensionality reduction such as UMAP, makes comprehensive exploration of SAE features intractable and misleading, motivating focused exploration of curated concepts.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can an interactive visualization combining ball mapper topological graphs with UMAP support exploration of SAE features tied to curated concept sets, preserving local and global relationships?",
+      "answer": "The authors built a visual analytics tool that retrieves SAE features for user-supplied concept sets and shows them in coordinated UMAP and ball mapper views. Evidence is a few representative case studies on one model, not a user study or quantitative evaluation.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2b",
+        "Gemma Scope SAEs",
+        "THINGSplus and LLM-curated subject concept sets"
+      ],
+      "evidence_anchor": "Sections 3 and 4; Figures 1 and 3",
+      "suggested_open_questions": [
+        "How can SAE features be visualized and explored at scale in an interpretable way?",
+        "How can feature relationships in SAEs be faithfully represented without dimensionality-reduction distortion?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do relationships among concept-related SAE features change across layers in Gemma-2-2b for human-curated concept categories?",
+      "answer": "For food and electronic devices, early-layer features are mixed and dispersed, while deeper layers show clearer within-category grouping and stronger between-category separation; local neighbors persist across layers. Layer differentiation is weaker for abstract academic subjects. Evidence is qualitative and from a few examples.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2b",
+        "Gemma Scope 65k SAEs",
+        "26 residual-stream layers",
+        "THINGSplus and Subjects concept sets"
+      ],
+      "evidence_anchor": "Section 4, layer evolution and global analysis; Figure 3A-C",
+      "suggested_open_questions": [
+        "How do SAE feature representations of concepts evolve across model layers?",
+        "How are human concept hierarchies reflected in SAE feature space?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a ball mapper graph reveal local neighborhood relationships among SAE features that a UMAP projection distorts?",
+      "answer": "In a qualitative example, two features that are true nearest neighbors in the original space had distorted proximity in UMAP but shared a ball mapper node. Ball mapper also showed more small clusters in middle layers than UMAP did.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2b SAE features",
+        "qualitative case examples"
+      ],
+      "evidence_anchor": "Section 4, complementary local and global analysis; Figure 3A",
+      "suggested_open_questions": [
+        "How reliable are dimensionality-reduction visualizations of SAE feature spaces?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can SAE features be explained more reliably given that their interpretation depends on the quality of automatically generated explanations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, limitations and discussion"
+    },
+    {
+      "question": "Can large language models generate richer, context-aware automatic explanations for groups of SAE features in topological graph nodes?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, limitations and discussion"
+    },
+    {
+      "question": "Can scalable, annotated visualization toolkits improve UMAP views of SAE features?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4, limitations and discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can an interactive visualization combining ball mapper topological graphs with UMAP support exploration of SAE features tied to curated concept sets, preserving local and global relationships?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do relationships among concept-related SAE features change across layers in Gemma-2-2b for human-curated concept categories?",
+      "status": "corrected",
+      "original_answer": "Early-layer features are mixed and dispersed, while deeper layers show clearer within-category grouping and stronger between-category separation; local neighbors persist across layers. Layer differentiation is weaker for abstract academic subjects. Evidence is qualitative and from a few examples.",
+      "reason": "The early-layer mixing and later grouping were reported only for the food and electronic-device examples, not as a general pattern across human-curated categories."
+    },
+    {
+      "question": "Does a ball mapper graph reveal local neighborhood relationships among SAE features that a UMAP projection distorts?",
+      "status": "corrected",
+      "original_answer": "In a qualitative example, two features that are true nearest neighbors in the original space appeared distant in UMAP but shared a ball mapper node. Ball mapper also showed more small clusters in middle layers than UMAP did.",
+      "reason": "The paper says UMAP distorted the proximity of these features, not that they appeared distant, so the answer overstates the specific distortion."
+    }
+  ]
+}

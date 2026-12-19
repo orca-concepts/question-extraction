@@ -1,0 +1,95 @@
+{
+  "paper_doi": "arXiv:2512.10547",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The internal addressing logic of attention heads, meaning the semantic structure of Key and Value vectors in the KV cache, is under-explored by sparse autoencoder research, and KV cache compression ignores that semantic structure.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can KV caches in 6B–9B LLMs be reconstructed with only a few active Top-K sparse autoencoder latents per key/value vector while keeping perplexity and zero-shot accuracy comparable to the dense baseline?",
+      "answer": "On Yi-6B, Yi-9B, Mistral-7B and Llama-2-7B, using 8 or 32 active latents at one layer per model gave perplexity and zero-shot accuracy close to the dense baseline, sometimes with slightly lower perplexity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Yi-6B",
+        "Yi-9B",
+        "Mistral-7B",
+        "Llama-2-7B",
+        "wikitext-2 perplexity",
+        "zero-shot benchmarks",
+        "single layer per model"
+      ],
+      "evidence_anchor": "Table 3; Sec. 5.4",
+      "suggested_open_questions": [
+        "How can interpretability methods be made faithful enough to replace model components without loss of performance?",
+        "How can the KV cache be compressed without losing task performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do Key and Value vectors in LLM attention differ in how many sparse autoencoder latents are needed to reconstruct them, across layer depths?",
+      "answer": "Keys saturate near eight latents, recovering over 80% of cosine fidelity. Deep-layer Values are denser: fidelity at eight latents was 0.658 versus 0.767 at sixteen in Yi-6B, while shallow Values behave like Keys.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Yi-6B",
+        "Mistral-7B",
+        "Qwen2.5",
+        "selected layers",
+        "cosine similarity reconstruction fidelity"
+      ],
+      "evidence_anchor": "Sec. 5.3, Figure 4; Sec. 4.3",
+      "suggested_open_questions": [
+        "What is the intrinsic dimensionality of information in the KV cache?",
+        "How do the functional roles of attention keys and values differ?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do Top-K sparse autoencoder features of attention keys and values in Yi-6B show layer-dependent semantic roles, such as lexical patterns, syntactic structure and context-specific meanings?",
+      "answer": "In qualitative inspection of ten probe cases in Yi-6B, shallow keys seemed to track local n-gram patterns, middle keys had broadly active syntactic features, and deep keys used distinct features for 'bank' senses. Values reused features as content carriers.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Yi-6B",
+        "layers 2, 16, 30",
+        "ten probe sentences",
+        "qualitative case studies"
+      ],
+      "evidence_anchor": "Sec. 5.2, Tables 1-2, Figures 2-3",
+      "suggested_open_questions": [
+        "What do attention keys and values represent, and how does this change across layers?",
+        "Can sparse autoencoders disentangle polysemy in attention components?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can KV caches in 6B–9B LLMs be reconstructed with only a few active Top-K sparse autoencoder latents per key/value vector while keeping perplexity and zero-shot accuracy comparable to the dense baseline?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do Key and Value vectors in LLM attention differ in how many sparse autoencoder latents are needed to reconstruct them, across layer depths?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do Top-K sparse autoencoder features of attention keys and values in Yi-6B show layer-dependent semantic roles, such as lexical patterns, syntactic structure and context-specific meanings?",
+      "status": "corrected",
+      "original_answer": "In qualitative inspection with ten probe sentences, shallow-layer keys tracked local n-gram patterns, middle-layer keys had broadly active syntactic features, and deep-layer keys used distinct features for different senses of 'bank'. Value features were reused as content carriers.",
+      "reason": "The paper hedges the shallow-layer n-gram reading ('suggests') and presents the probe analysis as qualitative, which the answer states without hedging."
+    }
+  ]
+}

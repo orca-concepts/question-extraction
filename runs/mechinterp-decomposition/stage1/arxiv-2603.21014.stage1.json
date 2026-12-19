@@ -1,0 +1,151 @@
+{
+  "paper_doi": "arXiv:2603.21014",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Cross-layer transcoders give more compact attribution graphs but are hard to train and analyze at scale, and open-source tooling for end-to-end training and interpretation is limited and fragmented.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can cross-layer transcoders be trained end-to-end on a 1B-parameter language model in an open-source library using feature sharding across GPUs on a single node?",
+      "answer": "Yes. Feature sharding sharply cut per-GPU memory and raised throughput versus data parallelism. A cross-layer transcoder with 65,536 features per layer was trained on Llama-3.2-1B over 300M tokens in 17 hours on one 8-GPU H100 node.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Llama-3.2-1B",
+        "GPT-2",
+        "OpenWebText 300M tokens",
+        "single 8×H100 node"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 3, Section 4",
+      "suggested_open_questions": [
+        "How can sparse dictionary models like transcoders be trained at scale on large language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do cached, quantized and compressed activations compare with on-the-fly activation computation for training cross-layer transcoders, in speed and storage?",
+      "answer": "Caching pays off once activations are reused multiple times. Int8 quantization with zstd cut storage up to 3.6× (about 20 TB to 4 TB for a 300M-token run), with about 12.5% reconstruction error.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-3.2-1B",
+        "300M tokens",
+        "int8 quantization with zstd and LZ4"
+      ],
+      "evidence_anchor": "Section 3.1, Figure 2",
+      "suggested_open_questions": [
+        "How can activation storage and data loading for dictionary learning be made efficient?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a sparse-aware decoding path speed up cross-layer transcoder training compared with dense decoding once activations become sparse?",
+      "answer": "Yes, beyond a break-even number of active features that grows roughly linearly with dictionary expansion (about 20, 50 and 100 for 8×, 16× and 32×). Training switches automatically to the sparse path when sparsity crosses this threshold.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "JumpReLU cross-layer transcoder",
+        "bf16",
+        "model width 2048"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 4",
+      "suggested_open_questions": [
+        "How can the compute cost of transcoder training be reduced?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does an open-source cross-layer transcoder implementation reproduce the reconstruction and attribution-graph quality reported by closed-source implementations on GPT-2 and Llama-3.2-1B?",
+      "answer": "Reportedly yes: across GPT-2 and Llama-3.2-1B at low sparsity, it reaches about 0.7-0.8 explained variance, 0.8 replacement score and 0.95 graph completeness, matching prior closed-source behavior.",
+      "central": false,
+      "answer_type": "replication",
+      "scope": [
+        "GPT-2",
+        "Llama-3.2-1B",
+        "low sparsity"
+      ],
+      "evidence_anchor": "Section 4",
+      "suggested_open_questions": [
+        "Do open-source cross-layer transcoders replicate proprietary results?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can feature explanation, attribution-graph computation and interactive visualization be integrated into one pipeline for cross-layer transcoders?",
+      "answer": "A parallel single-pass automated interpretability pipeline, a mapping to the Circuit-Tracer attribution library, and a Dash visual interface with cluster-level interventions were built and demonstrated by example. No quantitative evaluation is given.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 example",
+        "Circuit-Tracer",
+        "Dash interface"
+      ],
+      "evidence_anchor": "Sections 3.4-3.6, Figure 5",
+      "suggested_open_questions": [
+        "How can feature interpretation and circuit analysis tooling be made scalable and accessible?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can attention attribution be incorporated into attribution graphs, given that attention patterns are currently frozen?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Limitations and Future Work"
+    },
+    {
+      "question": "Can more compute- and memory-efficient architectures replace cross-layer transcoders, which are expensive to train and analyze due to parameter count?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Limitations and Future Work"
+    },
+    {
+      "question": "Can more robust objectives or optimization schemes directly optimize replacement score, given that direct optimization was unstable and noisy?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Limitations and Future Work"
+    },
+    {
+      "question": "Does the training approach scale to cross-layer transcoders for larger models than 1B parameters?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can cross-layer transcoders be trained end-to-end on a 1B-parameter language model in an open-source library using feature sharding across GPUs on a single node?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do cached, quantized and compressed activations compare with on-the-fly activation computation for training cross-layer transcoders, in speed and storage?",
+      "status": "corrected",
+      "original_answer": "Caching pays off once activations are reused several times. Int8 quantization with zstd compression cut storage up to 3.6× (about 20 TB to 4 TB for a 300M-token run), with about 12.5% reconstruction error from quantization.",
+      "reason": "The paper says caching wins once activations are reused multiple times, and gives no specific reuse count of 'several'."
+    },
+    {
+      "question": "Does a sparse-aware decoding path speed up cross-layer transcoder training compared with dense decoding once activations become sparse?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does an open-source cross-layer transcoder implementation reproduce the reconstruction and attribution-graph quality reported by closed-source implementations on GPT-2 and Llama-3.2-1B?",
+      "status": "corrected",
+      "original_answer": "Reportedly yes: at low sparsity it reaches about 0.7-0.8 explained variance, 0.8 replacement score and 0.95 graph completeness, matching prior reported behavior. Details are only summarized, with no tables or per-model breakdown.",
+      "reason": "The answer omits that the reported figures span both models and drops the table-related meta-statement, which the answer rules bar."
+    },
+    {
+      "question": "Can feature explanation, attribution-graph computation and interactive visualization be integrated into one pipeline for cross-layer transcoders?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "paper_doi": "arXiv:2508.17320",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing sparse autoencoders apply a uniform sparsity level regardless of input complexity, which wastes capacity on simple inputs, under-allocates it for complex ones, and requires extensive hyperparameter tuning.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a sparse autoencoder that sets its number of active features per input from a probe-predicted text complexity improve reconstruction over fixed-sparsity sparse autoencoders on language model activations?",
+      "answer": "On last-token activations from eight language models, the complexity-adaptive TopK autoencoder gave lower reconstruction error, unexplained variance and cosine distance than baselines at equivalent sparsity; some baselines matched or exceeded it only at extremely high sparsity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "context-level last-token activations",
+        "Pythia, Gemma-2, Llama-3.1, Qwen-3, Phi-4",
+        "16k dictionary",
+        "pile-uncopyrighted"
+      ],
+      "evidence_anchor": "Sec. 5.2-5.3, Figs. 4-7, 12-15",
+      "suggested_open_questions": [
+        "How can sparse autoencoder architectures be improved to better trade off sparsity and reconstruction fidelity?",
+        "How can sparse autoencoders avoid extensive sparsity hyperparameter tuning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the semantic complexity of a text, as scored by an LLM annotator, linearly decodable from language model last-token hidden activations?",
+      "answer": "Linear ridge probes predicted annotator complexity scores with high correlation across eight models, improving with scale. A linear probe performed comparably to a one-hidden-layer MLP and gradient-boosted trees on Pythia-70M, supporting largely linear encoding.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "eight LLMs, 70M to 14B parameters",
+        "pile-uncopyrighted contexts",
+        "GPT-4.1-mini complexity labels"
+      ],
+      "evidence_anchor": "Sec. 4.1 Linear Probe Evaluation, Table 1, Fig. 3",
+      "suggested_open_questions": [
+        "Which high-level text properties are linearly represented in language model activations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features of a complexity-adaptive sparse autoencoder appear more semantically coherent on inputs and outputs than features of a fixed-k TopK sparse autoencoder?",
+      "answer": "In illustrative case studies, the adaptive autoencoder's top-activating text on Gemma-2-9B focused on core technical terms, whereas fixed TopK also fired on function words. Decoder features on Gemma-2-9B and Llama-3.1-8B mapped to coherent vocabulary clusters, including multilingual variants.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-9B",
+        "Llama-3.1-8B",
+        "few hand-picked features",
+        "TopK k=80 comparison"
+      ],
+      "evidence_anchor": "Sec. 5.4, Figs. 8-9",
+      "suggested_open_questions": [
+        "How can the interpretability of sparse autoencoder features be evaluated?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Does a sparse autoencoder that sets its number of active features per input from a probe-predicted text complexity improve reconstruction over fixed-sparsity sparse autoencoders on language model activations?",
+      "status": "corrected",
+      "original_answer": "On last-token activations from eight language models at 16k dictionary size, the complexity-adaptive TopK autoencoder gave lower reconstruction error, lower unexplained variance and higher cosine similarity than seven baseline autoencoders at matched sparsity, in a single training run.",
+      "reason": "The paper says AdaptiveK consistently outperforms baselines at equivalent sparsity, but notes that some SAEs match or exceed it at extremely high sparsity (over 10x greater), which the answer omits."
+    },
+    {
+      "question": "Is the semantic complexity of a text, as scored by an LLM annotator, linearly decodable from language model last-token hidden activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do features of a complexity-adaptive sparse autoencoder appear more semantically coherent on inputs and outputs than features of a fixed-k TopK sparse autoencoder?",
+      "status": "corrected",
+      "original_answer": "In qualitative case studies on Gemma-2-9B and Llama-3.1-8B, the adaptive autoencoder's top-activating text focused on core technical terms, whereas fixed TopK also fired on function words. Decoder features also mapped to coherent vocabulary clusters, including multilingual variants.",
+      "reason": "The input-side MaxAct comparison was run only on Gemma-2-9B, not Llama-3.1-8B, and the paper presents these as illustrative examples rather than a systematic evaluation."
+    }
+  ]
+}

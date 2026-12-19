@@ -1,0 +1,164 @@
+{
+  "paper_doi": "arXiv:2611.08487",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Dense user embeddings used in recommendation and personalization are opaque, so the paper asks whether the superposition framework from mechanistic interpretability can recover transparent, queryable behavioral structure from them.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders recover interpretable behavioral modes from real user embeddings, linear SVD or transformer-based, and support zero-shot natural-language audience retrieval without text training?",
+      "answer": "On Open e-commerce, SAE features beat a text-embedding baseline on all retrieval metrics. On MovieLens they matched K-Means encoding on Lift and AUROC and beat the text baseline on Lift but not AUROC, with better coverage.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Open e-commerce 1.0 (SVD embeddings)",
+        "MovieLens 1M (SASRec and BERT4Rec embeddings)",
+        "ReLU SAEs, 4x overcomplete",
+        "LLM-based auto-interpretation"
+      ],
+      "evidence_anchor": "Sections 5.1 and 5.2, Tables 1 and 2",
+      "suggested_open_questions": [
+        "Do SAEs and the superposition hypothesis extend to non-language embeddings?",
+        "How can opaque embeddings be made interpretable and queryable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders recover known ground-truth behavioral modes from synthetic user embeddings better than classical sparse baselines, across embedding dimensions and for transformer-encoder embeddings?",
+      "answer": "SAEs recovered most of the 75 modes at every embedding dimension tested, matching or exceeding classical baselines, though FastICA overtook them on alignment at higher m. On transformer embeddings SAEs led on alignment, which the paper says only suggests carry-over; merging split features raised per-feature correlation.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic LLM-generated purchase histories",
+        "75 modes",
+        "mean-pooled product embeddings and SASRec embeddings",
+        "random projections to 16-128 dimensions"
+      ],
+      "evidence_anchor": "Section 4, Figure 1, Appendix A.5",
+      "suggested_open_questions": [
+        "Do SAEs recover true underlying features when ground truth is known?",
+        "How do SAEs compare with classical dictionary learning methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders with frozen random decoders match trained sparse autoencoders at recovering ground-truth behavioral modes from synthetic user embeddings at moderate overcompleteness?",
+      "answer": "No. The soft-frozen-decoder variant tracked the trained sparse autoencoder only at low embedding dimension, where overcompleteness is very high; at 4x overcompleteness the equivalence did not hold.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Korznikov et al. (2026) found that sparse autoencoders with frozen random decoders can match fully trained ones in high-dimensional LLM residual streams at high overcompleteness.",
+      "scope": [
+        "synthetic user embeddings",
+        "soft-frozen decoder baseline",
+        "varying overcompleteness"
+      ],
+      "evidence_anchor": "Section 2 (criticism of SAEs) and Section 4 results, Figure 1",
+      "suggested_open_questions": [
+        "Do trained SAEs outperform random-feature baselines?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features describe a behaviorally defined audience with less redundant and better-covering concepts than K-Means encoding on user embeddings?",
+      "answer": "On MovieLens franchise audiences, top-5 sparse autoencoder features were significantly less redundant and covered significantly more of the audience than matched-sparsity K-Means features. Redundancy was also lower on the approximately linear Open e-commerce embeddings.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "20 MovieLens franchise audiences, top-5 features",
+        "SASRec and BERT4Rec",
+        "Open e-commerce niche audiences"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 2, Appendix C.5",
+      "suggested_open_questions": [
+        "How can interpretable features be used to characterize and audit user populations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a generative mixed-membership model of user behavior imply that user embeddings are sparse linear superpositions of mode centroids, for sample-mean pooling and approximately for transformer encoders?",
+      "answer": "Under a sparse mixture-of-modes model, mean-pooled embeddings are exactly, in expectation, sparse non-negative combinations of mode centroids. For transformers, the superposition hypothesis extends this only approximately, with latents possibly finer-grained than modes.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sample-mean or linearly pooled embeddings",
+        "transformer residual streams under the superposition hypothesis"
+      ],
+      "evidence_anchor": "Section 3, Equations 1-2 and Section 3.1",
+      "suggested_open_questions": [
+        "Why do embeddings of behavioral data exhibit superposition structure?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the temporal dynamics of behavioral modes in user embeddings signal shifts in user preference or life circumstance?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, future extensions"
+    },
+    {
+      "question": "Can natural-language audience retrieval over recovered behavioral modes support logical constraints and temporal sequencing, such as viewers who shifted from one interest to another?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, future extensions"
+    },
+    {
+      "question": "Do other sparse autoencoder variants and sparse dictionary learning algorithms recover behavioral modes from user embeddings better than ReLU sparse autoencoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, future extensions"
+    },
+    {
+      "question": "Does behavioral mode decomposition hold for domains with different interaction semantics, such as mobility or explicit negative feedback, and for non-transformer encoders such as MLP or CNN?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, future extensions"
+    },
+    {
+      "question": "Do single-position readouts such as last-token or [CLS] user embeddings from sequence encoders also decompose into behavioral modes?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 3.1 and Section 6"
+    },
+    {
+      "question": "Can sparse autoencoders discover richer persona structure in LLM internal states than linear probing, particularly when persona directions are non-orthogonal or overcomplete?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, final paragraph"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders recover interpretable behavioral modes from real user embeddings, linear SVD or transformer-based, and support zero-shot natural-language audience retrieval without text training?",
+      "status": "corrected",
+      "original_answer": "On Open e-commerce and MovieLens 1M, sparse autoencoder features retrieved audiences better than a text-embedding baseline. They matched or beat classical sparse baselines, but tied K-Means encoding on MovieLens ranking, with advantages in coverage and reconstruction.",
+      "reason": "The answer extends the text-baseline advantage to MovieLens, where the text baseline matched the SAE on AUROC, and it omits the coverage advantage."
+    },
+    {
+      "question": "Do sparse autoencoders recover known ground-truth behavioral modes from synthetic user embeddings better than classical sparse baselines, across embedding dimensions and for transformer-encoder embeddings?",
+      "status": "corrected",
+      "original_answer": "Sparse autoencoders recovered most of the 75 modes at every embedding dimension tested, matching or exceeding PCA, FastICA, K-Means encoding and NMF on mode recovery; FastICA overtook them on alignment at higher dimensions. The advantage carried over to transformer embeddings, and post-hoc merging of split features raised per-feature correlation.",
+      "reason": "The paper hedges the transformer carry-over as 'suggest' and reports FastICA overtaking SAE on alignment, and the merging gain is specific to the averaged-embedding setting."
+    },
+    {
+      "question": "Do sparse autoencoders with frozen random decoders match trained sparse autoencoders at recovering ground-truth behavioral modes from synthetic user embeddings at moderate overcompleteness?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder features describe a behaviorally defined audience with less redundant and better-covering concepts than K-Means encoding on user embeddings?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a generative mixed-membership model of user behavior imply that user embeddings are sparse linear superpositions of mode centroids, for sample-mean pooling and approximately for transformer encoders?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "paper_doi": "arXiv:2610.11775",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Prior interpretability efforts that assume each MoE expert specialises in one coherent domain have failed to explain expert routing, so a better account and method for interpreting routing are needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can natural-language explanations of expert routing in Mixture-of-Experts language models be generated from sparse autoencoder features more accurately than from token co-occurrence statistics or expert-impact methods?",
+      "answer": "Yes. On gpt-oss-20b and OLMoE-1B-7B, explanations built from the sparse autoencoder features most predictive of routing scored mean F1 of about 0.49 and 0.60, beating token-lookup baselines (about 0.30 and 0.34) and expert-impact explanations at every layer tested.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "gpt-oss-20b",
+        "OLMoE-1B-7B",
+        "Pile text",
+        "LLM-scored detection F1"
+      ],
+      "evidence_anchor": "Section 4.4, Figure 4, Table 1; Section 4.2",
+      "suggested_open_questions": [
+        "How can the routing decisions of Mixture-of-Experts models be interpreted?",
+        "How useful are sparse autoencoders for interpreting model components?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual experts in Mixture-of-Experts language models specialise in a single coherent domain, or in a union of semantically unrelated fine-grained features?",
+      "answer": "At the deepest tested layer of each model, each expert's top 20 predictive features fell into about 11 semantic clusters on average, far above the single cluster a coherent domain predicts, though slightly below random assignment.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "gpt-oss-20b layer 20",
+        "OLMoE-1B-7B layer 15",
+        "top 20 predictive features per expert"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 2; Section 5",
+      "suggested_open_questions": [
+        "How do experts in Mixture-of-Experts models specialise?",
+        "Is expert routing polysemantic?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why might Mixture-of-Experts routers assign semantically dissimilar inputs to the same expert?",
+      "answer": "The paper argues that low co-activation of unrelated micro-domains minimises interference when they share an expert, and that load-balancing loss with small batches pushes tokens of one domain across experts. These are arguments only, not tested directly.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse Mixture-of-Experts transformers"
+      ],
+      "evidence_anchor": "Section 3.2",
+      "suggested_open_questions": [
+        "What training pressures shape expert specialisation in Mixture-of-Experts models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do Mixture-of-Experts experts group tokens by input (semantic) similarity or by functional similarity, meaning similar downstream transformations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 Discussion; Section 7 Conclusion"
+    },
+    {
+      "question": "Why do experts converge to particular feature combinations, and do load-balancing losses or capacity constraints force redundancy across experts?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7 Conclusion"
+    },
+    {
+      "question": "How does expert routing and specialisation evolve across training checkpoints of Mixture-of-Experts models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 Conclusion"
+    },
+    {
+      "question": "Does interpreting routing collections (top-k expert sets) or routing paths across layers give a more tractable understanding of routing decisions than single-expert analysis?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 Discussion"
+    },
+    {
+      "question": "Can the method scale to frontier architectures with more parameters, shared experts and different routing methods such as Expert Choice routing?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.1 Limitations"
+    },
+    {
+      "question": "Can explanations be compressed to be more concise as the number of aggregated features grows?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5.1 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can natural-language explanations of expert routing in Mixture-of-Experts language models be generated from sparse autoencoder features more accurately than from token co-occurrence statistics or expert-impact methods?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do individual experts in Mixture-of-Experts language models specialise in a single coherent domain, or in a union of semantically unrelated fine-grained features?",
+      "status": "corrected",
+      "original_answer": "Each expert's most routing-predictive sparse autoencoder features fell into about 11 distinct semantic clusters on average (out of 20 features), far above the single cluster expected for a coherent domain. This supports superposed specialisation, though clusters were slightly fewer than random assignment.",
+      "reason": "The answer drops the scope of the measurement: Figure 2 reports cluster counts only at the deepest tested layer of each model (gpt-oss-20b and OLMoE-1B-7B)."
+    },
+    {
+      "question": "Why might Mixture-of-Experts routers assign semantically dissimilar inputs to the same expert?",
+      "status": "faithful"
+    }
+  ]
+}

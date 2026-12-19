@@ -1,0 +1,157 @@
+{
+  "paper_doi": "arXiv:2310.04649",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Understanding the heuristics and algorithms behind a language model's behavior in an unsupervised way is hard, because gradient clustering assigns only one factor per example and uses gradients that capture a narrow slice of model behavior.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can decomposing per-example Fisher matrices into non-negative rank-1 components unsupervisedly recover interpretable, polygenic behavioral factors in language models better than gradient clustering or activation sparse autoencoders?",
+      "answer": "Components had clear themes on YAT and TriviaQA in human and LLM evaluation, and recovered the most label-tuned but not prediction-tuned components. Similar patterns held on SST2 and YAT with SmolLM2 1.7B and GPT2 Medium.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "SmolLM2 360M",
+        "SST2, Yahoo Answers Topics, CLINC150, TriviaQA",
+        "also SmolLM2 1.7B and GPT2 Medium on SST2 and Yahoo Answers Topics"
+      ],
+      "evidence_anchor": "Section 3.1, Tables 1-2, Appendices F-G",
+      "suggested_open_questions": [
+        "How can unsupervised methods discover the model's processing strategies without pre-specifying behaviors?",
+        "How can polygenic model behaviors be decomposed into factors?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does using per-example Fisher matrices rather than gradients of the predicted-token log probability change which behavioral factors a decomposition recovers as the number of output classes grows?",
+      "answer": "With few classes the gradient-based variant performs similarly. With many classes it becomes biased toward factors for the predicted class and recovers fewer polygenic factors, though it is cheaper and gives slightly more selective perturbations.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SmolLM2 360M",
+        "tasks with 2, 10, 151 classes and open vocabulary"
+      ],
+      "evidence_anchor": "Section 3.1 Verifying polygenicity, Table 2; Section 6",
+      "suggested_open_questions": [
+        "What information do gradients versus Fisher matrices capture about model processing?",
+        "How can interpretability methods be made computationally cheaper?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can parameter-space perturbations built from decomposition components via compressed sensing selectively disrupt a language model's behavior on the examples where a component is important?",
+      "answer": "Perturbations along recovered directions changed predictions on a component's top examples far more than on random examples, not explained by sensitivity (Fisher norm). Fisher-based and gradient-based variants beat gradient clustering and SVD on gradients.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "SmolLM2 360M",
+        "SST2, Yahoo Answers Topics, CLINC150, TriviaQA"
+      ],
+      "evidence_anchor": "Section 3.2, Table 3, Appendix H",
+      "suggested_open_questions": [
+        "How can discovered behavioral factors be causally tied to model parameters?",
+        "How can model behaviors be selectively edited or disrupted?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the gains of few-shot in-context learning on sentiment classification be explained by re-weighting behavioral factors already present in the zero-shot language model?",
+      "answer": "On SST2, a linear classifier over zero-shot component coefficients reached 88.7% accuracy, near 6-shot ICL's 91.6%. At least here, this suggests much of the ICL gain comes from adapting to task presentation.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "SmolLM2 360M",
+        "SST2",
+        "6-shot"
+      ],
+      "evidence_anchor": "Section 3.3, Table 4",
+      "suggested_open_questions": [
+        "What mechanisms underlie in-context learning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do the number of components, random projection size, random seed and expectation approximation affect the properties and stability of the decomposition?",
+      "answer": "On SST2, projections of 1024 or more dimensions performed similarly. More components lowered reconstruction loss without major overfitting, splitting into finer components; seeds gave similar decompositions, and random projections covered the label space better than sampling.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SmolLM2 360M",
+        "SST2, CLINC150, TriviaQA"
+      ],
+      "evidence_anchor": "Section 4, Tables 5-6, 16-18",
+      "suggested_open_questions": [
+        "How robust and reliable are interpretability decompositions to hyperparameters and seeds?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can components from per-example Fisher decomposition be used to construct more sophisticated methods for modifying language model behavior beyond disrupting it?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Improving language models"
+    },
+    {
+      "question": "Can the parameter-space representation of decomposition components inform the construction of transformer circuits that explain the behavior of each component?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Circuits corresponding to components"
+    },
+    {
+      "question": "Which more refined evaluation metrics would better compare methods that uncover behavioral factors in language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusion"
+    },
+    {
+      "question": "Can better approximations of per-example Fisher matrices be developed for tasks with a large number of classes?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7, Conclusion"
+    },
+    {
+      "question": "Which choice of model parameters to include when computing per-example Fisher matrices works best for uncovering processing strategies?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 3.1 Setup"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can decomposing per-example Fisher matrices into non-negative rank-1 components unsupervisedly recover interpretable, polygenic behavioral factors in language models better than gradient clustering or activation sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "Components had clear themes in human and LLM evaluation, and recovered the largest fraction of components tuned to labels but not predictions (a sign of multi-factor behavior) versus the baselines. Results held on SmolLM2 360M and 1.7B and GPT2 Medium.",
+      "reason": "The theme evaluation covered only YAT and TriviaQA, and the other model sizes and families were checked only on SST2 and YAT, so the answer overgeneralizes."
+    },
+    {
+      "question": "Does using per-example Fisher matrices rather than gradients of the predicted-token log probability change which behavioral factors a decomposition recovers as the number of output classes grows?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can parameter-space perturbations built from decomposition components via compressed sensing selectively disrupt a language model's behavior on the examples where a component is important?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the gains of few-shot in-context learning on sentiment classification be explained by re-weighting behavioral factors already present in the zero-shot language model?",
+      "status": "corrected",
+      "original_answer": "A linear classifier over zero-shot component coefficients reached accuracy (88.7%) near 6-shot in-context learning (91.6%) and matched its predictions closely. Gradient clustering did worse, suggesting much of the gain is adapting to task format.",
+      "reason": "The paper restricts this finding to SST2 and hedges it with \"at least here\", which the answer drops."
+    },
+    {
+      "question": "How do the number of components, random projection size, random seed and expectation approximation affect the properties and stability of the decomposition?",
+      "status": "corrected",
+      "original_answer": "Projections of 1024 or more dimensions performed similarly. More components lowered reconstruction loss without major overfitting, with components splitting into finer ones. Seeds gave substantially similar decompositions, and random projections beat sampling at covering the label space.",
+      "reason": "The projection-size result is from SST2 only, and sampling matched projections except for two specific tuning fractions, so \"beat\" overstates the comparison."
+    }
+  ]
+}

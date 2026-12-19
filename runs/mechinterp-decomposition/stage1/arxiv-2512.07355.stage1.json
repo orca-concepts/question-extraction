@@ -1,0 +1,91 @@
+{
+  "paper_doi": "arXiv:2512.07355",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder decompositions are non-identifiable and unstable, so there is no reliable way to tell whether the learned concepts are meaningful or human-plausible.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do concept bottleneck models and sparse autoencoders learn the same geometric structure, a cone of nonnegative combinations of linear concept directions in activation space?",
+      "answer": "Argued formally: both methods are dictionary learning with nonnegative codes, so each learns a concept cone, and they differ mainly in how the cone is selected. Recovering one method's concept from the other's dictionary is equivalent to cone containment.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "concept bottleneck models",
+        "sparse autoencoders",
+        "dictionary learning",
+        "vision activations"
+      ],
+      "evidence_anchor": "Section 2.2, Definition 2.1, Observation 2.2",
+      "suggested_open_questions": [
+        "How can supervised and unsupervised concept discovery be unified?",
+        "What structure underlies concept representations in neural networks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a concept bottleneck model serve as a partial reference to evaluate whether a vision sparse autoencoder recovers human-plausible concepts, using cone-based metrics?",
+      "answer": "In a sanity check on TopK SAEs over CUB and ImageNet with three backbones, most cone-based metrics separate trained from random SAEs, though coverage is inflated for random ones. The paper concludes no single metric suffices.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ResNet-50, ViT, DINOv2",
+        "CUB and ImageNet",
+        "TopK sparse autoencoders"
+      ],
+      "evidence_anchor": "Section 2.4, Section 3 sanity check, Table 1",
+      "suggested_open_questions": [
+        "How can sparse autoencoder quality be evaluated without ground truth?",
+        "Do sparse autoencoder concepts align with human-plausible concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do sparse autoencoder variant, sparsity level, expansion factor and backbone layer depth affect alignment with concept bottleneck model concepts on vision backbones?",
+      "answer": "Jump and vanilla SAEs reach higher coverage, and no variant dominates. Intermediate sparsity and about 2x expansion trade coverage against geometric alignment. On ResNet-50, deeper layers match CBM concepts best on R² and coverage.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ResNet-50, ViT, DINOv2",
+        "CUB and ImageNet",
+        "six sparse autoencoder variants"
+      ],
+      "evidence_anchor": "Section 3, Table 2, Figure 3",
+      "suggested_open_questions": [
+        "How do sparse autoencoder design choices affect the quality of learned concepts?",
+        "Which hyperparameter regimes make sparse autoencoders best recover meaningful concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Do concept bottleneck models and sparse autoencoders learn the same geometric structure, a cone of nonnegative combinations of linear concept directions in activation space?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a concept bottleneck model serve as a partial reference to evaluate whether a vision sparse autoencoder recovers human-plausible concepts, using cone-based metrics?",
+      "status": "corrected",
+      "original_answer": "Metrics for cone containment, direction and activation alignment, and regression predictability separate trained from random sparse autoencoders, though coverage alone is inflated for random ones. Theory and experiments show no single metric suffices.",
+      "reason": "The answer omits that the separation was shown only in a sanity check on TopK SAEs across two datasets and three backbones, and it does not say the paper's claim is that no single metric suffices."
+    },
+    {
+      "question": "How do sparse autoencoder variant, sparsity level, expansion factor and backbone layer depth affect alignment with concept bottleneck model concepts on vision backbones?",
+      "status": "corrected",
+      "original_answer": "Jump and vanilla variants show higher coverage; alignment peaks at intermediate sparsity and roughly 2x expansion, with tradeoffs between coverage and directional alignment. Deeper ResNet-50 layers align best, though variant differences are metric-dependent.",
+      "reason": "The answer overstates alignment as peaking at intermediate sparsity and 2x expansion, when the paper describes a tradeoff where geometric alignment declines, and it omits that the layer result holds for ResNet-50 on CUB and ImageNet."
+    }
+  ]
+}

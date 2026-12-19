@@ -1,0 +1,113 @@
+{
+  "paper_doi": "arXiv:2512.19734",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders are hard to train, can give polysemantic features, and rely on sparsity as a questionable proxy for interpretability, so a simpler unsupervised way to extract interpretable concepts is needed.",
+    "cites_seed_review": true
+  },
+  "questions": [
+    {
+      "question": "Does clustering pairwise activation differences, weighted by inverse skewness, recover labeled attributes better than sparse autoencoder variants in encoder models for vision, text and audio?",
+      "answer": "Across five models and three modalities, it had the lowest probe loss among unsupervised methods on 13 of 20 tasks, with the best average rank. Sometimes it approached supervised discriminant analysis. Ablations on two settings support both difference representation and skewness weighting.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP, DinoV2, DeBERTa, BART encoder, AST, Pythia-70M",
+        "last-layer activations",
+        "6144 concepts",
+        "probe loss on labeled attributes"
+      ],
+      "evidence_anchor": "Section 3.1 Table 1; Section 3.4 Table 3 and Figure 5",
+      "suggested_open_questions": [
+        "How can unsupervised concept extraction be improved beyond sparse autoencoders?",
+        "How should the quality of extracted concepts be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are concepts extracted by difference clustering more consistent across random seeds than those from sparse autoencoders and ICA in encoder models?",
+      "answer": "Its cross-seed consistency was higher than most baselines on most models and datasets. Vanilla SAE was comparably or more consistent on several settings, but it had much worse probe loss.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "five encoder models",
+        "ten seed pairs",
+        "maximum pairwise Pearson correlation"
+      ],
+      "evidence_anchor": "Section 3.2 Table 2",
+      "suggested_open_questions": [
+        "How stable are features learned by unsupervised interpretability methods across training runs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can adding or subtracting an extracted concept direction directly in activation space causally steer the outputs of image and text encoder models?",
+      "answer": "Qualitative examples show that steering CLIP embeddings shifts a painting toward abstract style and steering BART's encoder changes generated country mentions. Steering is exactly reversible because no projection into a concept space is used. No quantitative evaluation was done.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLIP on WikiArt",
+        "BART encoder-decoder",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Section 2.4; Section 3.3 Figures 3 and 4",
+      "suggested_open_questions": [
+        "How can extracted concepts be used to reliably steer and control model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can concepts extracted without supervision be automatically named or interpreted?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Perspectives"
+    },
+    {
+      "question": "Is there a theoretically justified proxy for concept interpretability that does not require labeled datasets and is not based on sparsity alone?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 Limitations"
+    },
+    {
+      "question": "Do concept extraction methods behave differently when the concept space is much higher-dimensional than the 6144 dimensions tested?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 Limitations"
+    },
+    {
+      "question": "How should concept extraction be adapted for models whose internal representations do not encode concepts as linear directions?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 Limitations"
+    },
+    {
+      "question": "Can lossless concept steering be applied at larger scale, for example to adapt a model to a specific domain?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 Perspectives"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does clustering pairwise activation differences, weighted by inverse skewness, recover labeled attributes better than sparse autoencoder variants in encoder models for vision, text and audio?",
+      "status": "corrected",
+      "original_answer": "Across five encoder models and three modalities, it had the lowest probe loss on 13 of 20 tasks and the best average rank among unsupervised methods. It sometimes approached supervised discriminant analysis. Ablations show that both the use of differences and skewness weighting matter.",
+      "reason": "The 13-of-20 count is against unsupervised methods, since supervised LDA beats it on many tasks, and the ablation evidence comes from only two settings."
+    },
+    {
+      "question": "Are concepts extracted by difference clustering more consistent across random seeds than those from sparse autoencoders and ICA in encoder models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can adding or subtracting an extracted concept direction directly in activation space causally steer the outputs of image and text encoder models?",
+      "status": "faithful"
+    }
+  ]
+}

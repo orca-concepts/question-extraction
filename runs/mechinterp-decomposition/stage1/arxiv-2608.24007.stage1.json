@@ -1,0 +1,136 @@
+{
+  "paper_doi": "arXiv:2608.24007",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing feature-learning theory focuses on recovering a single global low-dimensional representation, leaving open how MLPs learn when data are clustered and prediction is low-dimensional only locally within each cluster.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do hidden neurons of MLPs trained by regression on clustered Gaussian-mixture data specialize to individual clusters' mean and predictive directions, and do specialized neurons fire mainly on their own cluster?",
+      "answer": "Yes. In synthetic mixtures of single- and multi-index models, a substantial fraction of active neurons align with one cluster's mean and predictive directions, and many are monosemantic, varying by activation. Specialization alone does not guarantee monosemanticity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "one-hidden-layer MLPs",
+        "synthetic Gaussian mixtures with 25 or 50 well-separated clusters",
+        "ReLU, GELU, ReGLU, SwiGLU"
+      ],
+      "evidence_anchor": "Sections 3.1-3.3, Tables 1-3, Figures 1-3, 5",
+      "suggested_open_questions": [
+        "How do neural networks learn and organize features, including neuron-level specialization and monosemanticity?",
+        "Do individual neurons correspond to interpretable features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do MLPs trained without cluster labels need fewer samples than global kernel or Recursive Feature Machine methods on regression with many clusters, each having its own predictive directions?",
+      "answer": "Yes, with sufficient training data. As the number of clusters grows, MLPs outperform global Laplace and RFM predictors and get closer to local RFM, which uses true cluster identities.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic clustered single- and multi-index models",
+        "1 to 50 clusters",
+        "training size 20k to 500k"
+      ],
+      "evidence_anchor": "Sections 3.2-3.3, Figures 4 and 6",
+      "suggested_open_questions": [
+        "When does feature learning in neural networks outperform global low-dimensional feature learning methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can cluster assignments and local features extracted from a trained MLP's first-layer representation, without labels, improve local kernel or Recursive Feature Machine predictors?",
+      "answer": "Yes. Running K-means on a label-free ReLU MLP's first-layer representations, with the number of clusters given, and fitting local predictors improves on global ones and approaches local RFM using true clusters, on synthetic data.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ReLU MLP",
+        "synthetic clustered data in 20 dimensions",
+        "2 to 50 clusters with known cluster count"
+      ],
+      "evidence_anchor": "Section 3.4, Figures 7-8",
+      "suggested_open_questions": [
+        "How can the internal representations of trained networks be read out to recover latent structure in the data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do randomly initialized ReLU neurons align with a single cluster's mean and predictive direction under small-initialization gradient flow on a symmetric Gaussian mixture with cubic Hermite link?",
+      "answer": "From sufficiently small initialization, under population gradient flow, neurons almost surely align approximately with one cluster's span at a suitable training time. With width at least K log(K/η), all clusters are covered with probability at least 1−η.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "two-layer ReLU network",
+        "population gradient flow",
+        "isotropic Gaussian mixture with cubic Hermite link",
+        "small initialization"
+      ],
+      "evidence_anchor": "Section 4.1, Theorem 1",
+      "suggested_open_questions": [
+        "What training dynamics give rise to neuron specialization in neural networks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can two-layer MLPs learn clustered single-index regression consistently with polynomially many samples in the number of clusters, where kernel methods and Recursive Feature Machines cannot?",
+      "answer": "Yes, in the stated theoretical setting. A norm-constrained MLP is consistent with at least order K^7 samples, while kernel regression and RFM with ground-truth gradient outer product stay inconsistent under any fixed polynomial sample scaling.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "noiseless-routing Gaussian mixture",
+        "number of clusters tending to infinity",
+        "bounded Lipschitz link",
+        "empirical risk minimization with Frobenius norm constraint"
+      ],
+      "evidence_anchor": "Section 4.2, Theorem 2",
+      "suggested_open_questions": [
+        "When does feature learning in neural networks outperform global low-dimensional feature learning methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Do hidden neurons of MLPs trained by regression on clustered Gaussian-mixture data specialize to individual clusters' mean and predictive directions, and do specialized neurons fire mainly on their own cluster?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do MLPs trained without cluster labels need fewer samples than global kernel or Recursive Feature Machine methods on regression with many clusters, each having its own predictive directions?",
+      "status": "corrected",
+      "original_answer": "Yes. As the number of clusters grows, MLPs outperform global Laplace kernel and Recursive Feature Machine predictors, approaching cluster-aware local predictors. Gated activations (ReGLU, SwiGLU) improve sample efficiency further. Tested on synthetic single- and multi-index data.",
+      "reason": "The answer drops the 'with sufficient training data' condition and overstates the result as approaching cluster-aware predictors generally, when the paper reports closeness specifically to local RFM."
+    },
+    {
+      "question": "Can cluster assignments and local features extracted from a trained MLP's first-layer representation, without labels, improve local kernel or Recursive Feature Machine predictors?",
+      "status": "corrected",
+      "original_answer": "Yes. Running K-means on first-layer representations of a label-free ReLU MLP and fitting local predictors per cluster improves on global predictors and approaches local predictors using true clusters, on synthetic data.",
+      "reason": "The paper says the gated predictor approaches local RFM specifically, not local predictors in general, and it uses the known number of clusters K, which the answer omits."
+    },
+    {
+      "question": "Do randomly initialized ReLU neurons align with a single cluster's mean and predictive direction under small-initialization gradient flow on a symmetric Gaussian mixture with cubic Hermite link?",
+      "status": "corrected",
+      "original_answer": "Yes. Under population gradient flow from small initialization, for almost every initialization each neuron aligns with one cluster's span, with uniformly distributed cluster choices; width of order K log K covers all clusters with high probability.",
+      "reason": "Theorem 1 gives alignment only up to a tolerance δ, at a time T_δ, and for sufficiently small initialization, and the coverage bound is stated as a probability bound, not as a high-probability guarantee of order K log K."
+    },
+    {
+      "question": "Can two-layer MLPs learn clustered single-index regression consistently with polynomially many samples in the number of clusters, where kernel methods and Recursive Feature Machines cannot?",
+      "status": "corrected",
+      "original_answer": "Yes, in the stated theoretical setting. A norm-constrained MLP is consistent with roughly K^7 samples, while rotationally invariant kernel regression and Recursive Feature Machines with ground-truth gradient outer product stay inconsistent under any fixed polynomial scaling.",
+      "reason": "Theorem 2 gives a lower bound n_K = Ω(K^7), not an approximate sample size of roughly K^7, and the RFM result uses the ground-truth AGOP."
+    }
+  ]
+}

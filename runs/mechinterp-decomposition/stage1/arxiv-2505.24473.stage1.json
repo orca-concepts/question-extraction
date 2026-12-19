@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2505.24473",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Conventional sparse autoencoders are tied to one sparsity level fixed at training, so meeting different sparsity needs requires separate models, which adds cost and can reduce interpretability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can one sparse autoencoder trained with a loss over all sparsity levels up to a budget match separately trained TopK, BatchTopK and JumpReLU SAEs on reconstruction versus L0, including when L0 is changed at inference?",
+      "answer": "A single hierarchical-loss SAE on Gemma-2 2B matched or beat the separately trained baselines for L0 up to its training budget of 128. Computing the loss on every 8th term gave indistinguishable results, and sparser subsampling hurt lower L0.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2 2B",
+        "layer 12 residual stream",
+        "FineWeb 1B-token subsample",
+        "dictionary size 65,536",
+        "L0 up to 128"
+      ],
+      "evidence_anchor": "Sections 3.2-3.4, Figures 2-4",
+      "suggested_open_questions": [
+        "How can a single sparse autoencoder serve multiple sparsity requirements without retraining?",
+        "How can the cost of training and evaluating sparse autoencoders at many sparsity levels be reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training one sparse autoencoder with a hierarchical loss over many sparsity levels keep automated interpretability scores high at larger L0, compared with TopK and BatchTopK SAEs trained at fixed L0?",
+      "answer": "The hierarchical SAE's detection score at L0 of 128 was almost the same as at L0 of 32, while its explained variance stayed on the Pareto frontier. Less sparse TopK and BatchTopK SAEs tended to score lower.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2 2B",
+        "layer 12",
+        "automated detection score",
+        "L0 of 32 and 128"
+      ],
+      "evidence_anchor": "Section 3.6, Figure 6",
+      "suggested_open_questions": [
+        "How does sparsity level affect the interpretability of sparse autoencoder features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why do TopK and BatchTopK sparse autoencoders degrade when L0 is lowered at inference below their training value: do they accumulate rarely active features faster than a hierarchical-loss SAE?",
+      "answer": "At the training L0 of 128, all SAEs had similar numbers of almost-dead features. As L0 was lowered at inference, TopK and BatchTopK accumulated more of them than the hierarchical SAE, which kept significantly more features alive.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2 2B",
+        "trained at k=128",
+        "evaluated at k of 32, 64 and 128",
+        "almost-dead means activation frequency below 1e-5"
+      ],
+      "evidence_anchor": "Section 3.5, Figure 5",
+      "suggested_open_questions": [
+        "What causes dead or rarely active latents in sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the hierarchical-loss sparse autoencoder's advantage hold on model architectures other than Gemma-2 2B and on datasets other than FineWeb?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Limitations (i)"
+    },
+    {
+      "question": "Do human judgements of feature interpretability agree with the automated detection scores for sparse autoencoders trained with a hierarchical loss?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations (ii)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can one sparse autoencoder trained with a loss over all sparsity levels up to a budget match separately trained TopK, BatchTopK and JumpReLU SAEs on reconstruction versus L0, including when L0 is changed at inference?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does training one sparse autoencoder with a hierarchical loss over many sparsity levels keep automated interpretability scores high at larger L0, compared with TopK and BatchTopK SAEs trained at fixed L0?",
+      "status": "faithful"
+    },
+    {
+      "question": "Why do TopK and BatchTopK sparse autoencoders degrade when L0 is lowered at inference below their training value: do they accumulate rarely active features faster than a hierarchical-loss SAE?",
+      "status": "corrected",
+      "original_answer": "At the training L0 of 128, all SAEs had similar numbers of almost-dead features. As L0 was lowered at inference, TopK and BatchTopK accumulated far more of them than the hierarchical SAE, which kept significantly more features alive.",
+      "reason": "The paper reports that TopK and BatchTopK accumulate more almost-dead features, not 'far more', and it only measures this rather than explaining why."
+    }
+  ]
+}

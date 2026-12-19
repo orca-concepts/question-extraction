@@ -1,0 +1,121 @@
+{
+  "paper_doi": "arXiv:2609.09556",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Cross-feature interference limits how many simultaneously active features can be read linearly from superposed representations, and the dimension needed for this in the per-input regime was not characterized.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How many dimensions suffice for linear decoding of k simultaneously active features out of m under random unit-norm dictionaries, with high probability for a fixed active set and subgaussian noise?",
+      "answer": "Using subgaussian Hoeffding bounds, d = O(k log m) dimensions suffice for fixed-support linear recovery, versus quadratic scaling in k for uniform worst-case guarantees. This requires noise scale of order 1/sqrt(log m), with separate interference and noise budgets.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "random unit-sphere dictionaries",
+        "fixed support",
+        "bounded coefficients",
+        "subgaussian noise"
+      ],
+      "evidence_anchor": "Section 2.5, Lemmas 1-2, Theorem 1, Corollary 1",
+      "suggested_open_questions": [
+        "What are the limits of the linear representation hypothesis under superposition?",
+        "How many features can be linearly read out from a d-dimensional representation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do Gaussian-tail approximations of cross-feature interference predict the failure rate of linear decoding in simulated superposition across dimensions, dictionary sizes, sparsities and noise levels?",
+      "answer": "In simulations, the Gaussian approximation of failure probability converges to the empirical failure rate as success approaches 100%, supporting the Hoeffding-based scaling. Interference and noise trade off against a shared error tolerance (budget borrowing).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic Gaussian dictionaries",
+        "40,000 trials per setting",
+        "Rademacher, Gaussian and Laplace coefficients"
+      ],
+      "evidence_anchor": "Section 3, Figure 3, Section 3.1, Figures 4-5, Appendix D",
+      "suggested_open_questions": [
+        "How well do theoretical bounds on linear accessibility match empirical recovery in superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a sparse autoencoder with learned iterative refinement and top-k thresholding recover features beyond what single-step linear encoders achieve, without needing the iteration count to equal the sparsity?",
+      "answer": "On synthetic data, the iterative-refinement TopK autoencoder improves support recovery F1 over single-step TopK. On foundation models, gains are mixed, and matching-pursuit SAEs give better downstream loss on the language model.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic RMSNorm vectors, m=1024, d=128",
+        "Qwen3-4B layer 18",
+        "CLIP ViT-Base layer 5",
+        "k=32"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 6, Section 3.3.1, Table 1",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be improved to recover features in dense superposition?",
+        "How can SAE architectures be evaluated against ground-truth feature recovery?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the best nonlinear sparse-coding decoder for sparse autoencoders depend on the distribution of feature coefficient magnitudes in the model's activations?",
+      "answer": "Language-model activations show strongly decaying coefficients, where greedy residual subtraction (matching pursuit) gives better downstream loss than iterative hard thresholding. Flatter vision-encoder coefficients narrow the gap between decoders.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen3-4B on TinyStories",
+        "CLIP ViT-Base on Oxford-IIIT Pet",
+        "single layer each"
+      ],
+      "evidence_anchor": "Section 3.3.1, Table 1, Figure 8",
+      "suggested_open_questions": [
+        "How should SAE inductive biases be matched to the model being analyzed?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can encoders that account for cross-feature interference in advance improve feature recovery beyond iterative decoding built from linear steps?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.3"
+    },
+    {
+      "question": "To what extent do large language models actually use linear accessibility in their internal representations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.2 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How many dimensions suffice for linear decoding of k simultaneously active features out of m under random unit-norm dictionaries, with high probability for a fixed active set and subgaussian noise?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do Gaussian-tail approximations of cross-feature interference predict the failure rate of linear decoding in simulated superposition across dimensions, dictionary sizes, sparsities and noise levels?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a sparse autoencoder with learned iterative refinement and top-k thresholding recover features beyond what single-step linear encoders achieve, without needing the iteration count to equal the sparsity?",
+      "status": "corrected",
+      "original_answer": "On synthetic data, the iterative-refinement TopK autoencoder improves support recovery F1 over single-step TopK. On Qwen3-4B and CLIP activations it improves reconstruction on CLIP, but matching-pursuit SAEs outperform it on the language model.",
+      "reason": "The answer's CLIP reconstruction claim is not supported: the second model's R² is saturated at 0.9989 across all iteration counts, and the CE gains are small and non-monotone."
+    },
+    {
+      "question": "Does the best nonlinear sparse-coding decoder for sparse autoencoders depend on the distribution of feature coefficient magnitudes in the model's activations?",
+      "status": "faithful"
+    }
+  ]
+}

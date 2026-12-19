@@ -1,0 +1,123 @@
+{
+  "paper_doi": "arXiv:2603.15919",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unknown whether post-training pruning, like weight-sparse training in language models, makes vision transformers' decisions and circuits simpler and easier to interpret.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does unstructured post-training pruning make class circuits smaller or less shared in pretrained vision transformers, and does it make weights more modular, relative to a finetuned dense control?",
+      "answer": "Pruning raises weight modularity, but with the LayerNorm clamp, class circuits in DeiT-III are not smaller in nodes at matched fidelity (slightly larger) or less shared; fewer weights reflect pruning everywhere. Finetuning alone also slightly enlarges circuits.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "DeiT-III and DeiT-B",
+        "ImageNet classes",
+        "70% and 90% sparsity",
+        "unstructured pruning"
+      ],
+      "evidence_anchor": "Secs. 4.1, 4.2, Tables 1-2, Fig. 1(a,b)",
+      "suggested_open_questions": [
+        "Does sparsity make neural networks easier to interpret?",
+        "How do pruning and compression affect the internal circuits of a model?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do class circuits in pruned vision transformers capture the weights each class depends on, such that restoring pruned weights inside a class's dense circuit undoes that class's pruning damage?",
+      "answer": "At one-shot 70% pruning without recovery, restoring pruned weights inside a class's dense circuit undoes most of the damage summed over classes (93% for Wanda), far more than other sets (at most 42%). Larger dense circuits go with more accuracy loss at 90% sparsity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DeiT-III",
+        "one-shot 70% pruning without recovery",
+        "100 ImageNet classes",
+        "DeiT-B replication on 20 classes"
+      ],
+      "evidence_anchor": "Secs. 3.4, 4.4, 4.5, Figs. 3-4, Table 1",
+      "suggested_open_questions": [
+        "Why does pruning harm some classes more than others?",
+        "Do circuits faithfully capture the computation a model depends on?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How much of the change in neuron, sparse-autoencoder and attribution-map interpretability measures after pruning a vision transformer is due to recovery finetuning rather than pruning?",
+      "answer": "Finetuning alone changes most neuron, SAE and attribution measures about as much as pruning to 70%. Pruned models' lower deletion scores reflect fragility, not better maps, and these changes show no resolved correlation with per-class circuit changes.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DeiT-III and DeiT-B",
+        "70% and 90% sparsity",
+        "cross-entropy and distillation recovery"
+      ],
+      "evidence_anchor": "Sec. 4.6, Figs. 5-6, Tables 3, 5-7, 25",
+      "suggested_open_questions": [
+        "How should interpretability of compressed models be evaluated with proper controls?",
+        "Do interpretability metrics at different levels agree?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which circuit extraction choices change the comparison of circuit size between dense and pruned vision transformers?",
+      "answer": "Several choices change the comparison: class-sorted image order, an objective over all 1000 classes, label targets, omitting the LayerNorm clamp, and matching raw agreement instead of kappa. Without the clamp, pruned circuits can look smaller than dense ones.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "DeiT-III",
+        "learned-mask class circuits"
+      ],
+      "evidence_anchor": "Sec. 3.3, Sec. 4.3, Table 2, Table 23, Appendix M",
+      "suggested_open_questions": [
+        "How sensitive are circuit discovery results to extraction protocol choices?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does training a vision transformer with sparse weights from scratch produce smaller circuits, unlike post-training pruning?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 Discussion"
+    },
+    {
+      "question": "Do the findings on circuit size hold for other architectures, self-supervised models, structured pruning and sparse training from scratch?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does unstructured post-training pruning make class circuits smaller or less shared in pretrained vision transformers, and does it make weights more modular, relative to a finetuned dense control?",
+      "status": "corrected",
+      "original_answer": "Pruning (Wanda, magnitude) raises weight modularity, but class circuits are not smaller in nodes at matched fidelity (slightly larger) and not less shared. Circuits hold fewer weights only because pruning removed weights everywhere. Finetuning alone also slightly enlarges circuits.",
+      "reason": "The answer omits that the no-smaller-circuit result holds under the LayerNorm clamp and for DeiT-III, since the paper says pruned circuits can look smaller without the clamp."
+    },
+    {
+      "question": "Do class circuits in pruned vision transformers capture the weights each class depends on, such that restoring pruned weights inside a class's dense circuit undoes that class's pruning damage?",
+      "status": "corrected",
+      "original_answer": "Restoring pruned weights inside a class's own dense circuit undoes most of the class's damage (about 93% for Wanda, 81% for magnitude), far more than equal numbers from other classes' circuits, random nodes or score-matched weights (at most 42%). Larger dense circuits also coincide with greater accuracy loss at 90% sparsity.",
+      "reason": "The 93% and 81% figures are aggregates summed across classes from one-shot 70% pruning without recovery, and the accuracy association is a correlation, not a coincidence of the same kind."
+    },
+    {
+      "question": "How much of the change in neuron, sparse-autoencoder and attribution-map interpretability measures after pruning a vision transformer is due to recovery finetuning rather than pruning?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which circuit extraction choices change the comparison of circuit size between dense and pruned vision transformers?",
+      "status": "faithful"
+    }
+  ]
+}

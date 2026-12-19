@@ -1,0 +1,106 @@
+{
+  "paper_doi": "arXiv:2605.09887",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "SAE reconstruction error varies sharply across layers in ways that single-layer scaling laws do not explain, and it is unknown whether activation manifold geometry accounts for this variation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do geometric summaries of activation manifolds (intrinsic dimension, curvature, tangent variation, heterogeneity) predict per-layer SAE width-scaling exponents in Gemma 2 2B and 9B beyond layer depth alone?",
+      "answer": "Yes. Across 844 Gemma Scope checkpoints, geometry, especially curvature descriptors, predicts per-layer exponents. Under purged evaluation, single geometric descriptors also predict held-out layers better than depth-only models, though the features are strongly collinear.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B and 9B",
+        "residual stream",
+        "Gemma Scope JumpReLU SAEs",
+        "no-floor fits"
+      ],
+      "evidence_anchor": "Section 5 (Table 1, Figure 2); Appendices F, J",
+      "suggested_open_questions": [
+        "What determines why some layers are harder for sparse autoencoders to reconstruct than others?",
+        "How do SAE scaling laws vary across layers and models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In synthetic manifolds with independently varied intrinsic dimension and curvature, which property governs the SAE width-scaling rate and which governs reconstruction error at the largest dictionary width?",
+      "answer": "For synthetic manifolds with intrinsic dimension at least 7, intrinsic dimension was the main predictor of the width-scaling rate, while curvature was the main predictor of error at the largest trained width, a finite-width floor proxy. Flat controls were reconstructed essentially perfectly.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "150 synthetic manifolds",
+        "TopK SAEs, k=32",
+        "widths 256 to 4096",
+        "intrinsic dimension at least 7 for the rate analysis"
+      ],
+      "evidence_anchor": "Section 5 'A controlled experiment separates the rate from the floor'; Appendix K",
+      "suggested_open_questions": [
+        "How does the geometry of representations limit sparse linear dictionary approximation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do fitted asymptotic reconstruction-error floors of Gemma 2 SAEs at selected layers follow the ordering of layerwise intrinsic dimension and curvature?",
+      "answer": "At the six layers with enough width coverage, fitted floors ordered the same way as intrinsic dimension and multi-scale curvature within each model. Six layers give only suggestive evidence.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "six layers across Gemma 2 2B and 9B",
+        "k=50",
+        "with-floor six-parameter fits"
+      ],
+      "evidence_anchor": "Section 5 'Floor evidence at the showcase layers'; Figure 2(b); Appendix E",
+      "suggested_open_questions": [
+        "Is there an irreducible reconstruction-error floor for sparse autoencoders, and what sets it?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a reconstruction-error floor persist in the infinite-width limit for sparse autoencoders trained on real language-model activations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Conclusion"
+    },
+    {
+      "question": "Can sparse feature learning be reformulated so that the model's predictive-distribution geometry informs feature construction and the reconstruction objective?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 2.4 'Two roles of geometry'"
+    },
+    {
+      "question": "Does the depthwise profile of the SAE width-scaling exponent match across architectures beyond a single-layer comparison with GPT-4?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, per-layer exponent paragraph"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do geometric summaries of activation manifolds (intrinsic dimension, curvature, tangent variation, heterogeneity) predict per-layer SAE width-scaling exponents in Gemma 2 2B and 9B beyond layer depth alone?",
+      "status": "corrected",
+      "original_answer": "Yes. Across 844 Gemma Scope checkpoints, geometry, especially curvature descriptors, predicts the per-layer exponent and held-out blocks of layers better than linear, polynomial or spline functions of depth, though the geometric features are strongly collinear.",
+      "reason": "The paper's advantage over depth-only models is shown under purged cross-validation, and the answer drops that condition; contiguous-block results are more mixed."
+    },
+    {
+      "question": "In synthetic manifolds with independently varied intrinsic dimension and curvature, which property governs the SAE width-scaling rate and which governs reconstruction error at the largest dictionary width?",
+      "status": "corrected",
+      "original_answer": "Intrinsic dimension was the main predictor of the width-scaling rate, while curvature was the main predictor of error at the largest trained width, a finite-width floor proxy. Flat controls were reconstructed almost perfectly.",
+      "reason": "The paper's rate-versus-floor separation is stated for manifolds with d ≥ 7, and the answer omits that restriction and overstates 'almost perfectly' as 'essentially perfectly'."
+    },
+    {
+      "question": "Do fitted asymptotic reconstruction-error floors of Gemma 2 SAEs at selected layers follow the ordering of layerwise intrinsic dimension and curvature?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "paper_doi": "arXiv:2506.04706",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unclear how vision-language models represent image concepts in their hidden activations, and whether those representations are novel or superficial extensions of the language model's existing representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are ImageNet class concepts linearly represented, and causally used, in the residual stream of a vision-language model (LLaVA-Next 7B) at image token positions?",
+      "answer": "Linear probes on mean image-token activations classify ImageNet-1K on par with self-supervised image encoders. Steering vectors from contrastive class means predictably redirect captions, most effectively at early-to-middle layers, with LLM-judge scores validated by human raters.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-Next 7B",
+        "ImageNet classes",
+        "residual stream at image tokens"
+      ],
+      "evidence_anchor": "Sections 4.1-4.3, Figures 5-6",
+      "suggested_open_questions": [
+        "How do vision-language models internally represent visual concepts?",
+        "Are linearly decodable features causally used by the model?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "At which layers does a vision-language model (LLaVA-Next 7B) transfer image information from image tokens into text positions?",
+      "answer": "Zero-ablating image-token residual activations is catastrophic at early layers but has negligible effect on caption coherence after about layer 12. This indicates image information transfer in early-to-middle layers.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-Next 7B",
+        "image captioning"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 6c",
+      "suggested_open_questions": [
+        "Where and how is visual information routed to text computation in vision-language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can text-derived directions (unembedding vectors or text-token residual activations) steer how a vision-language model describes image tokens?",
+      "answer": "No. Steering vectors from the logit lens or from text-token embeddings perform no better than random vectors and are far outperformed by image-derived contrastive steering vectors in LLaVA-Next.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "LLaVA-Next 7B",
+        "ImageNet class steering"
+      ],
+      "evidence_anchor": "Section 4.4, Figure 7",
+      "suggested_open_questions": [
+        "Do vision-language models share representations across text and image modalities?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders trained jointly on image and text tokens of a vision-language model yield faithful, interpretable features, including for ImageNet class directions?",
+      "answer": "Middle-layer autoencoders recover loss competitively and only slightly reduce image-token VQA accuracy, but all-token splicing drops it near chance. Their features are slightly more interpretable than neurons, and as few as 20 features approximate steering vectors well.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "LLaVA-Next 7B",
+        "layers 8-24",
+        "ShareGPT4V data"
+      ],
+      "evidence_anchor": "Sections 3.3-3.5, 4.4, 5.1-5.2, Figures 4, 8, 9",
+      "suggested_open_questions": [
+        "Can sparse autoencoders be extended to multimodal models to find interpretable features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do text and image representations become more shared across layers in a vision-language model (LLaVA-Next 7B)?",
+      "answer": "Human raters label a growing proportion of both sparse autoencoder features and neurons as multimodal in deeper layers. Neurons contain far more text-only features than sparse autoencoder features do.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-Next 7B",
+        "human-rated features"
+      ],
+      "evidence_anchor": "Section 5.1, Figure 9b",
+      "suggested_open_questions": [
+        "How do vision-language models share representations across modalities?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What mechanisms convert image representations into multimodal representations in vision-language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Do these linear-representation findings hold across diverse vision-language architectures, particularly cross-attention-based models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are ImageNet class concepts linearly represented, and causally used, in the residual stream of a vision-language model (LLaVA-Next 7B) at image token positions?",
+      "status": "faithful"
+    },
+    {
+      "question": "At which layers does a vision-language model (LLaVA-Next 7B) transfer image information from image tokens into text positions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can text-derived directions (unembedding vectors or text-token residual activations) steer how a vision-language model describes image tokens?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoders trained jointly on image and text tokens of a vision-language model yield faithful, interpretable features, including for ImageNet class directions?",
+      "status": "corrected",
+      "original_answer": "Autoencoders on middle layers recover loss competitively and preserve image-token VQA accuracy, though splicing at all tokens drops accuracy to near chance. Their features are slightly more interpretable than neurons, and steering vectors are approximated by about 20 interpretable features.",
+      "reason": "The paper reports only a slight accuracy decrease, not preservation, and the 20-feature result is a comparable-effect approximation rather than an unqualified one."
+    },
+    {
+      "question": "Do text and image representations become more shared across layers in a vision-language model (LLaVA-Next 7B)?",
+      "status": "corrected",
+      "original_answer": "Human raters label a growing proportion of both sparse autoencoder features and neurons as multimodal in deeper layers. Early representations are more modality-specific, with neurons containing more text-only features than the autoencoder features do.",
+      "reason": "The paper does not state that early representations are more modality-specific; it only reports the increase in multimodal labels with depth and the text-only comparison between neurons and SAE features."
+    }
+  ]
+}

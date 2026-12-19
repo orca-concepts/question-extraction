@@ -1,0 +1,117 @@
+{
+  "paper_doi": "arXiv:2506.17673",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "SAEs trained on external web or model-generated data may include out-of-distribution text, which makes features unstable across seeds and can produce spurious features that misrepresent the model's internal activations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do SAEs trained on text sampled unconditionally from the model itself match web-trained SAEs in reconstruction fidelity and downstream probing accuracy?",
+      "answer": "Self-generated-data SAEs beat web-trained SAEs in 12 of 18 probing cases and were more consistent across evaluation datasets than FineWeb-trained SAEs. Reconstruction was similar to Pile-trained SAEs. Dataset coverage was limited, especially first-token breadth.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 Small, Pythia, LLaMA 3.x and Gemma 2B",
+        "TopK SAEs",
+        "SST-2, CoLA, AG News, Yelp probing"
+      ],
+      "evidence_anchor": "Sections 5.4-5.6, Figures 4-6, Tables 1 and 6, Appendix B",
+      "suggested_open_questions": [
+        "Can SAEs be trained faithfully without external datasets?",
+        "How does the choice of SAE training data affect the quality of learned features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training SAEs on a model's own generated text improve the stability of learned features across random seeds compared with instruction-tuning datasets and web datasets?",
+      "answer": "In Pythia models, stability was higher than with instruction datasets (clearly for 2.8B, only marginally for 1.4B) and higher when the generating model matched the target. It was lower than Pile and FineWeb for most models.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia 1.4B and 2.8B vs instruction data",
+        "GPT-2, LLaMA, Gemma vs web data",
+        "two seeds, 100M-150M tokens"
+      ],
+      "evidence_anchor": "Sections 5.1-5.3, Tables 2-4, Figures 2-3",
+      "suggested_open_questions": [
+        "Why do SAEs trained with different seeds learn different feature sets?",
+        "How does training data distribution affect SAE reproducibility?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do SAEs trained on a model's own generated text contain fewer frequently activating spurious features than SAEs trained on web datasets?",
+      "answer": "The fraction of features activating frequently on random token sequences was lower for self-generated-data SAEs in 5 of 7 models, but not for the Pythia family. Within a model family, larger models showed higher fake-feature ratios.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "7 models",
+        "features firing on more than 10% of random-token samples"
+      ],
+      "evidence_anchor": "Section 5.7, Figure 1, Table 7",
+      "suggested_open_questions": [
+        "How can spurious or hallucinated SAE features be identified and avoided?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can improved dataset generation and training strategies let SAEs trained only on a model's own generated text outperform web-trained SAEs on feature stability?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 Future Work"
+    },
+    {
+      "question": "Do SAEs trained on a model's own generated text yield meaningful, interpretable explanations for individual features?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 7 and 8"
+    },
+    {
+      "question": "Does pruning spurious frequently activating features from an SAE yield a representation close to the simplest factorization of model activations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8 Future Work"
+    },
+    {
+      "question": "Does training SAEs on a model's own generated text help interpret domain-specific generative models, such as in biology or robotics, where data is scarce?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8 Future Work"
+    },
+    {
+      "question": "Does training SAEs on a model's own generated text improve feature consistency for instruction-tuned or reasoning models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7 Limitations"
+    },
+    {
+      "question": "Would starting generation from a flat token distribution or raising the sampling temperature improve vocabulary coverage of self-generated SAE training data?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5.4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do SAEs trained on text sampled unconditionally from the model itself match web-trained SAEs in reconstruction fidelity and downstream probing accuracy?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does training SAEs on a model's own generated text improve the stability of learned features across random seeds compared with instruction-tuning datasets and web datasets?",
+      "status": "corrected",
+      "original_answer": "Stability was higher than with instruction datasets, and higher when the generating model matched the target model, in Pythia models. It was lower than with web datasets (Pile, FineWeb) for most models, contrary to the out-of-distribution hypothesis there.",
+      "reason": "The advantage over instruction datasets is marginal for Pythia 1.4B (0.7145 vs 0.7138), and the paper's web comparison holds for most but not all models (GPT-2 is higher than FineWeb)."
+    },
+    {
+      "question": "Do SAEs trained on a model's own generated text contain fewer frequently activating spurious features than SAEs trained on web datasets?",
+      "status": "faithful"
+    }
+  ]
+}

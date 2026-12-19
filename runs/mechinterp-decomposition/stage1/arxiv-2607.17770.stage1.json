@@ -1,0 +1,122 @@
+{
+  "paper_doi": "arXiv:2607.17770",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "There is no consensus on how to measure the monosemanticity of sparse autoencoder latents, and existing metrics need external concept labels or depend on the geometry of pretrained embedding encoders.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can monosemanticity of sparse autoencoder latents be measured without concept labels or external embedding encoders, using set-based coherence of binarized latent activations, in a way that agrees with established indicators?",
+      "answer": "A label-free score using Jaccard-style similarity of binarized latent activations correlates positively with the embedding-based score and negatively with activation-set variance. Agreement is strongest for DINOv3, more variable for CLIP, and qualitative top-activating images support it.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "SAEs on DINOv3, CLIP and BLIP2 features",
+        "TopK and BatchTopK",
+        "Mini-ImageNet"
+      ],
+      "evidence_anchor": "Sections 3, 5 (Measuring the monosemanticity level; Correlation with existing indicators), Tables 1-2, Figs. 2-4",
+      "suggested_open_questions": [
+        "How can the monosemanticity of SAE features be evaluated without external labels?",
+        "How can the quality of sparse autoencoders be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the anisotropy of the external embedding encoder inflate embedding-based monosemanticity scores for sparse autoencoder latents, and is a binarized-activation coherence score less affected?",
+      "answer": "The embedding-based score ranks CLIP highest, then BLIP2, then DINOv3, matching the encoders' anisotropy ranking. The activation-set score gives a more balanced ordering across models and a smaller gap between them.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv3, CLIP, BLIP2 as base models and encoders",
+        "Mini-ImageNet"
+      ],
+      "evidence_anchor": "Section 5 (anisotropy impact; Measuring the monosemanticity level), Fig. 1-3",
+      "suggested_open_questions": [
+        "How robust are monosemanticity metrics to the choice of embedding model?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the monosemanticity of sparse autoencoder latents evolve over training, and does it differ across base models and sparsity regimes (TopK vs BatchTopK)?",
+      "answer": "Monosemanticity is not static: DINOv3 SAEs mostly rise early, then drop and stabilize, while TMS for BLIP2 SAEs decreases without that initial bump. Small-K TopK SAEs score higher over training, and BatchTopK configurations converge to lower values.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "25 training epochs",
+        "DINOv3, CLIP, BLIP2 features",
+        "TopK and BatchTopK SAEs"
+      ],
+      "evidence_anchor": "Section 5 (Evolution of monosemanticity during SAE training), Figs. 5-6",
+      "suggested_open_questions": [
+        "How do SAE features develop during training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does SAE-level monosemanticity predict the effectiveness of probe-guided concept deletion (drop in target-class accuracy after zeroing top latents) in image-model SAEs?",
+      "answer": "For small numbers of deleted latents, both scores correlate strongly with target accuracy drop. The activation-set score is stronger for CLIP, the embedding-based score slightly stronger for DINOv3 and BLIP2, and CLIP correlations become non-significant at 16 or more deleted features.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "linear probes on SAE latents",
+        "Mini-ImageNet",
+        "DINOv3, CLIP, BLIP2 SAEs"
+      ],
+      "evidence_anchor": "Section 5 (Concept deletion effectiveness), Fig. 7, Table 3",
+      "suggested_open_questions": [
+        "Does monosemanticity of SAE features enable more effective model interventions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does an asymmetric Tversky weighting improve a set-based coherence measure of monosemanticity for sparse autoencoder latents?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusions"
+    },
+    {
+      "question": "Do more advanced binarization schemes for SAE latent activations improve set-based monosemanticity measurement compared with mean-activation thresholding?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusions"
+    },
+    {
+      "question": "Does the label-free coherence metric hold up in broader evaluation across other tasks and data beyond natural-image classification?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Conclusions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can monosemanticity of sparse autoencoder latents be measured without concept labels or external embedding encoders, using set-based coherence of binarized latent activations, in a way that agrees with established indicators?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the anisotropy of the external embedding encoder inflate embedding-based monosemanticity scores for sparse autoencoder latents, and is a binarized-activation coherence score less affected?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the monosemanticity of sparse autoencoder latents evolve over training, and does it differ across base models and sparsity regimes (TopK vs BatchTopK)?",
+      "status": "corrected",
+      "original_answer": "Monosemanticity is not static: DINOv3 SAEs rise early then drop and stabilize, while BLIP2 SAEs decline without an initial rise. TopK with small K scores higher, and BatchTopK configurations converge to lower values.",
+      "reason": "The rise-then-drop pattern is described as mostly visible for DINOv3, and the no-bump decline is reported for TMS on BLIP2, not for both measures."
+    },
+    {
+      "question": "Does SAE-level monosemanticity predict the effectiveness of probe-guided concept deletion (drop in target-class accuracy after zeroing top latents) in image-model SAEs?",
+      "status": "faithful"
+    }
+  ]
+}

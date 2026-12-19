@@ -1,0 +1,124 @@
+{
+  "paper_doi": "arXiv:2410.11767",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Unlike in vision, the abilities and pitfalls of sparse autoencoders for disentangling language model representations lack systematic study on synthetic testbeds with known ground-truth structure.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do latents of sparse autoencoders trained on small transformers trained on formal languages (Dyck-2, prefix expressions, simple English grammar) causally affect model outputs when intervened on?",
+      "answer": "Largely no. In standard SAEs, latents correlating with grammar variables such as counters and parts of speech showed essentially no effect when clamped, so correlation rarely implied causal relevance.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "formal languages",
+        "two-layer transformers",
+        "clamping interventions on SAE latents"
+      ],
+      "evidence_anchor": "Sec. 3.2, Table 2, Fig. 5, App. D",
+      "suggested_open_questions": [
+        "Do SAE features identified by correlation reflect causally relevant model computation?",
+        "How can SAE training be made to find causally relevant features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders trained on transformers trained on formal languages recover interpretable latents matching variables of the data-generating process such as depth, counters and parts of speech?",
+      "answer": "Yes, mainly for top-k sparse autoencoders: latents were found for bracket depth, bracket matching, remaining-expression counters and parts of speech. L1-regularized ones were consistently less interpretable.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Dyck-2",
+        "prefix expressions",
+        "simple English PCFG",
+        "top-k and L1 SAEs"
+      ],
+      "evidence_anchor": "Sec. 3, Figs. 2-4, App. C",
+      "suggested_open_questions": [
+        "Do SAEs recover ground-truth features of the data-generating process in synthetic settings?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How sensitive is sparse autoencoder performance to sparsity method, normalization, pre-bias and hidden size when trained on transformers trained on formal languages?",
+      "answer": "Highly sensitive: reconstruction accuracy varied widely across settings with no clear trend across languages. Top-k usually but not always beat L1. Reconstruction loss of top-k autoencoders followed a power law in hidden size.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "formal languages",
+        "hidden size d to 8d",
+        "L1 and top-k sparsity"
+      ],
+      "evidence_anchor": "Sec. 3.1, Table 1, App. F",
+      "suggested_open_questions": [
+        "How robust are SAEs to training hyperparameters and architectural choices?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding a causal regularization term based on interpolating between latents of nearby tokens make sparse autoencoder latents causally affect output in transformers trained on a simple English grammar?",
+      "answer": "Partly. Latents for adjectives, verbs and adverbs had predictable causal effects on part-of-speech output when clamped, though grammaticality dropped sharply with large shifts. No such features appeared for Dyck-2 or prefix expressions; explained qualitatively by a bias toward MLP-linked features.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "English PCFG",
+        "two-layer transformer",
+        "proof-of-concept"
+      ],
+      "evidence_anchor": "Sec. 4.1-4.3, Figs. 6-8, App. D.3, App. E",
+      "suggested_open_questions": [
+        "How can SAE training objectives incorporate causality to find causally relevant features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse autoencoder training incentivize causally relevant features that rely on attention modules, using methods other than regularization?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 6 Limitations"
+    },
+    {
+      "question": "Does the tradeoff between intervention strength and output coherence in feature interventions reflect a general problem beyond semantic disentanglement?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 4.2"
+    },
+    {
+      "question": "Do the findings on sparse autoencoder sensitivity and lack of causality hold at scale in natural-language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5 Conclusion, Sec. 6 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do latents of sparse autoencoders trained on small transformers trained on formal languages (Dyck-2, prefix expressions, simple English grammar) causally affect model outputs when intervened on?",
+      "status": "corrected",
+      "original_answer": "No. Latents that correlate strongly with grammar variables such as counters and parts of speech show essentially no effect on generations when clamped to different values, so correlation did not imply causal relevance in these settings.",
+      "reason": "The paper says correlated latents 'rarely' have causal impact and that interventions show 'essentially no' or 'any' effect, so the unqualified 'No' overstates the result."
+    },
+    {
+      "question": "Can sparse autoencoders trained on transformers trained on formal languages recover interpretable latents matching variables of the data-generating process such as depth, counters and parts of speech?",
+      "status": "faithful"
+    },
+    {
+      "question": "How sensitive is sparse autoencoder performance to sparsity method, normalization, pre-bias and hidden size when trained on transformers trained on formal languages?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding a causal regularization term based on interpolating between latents of nearby tokens make sparse autoencoder latents causally affect output in transformers trained on a simple English grammar?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "paper_doi": "arXiv:2610.26489",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Comparing intervention effects across sparse autoencoder codes requires a strength control specifying what is held equal, and it is unclear whether different controls (norm matching vs output calibration) yield different conclusions about whether alternative codes preserve the reference intervention's effects.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do total-norm matching and full-output KL calibration, each using one scaling coefficient per input, give different effect gaps for nonnegative least-squares SAE code refits relative to the encoder-based intervention?",
+      "answer": "Full-output KL calibration leaves smaller mean effect gaps than total-norm matching in all five earlier cohorts, confirmed on new Llama inputs, where total-norm loses 11 encoder transfers and calibration loses none. Calibration did not preserve every transfer in the earlier 9B cohort.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma and Llama SAEs",
+        "subject–verb and gender agreement",
+        "NNLS refits",
+        "fixed feature groups"
+      ],
+      "evidence_anchor": "Section 6.2, Figures 1 and 3a",
+      "suggested_open_questions": [
+        "How should intervention strength be controlled when comparing SAE-based interventions?",
+        "Do alternative SAE inference methods preserve the effects of encoder-based interventions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does positionwise norm matching bring SAE refit interventions closer to the encoder-based intervention than whole-patch scaling in subject–verb and gender agreement tasks?",
+      "answer": "Positionwise matching leaves smaller observed mean gaps than total-norm matching in four earlier cohorts and the new cohort, but full-output KL is lower on new Llama inputs. On a 24-input gender subset it is descriptively closest, without a paired interval.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "NNLS refits",
+        "Gemma and Llama",
+        "24-input gender subset descriptive"
+      ],
+      "evidence_anchor": "Section 6.3, Figures 3b and 4a",
+      "suggested_open_questions": [
+        "How should intervention strength be controlled when comparing SAE-based interventions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does excluding the two task-answer tokens from KL calibration change how closely NNLS-refit SAE interventions match the encoder-based intervention's effect?",
+      "answer": "Compared with unscaled refits, answer-excluded calibration reduces mean gaps in subject–verb agreement but increases them in the gender comparison despite successful matching. On new Llama inputs, a post-inspection follow-up, it leaves larger gaps than full-output calibration and loses 2 transfers that full-output calibration preserves.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "NNLS refits",
+        "subject–verb agreement and gender agreement",
+        "follow-up after inspection of the confirmation data"
+      ],
+      "evidence_anchor": "Section 6.4, Figure 4b",
+      "suggested_open_questions": [
+        "How should intervention strength be controlled when comparing SAE-based interventions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does full-output KL calibration reduce effect gaps from the encoder-based intervention for norm-constrained constructed SAE code candidates, and with what matching coverage?",
+      "answer": "On matched inputs calibration reduces mean gaps (9B: 0.752 to 0.028 logit; transfer disagreements 77 to 8), but coverage within the original search range is incomplete in Llama and gender settings. Extending the search range recovers some matches.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "constructed candidates under reconstruction and positionwise norm constraints",
+        "Gemma and Llama",
+        "matched subsets only"
+      ],
+      "evidence_anchor": "Section 6.5, Figure 5",
+      "suggested_open_questions": [
+        "Do alternative SAE inference methods preserve the effects of encoder-based interventions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do intervention comparisons using coefficients fixed before evaluation, rather than calibrated on the evaluated input's own outputs, show the same agreement between alternative SAE codes and the reference intervention?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Selection information"
+    },
+    {
+      "question": "Does agreement with the encoder-based intervention indicate which SAE code better captures the model's linguistic mechanism?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7 and Limitations"
+    },
+    {
+      "question": "Are SAE feature groups specific to their linguistic task at original intervention strengths?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations, Coverage and finite search"
+    },
+    {
+      "question": "Do the strength-control orderings found here hold across other tasks, models, layers, dictionaries and unrestricted generation?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations, Scope and selection"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do total-norm matching and full-output KL calibration, each using one scaling coefficient per input, give different effect gaps for nonnegative least-squares SAE code refits relative to the encoder-based intervention?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does positionwise norm matching bring SAE refit interventions closer to the encoder-based intervention than whole-patch scaling in subject–verb and gender agreement tasks?",
+      "status": "corrected",
+      "original_answer": "Positionwise norm matching leaves smaller observed mean gaps than total-norm matching in four earlier cohorts and the new cohort. On a small 24-input gender subset it is descriptively closest to the encoder intervention, with no paired interval.",
+      "reason": "The answer omits that full-output KL still leaves smaller gaps than positionwise matching on the new Llama inputs, which the question's comparison requires."
+    },
+    {
+      "question": "Does excluding the two task-answer tokens from KL calibration change how closely NNLS-refit SAE interventions match the encoder-based intervention's effect?",
+      "status": "corrected",
+      "original_answer": "Compared with unscaled refits, answer-excluded calibration reduces mean effect gaps in subject–verb agreement but increases them in the gender comparison despite successful KL matching. On new Llama inputs it leaves larger gaps than full-output calibration and loses 2 transfers.",
+      "reason": "The answer drops the paper's hedge that the new Llama result is a follow-up run after inspection of the confirmation results."
+    },
+    {
+      "question": "Does full-output KL calibration reduce effect gaps from the encoder-based intervention for norm-constrained constructed SAE code candidates, and with what matching coverage?",
+      "status": "faithful"
+    }
+  ]
+}

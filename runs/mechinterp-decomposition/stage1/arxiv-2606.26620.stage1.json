@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2606.26620",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Training sparse autoencoders is computationally expensive and open-source SAE suites remain limited, so the authors release a layer-wise suite for the instruction-tuned Qwen3 model family.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How well do JumpReLU sparse autoencoders trained on residual stream, MLP and attention outputs of Qwen3-1.7B reconstruct activations and recover model performance across layers, dictionary sizes and sparsity levels?",
+      "answer": "Overall, residual stream and MLP SAEs recover model performance better than attention SAEs, with a non-monotonic dip in layers 2–4. Variance explained stays substantial across layers, and higher sparsity generally improves loss recovery while only limitedly affecting variance explained.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-1.7B instruction-tuned",
+        "dictionary sizes 16K and 65K",
+        "L0 of 80 and 160",
+        "FineWeb-Edu"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 3-5; Appendix A",
+      "suggested_open_questions": [
+        "How do sparsity-fidelity trade-offs of SAEs vary across layers, components and dictionary sizes?",
+        "How can SAEs be trained and evaluated at scale on open language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a single SAE feature, used as a steering direction in the residual stream, causally induce refusal in instruction-tuned Qwen3-1.7B and Qwen3-4B on both harmful and harmless prompts?",
+      "answer": "Steering along one identified refusal feature raised refusal rates on unsafe prompts above no-steering and random-feature baselines on all three datasets, but transfer was weaker on WildGuard. Random-feature steering collapsed refusal toward zero.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-1.7B and Qwen3-4B instruction-tuned",
+        "XSTest, WildGuard and a mixed harmful/harmless dataset",
+        "refusal indicator score"
+      ],
+      "evidence_anchor": "Section 5.5, Table 2",
+      "suggested_open_questions": [
+        "Can SAE features be used to steer language model behavior causally?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a full layer-wise suite of SAEs across residual stream, MLP and attention sites be trained for the Qwen3 instruction-tuned models using JumpReLU on FineWeb-Edu activations?",
+      "answer": "The authors trained SAEs at all three sites for every layer of Qwen3-1.7B and Qwen3-4B, plus a subset of Qwen3-8B residual layers, using consistent hyperparameters, and state they will release them in the coming months. Qwen3-8B is not systematically evaluated.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Qwen3-1.7B, 4B and 8B instruction-tuned",
+        "JumpReLU SAEs"
+      ],
+      "evidence_anchor": "Sections 1 and 3",
+      "suggested_open_questions": [
+        "How can open SAE resources be made available across more model families?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the SAE features support broader interpretability evaluations such as automated feature labeling, causal circuit discovery and downstream task-level analyses?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Why does refusal steering with a single SAE feature transfer less well on WildGuard than on other datasets?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.5"
+    },
+    {
+      "question": "Does SAE feature steering generalize to behaviors other than refusal, such as other safety-relevant behaviors or reasoning phenomena?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Do the findings extend to larger Qwen models, other instruction-tuned families and more diverse training corpora, including full evaluation on Qwen3-8B?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How well do JumpReLU sparse autoencoders trained on residual stream, MLP and attention outputs of Qwen3-1.7B reconstruct activations and recover model performance across layers, dictionary sizes and sparsity levels?",
+      "status": "corrected",
+      "original_answer": "Residual stream and MLP SAEs recover model performance better than attention SAEs, with a dip in layers 2–4. Fraction of variance explained stays substantial throughout. Higher L0 improves loss recovery but only weakly affects variance explained. Qwen3-4B is evaluated in the appendix.",
+      "reason": "The paper says 'overall' and 'generally' and calls the layer pattern non-monotonic, and the answer drops these hedges while stating the L0 effects as unqualified."
+    },
+    {
+      "question": "Can a single SAE feature, used as a steering direction in the residual stream, causally induce refusal in instruction-tuned Qwen3-1.7B and Qwen3-4B on both harmful and harmless prompts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a full layer-wise suite of SAEs across residual stream, MLP and attention sites be trained for the Qwen3 instruction-tuned models using JumpReLU on FineWeb-Edu activations?",
+      "status": "corrected",
+      "original_answer": "The authors trained SAEs at all three sites for every layer of Qwen3-1.7B and Qwen3-4B, plus a subset of Qwen3-8B residual layers, with consistent hyperparameters, and report releasing them. Qwen3-8B is not systematically evaluated.",
+      "reason": "The paper only says the code and weights 'will be released in the coming months', so 'report releasing them' overstates the release status."
+    }
+  ]
+}

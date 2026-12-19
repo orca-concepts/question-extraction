@@ -1,0 +1,102 @@
+{
+  "paper_doi": "arXiv:2504.02821",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The lack of a neuron-level metric for evaluating sparse autoencoders in vision-language models hinders their practicality as an interpretation and control tool.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders trained on vision-language model activations yield more monosemantic neurons than the original model neurons, and how do width and sparsity affect this?",
+      "answer": "Sparse autoencoder neurons have higher monosemanticity than original neurons across CLIP layers and other encoders, even at equal width. Top neuron scores keep rising with expansion, but overall scores peak near 4x; stricter sparsity helps at a reconstruction cost.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP, SigLIP, AIMv2, WebSSL vision encoders",
+        "BatchTopK and Matryoshka SAEs",
+        "ImageNet-trained"
+      ],
+      "evidence_anchor": "Section 4.2.2, Table 1, Figure 5",
+      "suggested_open_questions": [
+        "Do sparse autoencoders recover interpretable, monosemantic features in vision models?",
+        "How should sparse autoencoder quality be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can neuron-level monosemanticity of image-activated neurons be measured with an activation-weighted pairwise image-embedding similarity score that agrees with human judgments?",
+      "answer": "Such a score agreed with majority human judgments of which of two image sets is more monosemantic in 82.8% of cases, rising from about 57% for small score differences to 100% for large differences, in a Mechanical Turk study of 1000 questions.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Mechanical Turk user study, 1000 questions, 71 users",
+        "image similarity measured with DINOv2 embeddings"
+      ],
+      "evidence_anchor": "Section 3.2, Section 4.2.1, Figure 4",
+      "suggested_open_questions": [
+        "How can monosemanticity of neurons be measured quantitatively in a way aligned with human perception?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can intervening on a single sparse autoencoder neuron in a CLIP vision encoder steer the outputs of a multimodal LLM such as LLaVA to insert or suppress a concept?",
+      "answer": "Yes: sparse autoencoder interventions inserted or suppressed concepts in LLaVA-1.5 without changing the language model. Compared with Difference-in-Means they better preserved prompt adherence and unrelated content, with similar or slightly lower concept insertion rate, judged by an LLM.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-1.5-7b",
+        "CLIP ViT-L layer 22 SAE with 64x expansion",
+        "100 neurons, LLM-as-judge evaluation"
+      ],
+      "evidence_anchor": "Section 4.3, Table 2, Table 3, Figures 6-7",
+      "suggested_open_questions": [
+        "Can sparse autoencoder features be used to steer model behavior?",
+        "How can multimodal model outputs be controlled through vision encoder interventions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can a neuron-level monosemanticity metric based on activation-weighted similarity be adapted to text representations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusion"
+    },
+    {
+      "question": "How do specialized low-level and broad high-level concepts interact within learned representations of vision-language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusion"
+    },
+    {
+      "question": "Why do highly monosemantic sparse autoencoder neurons sometimes produce imprecise steering effects in multimodal LLMs, such as a golden retriever neuron triggering any dog-related output?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders trained on vision-language model activations yield more monosemantic neurons than the original model neurons, and how do width and sparsity affect this?",
+      "status": "corrected",
+      "original_answer": "Sparse autoencoder neurons have much higher monosemanticity scores than original neurons across CLIP layers and other vision encoders, even at equal width. Scores rise with expansion up to about 4x then decline; stricter sparsity helps but lowers reconstruction; Matryoshka variants score higher.",
+      "reason": "The paper says scores decline after about 4x only for the distribution of neurons in the last layer, while the highest-scoring neuron keeps increasing with expansion factor."
+    },
+    {
+      "question": "Can neuron-level monosemanticity of image-activated neurons be measured with an activation-weighted pairwise image-embedding similarity score that agrees with human judgments?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can intervening on a single sparse autoencoder neuron in a CLIP vision encoder steer the outputs of a multimodal LLM such as LLaVA to insert or suppress a concept?",
+      "status": "faithful"
+    }
+  ]
+}

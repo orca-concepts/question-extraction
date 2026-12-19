@@ -1,0 +1,238 @@
+{
+  "paper_doi": "arXiv:2610.20748",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Activation-based decompositions do not explain how a network's parameters and nonlinearities perform computations, so the paper seeks a parameter decomposition that is simple, minimal and mechanistically faithful for language models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a small transformer language model's parameters be decomposed into simple subcomponents, few of them active per input, that preserve output even when the other subcomponents are ablated, including adversarially?",
+      "answer": "Yes, for one 4-layer, 67M-parameter model. About 2% of alive subcomponents are active per position, and masked-model loss is 2.72–3.02 against 2.71 for the target. It is somewhat robust to about 20 adversarial steps but clearly not robust at 160 or more.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "4-layer 67M-parameter decoder-only transformer",
+        "trained on the Pile",
+        "adversarial parameter decomposition"
+      ],
+      "evidence_anchor": "Sections 2, 3.1-3.2, Tables 2-4, Appendix A.3-A.4, Section B.4",
+      "suggested_open_questions": [
+        "How can neural network parameters be decomposed into mechanistically faithful components?",
+        "How can mechanistic faithfulness of a decomposition be ensured and measured?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does parameter decomposition give a better sparsity-reconstruction tradeoff, more robustness to training-evaluation mismatch, and comparable interpretability versus per-layer and cross-layer transcoders on a 4-layer language model?",
+      "answer": "Against locally trained transcoders it reached lower cross-entropy degradation at equal sparsity under three sparsity measures. Under matched end-to-end objectives that dominance disappears, but it stays stable across evaluation protocols where transcoders degrade 3–20×. Intruder-detection interpretability is competitive after thresholding.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "4-layer 67M-parameter transformer",
+        "MLP layers replaced simultaneously",
+        "BatchTopK transcoders"
+      ],
+      "evidence_anchor": "Sections 3.3-3.4, Figures 4 and 6, Appendix B.1",
+      "suggested_open_questions": [
+        "How do parameter-based decompositions compare with activation-based decompositions such as transcoders?",
+        "How can the quality of interpretability decompositions be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does parameter decomposition avoid feature splitting as the number of available subcomponents grows, unlike per-layer and cross-layer transcoders?",
+      "answer": "The number of alive subcomponents stayed flat at roughly 6,500–7,000 when capacity grew 8-fold. Transcoder dictionaries scaled roughly linearly, and decoder-vector matching showed far more splitting in them (57% versus 2.7%). Reconstruction and sparsity stayed roughly constant.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "4-layer 67M-parameter transformer",
+        "capacity 0.5x-4x",
+        "4k and 32k transcoder dictionaries"
+      ],
+      "evidence_anchor": "Section 3.5, Figure 7, Appendix B.2",
+      "suggested_open_questions": [
+        "How can feature splitting in dictionary learning be avoided?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can parameter subcomponents decompose attention-layer computations that are distributed across multiple attention heads into interpretable functional units?",
+      "answer": "In one layer of a small transformer, query, key, value and output subcomponents had interpretable roles and nonzero weight norm across several heads. Ablations suggested previous-token behavior is implemented across heads, and interaction analyses suggested the same for syntax-boundary movement.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "attention layer 1 of a 4-layer transformer",
+        "previous-token, syntax-boundary and existential/expletive-construction behaviors"
+      ],
+      "evidence_anchor": "Section 4, Figures 8-23, Appendix B.5-B.9",
+      "suggested_open_questions": [
+        "How can attention computations distributed across heads be decomposed and interpreted?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can gradient-attribution graphs over parameter subcomponents trace circuits behind specific language model behaviors, and is adversarial ablation needed for such graphs to be faithful?",
+      "answer": "Attribution graphs for pronoun prediction and bracket closing revealed multi-layer pathways. Graphs pruned without adversarial ablation were much smaller but collapsed under adversarial masking, so they were unfaithful; adversarially pruned graphs were larger and still incomplete.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "4-layer 67M-parameter transformer",
+        "two prompt case studies",
+        "gradient attributions with stop-gradients"
+      ],
+      "evidence_anchor": "Section 5, Figures 24-31",
+      "suggested_open_questions": [
+        "How can circuits be traced through decomposed model components?",
+        "How should circuit subnetworks be pruned to remain mechanistically faithful?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can editing a single parameter subcomponent make a language model predict surprised-face emoticons with fewer off-target effects than LoRA adapters?",
+      "answer": "Rewriting one subcomponent's output direction raised the target token's probability predictably. LoRAs trained on 10 examples outperformed it on nearby tokens but not globally, and LoRAs trained on 947 examples beat it on both; the task was cherry-picked.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "emoticon completion",
+        "layer 2 MLP down-projection",
+        "4-layer transformer",
+        "proof of concept"
+      ],
+      "evidence_anchor": "Section 6, Figures 32-33",
+      "suggested_open_questions": [
+        "Can understanding of model parameters be used to make precise, interpretable model edits?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do independently trained parameter decompositions with different random seeds converge on similar subcomponents, compared with transcoder latents?",
+      "answer": "Cross-seed similarity of subcomponent vectors (about 0.48–0.52) was well above initialization and similar to end-to-end transcoders, but far below locally trained transcoders. The authors are unsure it indicates a unique ground-truth set of mechanisms.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "5 seeds",
+        "4-layer transformer",
+        "mean max cosine similarity"
+      ],
+      "evidence_anchor": "Appendix B.3, Table 11",
+      "suggested_open_questions": [
+        "Is there a unique set of ground-truth mechanisms that decomposition methods should find?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are nonlinear interactions between parameter subcomponents at MLP neurons sparse enough to make computational graphs of decomposed language models tractable?",
+      "answer": "A crude overlap measure on MLP up-projection subcomponents found most pairs interact weakly, with strong interactions concentrated within clusters or a few highly interacting subcomponents. The authors call this very preliminary; layer 1 showed particularly many interactions.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "MLP up-projection subcomponents",
+        "4-layer transformer",
+        "preliminary measure"
+      ],
+      "evidence_anchor": "Appendix B.11, Figures 40-47",
+      "suggested_open_questions": [
+        "How can nonlinear interactions between model components be characterized to obtain full computational graphs?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How much adversarial robustness must a parameter decomposition have for local explanations on individual inputs to aggregate into faithful global descriptions of a network?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.3"
+    },
+    {
+      "question": "How can the functional relationships between subcomponents at nonlinearities be characterized to give full computational graphs rather than attribution graphs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.2, Appendix B.11"
+    },
+    {
+      "question": "What principled, general-purpose measure of the computational simplicity of a parameter subcomponent can replace rank and frequency proxies?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.4"
+    },
+    {
+      "question": "Does the decomposition approach scale to larger language models and to non-language models such as vision, multimodal and biological models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7.5"
+    },
+    {
+      "question": "Do parameter subcomponents interact across attention layers to form structures like virtual attention heads?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.6.5"
+    },
+    {
+      "question": "Can projecting parameter gradients onto decomposition subcomponents reveal what individual training or finetuning steps teach a model?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.5"
+    },
+    {
+      "question": "Would a stronger adversarial sampler or a better causal importance function improve decomposition robustness?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7.5"
+    },
+    {
+      "question": "Could automated interpretability methods trace information flow through many more prompts and graph paths to build a fuller picture of how a model computes outputs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a small transformer language model's parameters be decomposed into simple subcomponents, few of them active per input, that preserve output even when the other subcomponents are ablated, including adversarially?",
+      "status": "corrected",
+      "original_answer": "Yes, for one 4-layer, 67M-parameter model. About 2% of alive subcomponents are active per position, and masked-model loss is 2.72–3.02 against 2.71 for the target. Robustness holds to about 20 adversarial steps but fails at 160 or more.",
+      "reason": "The paper calls the decomposition only 'somewhat robust' at about 20 steps, so 'holds' overstates it."
+    },
+    {
+      "question": "Does parameter decomposition give a better sparsity-reconstruction tradeoff, more robustness to training-evaluation mismatch, and comparable interpretability versus per-layer and cross-layer transcoders on a 4-layer language model?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does parameter decomposition avoid feature splitting as the number of available subcomponents grows, unlike per-layer and cross-layer transcoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can parameter subcomponents decompose attention-layer computations that are distributed across multiple attention heads into interpretable functional units?",
+      "status": "corrected",
+      "original_answer": "In one layer of a small transformer, query, key, value and output subcomponents had interpretable roles and nonzero weight norm across several heads. Ablations and interaction analyses showed previous-token and syntax-boundary behaviors implemented across heads.",
+      "reason": "Ablations were only run for previous-token behavior, and the syntax-boundary distribution across heads is an interpretive suggestion rather than a shown result."
+    },
+    {
+      "question": "Can gradient-attribution graphs over parameter subcomponents trace circuits behind specific language model behaviors, and is adversarial ablation needed for such graphs to be faithful?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can editing a single parameter subcomponent make a language model predict surprised-face emoticons with fewer off-target effects than LoRA adapters?",
+      "status": "corrected",
+      "original_answer": "Rewriting one subcomponent's output direction raised the target token's probability predictably. LoRAs trained on 10 examples matched it on nearby tokens but not globally, and LoRAs trained on 947 examples beat it on both; the task was cherry-picked.",
+      "reason": "The paper says the 10-example LoRAs outperformed the manual edit on the surrounding-token metric, not that they merely matched it."
+    },
+    {
+      "question": "Do independently trained parameter decompositions with different random seeds converge on similar subcomponents, compared with transcoder latents?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are nonlinear interactions between parameter subcomponents at MLP neurons sparse enough to make computational graphs of decomposed language models tractable?",
+      "status": "faithful"
+    }
+  ]
+}

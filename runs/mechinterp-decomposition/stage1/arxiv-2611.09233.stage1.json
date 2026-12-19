@@ -1,0 +1,115 @@
+{
+  "paper_doi": "arXiv:2611.09233",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Training cross-layer transcoders effectively and efficiently is hard, because sparsity control is indirect or rigid across layers whose reconstruction difficulty differs widely.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does selecting one pooled top-K of latents across all layers reconstruct MLP outputs better than JumpReLU or per-layer and batch-wise TopK in cross-layer transcoders on Qwen3-8B-Base?",
+      "answer": "Yes. Pooled cross-layer TopK gave lower fraction of variance unexplained (27.07%) than per-layer TopK (27.64%) at equal budget and JumpReLU (32.17%) with 20% fewer latents. It shifts budget to hard intermediate layers; batch-wise TopK drops at inference.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-8B-Base",
+        "cross-layer transcoders",
+        "latent size 32,768",
+        "360 active latents per token"
+      ],
+      "evidence_anchor": "Sections 4.2-4.3, Table 1, Figure 2",
+      "suggested_open_questions": [
+        "How can sparse dictionaries for LLM activations be trained to better trade off sparsity and reconstruction?",
+        "How should sparsity budgets be allocated across layers in cross-layer transcoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does better reconstruction in cross-layer transcoders yield more complete attribution graphs, as measured by replacement and completeness scores, on Qwen3-8B-Base?",
+      "answer": "Yes, on 100 prompts the pooled TopK transcoder had the highest replacement (0.617) and completeness (0.902) scores, above per-layer TopK and above JumpReLU despite 20% fewer active latents. This suggests the gain comes from reconstruction, not budget.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-8B-Base",
+        "100 prompts",
+        "attribution graphs"
+      ],
+      "evidence_anchor": "Section 4.4, Table 2",
+      "suggested_open_questions": [
+        "How does transcoder reconstruction quality affect the faithfulness and completeness of circuit tracing?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a fixed per-token sparsity budget in cross-layer transcoders enable sparse decoding that speeds up tensor-parallel training?",
+      "answer": "In the authors' tensor-parallel setup on 128 GPUs at k=10, sparse decoding with a fused embedding-bag kernel cut compute time by 65% and communication by 67%, a 2.9× per-step speedup over latent-sharded decoding.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "128 GPUs",
+        "tensor-parallel training",
+        "10 latents per layer",
+        "batch size 8192"
+      ],
+      "evidence_anchor": "Section 4.5, Table 3, Figure 3",
+      "suggested_open_questions": [
+        "How can training of large cross-layer transcoders be made computationally efficient?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does reconstruction error of cross-layer transcoders with exact sparsity scale with latent size and per-layer sparsity budget?",
+      "answer": "Overall fraction of variance unexplained followed power laws, roughly latent size to the -0.16 and per-layer budget to the -0.13, over latent sizes 8k–32k and budgets 5–20. Exponents resemble those fit for TopK sparse autoencoders.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-8B-Base",
+        "latent size 8,192–32,768",
+        "budget 5–20 per layer"
+      ],
+      "evidence_anchor": "Section 4.6, Figure 4",
+      "suggested_open_questions": [
+        "What scaling laws govern sparse dictionary learning for LLM interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the pooled cross-layer TopK approach remain effective for cross-layer transcoders with substantially larger latent sizes?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does selecting one pooled top-K of latents across all layers reconstruct MLP outputs better than JumpReLU or per-layer and batch-wise TopK in cross-layer transcoders on Qwen3-8B-Base?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does better reconstruction in cross-layer transcoders yield more complete attribution graphs, as measured by replacement and completeness scores, on Qwen3-8B-Base?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a fixed per-token sparsity budget in cross-layer transcoders enable sparse decoding that speeds up tensor-parallel training?",
+      "status": "corrected",
+      "original_answer": "Yes. On 128 GPUs, sparse decoding with a fused embedding-bag kernel cut compute time by 65% and communication by 67%, giving a 2.9× speedup per training step over latent-sharded dense decoding.",
+      "reason": "The paper reports the 2.9× speedup only for its own setup (128 GPUs, k=10, B=8192), so that condition needs to be restored."
+    },
+    {
+      "question": "How does reconstruction error of cross-layer transcoders with exact sparsity scale with latent size and per-layer sparsity budget?",
+      "status": "faithful"
+    }
+  ]
+}

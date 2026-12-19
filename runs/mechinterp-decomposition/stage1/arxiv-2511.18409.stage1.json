@@ -1,0 +1,84 @@
+{
+  "paper_doi": "arXiv:2511.18409",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Progress in mechanistic interpretability is hard to measure because emerging methods lack a standardized, reproducible way to be compared, which the shared task addresses using the Mechanistic Interpretability Benchmark.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do ensembling and edge-selection regularization improve circuit localization over baseline attribution-patching methods on the Mechanistic Interpretability Benchmark's private test sets?",
+      "answer": "Submitted methods (ensembles of edge-attribution scores, and bootstrapped sign-filtering with positive/negative ratio selection and integer linear programming) matched or beat strong baselines. Edge-selection gave the best circuit-model distance and hybrid ensembling the best circuit performance ratio; no method won on both metrics.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "circuit localization",
+        "GPT-2, Qwen-2.5, Gemma-2, Llama-3.1",
+        "IOI, arithmetic, MCQA, ARC",
+        "private test sets"
+      ],
+      "evidence_anchor": "Section 3.4, Tables 2 and 3",
+      "suggested_open_questions": [
+        "How can circuit discovery methods be made more faithful and reliable?",
+        "How can progress in mechanistic interpretability be measured with standardized benchmarks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do non-linear or orthogonal-with-tanh featurizers trained with distributed alignment search improve causal variable localization over linear baselines on language model benchmark tasks?",
+      "answer": "Both submitted featurizers, an orthogonal tanh variant and an MLP-based non-linear one, achieved faithfulness gains over distributed alignment search on the reported tasks and models, with comparable results. Only one team submitted, and Table 4 covers only some task-model combinations.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "causal variable localization",
+        "RAVEL, arithmetic, MCQA",
+        "Gemma-2, Llama-3.1, Qwen-2.5",
+        "single submitting team"
+      ],
+      "evidence_anchor": "Section 4.4, Table 4",
+      "suggested_open_questions": [
+        "How can interpretable features of model activations be identified that correspond to causal variables?",
+        "How can we ensure learned featurizers capture variables the model actually uses?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "When and why does each circuit discovery method succeed, based on detailed comparisons across finer-grained distributions of inputs?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.4"
+    },
+    {
+      "question": "How do circuit discovery methods compare in compute and runtime requirements when achieving similar faithfulness?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.4"
+    },
+    {
+      "question": "Do features learned by highly expressive non-linear featurizers correspond to variables the language model actually uses, rather than the featurizer learning the causal variable itself?",
+      "kind": "explicit",
+      "evidence_anchor": "Sections 4.3 and 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do ensembling and edge-selection regularization improve circuit localization over baseline attribution-patching methods on the Mechanistic Interpretability Benchmark's private test sets?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do non-linear or orthogonal-with-tanh featurizers trained with distributed alignment search improve causal variable localization over linear baselines on language model benchmark tasks?",
+      "status": "corrected",
+      "original_answer": "Both submitted featurizers achieved significant faithfulness gains over distributed alignment search across tasks and models tested, with the simple tanh-based orthogonal variant performing comparably to the MLP-based non-linear one. Only one team submitted, and only some tasks and models were covered.",
+      "reason": "The paper says the gains hold 'across tasks and models', but Table 4 reports the new featurizers only for some task-model pairs (e.g., Llama-3.1 and Qwen-2.5, not Gemma-2 or ARC), so the answer needs that scope restored."
+    }
+  ]
+}

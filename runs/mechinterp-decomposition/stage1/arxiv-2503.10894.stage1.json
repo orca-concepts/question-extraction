@@ -1,0 +1,118 @@
+{
+  "paper_doi": "arXiv:2503.10894",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Methods that learn features mediating concepts in language models require a brute-force search over hidden-representation locations, which blocks automating interpretability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a hypernetwork that selects token positions and a linear subspace outperform fixed-token distributed alignment search at disentangling entity attributes on the RAVEL benchmark in Llama3-8B?",
+      "answer": "Yes. The hypernetwork beat the prior multi-task baseline on every entity domain at layer 15 and across layers for cities, with the best average disentangle score (84.7 vs 76.0) from per-domain asymmetric training. Training on all domains at once scored lower, and the symmetric variant lower still.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama3-8B",
+        "RAVEL benchmark",
+        "five entity domains",
+        "layers 10-15"
+      ],
+      "evidence_anchor": "Section 4, Results, main results table and layer-sweep figure; Section 4.2",
+      "suggested_open_questions": [
+        "How can the search for features that mediate concepts be automated?",
+        "How can concept localization in language models be made scalable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which token positions in base and counterfactual prompts does a learned intervention-site selector choose at shallow, middle and deep layers of Llama3-8B for city attributes?",
+      "answer": "Counterfactual selection consistently falls on entity tokens. Base selection is erratic early, favors entity tokens mid-network, and often lands on JSON syntax tokens deep in the network. Across the main model, multiple tokens were selected 53% of the time.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama3-8B",
+        "city domain",
+        "layers 7, 15, 29"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 4; Section 4.2 (multiple-token alignment, asymmetric variant, Figure 8)",
+      "suggested_open_questions": [
+        "Where in a language model are entity attributes stored?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do learned Householder vectors from a hypernetwork form separate clusters per entity attribute in Llama3-8B?",
+      "answer": "Householder vectors for the same attribute cluster more tightly and have higher cosine similarity than vectors for different attributes, though all vectors within an entity type are broadly similar. This is consistent with attributes occupying different subspaces.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama3-8B",
+        "city domain"
+      ],
+      "evidence_anchor": "Section 4.2, Householder vectors analysis, PCA and cosine similarity figures",
+      "suggested_open_questions": [
+        "How are different attributes of an entity represented in distinct subspaces of hidden states?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the sparsity loss on token alignment keep a supervised hypernetwork interpretability method from exploiting soft weighted interventions rather than finding faithful one-to-one interventions?",
+      "answer": "Without sparsity loss, the method aligns one token to many base tokens; with too much, it blends many hidden states. Both reach high disentangle scores under weighted interventions but fail under one-to-one evaluation, so intermediate sparsity is needed.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama3-8B",
+        "occupation domain example",
+        "RAVEL"
+      ],
+      "evidence_anchor": "Section 4.2, sparsity loss discussion and Figure 7",
+      "suggested_open_questions": [
+        "How can supervised interpretability methods be prevented from injecting information into the model they interpret?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can supervised interpretability methods balance uncovering latent causal structure against the risk of steering or editing the target model?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Can concepts mediated by non-linear features be localized by a hypernetwork-based method?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a hypernetwork that selects token positions and a linear subspace outperform fixed-token distributed alignment search at disentangling entity attributes on the RAVEL benchmark in Llama3-8B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which token positions in base and counterfactual prompts does a learned intervention-site selector choose at shallow, middle and deep layers of Llama3-8B for city attributes?",
+      "status": "corrected",
+      "original_answer": "Counterfactual selection consistently falls on entity tokens at all layers. Base selection is erratic at early layers, favors entity tokens at middle layers, and at deep layers often lands on JSON syntax tokens. Multiple tokens were selected in 53% of cases.",
+      "reason": "The 53% multiple-token figure is a general statistic for the main HyperDAS model, not a result specific to city attributes or the shallow, middle and deep layers."
+    },
+    {
+      "question": "Do learned Householder vectors from a hypernetwork form separate clusters per entity attribute in Llama3-8B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the sparsity loss on token alignment keep a supervised hypernetwork interpretability method from exploiting soft weighted interventions rather than finding faithful one-to-one interventions?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "paper_doi": "arXiv:2606.11722",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear what statistical structure distinguishes interpretable directions in language-model activations and whether that structure can be used directly for feature discovery without training a sparse dictionary.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can interpretable directions be discovered in LLM residual-stream activations by directly searching for non-Gaussian directions with ICA, and does greater non-Gaussianity go with greater interpretability?",
+      "answer": "Yes. ICA finds the most heavy-tailed directions, and about 86% of sampled components were labeled with high confidence. Higher kurtosis tracks automated interpretability in Qwen 3.5 9B Base (Spearman 0.45), and human confidence rises across kurtosis bins.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "Gemma 2 2B",
+        "Qwen 3.5 9B Base",
+        "residual stream",
+        "natural text"
+      ],
+      "evidence_anchor": "Sections 2.1, 2.2.1, 2.2.3; Figures 3, 5, 6",
+      "suggested_open_questions": [
+        "What statistical properties distinguish interpretable directions in model activations?",
+        "How can interpretable features be discovered without training sparse dictionaries?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are SAE decoder directions more non-Gaussian than random or PCA directions in residual-stream activations of language models?",
+      "answer": "Yes. Projections onto SAE decoder directions have substantially higher excess kurtosis than random or PCA directions across the three models and layers tested, though SAEs are trained for sparse reconstruction rather than non-Gaussianity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "public SAEs",
+        "GPT-2 Small",
+        "Gemma 2 2B",
+        "Qwen 3.5 9B Base"
+      ],
+      "evidence_anchor": "Section 2.1, Figure 3; Figure 1",
+      "suggested_open_questions": [
+        "What statistical properties distinguish interpretable directions in model activations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does evaluating only the positive tail of arbitrarily signed ICA components understate their automated interpretability relative to SAE features?",
+      "answer": "Yes. Reproducing the earlier Pythia 70M comparison gave the reported gap, but selecting each component's tail by skewness closed much of it. Sign-corrected ICA was also competitive with the public SAE on Qwen 3.5 9B Base.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Huben et al. (2024) reported low automated interpretability for ICA compared with SAEs, using only the positive tail of each component.",
+      "scope": [
+        "Pythia 70M",
+        "Qwen 3.5 9B Base",
+        "automated interpretability scoring"
+      ],
+      "evidence_anchor": "Section 2.2.2, Figure 4",
+      "suggested_open_questions": [
+        "How can interpretability of learned features be evaluated faithfully?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can ICA be fitted to LLM residual-stream activations efficiently, with less memory than matched SAEs, using GPU-parallel FastICA and convergence monitoring based on non-Gaussianity?",
+      "answer": "Yes. With one million activations per layer on a single NVIDIA GB10 GPU, fitting takes under one minute for GPT-2 Small, about 5.5 minutes for Gemma 2 2B and 12–13 minutes for Qwen 3.5 9B Base. The bases use 7–43 times less parameter memory than matched SAEs.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 Small",
+        "Gemma 2 2B",
+        "Qwen 3.5 9B Base",
+        "single GPU"
+      ],
+      "evidence_anchor": "Section 2.1; Appendix B",
+      "suggested_open_questions": [
+        "How can feature discovery in language models be made cheaper than training sparse dictionaries?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are ICA coordinates competitive with public SAEs for sparse reconstruction, sparse concept probing, targeted probe perturbation and causal intervention in language models?",
+      "answer": "Largely yes. ICA beats PCA and random bases and approaches SAE reconstruction, matches or beats SAEs in sparse probing, gets higher targeted probe perturbation scores, and scores highest on the RAVEL Disentangle metric on Gemma 2 2B layer 12.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "Gemma 2 2B",
+        "Qwen 3.5 9B Base",
+        "SAEBench",
+        "RAVEL on Gemma 2 2B layer 12"
+      ],
+      "evidence_anchor": "Section 2.3, Figures 7-10",
+      "suggested_open_questions": [
+        "How do non-sparse-dictionary feature bases compare with SAEs on downstream tasks?",
+        "How can learned features be used for causal control of model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can interpretable directions be discovered in LLM residual-stream activations by directly searching for non-Gaussian directions with ICA, and does greater non-Gaussianity go with greater interpretability?",
+      "status": "corrected",
+      "original_answer": "Yes. ICA recovers the most heavy-tailed directions, and in human audits about 86% of sampled components were labeled with high confidence. Higher excess kurtosis is positively associated with human confidence and automated interpretability (Spearman 0.45 across components) in GPT-2 Small, Gemma 2 2B and Qwen 3.5 9B Base.",
+      "reason": "The Spearman 0.45 comes only from automated interpretability scores for Qwen 3.5 9B Base at iteration 50, not from human confidence across all three models, which the paper shows only by kurtosis bins."
+    },
+    {
+      "question": "Are SAE decoder directions more non-Gaussian than random or PCA directions in residual-stream activations of language models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does evaluating only the positive tail of arbitrarily signed ICA components understate their automated interpretability relative to SAE features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can ICA be fitted to LLM residual-stream activations efficiently, with less memory than matched SAEs, using GPU-parallel FastICA and convergence monitoring based on non-Gaussianity?",
+      "status": "corrected",
+      "original_answer": "Yes. With one million activations per layer, fitting takes under one minute for GPT-2 Small, about 5.5 minutes for Gemma 2 2B and 12–13 minutes for Qwen 3.5 9B Base. The bases use 7–43 times less parameter memory than matched SAEs.",
+      "reason": "The timings were measured on a single NVIDIA GB10 GPU, a condition the answer omitted."
+    },
+    {
+      "question": "Are ICA coordinates competitive with public SAEs for sparse reconstruction, sparse concept probing, targeted probe perturbation and causal intervention in language models?",
+      "status": "faithful"
+    }
+  ]
+}

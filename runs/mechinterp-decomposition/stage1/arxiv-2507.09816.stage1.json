@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2507.09816",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Theoretical constructions for computation in superposition and compressed computation exist, but it is unknown whether such circuits are actually learned by trained networks and what form they take.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "What circuit does a one-hidden-layer ReLU network with linear readout learn when trained to compute all pairwise ANDs of sparse boolean inputs under a restricted neuron budget?",
+      "answer": "Training finds a dense circuit with binary-valued weights, where every neuron contributes to every output, rather than the sparse theoretical construction. It is used when inputs are sufficiently sparse, and at higher sparsity the model prefers degenerate additive solutions.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy model",
+        "100 inputs, 3-sparse by default",
+        "one ReLU layer plus linear readout",
+        "hidden dimension varied"
+      ],
+      "evidence_anchor": "Section 5, 5.1, 5.2; Figures 2-6",
+      "suggested_open_questions": [
+        "What kinds of circuits do trained networks actually learn for computation in superposition?",
+        "Are circuits in neural networks sparse or dense?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why would a dense binary-weighted circuit be learned in preference to a sparse theoretical construction for pairwise AND in a one-layer ReLU network, and how do their errors compare?",
+      "answer": "An approximate analysis shows the dense circuit has readout variance of order s²/d versus s/(√d·log²m) for the sparse construction, so it is more accurate when sparsity s grows slower than √d/log²m. Weight decay also favors dense circuits. The argument relies on unproved approximations.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "one-layer ReLU toy model",
+        "sparse boolean inputs"
+      ],
+      "evidence_anchor": "Section 6.2",
+      "suggested_open_questions": [
+        "Why do trained networks prefer dense circuits over sparse theoretical constructions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a neuron population with two-valued random weights compute AND, other boolean operations, and multi-input boolean functions through a linear readout?",
+      "answer": "Neurons split into four classes by their weights on a pair of inputs, and a linear combination of the classes approximately reproduces AND, with noise from other inputs. Other truth tables follow by changing the readout, but error grows quickly with more inputs.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "one-layer ReLU network",
+        "boolean operations"
+      ],
+      "evidence_anchor": "Section 6.1; Table 1; Appendix A.2",
+      "suggested_open_questions": [
+        "How can circuits computing in superposition be analytically described and interpreted?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What determines the particular upper weight, lower weight and connection probability values that the dense binary-weighted circuit settles on?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Over what full range of input sparsity and hidden dimension does the learned dense circuit appear in trained models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Do the approximations used in the analysis of the dense circuit's error hold under rigorous theoretical or empirical verification?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "What circuit does a one-hidden-layer ReLU network with linear readout learn when trained to compute all pairwise ANDs of sparse boolean inputs under a restricted neuron budget?",
+      "status": "faithful"
+    },
+    {
+      "question": "Why would a dense binary-weighted circuit be learned in preference to a sparse theoretical construction for pairwise AND in a one-layer ReLU network, and how do their errors compare?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a neuron population with two-valued random weights compute AND, other boolean operations, and multi-input boolean functions through a linear readout?",
+      "status": "corrected",
+      "original_answer": "Neurons split into four classes by their weights on a pair of inputs, and a linear combination of the classes reproduces AND. Other truth tables follow by changing the readout, and three inputs use eight classes, though error grows quickly with the number of inputs.",
+      "reason": "The paper's AND truth tables are approximate because of interference from other inputs, and the three-input eight-class case is only a possibility the paper raises, not a demonstrated result."
+    }
+  ]
+}

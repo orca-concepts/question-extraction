@@ -1,0 +1,114 @@
+{
+  "paper_doi": "arXiv:2606.28548",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Per-token SAE features scale linearly with context length and mix high-level characteristics with token-level detail, making long transcripts and attribution graphs hard to analyze.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do SAE features trained on turn-averaged activations describe the high-level characteristics of a conversation turn more completely than per-token SAE features, as judged by an LLM and by embedding similarity?",
+      "answer": "Turn-averaged features gave the best coverage in pairwise, five-way and embedding evaluations, while per-token max-pooled features were best at discriminating turns. Hand-picked qualitative examples, including long documents, illustrate this pattern.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen-2.5-7B-Instruct",
+        "LMSYS-Chat-1M holdout turns",
+        "LLM-judged descriptions",
+        "LongBench v2 documents"
+      ],
+      "evidence_anchor": "Sections 4 and 5 (Figures 1-4, summary table)",
+      "suggested_open_questions": [
+        "How can SAE features capture high-level, long-context properties of model inputs and outputs?",
+        "How can SAE feature quality be evaluated without relying on LLM judges?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a single SAE jointly learn turn-averaged and per-token features using a nested loss, while keeping per-token reconstruction close to a standard per-token SAE?",
+      "answer": "A nested SAE with a turn-averaged inner partition reached per-token reconstruction error close to a standard SAE (0.167 vs 0.162) and turn-averaged error of 0.116. Its top features were about 99% inner-partition, and its coverage was weaker than a pure turn-averaged SAE.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Qwen-2.5-7B-Instruct",
+        "BatchTopK SAEs with 32,768 features"
+      ],
+      "evidence_anchor": "Sections 3.2-3.3, Table 1",
+      "suggested_open_questions": [
+        "How can SAE architectures and training objectives be modified to shape the kind of features learned?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can attribution graphs built from turn-level SAE features give compact, valid explanations of model behavior in long multi-turn conversations?",
+      "answer": "Turn-level graphs cut node counts; attribution shifted toward the targeted system paragraph in every case. Edge weights correlated with intervention effects, but more weakly for turn-averaged features and longer conversations. Nested features scored highest on completeness and replacement.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Qwen-2.5-7B-Instruct",
+        "layers 6, 11, 16, 21",
+        "conversations of up to 14 turns"
+      ],
+      "evidence_anchor": "Section 6 (Tables 2, Figures 5-7)",
+      "suggested_open_questions": [
+        "How can circuit analysis and attribution graphs be scaled to long contexts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does turn-averaging of SAE training signals work on frontier-scale models with production-scale data and much wider SAEs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Scale"
+    },
+    {
+      "question": "Can a ground-truth benchmark of SAE feature quality be built that does not depend on LLM-generated descriptions or judgments?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Evaluation methodology"
+    },
+    {
+      "question": "Why do completeness and replacement scores of attribution graphs increase with conversation length?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.5"
+    },
+    {
+      "question": "How does the concentration of information at specific tokens, such as sentence-final periods or last tokens of entity names, interact with averaging activations over a span?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 2.3"
+    },
+    {
+      "question": "Do more systematic, broader qualitative evaluations confirm the feature-discovery, long-context and attribution findings from hand-selected cases?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Qualitative analysis"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do SAE features trained on turn-averaged activations describe the high-level characteristics of a conversation turn more completely than per-token SAE features, as judged by an LLM and by embedding similarity?",
+      "status": "corrected",
+      "original_answer": "Turn-averaged features gave the best coverage in pairwise, five-way and embedding evaluations, while per-token max-pooled features were best at discriminating a turn among distractors. Qualitative examples, including 24–32K-token documents, agree.",
+      "reason": "The answer says the qualitative examples 'agree', but the paper presents them as a small set of hand-selected illustrations, not as corroborating evidence."
+    },
+    {
+      "question": "Can a single SAE jointly learn turn-averaged and per-token features using a nested loss, while keeping per-token reconstruction close to a standard per-token SAE?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can attribution graphs built from turn-level SAE features give compact, valid explanations of model behavior in long multi-turn conversations?",
+      "status": "corrected",
+      "original_answer": "Turn-level graphs cut node counts substantially, and attribution shifted toward the targeted system-prompt paragraph in all cases. Edge weights correlated with intervention effects, and a 14-turn case study found an interpretable chain. Nested features gave the highest completeness and replacement scores.",
+      "reason": "The answer drops the paper's qualifications that intervention correlations were weaker for turn-averaged features and fell with conversation length, and that the interpretable chain came from a manually built subgraph of one conversation."
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "paper_doi": "arXiv:2511.01836",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders assume concepts are independent across time, which may not match the temporal structure of language model activations, so interpretability tools need inductive biases that match the data.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does an interpretability method that splits activations into a context-predictable part and a novel residual recover temporal structure (events, garden-path parses, in-context graphs, dialogue roles) better than standard SAEs in Gemma-2-2B?",
+      "answer": "Yes in the tested cases: the predictable component aligned with event boundaries, kept the correct garden-path parse, recovered in-context graph geometry, and separated dialogue speaker roles with smooth trajectories, while standard SAEs and the novel component mostly tracked fast, lexical information.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer ~12-15 activations",
+        "stories, garden-path sentences, in-context graph tracing, Ultrachat dialogue",
+        "SAEs: ReLU, TopK, BatchTopK"
+      ],
+      "evidence_anchor": "Sec. 5-7, Figs. 5-10, Tables 1-4",
+      "suggested_open_questions": [
+        "How can interpretability methods capture the temporal and geometric structure of language model representations?",
+        "What inductive biases should feature extraction methods have to match the structure of model activations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do language model activations show non-stationary temporal structure, with intrinsic dimensionality rising over token position and strong dependence on prior context?",
+      "answer": "Yes: in two pretrained models on Pile text, intrinsic dimension grew with sequence position, and autocorrelation varied by position unlike a stationary surrogate. Up to about 80% of a token's activation variance was explained by a 500-token prior context.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "two pretrained LMs",
+        "Pile samples",
+        "compared against stationary surrogate"
+      ],
+      "evidence_anchor": "Sec. 3, Fig. 2",
+      "suggested_open_questions": [
+        "What is the temporal and geometric structure of language model representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do standard sparse autoencoders implicitly assume independence and time-invariant sparsity across token positions, and can a restrictive sparsity budget fragment local manifold structure?",
+      "answer": "Under a Bayesian MAP view, additive sparsity penalties imply an i.i.d. prior over time and fixed sparsity. A proposition shows that if the sparsity budget is at most the local manifold dimension, nearby points can switch supports, offered as an account of feature splitting.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "SAEs with additive sparsity penalties"
+      ],
+      "evidence_anchor": "Sec. 4, Propositions 4.1-4.2, Corollary 4.1.1",
+      "suggested_open_questions": [
+        "What assumptions do SAEs make, and when do they fail to recover meaningful features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a SAE variant with an attention-based predictable component and a sparse novel residual match standard SAEs on reconstruction and keep autointerp-style interpretable features?",
+      "answer": "Yes: it reached NMSE and variance explained competitive with ReLU, TopK and BatchTopK SAEs on three domains, and its novel codes gave qualitatively readable feature cards. A systematic causal-intervention study of the novel codes was left to future work.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B",
+        "Simple Stories, web text, code",
+        "qualitative feature cards"
+      ],
+      "evidence_anchor": "Sec. 5 Tables 1-3; Sec. 7.2, Fig. 11",
+      "suggested_open_questions": [
+        "How can new SAE architectures be designed without sacrificing reconstruction and interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can interpretability methods that place temporal inductive bias in the sparsity regularizer, or use richer temporal encoders than single-layer attention, capture temporal dependencies better?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 8.1, Priors in Temporal Feature Analysis"
+    },
+    {
+      "question": "Does relaxing the assumption that residual novel information is i.i.d. over time, to allow controlled temporal correlations, improve feature decomposition of language model activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 8.1, Priors in Temporal Feature Analysis"
+    },
+    {
+      "question": "Do interventions on predictable and novel codes during generation support causal, mechanistic claims about temporal structure in language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 7.2 and Sec. 8.1"
+    },
+    {
+      "question": "Does the optimal temporal inductive bias vary with layer depth, such that standard SAEs suit deeper layers but not middle or earlier ones?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 8.1, Layer choice"
+    },
+    {
+      "question": "Does temporal straightening in language model representations serve as a basis for computational hypotheses about how such models predict future states?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 8.1, Temporal Straightening"
+    },
+    {
+      "question": "Does splitting the training loss into a predictive-only term and a residual term remove the competition between predictive and novel components?",
+      "kind": "implementation",
+      "evidence_anchor": "Sec. 8.1, Training Dynamics item 1"
+    },
+    {
+      "question": "Does imposing a rank bottleneck on attention matrices yield a useful rank-sparse notion of sparsity for the predictive component?",
+      "kind": "implementation",
+      "evidence_anchor": "Sec. 8.1, Training Dynamics item 2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does an interpretability method that splits activations into a context-predictable part and a novel residual recover temporal structure (events, garden-path parses, in-context graphs, dialogue roles) better than standard SAEs in Gemma-2-2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do language model activations show non-stationary temporal structure, with intrinsic dimensionality rising over token position and strong dependence on prior context?",
+      "status": "corrected",
+      "original_answer": "Yes: in two pretrained models on Pile text, intrinsic dimension grew with sequence position, autocorrelation varied by position unlike a stationary surrogate, and up to about 80% of a token's activation variance was explained by prior context.",
+      "reason": "The answer omits that the 80% variance figure refers to projection onto a 500-token past context."
+    },
+    {
+      "question": "Do standard sparse autoencoders implicitly assume independence and time-invariant sparsity across token positions, and can a restrictive sparsity budget fragment local manifold structure?",
+      "status": "corrected",
+      "original_answer": "By a Bayesian MAP argument, additive sparsity penalties imply an i.i.d. prior over time and fixed sparsity. A proposition shows that a sparsity budget below local manifold dimension forces support switching among nearby points, offered as an account of feature splitting.",
+      "reason": "Proposition 4.2 applies when the budget is at most the local dimension (not strictly below), and it shows that support switching occurs, not that it is forced."
+    },
+    {
+      "question": "Can a SAE variant with an attention-based predictable component and a sparse novel residual match standard SAEs on reconstruction and keep autointerp-style interpretable features?",
+      "status": "corrected",
+      "original_answer": "Yes: it reached normalized error and variance explained comparable to ReLU, TopK and BatchTopK SAEs on three text domains, and its novel codes gave qualitatively readable feature cards. Causal intervention evaluation was not done.",
+      "reason": "The paper does perform a counterfactual editing test on the predictive component, so saying no causal intervention was done is wrong; only a systematic study on the novel codes was deferred."
+    }
+  ]
+}

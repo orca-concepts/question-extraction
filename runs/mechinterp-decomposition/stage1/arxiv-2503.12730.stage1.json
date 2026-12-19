@@ -1,0 +1,153 @@
+{
+  "paper_doi": "arXiv:2503.12730",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Mechanistic interpretability lacks intermediate tasks that bridge simple toy-task circuit analysis and feature discovery in large models, limiting validation and comparison of interpretability methods.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a synthetic text-to-SQL dataset with graded SQL complexity and query-language variants serve as a testbed for interpretability, with small and mid-size models trained to high accuracy?",
+      "answer": "The dataset has nine variants across five SQL command levels; natural-language variants exist only for the simplest level. Fine-tuned 33M, 0.5B and 1B models converge on all variants (33M above 85% exact match on CS3_Syn, which the paper calls most challenging; larger models above 98% on most tasks).",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "synthetic text-to-SQL",
+        "33M, 0.5B and 1B parameter models",
+        "100,000 examples per variant"
+      ],
+      "evidence_anchor": "Section 3 (3.1, 3.2, Table 1, performance overview)",
+      "suggested_open_questions": [
+        "How can interpretability methods be validated and compared on tasks between toy circuits and real-world language modeling?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can edge attribution patching and sparse-autoencoder feature selection find small circuits that recover task accuracy in transformers fine-tuned for text-to-SQL, and how large are they?",
+      "answer": "Edge attribution patching worked best on the 33M model, recovering about 75–98% accuracy under zero-ablation. For the 33M model, sparse-autoencoder circuits recovered about 80–88% using roughly 20–45% of components; the 0.5B model used about 70% of components.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "text-to-SQL fine-tuned transformers",
+        "mainly 33M model",
+        "zero-ablation"
+      ],
+      "evidence_anchor": "Sections 4.3, 4.4, 5.2; Tables 2, 3, 5",
+      "suggested_open_questions": [
+        "How can circuit discovery methods scale to larger models?",
+        "How reliable are different circuit discovery methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do circuits found with sparse autoencoder features overlap more with edge attribution patching circuits than random circuits do, in text-to-SQL models?",
+      "answer": "Overlap with edge attribution patching circuits was generally higher for sparse-autoencoder circuits than for random circuits, though not in every layer and dataset. The authors read this as support for alignment with causal structure.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "33M text-to-SQL models",
+        "CS1–CS3 synonym datasets"
+      ],
+      "evidence_anchor": "Section 5.1, Table 4",
+      "suggested_open_questions": [
+        "How can circuit identification methods be validated against each other or against ground truth?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does zero-ablation or mean-ablation yield circuits that recover task performance better than random circuits of the same size in text-to-SQL models?",
+      "answer": "Zero-ablation circuits recovered performance significantly better than random circuits. Mean-ablation circuits were smaller but performed comparably to random circuits of equal size, suggesting weak alignment with task structure.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "text-to-SQL fine-tuned models",
+        "circuit extraction"
+      ],
+      "evidence_anchor": "Section 5.2, Section 7.1, Appendix J",
+      "suggested_open_questions": [
+        "How does the choice of ablation method affect circuit discovery validity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Across layers, do text-to-SQL models determine SQL keywords before table names, as seen with logit lens analysis?",
+      "answer": "Logit lens showed SQL keyword tokens gaining probability in early layers and table-name tokens rising later at deeper layers, suggesting intent is determined first and schema grounding later. Similar trends were reported across other configurations.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "fine-tuned text-to-SQL transformers",
+        "logit lens"
+      ],
+      "evidence_anchor": "Section 6, Figure 3, Appendices L and M",
+      "suggested_open_questions": [
+        "How do language models compose structured outputs across layers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a 33M-parameter model fine-tuned on basic text-to-SQL rely on the schema for table names and on the instruction for field names when names match?",
+      "answer": "Input corruption showed the model uses schema context for table names and the instruction for field names, a shortcut when names coincide. This motivated synonym variants requiring term mapping.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "33M model",
+        "basic SELECT-FROM queries"
+      ],
+      "evidence_anchor": "Section 4.2",
+      "suggested_open_questions": [
+        "How do models use context to resolve schema references in structured generation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can circuit discovery methods be made targeted and scalable enough to analyze deeper SQL tasks, such as those with filters and joins, and larger models?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a synthetic text-to-SQL dataset with graded SQL complexity and query-language variants serve as a testbed for interpretability, with small and mid-size models trained to high accuracy?",
+      "status": "corrected",
+      "original_answer": "The dataset has nine variants across five SQL command levels and three language variants. Fine-tuned 33M, 0.5B and 1B models converge on all variants (33M model above 85% exact match on the hardest; larger models above 98% on most).",
+      "reason": "The answer implies all three language variants exist at every level, but the Natural variant is limited to CS1, and the 85% figure applies to the variant the paper calls most challenging."
+    },
+    {
+      "question": "Can edge attribution patching and sparse-autoencoder feature selection find small circuits that recover task accuracy in transformers fine-tuned for text-to-SQL, and how large are they?",
+      "status": "corrected",
+      "original_answer": "Edge attribution patching worked best on the 33M model, with recovered accuracy about 75–98% under zero-ablation; in 0.5B and 1B models it often selected MLPs and recovered little accuracy. Sparse-autoencoder circuits recovered about 80–88% using roughly 20–45% of components, and attention-only circuits can be much sparser.",
+      "reason": "The 20–45% and 80–88% figures come from BM1 only, while the BM2 sparse-autoencoder circuit used 69.94% of the model, and the answer's MLP and low-accuracy claim for larger models needs the paper's hedging."
+    },
+    {
+      "question": "Do circuits found with sparse autoencoder features overlap more with edge attribution patching circuits than random circuits do, in text-to-SQL models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does zero-ablation or mean-ablation yield circuits that recover task performance better than random circuits of the same size in text-to-SQL models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Across layers, do text-to-SQL models determine SQL keywords before table names, as seen with logit lens analysis?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a 33M-parameter model fine-tuned on basic text-to-SQL rely on the schema for table names and on the instruction for field names when names match?",
+      "status": "faithful"
+    }
+  ]
+}

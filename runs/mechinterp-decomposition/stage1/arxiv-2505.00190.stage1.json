@@ -1,0 +1,145 @@
+{
+  "paper_doi": "arXiv:2505.00190",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Training and running sparse autoencoders of many sizes is computationally expensive, so the paper asks how to efficiently obtain high-fidelity, interpretable SAEs of different sizes for language models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does jointly training nested sparse autoencoders outperform pruning a single trained sparse autoencoder as a progressive code for language model activations, on reconstruction fidelity?",
+      "answer": "On Gemma-2-2b activations, nested sparse autoencoders beat baseline and reordered TopK ones on reconstruction loss, recaptured language modeling loss and representational similarity across granularities. Reordering adds further gains, likely diminished with more granularities.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs",
+        "Gemma-2-2b layer 2 residual stream",
+        "dictionary sizes 16k-65k",
+        "50M training tokens"
+      ],
+      "evidence_anchor": "Section 6, Progressive coding frontier results; Figures 6-8",
+      "suggested_open_questions": [
+        "How can sparse autoencoders of multiple sizes be obtained efficiently?",
+        "How should sparse autoencoders be evaluated and compared?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do dictionary feature importance statistics (decoder covariance eigenvalues, mean squared activation, activation frequency) follow a power law in TopK sparse autoencoders trained on a language model?",
+      "answer": "Decoder covariance eigenvalues show clear power-law decay across 16k, 32k and 65k TopK sparse autoencoders. Squared activation and firing frequency approximately follow power laws only in their middle range, dropping more steeply in the tail.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs of 16k, 32k, 65k latents",
+        "Gemma-2-2b",
+        "10^5 held-out tokens"
+      ],
+      "evidence_anchor": "Section 3, Figure 2",
+      "suggested_open_questions": [
+        "What is the structure of feature importance in sparse autoencoder dictionaries?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a pretrained TopK sparse autoencoder be turned into a progressive coder by reordering its latents by importance and keeping only the first latents?",
+      "answer": "Yes. Sorting latents by mean squared activation gave the best reconstruction across granularities, better than sorting by firing frequency or not reordering. Reordered large SAEs roughly match same-size SAEs trained from scratch, though the benefit shrinks as granularity falls relative to size.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "TopK SAEs",
+        "Gemma-2-2b",
+        "granularities 10k-65k"
+      ],
+      "evidence_anchor": "Section 4, Figure 4; Section 6 sparsity-fidelity results, Figure 11",
+      "suggested_open_questions": [
+        "How can sparse autoencoders of multiple sizes be obtained efficiently?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are nested (Matryoshka) sparse autoencoders as interpretable as standard TopK sparse autoencoders, under automated simulation scoring and fuzzing?",
+      "answer": "Under simulation scoring, nested sparse autoencoders beat randomly initialized ones, match GemmaScope and trail standard TopK ones, with innermost latents most interpretable. Under fuzzing they only slightly underperform.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2b",
+        "Llama-3.1-70B as simulator",
+        "automated interpretability scoring"
+      ],
+      "evidence_anchor": "Section 6 Interpretability, Figures 12-14",
+      "suggested_open_questions": [
+        "Does improved sparse autoencoder reconstruction come at a cost to interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does reconstruction loss of reordered TopK sparse autoencoders scale with dictionary size, sparsity and granularity?",
+      "answer": "A scaling law fitted to validation loss of 16k, 32k and 65k TopK sparse autoencoders with reordering, including granularity terms and a granularity-sparsity interaction, reaches R² of 0.978 in log-log space.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs of 16k, 32k, 65k latents",
+        "Gemma-2-2b"
+      ],
+      "evidence_anchor": "Section 7, Equation 9, Figure 15",
+      "suggested_open_questions": [
+        "What are the scaling laws of sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can approaches be devised that recover the performance lost to feature splitting when using only the first latents of a larger sparse autoencoder?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, sparsity-fidelity results discussion"
+    },
+    {
+      "question": "Does the benefit of reordering a nested sparse autoencoder diminish when more granularities are used in training?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Progressive coding frontier results"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does jointly training nested sparse autoencoders outperform pruning a single trained sparse autoencoder as a progressive code for language model activations, on reconstruction fidelity?",
+      "status": "corrected",
+      "original_answer": "On Gemma-2-2b layer-2 residual activations, nested (Matryoshka) SAEs beat baseline and feature-reordered TopK SAEs on reconstruction loss, recaptured language modeling loss and representational similarity across granularities. Reordering a Matryoshka SAE helps slightly more.",
+      "reason": "The paper says column permutation increases performance further but believes this impact is greatly diminished with more granularities, and it does not claim the gain is 'slight'."
+    },
+    {
+      "question": "Do dictionary feature importance statistics (decoder covariance eigenvalues, mean squared activation, activation frequency) follow a power law in TopK sparse autoencoders trained on a language model?",
+      "status": "corrected",
+      "original_answer": "Decoder covariance eigenvalues show clear power-law decay across 16k, 32k and 65k TopK SAEs. Squared activation and firing frequency follow power laws only in their middle range, dropping more steeply in the tail.",
+      "reason": "The answer drops the paper's hedge that the activation and frequency relationships are only approximate power laws in the middle range."
+    },
+    {
+      "question": "Can a pretrained TopK sparse autoencoder be turned into a progressive coder by reordering its latents by importance and keeping only the first latents?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are nested (Matryoshka) sparse autoencoders as interpretable as standard TopK sparse autoencoders, under automated simulation scoring and fuzzing?",
+      "status": "corrected",
+      "original_answer": "Nested SAEs score above randomly initialized SAEs and on par with GemmaScope SAEs but below standard TopK SAEs on both measures. Within a nested SAE, the innermost latents are more interpretable than outer ones.",
+      "reason": "The random and GemmaScope comparisons are reported only for simulation scoring, and the paper describes the fuzzing underperformance as slight."
+    },
+    {
+      "question": "How does reconstruction loss of reordered TopK sparse autoencoders scale with dictionary size, sparsity and granularity?",
+      "status": "corrected",
+      "original_answer": "A fitted scaling law with granularity terms and a granularity-sparsity interaction predicts reconstruction loss well for 16k to 65k latent TopK SAEs with reordering, with R² of 0.978 in log-log space.",
+      "reason": "The R² of 0.978 is a fit quality on the validation data used to fit the law, not evidence of prediction on held-out models, and the answer omits this."
+    }
+  ]
+}

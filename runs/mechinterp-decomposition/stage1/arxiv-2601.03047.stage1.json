@@ -1,0 +1,142 @@
+{
+  "paper_doi": "arXiv:2601.03047",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper stress-tests whether sparse-autoencoder feature extraction and steering, as claimed by Anthropic, offer a reliable route to understanding and controlling LLMs for AI safety.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Is sparse-autoencoder feature steering of Llama 3.1 8B robust to layer choice, steering coefficient size, and the feature's description?",
+      "answer": "Not robust in the cases examined. Qualitatively, steering worked best in middle layers; early layers gave chaotic output and later layers little effect. Small coefficient changes could shift or break output, and some features steered unexpected concepts.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Llama 3.1 8B",
+        "Llama Scope residual-stream SAEs, 32k features per layer",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Sections 4.3, 5.5, 6.3; Appendix 9.6",
+      "suggested_open_questions": [
+        "How reliable is SAE-based feature steering for controlling LLM behavior?",
+        "Is SAE-based steering reliable enough for AI safety applications?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can open-source sparse autoencoders on Llama 3.1 8B reproduce Anthropic's basic results on interpretable feature extraction, activation specificity and steering?",
+      "answer": "Yes, qualitatively. A coffee-related feature activates specifically and across languages, and positive or negative clamping shifts output toward or away from coffee. The test covered one example feature and a small set of sentences.",
+      "central": false,
+      "answer_type": "replication",
+      "scope": [
+        "Llama 3.1 8B",
+        "Llama Scope SAEs",
+        "single exemplar feature",
+        "small-scale test"
+      ],
+      "evidence_anchor": "Section 4 (4.1–4.3); Tables 1–5; Figure 1",
+      "suggested_open_questions": [
+        "Do sparse-autoencoder interpretability and steering results replicate on other models?",
+        "Do SAEs yield interpretable features in open-source LLMs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the automatically generated descriptions of sparse-autoencoder features reliably predict their activation, context sensitivity and steering effects in Llama 3.1 8B?",
+      "answer": "Not reliably. Some features match their labels, but others respond to token fragments (such as a feature labeled coffee firing on coffin), differ in behavior despite identical labels, cannot be told apart from similarly described features, or have hidden context dependence.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama 3.1 8B",
+        "Llama Scope SAEs",
+        "hand-picked examples",
+        "descriptions from o4-mini"
+      ],
+      "evidence_anchor": "Sections 5.1–5.3, 6.2; Tables 6–11; Appendices 9.1–9.4",
+      "suggested_open_questions": [
+        "How well do automated feature labels capture what SAE features actually represent?",
+        "Do SAE features correspond to human-interpretable concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained on Llama 3.1 8B contain features with activation patterns that do not reflect semantic content, such as near-constant activation or beginning-of-sequence activation?",
+      "answer": "Yes. Several features activate on over 90% of tokens, and others fire orders of magnitude more strongly on the beginning-of-text token. Neither pattern is visible in their descriptions, and the latter features can still be steered in many cases, though more erratically.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama 3.1 8B",
+        "Llama Scope SAEs",
+        "selected layers"
+      ],
+      "evidence_anchor": "Section 5.4; Tables 12–13; Appendix 9.5",
+      "suggested_open_questions": [
+        "What failure modes and artifacts do SAE features exhibit?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do sparse-autoencoder features provide faithful abstractions of a language model's actual reasoning or inference processes?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.4"
+    },
+    {
+      "question": "Do thematically similar concepts have coherent, systematically related feature representations across different layers of a language model?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.4"
+    },
+    {
+      "question": "Do features combine during inference in ways that mirror standard forms of reasoning, such as logical or inferential steps?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.4"
+    },
+    {
+      "question": "What are the nature of the non-human concepts neural networks learn, and can humans in principle understand them?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.1"
+    },
+    {
+      "question": "Can the layer-dependence of sparse-autoencoder features be assessed, given that autoencoders are trained separately on individual layers?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.3"
+    },
+    {
+      "question": "Do cross-layer methods such as crosscoders resolve the problem of features with the same description behaving differently?",
+      "kind": "explicit",
+      "evidence_anchor": "Sections 5.2.2, 6.4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Is sparse-autoencoder feature steering of Llama 3.1 8B robust to layer choice, steering coefficient size, and the feature's description?",
+      "status": "corrected",
+      "original_answer": "Not robust in the cases examined. Steering works best in middle layers, early layers give chaotic output, and later layers have little effect. Small coefficient changes can shift or break output, and some features steer unexpected concepts (tennis to soccer, pigeon to robin).",
+      "reason": "The paper's layer and coefficient findings are qualitative observations from limited examples, which the answer states as firm results, and it omits the feature-description part of the question."
+    },
+    {
+      "question": "Can open-source sparse autoencoders on Llama 3.1 8B reproduce Anthropic's basic results on interpretable feature extraction, activation specificity and steering?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do the automatically generated descriptions of sparse-autoencoder features reliably predict their activation, context sensitivity and steering effects in Llama 3.1 8B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoders trained on Llama 3.1 8B contain features with activation patterns that do not reflect semantic content, such as near-constant activation or beginning-of-sequence activation?",
+      "status": "faithful"
+    }
+  ]
+}

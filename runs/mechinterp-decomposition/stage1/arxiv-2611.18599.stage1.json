@@ -1,0 +1,212 @@
+{
+  "paper_doi": "arXiv:2611.18599",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Mamba models are increasingly used on financial time series, but how they internally represent market regimes is unexplored, which matters for regulatory transparency and for knowing when models fail.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoder features of a six-layer Mamba trained on S&P 500 stock data recover market regimes better than baselines once label-defining inputs and auxiliary supervision are removed?",
+      "answer": "No. The regime label is recovered at only F1 0.398, no better than logistic regression on raw inputs (0.435) or an autoencoder on an untrained Mamba (0.364). On labels disjoint from the inputs, performance is at chance.",
+      "central": true,
+      "answer_type": "null",
+      "scope": [
+        "six-layer Mamba",
+        "50 point-in-time S&P 500 constituents, 2004-2025",
+        "top-K sparse autoencoders",
+        "hidden Markov model regime labels"
+      ],
+      "evidence_anchor": "Section 4.5, Table VI, Fig. 2, Fig. 9, Section 5.5",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features of sequence models encode genuine, learned market regime structure?",
+        "What do state-space models internally represent about financial regimes?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a leakage-control protocol identify whether apparent interpretability results on financial sequence models come from label contamination rather than learned structure?",
+      "answer": "Yes. Four controls (disjoint labels, removal of label-defining inputs, disabling the auxiliary head, untrained-model reference) plus a 2x2 grid showed the near-perfect F1 needed auxiliary supervision and leaking inputs together; either alone gave about 0.37-0.40.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "financial Mamba",
+        "sparse autoencoder regime classification"
+      ],
+      "evidence_anchor": "Sections 1.2, 4.5, 6; 2x2 attribution grid",
+      "suggested_open_questions": [
+        "How can interpretability claims be validated against label leakage and confounds?",
+        "How reliable are sparse autoencoder-based interpretability findings?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the selective time-step gate of a Mamba model trained on equities show layer-specialized dependence on market regime, evaluated against labels disjoint from the inputs?",
+      "answer": "No. The regime effect on the gate is statistically detectable but economically negligible (about 1% relative spread between regimes) and roughly uniform across all six layers, with no crisis, noise or trend layer hierarchy.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "six-layer financial Mamba",
+        "controlled configuration",
+        "independent label scheme"
+      ],
+      "evidence_anchor": "Section 4.2, Table II, Fig. 3, Section 5.1",
+      "suggested_open_questions": [
+        "How does Mamba's selective gate behave under changing input conditions?",
+        "Do different layers of state-space models specialize in different functions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does ablating sparse autoencoder features in a financial Mamba produce regime-specific effects when features are selected independently of regime labels?",
+      "answer": "No. Ablating high-importance features changes representations strongly in all regimes (0.96-0.99 versus 0.12-0.24 for random features), so effects are not regime-specific. Ablation raises output error, showing only connectivity, and a sufficiency test fails.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "Layer 5 features",
+        "activation ablation",
+        "controlled configuration"
+      ],
+      "evidence_anchor": "Section 4.3, Tables III-IV, Figs. 4 and 7",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features correspond to causally relevant circuits in sequence models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do hidden-state sparse autoencoder features of a financial Mamba show a layer-wise gradient from polysemantic to monosemantic under continuous superposition measures?",
+      "answer": "No. Under the controlled configuration all six layers are nearly uniformly polysemantic, with effective rank about 1.9-2.0, normalized entropy about 0.95-0.97 and essentially no monosemantic features, including at the output layer.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "six-layer financial Mamba",
+        "controlled configuration"
+      ],
+      "evidence_anchor": "Section 4.4, Tables I and V, Figs. 5-6",
+      "suggested_open_questions": [
+        "Does superposition and polysemanticity vary across layers of state-space models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do a Mamba and a Transformer of comparable size differ in regime-related sparse autoencoder features and in robustness to input noise and adversarial perturbation on financial data?",
+      "answer": "At matched dimension Mamba has 115 selective features versus 20 for the Transformer, and both are near chance on regime classification. Mamba's prediction error rises far more under Gaussian noise and adversarial perturbation, a difference in degradation shape rather than a robustness ranking; neither model has return skill.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "matched d_model 256 and dictionary size 1024",
+        "financial return prediction",
+        "descriptive only"
+      ],
+      "evidence_anchor": "Section 4.6, Table VII, Fig. 10, Section 4.7, Fig. 11",
+      "suggested_open_questions": [
+        "How do state-space and attention architectures differ in internal representations?",
+        "How does robustness compare between Mamba and Transformers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual sparse autoencoder features of a financial Mamba correlate with external stress indicators that are not model inputs?",
+      "answer": "Partly. A few features correlate with the St. Louis Fed financial stress index (up to r=0.79) and NBER recession status (up to 0.72), but not with SKEW or VVIX. Correlations with realized volatility reflect a retained model input.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Layer 5 features",
+        "controlled configuration"
+      ],
+      "evidence_anchor": "Section 4.6a",
+      "suggested_open_questions": [
+        "Can sparse autoencoder features be grounded in economically meaningful quantities?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can regime transitions be detected in real time from sparse autoencoder feature geometry or selective-gate spikes in a financial Mamba, better than a circular-shift chance baseline?",
+      "answer": "No. Both detectors perform at chance at every threshold; for example, precision 0.022 against a null mean of 0.021 (p=0.57) for the autoencoder-cosine detector, and similar for gate spikes.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "hidden Markov model regime transitions",
+        "controlled configuration"
+      ],
+      "evidence_anchor": "Section 4.5, Fig. 8, Section 5.5",
+      "suggested_open_questions": [
+        "Can model internals provide early warning of regime change in financial models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can regime labels built from fully independent sources, such as option-implied risk-neutral densities or microstructure measures, support leakage-free evaluation of regime representations in financial sequence models?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 5.5 and 6"
+    },
+    {
+      "question": "Can a regime-transition indicator with genuine skill be built from sparse autoencoder representations or selective-gate dynamics of a financial state-space model?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.5"
+    },
+    {
+      "question": "Does representational degradation under performative feedback appear in state-space models used for financial prediction?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 5.4 and 6"
+    },
+    {
+      "question": "Does a leakage-control protocol for interpretability hold for hybrid attention-state-space architectures and other asset classes?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoder features of a six-layer Mamba trained on S&P 500 stock data recover market regimes better than baselines once label-defining inputs and auxiliary supervision are removed?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a leakage-control protocol identify whether apparent interpretability results on financial sequence models come from label contamination rather than learned structure?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the selective time-step gate of a Mamba model trained on equities show layer-specialized dependence on market regime, evaluated against labels disjoint from the inputs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does ablating sparse autoencoder features in a financial Mamba produce regime-specific effects when features are selected independently of regime labels?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do hidden-state sparse autoencoder features of a financial Mamba show a layer-wise gradient from polysemantic to monosemantic under continuous superposition measures?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do a Mamba and a Transformer of comparable size differ in regime-related sparse autoencoder features and in robustness to input noise and adversarial perturbation on financial data?",
+      "status": "corrected",
+      "original_answer": "At matched dimension Mamba has 115 selective features versus 20 for the Transformer, but both are at chance on regime classification. Mamba's prediction error degrades far more under Gaussian noise and gradient-sign attacks; neither model has return skill, so no superiority is claimed.",
+      "reason": "The paper reports the noise and adversarial results only as a difference in degradation shape, explicitly not as a robustness ranking, and the answer drops that caveat."
+    },
+    {
+      "question": "Do individual sparse autoencoder features of a financial Mamba correlate with external stress indicators that are not model inputs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can regime transitions be detected in real time from sparse autoencoder feature geometry or selective-gate spikes in a financial Mamba, better than a circular-shift chance baseline?",
+      "status": "faithful"
+    }
+  ]
+}

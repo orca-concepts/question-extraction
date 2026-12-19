@@ -1,0 +1,123 @@
+{
+  "paper_doi": "arXiv:2611.39151",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Concept bottleneck models are mostly judged by concept and task accuracy, with no unified protocol for properties such as grounding, leakage, purity, coherence and polysemanticity that determine whether their explanations can be trusted.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do supervised concept bottleneck models with high concept and task accuracy still show weak spatial grounding, leakage, impurity or intervention risk on CUB, PartImageNet and Pascal-Part?",
+      "answer": "Yes. High concept accuracy coexisted with low localization, poor handling of concept substitutions and modest semantic coherence. Hard bottlenecks had higher purity and lower leakage than soft ones, but often lower task accuracy, notably on PartImageNet.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "supervised CBMs",
+        "ResNet50",
+        "CUB-200-2011",
+        "PartImageNet",
+        "Pascal-Part"
+      ],
+      "evidence_anchor": "Section 5, Tables 2-5, Figures 2-6",
+      "suggested_open_questions": [
+        "How can concept bottleneck models be evaluated beyond task and concept accuracy?",
+        "Do concept bottleneck models deliver trustworthy, grounded and intervenable explanations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a unified suite of metrics covering grounding, leakage, purity, output completeness and semantic coherence be defined to evaluate supervised and unsupervised concept bottleneck models beyond accuracy?",
+      "answer": "The paper assembles adapted metrics and new ones for purity and semantic coherence into one suite. It applies them to five supervised and five unsupervised models. The suite is diagnostic, not a universal ranking.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "supervised and unsupervised CBMs",
+        "image classification"
+      ],
+      "evidence_anchor": "Section 3, Table 1, Section 7",
+      "suggested_open_questions": [
+        "How can concept bottleneck models be evaluated beyond task and concept accuracy?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do unsupervised concept bottleneck models, especially sparse-autoencoder-based ones, learn semantically coherent, monosemantic, non-redundant and output-complete concepts on CUB, PartImageNet and Pascal-Part?",
+      "answer": "Semantic coherence was weak for all models, especially on small concepts, though Matryoshka sparse-autoencoder models were better on average. These models also gave more monosemantic concepts and less redundant dictionaries; most models' predictions relied on compact sets of high-utility concepts, with CFM an exception.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "unsupervised CBMs",
+        "DN-CBM, MSAE, CFM, SALF-CBM, D-CBM",
+        "CUB-200-2011",
+        "PartImageNet",
+        "Pascal-Part"
+      ],
+      "evidence_anchor": "Section 6, Figures 7, 10, 11, 12",
+      "suggested_open_questions": [
+        "Do sparse autoencoders discover monosemantic, interpretable concepts?",
+        "How can concept bottleneck models be evaluated beyond task and concept accuracy?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a vision-foundation-model clustering measure of visual polysemanticity agree with human judgments better than an entropy score based on vision-language-model descriptions?",
+      "answer": "The entropy score called all unsupervised models highly polysemantic, contradicting prior user studies and qualitative examples. The clustering-based score matched those studies, and in a new user study both correlated significantly with human judgments, slightly more strongly for the clustering score.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Concept polysemantic entropy scores, which label sparse-autoencoder-based concept models such as MSAE and CFM as highly polysemantic, conflict with earlier user studies and reported monosemanticity of these models.",
+      "scope": [
+        "unsupervised CBMs",
+        "top-activating images per concept",
+        "DINOv2 features"
+      ],
+      "evidence_anchor": "Section 6.2, Figures 8-10, Appendix A.3-A.4",
+      "suggested_open_questions": [
+        "How can the monosemanticity of learned concepts be measured reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the benchmark metrics extend to additional datasets, model classes and multi-label settings?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7 Limitations"
+    },
+    {
+      "question": "How do users interpret and intervene on learned concepts in concept bottleneck models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do supervised concept bottleneck models with high concept and task accuracy still show weak spatial grounding, leakage, impurity or intervention risk on CUB, PartImageNet and Pascal-Part?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a unified suite of metrics covering grounding, leakage, purity, output completeness and semantic coherence be defined to evaluate supervised and unsupervised concept bottleneck models beyond accuracy?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do unsupervised concept bottleneck models, especially sparse-autoencoder-based ones, learn semantically coherent, monosemantic, non-redundant and output-complete concepts on CUB, PartImageNet and Pascal-Part?",
+      "status": "corrected",
+      "original_answer": "Semantic coherence was weak for all models, especially with small concepts. Matryoshka sparse-autoencoder models were more coherent, more visually monosemantic and had more distinct decoder dictionaries, and predictions relied on compact sets of high-utility concepts.",
+      "reason": "The answer drops the paper's hedges: Matryoshka models are better only on average (MSAE and CFM are exceptions), and the compact-concept finding holds for most models, with CFM showing a longer tail."
+    },
+    {
+      "question": "Does a vision-foundation-model clustering measure of visual polysemanticity agree with human judgments better than an entropy score based on vision-language-model descriptions?",
+      "status": "faithful"
+    }
+  ]
+}

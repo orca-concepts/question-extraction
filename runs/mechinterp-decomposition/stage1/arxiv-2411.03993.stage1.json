@@ -1,0 +1,108 @@
+{
+  "paper_doi": "arXiv:2411.03993",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Direct human evidence is lacking on whether dictionary-based representations give a better basis for interpretability than neuron-based ones, and model comparisons based on neuron-level analysis may be unreliable under superposition.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are dictionary-learning-based representations more interpretable to human observers than individual neurons, as measured by visual coherence of maximally activating images in ImageNet-trained CNNs?",
+      "answer": "Yes. In three online psychophysics experiments (481 participants, ResNet50 and VGG16), participants identified the shared pattern more accurately for non-negative matrix factorization elements than for neurons. The advantage grew with layer depth, and dictionary elements were at least as important to model decisions.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ResNet50",
+        "VGG16",
+        "ImageNet",
+        "non-negative matrix factorization dictionary",
+        "online human participants"
+      ],
+      "evidence_anchor": "Sections 4.1-4.2, Figures 3-4",
+      "suggested_open_questions": [
+        "Are dictionary-learning bases a better foundation for interpretability than neuron bases?",
+        "How can interpretability of learned features be evaluated with humans?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the choice of representational basis (neurons versus learned dictionary) change which of two CNNs, ResNet50 or VGG16, appears more interpretable to humans?",
+      "answer": "Yes. ResNet50 showed lower axis-alignment than VGG16, which the authors read as possibly reflecting greater superposition. With neurons, humans rated the two models similarly; with dictionary elements, ResNet50 was rated higher, contrary to prior neuron-based comparisons.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Zimmermann et al. (2024) reported higher interpretability for VGG16 than ResNet50 using neuron-based evaluation, and Zimmermann et al. (2023) claimed neuron-based model interpretability comparisons.",
+      "scope": [
+        "ResNet50",
+        "VGG16",
+        "ImageNet"
+      ],
+      "evidence_anchor": "Section 4.3, Figures 3(b) and 5",
+      "suggested_open_questions": [
+        "How should model interpretability be compared fairly across architectures?",
+        "How does superposition affect interpretability comparisons across models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a semantic confound in neuron-level human psychophysics protocols let participants solve trials by semantic category grouping, and can matching contrast images by semantic label reduce it?",
+      "answer": "Trials may be solvable through semantic grouping when reference images belong to categories distinct from the contrast images. Matching contrast images to reference semantic labels was applied, but manual inspection suggested only partial success.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ImageNet",
+        "ResNet50",
+        "psychophysics protocol"
+      ],
+      "evidence_anchor": "Section 3.2.3 (Experiment II), Appendix Fig. A1, Limitations",
+      "suggested_open_questions": [
+        "How can human evaluation of unit interpretability be made free of confounds?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can the human interpretability evaluation protocol be refined to remove the semantic shortcut in which trials are solved by category differences between maximally and minimally activating images?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion, Limitations and future work"
+    },
+    {
+      "question": "Are dictionary elements learned over full layer activations more interpretable to humans than neurons?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion, Limitations and future work"
+    },
+    {
+      "question": "Why are certain vision architectures inherently more interpretable than others, across a wider range of architectures?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion, Limitations and future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are dictionary-learning-based representations more interpretable to human observers than individual neurons, as measured by visual coherence of maximally activating images in ImageNet-trained CNNs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the choice of representational basis (neurons versus learned dictionary) change which of two CNNs, ResNet50 or VGG16, appears more interpretable to humans?",
+      "status": "corrected",
+      "original_answer": "Yes. ResNet50 showed more superposition (lower axis-alignment) than VGG16. Humans rated the two models similarly with neurons, but ResNet50 higher with dictionary elements, contradicting earlier neuron-based comparisons.",
+      "reason": "The answer states the superposition interpretation as fact, while the paper hedges it ('may suggest', 'consistent with'); it also should note that the neuron-based comparison showed no significant difference."
+    },
+    {
+      "question": "Does a semantic confound in neuron-level human psychophysics protocols let participants solve trials by semantic category grouping, and can matching contrast images by semantic label reduce it?",
+      "status": "corrected",
+      "original_answer": "The authors found that trials can be solved by excluding the semantic category of the contrast images. A control matching minimally activating images to the semantic labels of maximally activating ones was applied, but manual inspection suggests only partial success.",
+      "reason": "The paper says the confound 'may be possible' to exploit, not that trials were found to be solvable this way, so the answer overstates the finding."
+    }
+  ]
+}

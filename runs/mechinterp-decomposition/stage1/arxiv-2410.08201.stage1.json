@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2410.08201",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Identifying all features in frontier models requires scaling sparse autoencoders to very high width, which makes training computationally costly.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does routing inputs among smaller expert sparse autoencoders improve the reconstruction-versus-sparsity tradeoff at fixed training compute, relative to ReLU, Gated and TopK SAEs, on GPT-2 small residual activations?",
+      "answer": "At matched FLOPs, Switch SAEs Pareto-improve on TopK, Gated and ReLU SAEs and often match TopK reconstruction with roughly an order of magnitude less compute. At matched width they underperform TopK but mostly beat ReLU and Gated with far fewer FLOPs.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small layer 8 residual stream",
+        "TopK baseline",
+        "FLOP-matched and width-matched comparisons",
+        "also tested on other GPT-2 layers and Gemma 2 2B"
+      ],
+      "evidence_anchor": "Sections 4.1, 4.2; Figures 1 and 3; Appendix B",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be trained efficiently at the scale of frontier models?",
+        "How can the compute cost of dictionary learning be reduced without losing reconstruction quality?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do experts in a mixture-of-experts sparse autoencoder learn duplicated features and specialize, as measured by decoder-vector cosine similarity and t-SNE, in GPT-2 small residual SAEs?",
+      "answer": "More experts yield more near-duplicate decoder vectors (roughly 5–10% above 0.9 similarity), an effect weaker at higher L0. Experts specialize moderately; in one 16-expert, L0=64 case, all pairs were more similar than random TopK blocks.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small layer 8",
+        "width-matched Switch SAEs",
+        "decoder and encoder vector geometry"
+      ],
+      "evidence_anchor": "Section 4.3; Figures 4 and 5",
+      "suggested_open_questions": [
+        "How are features organized and duplicated across components of sparse autoencoders?",
+        "Why do conditionally computed SAEs lose capacity at fixed width?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are features from mixture-of-experts sparse autoencoders as interpretable as TopK SAE features under automated detection-based interpretability scoring, in GPT-2 small?",
+      "answer": "FLOP-matched Switch SAE features show interpretability similar to TopK SAEs. Width-matched ones have a higher true positive rate but a lower true negative rate, consistent with duplicated frequent features.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 small layer 8",
+        "1000 random features",
+        "automated detection scoring"
+      ],
+      "evidence_anchor": "Section 4.4; Figure 6",
+      "suggested_open_questions": [
+        "Do efficient SAE architectures preserve feature interpretability?",
+        "How should the interpretability of SAE features be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can feature deduplication, more sophisticated routing, or multiple active experts close the reconstruction gap between expert-routed and dense sparse autoencoders at a fixed parameter count?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Can more sophisticated mixture-of-experts designs, such as GShard, DeepSeekMoE or expert-choice routing, further improve sparse autoencoder performance?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Does feature duplication across experts complicate downstream uses of sparse autoencoders such as feature steering or circuit discovery?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Do expert-routed sparse autoencoders achieve greater training acceleration on larger language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4.2.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does routing inputs among smaller expert sparse autoencoders improve the reconstruction-versus-sparsity tradeoff at fixed training compute, relative to ReLU, Gated and TopK SAEs, on GPT-2 small residual activations?",
+      "status": "corrected",
+      "original_answer": "At matched FLOPs, Switch SAEs Pareto-dominate TopK, Gated and ReLU SAEs, and reach equal reconstruction with roughly an order of magnitude less compute. At matched width they underperform TopK but still beat ReLU and mostly Gated while using far fewer FLOPs.",
+      "reason": "The paper says Switch SAEs 'can often' reach TopK's MSE with about one order of magnitude less compute, and only 'for the most part' beat Gated and ReLU at matched width; the answer drops these hedges."
+    },
+    {
+      "question": "Do experts in a mixture-of-experts sparse autoencoder learn duplicated features and specialize, as measured by decoder-vector cosine similarity and t-SNE, in GPT-2 small residual SAEs?",
+      "status": "corrected",
+      "original_answer": "More experts produce more near-duplicate decoder vectors (about 5-10% above 0.9 similarity), an effect weaker at higher L0. Experts specialize only moderately: all expert pairs are more similar than random blocks of a dense SAE.",
+      "reason": "The 'all expert pairs' finding is shown only for the 16-expert, L0=64 Switch SAE, not as a general result, so the answer needs that restriction."
+    },
+    {
+      "question": "Are features from mixture-of-experts sparse autoencoders as interpretable as TopK SAE features under automated detection-based interpretability scoring, in GPT-2 small?",
+      "status": "faithful"
+    }
+  ]
+}

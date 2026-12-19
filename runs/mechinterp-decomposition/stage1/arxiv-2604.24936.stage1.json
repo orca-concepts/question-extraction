@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2604.24936",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Concept extraction methods such as sparse autoencoders often recover non-unique concepts, so they need a rigorous framework and identifiability guarantees before extracted concepts are used for downstream tasks like steering and unlearning.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the identifiability of unsupervised concept extraction be reduced to characterizing the intersection of two sets of valid transitions, for latent generative models with stochastic mixing?",
+      "answer": "Yes. For continuous Blackwell reducible mixing kernels and full-support concept distributions, identifiability up to a transition group follows if the intersection of valid measure and kernel transition sets lies inside that group.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "population setting",
+        "Polish Borel spaces",
+        "latent concept generative models"
+      ],
+      "evidence_anchor": "Sec. 4 (Thm. 4.1, Thm. 4.2, Cor. 4.1); Sec. 3",
+      "suggested_open_questions": [
+        "Under what conditions are concepts extracted from neural representations unique?",
+        "How can identifiability guarantees be established for concept extraction methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can classic identifiability results for sparse dictionary learning and linear independent component analysis be recovered from a general identifiability theorem for latent concept models?",
+      "answer": "Yes. The theorem recovers identifiability up to relabeling and scaling for spark-constrained sparse dictionary learning when spark exceeds twice the sparsity, and up to relabeling for non-Gaussian linear ICA.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "spark-constrained dictionary learning",
+        "linear ICA",
+        "population setting"
+      ],
+      "evidence_anchor": "Sec. 5.1, Sec. 5.2, App. E",
+      "suggested_open_questions": [
+        "What identifiability guarantees do sparse autoencoders and related concept extraction methods have?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does matching the feature distribution guarantee a unique concept extractor in latent concept generative models, and is Blackwell coarsening necessary for feature equivalence?",
+      "answer": "No. Distinct models can induce the same feature distribution with different concept extractors, and Blackwell coarsening is sufficient but not necessary for feature equivalence. Counterexamples show both points; necessity holds under Blackwell reducible kernel classes.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "latent concept generative models",
+        "discrete counterexamples"
+      ],
+      "evidence_anchor": "Sec. 3.2 (Ex. 3.2), Sec. 3.3, App. A",
+      "suggested_open_questions": [
+        "Why do sparse autoencoders recover different concept extractors across random seeds?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can identifiability be analyzed when the model class is misspecified, so that no model in the class induces the true feature distribution?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 7, Bridging the theory-practice gap"
+    },
+    {
+      "question": "How can identifiability be analyzed under additional constraints placed on the concept extractor itself?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 7, Bridging the theory-practice gap"
+    },
+    {
+      "question": "Can identifiability results for concept extraction be extended to settings with weak supervision on the concepts, such as auxiliary variables, interventions or downstream labels?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 7, Extensions to weak supervision"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the identifiability of unsupervised concept extraction be reduced to characterizing the intersection of two sets of valid transitions, for latent generative models with stochastic mixing?",
+      "status": "corrected",
+      "original_answer": "Yes. Under Blackwell reducible mixing kernels and full-support concept distributions, feature equivalence implies Blackwell equivalence. Identifiability up to a transition group then follows if the intersection of valid measure and kernel transition sets lies inside that group.",
+      "reason": "Theorem 4.2 requires the continuous (CBR) version of Blackwell reducibility, not just Blackwell reducibility, and the answer's first sentence drops this condition."
+    },
+    {
+      "question": "Can classic identifiability results for sparse dictionary learning and linear independent component analysis be recovered from a general identifiability theorem for latent concept models?",
+      "status": "corrected",
+      "original_answer": "Yes. The intersection theorem recovers population-level identifiability up to relabeling and scaling for spark-constrained sparse dictionary learning, and up to relabeling for linear ICA with non-Gaussian independent concepts. It also covers a stochastic-mixing example.",
+      "reason": "The dictionary learning result holds only when the spark bound exceeds twice the sparsity level (σ > 2s), a condition the answer omits."
+    },
+    {
+      "question": "Does matching the feature distribution guarantee a unique concept extractor in latent concept generative models, and is Blackwell coarsening necessary for feature equivalence?",
+      "status": "corrected",
+      "original_answer": "No. Distinct models can induce the same feature distribution with different concept extractors, and Blackwell coarsening is sufficient but not necessary for feature equivalence. Counterexamples show both points, and the necessity holds only for Blackwell reducible kernel classes.",
+      "reason": "The paper shows necessity under Blackwell reducible kernel classes but does not claim it holds only there, so the word 'only' overstates the result."
+    }
+  ]
+}

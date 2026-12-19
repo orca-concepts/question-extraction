@@ -1,0 +1,151 @@
+{
+  "paper_doi": "arXiv:2605.14347",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders commit to a decomposition view of activations that may not be required for interpretability, so the paper asks how much of their utility a more direct, cheap construction can provide.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can an unsupervised partition of LLM activations built by leader clustering match SAEs and supervised probes at concept detection and at retaining predictive information, at far lower construction cost?",
+      "answer": "On concept detection at one Gemma-2-2B-it layer, the partition reached the highest mean AUROC among unsupervised methods, above the best SAE baseline and near supervised probes, with about 1000 times fewer construction tokens. Probes on region counts retained up to 90.5% of full-activation probe accuracy.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B and Gemma-2-2B-it",
+        "AxBench concept detection at layer 20",
+        "SAEBench sparse probing at layer 12",
+        "dictionaries built on Pile activations"
+      ],
+      "evidence_anchor": "Section 3 (Table 1); Section 6; abstract",
+      "suggested_open_questions": [
+        "Can unsupervised feature discovery methods match SAEs more cheaply?",
+        "How should interpretability dictionaries be evaluated against SAE baselines?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the stability of individual regions in a leader-clustering activation dictionary under shuffled streaming order be predicted from the saved dictionary alone?",
+      "answer": "A statistic combining member count and member coherence predicted cross-seed region stability (Spearman about 0.68) in Gemma-2-2B layer 12 dictionaries built from the Pile. Top-scoring regions matched far better across seeds than bottom-scoring ones.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "five streaming seeds",
+        "three resolution settings"
+      ],
+      "evidence_anchor": "Section 2.2; Appendix B.2",
+      "suggested_open_questions": [
+        "How reproducible and stable are unsupervised features across training or construction seeds?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does instruction tuning change the organisation of harmful versus benign prompt activations in Gemma-2-2B and Llama-3.1-8B, and do the two architectures change similarly?",
+      "answer": "After instruction tuning, nearly all harmful prompts fall in wholly harmful regions at the best-separated layers, which base models do not show. Cross-model correspondence of harmful regions rises, though correspondence across all regions falls slightly.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B and Llama-3.1-8B, base vs instruction-tuned",
+        "final-token activations on 1,176 harmful and 1,176 benign prompts",
+        "all layers"
+      ],
+      "evidence_anchor": "Section 4; Figures 2-3; Appendix E",
+      "suggested_open_questions": [
+        "How does fine-tuning change internal representations?",
+        "How are harmfulness and refusal represented in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can swapping activations from harmful-prompt region means to benign-prompt region means make safety-tuned Gemma-2-2B-it and Llama-3.1-8B-Instruct comply with harmful requests?",
+      "answer": "At layer 14, the swap raised compliance on 32 harmful prompts from 0.00 to 0.88 in Gemma and 0.91 in Llama. Other layers gave only 0.12-0.22, except Llama's final layer, where outputs were mostly empty. Removing only the harmful component gave 0.00 in Gemma and 0.34 in Llama.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B-it and Llama-3.1-8B-Instruct",
+        "32 harmful prompts",
+        "judged by an LLM",
+        "several layers tested"
+      ],
+      "evidence_anchor": "Section 4.1; Table 8; Appendix E.1",
+      "suggested_open_questions": [
+        "How can model behaviour such as refusal be steered by activation interventions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can regions found in activations of models fine-tuned to hide a secret word, but absent from the base model, reveal the hidden word without prior knowledge of it?",
+      "answer": "In 17 of 21 Taboo models, at least one new region ranked the secret word among its top four vocabulary tokens. On inspection, 19 of 21 models had a new region whose top tokens were recognisably related to the secret.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "21 Taboo fine-tunes of Gemma-2-9B-it",
+        "layer 32",
+        "chat-format tokens at assistant-turn starts"
+      ],
+      "evidence_anchor": "Section 5; Appendix F",
+      "suggested_open_questions": [
+        "Can interpretability methods detect hidden knowledge or concealed objectives in models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How do other distance metrics, or omitting centring, change the dictionaries produced by leader clustering of LLM activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 2, Calibration and Centring"
+    },
+    {
+      "question": "Can labelling methods that compare a region with its neighbouring regions recover weaker features that are always overshadowed by a dominant feature?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Is dependence on streaming order irreducible for large or uniformly populated regions of activation space in clustering-based dictionaries?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can an unsupervised partition of LLM activations built by leader clustering match SAEs and supervised probes at concept detection and at retaining predictive information, at far lower construction cost?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the stability of individual regions in a leader-clustering activation dictionary under shuffled streaming order be predicted from the saved dictionary alone?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does instruction tuning change the organisation of harmful versus benign prompt activations in Gemma-2-2B and Llama-3.1-8B, and do the two architectures change similarly?",
+      "status": "corrected",
+      "original_answer": "After instruction tuning, nearly all harmful prompts fall in wholly harmful regions, which base models do not show. Gemma uses fewer, larger harmful regions and Llama finer ones; cross-model correspondence of harmful regions rises. Separation persists even when models comply.",
+      "reason": "The answer omits that the near-complete separation holds only at the best-separated layers and that overall cross-model correspondence falls while harmful-region correspondence rises."
+    },
+    {
+      "question": "Can swapping activations from harmful-prompt region means to benign-prompt region means make safety-tuned Gemma-2-2B-it and Llama-3.1-8B-Instruct comply with harmful requests?",
+      "status": "corrected",
+      "original_answer": "At layer 14, the swap raised compliance on 32 harmful prompts from 0.00 to 0.88 in Gemma and 0.91 in Llama. Other layers gave only 0.12-0.22. Removing the harmful component alone, or removing random or benign spans, was much weaker.",
+      "reason": "The answer drops the exception for Llama's final layer and reports the 'harmful component alone' result vaguely instead of with the paper's figures."
+    },
+    {
+      "question": "Can regions found in activations of models fine-tuned to hide a secret word, but absent from the base model, reveal the hidden word without prior knowledge of it?",
+      "status": "corrected",
+      "original_answer": "In 17 of 21 Taboo models a new region ranked the secret word among its top four decoded tokens. In 19 of 21 the region's top tokens were recognisably related to the secret; none was found for two models.",
+      "reason": "The answer drops the paper's 'on inspection' hedge for the related-token finding and does not state that the 17-model count refers to vocabulary tokens ranked by embedding similarity."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "paper_doi": "arXiv:2605.24577",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Cross-seed SAE universality is judged by decoder-column cosine similarity, which may hide whether features actually function across independently trained models, and cross-model transfer of interpretability tools lacks an operational account.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are the residual-stream bases of independently trained transformers of the same architecture related by a Haar-uniform random orthogonal rotation?",
+      "answer": "To first approximation, yes: the fitted rotation's distance from identity matches the random-orthogonal prediction (5% on the toy, 0.1% on Pythia), and Pythia eigenvalues match Haar measure. Checkpoint drift, tested once on Pythia, is about half that size.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "104k-parameter two-layer transformer on bounded-depth Dyck-3",
+        "nine Pythia-70m seeds on The Pile",
+        "training checkpoints within one run"
+      ],
+      "evidence_anchor": "Sections 8.2-8.4, 8.7; Figure 3",
+      "suggested_open_questions": [
+        "Do independently trained networks learn the same representations up to a symmetry?",
+        "How do residual-stream bases differ across training runs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does high cross-seed decoder-column cosine similarity of sparse autoencoders imply that one seed's autoencoder reconstructs another seed's activations, and does a single-batch Procrustes rotation restore this?",
+      "answer": "No. Decoder cosine matches at about 98% while cross-seed reconstruction has negative explained variance; one Procrustes rotation restores it to within 0.025 explained variance of the within-seed ceiling (toy) and 0.85–0.99 (Pythia-70m).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Dyck-3 toy transformer",
+        "nine Pythia-70m seeds",
+        "internal residual-stream sites"
+      ],
+      "evidence_anchor": "Sections 7.1, 8.1-8.3, 8.5; Figure 2",
+      "suggested_open_questions": [
+        "How should cross-model universality of SAE features be measured?",
+        "Can SAE dictionaries be transferred between models without retraining?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do diff-of-means steering vectors built on one independently trained transformer transfer to another seed, and how does this depend on shared input/output weights?",
+      "answer": "On the Dyck-3 toy, transfer is clean when the direction is pinned by shared output weights, partial when it overlaps the rotated subspace, and inverted otherwise. On Pythia-70m, where no weights are shared, all tested vectors transfer inverted.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Dyck-3 toy with shared frozen I/O",
+        "Pythia-70m seeds, layer 3 residual",
+        "diff-of-means vectors"
+      ],
+      "evidence_anchor": "Section 8.6; Figure 4",
+      "suggested_open_questions": [
+        "Can steering vectors and model edits be transferred across models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does attribution patching predict single-component patch effects on a converged transformer, compared with integrated gradients?",
+      "answer": "No. Attribution patching correlates poorly or negatively with measured effects (mixed signs across Dyck-3 seeds, r≈0.05 on Pythia-70m), while integrated gradients with 32 steps reaches r>0.98 on both.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Dyck-3 toy, five seeds",
+        "one converged Pythia-70m checkpoint, per-block ablations"
+      ],
+      "evidence_anchor": "Section 3.3; Figure 1",
+      "suggested_open_questions": [
+        "How can causal attribution of model components be made accurate and verifiable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a four-threshold pre-registered framework (behavioural KL, weight MSE, patch-effect and ablation-effect correlation) verify a mechanistic description of a trained transformer?",
+      "answer": "Partly. On the toy, behavioural KL narrowly misses its threshold (1.74×) yet separates the real model from a decoy by about 1000×. Cross-seed Bar B passes for three of four pairs, while cross-seed Bar P, C and Pr fail.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "104k-parameter Dyck-3 transformer",
+        "constructive spec from trained weights"
+      ],
+      "evidence_anchor": "Sections 2, 3.3, 6; decoy validation",
+      "suggested_open_questions": [
+        "How can mechanistic interpretability claims be verified with falsifiable criteria?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can weight-space symmetry alignment, alone or jointly with activation alignment, bring independently trained two-layer transformers' parameters within a 1e-3 per-entry MSE?",
+      "answer": "No. On the toy with shared frozen input/output weights, cross-seed max weight MSE stays at 0.26–0.58 after symmetry search and Cayley refinement; adding an activation term gives worse rotations on both objectives at every positive weighting tried.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "Dyck-3 toy, shared-frozen-I/O seeds",
+        "four seed pairs"
+      ],
+      "evidence_anchor": "Sections 7, 9.5",
+      "suggested_open_questions": [
+        "Can independently trained networks be aligned in parameter space up to symmetry?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the rotation account of cross-seed residual-stream bases hold for frontier-scale models of 10B+ parameters?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Abstract; Sections 9.4, 10"
+    },
+    {
+      "question": "How does cross-checkpoint rotation magnitude vary across training steps, layers and seeds in Pythia models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 10"
+    },
+    {
+      "question": "Can a sampled estimator of single-component patch and ablation effects be validated for billion-parameter models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 10"
+    },
+    {
+      "question": "Would a parametrisation with a free residual-stream rotation gauge, or a metric that quotients out residual rotation, allow cross-seed parameter alignment to pass a tight weight-MSE threshold?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9.5"
+    },
+    {
+      "question": "Would a cross-seed ablation metric based on cumulative top-k ablation loss differ from the single-component version?",
+      "kind": "implementation",
+      "evidence_anchor": "Sections 7, 10"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are the residual-stream bases of independently trained transformers of the same architecture related by a Haar-uniform random orthogonal rotation?",
+      "status": "corrected",
+      "original_answer": "Yes at both scales: the fitted rotation's distance from identity matches the random-orthogonal prediction (within 5% on the toy, 0.1% on Pythia-70m), and its eigenvalue spectrum is indistinguishable from Haar measure on Pythia-70m. Drift across training checkpoints is also a rotation, about half the size.",
+      "reason": "The paper hedges the Haar result as 'to first approximation', the eigenvalue test was run only at Pythia scale, and the checkpoint-drift comparison rests on a single Pythia checkpoint pair."
+    },
+    {
+      "question": "Does high cross-seed decoder-column cosine similarity of sparse autoencoders imply that one seed's autoencoder reconstructs another seed's activations, and does a single-batch Procrustes rotation restore this?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do diff-of-means steering vectors built on one independently trained transformer transfer to another seed, and how does this depend on shared input/output weights?",
+      "status": "corrected",
+      "original_answer": "Transfer is clean when the direction is pinned by shared output weights, partial when it overlaps the rotated subspace, and inverted otherwise. On Pythia-70m, where no weights are shared, all tested vectors transfer inverted.",
+      "reason": "The three-regime pattern was observed only on the Dyck-3 toy, so the answer needs that scope."
+    },
+    {
+      "question": "Does attribution patching predict single-component patch effects on a converged transformer, compared with integrated gradients?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a four-threshold pre-registered framework (behavioural KL, weight MSE, patch-effect and ablation-effect correlation) verify a mechanistic description of a trained transformer?",
+      "status": "corrected",
+      "original_answer": "Partly. On the toy, behavioural KL narrowly misses its threshold (1.74×) but separates the real model from a decoy by about 1000×. The other three bars pass within-seed only trivially, and substantive cross-seed tests fail.",
+      "reason": "The answer wrongly says all substantive cross-seed tests fail, but cross-seed Bar B passes for three of four pairs."
+    },
+    {
+      "question": "Can weight-space symmetry alignment, alone or jointly with activation alignment, bring independently trained two-layer transformers' parameters within a 1e-3 per-entry MSE?",
+      "status": "corrected",
+      "original_answer": "No. Cross-seed weight MSE stays at 0.26–0.58 after multi-start symmetry search and Cayley refinement, and adding an activation-alignment term gives worse rotations on both objectives at every weighting tried.",
+      "reason": "The reported MSE values come from the shared-I/O cohort, not from fully independently trained models, and the worse-on-both result holds only for positive activation weightings."
+    }
+  ]
+}

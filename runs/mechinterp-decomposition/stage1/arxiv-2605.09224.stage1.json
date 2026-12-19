@@ -1,0 +1,108 @@
+{
+  "paper_doi": "arXiv:2605.09224",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders tile multidimensional features with many independent directions that must be grouped after training, so the paper seeks an architecture that learns such manifolds directly and without supervision.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse mixture of low-bottleneck multi-layer autoencoders directly learn multidimensional feature manifolds from Gemma 2 2B and 9B residual stream activations without supervision?",
+      "answer": "Probing and visual inspection found experts aligned with ring, line and hue structures for weekdays, hours, months, temperature, time units and colors, strongest in Gemma 2 9B layer 11. High regression scores sometimes reflected noise or clusters, and unsupervised sampling showed most experts were interpretable.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B layer 12",
+        "Gemma 2 9B layers 11 and 20",
+        "residual stream activations",
+        "3-D bottleneck experts"
+      ],
+      "evidence_anchor": "Section 5 Probing and Random Sampling; Table 3; Table 4; Figure 2",
+      "suggested_open_questions": [
+        "How can multidimensional features in language model activations be discovered without supervision?",
+        "How can sparse autoencoders be extended to represent multidimensional features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a sparse mixture of autoencoders recover the newline-counting (characters since last newline) manifold previously found by PCA in Gemma 2 9B activations?",
+      "answer": "Two experts in layer 11 showed periodic-over-linear structure visually similar to the earlier PCA-derived manifold, though the manifold appeared split across experts and was less tightly coiled. Layer 20 scores were lower, especially at 150-character lines.",
+      "central": false,
+      "answer_type": "replication",
+      "scope": [
+        "Gemma 2 9B layers 11 and 20",
+        "80 and 150 character line lengths"
+      ],
+      "evidence_anchor": "Section 5 Newline Counting Manifold; Table 1; Figure 1",
+      "suggested_open_questions": [
+        "Do unsupervised methods recover manifold structures previously identified by supervised analysis?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a sparse mixture of autoencoders with a low bottleneck dimension match sparse autoencoder baselines on reconstruction and avoid dead experts in Gemma 2 activations?",
+      "answer": "Despite roughly twice the parameters, it did not exceed Gemma Scope SAE reconstruction metrics, with explained variance of 0.66–0.75 versus 0.77–0.84. The fraction of alive experts stayed high (0.97–0.99), which the paper credits to its new auxiliary loss.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma 2 2B layer 12",
+        "Gemma 2 9B layers 11 and 20",
+        "OpenWebText",
+        "Gemma Scope 16k SAE baselines"
+      ],
+      "evidence_anchor": "Section 5 Core Evaluation; Table 2",
+      "suggested_open_questions": [
+        "How should alternative sparse dictionary architectures be evaluated against SAEs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What toy-model designs for multidimensional features, such as ones with affine shifts and clustering, better match how such features are embedded in language model activations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Toy Models with Multidimensional Features"
+    },
+    {
+      "question": "Can the bottleneck dimension of each expert in a mixture-of-autoencoders model be learned rather than fixed?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Learnability of Bottleneck Dimension"
+    },
+    {
+      "question": "Are the manifold representations found in expert autoencoders causally used by the language model, as tested by activation patching and steering?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Causal Verification"
+    },
+    {
+      "question": "Can interpretable nonlinear functions such as splines replace the first encoder layer nonlinearities to reduce the complexity-interpretability tradeoff?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Complexity-Interpretability Tradeoff"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse mixture of low-bottleneck multi-layer autoencoders directly learn multidimensional feature manifolds from Gemma 2 2B and 9B residual stream activations without supervision?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a sparse mixture of autoencoders recover the newline-counting (characters since last newline) manifold previously found by PCA in Gemma 2 9B activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a sparse mixture of autoencoders with a low bottleneck dimension match sparse autoencoder baselines on reconstruction and avoid dead experts in Gemma 2 activations?",
+      "status": "corrected",
+      "original_answer": "Despite having roughly twice the parameters, it did not exceed Gemma Scope SAE reconstruction metrics, with explained variance of 0.66–0.75 versus 0.77–0.84. The new auxiliary loss kept the fraction of alive experts high (0.97–0.99).",
+      "reason": "The paper only attributes the high fraction alive to the auxiliary loss as a claim, without an ablation, so the answer should carry that attribution hedge."
+    }
+  ]
+}

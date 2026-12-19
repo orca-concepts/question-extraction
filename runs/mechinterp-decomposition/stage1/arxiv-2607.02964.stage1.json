@@ -1,0 +1,133 @@
+{
+  "paper_doi": "arXiv:2607.02964",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Circuit-finding explains components only on specific behaviors, so it is unclear whether individual weights can be understood globally across the full training distribution, which is hard in dense models because of superposition.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are individual nonzero weights in weight-sparse transformers more often interpretable, in terms of when ablating them matters, than weights in dense transformers, when descriptions are tested on held-out text?",
+      "answer": "Yes. Robustly interpretable weights were about 15% and 10% in the two sparse models, versus about 1.5% in a matched dense model and 0.4% in Pythia-70m. The ordering held across thresholds, LLMs and candidate budgets, and the gap widened after discarding unreliable descriptions.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "weight-sparse code transformer",
+        "sparse and dense SimpleStories models",
+        "Pythia-70m",
+        "MLP weights",
+        "held-out text"
+      ],
+      "evidence_anchor": "Section 4.1, 4.2, 4.4, Table 1, Figures 1 and 5",
+      "suggested_open_questions": [
+        "Can individual parameters of neural networks be interpreted?",
+        "Does training for weight sparsity make models more interpretable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can an automated LLM pipeline produce human-readable, executable descriptions of when a single weight matters, and verify them with ablation scoring on held-out text, without manual inspection?",
+      "answer": "Yes. The pipeline proposes code predicates from the most-affected token contexts, scores them by how much of the ablation effect they recover and by their negation, and credits weights only if the predicate generalizes to held-out slices.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "per-weight auto-interpretability",
+        "MLP weights",
+        "small transformers"
+      ],
+      "evidence_anchor": "Sections 3.1-3.5, Algorithm 1, Figure 2",
+      "suggested_open_questions": [
+        "How can interpretability of model components be evaluated automatically and at scale?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do larger single-weight ablation effects make a weight more likely to have a verified short description in sparse and dense transformers?",
+      "answer": "Partly. Interpretability was densest among high-impact weights, roughly a quarter of them in sparse models, while the lowest-impact weights were interpreted unreliably. Dense models placed few weights in the high-impact range, and those generalized poorly.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "per-weight ablation cross-entropy impact bins",
+        "sparse and dense small transformers"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 1, Conclusion",
+      "suggested_open_questions": [
+        "Which parameters of a model matter most for its behavior and can they be interpreted?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What kinds of token-context functions do the interpretable individual weights in small sparse and dense transformers implement?",
+      "answer": "Descriptions were mostly single-token lookups or conditions on an immediate neighbor, rarely spanning more than two or three adjacent tokens, and none tracked state across a prompt. Case studies decomposed digit-detector and speech-verb neurons into several distinct weight-level roles.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "token-local predicates",
+        "sparse code transformer",
+        "SimpleStories sparse model",
+        "case studies"
+      ],
+      "evidence_anchor": "Section 4.3, Section 5, Figures 6 and 7, Appendices A.6-A.8",
+      "suggested_open_questions": [
+        "What functions do individual components of language models compute?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Would extending the description language beyond token-local tests, such as parser state, tokenization features or learned probes, recover more weights whose function current descriptions cannot express?",
+      "kind": "future_work",
+      "evidence_anchor": "Future work; Limitations"
+    },
+    {
+      "question": "Can the fraction of robustly interpretable weights be used as a training objective, a pruning criterion or a measure for comparing architectures?",
+      "kind": "future_work",
+      "evidence_anchor": "Future work"
+    },
+    {
+      "question": "Does per-weight interpretability hold in larger sparse-trained transformers with multi-step behavior, or only in small models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Future work"
+    },
+    {
+      "question": "Do per-weight descriptions of when a weight matters survive distribution shift to text outside the training distribution?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "What does a weight compute once it is active, beyond the inputs on which it matters?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are individual nonzero weights in weight-sparse transformers more often interpretable, in terms of when ablating them matters, than weights in dense transformers, when descriptions are tested on held-out text?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can an automated LLM pipeline produce human-readable, executable descriptions of when a single weight matters, and verify them with ablation scoring on held-out text, without manual inspection?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do larger single-weight ablation effects make a weight more likely to have a verified short description in sparse and dense transformers?",
+      "status": "faithful"
+    },
+    {
+      "question": "What kinds of token-context functions do the interpretable individual weights in small sparse and dense transformers implement?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "paper_doi": "arXiv:2605.27819",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Layer-by-layer SAEs spend capacity on information carried forward across layers, and replacing several layers at once produces interactions that single-layer behavior does not predict.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training sparse autoencoders on affine cross-layer residuals, instead of raw activations, improve cross-entropy recovery under simultaneous multi-layer replacement in Pythia-1.4B and Gemma-2-9B?",
+      "answer": "Yes, with limits. Despite lower explained variance, the residual-trained SAEs recover more cross entropy under teacher-forcing, and online at sufficient sparsity. Online at low sparsity in Pythia, raw SAEs are better. In Gemma they win at every layer gap.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-1.4B",
+        "Gemma-2-9B",
+        "BatchTopK SAEs",
+        "multi-layer replacement"
+      ],
+      "evidence_anchor": "Sections 5.2 and 5.4, Figures 3 and 5; Section 6.2",
+      "suggested_open_questions": [
+        "How can SAE-based interventions across multiple layers be made faithful to model behavior?",
+        "How should SAEs account for cross-layer structure in the residual stream?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training SAEs on affine cross-layer residuals reduce decoder-direction redundancy compared with SAEs trained on raw activations, and what does it cost in explained variance, in Pythia-1.4B and Gemma-2-9B?",
+      "answer": "Residual-trained SAEs have lower maximum decoder cosine similarity at every sparsity level in Pythia and every layer gap in Gemma. They explain less raw activation variance at every Pythia sparsity level.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-1.4B",
+        "Gemma-2-9B",
+        "BatchTopK SAEs"
+      ],
+      "evidence_anchor": "Section 5.1, Figure 2; Section 5.4, Figure 5 left",
+      "suggested_open_questions": [
+        "How can feature duplication and redundancy in SAE dictionaries be reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do SAE latents trained on affine cross-layer residuals perform better than raw-activation SAE latents on sparse probing, targeted probe perturbation and spurious correlation removal?",
+      "answer": "Residual-trained SAEs do better on sparse probing in both models and on per-layer-budget targeted probe perturbation in Pythia (through k=160) and Gemma gap-4. In Pythia, raw SAEs usually score higher on spurious correlation removal.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-1.4B",
+        "Gemma-2-9B",
+        "SAE Bench tasks"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 4, Table 1; Section 5.5, Table 2",
+      "suggested_open_questions": [
+        "How useful are SAE features for downstream probing and targeted ablation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does removing linearly predictable cross-layer structure also help when SAEs are trained with other objectives, such as JumpReLU, p-Anneal or Matryoshka training?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6.4"
+    },
+    {
+      "question": "Would low-rank, block-structured or nonlinear cross-layer predictors remove more carried-forward structure without discarding information useful for interpretation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.5; Limitations"
+    },
+    {
+      "question": "How should the set of layers for multi-layer SAE training be chosen for a given task?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.5"
+    },
+    {
+      "question": "Can compressed cross-layer maps make residualized SAE training practical for much wider models or denser layer sets?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training sparse autoencoders on affine cross-layer residuals, instead of raw activations, improve cross-entropy recovery under simultaneous multi-layer replacement in Pythia-1.4B and Gemma-2-9B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does training SAEs on affine cross-layer residuals reduce decoder-direction redundancy compared with SAEs trained on raw activations, and what does it cost in explained variance, in Pythia-1.4B and Gemma-2-9B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do SAE latents trained on affine cross-layer residuals perform better than raw-activation SAE latents on sparse probing, targeted probe perturbation and spurious correlation removal?",
+      "status": "corrected",
+      "original_answer": "Residual-trained SAEs do better on sparse probing and mostly on targeted probe perturbation under per-layer budgets, in both Pythia-1.4B and Gemma-2-9B. They do worse than raw SAEs on spurious correlation removal in Pythia.",
+      "reason": "The answer generalizes TPP gains to both models although only Gemma's gap-4 per-layer result is shown and Pythia ties at k=320, and it states the Pythia SCR deficit as certain although the paper says raw SAEs 'usually' score higher."
+    }
+  ]
+}

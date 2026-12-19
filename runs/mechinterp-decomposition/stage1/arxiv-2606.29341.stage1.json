@@ -1,0 +1,135 @@
+{
+  "paper_doi": "arXiv:2606.29341",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Matrix factorization embeddings in recommender systems are opaque, and it is unclear whether sparse autoencoders can extract monosemantic, hierarchical, interpretable factors from them without the scaling pathologies of standard sparse autoencoders.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a Matryoshka sparse autoencoder recover hierarchical, semantically coherent latent features from matrix factorization item embeddings trained on Amazon Fashion interaction data?",
+      "answer": "Yes, in this single dataset. Neurons showed a gradient from broad categories in early indices to finer women's apparel concepts in later ones, with a bimodal monosemanticity score distribution. Evidence is exploratory, based on LLM labels and a similarity-based score, with no human validation.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Amazon Fashion",
+        "matrix factorization item embeddings (dimension 20)",
+        "50-latent Matryoshka sparse autoencoder"
+      ],
+      "evidence_anchor": "Sections 5.2.1-5.2.2, Figures 5-6",
+      "suggested_open_questions": [
+        "Can sparse autoencoders extract interpretable features from recommender system embeddings?",
+        "Do collaborative filtering embeddings contain recoverable hierarchical semantic structure?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does scaling the activations of latent neurons tied to women's product categories causally shift the gender composition of top-50 recommendations from a matrix factorization recommender on Amazon Fashion?",
+      "answer": "Amplifying or suppressing six women-associated neurons shifted the women-oriented share only slightly (about 1 point each way) in the expected direction, while keeping over 0.96 overlap with baseline lists. Tested on 50 users; larger scaling factors gave a consistent trend.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "50 sampled users",
+        "Amazon Fashion",
+        "top-50 recommendations",
+        "six selected neurons"
+      ],
+      "evidence_anchor": "Sections 5.3.2-5.3.5, Figures 7-12, Table 3",
+      "suggested_open_questions": [
+        "Can interpretable latent features be used to steer or control recommender system behavior?",
+        "How can sparse autoencoder features be causally validated through intervention?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a Matryoshka sparse autoencoder preserve the ranking behavior of a matrix factorization recommender as well as a standard sparse autoencoder with the same hidden size?",
+      "answer": "Yes, in this setting. Matryoshka reconstructions scored marginally higher on AUC and ranking metrics than the standard autoencoder, with 87.5% top-10 list overlap on 20 sampled users, suggesting no measurable fidelity cost. Differences are very small and untested for significance.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Amazon Fashion",
+        "hidden dimension 50",
+        "held-out validation set"
+      ],
+      "evidence_anchor": "Section 5.1, Table 2, Figure 4",
+      "suggested_open_questions": [
+        "Does hierarchical sparse training reduce interpretability pathologies without sacrificing fidelity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can monosemanticity of sparse autoencoder neurons be measured in recommender embeddings by using embedding cosine similarity between items in place of image similarity?",
+      "answer": "An adapted activation-weighted pairwise cosine similarity score yielded a spread of neuron values. It diverges from LLM label coherence: one neuron with a coherent women's apparel label scored among the lowest, so the two measures are complementary.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Amazon Fashion",
+        "matrix factorization item embeddings",
+        "5,000-item subsample"
+      ],
+      "evidence_anchor": "Sections 4.3, 5.2.1, 6",
+      "suggested_open_questions": [
+        "How should monosemanticity be evaluated for features in non-language models such as recommender embeddings?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the Matryoshka sparse autoencoder's mitigation of feature splitting and absorption hold at substantially larger dictionary sizes on recommender embeddings?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Scale of the latent dictionary"
+    },
+    {
+      "question": "Do the hierarchical structure and gender-associated axis found in fashion recommender embeddings appear in other product domains such as electronics, home goods or media?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Single dataset and domain"
+    },
+    {
+      "question": "Can richer evaluation protocols combining geometric, statistical and human judgment measures assess monosemanticity in recommender embeddings more robustly?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Monosemanticity metric"
+    },
+    {
+      "question": "Does human or hybrid human-automated annotation of latent neurons give a more reliable assessment of semantic coherence than LLM-only labeling?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Automated semantic labeling"
+    },
+    {
+      "question": "How can sparse autoencoders be trained efficiently on embeddings derived from billions of interactions and millions of items?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Engineering and scalability considerations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a Matryoshka sparse autoencoder recover hierarchical, semantically coherent latent features from matrix factorization item embeddings trained on Amazon Fashion interaction data?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does scaling the activations of latent neurons tied to women's product categories causally shift the gender composition of top-50 recommendations from a matrix factorization recommender on Amazon Fashion?",
+      "status": "corrected",
+      "original_answer": "Amplifying or suppressing six women-associated neurons shifted the women-oriented share only slightly (about 1-2 points) in the expected direction, while keeping over 0.96 overlap with baseline lists. Tested on 50 users; larger scaling factors gave a consistent trend.",
+      "reason": "Table 3 shows women's share moving from 0.53 to 0.54 (amplified) and 0.52 (suppressed), so the shift is about 1 point each way, not 1–2."
+    },
+    {
+      "question": "Does a Matryoshka sparse autoencoder preserve the ranking behavior of a matrix factorization recommender as well as a standard sparse autoencoder with the same hidden size?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can monosemanticity of sparse autoencoder neurons be measured in recommender embeddings by using embedding cosine similarity between items in place of image similarity?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "paper_doi": "arXiv:2510.07364",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper addresses what thinking language models learn during training that their base models lack, and whether that differs between RL-trained and SFT-distilled models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a base model steered by category vectors, gated by a thinking model's classifier, recover more of the base-to-thinking accuracy gap for RL-trained than for SFT-distilled reasoning models?",
+      "answer": "Yes. Across nine base/thinking pairs on math benchmarks, hybrids recovered roughly 76% of the gap for RL-trained models but about 11% for SFT-distilled ones. Mixed SFT+RL recovery resembled distilled models, and distilled recovery grew with base size. Training loss was also lower for RL pairs.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "nine base/thinking pairs, 0.5B-32B",
+        "GSM8K, MATH500, Hendrycks-MATH",
+        "Open-Reasoner-Zero, DeepSeek-R1-Distill, QwQ-32B"
+      ],
+      "evidence_anchor": "Section 3.4, Section 3.7, Figure 3, Tables 1-2",
+      "suggested_open_questions": [
+        "What do reasoning models learn in training that their base models lack?",
+        "How do RL and SFT-distillation differ in what they teach?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can small sparse autoencoders trained on sentence-level activations of reasoning traces yield interpretable, complete and independent taxonomies of reasoning behaviors that are stable across random seeds?",
+      "answer": "Yes. Small-dictionary sparse autoencoders gave taxonomies scored by language-model judges and checked against human labels. In one 7B-model test, five seed retrainings matched about 93% of features, suggesting the taxonomy reflects activation geometry more than seed randomness.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "nine thinking models",
+        "MMLU-Pro reasoning traces",
+        "stability tested on one 7B model"
+      ],
+      "evidence_anchor": "Sections 2.1-2.5, Figure 2, Table 3, Appendix C",
+      "suggested_open_questions": [
+        "How can reasoning behaviors in thinking models be discovered without supervision?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the learned category vectors, the sparse autoencoder-based category selection and the position gating each necessary for a hybrid model to recover the base-to-thinking gap?",
+      "answer": "Yes. On two RL pairs (1.5B and 32B), random categories, random vectors, magnitude-only steering and random positions all sharply reduced recovery from about 77%. Random vectors and magnitude-only steering fell to or below zero; random positions hurt the smaller model most.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Open-Reasoner-Zero 1.5B and 32B",
+        "MATH500 and GSM8K"
+      ],
+      "evidence_anchor": "Section 3.8, Figure 4",
+      "suggested_open_questions": [
+        "Which components of an interpretable decomposition of fine-tuning differences are causally necessary?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can domain-specific or improved taxonomy discovery produce reasoning taxonomies that generalize beyond mathematical reasoning to non-math benchmarks?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Would alternative methods of selecting steering coefficients better separate the thinking model's influence on heuristics from its influence on steering magnitude?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Does the lower recovery for SFT-distilled models reflect genuine modification of reasoning mechanisms or limitations in the steering-vector optimization?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Can the decomposition of fine-tuning differences into mechanisms and deployment heuristics explain what fine-tuning teaches beyond reasoning, such as alignment, instruction-following and domain adaptation?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a base model steered by category vectors, gated by a thinking model's classifier, recover more of the base-to-thinking accuracy gap for RL-trained than for SFT-distilled reasoning models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can small sparse autoencoders trained on sentence-level activations of reasoning traces yield interpretable, complete and independent taxonomies of reasoning behaviors that are stable across random seeds?",
+      "status": "corrected",
+      "original_answer": "Yes. Small-dictionary Top-K sparse autoencoders gave taxonomies scored by language-model judges, validated against human labels. Retraining with five seeds gave about 93% feature matching, suggesting the taxonomy reflects activation geometry rather than seed randomness.",
+      "reason": "The 93% seed-stability result comes from a single ORZ-7B SAE at one layer, so the answer's general claim of stability across seeds needs that restriction."
+    },
+    {
+      "question": "Are the learned category vectors, the sparse autoencoder-based category selection and the position gating each necessary for a hybrid model to recover the base-to-thinking gap?",
+      "status": "faithful"
+    }
+  ]
+}

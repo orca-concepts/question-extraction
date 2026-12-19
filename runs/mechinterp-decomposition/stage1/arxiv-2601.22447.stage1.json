@@ -1,0 +1,114 @@
+{
+  "paper_doi": "arXiv:2601.22447",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Activation-based SAE interpretation is correlational and overlooks the computational roles features inherit from the training objective, so a weight-based, causally grounded account of what features do is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoder features be characterized and causally validated using only weight-space projections onto embeddings, unembeddings and next-layer attention circuits, plus single-feature ablation, without activation data?",
+      "answer": "Weight-based token-coherence criteria, judged against an LLM judge, agreed closely (mean Cohen's kappa 0.83). Ablating flagged features changed target logits and attention far more than matched baselines, in most pairs.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B",
+        "Gemma-2-9B",
+        "Llama-3.1-8B",
+        "residual-stream SAEs"
+      ],
+      "evidence_anchor": "Sections 3, 4.2 and 5.2; Appendix F",
+      "suggested_open_questions": [
+        "How can SAE features be interpreted without relying on activation-based explanations?",
+        "How can feature interpretations be grounded causally?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the share of sparse autoencoder features aligned with coherent input or output tokens vary with layer depth in tied-embedding (Gemma-2) versus untied-embedding (Llama-3.1) models?",
+      "answer": "Gemma-2 shows a U-shape across depth for both projections. Untied Llama-3.1 splits: encoder–embedding alignment is high early and falls, while decoder–unembedding alignment is near zero early and exceeds 50% at the final layer.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Gemma-2-9B",
+        "Llama-3.1-8B"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 2 and 3, Table 1",
+      "suggested_open_questions": [
+        "How do SAE features reflect the base model's architecture across depth?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features specialize in attention roles in the next layer, and how does this vary with depth and architecture?",
+      "answer": "A non-trivial share of features qualifies as a query specialist or key hub in at least one head, though per-head counts stay low. Pre-softmax attention magnitude peaks mid-depth, and Gemma-2 shows a two-layer oscillation absent in Llama-3.1.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Gemma-2-9B",
+        "Llama-3.1-8B"
+      ],
+      "evidence_anchor": "Section 5.2, Figures 4, 14–16",
+      "suggested_open_questions": [
+        "What computational roles do SAE features play beyond semantic content?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do token-aligned (semantic) sparse autoencoder features participate less in next-layer attention than non-semantic features?",
+      "answer": "Mostly yes: in Gemma-2 and Llama's output-prediction layers, semantic features have lower attention weights than non-semantic ones. In Llama's early input-recognition layers the relation inverts, so the coupling is not universally inverse.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B",
+        "Gemma-2-9B",
+        "Llama-3.1-8B"
+      ],
+      "evidence_anchor": "Section 6.2, Figure 5",
+      "suggested_open_questions": [
+        "What is the relationship between semantic interpretability and computational role of SAE features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can weight-based analysis be integrated with activation-based interpretation into a combined account of what features do?",
+      "kind": "vague",
+      "evidence_anchor": "Section 7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoder features be characterized and causally validated using only weight-space projections onto embeddings, unembeddings and next-layer attention circuits, plus single-feature ablation, without activation data?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the share of sparse autoencoder features aligned with coherent input or output tokens vary with layer depth in tied-embedding (Gemma-2) versus untied-embedding (Llama-3.1) models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder features specialize in attention roles in the next layer, and how does this vary with depth and architecture?",
+      "status": "corrected",
+      "original_answer": "Many features qualify as query specialists or key hubs in at least one head. Attention participation peaks in middle layers, and Gemma-2 shows a two-layer oscillation matching its local/global attention alternation, absent in Llama-3.1.",
+      "reason": "The answer drops the paper's hedge that specialist populations are non-trivial but per-head counts are low, and it omits that the oscillation concerns the post-softmax specialist counts."
+    },
+    {
+      "question": "Do token-aligned (semantic) sparse autoencoder features participate less in next-layer attention than non-semantic features?",
+      "status": "faithful"
+    }
+  ]
+}

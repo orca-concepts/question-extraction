@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2510.14936",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Automated interpretability relies on external explainer LLMs and large datasets, and activation-only analysis misses circuit-level interactions between features, so scalable weight- and circuit-based feature interpretation is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can transcoder features be described from their weights alone, with no dataset or explainer LLM, at quality matching activation-based descriptions, for context-independent features in GPT-2, Gemma-2-2B and Llama-3.2-1B?",
+      "answer": "Weight-based descriptions matched or beat activation-maximization baselines on clarity and responsiveness for Gemma-2-2B, but had lower purity. Only some features (about 25–59% depending on model) received validated token-based descriptions, and an explainer LLM was not required.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "transcoder features",
+        "GPT-2 Small, Gemma-2-2B, Llama-3.2-1B",
+        "token-based (context-independent) features"
+      ],
+      "evidence_anchor": "Section 4, Figures 3–5",
+      "suggested_open_questions": [
+        "How can features be interpreted automatically without relying on external explainer LLMs and large datasets?",
+        "How can interpretability of sparse features be scaled?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does attributing transcoder feature activations to attention heads and output tokens, then clustering by circuit, improve automated feature descriptions over activation-only methods in Gemma-2-2B?",
+      "answer": "Circuit-based descriptions from a smaller dataset were competitive and in some cases beat activation-based baselines, with fewer extremely unclear descriptions. Combining them with weight-based tokens reduced, but did not remove, dataset sensitivity.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B transcoders",
+        "LLM-judge evaluation of clarity, responsiveness, purity, faithfulness"
+      ],
+      "evidence_anchor": "Section 5, Figures 6–9",
+      "suggested_open_questions": [
+        "How can circuit-level information be used to explain what sparse features compute?",
+        "How can polysemantic features be disentangled?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the share of token-based, weight-interpretable transcoder features vary across layers in GPT-2, Gemma-2-2B and Llama-3.2-1B?",
+      "answer": "Token-based features are most common in early layers, drop in middle layers of Gemma and Llama (not GPT-2), and partly recover later. Circuit-based clustering found one cluster per feature in layer 0 and more in middle layers.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "transcoder features",
+        "layer-wise analysis",
+        "three models"
+      ],
+      "evidence_anchor": "Section 4 layer analysis, Figure 4; Section 5, Figure 10",
+      "suggested_open_questions": [
+        "How does feature interpretability vary with depth in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can circuit-based feature interpretation be extended to sparse autoencoders or crosscoders using gradient-based attribution?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, future work"
+    },
+    {
+      "question": "Can automated clustering of features be used to interpret larger circuits and identify and steer functional subcomponents?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, future work"
+    },
+    {
+      "question": "How do clustering hyperparameters trade off capturing polysemantic patterns against over-fragmenting features?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5, future work"
+    },
+    {
+      "question": "Would a faithfulness metric based on interventions on groups of features or entire circuits give more trustworthy evaluations than single-feature steering?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can transcoder features be described from their weights alone, with no dataset or explainer LLM, at quality matching activation-based descriptions, for context-independent features in GPT-2, Gemma-2-2B and Llama-3.2-1B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does attributing transcoder feature activations to attention heads and output tokens, then clustering by circuit, improve automated feature descriptions over activation-only methods in Gemma-2-2B?",
+      "status": "corrected",
+      "original_answer": "Circuit-based descriptions were competitive with or better than activation-based baselines even from a smaller dataset, and gave fewer extremely unclear descriptions. They also revealed input and output patterns invisible from activations alone; combining them with weight-based tokens reduced dataset sensitivity.",
+      "reason": "The paper says smaller-dataset results only in some cases outperform baselines and that circuit methods still depend on dataset size, so the answer overgeneralizes and drops these hedges."
+    },
+    {
+      "question": "How does the share of token-based, weight-interpretable transcoder features vary across layers in GPT-2, Gemma-2-2B and Llama-3.2-1B?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "paper_doi": "arXiv:2605.08891",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Salient concepts in language models often span multi-dimensional manifolds that linear sparse autoencoders cannot capture without post hoc analysis, so a latent class with tractable nonlinear composition and geometry is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do composite (low-rank quadratic) latents in bilinear autoencoders reconstruct language model activations better than rank-1 atomic latents?",
+      "answer": "On even layers of a 0.8B Qwen model, reconstruction error ordered consistently: unconstrained quadratic best, composite next, atomic worst. This indicates composition recovers structure single-rank latents miss, though composites still fall short of the unconstrained quadratic case.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen 3.5 0.8B",
+        "even layers",
+        "bilinear autoencoders",
+        "TopK baseline"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 4",
+      "suggested_open_questions": [
+        "Do salient concepts in language models lie on multi-dimensional manifolds that linear dictionaries miss?",
+        "How can dictionary learning capture nonlinear feature geometry?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How prevalent are multi-dimensional geometries among latents learned by bilinear autoencoders on a middle layer of a language model, and what shapes do they take?",
+      "answer": "With sparsity applied, most composite latents on one Qwen 3.5 layer are well captured by about five dimensions, with a long tail of higher-dimensional structure. Without sparsity, quadratic latents are mostly full rank.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen 3.5",
+        "layer 18",
+        "spectral analysis plus hand-selected qualitative examples"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 5, Figure 1",
+      "suggested_open_questions": [
+        "What geometric structure do concept representations in language models have beyond linear directions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do bilinear autoencoders trained with different sparsity penalties or geometric priors recover the same input subspace and the same individual latents?",
+      "answer": "Individual latents matched only about 15–50% across sparsity penalties, whereas the global subspace they span agreed above 90% at similar sparsity. Agreement between individual latents was even lower across architectures, while global similarity stayed high.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "bilinear autoencoders",
+        "varying density penalty",
+        "weight-based similarity measures"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 6",
+      "suggested_open_questions": [
+        "Is there a canonical set of features that dictionary learning methods should recover?",
+        "How stable are sparse autoencoder features across training runs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders with quadratic latents be trained efficiently, with geometry read directly from weights?",
+      "answer": "Bilinear autoencoders can be trained at scale using a kernel trick that avoids materialising the squared-dimension lifted space. Their latents' geometry (slabs, ellipsoids, hyperboloids) follows from eigendecomposition of their weights, with a scale-invariant density penalty for sparsity.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "bilinear autoencoders",
+        "language model activations"
+      ],
+      "evidence_anchor": "Section 2, Appendix D, Section 3",
+      "suggested_open_questions": [
+        "How can interpretable latent features be extracted with input-independent, compositional analysis?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are receptive fields of squared-projection (quadratic) latents exponentially smaller in high dimension than those of linear thresholded latents on the uniform sphere?",
+      "answer": "A proof shows that for unit vectors on the uniform sphere, the ratio of squared-projection to linear receptive-field probability decays exponentially with dimension, giving intrinsic activation sparsity; for dimension 1024 at threshold one half, about 1e-56.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "uniform sphere inputs",
+        "fixed threshold"
+      ],
+      "evidence_anchor": "Section 3.2, Theorem 1, Appendix E",
+      "suggested_open_questions": [
+        "What data assumptions do different autoencoder architectures impose on concept geometry?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does causally ablating or steering along manifold-shaped quadratic latents work more reliably and with fewer unintended effects than steering with linear latents?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Future work"
+    },
+    {
+      "question": "Which structural prior on quadratic latents gives the best interpretability trade-off, and which kinds do different models prefer?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Future work"
+    },
+    {
+      "question": "Does probing on quadratic latents capture concepts better than probing on linear latents?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do composite (low-rank quadratic) latents in bilinear autoencoders reconstruct language model activations better than rank-1 atomic latents?",
+      "status": "faithful"
+    },
+    {
+      "question": "How prevalent are multi-dimensional geometries among latents learned by bilinear autoencoders on a middle layer of a language model, and what shapes do they take?",
+      "status": "corrected",
+      "original_answer": "On one layer of Qwen 3.5, most composite latents are well captured by about five dimensions, with a long tail of higher-dimensional structure, while unconstrained quadratic latents are mostly high rank. Qualitatively, latents show cone, cluster, interpolation and subset geometries.",
+      "reason": "The paper's dimensionality results are conditioned on sparsity (composite latents with sparsity, quadratic latents without), and the answer drops this condition."
+    },
+    {
+      "question": "Do bilinear autoencoders trained with different sparsity penalties or geometric priors recover the same input subspace and the same individual latents?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoders with quadratic latents be trained efficiently, with geometry read directly from weights?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are receptive fields of squared-projection (quadratic) latents exponentially smaller in high dimension than those of linear thresholded latents on the uniform sphere?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "paper_doi": "arXiv:2605.31518",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders trained with identical settings show wildly different dead-feature rates across models and layers, which wastes dictionary capacity, and the cause of this variation is not understood.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do dimension-level activation outliers, where a dimension's mean is large relative to its per-token variation, cause dead features in TopK sparse autoencoders at initialization, and does their severity predict death rates?",
+      "answer": "Yes. Outliers shift pre-activations by each feature's alignment with the activation mean, so anti-aligned features start dead. The ratio of mean to per-token spread predicts initial death rates across 454 model-layers (Spearman 0.82 for ReLU, 0.89 for TopK).",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "TopK sparse autoencoders",
+        "language, vision, protein and genomic models",
+        "454 model-layer combinations",
+        "synthetic activations"
+      ],
+      "evidence_anchor": "Sections 3, 4.1-4.3; Figures 2-4",
+      "suggested_open_questions": [
+        "Why do sparse autoencoders produce dead features, and why does the rate vary across models?",
+        "How can sparse autoencoder trainability be assessed before training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do dead features in sparse autoencoders revive during training, and why does the auxiliary-loss revival method help at moderate but not high outlier severity?",
+      "answer": "On synthetic data, dead features plateau at 75–90% at high outlier severity: TopK-competition deaths revive quickly, but ReLU deaths recover only as the bias slowly learns the mean. The auxiliary loss prevents collateral ReLU death, so it helps at moderate severity, not high.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic activations with controlled outlier severity",
+        "TopK sparse autoencoders",
+        "2M training steps",
+        "pattern also checked on real models"
+      ],
+      "evidence_anchor": "Section 5, Figure 5, Appendix C",
+      "suggested_open_questions": [
+        "How do dead features revive during sparse autoencoder training, and what limits revival methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does mean-centering activations (initializing the bias at the activation center) eliminate outlier-induced dead features and improve the quality of surviving sparse autoencoder features?",
+      "answer": "Yes, for all models except Evo1. It cut initial death from 83% to near zero on ESM3 and 98% to under 5% on AlphaFold3, and improved feature quality on high-death models. A 2048-feature mean-centered dictionary recovered more ESM3 concepts than an 8192-feature baseline.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TopK sparse autoencoders",
+        "representative mid-network layer of each model",
+        "synthetic data, ESM3, DINOv3, AlphaFold3"
+      ],
+      "evidence_anchor": "Section 6.1-6.2, Figure 6, Table 1, Figure S14, Figure S16",
+      "suggested_open_questions": [
+        "What activation preprocessing is needed for sparse autoencoder training, and when?",
+        "How can dead features in sparse autoencoders be prevented?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why does residual dead-feature rate persist after mean-centering in some layers, and can PCA whitening remove it?",
+      "answer": "Residual death occurs where activation variance is concentrated in very few principal components, as in Evo1 where 4 of 4096 components carry 99% of variance. PCA whitening eliminates it, reaching 0% on the affected layers, including Evo1.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TopK sparse autoencoders",
+        "low-rank layers, mainly protein and genomic models",
+        "Evo1 and early layers of several models"
+      ],
+      "evidence_anchor": "Section 6.3, Appendix E",
+      "suggested_open_questions": [
+        "What other geometric properties of activations cause dead features in sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why does the severity of dimension-level activation outliers differ across model architectures and domains?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8, Open questions"
+    },
+    {
+      "question": "How does per-token LayerNorm preprocessing affect sparse autoencoder training dynamics across more models, particularly those with large per-token scale variation?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8, Open questions"
+    },
+    {
+      "question": "What causes the additional training-time feature death from sparsity pressure in ReLU and JumpReLU sparse autoencoders?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do dimension-level activation outliers, where a dimension's mean is large relative to its per-token variation, cause dead features in TopK sparse autoencoders at initialization, and does their severity predict death rates?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do dead features in sparse autoencoders revive during training, and why does the auxiliary-loss revival method help at moderate but not high outlier severity?",
+      "status": "corrected",
+      "original_answer": "On synthetic activations, TopK-competition deaths revive quickly as alive features shrink, but ReLU deaths recover only as the bias slowly learns the mean, plateauing at 75–90% dead at high severity. The auxiliary loss prevents collateral ReLU death but does not speed bias learning.",
+      "reason": "The 75–90% figure is total dead features, not ReLU deaths, and the answer omits the paper's explanation that most high-severity ReLU deaths arise at initialization rather than from collateral death."
+    },
+    {
+      "question": "Does mean-centering activations (initializing the bias at the activation center) eliminate outlier-induced dead features and improve the quality of surviving sparse autoencoder features?",
+      "status": "corrected",
+      "original_answer": "Yes. It cut initial death from 83% to near zero on ESM3 and from 98% to under 5% on AlphaFold3, and improved ground-truth recovery, biological concept recovery and monosemanticity. On ESM3, a 2048-feature mean-centered dictionary recovered more concepts than an 8192-feature baseline.",
+      "reason": "The paper says mean-centering eliminates outlier-induced death for every tested model except Evo1, and the quality gains are shown only on high-death settings such as synthetic, protein and vision models."
+    },
+    {
+      "question": "Why does residual dead-feature rate persist after mean-centering in some layers, and can PCA whitening remove it?",
+      "status": "faithful"
+    }
+  ]
+}

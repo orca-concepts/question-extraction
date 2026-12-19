@@ -1,0 +1,137 @@
+{
+  "paper_doi": "arXiv:2608.25941",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "There is no theoretical framework explaining when weight pruning preserves the validity of an already-trained sparse autoencoder, or why different pruning methods degrade it to different degrees.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does the choice of pruning method (magnitude, Wanda, SparseGPT) determine how much a fixed pretrained sparse autoencoder degrades on pruned LLM activations, and is this explained by activation-covariance-weighted perturbation?",
+      "answer": "For a fixed SAE, magnitude pruning degraded SAE Core metrics most, with Wanda and SparseGPT closer to baseline, consistent with a covariance-weighted perturbation-energy account. The Core-metric ordering held across models with valid SAE evaluations at 50% sparsity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "fixed pretrained SAEs",
+        "unstructured pruning",
+        "gemma-2-2b, gemma-2-9b, mistral-7b, pythia-70m",
+        "50% sparsity, no retraining"
+      ],
+      "evidence_anchor": "Sec. 3 (Theorem 3.2, Corollary 3.3); Sec. 6 Tables 1-2, Figure 1; Appendix A.4",
+      "suggested_open_questions": [
+        "How robust are SAE-based interpretability results to model compression?",
+        "When do SAEs transfer across model modifications without retraining?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are middle transformer layers more sensitive than early or late layers to pruning in terms of sparse autoencoder quality, across pruning methods and sparsity levels, in gemma-2-2b?",
+      "answer": "In gemma-2-2b, middle layers (9–17) showed larger SAE degradation than early or late layers across methods and metrics at 50% sparsity. Averaged over methods, this also held at 25% and 40% sparsity. The upstream-perturbation explanation is only a hypothesis.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "gemma-2-2b",
+        "residual-stream SAEs",
+        "25%, 40%, 50% sparsity"
+      ],
+      "evidence_anchor": "Sec. 6 Figures 2-3, Table 1",
+      "suggested_open_questions": [
+        "How does representational damage propagate across depth in pruned LLMs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does allocating lower sparsity to early layers and higher sparsity to later layers give lower perplexity than uniform sparsity at equal average sparsity in pruned gemma-2-2b?",
+      "answer": "In a preliminary test on one model at 50% average sparsity, the layer-wise ramp schedule gave lower perplexity than uniform sparsity under both Wanda and SparseGPT. It was not compared against other allocation methods.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "gemma-2-2b",
+        "50% average sparsity",
+        "Wanda and SparseGPT",
+        "perplexity only"
+      ],
+      "evidence_anchor": "Sec. 6 Table 3",
+      "suggested_open_questions": [
+        "How should sparsity be allocated across layers in LLM pruning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do aggregate reconstruction metrics of a sparse autoencoder fail to reveal damage to its feature-level and causal-intervention behavior after LLM pruning?",
+      "answer": "For magnitude pruning in middle layers, aggregate KL divergence scores stayed relatively high while spurious-correlation-removal and targeted-probe-perturbation scores dropped sharply. Aggregate reconstruction fidelity therefore understated damage.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "gemma-2-2b",
+        "magnitude pruning at 50% sparsity",
+        "middle layers"
+      ],
+      "evidence_anchor": "Sec. 6 (Core versus SCR/TPP discussion), Table 1, Figure 1; Sec. 4",
+      "suggested_open_questions": [
+        "How can SAE faithfulness be evaluated beyond reconstruction metrics?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "If sparse autoencoders are retrained from scratch on a pruned model's activations, do the recovered features remain consistent with those of the dense model?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 7 Limitations and Future Work (first)"
+    },
+    {
+      "question": "Do the findings on pruning and sparse autoencoder degradation generalize to other model families, instruction-tuned models, mixture-of-experts models, or SAEs on MLP and attention outputs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 7 Limitations and Future Work (second)"
+    },
+    {
+      "question": "Can an analogous theory of sparse autoencoder degradation be developed for structured pruning, quantization and knowledge distillation?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 7 Limitations and Future Work (third)"
+    },
+    {
+      "question": "How does a depth-based sparsity schedule compare with dedicated layer-wise allocation methods such as outlier-based allocation?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 6 and Sec. 7 Limitations (fourth)"
+    },
+    {
+      "question": "Why are middle layers of LLMs more sensitive to pruning, in terms of how internal representations evolve with depth?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 7 Limitations and Future Work (final)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does the choice of pruning method (magnitude, Wanda, SparseGPT) determine how much a fixed pretrained sparse autoencoder degrades on pruned LLM activations, and is this explained by activation-covariance-weighted perturbation?",
+      "status": "corrected",
+      "original_answer": "Magnitude pruning degrades SAE quality most, while Wanda and SparseGPT stay much closer to the dense baseline, matching a bound in which degradation depends on covariance-weighted perturbation energy. Ordering held across four models at 50% sparsity.",
+      "reason": "The answer drops the fixed-SAE condition and overgeneralizes: the paper's cross-model ordering claim is restricted to Core metrics, and models without valid absorption evaluations are excluded."
+    },
+    {
+      "question": "Are middle transformer layers more sensitive than early or late layers to pruning in terms of sparse autoencoder quality, across pruning methods and sparsity levels, in gemma-2-2b?",
+      "status": "corrected",
+      "original_answer": "Middle layers (9–17) showed consistently larger SAE degradation than early or late layers for all pruning methods and at 25%, 40% and 50% sparsity. The paper's explanation, accumulated upstream perturbation, is a hypothesis.",
+      "reason": "The 25% and 40% sparsity evidence is only a method-averaged sensitivity profile, not a per-method result, so the answer's claim that every method showed this at all sparsities is not supported."
+    },
+    {
+      "question": "Does allocating lower sparsity to early layers and higher sparsity to later layers give lower perplexity than uniform sparsity at equal average sparsity in pruned gemma-2-2b?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do aggregate reconstruction metrics of a sparse autoencoder fail to reveal damage to its feature-level and causal-intervention behavior after LLM pruning?",
+      "status": "faithful"
+    }
+  ]
+}

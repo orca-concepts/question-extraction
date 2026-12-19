@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2506.23951",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Concept-based explanation of LLM text classifiers lacks a thorough comparison of SAE-extracted features against post-hoc concept discovery methods, and a method for extracting concepts that are both causal and interpretable.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a sparse autoencoder trained jointly with a classifier head and an activation-rate sparsity loss extract more interpretable and causally influential concepts for LLM text classifiers than ICA, ConceptSHAP, HI-Concept and TopK-SAE?",
+      "answer": "Across seven backbone LLMs and four classification datasets, it gave the highest interpretability and sparsest activation rates and the second-best causality, behind HI-Concept. Recovery accuracy stayed acceptable, revealing a causality–interpretability trade-off. Ablations show the classifier raises causality and the sparsity loss raises interpretability.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "sentence classification",
+        "seven backbone LLMs",
+        "four datasets",
+        "20 concepts per method"
+      ],
+      "evidence_anchor": "Sections 4.1, 4.2, Table 2, Figure 3",
+      "suggested_open_questions": [
+        "How can concepts that are both causal and interpretable be extracted from LLM internals for classification?",
+        "How do sparse autoencoders compare with other concept discovery methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the interpretability of sentence-level concepts be measured without human raters or LLM judges, using cosine similarity of external sentence-encoder embeddings of concept-activating sentences?",
+      "answer": "Two metrics were proposed, based on pairwise cosine similarity of sentence-encoder embeddings of concept-activating sentences, and they distinguished the methods tested. Sentence similarity was expected to rise with shared concepts, and was higher for ClassifSAE than for baselines.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "sentence-level concepts",
+        "Sentence-BERT embeddings"
+      ],
+      "evidence_anchor": "Section 3.3, Section 4.1, Figure 3",
+      "suggested_open_questions": [
+        "How can the interpretability and monosemanticity of learned features be evaluated reliably and automatically?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training a joint-classifier sparse autoencoder on cached hidden states take less time than HI-Concept and ConceptSHAP when extracting concepts from LLM classifiers?",
+      "answer": "On AG News, it needed up to 83% less training time than HI-Concept and 69% less than ConceptSHAP for the largest model tested (Llama 3.1 8B Instruct), because it does not load downstream LLM layers during training.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "AG News",
+        "seven LLMs",
+        "single A100 GPU"
+      ],
+      "evidence_anchor": "Section 4.1 Computational Efficiency, Table 1",
+      "suggested_open_questions": [
+        "How can concept extraction from LLMs be made computationally efficient?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can methods reconcile causality and interpretability of extracted concepts for LLM classifiers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Conclusion"
+    },
+    {
+      "question": "Can end-to-end pipelines link layer-level concepts to both the input sentence and the model output beyond simple integrated gradients?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Does letting the layer for concept extraction vary improve the quality of extracted concepts in LLM text classifiers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Does the approach generalize beyond the text modality to other modalities?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a sparse autoencoder trained jointly with a classifier head and an activation-rate sparsity loss extract more interpretable and causally influential concepts for LLM text classifiers than ICA, ConceptSHAP, HI-Concept and TopK-SAE?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the interpretability of sentence-level concepts be measured without human raters or LLM judges, using cosine similarity of external sentence-encoder embeddings of concept-activating sentences?",
+      "status": "corrected",
+      "original_answer": "Two metrics were proposed, based on average pairwise similarity of sentences activating a concept and on similarity of sentences sharing top concepts. They separated the methods tested and showed sentence similarity rising with the number of shared concepts.",
+      "reason": "The paper only expects SentenceSim to rise with shared concepts and reports higher similarity for ClassifSAE, not a demonstrated rise across methods."
+    },
+    {
+      "question": "Does training a joint-classifier sparse autoencoder on cached hidden states take less time than HI-Concept and ConceptSHAP when extracting concepts from LLM classifiers?",
+      "status": "faithful"
+    }
+  ]
+}

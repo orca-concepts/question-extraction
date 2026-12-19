@@ -1,0 +1,78 @@
+{
+  "paper_doi": "arXiv:2408.07413",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Locate-then-edit knowledge editing methods degrade severely over many sequential edits, and the fundamental reason for this lifelong editing failure has rarely been explored.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does the closed-form linear associative memory editing solution, extended to sequential edits, contain an interference term whose size depends on non-orthogonality of knowledge representations?",
+      "answer": "Derivation shows sequential edits add an interference term affecting original and earlier-edited knowledge. It is zero only if key representations are orthogonal in the whitening space; otherwise it accumulates, so superposition causes lifelong editing failure.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "locate-then-edit methods (ROME, MEMIT family)",
+        "lifelong editing",
+        "linear associative memory model of MLP"
+      ],
+      "evidence_anchor": "Sections 'Expanding to Lifelong Editing' and 'How to Understand p(·,·)'; Appendix H",
+      "suggested_open_questions": [
+        "Why does lifelong knowledge editing in language models fail?",
+        "How can knowledge be edited in language models without damaging unrelated knowledge?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does superposition of knowledge representations exist in real-world language models, and what are its distribution and scaling with model size, layer and architecture?",
+      "answer": "Non-orthogonality appears in all layers of all models tested, with zero-mean, heavy-tailed, high-kurtosis distributions. Kurtosis rises with size within the GPT-2, Pythia and Llama-2 families, and whitening-space angles cluster near 90 degrees only for Llama-3 8B models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2, Pythia, Llama-2, GPT-J, Llama-3 and Llama-3.1 models",
+        "CounterFact subject representations",
+        "128 knowledge items",
+        "whitening space"
+      ],
+      "evidence_anchor": "Section 'Knowledge in Superposition'; Figures 3-6; Appendices C-F",
+      "suggested_open_questions": [
+        "Does superposition exist in real language models, and how does it vary with scale?",
+        "What is the geometry of feature and knowledge representations in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does attempting knowledge editing in larger language models with sparser architectures reduce lifelong editing failure?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    },
+    {
+      "question": "Can decomposing knowledge within language models and editing based on that decomposition enable lifelong knowledge editing?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does the closed-form linear associative memory editing solution, extended to sequential edits, contain an interference term whose size depends on non-orthogonality of knowledge representations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does superposition of knowledge representations exist in real-world language models, and what are its distribution and scaling with model size, layer and architecture?",
+      "status": "corrected",
+      "original_answer": "Across GPT-2, Pythia, Llama-2, GPT-J and Llama-3 models, non-orthogonality appears in all layers, with zero-mean, heavy-tailed, high-kurtosis distributions. Kurtosis rises with model size within a family, varies by layer and architecture, and angles cluster near 90 degrees in whitening space.",
+      "reason": "The 90-degree angular result was shown only for Llama3-8B and Llama3.1-8B, and the scaling law only for the GPT2, Pythia and Llama-2 families, so the answer overgeneralizes both."
+    }
+  ]
+}

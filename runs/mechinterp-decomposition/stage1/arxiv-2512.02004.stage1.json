@@ -1,0 +1,151 @@
+{
+  "paper_doi": "arXiv:2512.02004",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Unsupervised sparse autoencoders do not reliably align their features with human-defined concepts, leaving features entangled and making feature-level interpretation and control unreliable.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does post-training a sparse autoencoder with concept supervision bind ontology relations to dedicated latent slots and enable causal concept-swap interventions in GPT-2 on synthetic biography question answering?",
+      "answer": "Yes. At a mid layer (layer 6), binding was one-to-one on test data and 0.91 on unseen templates. Injecting a slot's decoded direction swapped answers with about 85% success at moderate strength, versus 0.04 at layer 0; larger strengths degraded control.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2",
+        "synthetic biography QA",
+        "6 relations",
+        "layer sweep"
+      ],
+      "evidence_anchor": "Sections 5.1, 5.3, 5.4; Table 1; Figures 3, 4, 6; Table 2",
+      "suggested_open_questions": [
+        "How can SAE features be aligned with human-defined concepts?",
+        "How can SAE features be used for reliable causal control of model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does concept-supervised post-training reduce feature fragmentation and entanglement compared with a standard unsupervised sparse autoencoder on GPT-2 biography relations?",
+      "answer": "Yes. The standard sparse autoencoder spread each concept over hundreds to thousands of features, with a mutual information gap of 0 for all 1-hop concepts. The aligned version concentrated each concept on about one feature.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2",
+        "6 biography relations",
+        "layer-wise comparison"
+      ],
+      "evidence_anchor": "Section 5.2; Figure 5; Related Work (MIG statement); Appendices G-I",
+      "suggested_open_questions": [
+        "Why do standard SAE features remain entangled and polysemantic, and how can disentanglement be improved?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which loss components and training stages of concept-aligned SAE post-training are necessary for binding and swap control in GPT-2 on biography QA?",
+      "answer": "Removing the alignment loss dropped binding to chance and nearly eliminated swap success. Removing orthogonality or value losses broke swaps or required very large intervention strengths. Skipping unsupervised pre-training worsened loss and sparsity but left binding feasible.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2",
+        "layer 6",
+        "1-hop biography QA"
+      ],
+      "evidence_anchor": "Section 6.1, 6.2; Tables 4, 5",
+      "suggested_open_questions": [
+        "How should SAE training objectives and curricula be designed to improve feature quality?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do concept-aligned SAE slots support step-wise binding and causal swaps in two-hop compositional relational reasoning in GPT-2, compared with a standard SAE and a linear probe?",
+      "answer": "Yes. Step-wise binding was perfectly diagonal at both hops across 20 relations. Swap success was higher than for a standard SAE (about 4x at strength near 50) and a supervised linear probe.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2",
+        "2-hop reasoning",
+        "20 relations",
+        "layer 6"
+      ],
+      "evidence_anchor": "Section 7.1; Figure 7; Appendix K",
+      "suggested_open_questions": [
+        "How do language models represent and compose multi-step reasoning, and can this be intervened on?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does concept-slot binding emerge before generalization during grokking-like training in a GPT-2 model on two-hop reasoning?",
+      "answer": "Binding accuracy saturated early while validation accuracy jumped later. Binding went from diffuse (38% early) to perfectly diagonal after the transition, consistent with grokking as a shift from entangled to compositional representations.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2",
+        "2-hop reasoning",
+        "natural-language templates"
+      ],
+      "evidence_anchor": "Section 7.2; Figures 8, 9, 18",
+      "suggested_open_questions": [
+        "What mechanisms underlie grokking and delayed generalization in neural networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can concept-aligned SAE training be applied to ontologies of concept types other than relations, such as entities or attributes?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Introduction footnote; Section 3"
+    },
+    {
+      "question": "Does concept-aligned SAE post-training scale to larger ontologies and larger or pre-trained models on natural corpora?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Can concept-aligned SAE training be extended to fuzzier or open-ended concept spaces?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Do findings on concept binding and grokking in natural-language templates translate to settings using explicit symbolic entity and relation identifiers?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does post-training a sparse autoencoder with concept supervision bind ontology relations to dedicated latent slots and enable causal concept-swap interventions in GPT-2 on synthetic biography question answering?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does concept-supervised post-training reduce feature fragmentation and entanglement compared with a standard unsupervised sparse autoencoder on GPT-2 biography relations?",
+      "status": "corrected",
+      "original_answer": "Yes. The standard sparse autoencoder spread each concept over hundreds to thousands of effective features with near-zero top-feature concentration, and had a mutual information gap of 0. The aligned version concentrated each concept on about one feature.",
+      "reason": "The paper reports the MIG of exactly 0.000 only for the 1-hop concepts, so the answer should restrict that result to them."
+    },
+    {
+      "question": "Which loss components and training stages of concept-aligned SAE post-training are necessary for binding and swap control in GPT-2 on biography QA?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do concept-aligned SAE slots support step-wise binding and causal swaps in two-hop compositional relational reasoning in GPT-2, compared with a standard SAE and a linear probe?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does concept-slot binding emerge before generalization during grokking-like training in a GPT-2 model on two-hop reasoning?",
+      "status": "faithful"
+    }
+  ]
+}

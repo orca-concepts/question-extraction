@@ -1,0 +1,123 @@
+{
+  "paper_doi": "arXiv:2405.15756",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The effect of neuronal entanglement (polysemanticity) on network performance under weight sparsity has not been well explored, and the paper studies how disentanglement relates to sparsifiability in LLMs.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a neuron's Wasserstein distance from a Gaussian identify highly entangled neurons that are disproportionately sensitive to unstructured weight sparsification in LLMs?",
+      "answer": "A small set of neurons with highly non-Gaussian outputs (high Wasserstein distance) map similar inputs to dissimilar outputs, and sparsifying the top 3% degrades Llama-3-8B perplexity and reasoning far more than sparsifying random or other important neurons.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-1.4B, Llama-2-7B, Llama-3-8B",
+        "feed-forward linear layers",
+        "unstructured sparsity via SparseGPT"
+      ],
+      "evidence_anchor": "Sections 2.1-2.3; Figures 2, 3",
+      "suggested_open_questions": [
+        "How does polysemanticity or superposition at the neuron level affect model computation and compressibility?",
+        "Which neurons are most important for LLM performance?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does splitting a layer's inputs by clustering into a mixture of sparse experts disentangle neurons and recover accuracy lost to sparsification, especially for highly entangled neurons?",
+      "answer": "Clustering into sparse experts from the same dense weights recovers more performance for high-Wasserstein neurons than random ones. For one example neuron, more experts fit better, and in these experiments Wasserstein distance predicted improvement better than other metrics tested.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-1.4B, Llama-2-7B, Llama-3-8B",
+        "clustering-based mixture of sparse experts, no retraining"
+      ],
+      "evidence_anchor": "Sections 3.2-3.4; Figures 1, 5, 6, 7",
+      "suggested_open_questions": [
+        "Can polysemantic neurons be disentangled in real language models?",
+        "How does the relationship between superposition and sparsity affect how many weights a computation requires?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the number of effective input features and the error and improvement of sparse neuron computation follow empirical bounds in real language models, consistent with theoretical work on computation in superposition?",
+      "answer": "In Pythia-1.4B at 80% sparsity, clustering reduces the number of principal components needed per input group; minimum error rises roughly linearly (log-log) with components, and improvement over single-expert sparsification grows with fewer features up to a plateau.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-1.4B",
+        "80% unstructured sparsity"
+      ],
+      "evidence_anchor": "Section 3.5; Figure 8",
+      "suggested_open_questions": [
+        "Do theoretical bounds on computation in superposition hold in real-world models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a clustering-based mixture of sparse experts outperform other one-shot pruning methods (magnitude, Wanda, SparseGPT) on perplexity and zero-shot tasks across model sizes and sparsity levels?",
+      "answer": "It outperforms magnitude pruning, Wanda and SparseGPT on Pythia models at 50% sparsity and on Llama-2-7B across sparsities, with gaps widening at higher sparsity. Its memory footprint likely makes it impractical without further optimization.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia 70M-12B, Llama-2 family",
+        "Wikitext-2 perplexity and five zero-shot tasks"
+      ],
+      "evidence_anchor": "Section 3.6; Figure 9; Tables A1, A2, A5",
+      "suggested_open_questions": [
+        "How can LLMs be pruned to high sparsity with little accuracy loss?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What circuits do neurons with highly non-Gaussian output distributions form in language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, future work"
+    },
+    {
+      "question": "Can entanglement-aware sparsification algorithms preserve LLM performance at higher sparsities?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, future work"
+    },
+    {
+      "question": "What happens during the early training period (within the first 10-20 billion tokens) in which highly non-Gaussian neurons emerge?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 2.1"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a neuron's Wasserstein distance from a Gaussian identify highly entangled neurons that are disproportionately sensitive to unstructured weight sparsification in LLMs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does splitting a layer's inputs by clustering into a mixture of sparse experts disentangle neurons and recover accuracy lost to sparsification, especially for highly entangled neurons?",
+      "status": "corrected",
+      "original_answer": "Clustering inputs into sparse experts derived from the same dense weights recovers more performance for high-Wasserstein neurons than random ones and moves sparse output distributions closer to dense ones; more experts fit better, and Wasserstein distance predicts improvement better than mean, variance or Gaussian-mixture component count.",
+      "reason": "The claim that more experts fit better rests on a single example neuron, and the metric comparison is qualified as 'in our experiments' in the paper."
+    },
+    {
+      "question": "Do the number of effective input features and the error and improvement of sparse neuron computation follow empirical bounds in real language models, consistent with theoretical work on computation in superposition?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a clustering-based mixture of sparse experts outperform other one-shot pruning methods (magnitude, Wanda, SparseGPT) on perplexity and zero-shot tasks across model sizes and sparsity levels?",
+      "status": "corrected",
+      "original_answer": "It outperforms magnitude pruning, Wanda and SparseGPT on Pythia 70M-12B at 50% sparsity and on the Llama-2 family across sparsities, with larger gaps at higher sparsity, but its memory footprint makes it impractical without further optimization.",
+      "reason": "The paper reports the larger gaps only for Llama-2-7B and hedges the practicality claim with 'likely' and 'without further optimizations'."
+    }
+  ]
+}

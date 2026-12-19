@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2509.23323",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders for LLM interpretability lack temporal dependency modeling, instantaneous relation representation and identifiability guarantees, while existing causal representation learning methods cannot scale to LLM concept spaces.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can latent concepts and their time-delayed and instantaneous causal relations be identified in a linear latent temporal model with non-Gaussian noise, and under what structural assumptions?",
+      "answer": "Under stated conditions (white non-Gaussian noise, full-rank mixing, stable process), parameters are identified up to an invertible transform and signed permutation. Sparsity plus structural assumptions on instantaneous relations give component-wise or subspace identifiability.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "linear mixing",
+        "linear latent temporal structural equation model",
+        "non-Gaussian noise"
+      ],
+      "evidence_anchor": "Section 3 (Theorem 1, Corollaries 1-2); Figure 3 synthetic verification",
+      "suggested_open_questions": [
+        "Can interpretable features of neural networks be recovered with theoretical identifiability guarantees?",
+        "How can feature relations in LLM representations be modeled causally?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a linear temporal causal representation learning method scale to thousand-dimensional latent spaces, unlike existing nonlinear causal representation learning methods that need Jacobian computation?",
+      "answer": "Jacobian time and memory grow superlinearly and exceed GPU capacity beyond about a thousand dimensions. On synthetic data, a linear model that adequately approximates the dynamics scales to 1024 dimensions with near-linear compute time and correlation near 0.9, while a nonlinear baseline runs out of memory above 200.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic data",
+        "128 to 1024 dimensions",
+        "50 million training samples"
+      ],
+      "evidence_anchor": "Section 5.1, Figures 4-5",
+      "suggested_open_questions": [
+        "How can causal representation learning be made computationally scalable to LLM-sized concept spaces?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a sparse-autoencoder-based temporal causal model recover concept-to-concept relations from LLM activations and find interpretable time-delayed and instantaneous relations while matching standard sparse autoencoders on benchmark metrics?",
+      "answer": "On semi-synthetic legal, XML and email text it recovers target relations far better than regression on standard sparse autoencoder features. On Pythia-160m it is roughly on par with ReLU and TopK sparse autoencoders on benchmark metrics, though TopK scores higher on sparse probing, and it yields interpretable relations.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "pythia-160m-deduped",
+        "Pile dataset",
+        "semi-synthetic contrastive corpora",
+        "single layer",
+        "case studies"
+      ],
+      "evidence_anchor": "Sections 5.2-5.3, Tables 1-3, Figure 6",
+      "suggested_open_questions": [
+        "How can relations between features in LLM activations be extracted and interpreted?",
+        "Can sparse autoencoders be extended to capture temporal structure among features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can causal structures among LLM concepts be used for targeted alignment interventions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 Conclusion"
+    },
+    {
+      "question": "How do concepts transform across layers in LLMs when modeled with causal relations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 Conclusion"
+    },
+    {
+      "question": "Can the linear identifiable causal framework be extended to incorporate nonlinear dependencies among concepts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 2, Remark on the Linearity of the Model"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can latent concepts and their time-delayed and instantaneous causal relations be identified in a linear latent temporal model with non-Gaussian noise, and under what structural assumptions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a linear temporal causal representation learning method scale to thousand-dimensional latent spaces, unlike existing nonlinear causal representation learning methods that need Jacobian computation?",
+      "status": "corrected",
+      "original_answer": "Jacobian time and memory grow superlinearly and exceed GPU capacity beyond about a thousand dimensions. The linear method scales to 1024 dimensions with roughly linear compute time and correlation near 0.9, while a nonlinear baseline runs out of memory above 200 dimensions and another fails beyond 16.",
+      "reason": "The 1024-dimension scaling result is from synthetic data and holds only when a linear model adequately approximates the dynamics, which the answer omits."
+    },
+    {
+      "question": "Can a sparse-autoencoder-based temporal causal model recover concept-to-concept relations from LLM activations and find interpretable time-delayed and instantaneous relations while matching standard sparse autoencoders on benchmark metrics?",
+      "status": "corrected",
+      "original_answer": "On semi-synthetic legal, XML and email text it recovers target relations far better than regression on standard sparse autoencoder features. On Pythia-160m it matches ReLU and TopK sparse autoencoders on benchmark metrics and yields qualitatively interpretable relations.",
+      "reason": "The paper reports only mixed, on-par benchmark results, and TopK clearly outperforms the method on sparse probing, so 'matches' overstates the comparison."
+    }
+  ]
+}

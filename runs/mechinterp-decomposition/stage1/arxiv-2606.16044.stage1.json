@@ -1,0 +1,135 @@
+{
+  "paper_doi": "arXiv:2606.16044",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The internal computational mechanisms by which autoregressive protein language models generate sequences remain poorly understood, and existing sparse autoencoder and transcoder methods focus on representation models rather than generation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can cross-layer transcoders approximate a generative mixture-of-experts protein language model's sequence likelihoods and zero-shot fitness scores better than per-layer transcoders?",
+      "answer": "On the 112M-parameter ProGen3 with full latents, cross-layer transcoders recovered about 60% of causal-generation likelihood and 95% of zero-shot fitness correlation, beating per-layer transcoders. In span infilling both matched the original model, so no advantage appeared.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ProGen3-112M",
+        "causal generation and span infilling",
+        "Swiss-Prot sequences",
+        "eight ProteinGym assays"
+      ],
+      "evidence_anchor": "Sections 4.1-4.2; Fig. 1c-d",
+      "suggested_open_questions": [
+        "How can sparse replacement models faithfully capture the computation of generative protein language models?",
+        "How faithful are sparse dictionary replacement models to the original model's behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse latent circuits be discovered zero-shot, without supervised probes, that reproduce an autoregressive protein language model's generation and fitness-scoring behavior?",
+      "answer": "Gradient-attribution greedy search found circuits using under 2% of latents for generation (about 58% likelihood recovery) and 0.6% for fitness scoring (about 80% of original correlation) in ProGen3-112M.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ProGen3-112M",
+        "gradient-based attribution",
+        "cross-layer transcoder latents"
+      ],
+      "evidence_anchor": "Sections 3.2, 4.1-4.2",
+      "suggested_open_questions": [
+        "How can circuits be identified in protein language models without task-specific supervision?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do circuits recovered from a generative protein language model correspond to known biological motifs and functional regions, such as kinase catalytic motifs and GRB2 binding and stability sites?",
+      "answer": "Qualitative case studies on kinase generation and GRB2 fitness found latents tracking the HRD and DFG motifs, binding sites and hydrophobic core, with layerwise progression from amino acids to motifs. Evidence is limited to two well-annotated proteins and manual interpretation.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "kinase P83104",
+        "GRB2 SH3 domain",
+        "ProGen3-112M"
+      ],
+      "evidence_anchor": "Section 4.3; Figs. 3-4",
+      "suggested_open_questions": [
+        "What biological concepts do protein language models represent internally?",
+        "Do protein language model circuits recover known biological mechanisms?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can steering latents in zero-shot fitness circuits of a small generative protein language model improve the likelihood of generated sequences?",
+      "answer": "No. Steered sequences had likelihoods indistinguishable from unsteered ProGen3-112M generations, and generated portions in both cases failed a low-complexity filter, suggesting a gap between scoring and generation at this scale.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "ProGen3-112M",
+        "zero-shot fitness circuits",
+        "negative log-likelihood as fitness proxy"
+      ],
+      "evidence_anchor": "Discussion, Limitations; Table 2; Fig. 14",
+      "suggested_open_questions": [
+        "Can circuit-level interventions steer protein generation toward desired functions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Would expert-specific latent spaces, rather than one unified latent space, give more faithful replacement models for mixture-of-experts protein language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, Adapting CLTs for MoE Architectures"
+    },
+    {
+      "question": "Can crosscoder-style architectures be combined with cross-layer transcoders to model expert subnetwork activations in mixture-of-experts models?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, Adapting CLTs for MoE Architectures"
+    },
+    {
+      "question": "Does scaling to larger models restore an advantage over per-layer transcoders in span infilling and enable steering toward high-functioning sequences?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sections 4.1, Discussion (Scaling, Limitations)"
+    },
+    {
+      "question": "Which differences between the circuits for scoring and for generation explain why likelihood correlates with fitness in scoring but not in generation?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, Limitations"
+    },
+    {
+      "question": "Can automated annotation pipelines interpret circuits in protein language models without manual cross-referencing against biological annotations?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can cross-layer transcoders approximate a generative mixture-of-experts protein language model's sequence likelihoods and zero-shot fitness scores better than per-layer transcoders?",
+      "status": "corrected",
+      "original_answer": "On the 112M-parameter ProGen3, cross-layer transcoders recovered about 60% of causal-generation likelihood and 95% of zero-shot fitness correlation, modestly beating per-layer transcoders. In span infilling both matched the original model, so no advantage appeared.",
+      "reason": "The paper calls the causal-generation gain 'significant' and does not describe the advantage as modest, so 'modestly' misstates it, and the recovery figures apply to the full latent set."
+    },
+    {
+      "question": "Can sparse latent circuits be discovered zero-shot, without supervised probes, that reproduce an autoregressive protein language model's generation and fitness-scoring behavior?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do circuits recovered from a generative protein language model correspond to known biological motifs and functional regions, such as kinase catalytic motifs and GRB2 binding and stability sites?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can steering latents in zero-shot fitness circuits of a small generative protein language model improve the likelihood of generated sequences?",
+      "status": "faithful"
+    }
+  ]
+}

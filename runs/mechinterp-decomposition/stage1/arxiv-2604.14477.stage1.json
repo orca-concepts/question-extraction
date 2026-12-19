@@ -1,0 +1,123 @@
+{
+  "paper_doi": "arXiv:2604.14477",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Circuit discovery on computation graphs (edge-based) has been developed only for language models, while vision circuit work is neuron-based, so it is unclear whether faithful edge-based circuits can be recovered in vision transformers.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse, faithful edge-based class-specific circuits be recovered in large vision transformers, and are they sparser than circuits from gradient-based attribution methods adapted from language models?",
+      "answer": "Yes. Activation patching with segmentation-and-inpainting corrupted inputs recovered near-faithful class circuits on ViT-B and OpenCLIP, up to about ten times sparser than comparably accurate circuits from the strongest gradient-based baseline.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "ViT-B (ImageNet-supervised)",
+        "OpenCLIP ViT-B/32",
+        "ImageNet classes",
+        "classification task"
+      ],
+      "evidence_anchor": "Sec. 3, Sec. 4.2 (Fig. 4)",
+      "suggested_open_questions": [
+        "How can faithful circuits be discovered in vision models?",
+        "Can circuit discovery methods scale to large models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do edge-based class circuits in OpenCLIP share more edges for semantically related classes than for unrelated ones, and how consistent are circuits for the same class across runs?",
+      "answer": "Circuits for related classes (e.g., corgi breeds, weapon classes) overlapped more than unrelated ones. Circuits for the same class from different runs shared a core but were not identical, suggesting redundant, partially overlapping subgraphs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "OpenCLIP ViT-B/32",
+        "ImageNet classes",
+        "Jaccard overlap of edge sets"
+      ],
+      "evidence_anchor": "Sec. 4.3 (Fig. 5), Sec. 5",
+      "suggested_open_questions": [
+        "How do vision models organize and reuse computation across related concepts?",
+        "Is circuit discovery stable and unique?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can deactivating discovered circuits in CLIP defend against typographic attacks and caption manipulation with danger words, without large loss of clean performance?",
+      "answer": "Yes. Steering cut top-1 typographic attack success from about 39% to under 3% for text overlays on ImageNet, with a clean-accuracy cost that was larger for bezel overlays. It more than halved danger-word manipulation on RoCOCO while keeping recall.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "OpenCLIP ViT-B/32",
+        "typographic attacks on ImageNet",
+        "RoCOCO danger benchmark",
+        "directional ablation steering"
+      ],
+      "evidence_anchor": "Sec. 4.4 (Table 1, Fig. 6), Sec. 4.5 (Table 2)",
+      "suggested_open_questions": [
+        "Can mechanistic interpretability be used to steer and correct model behavior?",
+        "Can circuit-level understanding improve model robustness and safety?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can edge-based circuit discovery be made efficient enough to apply to the largest available vision transformers, given that each edge must be patched at least once?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5 (limitation and future work)"
+    },
+    {
+      "question": "Which neurons within a circuit edge carry the most semantically interpretable information, and does combining edge-level and neuron-level analysis give richer mechanistic descriptions?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 (looking forward)"
+    },
+    {
+      "question": "Can edge-based circuit discovery be extended beyond classification to tasks such as grounding or retrieval?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5 (looking forward)"
+    },
+    {
+      "question": "Can circuits identified for specific objects or concepts be used to detect outlier or anomalous inputs in vision models?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 (looking forward)"
+    },
+    {
+      "question": "How does circuit structure in vision transformers evolve over the course of training?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 (looking forward)"
+    },
+    {
+      "question": "How is circuit structure related to model robustness under distribution shift in vision models?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 (looking forward)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse, faithful edge-based class-specific circuits be recovered in large vision transformers, and are they sparser than circuits from gradient-based attribution methods adapted from language models?",
+      "status": "corrected",
+      "original_answer": "Yes. Activation patching with segmentation-and-inpainting corrupted inputs recovered near-faithful class circuits on ViT-B and OpenCLIP using roughly ten times fewer edges than the strongest gradient-based baseline, which in turn beat random pruning.",
+      "reason": "The paper says 'up to' 10x sparser and compares against circuits of comparable accuracy, conditions the answer drops."
+    },
+    {
+      "question": "Do edge-based class circuits in OpenCLIP share more edges for semantically related classes than for unrelated ones, and how consistent are circuits for the same class across runs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can deactivating discovered circuits in CLIP defend against typographic attacks and caption manipulation with danger words, without large loss of clean performance?",
+      "status": "corrected",
+      "original_answer": "Yes. Steering on discovered circuits cut typographic attack success from about 39% to under 3% on ImageNet with modest clean accuracy loss, and roughly halved susceptibility to danger-word manipulation on RoCOCO while keeping retrieval recall. Random circuits of equal size did not show this.",
+      "reason": "The under-3% figure holds only for large and small text overlays (bezel is 3.1%), the clean-accuracy cost is not uniformly modest, and the paper says 'more than halved' rather than 'roughly halved'."
+    }
+  ]
+}

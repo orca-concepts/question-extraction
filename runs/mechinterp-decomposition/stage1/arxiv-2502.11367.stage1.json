@@ -1,0 +1,137 @@
+{
+  "paper_doi": "arXiv:2502.11367",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Few systematic studies give practical guidance on using sparse autoencoder features for classification, because protocols are inconsistent and key configuration choices are unexplored.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do pretrained sparse autoencoder features from Gemma 2 models outperform hidden-state probes and TF-IDF in safety-relevant binary text classification, and how do layer, model scale, width, pooling and binarization affect this?",
+      "answer": "Sparse autoencoder features often beat both baselines, with middle layers and larger models (9B) doing best. Summing token activations then binarizing matched or nearly matched top-N token selection, with theoretically lower compute, while top-N was only slightly better in some settings.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B, 9B, 9B-IT",
+        "Gemma Scope SAEs",
+        "jailbreak, harmful-prompt and toxicity binary classification"
+      ],
+      "evidence_anchor": "Section 4.1, 4.2, Figure 3",
+      "suggested_open_questions": [
+        "How do sparse autoencoder features compare with other representations for downstream classification?",
+        "What are best practices for using sparse autoencoders in practical tasks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do text-trained sparse autoencoder features transfer across languages in toxicity detection, and how do full binarized features compare with hidden states and mean-difference top-N selection?",
+      "answer": "Native-language training is best. On ES, RU and DE, English-trained transfer loses roughly 15-20% F1 but beats translating inputs. Full binarized features give the highest peak F1, while mean-difference selection had higher average F1 and lower variance.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Kantamneni et al. found that a small mean-difference-selected subset of sparse autoencoder features holds most task-relevant information and performs strongly.",
+      "scope": [
+        "multilingual toxicity detection, five languages",
+        "Gemma 2 9B and 9B-IT"
+      ],
+      "evidence_anchor": "Section 5.1, 5.2, Figures 1, 4, 5",
+      "suggested_open_questions": [
+        "Do interpretable features generalize across languages?",
+        "Which feature selection methods best preserve task signal in sparse autoencoder features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can features from a sparse autoencoder trained on text be used to classify images when applied to activations of a vision-language model?",
+      "answer": "In a preliminary test with PaliGemma 2 on three image datasets, the summation-plus-binarization approach remained effective with text-trained sparse autoencoder features. Evidence is limited and detailed results are in the appendix.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "PaliGemma 2",
+        "CIFAR-100, Indian food, Oxford Flowers"
+      ],
+      "evidence_anchor": "Section 4.3, Appendix A.4",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features transfer across modalities?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder features from smaller Gemma 2 models predict whether a larger instruction-tuned model answers knowledge questions correctly, with or without altered context?",
+      "answer": "Features from the 2B model predicted 9B-IT correctness nearly as well as, sometimes better than, 9B-IT's own features, and generally beat hidden-state baselines. Macro F1 was highest with original context and dropped about 20% with swapped context.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B, 9B, 9B-IT",
+        "entity-based knowledge-conflict question answering"
+      ],
+      "evidence_anchor": "Section 6, Figure 6",
+      "suggested_open_questions": [
+        "Can interpretability features support scalable oversight of larger models?",
+        "Can a model's behavior be predicted from internal features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How do binary classifiers on sparse autoencoder features behave under domain shift, such as covariate, subpopulation or temporal shift?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8, Future Work"
+    },
+    {
+      "question": "Why do mean-difference feature selection and full binarized sparse autoencoder features give divergent results across tasks, and how sensitive is this to the task?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.2, Clarifying differences"
+    },
+    {
+      "question": "Do sparse autoencoder features align semantically with human-interpretable concepts?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8, Interpretability Challenges"
+    },
+    {
+      "question": "Do the findings hold for other model architectures and sparse autoencoder training methods beyond Gemma 2 pretrained autoencoders?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8, Dependence on Gemma 2 Pretrained-SAEs"
+    },
+    {
+      "question": "Does sparse autoencoder transfer hold across more modalities, low-resource languages, and multilabel or non-safety tasks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8, Limited Multimodal and Cross-Lingual Evaluation; Future Work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do pretrained sparse autoencoder features from Gemma 2 models outperform hidden-state probes and TF-IDF in safety-relevant binary text classification, and how do layer, model scale, width, pooling and binarization affect this?",
+      "status": "corrected",
+      "original_answer": "Sparse autoencoder features often beat both baselines, with middle layers and larger models (9B) doing best. Summing token activations then binarizing matched or nearly matched top-N token selection at lower compute, with top-N slightly better in some settings.",
+      "reason": "The paper describes the compute advantage as theoretical and the top-N advantage as small and setting-dependent, and these hedges were dropped."
+    },
+    {
+      "question": "Do text-trained sparse autoencoder features transfer across languages in toxicity detection, and how do full binarized features compare with hidden states and mean-difference top-N selection?",
+      "status": "corrected",
+      "original_answer": "Native-language training is best; English-trained transfer loses roughly 15-20% F1 but beats translating inputs. Full binarized features give the highest peak F1, though mean-difference selection had higher average and lower variance, contrary to Kantamneni et al.",
+      "reason": "The 15-20% drop applies only to ES, RU and DE, and the 'contrary to Kantamneni et al.' attribution was not made for the average-performance result."
+    },
+    {
+      "question": "Can features from a sparse autoencoder trained on text be used to classify images when applied to activations of a vision-language model?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder features from smaller Gemma 2 models predict whether a larger instruction-tuned model answers knowledge questions correctly, with or without altered context?",
+      "status": "corrected",
+      "original_answer": "Features from the 2B model predicted 9B-IT correctness nearly as well as, sometimes better than, 9B-IT's own features, and beat hidden-state baselines. Accuracy was highest with original context and dropped about 20% with swapped context.",
+      "reason": "The paper says hidden-state baselines generally, not always, performed worse, and its metric is macro F1 rather than accuracy."
+    }
+  ]
+}

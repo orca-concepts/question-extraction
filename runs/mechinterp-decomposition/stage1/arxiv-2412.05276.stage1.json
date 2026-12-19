@@ -1,0 +1,97 @@
+{
+  "paper_doi": "arXiv:2412.05276",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is an open question which internal mechanisms and representational changes take place when foundation models are adapted to downstream tasks.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does prompt-based adaptation of CLIP ViT-B/16 (multimodal prompt learning) work by introducing new class-discriminative visual concepts, or by remapping existing concepts to downstream classes?",
+      "answer": "Class-discriminative sparse autoencoder latents overlap strongly between the zero-shot and adapted models across 11 datasets. Gains appear to come mostly from new mappings between existing concepts and classes; only EuroSAT showed a non-negligible number of newly active or suppressed concepts.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16",
+        "multimodal prompt learning adaptation",
+        "11 classification datasets",
+        "base-to-novel setting"
+      ],
+      "evidence_anchor": "Section 4.2, Table 1, Figures 5-7 and 20",
+      "suggested_open_questions": [
+        "How do foundation models change internally during adaptation to downstream tasks?",
+        "How can interpretability tools explain the effects of fine-tuning or adaptation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders trained on patch-level tokens of a CLIP vision transformer yield interpretable concepts with spatial localization that generalize across image datasets?",
+      "answer": "A sparse autoencoder trained on ImageNet residual-stream tokens gives qualitatively interpretable latents, from visual patterns to text-in-image, that can be localized to patches. Interpretability transfers to several other datasets when the concept exists there.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLIP ViT-B/16",
+        "second-to-last layer residual stream",
+        "ImageNet training",
+        "transfer to fine-grained and shifted datasets"
+      ],
+      "evidence_anchor": "Section 3, Figures 3, 4 and 10, Appendix A",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be applied to vision transformers to obtain interpretable, spatially grounded features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder latents that are most frequently active for a class causally carry class-discriminative information for CLIP zero-shot classification on ImageNet-1K?",
+      "answer": "Masking to or ablating the top class-level latents strongly changes accuracy, whereas random or dataset-level latent ablations have little effect until many latents are removed. Reconstruction through the autoencoder lowers accuracy slightly (64.8% vs 68.3%).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16",
+        "ImageNet-1K zero-shot",
+        "latent masking"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 5(b,c)",
+      "suggested_open_questions": [
+        "How do sparse autoencoder features causally influence model outputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do sparse autoencoder analyses of other vision encoders, and of jointly analyzed vision and text modalities, give a more complete understanding of vision-language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Adopting SAEs to vision models"
+    },
+    {
+      "question": "How do other adaptation methods, such as full fine-tuning, change the internal concepts of a vision-language foundation model?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Understanding adaptation methods"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does prompt-based adaptation of CLIP ViT-B/16 (multimodal prompt learning) work by introducing new class-discriminative visual concepts, or by remapping existing concepts to downstream classes?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoders trained on patch-level tokens of a CLIP vision transformer yield interpretable concepts with spatial localization that generalize across image datasets?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder latents that are most frequently active for a class causally carry class-discriminative information for CLIP zero-shot classification on ImageNet-1K?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "paper_doi": "arXiv:2610.15850",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "SAE features are discovered from observational co-variation with behaviour but used through interventions such as steering or ablation, and it is unclear whether discovery evidence identifies intervention effects.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does observational feature-discovery evidence (correlations, rank tests, probe coefficients) identify the first-order effect of a specified intervention on a language model's output?",
+      "answer": "In general no. Within a broad response class, different response functions can produce the same observational law yet different attributions, so the attribution is unidentified unless the edit lies in the span of observed activation variation.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "SAE latents",
+        "white-box language models",
+        "first-order intervention attribution"
+      ],
+      "evidence_anchor": "Section 3, Proposition 1",
+      "suggested_open_questions": [
+        "Can observational evidence about SAE features predict their causal effects under intervention?",
+        "How should features be validated for use in steering and ablation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the gap between a linear probe's implied change and a specified intervention's first-order effect decompose in terms of gradients?",
+      "answer": "The gap splits exactly into a Stein residual, an omitted-variable term and an edit-gradient covariance, each estimable with one backward pass per prompt. For ablations that edit only positions the probe does not read, a final-position probe misses the whole attribution.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "linear probes",
+        "activation interventions",
+        "steering and ablation"
+      ],
+      "evidence_anchor": "Section 4, Theorem 1 and Corollary 1, Table 1",
+      "suggested_open_questions": [
+        "Why do probe or correlation-based feature importances diverge from intervention effects?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do gradient-based intervention attributions predict realized steering and single-latent ablation effects better than probe-implied changes in SAE latents of GPT-2, Gemma 2 and Llama 3.1?",
+      "answer": "Probe coefficients exceed attributions by tens to hundreds of times in median magnitude, while attributions track small-step steering. Gradient predictions match ablation signs in 91–97% of nonzero cases versus 17–35% for probes; first-order accuracy degrades at large steps.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2",
+        "Gemma-2-2B",
+        "Gemma-2-9B",
+        "Llama-3.1-8B",
+        "residual-stream SAEs, one layer each",
+        "eleven tasks"
+      ],
+      "evidence_anchor": "Section 5, Table 2, Figure 2",
+      "suggested_open_questions": [
+        "Can observational evidence about SAE features predict their causal effects under intervention?",
+        "How well do cheap gradient approximations predict activation-patching effects?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does selecting SAE latents by intervention attribution yield larger held-out ablation effects than selecting by correlation, rank tests, class-mean differences or probe coefficients?",
+      "answer": "Attribution-selected sets gave larger absolute mean ablation effects on held-out prompts than correlation-, rank-test- or coefficient-selected sets in every model-task unit. Against class-mean-difference and FDFI sets, the gain held in most units, and for FDFI in only three of four models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "four model-SAE pairs",
+        "up to 10 latents per task",
+        "held-out prompts",
+        "set ablation"
+      ],
+      "evidence_anchor": "Section 5 (Choosing latents for intervention), Table 2, Appendix G",
+      "suggested_open_questions": [
+        "How should SAE features be selected for steering or ablation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does inference over template clusters, relaxing independence across prompt strata, change the confidence intervals for population intervention attribution?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Scope and extensions"
+    },
+    {
+      "question": "Can anytime-valid confidence sequences provide inference for intervention attributions when interventions are chosen adaptively?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Scope and extensions"
+    },
+    {
+      "question": "How can the finite effect of an intervention at large scale be identified and estimated, given that downstream nonlinearities make first-order attribution inaccurate?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Scope and extensions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does observational feature-discovery evidence (correlations, rank tests, probe coefficients) identify the first-order effect of a specified intervention on a language model's output?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the gap between a linear probe's implied change and a specified intervention's first-order effect decompose in terms of gradients?",
+      "status": "corrected",
+      "original_answer": "The gap splits exactly into a Stein residual, an omitted-variable term and an edit-gradient covariance, each estimable with one backward pass per prompt. For ablations, a probe reading only the final position misses edits elsewhere.",
+      "reason": "The paper's claim that a final-position probe misses the attribution holds only when the ablation edits positions the probe does not read, which the answer omits."
+    },
+    {
+      "question": "Do gradient-based intervention attributions predict realized steering and single-latent ablation effects better than probe-implied changes in SAE latents of GPT-2, Gemma 2 and Llama 3.1?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does selecting SAE latents by intervention attribution yield larger held-out ablation effects than selecting by correlation, rank tests, class-mean differences or probe coefficients?",
+      "status": "corrected",
+      "original_answer": "Attribution-selected sets gave larger absolute mean ablation effects on held-out prompts than correlation-, rank-test- or coefficient-selected sets in every model-task unit. They also exceeded class-mean-difference sets in most units and the dependence-aware feature-importance method in most units.",
+      "reason": "The paper reports the FDFI comparison as positive in most units and in three of four models, and the answer overstates it by omitting that model-level qualification."
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "paper_doi": "arXiv:2510.11709",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Adversarial examples and their transferability lack a representation-level mechanism that explains why specific perturbations succeed, which the paper proposes to find in interference between features in superposition.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Is superposition of features in a bottleneck network sufficient to create adversarial vulnerability, with gradient-based attacks matching perturbations predicted from feature interference?",
+      "answer": "In synthetic argmax tasks, PGD attacks closely match the theoretically optimal perturbations from interference geometry (cosine similarity 0.92–0.97). Vulnerability vanishes without compression and grows with the degree of superposition. Superposition is shown sufficient, not necessary.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic argmax task",
+        "linear bottleneck network (ReLU variant also tested)",
+        "L2 PGD attacks"
+      ],
+      "evidence_anchor": "Sec. 4.1, Table 1, Sec. 4.4, Proposition 1",
+      "suggested_open_questions": [
+        "Why do adversarial examples exist?",
+        "What representation-level mechanism makes neural networks adversarially vulnerable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do correlations between input features determine how feature vectors are arranged geometrically in a superposed bottleneck representation?",
+      "answer": "In synthetic tasks, stronger input correlations (uncorrelated, paired, global) yield progressively more similar feature geometries across random seeds. Uncorrelated data gives highly variable arrangements, while global correlations give near-identical ones.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic argmax task",
+        "2-dimensional bottleneck with 7 classes",
+        "45 seed pairs per condition"
+      ],
+      "evidence_anchor": "Sec. 4.2, Figure 2",
+      "suggested_open_questions": [
+        "How does data structure shape the geometry of features in superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does similarity of superposition geometry between independently trained models explain why adversarial attacks transfer between them?",
+      "answer": "In synthetic tasks, transfer rates track geometric similarity across seed pairs: about 98% under global correlations, 33% under paired correlations and 5% for uncorrelated data. Orthogonally related representations are shown to share optimal attack directions.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic argmax task",
+        "models trained on the same data with different seeds"
+      ],
+      "evidence_anchor": "Sec. 4.3, Proposition 2, Figure 2",
+      "suggested_open_questions": [
+        "Why do adversarial attacks transfer between models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does interference between class vectors in the classification head predict the structure of adversarial perturbations in vision transformers, and does this strengthen under tighter bottlenecks or weight decay?",
+      "answer": "In ViTs, input-space attack structure correlates with head interference (up to 0.89 on CIFAR-10) and weakens as the bottleneck widens. On CIFAR-10, stronger weight decay raises this correlation; interference patterns are consistent across seeds.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "vision transformers trained from scratch",
+        "CIFAR-10/100, STL-10, TinyImageNet",
+        "PGD at small perturbation budgets",
+        "5 seeds"
+      ],
+      "evidence_anchor": "Sec. 5.2, Sec. 5.3, Tables 2–4, Figure 3",
+      "suggested_open_questions": [
+        "Do mechanistic findings from toy models of superposition hold in realistic networks?",
+        "How does regularisation affect adversarial robustness?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What is the adversarial cost of superposition, i.e. how much vulnerability does representing more features than dimensions add?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 7, Limitations & future work"
+    },
+    {
+      "question": "How does adversarial training reshape the geometry of feature representations in neural networks?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 7, Limitations & future work"
+    },
+    {
+      "question": "Can interference-driven adversarial vulnerability be analysed at intermediate layers using feature discovery methods such as probes or sparse autoencoders?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 7, Limitations & future work; App. E"
+    },
+    {
+      "question": "How does superposition-induced adversarial vulnerability interact with other explanatory factors, and when does it dominate over them?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 7, Limitations & future work"
+    },
+    {
+      "question": "Is superposition necessary for adversarial vulnerability, or do attacks in other settings exploit weaknesses unrelated to feature interference?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 7, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Is superposition of features in a bottleneck network sufficient to create adversarial vulnerability, with gradient-based attacks matching perturbations predicted from feature interference?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do correlations between input features determine how feature vectors are arranged geometrically in a superposed bottleneck representation?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does similarity of superposition geometry between independently trained models explain why adversarial attacks transfer between them?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does interference between class vectors in the classification head predict the structure of adversarial perturbations in vision transformers, and does this strengthen under tighter bottlenecks or weight decay?",
+      "status": "corrected",
+      "original_answer": "In ViTs on CIFAR-10/100, STL-10 and TinyImageNet, input-space attack structure correlates with head interference (up to 0.89 on CIFAR-10). The correlation weakens as the bottleneck widens and rises with weight decay, which lowers effective dimension; interference patterns are consistent across seeds.",
+      "reason": "The weight-decay result was shown only for CIFAR-10 (Table 4), not across all datasets, so the answer must restrict it to that setting."
+    }
+  ]
+}

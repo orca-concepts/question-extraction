@@ -1,0 +1,118 @@
+{
+  "paper_doi": "arXiv:2410.21331",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Monosemantic features are widely believed to improve interpretability at the cost of accuracy, and the paper asks whether monosemanticity also brings practical performance gains, specifically robustness.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do monosemantic features give higher accuracy than polysemantic features under label noise, input noise and distribution shift, and in few-shot or noisy finetuning, for image classifiers?",
+      "answer": "Yes. Monosemantic features, from non-negative contrastive learning or sparse autoencoders, matched polysemantic ones on clean data but outperformed them under label noise (up to +13.7%), input noise and real-world shift. Non-negative finetuning also helped in few-shot and noisy-label finetuning.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ResNet-18 contrastive pretraining",
+        "ImageNet-100 and CIFAR-100",
+        "linear probing and finetuning"
+      ],
+      "evidence_anchor": "Sections 3.1-3.2, Table 1, Figures 2-3",
+      "suggested_open_questions": [
+        "Does feature monosemanticity improve model robustness and generalization?",
+        "Is there an accuracy-interpretability tradeoff in monosemantic features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a sparse non-negative variant of LoRA preserve safety alignment better than standard LoRA when finetuning an aligned LLM on small datasets?",
+      "answer": "In preliminary tests on Llama-2-7B-Chat, the non-negative sparse LoRA preserved alignment better than standard LoRA on sentiment classification, with comparable or better task performance. On instruction following the alignment gain was negligible.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-2-7B-Chat",
+        "SST-2 and Dolly finetuning",
+        "LoRA"
+      ],
+      "evidence_anchor": "Section 3.3, Table 2",
+      "suggested_open_questions": [
+        "How can finetuning preserve safety alignment in LLMs?",
+        "Can monosemanticity be encouraged in LLM finetuning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do classifiers that are robust to label noise rely on more monosemantic features than non-robust classifiers?",
+      "answer": "Yes. For a linear classifier on frozen contrastive features with 90% label noise on ImageNet-100, correctly classified samples and the highest-accuracy class depended on more semantically consistent feature dimensions than misclassified samples and the lowest-accuracy class.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ImageNet-100",
+        "linear classifier",
+        "90% label noise"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 4",
+      "suggested_open_questions": [
+        "Why are monosemantic features more robust than polysemantic ones?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In the superposition toy model, are monosemantic features more robust to label and input noise than polysemantic features, and does linear separability explain it?",
+      "answer": "In the toy model, polysemantic features did better without noise but worse under noise. In a binary case, theory shows monosemantic features lose linear separability more slowly with label noise, and they are better at noise rates of at least 0.25.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "toy superposition model",
+        "binary classification case for the theory",
+        "label noise"
+      ],
+      "evidence_anchor": "Sections 4.2-4.3, Figure 5, Theorems 4.1-4.2",
+      "suggested_open_questions": [
+        "Why are monosemantic features more robust than polysemantic ones?",
+        "How does superposition affect learned features' robustness?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why are monosemantic features more robust than polysemantic features?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4 introduction"
+    },
+    {
+      "question": "What further learning benefits does feature monosemanticity bring beyond interpretability and robustness?",
+      "kind": "vague",
+      "evidence_anchor": "Introduction and Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do monosemantic features give higher accuracy than polysemantic features under label noise, input noise and distribution shift, and in few-shot or noisy finetuning, for image classifiers?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a sparse non-negative variant of LoRA preserve safety alignment better than standard LoRA when finetuning an aligned LLM on small datasets?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do classifiers that are robust to label noise rely on more monosemantic features than non-robust classifiers?",
+      "status": "faithful"
+    },
+    {
+      "question": "In the superposition toy model, are monosemantic features more robust to label and input noise than polysemantic features, and does linear separability explain it?",
+      "status": "faithful"
+    }
+  ]
+}

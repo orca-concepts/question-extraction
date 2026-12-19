@@ -1,0 +1,74 @@
+{
+  "paper_doi": "arXiv:2506.15963",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unclear under what conditions sparse autoencoders can fully recover ground truth monosemantic features from superposed polysemantic ones, and theoretical understanding of SAE identifiability is lacking.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Under what conditions can a sparse autoencoder trained on linearly superposed features fully recover the ground truth monosemantic features, as a function of ground truth feature sparsity?",
+      "answer": "In a theoretical superposition model, the closed-form optimum shrinks or erases features in polysemantic dimensions, so full recovery fails in general. Recovery is exact and unique only under extreme sparsity of the ground truth features; synthetic experiments agree.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "linear superposition model",
+        "ReLU or Top-k SAE",
+        "reconstruction loss only",
+        "synthetic validation"
+      ],
+      "evidence_anchor": "Sections 4.1-4.2 (Theorems 1-3, Examples 1-2); Section 5.1, Figure 2",
+      "suggested_open_questions": [
+        "Under what conditions do sparse autoencoders recover the true features of a model?",
+        "What are the fundamental limits of sparse autoencoders for interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does weighting the SAE reconstruction loss toward more monosemantic dimensions improve ground truth feature reconstruction and monosemanticity of SAE latents, in synthetic data, Pythia-160M and ResNet-18?",
+      "answer": "Weighting toward monosemantic dimensions lowers ground truth reconstruction error on synthetic data only at low sparsity. In Pythia-160M, the strongest weighting tested raised auto-interpretability about 3.8% on average, and ResNet-18 semantic consistency also rose.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic toy data",
+        "Pythia-160M SAEs, layers 0-11",
+        "ResNet-18 on ImageNet-100",
+        "variance or semantic consistency as weights"
+      ],
+      "evidence_anchor": "Section 4.3 (Theorems 4-5); Section 5.1, Figure 3; Section 5.2, Table 1, Figure 4",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training be improved to yield more interpretable features?",
+        "How can sparse autoencoder feature quality be improved beyond existing architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can alternative matrix designs, other than per-dimension reweighting, close the gap between the SAE reconstruction loss and the ground truth reconstruction loss?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Under what conditions can a sparse autoencoder trained on linearly superposed features fully recover the ground truth monosemantic features, as a function of ground truth feature sparsity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does weighting the SAE reconstruction loss toward more monosemantic dimensions improve ground truth feature reconstruction and monosemanticity of SAE latents, in synthetic data, Pythia-160M and ResNet-18?",
+      "status": "corrected",
+      "original_answer": "Theory shows the weighting can narrow the gap between the SAE loss and ground truth reconstruction loss. It lowered ground truth error on synthetic data at low sparsity and raised auto-interpretability scores (about 3.8% average) in Pythia-160M and semantic consistency in ResNet-18.",
+      "reason": "The answer omits that the synthetic gain holds only at low sparsity and that the Pythia gain comes from the strongest weighting (α=1), since the milder setting gave mixed results."
+    }
+  ]
+}

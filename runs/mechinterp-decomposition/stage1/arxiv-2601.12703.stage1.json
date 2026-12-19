@@ -1,0 +1,144 @@
+{
+  "paper_doi": "arXiv:2601.12703",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper addresses how to infer internal structure in neural networks, and how that structure relates to patterns in the training data, by treating susceptibilities as a form of spectroscopy.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can clustering susceptibility vectors of token-in-context pairs in Pythia-14M recover interpretable groups of patterns, from grammar to code and math notation, without relying on visual inspection?",
+      "answer": "A conductance-based local clustering algorithm finds 510 clusters in Pythia-14M, covering grammatical, mathematical and code patterns. In a random sample of 30, most clusters had over 90% of their token-context pairs fitting a single theme. Same-token uses were split by function, and different tokens with the same function were grouped.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Pythia-14M",
+        "780,000 token-context pairs from 13 Pile subsets",
+        "attention-head susceptibilities"
+      ],
+      "evidence_anchor": "Sections 3.2, 4.1, 4.2; Tables 2-3; Figures 2-3; Appendix I.5",
+      "suggested_open_questions": [
+        "How can the internal structure learned by language models be decomposed into interpretable units?",
+        "How can structure in a model be inferred from its response to perturbations of the data distribution?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a token's susceptibility vector decompose as a sum over modes of the data distribution, so that tokens following their contexts for similar reasons cluster together in susceptibility space?",
+      "answer": "Susceptibilities decompose as a propensity-weighted sum of mode responses, up to a constant. Pairs with similar propensity profiles should therefore have approximately nearby susceptibility vectors, which is proposed as the mechanism of cluster formation.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "language models",
+        "susceptibilities from a localized posterior sampled with SGLD"
+      ],
+      "evidence_anchor": "Section 2.3; Appendix B (Lemma B.3)",
+      "suggested_open_questions": [
+        "How do patterns in training data give rise to internal structure in trained models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do susceptibility clusters of Pythia-14M form networks of linked clusters corresponding to sequential structure in data such as HTML markup and code?",
+      "answer": "Clusters line up in chains matching positions in HTML syntax, such as opening bracket, tag name, attribute, closing tag and bracket. This suggests linked modes in the data give rise to interacting structure in the model. The evidence is qualitative.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-14M",
+        "HTML and code examples"
+      ],
+      "evidence_anchor": "Section 4.3; Appendix F",
+      "suggested_open_questions": [
+        "How do interacting features or circuits in a model relate to compositional structure in the data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do susceptibility clusters in Pythia-14M correspond to features found by sparse autoencoders trained on a similar model?",
+      "answer": "About half (259 of 510, 50.8%) of the clusters match a residual-stream feature from sparse autoencoders trained on Pythia-70M layers 2-4. The authors caution this does not establish a one-to-one correspondence between the two representations.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-14M clusters",
+        "Pythia-70M SAE residual features, layers 2-4"
+      ],
+      "evidence_anchor": "Section 4.4; Appendix G",
+      "suggested_open_questions": [
+        "How consistent are the structures recovered by different interpretability methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do clusters found in Pythia-14M susceptibility space remain coherent when susceptibilities are computed from larger Pythia models?",
+      "answer": "Pythia-14M clusters have conductance well below 1 in susceptibility graphs of larger models from 31M to 1.4B parameters, whereas random vertex sets have conductance near 1. Clustering the larger models directly yields fewer clusters, 241 to 358.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia models 31M to 1.4B parameters"
+      ],
+      "evidence_anchor": "Section 4.5; Appendix E (Figure 5)",
+      "suggested_open_questions": [
+        "Do interpretability findings from small language models persist in larger models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can susceptibility-based analysis be scaled to frontier-sized language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 (Limitations); Section 6"
+    },
+    {
+      "question": "Can susceptibilities be inverted to find data modifications that produce desired changes in a model's internal structure?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Can dictionary learning on susceptibility vectors recover more cluster structure in larger language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.5"
+    },
+    {
+      "question": "Do findings from susceptibility clustering generalize to other model architectures and training distributions beyond Pythia models trained on the Pile?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 (Limitations)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can clustering susceptibility vectors of token-in-context pairs in Pythia-14M recover interpretable groups of patterns, from grammar to code and math notation, without relying on visual inspection?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a token's susceptibility vector decompose as a sum over modes of the data distribution, so that tokens following their contexts for similar reasons cluster together in susceptibility space?",
+      "status": "corrected",
+      "original_answer": "Using the singular value decomposition of the conditional distribution, susceptibilities are shown to decompose as a propensity-weighted sum of mode responses. Pairs with similar propensity profiles therefore have nearby susceptibility vectors, which is proposed as the mechanism of cluster formation.",
+      "reason": "The answer states nearness as certain, but the paper gives it as an approximate consequence that holds mainly for modes the model responds to, and presents the cluster mechanism as a proposal."
+    },
+    {
+      "question": "Do susceptibility clusters of Pythia-14M form networks of linked clusters corresponding to sequential structure in data such as HTML markup and code?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do susceptibility clusters in Pythia-14M correspond to features found by sparse autoencoders trained on a similar model?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do clusters found in Pythia-14M susceptibility space remain coherent when susceptibilities are computed from larger Pythia models?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "paper_doi": "arXiv:2503.08980",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "LLM representations are empirically found to encode human-interpretable concepts, but the mechanisms by which next-token prediction produces such representations remain largely unexplored.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Under a discrete latent-concept generative model with possibly non-invertible latent-to-text mapping, are next-token-prediction representations approximately a linear transformation of the log posterior over concepts?",
+      "answer": "Yes, by identifiability proof under diversity, total-variation and coverage conditions: representations equal a linear map of the log posterior of latent concepts given context, plus a constant, approximately as invertibility error vanishes. Simulations and Pythia, Llama and DeepSeek-R1 checks are consistent.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "discrete latent concepts",
+        "next-token prediction",
+        "non-invertible generative mapping",
+        "simulated data and Pythia, Llama, DeepSeek-R1"
+      ],
+      "evidence_anchor": "Sec. 3 Theorem 3.1; Sec. 6 simulation and LLM experiments, Figures 2-3",
+      "suggested_open_questions": [
+        "How do LLM representations come to encode human-interpretable concepts?",
+        "What do LLMs learn about the underlying generative factors of text?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the different empirical forms of the linear representation hypothesis (concept directions, steering vectors, linear probing) be explained by a single theoretical account?",
+      "answer": "Under vanishing invertibility error, corollaries suggest all three forms arise from one linear matrix relating representations to concept posteriors. Empirically, steering and probe-weight matrices from 27 counterfactual pairs approximately multiply to the identity for Llama-2 and Pythia.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "binary concepts",
+        "27 counterfactual word pairs",
+        "LLaMA-2, Pythia, LLaMA-3, DeepSeek-R1"
+      ],
+      "evidence_anchor": "Sec. 4 Corollaries 4.2-4.3; Sec. 6 Figure 3",
+      "suggested_open_questions": [
+        "Why does the linear representation hypothesis hold in LLMs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders be evaluated for concept recovery by correlating their features with posteriors estimated from supervised linear probes on counterfactual pairs?",
+      "answer": "A theory-motivated evaluation using supervised probe logits as an upper-bound reference distinguished four sparse autoencoder variants on Pythia models, with trends consistent with reconstruction error. All variants scored below 0.8 correlation on 27 counterfactual concepts.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Pythia-70m, 1.4b, 2.8b",
+        "final hidden layer",
+        "27 binary counterfactual concepts"
+      ],
+      "evidence_anchor": "Sec. 5 Evaluating SAEs; Sec. 6 Experiments on SAEs, Figure 4",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be evaluated without ground-truth concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding low-rank regularization to sparsity penalties improve sparse autoencoder feature recovery of binary concepts in Pythia models?",
+      "answer": "In early experiments, sparse autoencoders with an added nuclear-norm low-rank term outperformed top-k, batch top-k and p-annealing variants on both concept-correlation evaluation and reconstruction error across three Pythia scales.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-70m, 1.4b, 2.8b",
+        "The Pile",
+        "27 counterfactual concepts"
+      ],
+      "evidence_anchor": "Sec. 5 Structured SAEs; Sec. 6 Figure 4",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be improved to recover monosemantic concepts?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can methods be developed to linearly unmix LLM representations to directly extract the probabilities of individual high-level concepts from the latent posterior?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 7 Conclusion"
+    },
+    {
+      "question": "Can more high-quality counterfactual pairs that differ in a single concept be created for evaluating concept recovery?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 6 Experiments on SAEs"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Under a discrete latent-concept generative model with possibly non-invertible latent-to-text mapping, are next-token-prediction representations approximately a linear transformation of the log posterior over concepts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the different empirical forms of the linear representation hypothesis (concept directions, steering vectors, linear probing) be explained by a single theoretical account?",
+      "status": "corrected",
+      "original_answer": "Corollaries of the identifiability result show all three forms arise from the same linear matrix relating representations to concept posteriors. Empirically, steering-direction and probe-weight matrices on 27 counterfactual pairs multiply to approximately the identity across Llama and Pythia models.",
+      "reason": "The paper's corollaries hold only approximately as the error term goes to zero and the paper frames the unification as supported rather than shown, so the answer's certainty and missing condition need restoring."
+    },
+    {
+      "question": "Can sparse autoencoders be evaluated for concept recovery by correlating their features with posteriors estimated from supervised linear probes on counterfactual pairs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding low-rank regularization to sparsity penalties improve sparse autoencoder feature recovery of binary concepts in Pythia models?",
+      "status": "faithful"
+    }
+  ]
+}

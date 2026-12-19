@@ -1,0 +1,130 @@
+{
+  "paper_doi": "arXiv:2510.18462",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Attributing Transformer behavior to internal computations faithfully and at fine granularity is hard, because ablation, gradient and approximation-based methods are costly, unfaithful or too coarse.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a single decomposed forward pass with attention scores and MLP activations frozen attribute Transformer outputs faithfully to input tokens, attention heads, MLP neurons and subspaces, without auxiliary training?",
+      "answer": "The paper shows that additive decomposition with frozen attention and MLP activations sums exactly to the original hidden state. Attribution beats baselines only in specific tested setups, such as token-level on Llama-2-13b and component-level on Llama-2-7b.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "decoder-only Transformer language models",
+        "Llama and Qwen models",
+        "token, component and subspace levels"
+      ],
+      "evidence_anchor": "Sections 3 and 4; Figures 1 and 3; Table 1",
+      "suggested_open_questions": [
+        "How can model behavior be faithfully attributed to internal components without costly ablation or training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do input tokens ranked highest by decomposed-forward-pass attribution matter more to a model's prediction than tokens ranked by gradient-based or attention-based attribution, on factual recall and indirect object identification?",
+      "answer": "On Llama-2-13b-chat, masking top-ranked tokens drops the correct-answer probability substantially more than baselines on both benchmarks. Sufficiency is comparable across methods, with attention-based methods slightly better.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-2-13b-chat-hf",
+        "Known_1000",
+        "indirect object identification"
+      ],
+      "evidence_anchor": "Section 4.1.1; Figure 1",
+      "suggested_open_questions": [
+        "How faithful are token-level attribution methods for language model predictions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does masking input tokens that contribute most to a linear untruthfulness probe's activation restore factual accuracy under misinformation better than masking tokens by probe alignment of hidden states?",
+      "answer": "Across six chat/instruct models on CounterFact and TruthfulQA, decomposed-pass masking mostly gives larger accuracy gains than the probe-alignment baseline. It is worse on TruthfulQA for the Qwen2 models.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-2, Llama-3.1, Qwen2 models",
+        "CounterFact",
+        "TruthfulQA",
+        "30% token masking"
+      ],
+      "evidence_anchor": "Section 4.1.2; Table 1",
+      "suggested_open_questions": [
+        "Can subspace attribution to input tokens be used to mitigate misleading context in language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do attention heads and MLP neurons ranked by decomposed-forward-pass scores prove more critical to model outputs than those ranked by activation norm or gradient-based attribution patching?",
+      "answer": "On Llama-2-7b-chat with indirect object identification and CounterFact, ablating top-ranked components causes sharper accuracy drops, and ablating only bottom-ranked components retains more accuracy than baselines. Other models are in the appendix.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-2-7b-chat-hf",
+        "attention heads",
+        "MLP neurons",
+        "indirect object identification",
+        "CounterFact"
+      ],
+      "evidence_anchor": "Section 4.2; Figure 3",
+      "suggested_open_questions": [
+        "How can important model components such as heads and neurons be identified efficiently and faithfully?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can decomposing hidden states into a language subspace and its orthogonal complement separate language identity from language-invariant meaning in a multilingual Llama-3.1-8B-Instruct?",
+      "answer": "Decoding the orthogonal-complement component yields language-invariant factual tokens, while the language-subspace component yields language-specific tokens that cluster by language in t-SNE. Evidence is qualitative, from a few prompts in English, French and German.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-3.1-8B-Instruct",
+        "translated CounterFact",
+        "layer 15 decomposition"
+      ],
+      "evidence_anchor": "Section 4.3; Table 2; Figure 4",
+      "suggested_open_questions": [
+        "Do multilingual models represent language identity and semantic content in separable subspaces?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a single decomposed forward pass with attention scores and MLP activations frozen attribute Transformer outputs faithfully to input tokens, attention heads, MLP neurons and subspaces, without auxiliary training?",
+      "status": "corrected",
+      "original_answer": "The paper shows that additive decomposition with frozen attention and MLP activations sums exactly to the original hidden state. It yields token-, component- and subspace-level attributions that outperform baselines on the tested language models and tasks.",
+      "reason": "The exact-reconstruction claim holds, but the outperformance claim is shown only for particular models and tasks, not across all tested models and tasks."
+    },
+    {
+      "question": "Do input tokens ranked highest by decomposed-forward-pass attribution matter more to a model's prediction than tokens ranked by gradient-based or attention-based attribution, on factual recall and indirect object identification?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does masking input tokens that contribute most to a linear untruthfulness probe's activation restore factual accuracy under misinformation better than masking tokens by probe alignment of hidden states?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do attention heads and MLP neurons ranked by decomposed-forward-pass scores prove more critical to model outputs than those ranked by activation norm or gradient-based attribution patching?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can decomposing hidden states into a language subspace and its orthogonal complement separate language identity from language-invariant meaning in a multilingual Llama-3.1-8B-Instruct?",
+      "status": "faithful"
+    }
+  ]
+}

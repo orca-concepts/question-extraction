@@ -1,0 +1,79 @@
+{
+  "paper_doi": "arXiv:2509.00749",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Interpreting vision SAE features by inspecting their highest-activation patches can mislead, because self-attention mixes information across the image and activated patches may correlate with but not cause the feature.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do input-attribution-based effective receptive fields recover or suppress SAE feature activations in CLIP ViT-L/14 better than ranking patches by activation magnitude?",
+      "answer": "In insertion tests across layers, patches ranked by attribution recovered feature activation faster than activation-ranked patches, with Attention-LRP the best of the attribution methods compared. Local features also gained modestly.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-L/14",
+        "Matryoshka SAEs trained per layer on ImageNet-1K patches",
+        "insertion tests"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 3",
+      "suggested_open_questions": [
+        "How can the meaning of vision SAE features be faithfully explained?",
+        "How faithful are activation-based explanations of SAE features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How often are SAE features in CLIP ViT-L/14 non-local (top-activating patches inconsistent with the causal region), and how does this vary across layers?",
+      "answer": "In manual review of the first 100 features per layer, non-local features were rare in early layers (only class-token features before layer 9) and rose to about 14% at layer 22, often for abstract compositional concepts.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-L/14",
+        "first 100 features per layer",
+        "manual annotation"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 4 and 5",
+      "suggested_open_questions": [
+        "How does context mixing in transformer layers affect the interpretability of features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can scalable, automated criteria identify non-local SAE features without subjective manual annotation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.3 Limitations and open questions"
+    },
+    {
+      "question": "Does attribution-based causal explanation of SAE features carry over to language models, where context mixing also occurs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4.3 Limitations and open questions"
+    },
+    {
+      "question": "Is computing attribution-based explanations for each feature too costly for very deep SAEs?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4.3 Limitations and open questions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do input-attribution-based effective receptive fields recover or suppress SAE feature activations in CLIP ViT-L/14 better than ranking patches by activation magnitude?",
+      "status": "faithful"
+    },
+    {
+      "question": "How often are SAE features in CLIP ViT-L/14 non-local (top-activating patches inconsistent with the causal region), and how does this vary across layers?",
+      "status": "faithful"
+    }
+  ]
+}

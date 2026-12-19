@@ -1,0 +1,118 @@
+{
+  "paper_doi": "arXiv:2511.13981",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder training is difficult because of correlated input activations, and whitening, which is standard in classical sparse coding, has been overlooked as a way to improve the interpretability of learned features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does PCA whitening of input activations improve interpretability metrics of ReLU and Top-K sparse autoencoders trained on language model activations, compared with unwhitened training?",
+      "answer": "Averaged over both models, whitening significantly raised sparse probing accuracy for ReLU and Top-K SAEs. Spurious correlation removal and probe perturbation improved for ReLU SAEs only, with no significant change for Top-K; reconstruction dropped about 2-5%.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M layer 8",
+        "Gemma-2-2B layer 12",
+        "ReLU and Top-K SAEs",
+        "dictionary widths 2^14 and 2^16",
+        "SAEBench"
+      ],
+      "evidence_anchor": "Section 5.3, Tables 1-2, Figures 3-4",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training be improved to yield more interpretable features?",
+        "How should sparse autoencoders be evaluated beyond the sparsity-fidelity trade-off?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does whitening make sparsity and feature recovery better aligned in the optimization landscape of a simple two-dimensional sparse coding problem with correlated data?",
+      "answer": "In a synthetic 2D simulation over dictionary angles, without whitening the sparsest solutions were poorly aligned with accurate feature recovery. After whitening the landscape was more isotropic and sparsity coincided with good recovery. The evidence is illustrative and not quantitative.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "synthetic 2D sparse coding",
+        "grid search over dictionary angles"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 1-2",
+      "suggested_open_questions": [
+        "How does input data geometry shape the optimization landscape of sparse dictionary learning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained with whitening achieve interpretability gains even though they lie lower on the sparsity-reconstruction frontier?",
+      "answer": "Whitened SAEs had slightly worse reconstruction (CE loss score, explained variance) yet better interpretability scores. This suggests the best sparsity-fidelity trade-off need not coincide with the most interpretable features, at least for the tested models and benchmark metrics.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-160M",
+        "Gemma-2-2B",
+        "SAEBench metrics"
+      ],
+      "evidence_anchor": "Sections 5.3-5.4, Tables 1-2",
+      "suggested_open_questions": [
+        "Does reconstruction fidelity predict the interpretability of sparse autoencoder features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the interpretability effects of whitening on sparse autoencoders differ across early versus late layers of language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does whitening improve sparse autoencoders at model scales above 2B parameters, and for vision or audio models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "How does whitening interact with other sparse autoencoder training innovations such as gated SAEs and transcoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "When do modest reconstruction quality drops from whitening become consequential for downstream tasks?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "How do conditioning measures and gradient dynamics change under whitening on high-dimensional real language model activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.3"
+    },
+    {
+      "question": "Would combining whitening with denoising, or replacing the reconstruction loss with downstream cross-entropy loss, reduce the reconstruction drop?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5.3"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does PCA whitening of input activations improve interpretability metrics of ReLU and Top-K sparse autoencoders trained on language model activations, compared with unwhitened training?",
+      "status": "corrected",
+      "original_answer": "On Pythia-160M and Gemma-2-2B, whitening raised sparse probing accuracy for both architectures. It raised spurious correlation removal and targeted probe perturbation scores for ReLU SAEs only, with no significant change for Top-K. Reconstruction metrics dropped modestly (about 2-5%).",
+      "reason": "The paper reports results averaged across both models, not separately per model, and the answer omits that the Top-K gains are limited to sparse probing."
+    },
+    {
+      "question": "Does whitening make sparsity and feature recovery better aligned in the optimization landscape of a simple two-dimensional sparse coding problem with correlated data?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoders trained with whitening achieve interpretability gains even though they lie lower on the sparsity-reconstruction frontier?",
+      "status": "faithful"
+    }
+  ]
+}

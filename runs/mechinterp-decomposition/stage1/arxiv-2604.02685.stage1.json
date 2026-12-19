@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2604.02685",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is an open question whether large language models trained on naturalistic text develop simplex-shaped belief-state geometries like those found in transformers trained on hidden Markov model sequences.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoder latent clusters in Gemma-2-9B (layer 20) contain simplex-structured subspaces whose barycentric coordinates predict next-token behavior better than any single latent, beyond null clusters?",
+      "answer": "Of 13 candidate clusters, 5 show a significant barycentric predictive advantage on near-vertex or interior samples, while no random null cluster does. This is preliminary evidence of mixture-like geometry; belief-state encoding is not confirmed.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-9B",
+        "layer 20",
+        "GemmaScope SAE with 16,384 latents",
+        "FineWeb text"
+      ],
+      "evidence_anchor": "Section 5.1, Table 2; Sections 6 and 7.1",
+      "suggested_open_questions": [
+        "Do large language models trained on natural text represent belief states as simplex geometries?",
+        "How can genuine belief-state encoding be distinguished from tiling artifacts in SAE features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can candidate simplex-structured subspaces be discovered without ground-truth latent states by combining SAE features, k-subspace clustering and simplex fitting, and recover known belief geometry in a toy hidden Markov model?",
+      "answer": "On a transformer trained on a five-component multipartite hidden Markov model, the pipeline recovered all five components without supervision (mean held-out R² 0.61) and identified each simplex dimension via an elbow criterion.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "toy transformer",
+        "multipartite hidden Markov model",
+        "432-token vocabulary"
+      ],
+      "evidence_anchor": "Section 3, Appendix A Table 4; Section 4",
+      "suggested_open_questions": [
+        "How can geometric structure in SAE feature spaces be found automatically?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering Gemma-2-9B's residual stream toward simplex vertex coordinates of SAE latent clusters causally shift generated text toward the target vertex's semantics, more than for random null clusters?",
+      "answer": "All eight qualifying real clusters had positive steering scores, but null clusters overlapped substantially with most, so steering discriminates weakly. The top-scoring cluster, tentatively read as grammatical person, also passed the near-vertex predictive test.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-9B",
+        "layer 20",
+        "8 qualifying clusters",
+        "3 null clusters"
+      ],
+      "evidence_anchor": "Section 5.2, Table 3; Section 6.1",
+      "suggested_open_questions": [
+        "Can causal interventions validate geometric feature structures in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does Gemma-2-9B use simplex geometries to track underlying abstract discourse states, as confirmed against reliably assigned simplex-position labels?",
+      "kind": "dependency",
+      "depends_on": "Can datasets be built where simplex-position labels for abstract discourse variables are reliably assignable?",
+      "evidence_anchor": "Section 7.2"
+    },
+    {
+      "question": "Can datasets be built where simplex-position labels for abstract natural-language discourse variables are reliably assignable?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.2, Section 8"
+    },
+    {
+      "question": "Do simplex-structured SAE latent subspaces with predictive advantage appear in other layers and other language model families?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7.3, Section 8"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoder latent clusters in Gemma-2-9B (layer 20) contain simplex-structured subspaces whose barycentric coordinates predict next-token behavior better than any single latent, beyond null clusters?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can candidate simplex-structured subspaces be discovered without ground-truth latent states by combining SAE features, k-subspace clustering and simplex fitting, and recover known belief geometry in a toy hidden Markov model?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does steering Gemma-2-9B's residual stream toward simplex vertex coordinates of SAE latent clusters causally shift generated text toward the target vertex's semantics, more than for random null clusters?",
+      "status": "corrected",
+      "original_answer": "All eight qualifying real clusters had positive steering scores, but null clusters overlapped heavily, so steering discriminates poorly overall. One cluster, about grammatical person, had the highest score and also passed the predictive test.",
+      "reason": "The paper says null overlap is substantial rather than heavy, calls steering suggestive rather than definitive, and gives the grammatical-person reading only as a tentative interpretation that passed the predictive test on near-vertex samples only."
+    }
+  ]
+}

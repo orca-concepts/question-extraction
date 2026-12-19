@@ -1,0 +1,92 @@
+{
+  "paper_doi": "arXiv:2410.21508",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Training one sparse autoencoder per layer of a large language model is computationally expensive and becomes impractical as models grow.",
+    "cites_seed_review": true
+  },
+  "questions": [
+    {
+      "question": "Can training one sparse autoencoder per group of similar adjacent layers, instead of one per layer, cut training cost while keeping reconstruction and next-token prediction close to per-layer SAEs in Pythia models?",
+      "answer": "Grouping layers by angular distance, with group count chosen by a threshold on average maximum angular distance, cut training FLOPs about 43–54% on Pythia 160M–1B. Reconstruction and downstream loss degraded only modestly, and results mostly beat equal-compute baselines.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M, Pythia-410M, Pythia-1B",
+        "residual stream",
+        "TopK SAEs, expansion factor 16",
+        "Pile dataset"
+      ],
+      "evidence_anchor": "Section 4.2 (Q1, Q2), Figures 2–3, Tables 1–2",
+      "suggested_open_questions": [
+        "How can the training cost of sparse autoencoders be reduced as language models scale?",
+        "How much redundancy is there across layers in language model representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained on groups of adjacent layers retain automated interpretability scores (detection and fuzzing) comparable to per-layer sparse autoencoders in Pythia models?",
+      "answer": "Detection and fuzzing scores improve as AMAD decreases, then plateau past a turning point near AMAD 0.2. At the chosen grouping they suggest only marginal differences from per-layer SAEs, based on 64 sampled features per SAE.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-160M, Pythia-410M, Pythia-1B",
+        "64 sampled features per SAE",
+        "LLM-based automated scoring"
+      ],
+      "evidence_anchor": "Section 4.2 (Q3), Figure 4",
+      "suggested_open_questions": [
+        "How can the interpretability of sparse autoencoder features be evaluated at scale?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What is the optimal number of layer groups for training shared sparse autoencoders?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5 Conclusion"
+    },
+    {
+      "question": "Does training sparse autoencoders on layer groups scale to much larger language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 Conclusion"
+    },
+    {
+      "question": "Do the grouping results hold with other expansion factors and sparsity activation functions?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Do the grouping results hold on other model families (e.g., Gemma, LLaMA, Qwen, Mistral) and on datasets other than the Pile?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Do layer-group sparse autoencoders match per-layer ones under a more comprehensive and systematic interpretability evaluation covering many more features?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can training one sparse autoencoder per group of similar adjacent layers, instead of one per layer, cut training cost while keeping reconstruction and next-token prediction close to per-layer SAEs in Pythia models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoders trained on groups of adjacent layers retain automated interpretability scores (detection and fuzzing) comparable to per-layer sparse autoencoders in Pythia models?",
+      "status": "corrected",
+      "original_answer": "Detection and fuzzing scores plateau once the grouping stays below the angular-distance threshold, and at the chosen grouping differ only marginally from per-layer SAEs. The evaluation covers a small random sample of features per SAE.",
+      "reason": "The paper states the plateau occurs after the turning point and only suggests the marginal difference, based on 64 sampled features per SAE, so the answer's hedging and conditions need restoring."
+    }
+  ]
+}

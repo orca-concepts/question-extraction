@@ -1,0 +1,163 @@
+{
+  "paper_doi": "arXiv:2611.13548",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoder evaluations (variance explained and ablation damage) may be confounded by massive activations that make one principal component dominate, so they can mislead about SAE quality and feature reliability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "In sparse autoencoders trained on language-model residual streams dominated by massive activations, are the features with the largest ablation importance less reproducible across training seeds than typical features?",
+      "answer": "Yes in models where the first principal component explains at least 93% of variance. The top 50 important features are shared across seeds less often than the whole dictionary, because seed-specific features jointly rebuild that component. Gemma models, with less dominance, do not show it.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs",
+        "GPT-2, Pythia, Qwen-2.5-7B, Llama-3.1, Gemma-2",
+        "middle-layer residual stream",
+        "WikiText-103"
+      ],
+      "evidence_anchor": "Section 4.1-4.2, Figures 1-3",
+      "suggested_open_questions": [
+        "How reliable and reproducible are features learned by sparse autoencoders?",
+        "How should SAE feature importance be measured?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the fraction of variance explained understate the error in reconstructing activations outside the first principal component in sparse autoencoders for language models?",
+      "answer": "Yes, when PC1 is reconstructed nearly exactly, content error is understated by about 1/(1−w1), where w1 is PC1's variance share; this matched measurements within 0.2%. Qwen-2.5-7B SAEs explain 99.96% of total variance yet leave 33% of content variance unexplained.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "standard TopK SAEs",
+        "nine models",
+        "64 active features"
+      ],
+      "evidence_anchor": "Section 4.3, Figures 1 and 3, Appendix E",
+      "suggested_open_questions": [
+        "How should sparse autoencoder reconstruction quality be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the lack of an activation-magnitude penalty in the TopK sparsity objective cause seed-dependent features that rebuild the dominant principal component?",
+      "answer": "Consistent with that explanation: on GPT-2, adding an L1 magnitude penalty raised top-50 sharing from 6.4% to 94.9% with under 1% change in sparsity or content error. TopK, BatchTopK and scheduled JumpReLU show the inversion; ReLU+L1 does not.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 block 6 for penalty sweep",
+        "eight models for objective comparison",
+        "TopK, BatchTopK, JumpReLU, Gated, ReLU+L1"
+      ],
+      "evidence_anchor": "Section 5, Figure 4, Table 1",
+      "suggested_open_questions": [
+        "How do SAE training objectives affect feature stability across seeds?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training sparse autoencoders on activations with the first principal component removed, then adding it back, improve feature reproducibility and reconstruction at the same TopK sparsity?",
+      "answer": "Yes in affected models: top-50 sharing rises from 4–39.5% to 73–99.5% and content error falls 0.8–33.9%. Excluding component-aligned features from the ranking after training gives similar sharing without retraining.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "TopK SAEs, k=64",
+        "GPT-2, Pythia, Qwen-2.5-7B, Llama-3.1, Gemma-2"
+      ],
+      "evidence_anchor": "Section 6.1-6.2, Figure 5, Appendix E.3-E.4",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training be improved to yield more reliable features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features ranked after removing the dominant principal component perform better on automated interpretability, sparse probing and subject–verb agreement steering than standard important features?",
+      "answer": "Mixed. Automated interpretability AUROC rose on GPT-2, Pythia and Qwen-2.5-7B but fell on Llama-3.1-8B and Gemma-2-2B. Sparse probing accuracy differed by under one point on average. Steering success rose on GPT-2, Pythia-1.4B and Qwen-2.5-7B but stayed constant on Gemma-2-2B.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "eight models for autointerp",
+        "four text classification tasks",
+        "subject–verb agreement steering",
+        "one SAE seed for autointerp"
+      ],
+      "evidence_anchor": "Sections 6.3-6.4, Appendices F-H",
+      "suggested_open_questions": [
+        "Do reproducibility corrections improve the interpretability and usefulness of SAE features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do publicly released sparse autoencoders, other layers, vision transformers and crosscoders show a dominant first principal component hiding reconstruction error or feature instability?",
+      "answer": "Partly. Some released dictionaries show large content-to-total error gaps (2.1 in Gemma Scope 2, 98.8 in unfiltered Qwen Scope), while normalized or filtered ones sit near 1. The effect vanishes at Pythia-1.4B's final layer and also appears in DINOv2 and crosscoders.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "released SAEs for Gemma, Llama, Pythia, GPT-2, Qwen",
+        "Pythia-1.4B layers",
+        "DINOv2-base",
+        "crosscoders"
+      ],
+      "evidence_anchor": "Section 7, Figure 6, Appendices K-M",
+      "suggested_open_questions": [
+        "How widespread are dominant-direction confounds in sparse dictionary learning evaluations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are other interpretability methods similarly confounded by dominant activation structure such as massive activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "In sparse autoencoders trained on language-model residual streams dominated by massive activations, are the features with the largest ablation importance less reproducible across training seeds than typical features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the fraction of variance explained understate the error in reconstructing activations outside the first principal component in sparse autoencoders for language models?",
+      "status": "corrected",
+      "original_answer": "Yes. Reported content error is understated by roughly 1/(1−PC1 variance share), matching measurements within 0.2% across models. Qwen-2.5-7B SAEs explain 99.96% of variance yet leave 33% of the variance outside the first component unexplained.",
+      "reason": "The answer drops the paper's condition that the approximation assumes negligible PC1 reconstruction error, and it describes the 33% figure as variance outside the first component without the paper's total-versus-content framing."
+    },
+    {
+      "question": "Does the lack of an activation-magnitude penalty in the TopK sparsity objective cause seed-dependent features that rebuild the dominant principal component?",
+      "status": "corrected",
+      "original_answer": "Supported: adding an L1 magnitude penalty raised top-50 sharing on GPT-2 from 6.4% to 94.9% with under 1% change in sparsity or content error. TopK, BatchTopK and scheduled-threshold JumpReLU show the inversion; ReLU+L1 does not.",
+      "reason": "The paper tests the magnitude-penalty explanation only on GPT-2, so the answer should not present it as established, and the result needs its GPT-2 scope restored."
+    },
+    {
+      "question": "Does training sparse autoencoders on activations with the first principal component removed, then adding it back, improve feature reproducibility and reconstruction at the same TopK sparsity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do features ranked after removing the dominant principal component perform better on automated interpretability, sparse probing and subject–verb agreement steering than standard important features?",
+      "status": "corrected",
+      "original_answer": "Mixed. Automated interpretability scores rose on GPT-2, Pythia and Qwen but fell on Llama-3.1-8B and Gemma-2-2B. Sparse probing accuracy differed by under one point. Steering success rose on GPT-2 and Pythia-1.4B but not on Qwen-2.5-7B or Gemma.",
+      "reason": "The paper reports steering gains for Qwen-2.5-7B (from 0% to 4.2% and 2.0%), so the answer's claim that Qwen did not improve is wrong, and it also omits the slight rise on Gemma-2-9B."
+    },
+    {
+      "question": "Do publicly released sparse autoencoders, other layers, vision transformers and crosscoders show a dominant first principal component hiding reconstruction error or feature instability?",
+      "status": "corrected",
+      "original_answer": "Partly. Released dictionaries show large content-to-total error gaps (e.g. 2.1 in Gemma Scope 2, 98.8 in unfiltered Qwen Scope) unless normalized or filtered. The effect vanishes at Pythia-1.4B's final layer and also appears in DINOv2 and crosscoders.",
+      "reason": "The answer overgeneralizes by saying gaps disappear 'unless normalized or filtered', since Gemma Scope 2 is not described as normalized and Pythia's ratio of 1.49 is not explained that way."
+    }
+  ]
+}

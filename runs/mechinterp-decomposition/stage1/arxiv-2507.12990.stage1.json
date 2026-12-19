@@ -1,0 +1,86 @@
+{
+  "paper_doi": "arXiv:2507.12990",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders fail to capture rare or domain-specific features absent from their training data, and retraining them on domain data is costly and risks forgetting.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training a secondary sparse autoencoder on the reconstruction error of a pretrained one improve reconstruction and LLM cross-entropy on domain-specific text, without hurting general-domain performance?",
+      "answer": "Yes. Summing the residual SAE with the pretrained SAE improved explained variance and cross-entropy on chemistry, Russian and UN debate text for Qwen-2.5-7B and Llama-3.1-8B, with under 1% change on general text. Undertrained residual SAEs degraded general performance.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen-2.5-7B layer 24",
+        "Llama-3.1-8B Llama Scope SAE",
+        "chemistry, Russian, UN debates domains"
+      ],
+      "evidence_anchor": "Sections 4.2.1, 4.2.2, 4.2.5; Tables 1-2; Figure 4",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be adapted to capture domain-specific features missing from their training data?",
+        "How can SAE feature blindness to rare concepts be reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does residual-error training adapt sparse autoencoders to a new domain better than extending the dictionary, stitching fine-tuned features, or full fine-tuning, including when several domain adapters are combined?",
+      "answer": "On UN Debates, residual training gave the best trade-off at modest sparsity; full fine-tuning reached higher domain variance but forgot general data. Extended dictionaries needed higher L0 and stitching adapted weakly; combining three adapters kept performance.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "UN debates, chemistry, Russian domains",
+        "Qwen-2.5-7B",
+        "1B tokens per domain, 1024 added features"
+      ],
+      "evidence_anchor": "Sections 4.2.3, 4.2.4; Tables 3-4, 6-9; Figures 2-3",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be adapted to new domains without catastrophic forgetting?",
+        "How can multiple specialized SAE extensions be composed modularly?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features learned by a residual sparse autoencoder on domain text correspond to interpretable domain-specific concepts that cluster by domain and language?",
+      "answer": "Top-activating examples showed features for diplomatic terminology and chemical compounds. A t-SNE of feature embeddings showed clusters by domain, with cross-lingual features grouped by language family; this is qualitative evidence only.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen-2.5-7B residual SAEs",
+        "chemistry, UN debates, multilingual text"
+      ],
+      "evidence_anchor": "Section 4.2.6; Figures 5-6",
+      "suggested_open_questions": [
+        "How can the interpretability of SAE features be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Does training a secondary sparse autoencoder on the reconstruction error of a pretrained one improve reconstruction and LLM cross-entropy on domain-specific text, without hurting general-domain performance?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does residual-error training adapt sparse autoencoders to a new domain better than extending the dictionary, stitching fine-tuned features, or full fine-tuning, including when several domain adapters are combined?",
+      "status": "corrected",
+      "original_answer": "Residual training gave the best trade-off between domain and general explained variance at modest sparsity. Extended dictionaries needed higher L0, stitching adapted weakly, full fine-tuning forgot general data; combining three domain adapters kept performance. Residual features were less similar to base features.",
+      "reason": "The trade-off advantage is shown only for the UN Debates domain, and full fine-tuning had higher domain explained variance, which the answer omitted."
+    },
+    {
+      "question": "Do features learned by a residual sparse autoencoder on domain text correspond to interpretable domain-specific concepts that cluster by domain and language?",
+      "status": "faithful"
+    }
+  ]
+}

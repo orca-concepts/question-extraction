@@ -1,0 +1,124 @@
+{
+  "paper_doi": "arXiv:2609.37857",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Wider TopK sparse autoencoders may expose fine-grained rare features that are not stable units of analysis when the same meaning is expressed in different surface forms, so their reliability under paraphrase needs diagnosis and repair.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does scaling dictionary width and active budget in TopK sparse autoencoders reduce the paraphrase sensitivity of rare features in GPT-2 layer 8, and is the active budget or the width responsible?",
+      "answer": "Rare-feature sensitivity fell along the practical scaling path while common features stayed stable. A width-by-k factorial located the decline in the active budget (about -14.8 pp from k=32 to 128), not width, while reconstruction error improved.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs",
+        "GPT-2 layer 8",
+        "widths 3072-12288",
+        "k 32-128",
+        "paraphrase evaluation"
+      ],
+      "evidence_anchor": "Sections 4.1-4.2, Figure 2a, Table 1",
+      "suggested_open_questions": [
+        "How reliable are SAE features as stable units of analysis, and how does scaling affect that reliability?",
+        "How should SAEs be evaluated beyond reconstruction error and sparsity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a feature's distance to the TopK cutoff (its active margin) predict whether it drops out of the active set under meaning-preserving paraphrase?",
+      "answer": "Yes, in GPT-2: active margin predicts paraphrase dropout without a threshold (AUROC 0.728 at layer 8, a single-seed estimate; 0.747–0.850 across six other depths). Layer-8 drop rates fall from 94.1% nearest the cutoff to 0.6% farthest.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs",
+        "GPT-2 layers 4-11",
+        "width 12288, k=128"
+      ],
+      "evidence_anchor": "Section 4.3, Table 2, Figure 2b-c",
+      "suggested_open_questions": [
+        "What mechanisms cause SAE features to be unstable under input variation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a training objective that keeps source-active features ranked above their paraphrase-side competitors at the TopK cutoff raise rare-feature sensitivity without harming reconstruction or alive-feature coverage?",
+      "answer": "A pairwise ranking loss at the cutoff raised rare-feature sensitivity by 12.3 pp on validation and 8.83 pp on held-out sources, with reconstruction and alive coverage near baseline. Paraphrase consistency helped less; global margin, contrastive alignment and other boundary variants hurt or did nothing.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 layer 8",
+        "width 12288, k=128",
+        "10M tokens",
+        "held-out sources"
+      ],
+      "evidence_anchor": "Sections 5.2-5.3, Tables 3-4, Algorithm 1",
+      "suggested_open_questions": [
+        "How can SAE training be modified to yield more robust features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the rare-feature sensitivity loss and the benefit of boundary repair hold in Qwen2.5-1.5B-Instruct and Gemma-2-9B TopK sparse autoencoders?",
+      "answer": "Partly. Qwen's rare sensitivity falls at its wider, higher-budget setting (0.987 to 0.929) and rank stabilization adds only +1.7 pp. Gemma's also falls with width (0.672 to 0.647), but the repair is near neutral (-0.8 pp).",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen2.5-1.5B-Instruct",
+        "Gemma-2-9B",
+        "10M tokens",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 5.4, Table 5",
+      "suggested_open_questions": [
+        "Do findings about SAE reliability generalize across model families?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the feature activations that drop under paraphrase correspond to lost human-interpretable concepts?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Scope and interpretation"
+    },
+    {
+      "question": "Do gains in feature sensitivity from boundary repair improve downstream interpretability of sparse autoencoders?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Scope and interpretation"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does scaling dictionary width and active budget in TopK sparse autoencoders reduce the paraphrase sensitivity of rare features in GPT-2 layer 8, and is the active budget or the width responsible?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a feature's distance to the TopK cutoff (its active margin) predict whether it drops out of the active set under meaning-preserving paraphrase?",
+      "status": "corrected",
+      "original_answer": "Yes: active margin predicts paraphrase dropout without any threshold (AUROC 0.728 at GPT-2 layer 8; 0.747-0.850 across other GPT-2 depths), and drop rates fall from about 94% nearest the cutoff to under 1% farthest. Near-cutoff examples rise with active budget.",
+      "reason": "The paper's drop-rate figures and the 0.728 AUROC are GPT-2 layer-8 results, with 0.728 a single-seed estimate, and the cross-depth range covers only other GPT-2 layers, so these conditions need restoring."
+    },
+    {
+      "question": "Can a training objective that keeps source-active features ranked above their paraphrase-side competitors at the TopK cutoff raise rare-feature sensitivity without harming reconstruction or alive-feature coverage?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do the rare-feature sensitivity loss and the benefit of boundary repair hold in Qwen2.5-1.5B-Instruct and Gemma-2-9B TopK sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "Partly. Qwen shows lower rare-feature sensitivity at the wider setting with a crowded boundary, and rank stabilization gave +1.7 pp. Gemma has a sparser boundary and the repair was near neutral (-0.8 pp).",
+      "reason": "The answer omits that Gemma's rare-feature sensitivity also declines in the wider setting and that the Qwen comparison changes both width and budget, and it calls the Qwen gain without noting it is small."
+    }
+  ]
+}

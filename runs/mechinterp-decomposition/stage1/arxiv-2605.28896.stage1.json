@@ -1,0 +1,142 @@
+{
+  "paper_doi": "arXiv:2605.28896",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The feature-level consequences of LoRA fine-tuning are poorly understood, and safety audits using base-model interpretability tools may miss adapter-specific representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are feature dictionaries learned on LoRA-induced activation deltas geometrically aligned with pretrained base-model SAE dictionaries in Gemma-2-9B?",
+      "answer": "Alignment was weak in every condition tested: mean max cosine similarity about 0.07, principal angles near 74° with no aligned directions, and CKA lowest at middle layers (about 0.05) but higher at deep layers. Only one seed and one dataset were tested.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-9B",
+        "LoRA ranks 4-32",
+        "Alpaca instruction tuning",
+        "layers 5-38",
+        "single seed"
+      ],
+      "evidence_anchor": "Sections 5.4-5.7, Tables 8-11; Section 6.3",
+      "suggested_open_questions": [
+        "How does fine-tuning change the feature geometry of language models?",
+        "Do fine-tuned model representations lie outside base-model SAE dictionaries?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do pretrained base-model SAEs reconstruct LoRA activation deltas worse than SAEs trained on those deltas, in Gemma-2-9B?",
+      "answer": "Pretrained Gemma Scope SAEs had relative reconstruction error above 1.0 on deltas at every layer and rank. Delta-trained SAEs cut held-out error by 46–86%, with the largest gains at early layers.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-9B",
+        "Gemma Scope 16k residual SAEs",
+        "LoRA ranks 4-32",
+        "held-out Alpaca samples"
+      ],
+      "evidence_anchor": "Sections 5.2-5.3, Tables 5-7",
+      "suggested_open_questions": [
+        "Can base-model interpretability tools be used to audit fine-tuned models?",
+        "How well do SAEs transfer across fine-tuned model variants?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders be trained on the difference between adapted and base residual activations to isolate the contribution of a LoRA adapter?",
+      "answer": "Yes: sparse autoencoders trained on activation deltas, after RMS normalisation and heavy L1 tuning, reached the target sparsity and generalised to held-out data. Reconstruction error stayed substantial (about 0.34–0.65), and no causal validation was possible.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-9B",
+        "24 SAEs across 4 ranks and 6 layers"
+      ],
+      "evidence_anchor": "Sections 3.3, 5.3, 6.1-6.2, Tables 6 and 12",
+      "suggested_open_questions": [
+        "How can interpretability tools be built to analyse fine-tuning-induced changes?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does LoRA rank affect feature density and geometric divergence of adapter-induced features in Gemma-2-9B fine-tuned on Alpaca?",
+      "answer": "Higher rank increased active features per token at deeper layers and lowered CKA at some middle layers. Principal angles stayed near 74° across ranks, so geometric divergence was largely rank-independent.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-9B",
+        "ranks 4, 8, 16, 32",
+        "alpha/r fixed at 2",
+        "single seed"
+      ],
+      "evidence_anchor": "Sections 5.4, 5.6, 5.7, 7.3; Tables 8, 10, 11",
+      "suggested_open_questions": [
+        "How do adapter capacity and hyperparameters shape what fine-tuning learns?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are the geometric separation results stable across different random seeds for LoRA adapter training?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7.4, Single seed"
+    },
+    {
+      "question": "Does the geometric separation of LoRA features from base-model SAE features hold for fine-tuning objectives other than instruction tuning, such as domain adaptation or RLHF?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7.4, Single dataset"
+    },
+    {
+      "question": "Do features of adapter-induced activation deltas causally affect model behaviour, as tested by activation steering on a strongly fine-tuned model?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9; Section 7.4, Undertrained adapters"
+    },
+    {
+      "question": "How much cosine similarity do two independently trained SAEs on the same base model activations show, as a baseline for judging whether 0.07 is genuinely low?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.4, No baseline comparison; Section 9"
+    },
+    {
+      "question": "Can adapter-specific SAEs be used to detect emergent misalignment induced by narrow fine-tuning?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9"
+    },
+    {
+      "question": "Does training sparse autoencoders on larger numbers of delta activation vectors improve reconstruction or change the learned feature vocabulary?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7.4, SAE training scale"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are feature dictionaries learned on LoRA-induced activation deltas geometrically aligned with pretrained base-model SAE dictionaries in Gemma-2-9B?",
+      "status": "corrected",
+      "original_answer": "Alignment was weak in every condition tested: mean max cosine similarity about 0.07, principal angles near 74° with no aligned directions, and low linear CKA, lowest at middle layers. Only one seed and one dataset (Alpaca) were tested, with no base-versus-base SAE baseline.",
+      "reason": "The answer calls CKA low generally, but Table 11 shows deep-layer CKA of about 0.55–0.69, so the low values apply only to middle layers; the paper's single-seed and single-dataset limitations are kept, and the missing base-versus-base baseline is dropped from the restored text as it is already covered in the limitations."
+    },
+    {
+      "question": "Do pretrained base-model SAEs reconstruct LoRA activation deltas worse than SAEs trained on those deltas, in Gemma-2-9B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoders be trained on the difference between adapted and base residual activations to isolate the contribution of a LoRA adapter?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does LoRA rank affect feature density and geometric divergence of adapter-induced features in Gemma-2-9B fine-tuned on Alpaca?",
+      "status": "faithful"
+    }
+  ]
+}

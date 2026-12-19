@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2510.04128",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Little is understood about why reasoning models decide to reason in particular ways, such as backtracking after the token wait, so the paper asks whether internal features preceding wait tokens modulate subsequent reasoning.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do crosscoder features that promote or suppress the next-token probability of \"wait\" in DeepSeek-R1-Distill-Llama-8B causally shape subsequent reasoning behavior?",
+      "answer": "Steering some attribution-selected features shifts reasoning: many bottom features yield restarting, recalling knowledge, uncertainty, or wrapping up, while top features mostly produce backtracking or repeated 'wait' tokens. Evidence is largely from single examples and a small Math500 test.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "DeepSeek-R1-Distill-Llama-8B",
+        "layer 15 residual stream",
+        "100 features steered",
+        "Math500 downstream test"
+      ],
+      "evidence_anchor": "Section 3 (max activating examples, feature steering, steered generations, Math500 evaluation; Figures 2-3, Table 1)",
+      "suggested_open_questions": [
+        "What internal mechanisms drive reasoning behaviors such as backtracking in reasoning models?",
+        "How can internal features be used to steer model reasoning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can attribution patching be adapted to crosscoders to efficiently identify which features contribute to a specific next-token probability?",
+      "answer": "A linear-approximation attribution applied to crosscoder latents scored all 32,768 features for their contribution to wait-token probability, yielding short lists of 50 top and 50 bottom features whose steering effects broadly matched expectations.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "crosscoder between DeepSeek-R1-Distill-Llama-8B and its base model",
+        "layer 15"
+      ],
+      "evidence_anchor": "Section 2.3; Figure 2",
+      "suggested_open_questions": [
+        "How can feature-based interpretability methods be scaled to large dictionaries of features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are features that modulate wait-token probability in a reasoning-distilled model mostly specific to the finetuned model, the base model, or shared between them?",
+      "answer": "Top features are never base-only and both top and bottom sets contain many shared features. Bottom features include more finetuned-only features, suggesting reasoning tuning allocates features to both suppressing and promoting wait, though the crosscoder classification is imperfect.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "crosscoder between DeepSeek-R1-Distill-Llama-8B and Llama base model",
+        "layer 15"
+      ],
+      "evidence_anchor": "Section 3 Model diffing; Figure 4",
+      "suggested_open_questions": [
+        "What changes does reasoning finetuning introduce in a model's internal representations?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can a full circuit with latent-to-latent dependencies across layers be constructed for reasoning behaviors associated with wait tokens?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Do features found for wait-token prediction generalize to other model architectures and families without adaptation?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Which other token markers or mechanisms of reasoning behavior exist beyond wait tokens?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do crosscoder features that promote or suppress the next-token probability of \"wait\" in DeepSeek-R1-Distill-Llama-8B causally shape subsequent reasoning behavior?",
+      "status": "corrected",
+      "original_answer": "A small set of features found by attribution steers reasoning patterns: bottom features yield restarting, recalling knowledge, uncertainty, double-checking, or wrapping up, while top features mostly produce backtracking or degenerate repeated wait. Effects were shown on single examples plus a four-feature Math500 test with mixed accuracy impact.",
+      "reason": "The answer drops the paper's hedges ('many' features, effects shown for single examples) and attributes double-checking to bottom features, though the paper ties self-verification mainly to top features."
+    },
+    {
+      "question": "Can attribution patching be adapted to crosscoders to efficiently identify which features contribute to a specific next-token probability?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are features that modulate wait-token probability in a reasoning-distilled model mostly specific to the finetuned model, the base model, or shared between them?",
+      "status": "faithful"
+    }
+  ]
+}

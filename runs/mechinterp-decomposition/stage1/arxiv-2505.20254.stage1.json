@@ -1,0 +1,147 @@
+{
+  "paper_doi": "arXiv:2505.20254",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder features vary across independent training runs, which undermines the reproducibility, efficiency and trustworthiness of mechanistic interpretability, and the paper argues that consistency should be a prioritized evaluation criterion.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can independently trained sparse autoencoders on language model activations converge to highly similar feature dictionaries when architecture and training are chosen appropriately?",
+      "answer": "On Pythia-160M layer-8 activations, TopK and BatchTopK sparse autoencoders reached the highest run-to-run consistency (about 0.80 for TopK), above Standard and Gated variants. Consistency rose steadily over training.",
+      "central": true,
+      "answer_type": "dispute",
+      "disputes": "Earlier work reporting low overlap of features across SAE runs (as low as 30% for Standard SAEs) and concluding that SAE features are only a pragmatic decomposition rather than a consistent set.",
+      "scope": [
+        "Pythia-160M",
+        "residual stream layer 8",
+        "dictionary width 2^14",
+        "500M tokens",
+        "three runs per configuration"
+      ],
+      "evidence_anchor": "Section 5.2, Figure 7, Figure 8, Section 6",
+      "suggested_open_questions": [
+        "Do sparse autoencoders learn a canonical, reproducible set of features across training runs?",
+        "Which SAE architectures yield stable features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does sparse dictionary identifiability theory imply that TopK sparse autoencoders recover the same features up to permutation and scaling, and does this hold on synthetic sparse data?",
+      "answer": "An argument based on the spark condition suggests that TopK sparse autoencoders with zero reconstruction error and sufficient data coverage yield unique dictionaries up to permutation and scaling. On synthetic matched-capacity data, TopK recovered ground truth better than Standard (0.97 vs 0.63).",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "overcomplete dictionaries",
+        "synthetic data with 8 dimensions and 16 ground-truth features",
+        "known sparsity level"
+      ],
+      "evidence_anchor": "Section 4.1, Section 4.2, Figure 1, Appendix C",
+      "suggested_open_questions": [
+        "Under what conditions are sparse autoencoder features theoretically identifiable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can run-to-run dictionary correlation between independently trained sparse autoencoders serve as a valid proxy for ground-truth feature recovery and for semantic agreement of learned features?",
+      "answer": "In synthetic data, pairwise correlation tracked ground-truth recovery and converged to comparable values. On Pythia-160M TopK sparse autoencoders, higher cosine similarity of matched features corresponded to higher LLM-rated similarity of their explanations.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic data with known dictionaries",
+        "Pythia-160M TopK sparse autoencoders",
+        "LLM-rated explanation similarity"
+      ],
+      "evidence_anchor": "Section 4.2 and Figure 2, Section 5.1, Section 5.2 Table 2",
+      "suggested_open_questions": [
+        "How can the quality of sparse autoencoder features be evaluated without ground truth?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do dictionary capacity relative to the number of true features and feature frequency affect run-to-run consistency of sparse autoencoder features?",
+      "answer": "In synthetic data, oversized dictionaries recover ground truth well but are less consistent across runs, while undersized ones lower both. Frequent features are learned more consistently, in synthetic models and in Pythia-160M sparse autoencoders.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic model with uniform and Zipfian feature frequencies",
+        "TopK sparse autoencoders",
+        "Pythia-160M"
+      ],
+      "evidence_anchor": "Section 4.3, Figures 3-6, Section 5.2 Table 1, Figure 8",
+      "suggested_open_questions": [
+        "What determines whether sparse autoencoders learn rare features consistently?",
+        "How does dictionary size affect sparse autoencoder feature stability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse autoencoders be designed to achieve consistent features across diverse language model activation statistics, such as early versus late layers, using adaptive sparsity mechanisms?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, future research avenue (a)"
+    },
+    {
+      "question": "How can run-to-run consistency be improved for less frequent but potentially important sparse autoencoder features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, future research avenue (b)"
+    },
+    {
+      "question": "What broader notions of feature equivalence, such as functional or subspace alignment, and corresponding consistency metrics can be defined beyond permutation and scaling equivalence?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, future research avenue (c)"
+    },
+    {
+      "question": "How does the encoder amortization gap influence dictionary stability in sparse autoencoders, and can encoder improvements or explicit consistency regularizers improve it?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, future research avenue (d)"
+    },
+    {
+      "question": "What stronger theoretical guarantees of feature consistency hold for modern sparse autoencoders under realistic data assumptions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, future research avenue (e)"
+    },
+    {
+      "question": "What are the determinants of feature consistency, including the interplay of architecture, optimization, data characteristics and evaluation metrics?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, call to action"
+    },
+    {
+      "question": "Would longer training raise the feature consistency of BatchTopK sparse autoencoders further?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5.2, overall consistency and training dynamics"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can independently trained sparse autoencoders on language model activations converge to highly similar feature dictionaries when architecture and training are chosen appropriately?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does sparse dictionary identifiability theory imply that TopK sparse autoencoders recover the same features up to permutation and scaling, and does this hold on synthetic sparse data?",
+      "status": "corrected",
+      "original_answer": "An argument based on the spark condition and a round-trip property shows that TopK sparse autoencoders with sufficient data coverage and low reconstruction error yield unique dictionaries. On synthetic data with matched capacity, TopK recovered ground truth better than Standard (0.97 vs 0.63).",
+      "reason": "The answer drops the paper's conditions that the dictionaries satisfy the spark condition and that reconstruction error is zero, and it presents the argument as stronger than the paper's theoretical reasoning."
+    },
+    {
+      "question": "Can run-to-run dictionary correlation between independently trained sparse autoencoders serve as a valid proxy for ground-truth feature recovery and for semantic agreement of learned features?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do dictionary capacity relative to the number of true features and feature frequency affect run-to-run consistency of sparse autoencoder features?",
+      "status": "faithful"
+    }
+  ]
+}

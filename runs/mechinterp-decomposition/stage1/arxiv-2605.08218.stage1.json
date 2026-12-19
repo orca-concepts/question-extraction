@@ -1,0 +1,97 @@
+{
+  "paper_doi": "arXiv:2605.08218",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing interpretability tools for latent diffusion models, dataset examples and steering, are limited, and feature visualization by optimization from convolutional networks does not carry over to latent diffusion models without modification.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can feature visualization by optimization be extended to latent diffusion models to give human-interpretable images of individual internal features?",
+      "answer": "Yes, qualitatively, in Stable Diffusion 1.5 fine-tuned on a style dataset (one layer, 30 features). It needs time step selection, optimization in the latent space, prior initialization via steering, and tuned regularization. Pixel-space regularizers transferred but needed different settings per variant.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Stable Diffusion 1.5 fine-tuned on UnlearnCanvas Style50",
+        "one up-sampling attention layer",
+        "qualitative evaluation"
+      ],
+      "evidence_anchor": "Sections 2, 4 (calibration, Table 1), 5, 6 (RQ1, RQ3)",
+      "suggested_open_questions": [
+        "How can feature-level interpretability methods be adapted to generative diffusion models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does disentangling a layer with sparse autoencoders make optimized feature visualizations more interpretable than optimizing raw layer channels in a latent diffusion model?",
+      "answer": "Qualitatively, yes, for the features examined. Raw channel visualizations were polysemantic or noisy, while several SAE features gave clear, seed-consistent visualizations (e.g., diagonal composition, human figures) that matched their dataset examples. No quantitative metric was used.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Stable Diffusion 1.5 fine-tuned on Style50",
+        "one up-sampling attention layer",
+        "first 30 raw channels and 30 SAE features"
+      ],
+      "evidence_anchor": "Sections 5.1, 5.2, 6 (RQ2)",
+      "suggested_open_questions": [
+        "Do sparse autoencoders recover monosemantic, interpretable features?",
+        "How can polysemanticity in neural representations be resolved?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do optimized feature visualizations reveal information about diffusion model features that dataset examples and steering do not?",
+      "answer": "In the case studies, yes. Dataset examples for one feature varied too widely to reveal its diagonal-composition meaning, and steering gave uninformative uniform images. Evidence is qualitative and from a few features.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Stable Diffusion 1.5 fine-tuned on Style50",
+        "two detailed SAE feature case studies",
+        "qualitative comparison"
+      ],
+      "evidence_anchor": "Sections 5.2.1, 5.2.2, 6 (RQ4), 9",
+      "suggested_open_questions": [
+        "How can different interpretability tools for diffusion models be combined to explain features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can human interpretability of feature visualizations be quantified with an accepted metric, to allow quantitative evaluation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 (Limitations)"
+    },
+    {
+      "question": "Can circuit analysis be extended to latent diffusion models by identifying which earlier-layer features excite a downstream feature in the U-Net?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 (Broader impacts)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can feature visualization by optimization be extended to latent diffusion models to give human-interpretable images of individual internal features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does disentangling a layer with sparse autoencoders make optimized feature visualizations more interpretable than optimizing raw layer channels in a latent diffusion model?",
+      "status": "corrected",
+      "original_answer": "Yes, qualitatively. Raw channel visualizations were polysemantic or noisy, while sparse autoencoder features gave clear, seed-consistent visualizations of concepts such as diagonal composition, human figures, roses, cables and waterfall foam, matching more uniform dataset examples.",
+      "reason": "The answer generalizes to all listed concepts and to uniform dataset examples, but the paper shows only a few features, and for the diagonal feature the dataset examples vary widely in content, sharing only a composition."
+    },
+    {
+      "question": "Do optimized feature visualizations reveal information about diffusion model features that dataset examples and steering do not?",
+      "status": "faithful"
+    }
+  ]
+}

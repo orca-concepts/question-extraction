@@ -1,0 +1,133 @@
+{
+  "paper_doi": "arXiv:2602.06964",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing activation-analysis methods such as PCA and sparse autoencoders rely on strong structural assumptions and can produce off-manifold activations, so methods that conform to the activation manifold are needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a diffusion model trained on one billion residual stream activations of Llama models generate activations indistinguishable from real ones, and do larger models and more compute improve this?",
+      "answer": "A flow-matching diffusion MLP attains much lower Frechet distance than SAE reconstructions, improving with size. Its loss follows a smooth power law in compute on Llama1B, and samples become relatively indistinguishable from real ones given enough (about 20) sampling steps.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.2-1B and Llama-3.1-8B",
+        "residual stream, middle layer",
+        "FineWeb activations"
+      ],
+      "evidence_anchor": "Section 3.1, 3.2; Table 1; Figures 2a, 3",
+      "suggested_open_questions": [
+        "Can generative models of activations provide scalable interpretability without structural assumptions?",
+        "How do interpretability methods scale with compute?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does post-processing steered LLM activations with a diffusion prior trained on activations improve output fluency at matched steering strength, and does the gain grow with prior training compute?",
+      "answer": "Noising and denoising steered activations with the diffusion prior expands the concept-fluency frontier for SAE steering and persona vectors, giving higher concept scores at matched fluency. For sentiment steering, steering performance improves with prior compute, tracking diffusion loss.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama8B-Base SAE features",
+        "Llama8B-Instruct persona traits",
+        "Llama1B sentiment steering",
+        "LLM-judge scored"
+      ],
+      "evidence_anchor": "Section 4, 4.1-4.3; Figures 5, 6, 2b; Table 3",
+      "suggested_open_questions": [
+        "How can activation steering avoid degrading fluency?",
+        "Why does sparse autoencoder feature steering fail?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the internal neurons of an activation diffusion model isolate human-interpretable concepts better than sparse autoencoder features or raw LLM neurons on one-dimensional probing tasks?",
+      "answer": "On 113 binary probing tasks, the diffusion model's internal neurons give higher probe AUC than sparse autoencoders, raw layer outputs and raw MLP neurons on both Llama1B and Llama8B. For Llama1B, probe scores improve with training scale without plateau.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama1B and Llama8B",
+        "113 binary tasks",
+        "last-token activations"
+      ],
+      "evidence_anchor": "Section 5.1-5.3; Table 4; Figure 2c; Table 5",
+      "suggested_open_questions": [
+        "Can unsupervised nonlinear feature extractors yield more interpretable concept units than sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does replacing LLM activations with reconstructions from a diffusion model cause a smaller increase in language-model loss than replacing them with sparse autoencoder reconstructions?",
+      "answer": "The diffusion model, noised partway and denoised, gave lower Delta LM Loss than a pre-existing sparse autoencoder on Llama8B-Base despite no reconstruction training. Both transfer to Llama8B-Instruct with minor degradation.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama8B-Base and Instruct",
+        "OpenWebText sequences"
+      ],
+      "evidence_anchor": "Section 3.1; Table 2",
+      "suggested_open_questions": [
+        "How faithfully can learned activation models reconstruct LLM activations compared to sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does modeling multi-token activations jointly capture cross-position structure and enable new interpretability applications?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 Limitations"
+    },
+    {
+      "question": "Does conditioning an activation diffusion model on the clean activation rather than a noised version reduce information loss in applications like steering?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 Limitations"
+    },
+    {
+      "question": "Can extending activation diffusion models to other activation types or multiple layers yield richer representations?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7 Limitations"
+    },
+    {
+      "question": "Does high diffusion loss on an LLM activation flag unusual or out-of-distribution activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 Future Directions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a diffusion model trained on one billion residual stream activations of Llama models generate activations indistinguishable from real ones, and do larger models and more compute improve this?",
+      "status": "corrected",
+      "original_answer": "A flow-matching diffusion MLP generates activations with much lower Frechet distance than sparse autoencoder reconstructions, improving with parameters. Diffusion loss follows a smooth power law in compute, and samples match real activations at about 20 sampling steps.",
+      "reason": "The paper's near-indistinguishability is hedged as 'relatively' and conditional on enough sampling steps, and the power law was fit only to Llama1B models."
+    },
+    {
+      "question": "Does post-processing steered LLM activations with a diffusion prior trained on activations improve output fluency at matched steering strength, and does the gain grow with prior training compute?",
+      "status": "corrected",
+      "original_answer": "Noising and denoising steered activations with the diffusion prior expands the concept-fluency Pareto frontier for sparse autoencoder steering, persona vectors and sentiment steering. Sentiment steering gains track diffusion loss as the prior scales.",
+      "reason": "The paper reports a Pareto-frontier expansion only for SAE and persona steering, while sentiment steering is shown only as performance improving with compute."
+    },
+    {
+      "question": "Do the internal neurons of an activation diffusion model isolate human-interpretable concepts better than sparse autoencoder features or raw LLM neurons on one-dimensional probing tasks?",
+      "status": "corrected",
+      "original_answer": "On 113 binary probing tasks, the diffusion model's internal neurons give higher probe AUC than sparse autoencoders, raw layer outputs and raw MLP neurons for Llama1B and Llama8B. Probe scores improve with scale without plateau.",
+      "reason": "The scaling without plateau was shown only for the Llama1B diffusion models, so the scale claim needs that condition."
+    },
+    {
+      "question": "Does replacing LLM activations with reconstructions from a diffusion model cause a smaller increase in language-model loss than replacing them with sparse autoencoder reconstructions?",
+      "status": "faithful"
+    }
+  ]
+}

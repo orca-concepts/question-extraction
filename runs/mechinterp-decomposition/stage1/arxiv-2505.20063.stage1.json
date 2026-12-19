@@ -1,0 +1,147 @@
+{
+  "paper_doi": "arXiv:2505.20063",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Selecting which SAE features to use for steering a language model is an open problem, because feature activation patterns do not necessarily reflect a feature's causal effect on the model's output.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does filtering SAE features by their effect on output token probabilities improve steering of language models, including on the AxBench Concept500 benchmark with instruction-tuned Gemma-2-9B?",
+      "answer": "Yes. Filtering out low-output-score features raised mean generation success roughly two-fold on Gemma-2 models. On AxBench Concept500 with instruction-tuned Gemma-2-9B, filtered SAE steering scored nearly threefold above Wu et al.'s reported SAE result.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B and 9B",
+        "Gemma-Scope SAEs",
+        "AxBench Concept500",
+        "single-feature steering"
+      ],
+      "evidence_anchor": "Section 4.3, Figures 4-5, Section 4.4, Table 1",
+      "suggested_open_questions": [
+        "How can SAE features be selected for effective model steering?",
+        "Are SAEs useful for steering compared with supervised methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does SAE steering on AxBench perform worse than supervised and weakly supervised steering methods such as LoRA and ReFT-r1?",
+      "answer": "With output-based feature selection, SAE steering on instruction-tuned Gemma-2-9B becomes comparable to supervised and weakly supervised baselines such as LoRA and ReFT-r1. It is top among representation-based methods at layer 31 and reaches 90.7% of the best method at layer 20, but remains below prompting.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Wu et al. (2025) AxBench found SAE steering substantially worse than simple supervised baselines such as DiffMean, LoRA and ReFT-r1.",
+      "scope": [
+        "instruction-tuned Gemma-2-9B",
+        "layers 20 and 31",
+        "Concept500"
+      ],
+      "evidence_anchor": "Section 4.4, Table 1",
+      "suggested_open_questions": [
+        "Are SAEs useful for steering compared with supervised methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "At which layers do SAE features mainly track input token patterns versus promote output tokens in language models?",
+      "answer": "In Gemma-2 models, early layers have features aligned with input tokens, later layers have features that promote their logit-lens tokens in the output, and middle layers score low on both. Llama-3.1 and Pythia show only partly similar trends.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B and 9B",
+        "Llama-3.1 8B",
+        "Pythia-70m",
+        "100 sampled features per layer"
+      ],
+      "evidence_anchor": "Section 3.4, Figure 3, Appendix B",
+      "suggested_open_questions": [
+        "How do SAE feature functions differ across model layers?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual SAE features tend to be both input-aligned and output-aligned, and are features aligned with the input effective for steering?",
+      "answer": "Most features score high on only one of the two measures, though a few hybrid features score high on both. Hybrid features may be less favorable for steering, as their generated tokens collocate with top logit-lens tokens rather than repeating them.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B and 9B",
+        "Gemma-Scope SAEs"
+      ],
+      "evidence_anchor": "Section 5, Figures 6-8",
+      "suggested_open_questions": [
+        "What distinct functional roles do SAE features play?",
+        "How well do activation-based explanations of SAE features predict their causal effect?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the causal effect of an SAE feature on output token probabilities be scored with a single forward pass on a neutral prompt, without concept-specific data?",
+      "answer": "Yes. A score based on rank-weighted probability of the feature's top logit-lens tokens after amplifying the feature on a neutral prompt needs only one forward pass and is robust to the choice of neutral prompt.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2",
+        "Llama-3.1",
+        "Pythia-70m",
+        "logit lens tokens"
+      ],
+      "evidence_anchor": "Section 3.2, Appendix D",
+      "suggested_open_questions": [
+        "How can SAE features be selected for effective model steering?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do SAE features from attention or MLP components, rather than the residual stream, play similar input or output roles?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "How do multiple SAE features combine or interfere when steering a language model together?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does filtering SAE features by their effect on output token probabilities improve steering of language models, including on the AxBench Concept500 benchmark with instruction-tuned Gemma-2-9B?",
+      "status": "corrected",
+      "original_answer": "Yes. Filtering out features with low output scores raised generation success roughly two- to threefold on Gemma-2 models and improved AxBench SAE steering nearly threefold, topping representation-based methods at layer 31 and reaching 90.7% of the best method at layer 20.",
+      "reason": "The nearly threefold gain is relative to the AxBench-reported SAE score, not the unfiltered replication, and the generation-success gain is about two-fold in the paper's figures."
+    },
+    {
+      "question": "Does SAE steering on AxBench perform worse than supervised and weakly supervised steering methods such as LoRA and ReFT-r1?",
+      "status": "corrected",
+      "original_answer": "Contrary to the earlier benchmark result, with output-based feature selection SAE steering is competitive with or better than the supervised and weakly supervised baselines (LoRA, ReFT-r1, DiffMean) on instruction-tuned Gemma-2-9B, though still below prompting.",
+      "reason": "The paper claims comparability and a top rank only among representation-based methods at layer 31, and Table 1 shows filtered SAE at L31 (0.470) below LoRA (0.580), so 'better than' overstates the result."
+    },
+    {
+      "question": "At which layers do SAE features mainly track input token patterns versus promote output tokens in language models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do individual SAE features tend to be both input-aligned and output-aligned, and are features aligned with the input effective for steering?",
+      "status": "corrected",
+      "original_answer": "Most features have a high score on only one of the two measures; a few hybrid features have both. Features with high input alignment produce collocated rather than repeated tokens and appear less favorable for steering, even with high output scores.",
+      "reason": "The paper states that hybrid features 'may be' less favorable and ties the PMI/collocation pattern to features with high input scores, so the answer drops the hedge and misattributes the unfavorable pattern to input-aligned features generally."
+    },
+    {
+      "question": "Can the causal effect of an SAE feature on output token probabilities be scored with a single forward pass on a neutral prompt, without concept-specific data?",
+      "status": "faithful"
+    }
+  ]
+}

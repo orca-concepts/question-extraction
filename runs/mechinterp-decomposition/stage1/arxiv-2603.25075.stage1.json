@@ -1,0 +1,136 @@
+{
+  "paper_doi": "arXiv:2603.25075",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether sparse autoencoder features in vision-language models form modular, linearly composable units for reasoning, an assumption that underlies many feature-steering methods.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does intervening on the union of two task-selective SAE feature sets degrade reasoning accuracy and increase output drift compared with intervening on one set, in vision-language models?",
+      "answer": "Amplifying a single task-selective set gave small, mostly positive accuracy changes. At a norm-matched scale, the union set lowered accuracy and raised prediction changes on the synthetic training split across four models, and across five datasets for Qwen3-VL-8B. Effects were small on the synthetic benchmark.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-VL-8B",
+        "InternVL3.5-8B, Phi-4-MM, Gemma-3n-E4B",
+        "synthetic benchmark plus NLVR2, VSR, SNLI-VE, CLEVR",
+        "norm-matched inference-time scaling"
+      ],
+      "evidence_anchor": "Section 6.2 (Tables 1, 2), Section 6.6 (Tables 3, 5), Figure 2B",
+      "suggested_open_questions": [
+        "Are SAE features modular and composable enough to support reliable steering of model behavior?",
+        "How can interventions on interpretable features be made reliable in multimodal models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does zero-ablating task-selective SAE features at a mid-decoder layer change model predictions in a vision-language model, despite being a tiny fraction of the dictionary?",
+      "answer": "Zeroing the pattern-selective features, under 0.5% of the dictionary, changed predictions in 57% of test cases. Ablating the union of both sets changed 77%, indicating these features are load-bearing for the model's answers.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-VL-8B",
+        "layer 21",
+        "synthetic visual reasoning benchmark"
+      ],
+      "evidence_anchor": "Section 6.3",
+      "suggested_open_questions": [
+        "Which SAE features are causally necessary for model computations, and can they be identified reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is interference between two task-selective SAE feature sets explained by geometric antagonism between their activation-update directions in a vision-language model's residual stream?",
+      "answer": "The two sets almost always co-fire, but their mean update directions are negatively aligned (cosine similarity about -0.33), so the union update shrinks. A theoretical LayerNorm argument says this amplifies residual noise; the mechanism is argued, not directly isolated.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen3-VL-8B",
+        "layer 21",
+        "synthetic visual reasoning benchmark"
+      ],
+      "evidence_anchor": "Section 4 (signal degradation law), Section 6.4, Figure 3",
+      "suggested_open_questions": [
+        "Why do interventions on multiple interpretable features interfere, and what geometry of representation space causes it?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can task-type information be localized to a specific decoder layer of a vision-language model with linear probes, and is that layer the best place for stable SAE-feature steering?",
+      "answer": "Linear probes best separate seven task types at a mid-decoder layer (about 99% vs 34% in early vision layers; near chance with shuffled labels). Among layers tested, steering there was stable while earlier layers were hypersensitive.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Qwen3-VL-8B",
+        "synthetic benchmark with seven task types",
+        "layerwise probing and steering scans"
+      ],
+      "evidence_anchor": "Section 5.2, Section 6.5 (Table 4), Figure 2A",
+      "suggested_open_questions": [
+        "Where in vision-language models is reasoning-relevant information represented and causally usable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the layer-dependent steerability transition found in one vision-language model shift in other model families?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7.3 (Structural Limitations); Section 8"
+    },
+    {
+      "question": "Does the non-modular interference seen for additive feature unions also arise for more complex logical combinations of SAE features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.3 (Structural Limitations)"
+    },
+    {
+      "question": "Can Hessian spectral analysis show whether manifold curvature in late layers of vision-language models explains non-linear drift under linear steering?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.1"
+    },
+    {
+      "question": "Can dynamic, time-varying intervention schedules reduce output drift compared with constant-magnitude feature clamping in vision-language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.3 (Temporal Limitations)"
+    },
+    {
+      "question": "Do multi-site interventions and manifold-aware steering give more robust control of reasoning than additive steering in vision-language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8; Section 7.3"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does intervening on the union of two task-selective SAE feature sets degrade reasoning accuracy and increase output drift compared with intervening on one set, in vision-language models?",
+      "status": "corrected",
+      "original_answer": "Amplifying a single task-selective set gave small, mostly positive accuracy changes. The union set, at a norm-matched scale, lowered accuracy and raised prediction changes. This held across four models, five datasets, subsample sizes and permutation controls, though effects were small on the synthetic benchmark.",
+      "reason": "The four-model result is on the training split only and the five-dataset result is for Qwen3-VL-8B alone, and permutation controls are null tests rather than replications, so they should not be listed as support."
+    },
+    {
+      "question": "Does zero-ablating task-selective SAE features at a mid-decoder layer change model predictions in a vision-language model, despite being a tiny fraction of the dictionary?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is interference between two task-selective SAE feature sets explained by geometric antagonism between their activation-update directions in a vision-language model's residual stream?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can task-type information be localized to a specific decoder layer of a vision-language model with linear probes, and is that layer the best place for stable SAE-feature steering?",
+      "status": "corrected",
+      "original_answer": "Linear probes separate seven task types most accurately at a mid-decoder layer (about 99% versus about 34% in early vision layers, near chance with shuffled labels). Steering there was stable, while earlier layers collapsed under intervention.",
+      "reason": "The paper only compares the tested layers, so 'best place' overstates the claim, and the answer should restore that the stability comparison is among tested layers."
+    }
+  ]
+}

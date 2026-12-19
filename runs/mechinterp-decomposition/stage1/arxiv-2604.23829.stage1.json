@@ -1,0 +1,120 @@
+{
+  "paper_doi": "arXiv:2604.23829",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Flat SAE feature inventories mix domain-specific and generic features, scatter related concepts and lack relations, so they need to be turned into a structured internal knowledge graph, which sets up auditing the faithfulness of model reasoning.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do co-occurrence graphs built from domain-filtered SAE features recover a textbook's chapter and subchapter organization in a Gemma-based model, without supervision from those labels?",
+      "answer": "On a biology textbook, filtered features form distinct chapter-level density regions and distinguishable subchapter modes within a chapter region. A quantitative complement shows strongest alignment at sentence and paragraph level. Evidence is mainly qualitative, from one textbook and one model.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "biology textbook",
+        "Gemma Scope residual SAEs, layers 20-21",
+        "single corpus"
+      ],
+      "evidence_anchor": "Section 6.1, Figure 1, Appendix Figure 4 and Table 1",
+      "suggested_open_questions": [
+        "How can the global organization of concepts in a language model's feature space be mapped?",
+        "How can SAE features be organized into structured representations of model knowledge?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can contrastive activation statistics plus staged evidence-based adjudication isolate a domain-specific set of SAE features from a large inventory, excluding generic or weakly grounded features?",
+      "answer": "The paper presents a multi-stage pipeline: a high-recall shortlist using support, enrichment and localization against history and geology contrast corpora, then packet-level adjudication. It yields a strict retained biology feature set, but no standalone accuracy evaluation of the filter is given.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "biology textbook target corpus",
+        "history and geology contrast corpora",
+        "Gemma Scope SAEs"
+      ],
+      "evidence_anchor": "Section 3, Section 5.1, Appendix B",
+      "suggested_open_questions": [
+        "How can domain-relevant SAE features be separated from generic or uninformative ones?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can hierarchy-aware compression of sentence-level transcoder graphs over SAE features yield compact, readable views of local model activity?",
+      "answer": "In a sentence-level example, thousands of active features were reduced via a co-occurrence graph, top-feature neighborhood and supernode compression to a compact directed mechanism view. Shown qualitatively on a single example, without quantitative faithfulness evaluation.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "layer-20 to layer-21 transcoder with SAEs",
+        "sentence-level examples"
+      ],
+      "evidence_anchor": "Section 4.2-4.3, Section 6.2, Figure 2",
+      "suggested_open_questions": [
+        "How can feature-level circuits be made readable and scalable for interpretation?",
+        "How can cross-layer feature interactions be explained at the level of local inputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can automated, evidence-grounded labeling assign readable relation phrases to edges in SAE feature co-occurrence and transcoder mechanism graphs?",
+      "answer": "The pipeline produces relation labels for co-occurrence bridge edges and directed transcoder edges from sentence evidence. This is shown by illustrative examples only, with no systematic evaluation of label quality.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "biology textbook",
+        "sentence-level examples"
+      ],
+      "evidence_anchor": "Section 4.4, Section 6.3, Figure 3, Appendix D",
+      "suggested_open_questions": [
+        "How can relationships between SAE features be described in human-readable terms?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can activation-derived concept graphs explain a language model's reasoning more faithfully than its generated chain-of-thought rationales?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Section 8"
+    },
+    {
+      "question": "Does replacing projected transcoder edge weights with attribution-derived edges, including attention-mediated attribution and recursive tracing, improve the graph's mechanistic fidelity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Can domain-filtered feature graphs be extended beyond a single layer pair to trace multi-step pathways across larger portions of a language model?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do co-occurrence graphs built from domain-filtered SAE features recover a textbook's chapter and subchapter organization in a Gemma-based model, without supervision from those labels?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can contrastive activation statistics plus staged evidence-based adjudication isolate a domain-specific set of SAE features from a large inventory, excluding generic or weakly grounded features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can hierarchy-aware compression of sentence-level transcoder graphs over SAE features yield compact, readable views of local model activity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can automated, evidence-grounded labeling assign readable relation phrases to edges in SAE feature co-occurrence and transcoder mechanism graphs?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "paper_doi": "arXiv:2607.20596",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Nobody has tested whether a sparse autoencoder feature's causal role is stable across SAE families, which matters because SAE features are used to interpret and steer language models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does the causal role of single-token SAE features, measured by ablation, differ across SAE families trained on the same base language model?",
+      "answer": "Yes, on the same base model features from GemmaScope and BatchTopK SAEs are causally anchored, while LlamaScope features are locally redundant, with the token's rank recovering in 96–98% of cases. An activation-function-only comparison reverses the sign, so training recipe remains a candidate.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Gemma-3-1B",
+        "Llama-3.1-8B",
+        "DeepSeek-R1-8B",
+        "GemmaScope, LlamaScope, BatchTopK",
+        "zero-ablation"
+      ],
+      "evidence_anchor": "Section 4.5 (Anchoring and redundancy), Tables 6 and 8, Figure 4; Section 5",
+      "suggested_open_questions": [
+        "Are SAE feature interpretations and causal claims stable across SAE training methods?",
+        "How should SAEs be evaluated for causal faithfulness?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does zero-ablating a single-token SAE feature lower the model's logit for its target token in transformer language models, across layers?",
+      "answer": "Yes. Ablation lowered the target-token logit significantly after multiple-comparison correction in 178 of 208 layer conditions across seven full-depth model and SAE configurations, beyond magnitude-matched random controls.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "six transformer LLMs",
+        "three SAE families",
+        "OpenWebText sequences",
+        "decoder-alignment detection"
+      ],
+      "evidence_anchor": "Section 4.5 (Necessity), Table 6",
+      "suggested_open_questions": [
+        "Are SAE features causally necessary for the model behaviors they appear to represent?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does layer depth shape the causal effect of ablating single-token SAE features on the output versus on downstream layers in Gemma models?",
+      "answer": "On Gemma models, damage to the target-token logit rises with depth, while early-layer ablations cause 4–16 times more downstream disruption than late ones. This suggests early features act as propagation anchors and late features shape the output directly.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Gemma-2-9B",
+        "Gemma-3-1B",
+        "GemmaScope and BatchTopK SAEs"
+      ],
+      "evidence_anchor": "Section 4.5 (Layer depth dissociation), Table 7",
+      "suggested_open_questions": [
+        "How do feature roles and causal effects vary across layers of a language model?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are single-token SAE features geometrically distinct in decoder space from polysemantic features, and in which layers do they concentrate?",
+      "answer": "In GPT2-Small, single-token features cluster about 4.7 times tighter in decoder space than polysemantic features, with lower intrinsic dimension and higher embedding alignment. They also persist more across layers, and 91% sit in Layer 0, followed by a sharp shift.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT2-Small mainly",
+        "Gemma-2-2B replication",
+        "activation-based detection"
+      ],
+      "evidence_anchor": "Sections 4.2 and 4.3, Tables 2 and 4, Figures 2 and 3",
+      "suggested_open_questions": [
+        "How are token-identity features represented geometrically in SAE dictionaries?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does single-token SAE feature prevalence depend on model scale and SAE family across six language models?",
+      "answer": "Prevalence declines with scale within the GemmaScope and res-jb family, from 1.48% to 0.14%. LlamaScope shows near-zero prevalence, about 46 times lower than GemmaScope at 8–9B scale, though base model, data and training vary together.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT2-Small",
+        "Gemma-2-2B",
+        "Gemma-2-9B",
+        "Llama-3.1-8B",
+        "activation-based detection"
+      ],
+      "evidence_anchor": "Sections 4.1 and 4.6, Figure 1",
+      "suggested_open_questions": [
+        "How does SAE training methodology affect which features are learned?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do multi-token spans and compositional SAE features show the same cross-family causal differences as single-token features?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Which training-recipe factors, such as training corpus, dictionary width or recipe, explain cross-family differences in causal structure on the same base model?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, SAE Family Comparison; Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does the causal role of single-token SAE features, measured by ablation, differ across SAE families trained on the same base language model?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does zero-ablating a single-token SAE feature lower the model's logit for its target token in transformer language models, across layers?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does layer depth shape the causal effect of ablating single-token SAE features on the output versus on downstream layers in Gemma models?",
+      "status": "corrected",
+      "original_answer": "Damage to the target-token logit rises with depth, while early-layer ablations cause 4–16 times more downstream disruption than late-layer ones. So early features act as propagation anchors and late features shape the output directly.",
+      "reason": "The paper reports the depth gradient for Gemma-2-2B and 9B, with a noisier GemmaScope profile (ρ = 0.70), and frames the anchor/output split as a suggested complementary role rather than settled."
+    },
+    {
+      "question": "Are single-token SAE features geometrically distinct in decoder space from polysemantic features, and in which layers do they concentrate?",
+      "status": "corrected",
+      "original_answer": "They cluster about 4.7 times tighter in decoder space, have lower intrinsic dimension and higher embedding alignment, and persist more across layers. In GPT2-Small 91% sit in Layer 0, followed by a sharp representational shift.",
+      "reason": "The 4.7 times clustering ratio and the 91% Layer 0 share are GPT2-Small results, which the answer leaves unscoped."
+    },
+    {
+      "question": "Does single-token SAE feature prevalence depend on model scale and SAE family across six language models?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "paper_doi": "arXiv:2602.14111",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unclear whether sparse autoencoders recover meaningful features, because no ground truth exists and current evaluation metrics may not certify meaningful feature learning.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders with frozen random decoder or encoder components match fully trained ones on reconstruction, interpretability, sparse probing and causal editing, using real LLM activations?",
+      "answer": "Random-component baselines came close to fully trained SAEs on interpretability, sparse probing and causal editing, and a decoder-constrained variant matched reconstruction, while plain frozen variants lagged. This suggests current metrics cannot certify meaningful feature learning.",
+      "central": true,
+      "answer_type": "null",
+      "scope": [
+        "Gemma-2-2B layers 12 and 19",
+        "Llama-3-8B layer 16",
+        "ReLU, JumpReLU, BatchTopK and TopK SAEs",
+        "500M OpenWebText tokens"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 1 and 3-5, Appendix D",
+      "suggested_open_questions": [
+        "How can we evaluate whether SAEs recover meaningful features in real models?",
+        "Are current SAE evaluation metrics valid indicators of feature learning?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do state-of-the-art SAE architectures recover known ground-truth features in synthetic data with 32x overcomplete dictionaries, and does high explained variance indicate recovery?",
+      "answer": "Three of four architectures recovered few true features despite about 0.67–0.71 explained variance. In the variable-frequency setting they recovered 7–9% of features, mostly the most frequent; TopK was the exception (near-perfect on constant, 43% on variable).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic activations, 100 dimensions, 3200 features",
+        "BatchTopK, JumpReLU, TopK, Matryoshka",
+        "independent feature activations"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 2",
+      "suggested_open_questions": [
+        "Does good SAE reconstruction imply recovery of the true underlying features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can randomly frozen SAE components serve as reusable sanity-check baselines for evaluating new SAE architectures?",
+      "answer": "The paper proposes three baselines (frozen decoder, soft-frozen decoder, frozen encoder) that are easy to implement and offers them as a minimal evaluation protocol. A new SAE should substantially outperform them to count as stronger evidence of feature learning.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "SAEs on LLM residual stream activations"
+      ],
+      "evidence_anchor": "Sections 1 and 4.1, Appendix J",
+      "suggested_open_questions": [
+        "How can SAE evaluation be made more rigorous?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can structured feature correlations be incorporated into synthetic SAE benchmarks without arbitrary assumptions?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 Limitations"
+    },
+    {
+      "question": "Do the random-baseline results hold for related approaches such as transcoders or crosscoders?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 Limitations"
+    },
+    {
+      "question": "Do SAEs learn features collectively rather than individually, in a way that individual-latent metrics miss?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.2 sparse probing discussion, Appendix F"
+    },
+    {
+      "question": "Does the encoder mainly perform amortized sparse selection over an expressive random dictionary when decoder directions stay near random?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders with frozen random decoder or encoder components match fully trained ones on reconstruction, interpretability, sparse probing and causal editing, using real LLM activations?",
+      "status": "corrected",
+      "original_answer": "Frozen-component baselines came close to fully trained SAEs on all four metrics (e.g. interpretability 0.87 vs 0.90, sparse probing 0.69 vs 0.72, causal editing 0.73 vs 0.72). This suggests the metrics cannot certify meaningful feature learning.",
+      "reason": "The answer overgeneralizes: plain Frozen Decoder and Frozen Encoder reach only 0.58 and 0.60 explained variance versus 0.85, and reconstruction matches only for the soft-frozen variant."
+    },
+    {
+      "question": "Do state-of-the-art SAE architectures recover known ground-truth features in synthetic data with 32x overcomplete dictionaries, and does high explained variance indicate recovery?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can randomly frozen SAE components serve as reusable sanity-check baselines for evaluating new SAE architectures?",
+      "status": "faithful"
+    }
+  ]
+}

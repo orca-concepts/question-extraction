@@ -1,0 +1,149 @@
+{
+  "paper_doi": "arXiv:2603.06557",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "There is no standardized framework for explaining causally how groups of hidden units in a neural network jointly construct its output from its input, particularly at intermediate layers.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders decomposing hidden-unit contributions to output yield modes that correlate with output classes and guide causal ablation or preservation of channels in ResNet-50 on ImageNet?",
+      "answer": "Contribution modes reconstructed contributions well and correlated with ImageNet classes more than activation modes, especially at intermediate layers. For one example class, black widow, they needed fewer channels to remove target accuracy than activation-based selection.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "ResNet-50",
+        "ImageNet validation images",
+        "intermediate layers"
+      ],
+      "evidence_anchor": "Sections 4 and 5; Figures 4, 5, 6; Supplementary Figs. S2–S4, S10",
+      "suggested_open_questions": [
+        "How can internal network components be causally attributed to outputs?",
+        "How can interpretability findings be used to control model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do the sparsity, dimensionality, and correlation of positive and negative effects of hidden-channel contributions to output change across layers of ResNet-50 compared with activations?",
+      "answer": "Contributions were sparser than activations at all layers and grew sparser and higher-dimensional with depth. Positive and negative contributions within channels were correlated early on but progressively decorrelated through the network.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ResNet-50",
+        "ImageNet validation images",
+        "Integrated Gradients to top logit"
+      ],
+      "evidence_anchor": "Section 3; Figure 3; Figure 2",
+      "suggested_open_questions": [
+        "How do network computations evolve across hierarchical layers?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can contribution maps in input space visualize which image features each contribution mode uses to drive a classification output in ResNet-50?",
+      "answer": "Isolating gradient pathways through a mode's channels gives input-space maps; qualitatively, a mode picks out similar lower-level features, such as shiny wood or hands, across images from different classes.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ResNet-50",
+        "layer 7",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Section 6; Figure 7",
+      "suggested_open_questions": [
+        "How can network behavior be explained in terms of human-interpretable input features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can decomposing hidden-unit contributions in convolutional network models of retinal ganglion cells reveal combinations of interneuron modes that generate dynamic receptive fields?",
+      "answer": "Modes in the first two layers combined at different times to drive cells and clustered cells consistently across layers. Combinations of active modes produced varying instantaneous receptive fields, from center-surround to oriented or textured patterns.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "three-layer CNN models of retinal ganglion cells",
+        "natural scenes",
+        "surprisal target"
+      ],
+      "evidence_anchor": "Section 7; Figure 8",
+      "suggested_open_questions": [
+        "How do populations of neurons in sensory circuits combine to produce dynamic feature selectivity?",
+        "Can interpretability methods generate testable hypotheses about biological circuits?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does contribution decomposition applied to token, MLP and attention layers of a Vision Transformer (ViT-B) yield modes useful for targeted perturbation?",
+      "answer": "Contributions were sparser than activations and decomposed into distinct modes. These modes supported targeted perturbations more effectively than activation-based ones, though ablation performance was weaker than in convolutional networks.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ViT-B",
+        "tokens treated as spatial dimension"
+      ],
+      "evidence_anchor": "Section 8; Supplementary Sec. 10.5",
+      "suggested_open_questions": [
+        "Do causal interpretability methods generalize across architectures?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What is the best way to reduce the spatial dimension of contributions in Vision Transformers, beyond treating tokens as spatial positions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8"
+    },
+    {
+      "question": "Does contribution decomposition extend to other architectures and applications, such as large language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations and ethical concerns"
+    },
+    {
+      "question": "Can contribution modes serve as building blocks for more efficient architectures or transfer learning?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9"
+    },
+    {
+      "question": "Can relating computational building blocks to downstream computation, combined with experiments at different levels, reveal how information is recombined across converging and diverging neural pathways?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders decomposing hidden-unit contributions to output yield modes that correlate with output classes and guide causal ablation or preservation of channels in ResNet-50 on ImageNet?",
+      "status": "corrected",
+      "original_answer": "Sparse autoencoder modes of contributions reconstructed contributions well, correlated with ImageNet classes more than activation-based modes or single channels, and identified channels whose ablation or preservation controlled class accuracy more efficiently than activation-based selection, especially at intermediate layers.",
+      "reason": "The ablation-efficiency advantage is shown only for the black widow example class (Fig. 6D), and only the correlation advantage is stated as especially at intermediate layers."
+    },
+    {
+      "question": "How do the sparsity, dimensionality, and correlation of positive and negative effects of hidden-channel contributions to output change across layers of ResNet-50 compared with activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can contribution maps in input space visualize which image features each contribution mode uses to drive a classification output in ResNet-50?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can decomposing hidden-unit contributions in convolutional network models of retinal ganglion cells reveal combinations of interneuron modes that generate dynamic receptive fields?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does contribution decomposition applied to token, MLP and attention layers of a Vision Transformer (ViT-B) yield modes useful for targeted perturbation?",
+      "status": "faithful"
+    }
+  ]
+}

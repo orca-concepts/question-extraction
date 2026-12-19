@@ -1,0 +1,92 @@
+{
+  "paper_doi": "arXiv:2505.08080",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Identifying SAE latents from input activations alone is insufficient for reliable steering, because activation on the input has not been shown to reflect causal influence on the model's output.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a gradient-based, output-side influence score identify SAE latents that affect an instruction-tuned LLM's answers better than input-activation magnitude, when the latents are ablated on extractive question answering?",
+      "answer": "Zeroing the top-ranked latents by gradient-based influence degraded exact match and F1 on SQuAD much more than zeroing those ranked by mean activation. Bottom-ranked latents left performance near 100%, so activated latents contribute unequally. Tested on Gemma 2 9B Instruct, layer 9, with a Gemma Scope SAE.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 9B Instruct",
+        "Gemma Scope SAE",
+        "SQuAD",
+        "ablation of top-K and bottom-K latents"
+      ],
+      "evidence_anchor": "Section 3.2, Table 1 (perturbation); Appendix D.2-D.3 for layer and LLaMA 3 variations",
+      "suggested_open_questions": [
+        "Which SAE latents causally influence a language model's output?",
+        "How can SAE latents be attributed to model outputs rather than only to input activations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does injecting SAE latents selected by gradient-based output influence steer an LLM's answer toward a different question on the same context more effectively than latents selected by activation magnitude?",
+      "answer": "Replacing top-ranked latents with another same-passage question's latents may shift outputs toward that question's answer. Gradient-selected latents steered more than activation-selected ones, peaking near 10% F1 at ten latents; bottom-ranked latents produced no steering.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 9B Instruct",
+        "SQuAD local steering",
+        "same-context question pairs"
+      ],
+      "evidence_anchor": "Section 3.3, Table 1 (local steering)",
+      "suggested_open_questions": [
+        "How can SAE latents be used to steer model behavior reliably?",
+        "Does a latent's input activation predict its effectiveness for steering?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the effect of ablating an SAE latent on an LLM's output be approximated efficiently by the gradient of the output with respect to the latent activation multiplied by that activation?",
+      "answer": "The paper gives a derivation showing that the change in output probability from zeroing a latent is approximated by the gradient times the activation. This allows influence to be estimated without ablating each latent separately.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "SAE latents in transformer language models"
+      ],
+      "evidence_anchor": "Section 2.2, Equation 3, Appendix A",
+      "suggested_open_questions": [
+        "How can the causal influence of SAE latents be estimated efficiently?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does gradient-based latent influence identification work for SAEs trained on pre-trained (non-instruction-tuned) LLMs and on tasks beyond question answering?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a gradient-based, output-side influence score identify SAE latents that affect an instruction-tuned LLM's answers better than input-activation magnitude, when the latents are ablated on extractive question answering?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does injecting SAE latents selected by gradient-based output influence steer an LLM's answer toward a different question on the same context more effectively than latents selected by activation magnitude?",
+      "status": "corrected",
+      "original_answer": "Replacing top-ranked latents with those from another question on the same passage shifted outputs toward that question's answer. Gradient-selected latents steered more than activation-selected ones, peaking at ten latents with about 10% F1, and the effect shrank as more latents were replaced. Bottom-ranked latents produced no steering.",
+      "reason": "The answer states the shift as certain, but the paper hedges it as \"may shift\" and reports steering for both methods, with GradSAE only stronger."
+    },
+    {
+      "question": "Can the effect of ablating an SAE latent on an LLM's output be approximated efficiently by the gradient of the output with respect to the latent activation multiplied by that activation?",
+      "status": "faithful"
+    }
+  ]
+}

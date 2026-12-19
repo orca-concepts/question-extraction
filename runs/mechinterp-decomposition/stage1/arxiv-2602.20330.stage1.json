@@ -1,0 +1,138 @@
+{
+  "paper_doi": "arXiv:2602.20330",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Vision-language models are opaque, and how they bind visual features to tokens and implement cross-modal reasoning is largely unknown because circuit-level interpretability has focused on text-only models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can circuit tracing with per-layer transcoders and attribution graphs be applied to a vision–language model to produce interpretable, causally validated circuits for multimodal tasks?",
+      "answer": "Yes, on Gemma-3-4B-it. Transcoders, attribution graphs with image-embedding residuals and attention-rollout maps yielded human-annotated circuits. Steering and patching, such as swapping Mars for Earth visual features, changed outputs as expected, though validation was qualitative.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-3-4B-it",
+        "per-layer transcoders",
+        "qualitative validation",
+        "human-annotated circuits"
+      ],
+      "evidence_anchor": "Sections 3-4, Figure 6, Section 4.5",
+      "suggested_open_questions": [
+        "How can circuit tracing and attribution-based interpretability be extended to multimodal models?",
+        "How can interpretable features be extracted from vision-language model activations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training transcoders on multimodal data rather than text-only data reduce reconstruction error in a vision–language model's MLP layers, and how do dead latents vary with expansion factor and layer?",
+      "answer": "Multimodal-trained transcoders achieved lower unexplained variance than text-only ones at all layers, with the largest gap in middle layers. Dead-latent fractions depended strongly on expansion factor and were higher in early layers.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-3-4B-it",
+        "expansion factors 32, 64, 128",
+        "in-domain reconstruction"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 4",
+      "suggested_open_questions": [
+        "How should sparse dictionary-learning methods be trained for vision-language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do visual and semantic concepts get represented and integrated across layers of a vision–language model such as Gemma-3-4B-it?",
+      "answer": "Features encoding both visual and semantic concepts appeared only in higher layers (around layer 20). Parallel visual and semantic streams persisted deep into the network, with visually grounded associations and similarity-based clustering, merging in the final layers. Evidence comes from qualitative case studies.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-3-4B-it",
+        "qualitative case studies"
+      ],
+      "evidence_anchor": "Section 5, Figure 7",
+      "suggested_open_questions": [
+        "How do vision-language models integrate visual and linguistic information internally?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What internal circuit mechanisms underlie image-based arithmetic and the six-finger hallucination in a vision–language model?",
+      "answer": "Arithmetic on rendered digits appeared partly computed in visual space, with features for the resulting numeral. The six-finger error appeared to stem from the vision encoder's hand emphasis, amplified by internal circuits, which could overshadow counting circuits.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-3-4B-it",
+        "single-prompt case studies"
+      ],
+      "evidence_anchor": "Section 5, Figure 5",
+      "suggested_open_questions": [
+        "What mechanisms cause hallucinations in vision-language models?",
+        "How do models implement arithmetic reasoning?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can cross-layer transcoders or more adaptive transcoder designs better capture the many near-duplicate visual features in vision–language models than per-layer transcoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Which sparse autoencoder variants and training configurations are best for transcoders in vision–language models?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Can feature labeling and attribution graph simplification for vision–language models be automated at acceptable computational cost?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Do the circuit tracing findings hold for other vision–language models with different vision encoders and attention mechanisms?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "How can circuit discovery in vision–language models be evaluated quantitatively and used for fine-tuning or model improvement without heavy human effort?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "How can features that mediate a visual computation be distinguished from features that merely represent its output?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can circuit tracing with per-layer transcoders and attribution graphs be applied to a vision–language model to produce interpretable, causally validated circuits for multimodal tasks?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does training transcoders on multimodal data rather than text-only data reduce reconstruction error in a vision–language model's MLP layers, and how do dead latents vary with expansion factor and layer?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do visual and semantic concepts get represented and integrated across layers of a vision–language model such as Gemma-3-4B-it?",
+      "status": "faithful"
+    },
+    {
+      "question": "What internal circuit mechanisms underlie image-based arithmetic and the six-finger hallucination in a vision–language model?",
+      "status": "corrected",
+      "original_answer": "Arithmetic on rendered digits appeared to be partly computed in visual feature space, with features for the resulting numeral. The six-finger error appeared to arise from the vision encoder emphasizing generic hand semantics, with this signal amplified by internal circuits and overriding counting circuits.",
+      "reason": "The paper attributes the error to an interaction between encoder bias and circuit dynamics, and says counting circuits can be overshadowed, not that they are overridden."
+    }
+  ]
+}

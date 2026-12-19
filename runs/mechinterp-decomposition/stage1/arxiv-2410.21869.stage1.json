@@ -1,0 +1,185 @@
+{
+  "paper_doi": "arXiv:2410.21869",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "There is no comprehensive theory explaining why supervised cross-entropy classification yields linearly decodable, interpretable and transferable representations, and existing identifiability theory for self-supervised learning leaves gaps relative to practice.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does minimizing cross-entropy in supervised classification identify ground-truth latent factors up to a linear transformation, under a data generating process with von Mises-Fisher clusters and an injective generator?",
+      "answer": "Yes, by proof: under the stated cluster-centric generative assumptions, globally optimal supervised cross-entropy encoders recover the latent variables up to a linear map. This follows by treating class labels as a special case of instance labels.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "supervised classification",
+        "cross-entropy loss",
+        "von Mises-Fisher cluster data generating process",
+        "injective generator",
+        "global optimum"
+      ],
+      "evidence_anchor": "Section 3.3, Theorem 2; Appendix A",
+      "suggested_open_questions": [
+        "Why does supervised deep learning learn linearly decodable, interpretable features?",
+        "Under what conditions do learned representations identify the true factors of variation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does parametric instance discrimination (instance-label cross-entropy with a linear head) identify latent variables and cluster vectors under a cluster-centric von Mises-Fisher data generating process?",
+      "answer": "Yes, by proof: at the global optimum, latents are identified up to a linear transformation (orthogonal if weights are normalized), and class cluster vectors are recovered by head weights up to an orthogonal or affine linear transformation.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "parametric instance discrimination",
+        "von Mises-Fisher cluster data generating process",
+        "normalized and unnormalized embeddings"
+      ],
+      "evidence_anchor": "Section 3.2, Theorem 1; Appendix A",
+      "suggested_open_questions": [
+        "Why do self-supervised learning methods work well in practice?",
+        "How can identifiability theory for self-supervised learning be made more realistic?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How are generalized contrastive learning, time-contrastive learning, InfoNCE, instance discrimination and supervised classification related as special cases of cross-entropy-based identifiable classification?",
+      "answer": "They form a hierarchy of special cases: generalized contrastive learning leads to time-contrastive learning, then to instance discrimination with vMF latents; InfoNCE with a head and vMF marginal gives normalized instance discrimination; semantic labels give supervised learning.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "auxiliary-variable nonlinear ICA",
+        "self-supervised and supervised cross-entropy methods"
+      ],
+      "evidence_anchor": "Section 3.4, Figure 2, Table 1; Appendix B",
+      "suggested_open_questions": [
+        "How do nonlinear ICA identifiability results connect to practical self-supervised and supervised learning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In simulations matching the assumed generative process, do networks trained with instance-label or class-label cross-entropy recover ground-truth latents and cluster vectors via linear maps?",
+      "answer": "Yes: linear R² is typically ≥98% with latent dimension 5 and many clusters and samples, but drops at higher dimension, high concentration or few clusters. Recovery held under Laplace and Normal conditionals, and class labels did better in all but one setting.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic data",
+        "invertible MLP generator",
+        "von Mises-Fisher latents",
+        "5 seeds"
+      ],
+      "evidence_anchor": "Section 4.1, Tables 2 and 3; Appendix D",
+      "suggested_open_questions": [
+        "Under what conditions do learned representations identify the true factors of variation?",
+        "How robust is identifiability to violations of theoretical assumptions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do classification-trained MLP and CNN encoders on disentanglement benchmark image datasets (dSprites, Shapes3D, MPI3D, Cars3D, smallNORB) linearly encode continuous ground-truth factors such as position and scale?",
+      "answer": "Yes: continuous factors were linearly decodable with high Pearson correlation, mostly highest for the CNN, and usually well above raw-input decoding, though dSprites position was nearly decodable from raw inputs. Only Euclidean-topology factors were considered.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DisLib benchmark datasets",
+        "three-layer MLP and ResNet18",
+        "Euclidean latent factors",
+        "3 seeds"
+      ],
+      "evidence_anchor": "Section 4.2, Table 4",
+      "suggested_open_questions": [
+        "Do supervised models learn linearly decodable factors of variation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do ImageNet-trained ResNet50 and ViT-B/16 classifiers encode human-annotated proxy factors of variation that can be linearly decoded from penultimate-layer features?",
+      "answer": "Mostly yes: most proxy factors were decodable significantly above chance from trained models, with some (e.g., brightness) also decodable from untrained models or raw inputs. Factors are proxies, not true latents.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ImageNet-X binary proxy factors",
+        "ResNet50 and ViT-B/16",
+        "supervised cross-entropy training",
+        "penultimate layer"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 3",
+      "suggested_open_questions": [
+        "Do supervised models learn linearly decodable factors of variation on real data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does linear identifiability hold when the latent variables follow non-hypersphere geometry, such as object pose on SO(3)?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Can the assumption that a sample and its augmentation are conditionally independent given their semantic class be relaxed while preserving identifiability?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Can connections between nonlinear ICA and other forms of supervised learning be established?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Future Work"
+    },
+    {
+      "question": "Do the identifiability predictions hold in real-world image datasets with fully specified ground-truth latent variables, such as rendered scenes?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Future Work"
+    },
+    {
+      "question": "Do the theoretical results scale to larger models and datasets?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Future Work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does minimizing cross-entropy in supervised classification identify ground-truth latent factors up to a linear transformation, under a data generating process with von Mises-Fisher clusters and an injective generator?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does parametric instance discrimination (instance-label cross-entropy with a linear head) identify latent variables and cluster vectors under a cluster-centric von Mises-Fisher data generating process?",
+      "status": "corrected",
+      "original_answer": "Yes, by proof: at the global optimum, latents are identified up to a linear transformation (orthogonal if weights are normalized), and class cluster vectors are recovered by the head weights. This covers normalized and unnormalized embeddings.",
+      "reason": "The answer states cluster-vector recovery without the orthogonal or affine qualifier that Theorem 1 attaches to it."
+    },
+    {
+      "question": "How are generalized contrastive learning, time-contrastive learning, InfoNCE, instance discrimination and supervised classification related as special cases of cross-entropy-based identifiable classification?",
+      "status": "faithful"
+    },
+    {
+      "question": "In simulations matching the assumed generative process, do networks trained with instance-label or class-label cross-entropy recover ground-truth latents and cluster vectors via linear maps?",
+      "status": "corrected",
+      "original_answer": "Yes: linear R² is typically ≥98% for many clusters and samples, but it drops with latent dimension above 10, very high concentration, or few clusters. Recovery also held with Laplace and Normal conditionals, and class labels often did better.",
+      "reason": "The ≥98% level is tied to latent dimension 5, and the paper reports class labels doing better in all but one setting, not just 'often'."
+    },
+    {
+      "question": "Do classification-trained MLP and CNN encoders on disentanglement benchmark image datasets (dSprites, Shapes3D, MPI3D, Cars3D, smallNORB) linearly encode continuous ground-truth factors such as position and scale?",
+      "status": "corrected",
+      "original_answer": "Yes: continuous factors were linearly decodable with high Pearson correlation, mostly highest for the CNN, and substantially better than decoding from raw inputs. Only Euclidean-topology factors were considered.",
+      "reason": "The answer says decoding is substantially better than raw inputs in general, but the paper notes dSprites position is decodable from raw inputs with fairly high accuracy."
+    },
+    {
+      "question": "Do ImageNet-trained ResNet50 and ViT-B/16 classifiers encode human-annotated proxy factors of variation that can be linearly decoded from penultimate-layer features?",
+      "status": "faithful"
+    }
+  ]
+}

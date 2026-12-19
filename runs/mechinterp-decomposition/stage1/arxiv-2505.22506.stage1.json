@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2505.22506",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unclear how sparse encoding organizes language-model activation representations, and how that organization relates to feature disentanglement and reconstruction performance in sparse autoencoders.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does increasing the separability of concept-specific feature clusters in a sparse autoencoder's latent space causally improve its reconstruction error, in pretrained SAEs on GPT2-Small, Pythia-70M and Gemma-2-2B?",
+      "answer": "Translating cluster centers apart reduced reconstruction error, which correlated strongly negatively with the average distance between cluster centers (Pearson -0.89 to -0.97). Replacing the geometry-preserving term with an inverse-separability term gave the same pattern, which the authors read as causal.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "pretrained SAEs",
+        "GPT2-Small layer 11, Pythia-70M layer 5, Gemma-2-2B layer 19",
+        "months, weekdays, chemical elements"
+      ],
+      "evidence_anchor": "Section 4.3, Table 2, Appendix B.4",
+      "suggested_open_questions": [
+        "How does representation geometry relate to SAE reconstruction fidelity?",
+        "How can the sparsity–reconstruction trade-off in SAEs be mitigated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does sparse encoding by a pretrained SAE change the local and global geometry of concept representations relative to the residual stream, and does it reduce feature overlap?",
+      "answer": "After encoding, most model-concept pairs showed higher intrinsic dimensionality and more connected components within clusters, suggesting reduced feature overlap. Overall dispersion of cluster centers mostly decreased, indicating compression of the global structure.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT2-Small, Pythia-70M, Gemma-2-2B",
+        "months, weekdays, chemical elements"
+      ],
+      "evidence_anchor": "Section 4.2, Table 1",
+      "suggested_open_questions": [
+        "How do SAEs achieve feature disentanglement of polysemantic features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do SAE latent representations of the same concept span manifold strata of different rank when noise is added to the residual stream, in GPT2-Small, Pythia-70M and Gemma-2-2B?",
+      "answer": "Feature-mode rank varied substantially with noise level (about 57% to 142% across the three SAEs), while batch and sequence-mode ranks stayed constant, which the authors interpret as a stratified structure. Geodesic distance variability was smaller in larger models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "nine model-concept pairs",
+        "Gaussian noise 0 to 10 standard deviations"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 2, Appendix A",
+      "suggested_open_questions": [
+        "What geometric structure do SAEs impose on language model representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the stratified manifold structure of SAE latent representations be analyzed by tracking the rank of symmetric semipositive definite matrices from tensor unfolding under noise?",
+      "answer": "The authors built a pipeline that adds noise, encodes with a pretrained SAE, unfolds the latent tensor, and tracks matrix rank and geodesic distance. They applied it to three SAEs across nine model-concept pairs, with a supporting proof in the appendix.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "pretrained SAEs from SAE-Lens"
+      ],
+      "evidence_anchor": "Section 2.2, Appendix A, Section 4.1",
+      "suggested_open_questions": [
+        "How can the geometric structure of SAE representations be measured?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is the representation structure of concepts formed during language model pre-training or guided by the encoding mechanism of sparse autoencoders?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 1, Introduction"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does increasing the separability of concept-specific feature clusters in a sparse autoencoder's latent space causally improve its reconstruction error, in pretrained SAEs on GPT2-Small, Pythia-70M and Gemma-2-2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does sparse encoding by a pretrained SAE change the local and global geometry of concept representations relative to the residual stream, and does it reduce feature overlap?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do SAE latent representations of the same concept span manifold strata of different rank when noise is added to the residual stream, in GPT2-Small, Pythia-70M and Gemma-2-2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the stratified manifold structure of SAE latent representations be analyzed by tracking the rank of symmetric semipositive definite matrices from tensor unfolding under noise?",
+      "status": "corrected",
+      "original_answer": "The authors built an analysis pipeline that injects noise, encodes with a pretrained SAE, unfolds the latent tensor and tracks matrix rank and geodesic distance. It was applied to three SAEs and nine concepts, with a supporting proof in the appendix.",
+      "reason": "The paper applies the analysis to nine model-concept pairs across three SAEs, not nine concepts, and its concept count is itself inconsistent."
+    }
+  ]
+}

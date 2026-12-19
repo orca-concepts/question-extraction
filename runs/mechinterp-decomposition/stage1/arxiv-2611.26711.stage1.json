@@ -1,0 +1,83 @@
+{
+  "paper_doi": "arXiv:2611.26711",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Causal abstraction methods such as distributed alignment search may report faithful features even when interventions only exploit spurious pathways, so passing intervention-based equivalence tests may not suffice to show a model implements an algorithm.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can invertible linear alignment maps make a neural network pass a causal abstraction test for a feature, using only a discriminative direction and a causally unrelated steering direction?",
+      "answer": "Yes. A proof by construction shows that if a discriminative direction, a steering direction, and sufficient cluster separation exist, an invertible linear alignment map makes the algorithm a valid abstraction of the network. A similar theorem holds for rotations under stricter assumptions.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "causal abstraction",
+        "invertible linear and rotation alignment maps",
+        "binary features"
+      ],
+      "evidence_anchor": "Sections 4-5, Theorem 1, Appendices B and C",
+      "suggested_open_questions": [
+        "Is matching an algorithm's behavior under intervention sufficient evidence that a model faithfully implements that algorithm?",
+        "What are the failure modes of causal abstraction methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does distributed alignment search with a slightly more expressive-than-rotation linear alignment map find spurious features in language models on subject-gender-to-verb-number agreement and two-digit addition carry tasks?",
+      "answer": "Yes. Rotation-then-2D-linear maps give strong causal effects in both tasks, with separate discriminative and steering diagonals. Ablating the carry subspace barely changes addition accuracy (98.8% vs 99.1%), suggesting it is sufficient for steering but not necessary for addition, though models can compensate.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "pythia-1b parasitic agreement",
+        "Llama3.1-8b two-digit addition",
+        "rotation vs rotation+linear maps",
+        "residual stream"
+      ],
+      "evidence_anchor": "Sections 6-7, Figures 2-3, Appendices A and E",
+      "suggested_open_questions": [
+        "How can interpretability illusions be detected in distributed alignment search results?",
+        "Do more expressive alignment maps trade off identifiability for expressivity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do analogous spurious combinations of discriminative and steering directions arise in other interpretability methods, such as linear probes or sparse autoencoders?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8, Parasite-Like Behavior in Other Frameworks"
+    },
+    {
+      "question": "How can researchers rigorously check whether apparently causal pathways found with expressive alignment maps are spurious?",
+      "kind": "vague",
+      "evidence_anchor": "Section 10, Conclusion"
+    },
+    {
+      "question": "What does it formally mean for two directions in a deep neural network to operate independently?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, after Definition 3"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can invertible linear alignment maps make a neural network pass a causal abstraction test for a feature, using only a discriminative direction and a causally unrelated steering direction?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does distributed alignment search with a slightly more expressive-than-rotation linear alignment map find spurious features in language models on subject-gender-to-verb-number agreement and two-digit addition carry tasks?",
+      "status": "corrected",
+      "original_answer": "Yes. Rotation-plus-2D-linear maps give strong intervention effects in both tasks, and intervention landscapes show separate discriminative and steering diagonals. Ablating the carry subspace barely changes addition accuracy (98.8% vs 99.1%), so it is sufficient for steering but apparently not used.",
+      "reason": "The answer states the ablation result as settled that the subspace is 'not used', but the paper says the small accuracy drop only gives strong evidence, since models can compensate for ablated components, and it shows sufficiency, not necessity."
+    }
+  ]
+}

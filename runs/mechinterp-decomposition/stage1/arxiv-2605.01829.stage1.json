@@ -1,0 +1,162 @@
+{
+  "paper_doi": "arXiv:2605.01829",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear what clinical information brain MRI foundation models encode, and standard sparse autoencoders suffer feature collapse in deep layers and conflate aging with disease when annotating features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a small set of sparse autoencoder features from a frozen brain MRI foundation model, annotated with clinical categories, predict MCI-to-AD conversion as well as dense embeddings?",
+      "answer": "Sixteen age-deconfounded features at layer 9 reached AUC 0.746 on ADNI, above the raw 768-dimensional embedding (0.687), a supervised 3D ResNet (0.729), and a standard TopK SAE (0.737). Comorbidity-annotated features were near chance, and randomly chosen features were weak.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ADNI T1-weighted MRI",
+        "926 MCI subjects",
+        "one brain MRI foundation model",
+        "5-fold cross-validation"
+      ],
+      "evidence_anchor": "Sec. 4.3, Table 1; Sec. 4.4 category ablation, Table 2",
+      "suggested_open_questions": [
+        "How can interpretable, clinically meaningful features be extracted from medical imaging foundation models?",
+        "Do SAE features provide useful biomarkers for disease prediction?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a manifold smoothness penalty on pre-activations, built from nearest-neighbor structure of the model's embeddings, reduce dead features in sparse autoencoders trained on deep transformer layers?",
+      "answer": "At layer 9, the penalty gave 161 alive features versus 23 for a standard SAE. Over-regularization reduced alive features and AUC; AUC was stable across neighborhood sizes but fell with larger dictionaries.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "brain MRI ViT foundation model",
+        "TopK activation",
+        "layer 9 plus all 12 layers",
+        "ADNI"
+      ],
+      "evidence_anchor": "Sec. 4.3 feature characterization; Sec. 4.4 component ablations, Table 2",
+      "suggested_open_questions": [
+        "How can dead features and feature collapse in sparse autoencoders be prevented?",
+        "How can sparse autoencoder training be improved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adjusting for age with partial correlations change which clinical categories sparse autoencoder features of a brain MRI foundation model are assigned to?",
+      "answer": "Without age adjustment, no feature was assigned to AD-related because age correlation exceeded diagnosis correlation for every feature. With adjustment, features separated into AD-related, sex-related, and genetic categories, and comorbidity features carried little conversion signal.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ADNI",
+        "layer 9",
+        "age-confounded clinical variables"
+      ],
+      "evidence_anchor": "Sec. 4.4 component and category ablations; Sec. 3.3",
+      "suggested_open_questions": [
+        "How can confounders be controlled when annotating interpretable features in medical models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features trained on one Alzheimer's cohort replicate in an independent cohort without retraining?",
+      "answer": "The ADNI-trained layer-9 SAE applied to AIBL gave annotation agreement of r=0.89 for diagnosis correlations and activation consistency of r=0.97 for the top 16 features, versus 0.74 for a standard SAE. All 16 features replicated.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ADNI to AIBL",
+        "layer 9",
+        "top 16 features"
+      ],
+      "evidence_anchor": "Sec. 4.6, Fig. 5",
+      "suggested_open_questions": [
+        "Are sparse autoencoder features stable across datasets and distribution shift?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the clinical content of sparse autoencoder features change across the transformer layers of a brain MRI foundation model?",
+      "answer": "Alive features peaked in early layers and consolidated with depth, while clinical annotation shifted from non-specific toward AD, sex, and genetic categories. Conversion AUC peaked at layer 9 and fell in layers 10–12, where scanner-related features concentrated.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "12 layers of one brain MRI ViT",
+        "ADNI"
+      ],
+      "evidence_anchor": "Sec. 4.2, Fig. 2; Sec. 4.6 enrichment testing",
+      "suggested_open_questions": [
+        "How do representations in vision transformers evolve with depth, and what do different layers encode?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do conversion-predictive sparse autoencoder features of a brain MRI foundation model localize to distinct brain regions consistent with Alzheimer's pathology staging?",
+      "answer": "Using attention rollout on the top four features, the paper found distinct patterns: medial temporal, subcortical, and temporo-parietal regions, with no overlap among top regions. This is qualitatively consistent with Braak staging, without a quantitative test.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "top 4 features at layer 9",
+        "Harvard-Oxford atlas",
+        "50 maximally activating scans per feature"
+      ],
+      "evidence_anchor": "Sec. 4.5, Fig. 4",
+      "suggested_open_questions": [
+        "How can interpretable features of imaging foundation models be grounded in anatomy?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do geometry-guided sparse autoencoders give interpretable features on other foundation model architectures and for diseases other than Alzheimer's?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5 Conclusion"
+    },
+    {
+      "question": "Can the quadratic cost of building the nearest-neighbor graph be reduced for much larger datasets?",
+      "kind": "implementation",
+      "evidence_anchor": "Sec. 5 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a small set of sparse autoencoder features from a frozen brain MRI foundation model, annotated with clinical categories, predict MCI-to-AD conversion as well as dense embeddings?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a manifold smoothness penalty on pre-activations, built from nearest-neighbor structure of the model's embeddings, reduce dead features in sparse autoencoders trained on deep transformer layers?",
+      "status": "corrected",
+      "original_answer": "At layer 9, the penalty gave 161 alive features versus 23 for a standard SAE, with lower feature redundancy. Over-regularization reduced alive features and AUC, and results were fairly robust to neighborhood size and dictionary settings.",
+      "reason": "The paper reports AUC robustness only for neighborhood size and penalty weights, and states that larger dictionaries fragment features and reduce AUC, so the answer's claim of robustness to dictionary settings is wrong."
+    },
+    {
+      "question": "Does adjusting for age with partial correlations change which clinical categories sparse autoencoder features of a brain MRI foundation model are assigned to?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder features trained on one Alzheimer's cohort replicate in an independent cohort without retraining?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the clinical content of sparse autoencoder features change across the transformer layers of a brain MRI foundation model?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do conversion-predictive sparse autoencoder features of a brain MRI foundation model localize to distinct brain regions consistent with Alzheimer's pathology staging?",
+      "status": "faithful"
+    }
+  ]
+}

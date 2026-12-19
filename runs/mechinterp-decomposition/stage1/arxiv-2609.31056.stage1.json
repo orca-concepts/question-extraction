@@ -1,0 +1,137 @@
+{
+  "paper_doi": "arXiv:2609.31056",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Behavioral unlearning may leave the underlying knowledge trace intact, and standard interpretability extractors are not selective enough to isolate narrow targets such as a single author for representation-level unlearning.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a contrastive sparse autoencoder trained on augmented views of a target support author-level unlearning on TOFU that beats NMF and standard SAE interventions and rivals Gradient Difference and RMU?",
+      "answer": "On TOFU across Qwen, Llama and Gemma, the contrastive sparse autoencoder gave a much better forget/utility trade-off than NMF and reconstruction-only SAEs. It was competitive with Gradient Difference and RMU, though those remained strong baselines.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "TOFU forget10",
+        "Qwen2.5-1.5B, Llama-3.2-1B, Gemma-2-2B",
+        "author-level targets",
+        "five seeds",
+        "single layer (fourth from output)"
+      ],
+      "evidence_anchor": "Section 7.1, Figure 3, Appendix F",
+      "suggested_open_questions": [
+        "How can interpretability tools be used for targeted unlearning of specific information?",
+        "Can representation-level interventions achieve selective unlearning without damaging retained knowledge?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does contrastive training of sparse autoencoders increase target-selectivity of learned features relative to reconstruction-only sparse autoencoders, and does a feature selectivity score predict single-feature unlearning quality?",
+      "answer": "Contrastive training raised within-target versus background separation and mean top-feature selectivity well above a standard SAE, with the split variant highest. Higher-selectivity features generally gave better forget-retain trade-offs, though the ordering was imperfect for individual features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen2.5-1.5B on TOFU",
+        "five seeds",
+        "top-5 features for ten authors"
+      ],
+      "evidence_anchor": "Sections 7.2 and 7.3, Figure 4, Appendix G",
+      "suggested_open_questions": [
+        "How can training objectives of sparse autoencoders be changed to extract more specific, selective features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do reconstruction-based extractors favor high-energy background structure over low-energy target-specific components in residual-stream activations?",
+      "answer": "A stylized argument shows reconstruction loss weights concepts by their energy. In Qwen at one layer, the top three background principal components held about 329 times the energy of forget residuals, which are not a pure forget manifold; this is consistent with the proposed bias.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "additive concept-manifold model",
+        "Qwen2.5-1.5B residual stream, fourth layer from output",
+        "TOFU forget activations"
+      ],
+      "evidence_anchor": "Section 3, Figure 2, Appendix A",
+      "suggested_open_questions": [
+        "Why do standard dictionary-learning and concept-extraction methods fail to isolate narrow concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding a contrastive loss to a sparse autoencoder provably favor target-selective features, and does a feature selectivity threshold bound expected perturbation of background activations?",
+      "answer": "Under stated assumptions, a near-optimal contrastive loss bounds background similarity and same-target distance. If every selected feature meets the selectivity threshold, expected background perturbation in standardized representation space is bounded, not downstream behavior.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "non-negative sparse codes",
+        "controlled decoder scales",
+        "local analysis"
+      ],
+      "evidence_anchor": "Section 5, Propositions 5.1 and 5.2, Appendices B and C",
+      "suggested_open_questions": [
+        "Can the side effects of feature-level interventions be theoretically bounded?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can features extracted by sparse autoencoders be used to guide permanent parameter updates for unlearning while preserving their selectivity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8, Limitations"
+    },
+    {
+      "question": "Does a feature-selection score that accounts for decoder-direction orientation in the local activation geometry predict intervention quality better than a magnitude-based selectivity score?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.3, Appendix I"
+    },
+    {
+      "question": "How does the choice of residual-stream layer affect representation-level unlearning with sparse autoencoder features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.2"
+    },
+    {
+      "question": "Does contrastive sparse autoencoder unlearning work on larger models and on document-, fact- or sample-level targets such as those in MUSE?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4.1, Section 8 Limitations"
+    },
+    {
+      "question": "Does the removal of selected features actually erase the parametric trace of the knowledge rather than only filtering its behavioral expression?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a contrastive sparse autoencoder trained on augmented views of a target support author-level unlearning on TOFU that beats NMF and standard SAE interventions and rivals Gradient Difference and RMU?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does contrastive training of sparse autoencoders increase target-selectivity of learned features relative to reconstruction-only sparse autoencoders, and does a feature selectivity score predict single-feature unlearning quality?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do reconstruction-based extractors favor high-energy background structure over low-energy target-specific components in residual-stream activations?",
+      "status": "corrected",
+      "original_answer": "A stylized argument shows reconstruction loss weights concepts by their energy. In Qwen at one layer, the top background principal components carried about 329 times more energy than background-orthogonal forget residuals, consistent with the proposed bias.",
+      "reason": "The 329× ratio is for the top-three background PCA energy, and the paper notes the residuals are not a pure forget manifold, a caveat the answer dropped."
+    },
+    {
+      "question": "Does adding a contrastive loss to a sparse autoencoder provably favor target-selective features, and does a feature selectivity threshold bound expected perturbation of background activations?",
+      "status": "corrected",
+      "original_answer": "Under stated assumptions, a near-optimal contrastive loss bounds similarity to background codes and distance between same-target codes. Selected features with high selectivity bound expected background perturbation in representation space, not downstream behavior or worst-case effects.",
+      "reason": "The perturbation bound holds only when every selected feature meets the selectivity threshold and is measured in standardized representation space, which the answer omitted."
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "paper_doi": "arXiv:2611.03655",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Language models spread concepts across many internal dimensions, and post-hoc sparse autoencoders only recover clearer features after training, so the paper asks whether an architecture can learn interpretable output coordinates directly.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does making routed feed-forward experts read the full input but write to fixed, disjoint output coordinates make native output coordinates more interpretable than in dense or standard mixture-of-experts layers?",
+      "answer": "In a synthetic task with known hidden causes, disjoint writing localized causes more than standard mixture-of-experts. In 19-layer language models, judge-based coordinate specificity was 0.523 versus 0.375 dense and 0.268 standard mixture-of-experts, and random rotation removed the gain.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic known-cause task",
+        "19-layer language models",
+        "10B tokens",
+        "one checkpoint per architecture for readability",
+        "science and code data"
+      ],
+      "evidence_anchor": "Section 4.1 (Table 2, Figure 5); Section 4.2.1 (Table 4, Figure 7)",
+      "suggested_open_questions": [
+        "Can model architectures be designed so internal features are interpretable by construction?",
+        "How can superposition and polysemanticity be reduced in trained models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a language model whose feed-forward experts write to disjoint output coordinates reach similar next-token cross-entropy to a dense model at matched active compute, and how does it compare with standard mixture-of-experts?",
+      "answer": "After 10B tokens, two runs each, the disjoint-write model reached slightly lower evaluation cross-entropy than dense (2.417 vs 2.452). Standard MoE was lowest (2.22) with 3.3% more active compute. In one forward-pass benchmark it kept 97.7% of dense throughput.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "19-layer models, width 768",
+        "10B tokens",
+        "two runs per architecture",
+        "science and code data"
+      ],
+      "evidence_anchor": "Section 4.2 (Table 3, Figure 6, throughput benchmark)",
+      "suggested_open_questions": [
+        "What capability cost do interpretability-oriented architectures impose?",
+        "How do sparse routing designs trade off quality and compute?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the native output coordinates of a model with disjoint-write experts as readable as features from a post-hoc TopK sparse autoencoder trained on a dense model's feed-forward updates?",
+      "answer": "Native disjoint-write coordinates scored 0.523 specificity versus 0.489 for the dense model's sparse autoencoder, a difference whose confidence interval spans zero. A sparse autoencoder on the disjoint-write model reached 0.556.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "site-matched feed-forward update",
+        "19 layers",
+        "100 live features per layer",
+        "automated judge",
+        "one checkpoint per architecture"
+      ],
+      "evidence_anchor": "Section 4.2.1, Table 4 and Figure 7 Panel B",
+      "suggested_open_questions": [
+        "Do interpretable-by-design architectures reduce the need for post-hoc sparse autoencoders?",
+        "How do sparse autoencoders compare with native-basis interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the readability of individual native coordinates be measured with a language-model judge while correcting for descriptions that also fit other coordinates?",
+      "answer": "A judge describes each coordinate from top-activating passages, scores that description on held-out passages, and rescales the score against a shuffled-description floor. The paper reports this with one judge model and no human evaluation.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "top-activating contexts",
+        "one judge model",
+        "19-layer language models"
+      ],
+      "evidence_anchor": "Section 3.4; Table 4",
+      "suggested_open_questions": [
+        "How can feature interpretability be evaluated reliably and automatically?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can native feed-forward coordinates in a disjoint-write language model be traced through a prediction and reused to change the next-token prediction on another prompt?",
+      "answer": "In one post-hoc selected angle example, a four-coordinate path lowered the degrees logit more than layer-matched random groups. Adding seven angle coordinates at multiplier 1.5 flipped a rectangle prompt's top prediction from sides to degrees, unlike 500 random sets.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "one prompt pair",
+        "19-layer disjoint-write model",
+        "post-hoc selected case study"
+      ],
+      "evidence_anchor": "Section 4.3.1; Figures 8 and 9",
+      "suggested_open_questions": [
+        "Can circuits be traced and manipulated directly in a model's native basis without a learned replacement model?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can native coordinates detect hazardous requests and, with a fixed stored activation pattern, steer the next token toward refusal in a disjoint-write model compared with a dense model?",
+      "answer": "A sparse gate on 15 coordinates, gating a seven-coordinate packet, produced refusals for 99 of 100 hazardous and 9 of 100 benign matched-template requests, one benign refusal occurring before intervention. The dense packet produced no new hazardous refusals.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "five matched templates",
+        "next-token only",
+        "19-layer models",
+        "explosive-related requests"
+      ],
+      "evidence_anchor": "Section 4.3.2; Tables 5-7; Figure 10",
+      "suggested_open_questions": [
+        "Can interpretability tools be used to monitor and steer model behavior for safety?",
+        "Does readable internal structure enable reliable inference-time control?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does steering with stored native coordinate sets change the full generated response, rather than only the next token?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.1 Limitations and Next Steps"
+    },
+    {
+      "question": "Does human evaluation of native coordinate descriptions agree with the automated language-model judge's specificity scores?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.1 Limitations and Next Steps"
+    },
+    {
+      "question": "Do the loss and coordinate-readability results hold for larger models, other data mixtures and more seeds?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.1 Limitations and Next Steps"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does making routed feed-forward experts read the full input but write to fixed, disjoint output coordinates make native output coordinates more interpretable than in dense or standard mixture-of-experts layers?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a language model whose feed-forward experts write to disjoint output coordinates reach similar next-token cross-entropy to a dense model at matched active compute, and how does it compare with standard mixture-of-experts?",
+      "status": "corrected",
+      "original_answer": "After 10B tokens, with two runs each, the disjoint-write model had lower evaluation cross-entropy than dense (2.417 vs 2.452), reversing a pilot deficit. Standard mixture-of-experts was best (2.22) using 3.3% more active compute. It retained 97.7% of dense throughput.",
+      "reason": "The answer omits that the gap is slight, that the throughput figure comes from one forward-pass benchmark, and that the MoE result is a two-run mean."
+    },
+    {
+      "question": "Are the native output coordinates of a model with disjoint-write experts as readable as features from a post-hoc TopK sparse autoencoder trained on a dense model's feed-forward updates?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the readability of individual native coordinates be measured with a language-model judge while correcting for descriptions that also fit other coordinates?",
+      "status": "corrected",
+      "original_answer": "A judge describes each coordinate from top-activating passages, scores the description on held-out passages, and subtracts a shuffled-description baseline to give a specificity score. It separated architectures and random-rotation controls, though only with one judge model and no human evaluation.",
+      "reason": "The specificity score is a normalized correction, (r-q)/(1-q), rather than a simple subtraction, and the single-judge, no-human-evaluation limitation should be attributed to the paper."
+    },
+    {
+      "question": "Can native feed-forward coordinates in a disjoint-write language model be traced through a prediction and reused to change the next-token prediction on another prompt?",
+      "status": "corrected",
+      "original_answer": "In one angle example, a four-coordinate path lowered the target logit more than layer-matched random groups, and adding seven stored angle coordinates flipped a rectangle prompt's prediction from sides to degrees, unlike 500 random sets. This is a single, post-hoc selected example.",
+      "reason": "The top-1 flip holds only at multiplier 1.5, and the answer should state that the path is influential without being the model's only route."
+    },
+    {
+      "question": "Can native coordinates detect hazardous requests and, with a fixed stored activation pattern, steer the next token toward refusal in a disjoint-write model compared with a dense model?",
+      "status": "corrected",
+      "original_answer": "On 100 hazardous and 100 benign matched-template requests, a sparse gate on 15 coordinates and a seven-coordinate packet produced refusal tokens for 99 hazardous and 9 benign requests. The dense model's packet produced no new refusals. This is a next-token, narrow proof of concept.",
+      "reason": "The nine benign refusals include one that occurred before intervention, so the packet and detector added eight, and the dense result should be stated as no new refusals."
+    }
+  ]
+}

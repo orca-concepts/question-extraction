@@ -1,0 +1,118 @@
+{
+  "paper_doi": "arXiv:2611.05522",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Interpreting sparse autoencoder features from their top-activating images is ambiguous when features with different meanings co-activate in the same regions, so feature semantics need direct visual evidence from interventions.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding reconstructed images from interventions along sparse autoencoder decoder directions improve prediction of which image activates a patch feature more, versus top and bottom activating examples alone?",
+      "answer": "Adding intervention reconstructions to top and bottom examples improved evaluator accuracy in seven of eight dataset and encoder settings. Gains were larger on fine-grained datasets (about 1.6–1.8 points) and smaller on ImageNet.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "patch-level SAE features",
+        "DINOv3 and SigLIP 2",
+        "NABirds, CUB, Cars, ImageNet",
+        "LLM-based evaluator"
+      ],
+      "evidence_anchor": "Section 4.1, Table 1, Figure 3",
+      "suggested_open_questions": [
+        "How can the semantics of individual SAE features be reliably explained and evaluated?",
+        "How can confounded or co-activating SAE features be disambiguated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a [CLS] token SAE feature in a vision transformer be steered via gradient-attributed patch SAE decoder directions and decoded to images, more stably than with dense gradient steering?",
+      "answer": "On NABirds with DINOv3, sparse attributed steering gave a roughly monotonic, higher target response up to strength 0.2, and better selectivity than dense steering, which collapsed reconstructions at small strengths. Selectivity beat the dense baseline with about 32 or more patch features.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "NABirds",
+        "DINOv3 with decoder-based image reconstruction",
+        "128 [CLS] features"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 4-6",
+      "suggested_open_questions": [
+        "How can global (image-level) features of vision models be interpreted through intervention?",
+        "How can steering of SAE features be made reliable and selective?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which patch-level SAE features support a given [CLS] SAE feature, and do they capture distinct visual properties that jointly produce the global feature?",
+      "answer": "Highly attributed patch features had distinct spatial activation patterns and intervention effects, capturing properties such as object presence, color and shape. Qualitative examples show they jointly support one [CLS] feature.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv3",
+        "qualitative examples of [CLS] features"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 7",
+      "suggested_open_questions": [
+        "How do low-level features compose into high-level concepts across layers of vision models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do interventions on SAE feature directions change the target feature in the intended direction and give consistent visual changes across images, for patch and [CLS] features?",
+      "answer": "Direction correctness was 64.4% for patch features and 87.0% for [CLS] features, with strength-response correlations of 0.71 and 0.93. Visual changes were qualitatively consistent across images, but control is imperfect.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "patch and [CLS] SAE features",
+        "qualitative examples on ImageNet-SigLIP 2 and Cars-DINOv3"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 8, Table 2",
+      "suggested_open_questions": [
+        "How faithful and reliable is steering along SAE feature directions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can training sparse autoencoders and representation decoders with intervention agreement signals improve the reliability of feature control?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.3, Intervention Agreement"
+    },
+    {
+      "question": "How can attribution methods trace how sparse features interact and compose across a network to relate visual evidence to downstream predictions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding reconstructed images from interventions along sparse autoencoder decoder directions improve prediction of which image activates a patch feature more, versus top and bottom activating examples alone?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a [CLS] token SAE feature in a vision transformer be steered via gradient-attributed patch SAE decoder directions and decoded to images, more stably than with dense gradient steering?",
+      "status": "corrected",
+      "original_answer": "On NABirds with DINOv3, sparse attributed steering gave a more monotonic and higher target response and better selectivity than dense gradient steering, which collapsed reconstructions at small strengths. Selectivity beat the dense baseline with about 32 or more patch features.",
+      "reason": "The paper reports only approximate monotonicity, and only up to a strength of about 0.2, which the answer omits."
+    },
+    {
+      "question": "Which patch-level SAE features support a given [CLS] SAE feature, and do they capture distinct visual properties that jointly produce the global feature?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do interventions on SAE feature directions change the target feature in the intended direction and give consistent visual changes across images, for patch and [CLS] features?",
+      "status": "faithful"
+    }
+  ]
+}

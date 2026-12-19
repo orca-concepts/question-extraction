@@ -1,0 +1,129 @@
+{
+  "paper_doi": "arXiv:2505.18441",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether sparse autoencoders, which use a simple linear encoder for an NP-hard sparse encoding problem, find good dictionary learning solutions, or whether classical alternating optimization could find better ones at transformer-embedding scale.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a classical alternating-optimization dictionary learning algorithm (KSVD) match sparse autoencoders on SAEBench metrics when disentangling language-model embeddings?",
+      "answer": "A scaled KSVD adaptation was competitive with SAE variants on six SAEBench metrics for Gemma-2-2B and Pythia-160M. It beat the standard ReLU SAE on most metrics but trailed on autointerpretability. Results were similar on DINOv2 image embeddings.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Pythia-160M",
+        "DINOv2-S and DINOv2-B",
+        "dictionary sizes 4096 and 16384"
+      ],
+      "evidence_anchor": "Section 5.1, Figure 1, Section 5.4, Table 2, Appendix D",
+      "suggested_open_questions": [
+        "Do sparse autoencoders find near-optimal solutions to the dictionary learning problem?",
+        "How can sparse dictionary learning for model internals be improved beyond sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can KSVD dictionary learning be scaled to millions of samples and thousands of dimensions through parallel matching pursuit, batched dictionary updates and data batching?",
+      "answer": "The modifications made one DB-KSVD iteration up to about 10,000 times faster than baseline KSVD. A full run on 2.6 million Gemma-2-2B embeddings with 4096 elements took about 8 minutes, versus an estimated 30+ days for the baseline.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B embeddings",
+        "CPU and CPU+GPU machines"
+      ],
+      "evidence_anchor": "Section 4.1, Section 5.3, Table 1",
+      "suggested_open_questions": [
+        "How can classical dictionary learning algorithms be scaled to large transformer embedding datasets?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does imposing hierarchical Matryoshka structure on KSVD dictionaries reduce their coherence and change SAEBench performance?",
+      "answer": "Plain KSVD dictionaries were fairly coherent, especially at low sparsity. Matryoshka structuring markedly lowered coherence and improved autointerpretability and absorption, while slightly hurting loss recovered and spurious correlation removal; the link to coherence is hypothesized.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B embeddings",
+        "4096 dictionary elements",
+        "sparsity 20, 40, 80"
+      ],
+      "evidence_anchor": "Section 4.2, Section 5.2, Figure 2, Section 5.1",
+      "suggested_open_questions": [
+        "Which dictionary properties, such as coherence, predict interpretability and downstream quality of learned features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which sparsity, coherence, dimensionality and sample-size conditions make sparse dictionary learning of transformer embeddings identifiable?",
+      "answer": "Assuming maximally incoherent dictionaries, guaranteed recoverable features scale roughly with the square root of embedding dimension. Under a Gaussian sparse-signal assumption, required samples grow quadratically with dictionary size. Coherence is proposed as a diagnostic.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse dictionary learning",
+        "transformer embeddings"
+      ],
+      "evidence_anchor": "Section 3, Sections 3.2-3.4",
+      "suggested_open_questions": [
+        "Under what conditions is dictionary learning on model activations identifiable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is the Restricted Isometry Property a more informative measure than coherence for dictionaries learned from transformer embeddings?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.2"
+    },
+    {
+      "question": "Is the improved autointerpretability of structured dictionaries due to better sparse encoding or to better dictionaries themselves?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.2"
+    },
+    {
+      "question": "Is scaling dictionary learning to millions of samples enough to solve the disentanglement problem of transformer embeddings, or is more scaling needed?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Do sparse autoencoders struggle to disentangle embeddings as embedding dimensionality decreases?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a classical alternating-optimization dictionary learning algorithm (KSVD) match sparse autoencoders on SAEBench metrics when disentangling language-model embeddings?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can KSVD dictionary learning be scaled to millions of samples and thousands of dimensions through parallel matching pursuit, batched dictionary updates and data batching?",
+      "status": "corrected",
+      "original_answer": "Algorithmic modifications gave up to roughly 10,000 times speedup over a baseline KSVD. A run on 2.6 million Gemma-2-2B embeddings with 4096 elements converged in about 8 minutes versus an estimated 30+ days for the baseline.",
+      "reason": "The 10,000× speedup is for a single iteration, not the full run, and the 30+ day baseline is an estimate."
+    },
+    {
+      "question": "Does imposing hierarchical Matryoshka structure on KSVD dictionaries reduce their coherence and change SAEBench performance?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which sparsity, coherence, dimensionality and sample-size conditions make sparse dictionary learning of transformer embeddings identifiable?",
+      "status": "corrected",
+      "original_answer": "Using existing coherence and information-theoretic results, the paper argues that guaranteed recoverable features scale with the square root of embedding dimension and that required samples grow quadratically with dictionary size. Coherence is proposed as a diagnostic.",
+      "reason": "The square-root scaling holds only for maximally incoherent dictionaries with an approximation, and the quadratic sample growth relies on a Gaussian sparse-signal assumption; both conditions were dropped."
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "paper_doi": "arXiv:2608.03913",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Dense pretrained transformers lack interpretable units for circuit extraction, and existing ways of obtaining such units require training costly auxiliary representations or sparse models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse factorization of pretrained weight matrices give circuit units that match trained replacement baselines in fidelity, with less data and fewer active edges for sufficiency and necessity?",
+      "answer": "At matched cross-entropy, sparse factorization matched Transcoder-type baselines using under 1% of their data, and reached the same sufficiency and necessity with fewer active edges on GPT-2 and Qwen models up to 27B. Exact dense factorizations needed more edges.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "single-matrix replacement",
+        "GPT-2 Small, Qwen2.5 0.5B-3B, Qwen3.5-27B",
+        "greater-than, IOI, docstring and gendered-pronoun tasks"
+      ],
+      "evidence_anchor": "Sections 3.3 and 3.5; Figures 2-6 and 8",
+      "suggested_open_questions": [
+        "How can interpretable units for circuit analysis be obtained from dense pretrained models cheaply and faithfully?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can fine-tuning only the nonzero values of sparse factors across all attention and MLP matrices of GPT-2 Small match a sparse-pretrained model in language-model loss and circuit quality with far fewer tokens?",
+      "answer": "Fixed-support fine-tuning reached cross-entropy 3.44 versus 3.45 for sparse pretraining at matched active weights, using under 1% of tokens. Circuits were broadly comparable on two tasks; sparse pretraining had near-zero or negative necessity on two others.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "all 48 attention and MLP weight matrices",
+        "about 26.77M active weights"
+      ],
+      "evidence_anchor": "Section 3.4; Table 2; Figure 7",
+      "suggested_open_questions": [
+        "How can sparse, circuit-friendly models be obtained without pretraining from scratch?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can useful sparse circuit units be obtained from pretrained weights alone, without calibration activations, in GPT-2 Small's output-projection matrix?",
+      "answer": "A weights-only variant stayed closer to the original weights in parameter space across sparsity levels, while activation calibration gave lower cross-entropy at aggressive sparsity. The weights-only units remained useful for task circuits.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 Small output-projection matrix",
+        "sparsity 0.125-0.875"
+      ],
+      "evidence_anchor": "Section 3.6; Figure 9; Appendix G",
+      "suggested_open_questions": [
+        "How can mechanistic interpretability analysis be applied without data, for example at every training step?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do units from sparse factorization of GPT-2 Small support semantic interpretation, low-side-effect targeted editing, and attention diagnostics?",
+      "answer": "Illustrative cases: four of six top greater-than units had number-related hypotheses; one edit had lower side effects than random-unit and LoRA controls; and one query-unit ablation shifted a head's attention. Interactions suggest units are not always independent or monosemantic.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 Small",
+        "six audited units",
+        "one edit example",
+        "one attention head"
+      ],
+      "evidence_anchor": "Section 3.7; Figures 10-12; Appendices H-K",
+      "suggested_open_questions": [
+        "Can extracted circuit units be used to edit or steer model behavior precisely?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does circuit structure emerge and evolve during training, as seen by applying a data-free weight factorization at every training step?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.6"
+    },
+    {
+      "question": "Does sparse factorization of pretrained weights remain effective for full-model replacement beyond GPT-2 Small, and for more than one matrix in larger models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Scaling verification remains open"
+    },
+    {
+      "question": "Are the units from two-factor sparse weight decomposition identifiable, or do they depend on objective, calibration distribution, initialization and sparsity budget?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, SWD circuits are local and non-unique"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse factorization of pretrained weight matrices give circuit units that match trained replacement baselines in fidelity, with less data and fewer active edges for sufficiency and necessity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can fine-tuning only the nonzero values of sparse factors across all attention and MLP matrices of GPT-2 Small match a sparse-pretrained model in language-model loss and circuit quality with far fewer tokens?",
+      "status": "corrected",
+      "original_answer": "After fixed-support fine-tuning, the full-model replacement reached cross-entropy 3.44 versus 3.45 for sparse pretraining at matched active weights, using under 1% of the tokens. Circuit results were comparable on two tasks, and sparse pretraining showed near-zero necessity on two others.",
+      "reason": "The answer omits the paper's hedges that the greater-than and gendered-pronoun results are only broadly comparable and that the necessity drop on docstring and IOI was near-zero or negative."
+    },
+    {
+      "question": "Can useful sparse circuit units be obtained from pretrained weights alone, without calibration activations, in GPT-2 Small's output-projection matrix?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do units from sparse factorization of GPT-2 Small support semantic interpretation, low-side-effect targeted editing, and attention diagnostics?",
+      "status": "corrected",
+      "original_answer": "Illustrative cases showed number-related hypotheses for most top greater-than units, a rank-one edit with lower side effects than the controls, and an attention-head intervention with a clear causal effect. Interactions between units suggest they are not independent or monosemantic.",
+      "reason": "The answer overstates the single-prompt attention result as a clear causal effect and omits that the edit beat only the practical controls, not the dense oracle."
+    }
+  ]
+}

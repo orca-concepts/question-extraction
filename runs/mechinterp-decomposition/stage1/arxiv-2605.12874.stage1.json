@@ -1,0 +1,100 @@
+{
+  "paper_doi": "arXiv:2605.12874",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing critiques of sparse autoencoder auto-interpretability assume the feature is fixed and ask whether its explanation is adequate, overlooking that many distinct features can receive the same explanation, so explanations may not identify features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How often do distinct SAE features share the same natural-language annotation in the publicly released human-annotated feature corpus for Gemma 2 2B and Pythia 70M?",
+      "answer": "Collision is pervasive: 722 features carry only 235 distinct annotations, 82.1% share a label with another feature, and 'plural nouns' labels 101 features across 18 layers. Annotations resolve about 70% of feature identity; results come from one corpus.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "722 human-annotated SAE features",
+        "Gemma 2 2B and Pythia 70M",
+        "single public corpus"
+      ],
+      "evidence_anchor": "Section 4, Tables 1-2, Figures 1-2",
+      "suggested_open_questions": [
+        "How reliable are automated natural-language explanations of SAE features?",
+        "Do SAE feature labels identify individual features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is detection-style auto-interpretability scoring invariant to collision, so that it cannot certify that an explanation identifies a particular feature?",
+      "answer": "Proved that, for features with identical binarized activations on the evaluation set and the same explanation, detection scores are identical. Real features only approximately meet this condition, so the argument is structural and untested empirically.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "detection-style scoring",
+        "features with identical binarized activations"
+      ],
+      "evidence_anchor": "Section 5, Proposition 1 and Observation 1",
+      "suggested_open_questions": [
+        "Do current auto-interpretability metrics validly measure explanation quality?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can scoring methods be designed to penalize explanations that fail to distinguish a feature from similar features, correcting for descriptive collision in SAE auto-interpretability?",
+      "answer": "Proposes discrimination scoring, which tests an explanation on pairs of texts where one feature fires and a similar feature does not, and collision-adjusted detection, which divides detection scores by collision-cluster size. Neither is empirically evaluated.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "SAE feature explanations",
+        "LLM-judge scoring"
+      ],
+      "evidence_anchor": "Section 6, Definitions 3-4, Table 3",
+      "suggested_open_questions": [
+        "How can auto-interpretability evaluation be made more robust?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are collision rates for machine-generated SAE feature explanations higher than for human annotations?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations 2 and 'Why human annotations are a lower bound'"
+    },
+    {
+      "question": "Is the ranking of explanations under discrimination scoring stable across different ways of choosing the set of similar features, such as Jaccard, embedding or decoder-cosine similarity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Limitations 3"
+    },
+    {
+      "question": "How can benign collision, where redundant features across layers are intentional, be distinguished from pernicious collision caused by uninformative labels?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Limitations 4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How often do distinct SAE features share the same natural-language annotation in the publicly released human-annotated feature corpus for Gemma 2 2B and Pythia 70M?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is detection-style auto-interpretability scoring invariant to collision, so that it cannot certify that an explanation identifies a particular feature?",
+      "status": "corrected",
+      "original_answer": "Proved that detection scores depend only on the explanation and the activation indicator, so features with identical activations and the same explanation receive identical scores. Real features only approximately satisfy this, so the argument is structural, not empirically tested.",
+      "reason": "The answer drops the proposition's condition that activations are identical on the evaluation set, though the structural-versus-empirical hedge is correct."
+    },
+    {
+      "question": "Can scoring methods be designed to penalize explanations that fail to distinguish a feature from similar features, correcting for descriptive collision in SAE auto-interpretability?",
+      "status": "faithful"
+    }
+  ]
+}

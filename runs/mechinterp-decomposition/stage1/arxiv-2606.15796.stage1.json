@@ -1,0 +1,149 @@
+{
+  "paper_doi": "arXiv:2606.15796",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear how semantic information propagates across denoising steps and how text and image representations interact in multimodal diffusion transformers, since attention maps and sparse autoencoders give only partial insight.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can timestep-conditioned transcoders on MLP sublayers of multimodal diffusion transformer double-stream blocks support exact feature-to-feature attribution graphs and circuit tracing of generation?",
+      "answer": "Timestep-conditioned transcoders on FLUX.1[schnell] double-stream MLPs, with linearized remaining computation, give attributions that sum exactly before pruning. Pruned graphs are compact circuits; feature vertices carry about 46% of the target preactivation on image targets, errors about 30%.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "FLUX.1[schnell]",
+        "double-stream blocks",
+        "layers 0-15",
+        "single-feature-at-one-position graphs"
+      ],
+      "evidence_anchor": "Sections 3.2-3.3, Section 5, Tables 8-10",
+      "suggested_open_questions": [
+        "How can circuit-level analysis be extended to diffusion models?",
+        "How do features compose through nonlinear MLP layers in diffusion transformers?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do transcoders match sparse autoencoders on the sparsity-faithfulness tradeoff when reconstructing MLP outputs in a multimodal diffusion transformer?",
+      "answer": "At early, middle and late double-stream blocks of FLUX.1[schnell], in both streams, transcoders reach a comparable or modestly better tradeoff than SAEs of identical architecture at matched L0.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "FLUX.1[schnell]",
+        "three blocks",
+        "image and text streams"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 3",
+      "suggested_open_questions": [
+        "How do transcoders compare with sparse autoencoders as interpretability tools?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the balance between text-driven and image-driven computation shift across denoising steps in multimodal diffusion transformers, and when must semantic interventions be applied?",
+      "answer": "On FLUX.1[schnell], the text-stream attribution share falls from 89.9% to 5.4% over four steps. Suppressing the cat's text-stream supernode removes the cat in 72.2% of generations at steps 0–1, but at steps 2–3 in none.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "FLUX.1[schnell]",
+        "FLUX.1[dev]",
+        "SD3.5-medium",
+        "20 prompt-feature pairs"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 4, Table 17, Appendix D.1",
+      "suggested_open_questions": [
+        "How does semantic information propagate across denoising steps?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features selected from attribution graphs (context features, suppressors) enable text-to-image steering effects that single-feature, activation-ranked steering does not reach?",
+      "answer": "On blind-labeled grids in FLUX.1[schnell], suppressing context features strips object identity while keeping shape, unlike concept features. Joint dog-feature and suppressor intervention turns dogs into cats in 36.1% of generations, versus at most 2.8% for single channels, though the joint condition also differs in strength.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "FLUX.1[schnell]",
+        "blind-labeled prompt grids",
+        "object concepts"
+      ],
+      "evidence_anchor": "Section 4.3, Figures 5-6, Table 2",
+      "suggested_open_questions": [
+        "How can interpretability findings be used to steer generative models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does choosing companion features from an attribution graph fix color-prior errors in text-to-image diffusion more selectively than activation- or co-activation-based selection at a matched feature budget?",
+      "answer": "On FLUX.1[schnell] with four features, graph-chosen companions gave the requested color in 82.1% versus 76.7% for co-activation (not significant), and destroyed the object less often (13.8% versus 21.7%) by one blind annotator. Directionally reproduced on FLUX.1[dev] and SD3.5-medium.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "FLUX.1[schnell]",
+        "8 prompts x 30 seeds",
+        "one blind annotator",
+        "FLUX.1[dev]",
+        "SD3.5-medium"
+      ],
+      "evidence_anchor": "Section 4.4, Table 1, Figure 7, Table 18",
+      "suggested_open_questions": [
+        "How can interpretability diagnose and correct systematic failures in image generation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can transcoder-based circuit tracing be extended to the single-stream blocks of multimodal diffusion transformers and to non-MM-DiT diffusion models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Why double-stream MLPs only"
+    },
+    {
+      "question": "Why do diffusion transformers attend where they do, given that attention probabilities are frozen in the attribution graphs?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, What a graph explains"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can timestep-conditioned transcoders on MLP sublayers of multimodal diffusion transformer double-stream blocks support exact feature-to-feature attribution graphs and circuit tracing of generation?",
+      "status": "corrected",
+      "original_answer": "Timestep-conditioned transcoders trained on FLUX.1[schnell] double-stream MLPs, with linearized remaining computation, yield exact feature attribution graphs, pruned to compact circuits. Feature vertices carry about 46% of the target preactivation on image targets, errors about 30%.",
+      "reason": "The paper's exactness holds only before edges are dropped, and pruning leaves a completeness residual, which the answer omits."
+    },
+    {
+      "question": "Do transcoders match sparse autoencoders on the sparsity-faithfulness tradeoff when reconstructing MLP outputs in a multimodal diffusion transformer?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the balance between text-driven and image-driven computation shift across denoising steps in multimodal diffusion transformers, and when must semantic interventions be applied?",
+      "status": "corrected",
+      "original_answer": "On FLUX.1[schnell], the text-stream share of attribution falls from 89.9% to 5.4% over four steps. Suppressing the cat feature at early steps removes the cat in 72.2% of generations, later steps none. FLUX.1[dev] reproduces this; SD3.5-medium only halfway.",
+      "reason": "The causal result concerns a text-stream supernode suppressed at steps 0–1, not a single cat feature at early steps in general."
+    },
+    {
+      "question": "Do features selected from attribution graphs (context features, suppressors) enable text-to-image steering effects that single-feature, activation-ranked steering does not reach?",
+      "status": "corrected",
+      "original_answer": "On blind-labeled grids in FLUX.1[schnell], suppressing context features strips object identity while keeping shape, unlike concept features. Joint dog-feature and suppressor intervention turns dogs into cats in 36.1% of generations, versus at most 2.8% for single channels.",
+      "reason": "The paper notes the joint condition differs from the single-channel one in both suppressor and strength, so it is not a fully isolated comparison."
+    },
+    {
+      "question": "Does choosing companion features from an attribution graph fix color-prior errors in text-to-image diffusion more selectively than activation- or co-activation-based selection at a matched feature budget?",
+      "status": "corrected",
+      "original_answer": "On FLUX.1[schnell] with four features, graph-chosen companions gave the requested color in 82.1% versus 76.7% for co-activation (not significant), while destroying the object less often (13.8% versus 21.7%). Directionally reproduced on FLUX.1[dev] and SD3.5-medium.",
+      "reason": "The lower object destruction rests on a single blind annotator, and a vision-language labeler showed a smaller gap, which the answer omits."
+    }
+  ]
+}

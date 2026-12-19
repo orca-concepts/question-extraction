@@ -1,0 +1,88 @@
+{
+  "paper_doi": "arXiv:2602.13524",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Singular vectors of attention heads are used to identify features in language models, but there is no sound justification for why and when they align with features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "When features are linearly represented, under what conditions do singular vectors of an attention head's query-key matrix align with those features, in toy models and in theory?",
+      "answer": "In a toy autoencoder with an attention head, top singular vectors align with the features that drive attention, and remaining features orthogonalize. Theorems show alignment is exact for isotropic features and approximate under bounded interference. Results hold up to head dimension.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy autoencoder model with an attention head",
+        "features of interest fewer than head dimension",
+        "linear feature representation"
+      ],
+      "evidence_anchor": "Section 4; Theorems 1-3 and Corollary 1; Figures 1-4; Appendices A-E",
+      "suggested_open_questions": [
+        "How can feature representations be identified in language models?",
+        "Why do attention head weights align with the features the model uses?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does attention decompose sparsely in the singular vector basis of attention heads in real language models (GPT-2, Pythia), as predicted if singular vectors align with features?",
+      "answer": "Consistent with predictions: in Pythia-160M IOI heads, relative attention becomes sparser in the singular vector basis during training, disappearing under random rotation. In GPT-2 IOI heads, typically few singular vectors suffice, though not all heads are strongly sparse.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M training checkpoints",
+        "GPT-2",
+        "indirect object identification task heads",
+        "toy model comparison"
+      ],
+      "evidence_anchor": "Section 5; Figures 5-9; Appendices F-G",
+      "suggested_open_questions": [
+        "How can alignment of singular vectors with features be recognized in real models where features are not observable?",
+        "How can feature representations be identified in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "When an attention head has more features of interest than it has dimensions, how are the features deconflicted among its singular vectors?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Across multiple attention heads in a real model, how are singular vectors collectively allocated among features?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Can coordinated use of singular vectors across multiple attention heads be observed, such as heads working in superposition?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "How much does anisotropy of feature representations, such as overrepresented cone directions, affect alignment of attention head singular vectors with features in real models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "When features are linearly represented, under what conditions do singular vectors of an attention head's query-key matrix align with those features, in toy models and in theory?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does attention decompose sparsely in the singular vector basis of attention heads in real language models (GPT-2, Pythia), as predicted if singular vectors align with features?",
+      "status": "corrected",
+      "original_answer": "Yes. Relative attention in Pythia-160M and GPT-2 indirect object identification heads decomposes into few singular-vector terms, becoming sparser during training as in the toy model. Randomly rotating the singular vectors removes the sparsity.",
+      "reason": "The answer states an unhedged 'Yes' and implies GPT-2 shows training-time sparsity, but the paper only tracks training dynamics in Pythia, reports GPT-2 after training, and notes that not all heads are strongly sparse."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "paper_doi": "arXiv:2505.07831",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Neuron polysemy in language models is usually explained by superposition of distributed features across neurons, and the authors seek an alternative, non-exclusive account in which each neuron is an internal vector space of categorical sub-dimensions.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "In early MLP layers of GPT2-XL, do tokens that activate a neuron more strongly lie closer to the categorical sub-dimensions that the neuron extracts from the preceding layer's neurons?",
+      "answer": "Yes, but modestly: among 614 layer-1 neurons, 78% showed higher proximity for most than least activated core tokens (moderate effect). Per neuron, only 22.8% of differences were significant; correlations of .78–.85 hold on an averaged neuron.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT2-XL",
+        "layer 1 MLP neurons",
+        "top 100 core tokens per neuron",
+        "cosine similarity in input embeddings"
+      ],
+      "evidence_anchor": "Section 4.1, Tables 1 and 2, Graph 1",
+      "suggested_open_questions": [
+        "How can neuron polysemy be explained and modeled beyond superposition?",
+        "How does neuron activation relate to the semantic content of the tokens it responds to?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How are the categorical sub-dimensions extracted by a single GPT2-XL layer-1 neuron organized relative to each other: orthogonal or partly aligned, and how does this relate to polysemy?",
+      "answer": "On an averaged neuron, a dominant factor shows all sub-dimensions positively correlated, and a weaker factor contrasts them (polysemy). Some are roughly orthogonal and others collinear, so the basis is only partly non-orthogonal; most activated tokens score highest on the dominant factor.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT2-XL",
+        "layer 1 neurons with exactly four sub-dimensions (463 neurons)",
+        "averaged neuron"
+      ],
+      "evidence_anchor": "Section 4.2, Graphs 2-4",
+      "suggested_open_questions": [
+        "What is the geometric structure of feature representations underlying neuron polysemy?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Would comparing highly activated tokens with less activated tokens outside a neuron's top-activating set give a stronger difference in proximity to its categorical sub-dimensions?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4.1, discussion of Table 1"
+    }
+  ],
+  "verification": [
+    {
+      "question": "In early MLP layers of GPT2-XL, do tokens that activate a neuron more strongly lie closer to the categorical sub-dimensions that the neuron extracts from the preceding layer's neurons?",
+      "status": "corrected",
+      "original_answer": "Yes, with modest effects. Among 614 layer-1 neurons, 78% showed higher proximity for the most activated than the least activated core tokens, with a moderate effect size. Rank correlations between activation and proximity were .78–.85 on an averaged neuron.",
+      "reason": "The answer omits the paper's caveat that per-neuron differences were mostly not significant (22.8%) and that the effect was 'not large', so the general claim is over-stated."
+    },
+    {
+      "question": "How are the categorical sub-dimensions extracted by a single GPT2-XL layer-1 neuron organized relative to each other: orthogonal or partly aligned, and how does this relate to polysemy?",
+      "status": "corrected",
+      "original_answer": "On an averaged neuron, principal component analysis shows a dominant factor with all sub-dimensions positively correlated (partial convergence) and a weak second factor contrasting them (polysemy). The sub-dimensions are therefore not orthogonal, and the most activated tokens score highest on the dominant factor.",
+      "reason": "The paper says only some sub-dimensions are relatively orthogonal, at least on this factorial plane, so stating flatly that they are not orthogonal drops that hedge."
+    }
+  ]
+}

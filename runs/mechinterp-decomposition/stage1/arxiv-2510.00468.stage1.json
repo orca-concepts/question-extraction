@@ -1,0 +1,135 @@
+{
+  "paper_doi": "arXiv:2510.00468",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Understanding how neural networks represent learned features is a major open question, and existing approaches based on neurons or sparse dictionaries give incomplete, non-canonical features, which motivates substantially different approaches.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do top eigendirections of the empirical neural tangent kernel align better than a same-budget PCA baseline with grammatical features (parts of speech, morphology) in a pretrained language model on a small dataset?",
+      "answer": "In Gemma-3-270M on 1024 TinyStories windows, the best eNTK eigendirection beat the best PCA direction on activations in AUROC for all parts of speech and all but one morphological feature. This is a small, simple dataset and a small model.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-3-270M",
+        "TinyStories context windows",
+        "N=1024",
+        "MLP output-weight eNTK, top 25 directions per layer"
+      ],
+      "evidence_anchor": "Section 5, Table 3",
+      "suggested_open_questions": [
+        "How do neural networks represent learned features, and how can we identify them?",
+        "What alternatives to sparse dictionary learning can find interpretable features in language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do top empirical NTK eigenspaces align with the known ground-truth Fourier features in one-layer MLPs and Transformers trained on modular addition in the grokking regime?",
+      "answer": "Yes. The MLP's two leading eigenvalue blocks span the first-layer and sum/difference Fourier families, and the Transformer's layerwise top eigendirections align with Fourier features at its seed-dependent key frequencies. Shown for single runs, with similar results at other seeds.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "1-layer MLP and 1-layer Transformer",
+        "modular addition mod 29",
+        "grokking regime"
+      ],
+      "evidence_anchor": "Sections 3.2 and 4.2, Tables 1-2",
+      "suggested_open_questions": [
+        "How can ground-truth learned features be recovered from trained networks?",
+        "How do neural networks represent learned features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the alignment of empirical NTK eigendirections with Fourier features evolve during training relative to the grokking transition in modular addition models?",
+      "answer": "Alignment of the second eigenspace with sum Fourier modes rises smoothly from near zero, and its first derivative peaks near grokking onset in both MLP and Transformer. The MLP's first eigenspace already aligns with input Fourier modes at initialization.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "1-layer MLP and Transformer",
+        "modular addition",
+        "training checkpoints"
+      ],
+      "evidence_anchor": "Section 3.2 (Fig. 2), Section 4.2 (Fig. 3)",
+      "suggested_open_questions": [
+        "How and when do features form during training, and what drives grokking?",
+        "Can feature acquisition be monitored during training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can top eigendirections of the empirical NTK be computed in large language models without materializing the kernel or the Jacobian?",
+      "answer": "Yes. Lanczos iteration with Jacobian-vector and vector-Jacobian products, plus a reduction through the unembedding matrix to final hidden-layer gradients, approximates top eigendirections without materializing vocabulary-sized objects. This was demonstrated on Gemma-3-270M only for per-layer MLP-out parameters.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "language models",
+        "Gemma-3-270M"
+      ],
+      "evidence_anchor": "Sections 2.2-2.3, Section 5.1",
+      "suggested_open_questions": [
+        "How can gradient-based kernel methods be scaled for interpretability of large models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why does the empirical NTK recover the observed feature directions, analytically, starting from modular arithmetic?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations and future work"
+    },
+    {
+      "question": "Would an intervention based on empirical NTK eigendirections change model behavior, i.e. are the identified features causally relevant?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations and future work"
+    },
+    {
+      "question": "Can alignment of empirical NTK subspaces monitor when particular features are acquired during training, or identify training examples that contribute to feature formation, in less controlled settings?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations and future work"
+    },
+    {
+      "question": "Does eNTK eigenanalysis find useful features when applied across multiple parameter matrices or layers at once, or with gradients for objectives other than next-token prediction?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations and future work"
+    },
+    {
+      "question": "Does the eNTK feature-recovery result hold for larger language models and larger, more complex datasets?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Limitations and future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do top eigendirections of the empirical neural tangent kernel align better than a same-budget PCA baseline with grammatical features (parts of speech, morphology) in a pretrained language model on a small dataset?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do top empirical NTK eigenspaces align with the known ground-truth Fourier features in one-layer MLPs and Transformers trained on modular addition in the grokking regime?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the alignment of empirical NTK eigendirections with Fourier features evolve during training relative to the grokking transition in modular addition models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can top eigendirections of the empirical NTK be computed in large language models without materializing the kernel or the Jacobian?",
+      "status": "corrected",
+      "original_answer": "Yes. Lanczos iteration with Jacobian-vector and vector-Jacobian products, together with a reduction through the unembedding matrix to final hidden-layer gradients, recovers top eigendirections of the flattened eNTK without vocabulary-sized objects. It was demonstrated on Gemma-3-270M.",
+      "reason": "The paper's Gemma computation used layerwise MLP-out parameters, and the flattened-eNTK link holds only through an isometry for the output-layer case, so the answer overgeneralizes the demonstrated scope."
+    }
+  ]
+}

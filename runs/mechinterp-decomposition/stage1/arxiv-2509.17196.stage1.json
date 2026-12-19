@@ -1,0 +1,129 @@
+{
+  "paper_doi": "arXiv:2509.17196",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The internal process by which language models develop features and capabilities during pre-training remains a black box, since interpretability work has mostly studied fully trained models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "When and how do linear interpretable features emerge, persist and rotate across pre-training checkpoints of Pythia language models (160M and 6.9B), as tracked by sparse dictionary learning?",
+      "answer": "Initialization features decay, while emergent features mostly form around step 1000, persist for most later snapshots, and shift nearly orthogonally there. Later features tend to be more complex; in one Pythia-6.9B case study, previous-token features preceded induction features.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "Pythia-6.9B",
+        "middle layer",
+        "32 snapshots",
+        "SlimPajama"
+      ],
+      "evidence_anchor": "Section 4 (4.1–4.3), Figures 4–6",
+      "suggested_open_questions": [
+        "How do internal representations and features develop during language model pre-training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can crosscoders trained across pre-training snapshots decompose activations into aligned sparse features, with decoder norms tracking feature strength, at reconstruction quality comparable to per-snapshot sparse autoencoders?",
+      "answer": "Cross-snapshot crosscoders achieved explained variance and L0 comparable to per-snapshot sparse autoencoders, with a slightly superior Pareto frontier on the final snapshot. Decoder norms can serve as a proxy for feature strength per snapshot.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Pythia-160M",
+        "Pythia-6.9B",
+        "crosscoders",
+        "sparse autoencoders"
+      ],
+      "evidence_anchor": "Section 3 Results, Figures 2–3; Appendices A and C",
+      "suggested_open_questions": [
+        "How can sparse dictionary learning be extended to track features across model checkpoints or related models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the formation of individual sparse features causally account for improvements on downstream tasks (subject-verb agreement, induction, indirect object identification) during Pythia-160M pre-training?",
+      "answer": "Attribution analysis identified features whose emergence order matches task circuits, and ablating or keeping only tens of top features disrupted or recovered task performance across snapshots. The tasks tested are relatively simple.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "layer 6",
+        "simple downstream tasks"
+      ],
+      "evidence_anchor": "Section 5, Figure 7",
+      "suggested_open_questions": [
+        "How can feature-level findings be connected to model behavior and downstream performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does language model pre-training in Pythia models have an initial statistical-pattern learning phase followed by a feature learning phase with superposition?",
+      "answer": "Unigram and bigram divergences converge early as loss nears the n-gram entropy, and total feature dimensionality first falls then rises. This suggests, as a rough division, a statistical learning phase followed by a feature learning phase.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "Pythia-6.9B",
+        "SlimPajama"
+      ],
+      "evidence_anchor": "Section 6, Figure 8",
+      "suggested_open_questions": [
+        "Are there distinct phases or phase transitions in language model training dynamics?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are feature evolution patterns consistent across other architectures, datasets, post-training dynamics, and tasks beyond language modeling?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Scope and generalizability"
+    },
+    {
+      "question": "Does the link between feature evolution and model behavior hold for more complex downstream tasks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limited downstream task complexity"
+    },
+    {
+      "question": "Can feature evolution be tracked continuously during training, for example with online multi-snapshot processing or gradient information, rather than from discrete snapshots?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Discrete snapshot requirement"
+    }
+  ],
+  "verification": [
+    {
+      "question": "When and how do linear interpretable features emerge, persist and rotate across pre-training checkpoints of Pythia language models (160M and 6.9B), as tracked by sparse dictionary learning?",
+      "status": "corrected",
+      "original_answer": "Features fall into initialization features that decay and emergent features that mostly form around step 1000, persist for most later snapshots, and undergo a near-orthogonal directional shift there. Later-emerging features tend to be more complex, and previous-token features precede induction and context-sensitive features.",
+      "reason": "The previous-token-before-induction ordering comes from a rule-based case study on the 6.9B crosscoder only, and the complexity link is a moderate correlation, so both conditions need restoring."
+    },
+    {
+      "question": "Can crosscoders trained across pre-training snapshots decompose activations into aligned sparse features, with decoder norms tracking feature strength, at reconstruction quality comparable to per-snapshot sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "Cross-snapshot crosscoders achieved explained variance and L0 comparable to per-snapshot sparse autoencoders at each snapshot, with a slightly better Pareto frontier on the final snapshot. Decoder norms serve as a proxy for feature presence per snapshot.",
+      "reason": "The paper says decoder norms 'can serve as' a proxy, supported by a linear-probe sanity check, and describes the Pareto advantage as slight, so the hedges should be restored."
+    },
+    {
+      "question": "Does the formation of individual sparse features causally account for improvements on downstream tasks (subject-verb agreement, induction, indirect object identification) during Pythia-160M pre-training?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does language model pre-training in Pythia models have an initial statistical-pattern learning phase followed by a feature learning phase with superposition?",
+      "status": "corrected",
+      "original_answer": "Unigram and bigram divergences converge early as loss nears the n-gram entropy, and total feature dimensionality first falls then rises around the turning point. This is consistent with a statistical learning phase followed by a feature learning phase.",
+      "reason": "The paper presents the two-phase account as a hypothesis and a rough proposal, not as a confirmed consistency, so the answer overstates certainty."
+    }
+  ]
+}

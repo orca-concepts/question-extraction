@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2606.21197",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing sparse-autoencoder concept extraction for vision language models treats textual and visual concepts separately, ignores multimodal concepts, and yields low-quality visual concept descriptions.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding question-answer text to the masked-image explainer prompt improve the alignment of visual concept descriptions with their images for SAE neurons in a vision language model, versus an existing method?",
+      "answer": "On LLaVA-NeXT VQA data, concept descriptions aligned better with their images under CLIP and ALIGN than the existing masked-image method, with average gains of about 41% and 45%. Category-based alignment was comparable or slightly better, and the method extracted fewer visual concepts.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "sparse autoencoder on LLaVA-NeXT-8B layer 24",
+        "first 5000 neurons",
+        "LLaVA-NeXT VQA subset",
+        "CLIP and ALIGN evaluators"
+      ],
+      "evidence_anchor": "Section 5.3, Tables 1-3, Figure 2",
+      "suggested_open_questions": [
+        "How can the quality of automatically generated feature descriptions for sparse autoencoders in vision language models be improved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder neurons in a vision language model be systematically classified as visual, textual or multimodal by comparing explainer-generated hypotheses from each modality?",
+      "answer": "Comparing visual and textual hypotheses with CLIP and ALIGN text embeddings identified multimodal neurons (132 of 249 candidate neurons at threshold 0.8). Counts fell as the threshold rose, and textual concept quality was comparable to text-only sparse autoencoders.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "LLaVA-NeXT-8B sparse autoencoder",
+        "similarity threshold 0.7-0.9",
+        "textual quality by detection and fuzzing scores"
+      ],
+      "evidence_anchor": "Sections 4.2, 5.3, 5.4, Tables 4-5",
+      "suggested_open_questions": [
+        "What multimodal concepts do vision language models represent internally, and how can they be identified?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does clamping the activation of a sparse autoencoder neuron in a vision language model change generated text differently for visual, textual and multimodal concepts, with and without an image input?",
+      "answer": "In a qualitative test with one prompt and three selected concepts, output changes were larger when an image was present, and the multimodal concept seemed to influence output more than the others. The authors state this shows correlation, not causation.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "LLaVA-NeXT-8B",
+        "one prompt",
+        "one concept per modality",
+        "activation fixed at 60"
+      ],
+      "evidence_anchor": "Section 5.5, Figure 3",
+      "suggested_open_questions": [
+        "Can sparse autoencoder features be used to steer the outputs of vision language models?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the concept extraction framework generalize across multiple sparse autoencoders, vision language model architectures and explainer models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Discussion"
+    },
+    {
+      "question": "Would longer, free-form concept explanations give more diverse and semantically rich concepts than short concise descriptions?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6 Discussion"
+    },
+    {
+      "question": "Is there a causal relationship between sparse autoencoder concept activations and the text output of a vision language model?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding question-answer text to the masked-image explainer prompt improve the alignment of visual concept descriptions with their images for SAE neurons in a vision language model, versus an existing method?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder neurons in a vision language model be systematically classified as visual, textual or multimodal by comparing explainer-generated hypotheses from each modality?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does clamping the activation of a sparse autoencoder neuron in a vision language model change generated text differently for visual, textual and multimodal concepts, with and without an image input?",
+      "status": "faithful"
+    }
+  ]
+}

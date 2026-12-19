@@ -1,0 +1,134 @@
+{
+  "paper_doi": "arXiv:2609.35210",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unclear what on-policy distillation actually distills into the student's internal representations: whether the student acquires new features from the teacher or learns to use existing ones differently.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does on-policy distillation of a small reasoning student from a stronger teacher create new features or transfer the teacher's own features, or does it only reweight features the student already shares?",
+      "answer": "In three settings (RL, scale, or both differ), the distilled student gains no features and takes on none of the teacher's own. Over 98% of its frequently used features change firing rate by under 20%, so it reweights shared features.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "on-policy distillation",
+        "DeepSeek-R1-Distill-Qwen-1.5B student",
+        "three teachers",
+        "middle-layer crosscoders",
+        "math reasoning"
+      ],
+      "evidence_anchor": "Section 3.1, Figure 3",
+      "suggested_open_questions": [
+        "What does on-policy distillation change inside the student model?",
+        "Does post-training create new features or reuse existing ones?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which features change most under on-policy distillation of a reasoning student, and do they concentrate at tokens where the reasoning trace decides its next move?",
+      "answer": "Under JustRL, the most-changed features are enriched for words such as Wait, Hmm and So, at steps where the teacher disagrees with the student most, and their firing rates move toward the teacher's. Enrichment is weaker under Skywork and absent under R1-7B, where the student barely moves.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "R1-Distill-Qwen-1.5B student",
+        "three teachers",
+        "decision tokens in reasoning traces"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 4",
+      "suggested_open_questions": [
+        "Where in a reasoning trace does distillation signal act?",
+        "What do distilled students learn from teachers at the feature level?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a supervised fine-tuning warm-up on the teacher's rollouts before on-policy distillation help by adding features, or by reweighting shared features, and is that reweighting causally responsible for its benefit?",
+      "answer": "The warm-up adds no features and does not make the teacher's features shared. It reweights shared features, partly along on-policy distillation's direction and partly beyond it. Adding this change to a directly distilled student's features raises accuracy, and removing it from the warmed-up student lowers accuracy. Shuffled changes do not.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-1.7B-Base student",
+        "Qwen3-4B-Base-GRPO teacher",
+        "math reasoning",
+        "warm-up on teacher's own rollouts"
+      ],
+      "evidence_anchor": "Section 4, Figures 5-6, Tables 2-3",
+      "suggested_open_questions": [
+        "Why does an SFT warm-up make on-policy distillation more effective?",
+        "Does fine-tuning create new features or reweight existing ones?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does supervised fine-tuning on the teacher's own rollouts produce model-specific features in a two-model crosscoder, as earlier work found for fine-tuning on a separate stronger model's solutions?",
+      "answer": "No. In a two-model crosscoder of the student before and after the warm-up, every feature stays near an even share of decoder norm, so no model-specific features appear. This is unlike the earlier finding, and the paper limits its claim to this warm-up.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Shi et al. (2026) found that SFT on solutions written by a separate, stronger model produces many features specific to the fine-tuned model.",
+      "scope": [
+        "Qwen3-1.7B-Base",
+        "SFT on teacher's own rollouts",
+        "math reasoning"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 5",
+      "suggested_open_questions": [
+        "Does fine-tuning create new features or reweight existing ones?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a crosscoder readout track how training changes a model checkpoint's use of each shared feature, including checkpoints the crosscoder was never trained on?",
+      "answer": "The swap readout places a checkpoint's activation in both student slots with the teacher input fixed. It reconstructs activations as well as the joint encoding, including unseen checkpoints, and its identified changes can be imposed on a student's features to change accuracy.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "sparse crosscoders",
+        "BatchTopK",
+        "student and teacher language models"
+      ],
+      "evidence_anchor": "Section 2.2, Appendix B and C.4, Section 4.2",
+      "suggested_open_questions": [
+        "How can model diffing track changes in feature usage across checkpoints?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Does on-policy distillation of a small reasoning student from a stronger teacher create new features or transfer the teacher's own features, or does it only reweight features the student already shares?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which features change most under on-policy distillation of a reasoning student, and do they concentrate at tokens where the reasoning trace decides its next move?",
+      "status": "corrected",
+      "original_answer": "The most-changed features are enriched for discourse words such as Wait, Hmm and So. These are the steps where teacher and student disagree most, and the firing rates move toward the teacher's. The effect is strong in two settings and absent in the one where the student barely moves.",
+      "reason": "The paper shows the movement toward the teacher only under JustRL, and the enrichment is much weaker under Skywork (4% vs 12%) than the answer's 'strong in two settings' implies."
+    },
+    {
+      "question": "Does a supervised fine-tuning warm-up on the teacher's rollouts before on-policy distillation help by adding features, or by reweighting shared features, and is that reweighting causally responsible for its benefit?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does supervised fine-tuning on the teacher's own rollouts produce model-specific features in a two-model crosscoder, as earlier work found for fine-tuning on a separate stronger model's solutions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a crosscoder readout track how training changes a model checkpoint's use of each shared feature, including checkpoints the crosscoder was never trained on?",
+      "status": "faithful"
+    }
+  ]
+}

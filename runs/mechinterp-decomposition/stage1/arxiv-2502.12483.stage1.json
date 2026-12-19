@@ -1,0 +1,99 @@
+{
+  "paper_doi": "arXiv:2502.12483",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Neurons used as units for analyzing factual knowledge in language models are polysemantic, which limits their influence on knowledge expression and their interpretability, so better analytical units are needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do SAE-derived features have a stronger influence on factual knowledge expression, and higher interpretability and monosemanticity, than MLP neurons in Gemma-2 language models?",
+      "answer": "Yes, for post-MLP residual features in Gemma-2 models. Ablating them lowers correct-answer probability about twice as much as ablating neurons, and their interpretability score is about four times higher. They also activate selectively for related facts, whereas neurons activate even on unrelated ones.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2 2B and 9B",
+        "ParaRel factual knowledge dataset",
+        "Gemma Scope sparse autoencoders"
+      ],
+      "evidence_anchor": "Sections 4.1, 4.2, 4.3; Figures 4-8",
+      "suggested_open_questions": [
+        "What are the right units of analysis for understanding how language models store and express factual knowledge?",
+        "How can polysemanticity and superposition be resolved in interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders, compared with PCA, ICA and random directions, decompose MLP activations into units suited to studying factual knowledge in Gemma-2 models?",
+      "answer": "Sparse autoencoders beat PCA, ICA and random directions on ablation impact and interpretability; in Gemma-2 9B they reach about 1.3 times and 2 times the strongest baseline, ICA. Feature distributions appear very similar across feature counts, though the paper only hypothesizes that SAE features are insensitive to this number.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2 2B and 9B",
+        "MLP activations",
+        "ParaRel"
+      ],
+      "evidence_anchor": "Sections 3.1, 3.2; Figures 2-3; Appendix E, F",
+      "suggested_open_questions": [
+        "Which decomposition method best recovers meaningful features from language model activations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does editing based on sparse autoencoder features erase privacy-sensitive facts from a language model more effectively and with less collateral damage than neuron-based editing?",
+      "answer": "A feature-based editing method outperformed neuron-based editing on erasure success, generalization to rephrased queries, locality and perplexity preservation. It was tested on synthetic privacy-sensitive facts after fine-tuning the model on them.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic privacy-sensitive triples",
+        "Gemma-2",
+        "weight editing of MLP layers"
+      ],
+      "evidence_anchor": "Section 5; Figure 9",
+      "suggested_open_questions": [
+        "Can interpretability-derived units improve model editing and knowledge unlearning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can SAE features be mapped back to model parameters so that feature-level insights translate into effective weight edits?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 Limitations"
+    },
+    {
+      "question": "Does the SAE feature space have an inherent stable structure, and is it truly insensitive to the number of features?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do SAE-derived features have a stronger influence on factual knowledge expression, and higher interpretability and monosemanticity, than MLP neurons in Gemma-2 language models?",
+      "status": "corrected",
+      "original_answer": "Yes. Ablating features reduces correct-answer probability far more than ablating neurons (post-MLP residual features most), and features score about four times higher on interpretability. Features also activate selectively for related facts, whereas neurons activate even on unrelated facts.",
+      "reason": "The paper's roughly four-fold interpretability gain and the ablation gain (about 1.9x, roughly 3x for a single feature) hold for post-MLP features, and the monosemanticity comparison covers only post-MLP features and neurons; the original answer generalizes these to all features and overstates the ablation gap as 'far more'."
+    },
+    {
+      "question": "Can sparse autoencoders, compared with PCA, ICA and random directions, decompose MLP activations into units suited to studying factual knowledge in Gemma-2 models?",
+      "status": "corrected",
+      "original_answer": "Sparse autoencoders beat PCA, ICA and random directions on both ablation impact and interpretability (in Gemma-2 9B about 1.3 times and 2 times the strongest baseline, ICA). Feature distribution patterns stay similar across dictionary sizes.",
+      "reason": "The paper presents the insensitivity to feature number as a hypothesis, supported by visual similarity, rather than as an established result."
+    },
+    {
+      "question": "Does editing based on sparse autoencoder features erase privacy-sensitive facts from a language model more effectively and with less collateral damage than neuron-based editing?",
+      "status": "faithful"
+    }
+  ]
+}

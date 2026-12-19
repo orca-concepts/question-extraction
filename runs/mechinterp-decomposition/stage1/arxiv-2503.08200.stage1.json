@@ -1,0 +1,120 @@
+{
+  "paper_doi": "arXiv:2503.08200",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing sparse autoencoders extract features from a single layer and so fail to capture features that peak at different layers, while crosscoders that span layers are costly and hard to use for targeted intervention.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a sparse autoencoder with a learned router over multiple residual-stream layers yield more interpretable features than single-layer SAEs and crosscoders on Llama-3.2-1B-Instruct?",
+      "answer": "On Llama-3.2-1B-Instruct, the routed SAE extracted more interpretable features and scored higher on GPT-4o interpretation than ReLU, Gated and TopK SAEs at equal sparsity; it also had lower KL divergence than TopK. Its crosscoder comparison may not reflect the crosscoder's actual performance.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.2-1B-Instruct",
+        "residual stream, layers at 1/4 to 3/4 depth",
+        "OpenWebText2, 100M training tokens"
+      ],
+      "evidence_anchor": "Sections 3.2-3.4, Figures 4, 6, 8",
+      "suggested_open_questions": [
+        "How can sparse autoencoders capture features that span multiple layers?",
+        "How can SAE feature quality be improved and evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can features found by a multi-layer routed sparse autoencoder be used to steer Llama-3.2-1B-Instruct outputs by clamping feature activations?",
+      "answer": "In two qualitative examples, setting a low-level (Olympics) or high-level (do everything possible) feature's activation to a high value shifted the model's response toward that concept. No quantitative steering evaluation was reported.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Llama-3.2-1B-Instruct",
+        "case study with two features"
+      ],
+      "evidence_anchor": "Section 3.6, Figure 10",
+      "suggested_open_questions": [
+        "How can SAE features be used to control model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does a learned router distribute weight across layers when selecting residual-stream activations for a shared sparse autoencoder in Llama-3.2-1B-Instruct?",
+      "answer": "Router weights follow a U-shaped distribution over layers during both training and inference, rather than concentrating on a few shallow layers, with both shallow and deep layers contributing. This is described as consistent with earlier findings on low- and high-level features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.2-1B-Instruct",
+        "layers at 1/4 to 3/4 depth"
+      ],
+      "evidence_anchor": "Section 3.5, Figure 9",
+      "suggested_open_questions": [
+        "At which layers do different kinds of features emerge in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does GPT-4o's automatic feature categorization and interpretability scoring agree with human annotators for SAE features?",
+      "answer": "On 100 sampled features, GPT-4o and humans gave nearly identical category distributions (low-level, high-level, undiscernible), and most score differences were under 2 points on a 1-5 scale. Results are described as indicative rather than definitive.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "100 features from one SAE",
+        "Llama-3.2-1B-Instruct"
+      ],
+      "evidence_anchor": "Section 3.4, Figure 7",
+      "suggested_open_questions": [
+        "How can SAE feature interpretability be evaluated reliably and at scale?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Would more sophisticated activation aggregation methods and router designs than a linear projection improve multi-layer sparse autoencoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations, Improvements of the router"
+    },
+    {
+      "question": "How can sparse autoencoders be made to identify and use features that span multiple layers more effectively?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations, Cross-layer features"
+    },
+    {
+      "question": "What activation threshold balances feature quantity and interpretability for crosscoders, and how do they compare to other SAEs at that threshold?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.3"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a sparse autoencoder with a learned router over multiple residual-stream layers yield more interpretable features than single-layer SAEs and crosscoders on Llama-3.2-1B-Instruct?",
+      "status": "corrected",
+      "original_answer": "On Llama-3.2-1B-Instruct at equal sparsity, the routed SAE extracted more interpretable features and higher GPT-4o interpretation scores than ReLU, Gated, TopK SAEs and a self-implemented crosscoder; it also had lower downstream KL divergence than TopK. Random routing was competitive on feature count.",
+      "reason": "The answer omits the paper's caveat that the self-implemented crosscoder, lacking official code, was compared at a threshold that may not suit it, so the comparison may not reflect its real performance."
+    },
+    {
+      "question": "Can features found by a multi-layer routed sparse autoencoder be used to steer Llama-3.2-1B-Instruct outputs by clamping feature activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does a learned router distribute weight across layers when selecting residual-stream activations for a shared sparse autoencoder in Llama-3.2-1B-Instruct?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does GPT-4o's automatic feature categorization and interpretability scoring agree with human annotators for SAE features?",
+      "status": "faithful"
+    }
+  ]
+}

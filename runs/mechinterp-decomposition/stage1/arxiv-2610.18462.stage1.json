@@ -1,0 +1,177 @@
+{
+  "paper_doi": "arXiv:2610.18462",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Readout scaling changes the reconstruction weighting an SAE sees near a model's linear readout, and it is unclear when removing that scaling helps sparse feature recovery.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "In synthetic sparse data, does the generating distribution determine whether removing readout singular-value gains improves known-factor recovery by a sparse autoencoder, at a fixed readout condition number?",
+      "answer": "In tested synthetic generators, yes: recovery peaks when training coordinates match the generating space, reversing the preferred coordinates at condition number 100. With factors generated before scaling, removing gains raises recovery from about 0.51 to 0.91.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic sparse factors",
+        "Top-K sparse autoencoders",
+        "condition number 1 to 100"
+      ],
+      "evidence_anchor": "Sections 4.1, 4.2, 4.4; Figures 2 and 3",
+      "suggested_open_questions": [
+        "How does input coordinate choice affect what sparse autoencoders learn?",
+        "When does preprocessing improve sparse feature recovery?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the recovery gain from removing readout gains in a sparse autoencoder due to training geometry rather than extra information, as tested with an exact wrapper and loss-only controls?",
+      "answer": "An exact wrapper reproduces the gain-removed training to numerical precision (mean recovery 0.8176). Reweighting only the loss recovers part of the gap (0.6284 versus 0.4841 for ordinary training), so the gap reflects both loss weighting and input parameterization.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic data",
+        "condition number 100",
+        "12 paired seeds"
+      ],
+      "evidence_anchor": "Section 4.3; Figure 4; Remark 1; Equation 7",
+      "suggested_open_questions": [
+        "How does input coordinate choice affect what sparse autoencoders learn?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the direction of the recovery difference between gain-free and centered-logit sparse autoencoder training be predicted from fitting-data geometry before training, within a synthetic generator family?",
+      "answer": "Within the tested synthetic family, a frozen predictor got the sign right in all 36 paired forecasts, with mean absolute error 0.0526 versus 0.241 for predicting zero. It missed the 0.05 error target, and ZCA had higher support F1 in 34 of 36 pairs.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic generator family",
+        "support F1 outcome",
+        "12 new settings, 3 seeds"
+      ],
+      "evidence_anchor": "Section 4.5; Figure 5; Appendix J",
+      "suggested_open_questions": [
+        "Can the benefit of a preprocessing choice for sparse autoencoders be predicted in advance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training sparse autoencoders on gain-free readout coordinates improve reconstruction over centered-logit and hidden-state sparse autoencoders in neural policies and small language models at fixed training budgets?",
+      "answer": "Gain-free training had higher gain-free reconstruction in all 18 settings on three language models, but centered-logit training gave better logit reconstruction in 17. In game policies, it improved logit reconstruction in all bargaining policies and two of three Goofspiel policies.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "OpenSpiel bargaining and Goofspiel policies",
+        "Qwen2.5-0.5B, Qwen3-0.6B-Base, SmolLM2-360M",
+        "fixed 6,000-update budget"
+      ],
+      "evidence_anchor": "Sections 5.1–5.3; Figure 6; Table 2",
+      "suggested_open_questions": [
+        "How do input coordinates and reconstruction targets affect SAE reconstruction quality?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does longer training or per-method tuning shrink the reconstruction advantage of gain-free readout coordinates over centered logits in small label-head sparse autoencoders?",
+      "answer": "Partly. Extending Qwen2.5 training from 60 to 1,000 epochs cut the logit EV gap from 0.0198 to 0.0016. At K=4 with tuned rates, differences were near zero with intervals spanning zero, but 31 of 180 fits still exceeded the loss-change threshold.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "six-label Qwen2.5 and Qwen3 heads",
+        "condition numbers near 1.4"
+      ],
+      "evidence_anchor": "Sections 5.4, 5.5",
+      "suggested_open_questions": [
+        "How does training budget confound comparisons of SAE variants?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained on gain-free readout coordinates yield better label detectors or steering directions than raw coordinates or controls in language models and games?",
+      "answer": "No for label detection: raw singular coordinates beat trained gain-free features in all 18 settings. Steering was mixed: learned directions beat their strongest control on Qwen2.5 Emotion (+7.73% of oracle gain), but the RC-DS-versus-logit comparison was -4.08%.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Emotion, AG News, IMDb",
+        "three language-model checkpoints",
+        "two games"
+      ],
+      "evidence_anchor": "Section 6; Sections 6.1 and 6.2",
+      "suggested_open_questions": [
+        "Does better SAE reconstruction translate into more useful features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do readout-coordinate effects on sparse learning hold for other sparse autoencoder architectures?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8 Limitations"
+    },
+    {
+      "question": "What is the converged ordering of gain-free and centered-logit sparse autoencoders in full-vocabulary language-model readouts?",
+      "kind": "explicit",
+      "evidence_anchor": "Sections 7 and 8"
+    },
+    {
+      "question": "Which property of the data covariance makes whitening outperform readout-gain removal in some synthetic settings?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7 Discussion"
+    },
+    {
+      "question": "Is Adam's sensitivity to coordinate basis the source of differences between independently trained hidden-state and gain-free sparse autoencoders?",
+      "kind": "explicit",
+      "evidence_anchor": "Sections 2 and 7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "In synthetic sparse data, does the generating distribution determine whether removing readout singular-value gains improves known-factor recovery by a sparse autoencoder, at a fixed readout condition number?",
+      "status": "corrected",
+      "original_answer": "Yes. Recovery is highest when training coordinates restore the space where factors were generated, so the preferred coordinates reverse with the generator at condition number 100. When factors are generated before scaling, removing gains raises recovery from about 0.51 to 0.91.",
+      "reason": "The answer omits that the result holds only for the tested synthetic generators, which the paper says identify a coordinate-matching effect in this generator rather than a general rule."
+    },
+    {
+      "question": "Is the recovery gain from removing readout gains in a sparse autoencoder due to training geometry rather than extra information, as tested with an exact wrapper and loss-only controls?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the direction of the recovery difference between gain-free and centered-logit sparse autoencoder training be predicted from fitting-data geometry before training, within a synthetic generator family?",
+      "status": "corrected",
+      "original_answer": "A frozen predictor got the sign right in all 36 paired forecasts on new settings, with mean absolute error 0.0526 versus 0.241 for predicting zero. It missed the declared 0.05 error target, and ZCA whitening often scored higher.",
+      "reason": "The answer drops the synthetic-family scope and replaces the paper's exact count of 34 of 36 pairs with the vaguer 'often'."
+    },
+    {
+      "question": "Does training sparse autoencoders on gain-free readout coordinates improve reconstruction over centered-logit and hidden-state sparse autoencoders in neural policies and small language models at fixed training budgets?",
+      "status": "corrected",
+      "original_answer": "Gain-free training had higher gain-free reconstruction in all 18 settings on three language models, but centered-logit training gave better logit reconstruction in 17. It also improved logit reconstruction in game policies, and its advantage over hidden-state training was small.",
+      "reason": "The answer overstates the game-policy result, which was positive for only two of three Goofspiel policies, and it names the method inexactly."
+    },
+    {
+      "question": "Does longer training or per-method tuning shrink the reconstruction advantage of gain-free readout coordinates over centered logits in small label-head sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "Yes. Extending Qwen2.5 training from 60 to 1,000 epochs cut the logit explained-variance gap from 0.0198 to 0.0016, and with tuned rates the differences were near zero with intervals spanning zero. Many fits were still not converged.",
+      "reason": "The answer's 'Yes' overgeneralizes: the tuned near-zero result holds only at K=4, centered logits stayed ahead at K=1 and 2, and 'many' overstates the 31 of 180 unconverged fits."
+    },
+    {
+      "question": "Do sparse autoencoders trained on gain-free readout coordinates yield better label detectors or steering directions than raw coordinates or controls in language models and games?",
+      "status": "corrected",
+      "original_answer": "No for label detection: raw singular coordinates beat trained gain-free features in all 18 settings. Steering was mixed: positive for Qwen2.5 on Emotion (+7.7% of oracle gain over controls), but not for the other game and generation tests.",
+      "reason": "The answer omits the negative RC-DS-versus-logit steering result and attributes the positive +7.7% to a comparison that was against controls, not against gain-free features."
+    }
+  ]
+}

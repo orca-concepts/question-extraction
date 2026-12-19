@@ -1,0 +1,92 @@
+{
+  "paper_doi": "arXiv:2601.20420",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders lack a clear theoretical account of how LLM representations relate to human-interpretable concepts, which hinders principled method design and evaluation of concept extraction.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Under what conditions can LLM representations trained by next-token prediction be approximated as a linear mixture of log-posteriors over latent human-interpretable concepts given the input context?",
+      "answer": "Under a discrete latent variable model and three conditions (diversity, informational sufficiency, regularity), a theorem shows representations are approximately a linear mixture of concept log-posteriors plus a constant bias. Recovery is only approximate.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "discrete latent variable generative model of text",
+        "next-token prediction LLMs"
+      ],
+      "evidence_anchor": "Section 2, Theorem 2.2",
+      "suggested_open_questions": [
+        "What is the theoretical relationship between LLM representations and human-interpretable concepts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse unsupervised linear unmixing with sparsity on exponentiated features extract concepts from LLM activations that align better with supervised concept estimates than sparse autoencoders do?",
+      "answer": "Three selected variants of the new method, not all twelve, overall had higher Pearson correlation with counterfactual-pair probe estimates than SAEs across Pythia, Gemma3 and Qwen3 models. LayerNorm performed best, on only 27 test pairs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia 70M, 1.4B, 2.8B",
+        "Gemma3-1b",
+        "Qwen3-1.7B",
+        "27 counterfactual pairs"
+      ],
+      "evidence_anchor": "Section 4, Figures 2–4",
+      "suggested_open_questions": [
+        "How can concept extraction methods for LLMs be designed in a principled way and evaluated against sparse autoencoders?",
+        "How should concept-extraction methods such as SAEs be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features from sparse unsupervised concept unmixing give better few-shot and out-of-distribution linear probing performance than sparse autoencoder features?",
+      "answer": "Across 113 binary datasets, the new method often had higher AUC than SAEs in few-shot settings, but differences were not statistically significant. On 8 out-of-distribution datasets it was superior in nearly all settings.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "113 binary classification datasets",
+        "8 out-of-distribution datasets",
+        "few-shot linear probing"
+      ],
+      "evidence_anchor": "Section 4, Downstream Tasks, Figure 5",
+      "suggested_open_questions": [
+        "Do features from concept extraction methods yield useful downstream utility compared with SAEs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can regularization strategies other than sparsity, such as non-negativity or bounded-range constraints, be used for unsupervised unmixing of LLM representations into concept log-posteriors?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 1.2 Contributions; Section 3.2 footnote; Section 5 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Under what conditions can LLM representations trained by next-token prediction be approximated as a linear mixture of log-posteriors over latent human-interpretable concepts given the input context?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse unsupervised linear unmixing with sparsity on exponentiated features extract concepts from LLM activations that align better with supervised concept estimates than sparse autoencoders do?",
+      "status": "corrected",
+      "original_answer": "Twelve variants of the new method had higher Pearson correlation with counterfactual-pair probe estimates than top-k, batch-top-k and p-annealing SAEs, on Pythia (70M–2.8B), Gemma3-1B and Qwen3-1.7B. Reconstruction error was competitive. LayerNorm was the best variant, with only 27 test pairs.",
+      "reason": "The paper compares only three selected ConCA configurations (GroupNorm, LayerNorm, BatchNorm) against SAEs, and its advantage is stated as 'overall' rather than universal, so the answer overstates scope."
+    },
+    {
+      "question": "Do features from sparse unsupervised concept unmixing give better few-shot and out-of-distribution linear probing performance than sparse autoencoder features?",
+      "status": "faithful"
+    }
+  ]
+}

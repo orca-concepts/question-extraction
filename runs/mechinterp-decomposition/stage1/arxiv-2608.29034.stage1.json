@@ -1,0 +1,83 @@
+{
+  "paper_doi": "arXiv:2608.29034",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpretability methods and their findings stand in isolation, so the paper asks what underlying representational structure in language models could explain all of them together.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can additive analogies, linear probes, sparse autoencoders and activation patching all be derived from, and constructed using, a tensor product representation approximation of model hidden states?",
+      "answer": "Mathematically, each method follows from filler-role binding and unbinding operations. Methods constructed from one fitted approximation performed comparably to standard versions on toy sequence models and several LLMs and embedding models, though constructed sparse autoencoders reconstructed slightly worse.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "recurrent sequence models",
+        "fixed subject-verb-object sentences",
+        "Qwen3-8B, OLMo2-13B, GPT-OSS-20B",
+        "embedding models"
+      ],
+      "evidence_anchor": "Sections 4-7 (Figures 3-6, Table 1); Appendices D, E",
+      "suggested_open_questions": [
+        "What underlying structure of neural representations could unify the findings of different interpretability methods?",
+        "Can interpretability methods be derived from a single structural hypothesis?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can hidden states of recurrent sequence models and of language and embedding models on fixed subject-verb-object sentences be approximated by tensor product representations of filler-role bindings?",
+      "answer": "Yes. Averaged over RNN, GRU and LSTM sequence models, approximations reached near-perfect substitution accuracy and R² about 0.94; embedding models exceeded R² 0.90 and LLM period-token representations exceeded 0.60, fitting less well.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "digit sequences of length 6",
+        "subject-verb-object template sentences",
+        "manually specified filler-role structure"
+      ],
+      "evidence_anchor": "Section 3; Appendices F.3, G.2",
+      "suggested_open_questions": [
+        "Do neural networks represent compositional structure as filler-role bindings?",
+        "What representational structure do language models use to encode concepts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do tensor product representation approximations hold for domains with more variable structure than fixed-length digit sequences and fixed subject-verb-object sentences?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 3"
+    },
+    {
+      "question": "Can the tensor product account unify additional interpretability methods and tasks beyond analogies, probes, sparse autoencoders and activation patching?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9"
+    },
+    {
+      "question": "Can tensor product representations account for complex, varying structures such as syntax trees in language model representations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can additive analogies, linear probes, sparse autoencoders and activation patching all be derived from, and constructed using, a tensor product representation approximation of model hidden states?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can hidden states of recurrent sequence models and of language and embedding models on fixed subject-verb-object sentences be approximated by tensor product representations of filler-role bindings?",
+      "status": "corrected",
+      "original_answer": "Yes. Approximations reproduced recurrent-network encodings with near-perfect substitution accuracy and R² around 0.94, and reached R² above 0.90 for embedding models and above 0.60 for LLM period-token representations, with LLMs fitting less well.",
+      "reason": "The 99.97% substitution accuracy and 0.94 R² are averages over all six sequence conditions (RNN, GRU and LSTM on copy and reverse), not RNN encodings alone."
+    }
+  ]
+}

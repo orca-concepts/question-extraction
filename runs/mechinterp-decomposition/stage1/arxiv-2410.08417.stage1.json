@@ -1,0 +1,113 @@
+{
+  "paper_doi": "arXiv:2410.08417",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Current interpretability methods extract features from activations but cannot explain how MLP weights construct those features, because element-wise nonlinearities obscure the computation, so weight-based interpretability of MLPs is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can bilinear MLP weights be decomposed by eigendecomposition into interpretable low-rank components, without using input data, in image classifiers?",
+      "answer": "In MNIST and Fashion-MNIST models, top eigenvectors are often interpretable, consistent across runs, and a few suffice for accuracy. Regularization yields cleaner features; in one binary MNIST task, the weights alone revealed the labeling function.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "bilinear MLPs",
+        "MNIST",
+        "Fashion-MNIST",
+        "shallow feedforward networks"
+      ],
+      "evidence_anchor": "Section 4.1-4.3, Figures 2-6",
+      "suggested_open_questions": [
+        "How can MLP computation be understood directly from model weights?",
+        "Can inherently interpretable architectures replace standard MLPs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can adversarial input perturbations be constructed directly from the weight eigenvectors of a bilinear MLP without training or forward passes?",
+      "answer": "Masks built from pseudoinverses of top eigenvectors reduce accuracy and cause misclassification as the target digit more than random baselines, even with noise regularization. Overfitting patterns found in eigenvectors of unregularized models can also be exploited by hand-built masks.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "MNIST",
+        "bilinear MLP",
+        "single-layer model"
+      ],
+      "evidence_anchor": "Section 4.4, Figure 7",
+      "suggested_open_questions": [
+        "Can weight-based analysis yield useful causal interventions or attacks on models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder feature interactions through a bilinear MLP in a small transformer be traced as low-rank circuits directly from the weights?",
+      "answer": "In bilinear transformers trained on TinyStories and FineWeb, most SAE output features are well approximated by their top two eigenvectors, especially at large activations. One cherry-picked negation circuit flips next-token sentiment and is explained by its top eigenvectors.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "bilinear transformers",
+        "TinyStories",
+        "FineWeb",
+        "SAE features",
+        "layers at about 2/3 depth"
+      ],
+      "evidence_anchor": "Section 5.1-5.2, Figures 8-9",
+      "suggested_open_questions": [
+        "How can circuits be identified faithfully from model weights in language models?",
+        "How do MLP layers compute features from other features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse dictionary learning applied to the bilinear tensor relax the orthogonality constraint of eigenvectors and yield more interpretable features from model weights for high-rank spectra?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Can meaningful output directions for weight-based decomposition be obtained in deep models without depending on an input dataset?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Are eigenvectors of bilinear MLP interaction matrices monosemantic?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Can bounds on a layer's outputs be proven by quantifying the weights not captured in a circuit's interactions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Implications"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can bilinear MLP weights be decomposed by eigendecomposition into interpretable low-rank components, without using input data, in image classifiers?",
+      "status": "corrected",
+      "original_answer": "In MNIST and Fashion-MNIST models, top eigenvectors are interpretable (digit strokes, localized edge detectors), consistent across runs, and a few suffice for accuracy. Regularization yields cleaner features, and the method recovered a ground-truth labeling function from weights alone.",
+      "reason": "The paper says top eigenvectors are 'often' interpretable, and the ground-truth recovery was shown for a single binary MNIST task, not generally."
+    },
+    {
+      "question": "Can adversarial input perturbations be constructed directly from the weight eigenvectors of a bilinear MLP without training or forward passes?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder feature interactions through a bilinear MLP in a small transformer be traced as low-rank circuits directly from the weights?",
+      "status": "corrected",
+      "original_answer": "In bilinear transformers (TinyStories and FineWeb), many SAE output features are well approximated by one or two eigenvectors, especially at large activations. One cherry-picked negation circuit flips next-token sentiment and is explained by its top eigenvectors.",
+      "reason": "The paper reports average correlation of only about 0.65 for one eigenvector and high correlation (>0.75) for most features only with two eigenvectors."
+    }
+  ]
+}

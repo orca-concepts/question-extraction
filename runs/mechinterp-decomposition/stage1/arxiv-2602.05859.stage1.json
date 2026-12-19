@@ -1,0 +1,145 @@
+{
+  "paper_doi": "arXiv:2602.05859",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Interpretability of diffusion language models remains limited, so tailored mechanistic interpretability tools, such as sparse autoencoders adapted from autoregressive LLMs, are needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can Top-K sparse autoencoders trained on the residual stream of diffusion language models (Dream-7B, LLaDA-8B) reconstruct activations faithfully under sparsity budgets and yield interpretable features?",
+      "answer": "Yes. Sparse autoencoders trained on masked or unmasked positions show favorable sparsity-fidelity trade-offs at six layers in both models, and automated interpretation yields explanations with interpretability scores. Interpretability evidence is only briefly summarized.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Dream-7B",
+        "LLaDA-8B",
+        "Top-K SAEs, 16K width",
+        "residual stream, six layers"
+      ],
+      "evidence_anchor": "Sections 3.1-3.3, Figure 3, Appendices C-E",
+      "suggested_open_questions": [
+        "How can sparse autoencoder-based interpretability be extended to non-autoregressive language models?",
+        "How well do sparse autoencoders faithfully decompose model activations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does splicing a sparse autoencoder into early layers of a diffusion language model reduce masked-token cross-entropy loss, unlike in autoregressive LLMs?",
+      "answer": "In Dream and LLaDA, early-layer insertion at low L0 gave negative loss change (lower cross-entropy), whereas the Qwen autoregressive baseline showed increased loss, with the effect absent or much weaker. No explanation is tested.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Dream-7B",
+        "LLaDA-8B",
+        "Qwen-2.5-7B baseline",
+        "shallow layers, small L0"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 3, Appendix C",
+      "suggested_open_questions": [
+        "Why does sparse autoencoder insertion sometimes improve model loss?",
+        "How do diffusion and autoregressive language models differ in internal representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering with sparse autoencoder features at every denoising step of a diffusion language model outperform single-pass steering of autoregressive LLMs on concept and fluency scores?",
+      "answer": "Diffusion-time steering often scored higher than autoregressive steering, typically 2-10 times higher in deep layers, with the best scores in the deepest layers. Results are mixed in some shallow and middle layers, and the settings are matched only for steering strength and length.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Dream-7B",
+        "LLaDA-8B",
+        "vs Qwen-2.5-7B and LLaMA-3-8B",
+        "L0=80",
+        "30 denoising steps"
+      ],
+      "evidence_anchor": "Section 4, Table 2, Appendix G",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be used to steer model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder feature dynamics differ across remasking orders in a diffusion language model, and do they track task accuracy on GSM8K?",
+      "answer": "On Dream-7B with 800 GSM8K questions, random-order decoding (8% accuracy) showed smaller step-to-step feature changes than confidence-based orders (56-59%), which showed early turnover then stabilization and deep-layer drift after decoding. The link to accuracy is conjectured, not tested causally.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Dream-7B",
+        "GSM8K, 800 questions",
+        "128 denoising steps",
+        "three remasking orders"
+      ],
+      "evidence_anchor": "Section 5, Figures 4-5, Appendix H",
+      "suggested_open_questions": [
+        "How can interpretability tools inform decoding-order design in diffusion language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained on a base diffusion language model transfer to its instruction-tuned version without loss of reconstruction and functional fidelity?",
+      "answer": "On Dream-7B, base-trained SAEs in the instruction-tuned model gave nearly identical loss change to instruction-tuned SAEs at layers 1-23. On instruction rollouts they stayed reusable at shallow and middle layers, but at layer 27 the base SAE induced a much larger loss increase.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Dream-7B Base vs Instruct",
+        "Mask-SAE",
+        "layers 1-27"
+      ],
+      "evidence_anchor": "Section 6, Figure 6, Appendix I",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features persist through fine-tuning and post-training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do sparse autoencoder-based interpretability results hold for additional and larger diffusion language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Can sparse autoencoder feature dynamics be used to design better decoding orders for diffusion language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can Top-K sparse autoencoders trained on the residual stream of diffusion language models (Dream-7B, LLaDA-8B) reconstruct activations faithfully under sparsity budgets and yield interpretable features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does splicing a sparse autoencoder into early layers of a diffusion language model reduce masked-token cross-entropy loss, unlike in autoregressive LLMs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does steering with sparse autoencoder features at every denoising step of a diffusion language model outperform single-pass steering of autoregressive LLMs on concept and fluency scores?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder feature dynamics differ across remasking orders in a diffusion language model, and do they track task accuracy on GSM8K?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoders trained on a base diffusion language model transfer to its instruction-tuned version without loss of reconstruction and functional fidelity?",
+      "status": "corrected",
+      "original_answer": "On Dream-7B, base-trained and instruction-tuned-trained autoencoders behaved nearly identically in the instruction-tuned model at layers 1-23, including on instruction rollouts. At the deepest layer (27) the base-trained one performed worse.",
+      "reason": "The answer overstates the rollout result, which the paper supports only for shallow and middle layers, and it does not state that the comparison is of loss change, not reconstruction."
+    }
+  ]
+}

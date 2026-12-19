@@ -1,0 +1,133 @@
+{
+  "paper_doi": "arXiv:2506.19382",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders trained without supervision offer no guarantee of isolating target concepts into single monosemantic features, and no metric exists to measure this, which limits reliable interpretation, detection and steering of LLM behavior.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training sparse autoencoders with a concept-label conditioning loss yield more monosemantic, better-localized concept features in LLM activations than unsupervised sparse autoencoders?",
+      "answer": "Yes. On Llama-3-8B activations for toxicity, Shakespearean style and privacy labels, the conditioned autoencoder roughly doubles average monosemanticity scores (0.27 to 0.52) and has a 100% match between its most informative feature and the assigned one. It also separates concept presence from absence better.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3-8B-base",
+        "toxicity, Shakespeare and privacy datasets",
+        "residual stream activations"
+      ],
+      "evidence_anchor": "Sec. 5.2, 5.3; Fig. 3, 4; Table 1",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be made to reliably isolate target concepts in single features?",
+        "How can the quality of SAE features be improved for interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the monosemanticity of latent features for a labeled concept be quantified with a classifier-based score covering feature capacity, local disentanglement and global disentanglement?",
+      "answer": "The paper proposes a score built on tree classifiers that measures a feature's capacity and how much the concept is isolated within it. It shows that a pretrained and a vanilla SAE score low, as they spread concepts over many features.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "sparse autoencoder latent features",
+        "labeled binary concepts"
+      ],
+      "evidence_anchor": "Sec. 3; Fig. 1; Sec. 5.2",
+      "suggested_open_questions": [
+        "How can monosemanticity of learned features be measured and compared across SAEs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering an LLM with decoder directions from a concept-conditioned sparse autoencoder outperform existing steering methods for toxicity, style and privacy while preserving text quality?",
+      "answer": "Mostly yes. The conditioned autoencoder reached the highest or equal success rate across datasets, with modest gains over some methods. The paper says it exceeds most existing steering methods while preserving fluency and coherence.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3-8B-base",
+        "toxicity, Shakespeare, mixed and privacy steering",
+        "LLM-judge evaluation"
+      ],
+      "evidence_anchor": "Sec. 5.4; Table 3",
+      "suggested_open_questions": [
+        "How can LLM behavior be steered precisely with minimal quality degradation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can concept-conditioning be applied post hoc to a pretrained sparse autoencoder to raise monosemanticity without losing general reconstruction and benchmark performance?",
+      "answer": "Yes, with a cost. Fine-tuning pretrained autoencoders with the conditioning loss gave higher monosemanticity than conditioning from the start, but reconstruction got worse, most clearly for privacy. The method also matched vanilla SAEs on a standard benchmark.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "pretrained SAEs",
+        "Shakespeare, toxicity and privacy datasets"
+      ],
+      "evidence_anchor": "Sec. 5.2; Table 2; App. G, H",
+      "suggested_open_questions": [
+        "Can existing SAEs be improved without retraining from scratch?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can synthetic or semi-automatic annotation reduce the manual labeling effort needed to supervise many concepts in sparse autoencoder training?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 6, Limitations and Future Work"
+    },
+    {
+      "question": "Do hierarchical or structured latent representations, such as Matryoshka sparse autoencoders, give more flexible concept modeling and sharper feature boundaries?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 6, Limitations and Future Work"
+    },
+    {
+      "question": "Would a global disentanglement loss that decorrelates latent features improve orthogonality and reduce redundancy in sparse autoencoder latent spaces?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 6, Limitations and Future Work"
+    },
+    {
+      "question": "Can adaptive or data-dependent weighting of the conditioning loss improve the trade-off between reconstruction fidelity and semantic isolation?",
+      "kind": "implementation",
+      "evidence_anchor": "Sec. 6, Limitations and Future Work"
+    },
+    {
+      "question": "Would decomposing a complex concept such as toxicity into sub-concepts like hate speech or profanity increase monosemanticity?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training sparse autoencoders with a concept-label conditioning loss yield more monosemantic, better-localized concept features in LLM activations than unsupervised sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the monosemanticity of latent features for a labeled concept be quantified with a classifier-based score covering feature capacity, local disentanglement and global disentanglement?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does steering an LLM with decoder directions from a concept-conditioned sparse autoencoder outperform existing steering methods for toxicity, style and privacy while preserving text quality?",
+      "status": "corrected",
+      "original_answer": "Yes. The conditioned autoencoder achieved the highest or equal success rate on all tasks and was preferred in pairwise LLM-judge comparisons against model arithmetic, PreADD, in-context vectors, difference vectors and vanilla SAE steering, though success-rate gains were sometimes modest.",
+      "reason": "The answer states a clean 'yes' on all tasks and all methods, but the paper hedges that success-rate gains are sometimes modest and that the method exceeds most, not all, existing steering methods."
+    },
+    {
+      "question": "Can concept-conditioning be applied post hoc to a pretrained sparse autoencoder to raise monosemanticity without losing general reconstruction and benchmark performance?",
+      "status": "corrected",
+      "original_answer": "Yes. Fine-tuning pretrained autoencoders with the conditioning loss gave higher monosemanticity scores than conditioning from the start, with slightly worse reconstruction metrics. The conditioned autoencoder also matched vanilla SAEs on a standard SAE benchmark.",
+      "reason": "The paper reports only that reconstruction metrics were worse, and the privacy drop (CE 0.991 to 0.897) is not 'slight', so the answer should not call the cost slight."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "paper_doi": "arXiv:2612.08557",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Pretrained 3D multimodal foundation models are opaque, and conventional sparse autoencoders are discovery-oriented, with no way to ensure that predefined shape-part concepts are represented in their latent directions.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder on a 3D multimodal point-cloud foundation model be trained so its latent directions represent predefined shape-part concepts, more class-specific than those of a reconstruction-only SAE?",
+      "answer": "Training with part-removal pairs and a loss concentrating activation change in few latents gave much lower label entropy than a standard SAE. Human audits and part-removal tests supported alignment with target parts; effects were shown mostly on Point-Bind, with qualitative results on ULIP and ShapeLLM.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "3D multimodal foundation models",
+        "ShapeNetPart, 14 classes and 20 parts",
+        "mainly Point-Bind",
+        "ULIP and ShapeLLM qualitatively"
+      ],
+      "evidence_anchor": "Sections 4.2-4.4, Tables 1-2, Figures 2-5",
+      "suggested_open_questions": [
+        "How can sparse autoencoder latents be steered to represent predefined concepts?",
+        "How can concept-level interpretation be applied to 3D and other non-language foundation models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder latents tied to shape-part concepts serve as a concept bottleneck for point-cloud classification with Point-Bind, matching a text-embedding concept layer?",
+      "answer": "Manual inspection matched 17 of 20 target parts to latent directions, covering 13 of 14 classes. On those 13 classes, accuracy was 0.839 (rule-based) and 0.973 (MLP), versus 0.845 and 0.951 for the embedding baseline.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Point-Bind",
+        "ShapeNetPart, 13 covered classes"
+      ],
+      "evidence_anchor": "Section 5, Table 3",
+      "suggested_open_questions": [
+        "How can interpretable concept representations be used for downstream prediction in 3D models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder on a 3D multimodal point-cloud foundation model be trained so its latent directions represent predefined shape-part concepts, more class-specific than those of a reconstruction-only SAE?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder latents tied to shape-part concepts serve as a concept bottleneck for point-cloud classification with Point-Bind, matching a text-embedding concept layer?",
+      "status": "corrected",
+      "original_answer": "Of 20 target parts, 17 were identified in latent directions, covering 13 of 14 classes. Classification on these gave 0.839 accuracy with a rule-based head and 0.973 with an MLP, comparable to or above the embedding-based baseline (0.845, 0.951).",
+      "reason": "The answer omits that classification covered only the 13 classes with identified concepts and that the concept-to-latent matching relied on manual inspection."
+    }
+  ]
+}

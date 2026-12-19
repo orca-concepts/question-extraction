@@ -1,0 +1,121 @@
+{
+  "paper_doi": "arXiv:2611.00606",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "First-order attribution graphs between TopK sparse autoencoders keep the original feature selection and so miss features that enter or leave after an intervention, which makes their coefficient predictions inaccurate.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding predicted encoder-score changes to every downstream feature and re-applying TopK predict post-ablation coefficients better than a standard first-order attribution graph, in TopK SAEs on Pythia?",
+      "answer": "Yes, on the public Pythia-70M layer 3–4 pair at zero ablation, median relative error fell from 0.739 to 0.121; the method is exact where the block is affine. The gain shrinks with many features ablated together and reverses at all 16 selected features.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs",
+        "Pythia-70M and Pythia-160M",
+        "single-feature ablation and scaling",
+        "adjacent-layer SAE pairs"
+      ],
+      "evidence_anchor": "Section 4 (Theorems 1-2, error table, control, integrated gradients and softmax corrections, timing, multi-feature ablation)",
+      "suggested_open_questions": [
+        "How can attribution graphs over SAE features be made more accurate?",
+        "How faithfully do first-order approximations predict the effects of interventions on SAE features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How often does zeroing one upstream feature change which features a TopK sparse autoencoder selects at the next layer, in public Pythia SAE pairs?",
+      "answer": "In 0.74 to 0.89 of cases across five public pairs. Over zero ablations that change the selection, entering and leaving features carry a mean 0.73 to 0.84 of the squared coefficient change, and milder scalings change the selection less often.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "five public TopK SAE pairs",
+        "Pythia-70M and Pythia-160M",
+        "zero ablation and scaling factors"
+      ],
+      "evidence_anchor": "Section 3, Figure 2",
+      "suggested_open_questions": [
+        "How stable is the set of active SAE features under causal interventions?",
+        "Are SAE feature activations discrete enough to undermine linear causal analysis?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do more accurate predicted SAE coefficients after a feature ablation predict the change in model output on subject-verb agreement better, in Pythia-70M layers 3 and 4?",
+      "answer": "No: patched into the model, the re-selecting graph's coefficients had mean absolute logit-difference error 0.285 against 0.146 for the standard graph, and worse than predicting no change (0.237). Decoded entering and leaving features overshoot the model's own activation change.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-70M",
+        "one public SAE pair at layers 3 and 4",
+        "subject-verb agreement task"
+      ],
+      "evidence_anchor": "Section 5, Appendix F",
+      "suggested_open_questions": [
+        "Do SAE-based attribution graphs faithfully predict model behavior?",
+        "Does better coefficient prediction yield more faithful circuits?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How much of a TopK SAE attribution graph transfers between SAEs trained with different seeds through sparse combinations of features, and where is the lost part?",
+      "answer": "Between seeds, sparse maps reconstruct 0.57 of the whole graph (0.22 for one-to-one matching). On the source's selected features with the target unmasked, the score is 0.85; masking the target to its own selected features drops it to 0.47, with the loss lying on features just below the cutoff.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs trained on Pythia-70M layers 3 and 4",
+        "8 training runs",
+        "different seeds and data orders"
+      ],
+      "evidence_anchor": "Section 6, Theorem 3, Appendix C",
+      "suggested_open_questions": [
+        "How consistent are SAE features and their circuits across training seeds?",
+        "How can SAEs from different training runs be compared?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do more accurate predictions of SAE coefficients after an intervention lead to the selection of more faithful circuits?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding predicted encoder-score changes to every downstream feature and re-applying TopK predict post-ablation coefficients better than a standard first-order attribution graph, in TopK SAEs on Pythia?",
+      "status": "corrected",
+      "original_answer": "Yes: on the public Pythia-70M layer 3–4 pair, median relative error after zeroing one feature fell from 0.739 to 0.121, and the method is exact where the block is affine. The gain shrinks when many features are ablated together.",
+      "reason": "The answer understates the multi-feature result: on the public pair the margin graph is worse than the standard graph when all 16 selected features are ablated, and the 0.739 to 0.121 figure holds only at the zero ablation."
+    },
+    {
+      "question": "How often does zeroing one upstream feature change which features a TopK sparse autoencoder selects at the next layer, in public Pythia SAE pairs?",
+      "status": "corrected",
+      "original_answer": "In 0.74 to 0.89 of cases across five public pairs. Entering and leaving features carry most of the coefficient change (about 0.73–0.84 of its squared norm), and milder scalings change the selection less often.",
+      "reason": "The 0.73–0.84 share is a mean taken only over zero ablations that change the selection, a condition the answer drops."
+    },
+    {
+      "question": "Do more accurate predicted SAE coefficients after a feature ablation predict the change in model output on subject-verb agreement better, in Pythia-70M layers 3 and 4?",
+      "status": "faithful"
+    },
+    {
+      "question": "How much of a TopK SAE attribution graph transfers between SAEs trained with different seeds through sparse combinations of features, and where is the lost part?",
+      "status": "corrected",
+      "original_answer": "Sparse maps reconstruct 0.57 of the whole graph between seeds (0.22 for one-to-one matching). Masking to the target's selected features drops the score from 0.85 to 0.47, and the loss lies on features just below the cutoff.",
+      "reason": "The 0.85 score is measured on the source's selected features with the target unmasked, a scope the answer does not state, so the 0.85 to 0.47 drop reads as if it applied to the whole graph."
+    }
+  ]
+}

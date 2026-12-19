@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2603.19460",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Large language models are opaque and have anisotropic, superposed latent representations, so the authors want interpretability enforced as a geometric constraint during training rather than recovered post hoc.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training with differentiable geometric regularizers (an isotropy loss and an attention-rank loss) improve isotropy and linear-probe decodability in fine-tuned LLMs, and does the effect depend on model scale?",
+      "answer": "In Llama-3-8B the regularizers reduced cone concentration and raised IsoScore and probe efficiency. In Gemma-3-1B they worsened isotropy, which the authors attribute to a scale floor from superposition. Effects are mixed in other models, with four seeds.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-3 1B, 4B, 12B",
+        "Llama-3-8B",
+        "fine-tuning on C4 (10B tokens)"
+      ],
+      "evidence_anchor": "Sections 4.2.1, 4.2.3, Figures 2 and 4",
+      "suggested_open_questions": [
+        "Can training-time constraints make LLM representations more interpretable?",
+        "How does superposition interact with model scale and representation geometry?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does geometric regularization preserve MMLU accuracy relative to a weight-decay control when fine-tuning Gemma-3 and Llama-3-8B models?",
+      "answer": "The paper reports matched or higher MMLU accuracy than control in three of four models (Gemma-3-1B, 4B, Llama-3-8B), though its scale-floor section also describes Gemma-3-1B performance deterioration. Gemma-3-12B declined slightly.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-3 1B, 4B, 12B",
+        "Llama-3-8B",
+        "MMLU"
+      ],
+      "evidence_anchor": "Section 4.2.2, Figure 3, Section 4.2.4, Section 5.2",
+      "suggested_open_questions": [
+        "What is the performance cost of interpretability-oriented regularization in LLMs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does geometric regularization reduce stereotype bias (CrowS-Pairs) and improve output stability under paraphrase (TruthfulQA) in fine-tuned LLMs?",
+      "answer": "Gemma-3-12B showed a small significant stereotype-rate reduction versus baseline, not versus the weight-decay control. Gemma-3-4B showed more stable TruthfulQA examples under perturbation; the bias table shows no significant change for Gemma-3-1B or 4B.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-3 family",
+        "CrowS-Pairs",
+        "TruthfulQA"
+      ],
+      "evidence_anchor": "Sections 4.2.4, 4.2.5, Table 1",
+      "suggested_open_questions": [
+        "Can geometric structure of representations be used to mitigate social bias in LLMs?",
+        "How robust are LLM outputs to input perturbations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the clustering of token representations in a Transformer be formalized with Kakeya-inspired geometric measure theory so that sticky representations decompose into low-interference, probe-recoverable components?",
+      "answer": "The paper defines token trajectories, tubes and two axioms, and states a theorem that K-sticky representations decompose into near-orthogonal grains with Lipschitz-bounded robustness and low-interference probes, assuming stickiness holds for all contexts and layers. Experiments support this only partly.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "Transformer residual stream",
+        "layer-wise representation fields"
+      ],
+      "evidence_anchor": "Sections 2.1-2.3, Appendix D",
+      "suggested_open_questions": [
+        "What mathematical frameworks can describe the geometry of LLM latent spaces?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do geometric regularizers reduce bias under broader bias evaluations beyond CrowS-Pairs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Conclusion"
+    },
+    {
+      "question": "Can manifold-aware and scale-aware regularizers avoid the accuracy cost seen in the largest models, where convex constraints may conflict with non-linear manifolds?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 5.4 and 6"
+    },
+    {
+      "question": "How can interpretability methods cope with isotropic geometry that is not consistently aligned across training seeds?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.3"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training with differentiable geometric regularizers (an isotropy loss and an attention-rank loss) improve isotropy and linear-probe decodability in fine-tuned LLMs, and does the effect depend on model scale?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does geometric regularization preserve MMLU accuracy relative to a weight-decay control when fine-tuning Gemma-3 and Llama-3-8B models?",
+      "status": "corrected",
+      "original_answer": "It matched or exceeded control MMLU accuracy in three of four models (Gemma-3-1B, Gemma-3-4B, Llama-3-8B). Gemma-3-12B showed a modest accuracy decline.",
+      "reason": "The answer omits that the paper's own scale-floor section reports performance deterioration for Gemma-3-1B, which conflicts with the matched-accuracy claim for that model."
+    },
+    {
+      "question": "Does geometric regularization reduce stereotype bias (CrowS-Pairs) and improve output stability under paraphrase (TruthfulQA) in fine-tuned LLMs?",
+      "status": "corrected",
+      "original_answer": "Gemma-3-12B showed a small but significant reduction in stereotype rate versus baseline, but not versus the weight-decay control. Gemma-3-4B showed more stable TruthfulQA examples under perturbation; other models showed no significant bias change.",
+      "reason": "Llama-3-8B does not appear in the CrowS-Pairs table, so the claim of no significant bias change for other models is unsupported for it."
+    },
+    {
+      "question": "Can the clustering of token representations in a Transformer be formalized with Kakeya-inspired geometric measure theory so that sticky representations decompose into low-interference, probe-recoverable components?",
+      "status": "corrected",
+      "original_answer": "The paper defines token trajectories, tubes and two axioms, and proves that sticky representations decompose into nearly orthogonal grains with Lipschitz-bounded robustness and low-interference linear probes. This is an argument supported only partly by experiments.",
+      "reason": "The answer drops the theorem's condition that stickiness must hold for all contexts and layers."
+    }
+  ]
+}

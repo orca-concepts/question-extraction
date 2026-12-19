@@ -1,0 +1,124 @@
+{
+  "paper_doi": "arXiv:2410.14670",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders leave unexplained variance (dark matter) that may not vanish with scaling, and the paper aims to understand the structure of this error vector to learn about SAE failures, scaling dynamics and activation distributions.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How much of the sparse autoencoder reconstruction error vector and its norm can be linearly predicted from the original activation, in Gemma 2 and Llama 3.1 language models?",
+      "answer": "A large share is linearly predictable: about 70–95% of the variance in error norm and roughly 15–72% of the error vector, depending on SAE width, sparsity, layer and model. Wider, denser SAEs have less predictable error vectors.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B and 9B",
+        "Llama 3.1 8B",
+        "Gemma Scope and Llama Scope SAEs",
+        "TopK and JumpReLU SAEs"
+      ],
+      "evidence_anchor": "Section 4.1-4.3, Figure 2, Figure 3",
+      "suggested_open_questions": [
+        "What is the structure of SAE reconstruction error and why do SAEs fail to explain activations?",
+        "Will scaling SAEs eliminate unexplained variance?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the per-token reconstruction error norm of a larger sparse autoencoder be predicted from that of a smaller one on Gemma 2 9B layer 20?",
+      "answer": "Yes. A scalar multiple of a smaller SAE's per-token error norm predicts a larger SAE's error norm with high R², though accuracy falls as the SAEs' widths grow further apart. Larger SAEs mostly struggle on the same contexts as smaller ones.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 9B layer 20",
+        "Gemma Scope SAEs with L0 near 60"
+      ],
+      "evidence_anchor": "Section 4.4, Figures 4-5",
+      "suggested_open_questions": [
+        "How do SAE reconstruction errors scale with dictionary size?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the part of SAE error that is not linearly predictable from the activation differ qualitatively from the linearly predictable part, in terms of norm predictability, learnability and downstream loss?",
+      "answer": "In one Gemma 9B layer 20 SAE, nonlinear error gave an SAE about 5 points higher unexplained variance and less interpretable latents. Both error components raised cross-entropy loss roughly in proportion to their size, for the most part.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 9B layer 20",
+        "16k-width SAE with L0 near 60",
+        "Gemma 2 and Llama 3.1 for norm test"
+      ],
+      "evidence_anchor": "Section 5.1-5.3, Figures 6-8",
+      "suggested_open_questions": [
+        "What components of model activations are SAEs fundamentally unable to learn?",
+        "Does the linear representation hypothesis fully describe model activations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can inference-time gradient pursuit, or linear prediction from earlier-layer SAE outputs, reduce nonlinear SAE error in Gemma 2 9B layer 20?",
+      "answer": "Gradient pursuit lowers total unexplained variance by 3–5% but leaves nonlinear error almost unchanged. Earlier-component SAE outputs explain about 4–14% of nonlinear error but only about 6–10% of total SAE error.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma 2 9B layer 20",
+        "Gemma Scope SAEs with L0 near 60"
+      ],
+      "evidence_anchor": "Section 6.1-6.2, Figure 9",
+      "suggested_open_questions": [
+        "How can SAE reconstruction error be reduced beyond scaling?",
+        "How can SAE error be handled in circuit analysis?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can architectural changes such as low-rank dense side channels reduce the linearly predictable error that sparse autoencoders resist learning?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Can alternative penalties to sparsity or new dictionary-learning methods explain more model behavior than scaling sparse autoencoders alone?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Can small-scale sparse autoencoder error trends be used to forecast scaling behavior of new SAE architectures?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How much of the sparse autoencoder reconstruction error vector and its norm can be linearly predicted from the original activation, in Gemma 2 and Llama 3.1 language models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the per-token reconstruction error norm of a larger sparse autoencoder be predicted from that of a smaller one on Gemma 2 9B layer 20?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the part of SAE error that is not linearly predictable from the activation differ qualitatively from the linearly predictable part, in terms of norm predictability, learnability and downstream loss?",
+      "status": "corrected",
+      "original_answer": "Nonlinear error has a less predictable norm, and SAEs trained on it reach about 5 points higher unexplained variance and give latents about 5% less interpretable. Both components raise cross-entropy loss roughly in proportion to their size.",
+      "reason": "The learnability and interpretability comparisons come from a single SAE, and the paper says the loss proportionality holds only 'for the most part', with a possibly slightly higher contribution from the linear component."
+    },
+    {
+      "question": "Can inference-time gradient pursuit, or linear prediction from earlier-layer SAE outputs, reduce nonlinear SAE error in Gemma 2 9B layer 20?",
+      "status": "faithful"
+    }
+  ]
+}

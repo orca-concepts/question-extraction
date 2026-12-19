@@ -1,0 +1,145 @@
+{
+  "paper_doi": "arXiv:2503.01824",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper asks how distributed neural representations can be related back to human-interpretable concepts, given that networks appear to encode features in superposition.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Under what conditions can sparse coding recover the true sparse latent features from linearly superposed neural activations with fewer dimensions than features?",
+      "answer": "Argued from compressed sensing theory: recovery up to permutation and scaling is possible with high probability when dimensionality exceeds roughly K log(N/K), for at most K active latents. Plain sparse autoencoders are argued to fall short of optimal recovery.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse latent variables",
+        "linear superposition",
+        "compressed sensing theory"
+      ],
+      "evidence_anchor": "Section 5.2 (Eqs. 6-9, Fig. 4); Section 4",
+      "suggested_open_questions": [
+        "How can interpretable features be extracted from neural network activations?",
+        "How well do sparse dictionary learning methods recover true features at scale?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why would neural networks trained for classification represent latent data-generating features linearly, despite nonlinear architectures?",
+      "answer": "Argued via identifiability theory: if the encoder and a linear classifier globally minimize cross-entropy under a cluster-centric data-generating process, the map from latents to representations is linear. This assumes dense hyperspherical latents and matched dimensionality.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "supervised classification",
+        "continuous encoder with linear classifier",
+        "global optimum assumed"
+      ],
+      "evidence_anchor": "Section 5.1, Theorem 1 and limitations",
+      "suggested_open_questions": [
+        "Why do neural networks learn linear feature representations?",
+        "Do neural networks learn the latent variables underlying the world?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the embedding of an image containing two objects approximately the sum of the embeddings of images of each object alone, in a vision transformer?",
+      "answer": "In a ViT-B/16 on a handful of generated and natural image examples, summed embeddings were significantly more similar to the combined-image embedding than baseline in representation space (p<1e-5), but not in pixel space.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ViT-B/16",
+        "about 10 image examples",
+        "GPT-4 generated and natural images"
+      ],
+      "evidence_anchor": "Figure 1 and caption",
+      "suggested_open_questions": [
+        "Is the linear representation hypothesis empirically supported in neural networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a permutation-invariant interpretability measure assess whether sparse coding recovered true features when ground-truth features are unknown?",
+      "answer": "Argued that, if true features are more interpretable than their mixtures, average interpretability is unchanged by permutations but almost all other linear mixings lower it, so it can serve as a proxy. Pairwise human similarity judgments are argued insufficient because they are context-dependent.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "real data without ground-truth features",
+        "per-unit interpretability scores"
+      ],
+      "evidence_anchor": "Section 5.3 (Eqs. 10-12) and its limitations",
+      "suggested_open_questions": [
+        "How can interpretability of learned features be measured quantitatively?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can distributed representations encode multiple objects and their attributes (e.g. a blue triangle and a red square) without simply summing feature vectors and losing relational information?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Conclusion"
+    },
+    {
+      "question": "Which sparse coding algorithms can scale to tens of millions of features while closing the amortization gap of simple sparse autoencoders?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.2 limitations; Section 6"
+    },
+    {
+      "question": "How do sparse coding methods perform when model inputs are shifted away from the training distribution?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.2 limitations"
+    },
+    {
+      "question": "Can contextualized similarity metrics yield interpretability scores that account for context-dependent human judgments?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.3 limitations"
+    },
+    {
+      "question": "Does linear identifiability of latent features extend to latent variables with non-Euclidean geometry or discrete structure?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.1 limitations; Section 6"
+    },
+    {
+      "question": "Can identifiability results be extended to representations with fewer dimensions than latent variables, and to manifold-valued or anisotropic latents?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.1 limitations; Section 6"
+    },
+    {
+      "question": "Why are population codes prevalent in motor control but less frequent in visual areas of the brain?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Under what conditions can sparse coding recover the true sparse latent features from linearly superposed neural activations with fewer dimensions than features?",
+      "status": "corrected",
+      "original_answer": "Argued from compressed sensing theory: if representations are a linear map of sparse latents, recovery up to permutation and scaling is possible when dimensionality exceeds roughly K log(N/K). Plain sparse autoencoders are argued to fall short of optimal recovery.",
+      "reason": "The paper's recovery condition (Eq. 7) holds only with high probability and for at most K active latents, and both conditions were dropped."
+    },
+    {
+      "question": "Why would neural networks trained for classification represent latent data-generating features linearly, despite nonlinear architectures?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the embedding of an image containing two objects approximately the sum of the embeddings of images of each object alone, in a vision transformer?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a permutation-invariant interpretability measure assess whether sparse coding recovered true features when ground-truth features are unknown?",
+      "status": "corrected",
+      "original_answer": "Argued that, assuming true features are more interpretable than their linear mixtures, average per-unit interpretability is unchanged by permutations but lowered by other linear mixing, so it serves as a proxy. Pairwise human similarity judgments are argued insufficient because they are context-dependent.",
+      "reason": "The paper says almost all, not all, linear transformations reduce interpretability, so the answer overstates the result."
+    }
+  ]
+}

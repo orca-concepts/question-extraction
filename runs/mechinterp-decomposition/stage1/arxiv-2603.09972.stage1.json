@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2603.09972",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Superposition has mostly been studied in idealized sparse, uncorrelated settings, which cannot explain the semantic clusters and cyclical feature geometry observed in real language models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "When features are correlated, as in bag-of-words text data, can non-linear autoencoders use interference constructively rather than only filtering it, and does this account for semantic clusters and cyclic structure?",
+      "answer": "Yes. ReLU autoencoders on bag-of-words WikiText arrange features by co-activation, giving semantic clusters and circular month structure, especially under tight bottlenecks or weight decay. Constructive interference coexists with ReLU filtering, and in one tested model the 522 most frequent words were in linear superposition.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ReLU autoencoders with tied weights",
+        "bag-of-words WikiText-103, 10,000-word vocabulary",
+        "synthetic cyclic-covariance data"
+      ],
+      "evidence_anchor": "Sections 3.2 and 4; Figures 2-6",
+      "suggested_open_questions": [
+        "How are features geometrically arranged in superposition in neural network representations?",
+        "Why do language models show semantic clusters and cyclical feature structure?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Under what conditions does weight decay with a tight bottleneck favor low-rank constructive-interference solutions over unit-norm interference-filtering solutions in non-linear autoencoders?",
+      "answer": "By a norm argument, filtering solutions need squared weight norm near the number of features, whereas low-rank projection needs only the latent dimension. Weight decay with tight bottlenecks therefore biases non-linear models toward constructive interference.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "tied-weight autoencoders",
+        "approximately low-rank feature covariance"
+      ],
+      "evidence_anchor": "Section 3.1",
+      "suggested_open_questions": [
+        "How do training choices such as weight decay shape the geometry of learned features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can circles and maps in neural network representations arise without feature correlations in the data, through linearly decodable real-valued variables rather than superposition?",
+      "answer": "Yes. In modular addition and a US city relative-position task with uncorrelated inputs, linear probes recover coordinates and sine/cosine values. Ablating the orthogonal subspace preserves most accuracy, while ablating the value-coding directions destroys it.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "modular addition",
+        "relative position of US cities",
+        "small ReLU MLPs"
+      ],
+      "evidence_anchor": "Section 5; Table 1; Figure 7",
+      "suggested_open_questions": [
+        "How can feature manifolds be distinguished from geometry caused by superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a bag-of-words autoencoder setting on internet text provide realistic feature correlations with known ground-truth features for studying superposition?",
+      "answer": "The paper builds such a setting from binary bag-of-words vectors of WikiText-103 records, with a replication on OpenWebText. It yields richer covariance structure than earlier toy models while keeping known ground-truth features.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "WikiText-103",
+        "OpenWebText replication",
+        "ReLU and linear autoencoders"
+      ],
+      "evidence_anchor": "Section 2.2; Appendix E",
+      "suggested_open_questions": [
+        "How can superposition be studied in controlled settings with realistic data and known ground truth?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "When does constructive interference versus ReLU-based interference filtering dominate in non-linear autoencoders on correlated data?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Limitations and future work"
+    },
+    {
+      "question": "Can feature geometry caused by superposition be disentangled from value-coding feature manifolds in more complex, real-world settings?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, end of final subsection"
+    },
+    {
+      "question": "Do the findings extend to untied autoencoders and more realistic representation settings?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations and future work"
+    },
+    {
+      "question": "Can a bag-of-words superposition setting serve as a benchmark for evaluating sparse autoencoders with known ground-truth feature geometry?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Limitations and future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "When features are correlated, as in bag-of-words text data, can non-linear autoencoders use interference constructively rather than only filtering it, and does this account for semantic clusters and cyclic structure?",
+      "status": "corrected",
+      "original_answer": "Yes. ReLU autoencoders on bag-of-words WikiText arrange features by co-activation, giving semantic clusters and circular month structure, especially under tight bottlenecks or weight decay. Constructive interference coexists with ReLU filtering, and frequent words are more often in linear superposition.",
+      "reason": "The paper's frequency result comes from a single model at one latent size, so 'frequent words are more often in linear superposition' generalises beyond what was tested."
+    },
+    {
+      "question": "Under what conditions does weight decay with a tight bottleneck favor low-rank constructive-interference solutions over unit-norm interference-filtering solutions in non-linear autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can circles and maps in neural network representations arise without feature correlations in the data, through linearly decodable real-valued variables rather than superposition?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a bag-of-words autoencoder setting on internet text provide realistic feature correlations with known ground-truth features for studying superposition?",
+      "status": "faithful"
+    }
+  ]
+}

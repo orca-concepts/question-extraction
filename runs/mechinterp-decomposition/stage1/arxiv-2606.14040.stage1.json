@@ -1,0 +1,143 @@
+{
+  "paper_doi": "arXiv:2606.14040",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders assume all residual-stream content is sparsely decomposable, yet persistent dense latents and other failure modes suggest some content is unsuited to sparse coding, so the scope of sparsity-based interpretability needs re-examination.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding a small parallel low-rank linear bottleneck to a sparse autoencoder reduce dense latents and improve extraction quality on Gemma-2-2B layer 12 residual-stream activations?",
+      "answer": "With a rank-24 bottleneck at matched sparsity, dense latent count fell by up to 84% on BatchTopK, and sparse probing, probe perturbation and explained variance improved on both architectures. Intervention metrics and autointerp were mixed. A full-rank bottleneck starved the SAE.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "BatchTopK and Matryoshka SAEs",
+        "L0=40",
+        "rank sweep"
+      ],
+      "evidence_anchor": "Sections 4.1-4.3, Table 1, Figure 2",
+      "suggested_open_questions": [
+        "How can sparse autoencoder architectures be improved to handle content unsuited to sparse decomposition?",
+        "What causes persistent dense latents in sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the low-rank dense component absorbed by the bottleneck in Gemma-2-2B layer 12 aligned with top principal components and outlier dimensions of the residual stream?",
+      "answer": "The learned subspace nearly coincides with the top principal component subspace and strongly overlaps with outlier dimensions. Subspace cosine similarities were 0.84–0.99, and 47 of the top 50 neurons by magnitude and by principal component loading coincided.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "residual stream"
+      ],
+      "evidence_anchor": "Section 5.1, Figures 3-4",
+      "suggested_open_questions": [
+        "What is the structure of language model activations beyond sparse features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the low-rank dense component of Gemma-2-2B layer 12 activations causally necessary for next-token prediction, beyond what removing the top principal components shows?",
+      "answer": "Projecting out the learned 24-dimensional component raised cross-entropy about 7.5-fold, versus about 2.8-fold for removing the top-24 principal directions and negligible change for random directions. The effect scaled smoothly with the component's magnitude.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "next-token cross-entropy",
+        "BatchTopK and Matryoshka bottlenecks"
+      ],
+      "evidence_anchor": "Section 5.2, Figure 5",
+      "suggested_open_questions": [
+        "Which parts of the residual stream are causally important for model computation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder dictionaries encode the low-rank dense component of Gemma-2-2B layer 12 compactly, or redundantly across many features?",
+      "answer": "Ablating 787 maximally aligned sparse features, spanning 96% of the subspace, raised cross-entropy only about 2.9-fold. Ablating 2,048 topic-aligned sparse features left topic classification near 99%, whereas removing the 24 bottleneck dimensions dropped it to chance.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "BatchTopK SAE with 16,384 features",
+        "MMLU subject classification"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 6",
+      "suggested_open_questions": [
+        "What is the scope and limit of sparse, monosemantic decomposition for interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does scaffold-like content exist in the middle-variance range of residual stream activations, beyond what a top-variance low-rank bottleneck can capture?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.4, What else is scaffold?"
+    },
+    {
+      "question": "Is the dark matter component of sparse autoencoder reconstruction error a distinct form of non-sparse activation content with a different geometric profile?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.4, What else is scaffold?"
+    },
+    {
+      "question": "What computational role does the low-rank dense component play, for example as a substrate on which sparse features depend?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.4, What computational role does the scaffold play?"
+    },
+    {
+      "question": "Is the low-rank dense component an extreme regime of the Toy Model of Superposition or a fundamentally different representational structure?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.4, What computational role does the scaffold play?"
+    },
+    {
+      "question": "Why are the learned bottleneck and the top principal component subspace geometrically near-identical yet causally different when removed?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.4, What is the geometric structure of the scaffold?"
+    },
+    {
+      "question": "Do the findings replicate across other models and layers, and does the optimal bottleneck rank scale with model size or depth?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6.5 Limitations"
+    },
+    {
+      "question": "Do MLP transcoders and attention-output sparse autoencoders face analogous dense low-rank components?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6.5 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding a small parallel low-rank linear bottleneck to a sparse autoencoder reduce dense latents and improve extraction quality on Gemma-2-2B layer 12 residual-stream activations?",
+      "status": "corrected",
+      "original_answer": "With a rank-24 bottleneck at matched sparsity, dense latent count fell by up to 84% on BatchTopK and Matryoshka SAEs, and sparse probing, targeted probe perturbation and explained variance improved. Intervention-based metrics and autointerp were mixed and architecture-dependent. A full-rank bottleneck starved the SAE.",
+      "reason": "The 84% drop applies only to BatchTopK (25 to 4); Matryoshka fell from 69 to 44, so the answer wrongly applies the figure to both architectures."
+    },
+    {
+      "question": "Is the low-rank dense component absorbed by the bottleneck in Gemma-2-2B layer 12 aligned with top principal components and outlier dimensions of the residual stream?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the low-rank dense component of Gemma-2-2B layer 12 activations causally necessary for next-token prediction, beyond what removing the top principal components shows?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder dictionaries encode the low-rank dense component of Gemma-2-2B layer 12 compactly, or redundantly across many features?",
+      "status": "faithful"
+    }
+  ]
+}

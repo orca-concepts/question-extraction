@@ -1,0 +1,124 @@
+{
+  "paper_doi": "arXiv:2604.13304",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders in vision transformers operate on single layers and miss cross-layer structure and each layer's contribution to the final representation, so the paper asks whether cross-layer transcoders can serve as an interpretable, depth-aware proxy for ViT MLP blocks.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can cross-layer transcoders replace MLP blocks in CLIP vision transformers while preserving zero-shot classification accuracy?",
+      "answer": "Reconstruction is high (layer-averaged cosine 0.92–0.97). Replacing the [CLS] token's MLP outputs at all layers, or any token's late-layer outputs, keeps accuracy near baseline; replacing patch tokens across all layers degrades accuracy, and ViT-B/16 is more robust than B/32.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "CLIP ViT-B/32 and ViT-B/16",
+        "CIFAR-100, COCO, ImageNet-100",
+        "zero-shot classification"
+      ],
+      "evidence_anchor": "Section 4.1, 4.2.2, Tables 1 and 3, Figure 2",
+      "suggested_open_questions": [
+        "How faithfully can sparse proxy models replace components of vision transformers?",
+        "How can interpretable replacement models be built for neural network components without degrading performance?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do cross-layer contribution scores from cross-layer transcoders in CLIP ViTs show how [CLS] and patch token representations are assembled across layers?",
+      "answer": "Patch tokens show strongly diagonal-dominant attribution, each layer mostly explaining its own post-MLP output. The [CLS] token draws credit broadly across many earlier layers, in ViT-B/16 on CIFAR-100.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16",
+        "CIFAR-100",
+        "[CLS] vs patch tokens"
+      ],
+      "evidence_anchor": "Section 5.1, Figure 3",
+      "suggested_open_questions": [
+        "How do representations in vision transformers form across depth?",
+        "How can cross-layer computation be decomposed in neural networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do cross-layer attribution scores faithfully identify the layers most important for the final representation of CLIP ViT-B/32?",
+      "answer": "Removing the top-scored layer lowers accuracy and raises KL divergence, most strongly on ImageNet-100 (about 5.6 points). Keeping only the top four of twelve layers nearly preserves baseline accuracy on ImageNet-100 (within 0.2%), with smaller drops on CIFAR-100 and COCO.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/32",
+        "CIFAR-100, COCO, ImageNet-100",
+        "final-layer ablation"
+      ],
+      "evidence_anchor": "Section 5.2, Table 4",
+      "suggested_open_questions": [
+        "How can the faithfulness of interpretability attributions be validated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do cross-layer transcoders differ from per-layer transcoders in zero-shot accuracy when replacing MLP blocks in CLIP ViT-B/32?",
+      "answer": "The two behave very similarly. Cross-layer transcoders match or slightly exceed per-layer transcoders for [CLS]-only replacement and are comparable for all-token replacement; only the cross-layer version exposes explicit cross-layer contributions.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CLIP ViT-B/32",
+        "ReLU-Top-k sparsity",
+        "CIFAR-100, COCO, ImageNet-100"
+      ],
+      "evidence_anchor": "Section 4.2.1, Table 2",
+      "suggested_open_questions": [
+        "Do cross-layer sparse models offer benefits over per-layer sparse models for interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the depth-resolved sparse features of cross-layer transcoders support hierarchical concept discovery tracing how early visual primitives compose into deeper semantic abstractions in vision transformers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, future work"
+    },
+    {
+      "question": "Can cross-layer decomposition that includes attention heads as well as MLPs yield a unified sparse proxy enabling end-to-end circuit analysis of vision transformers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, future work"
+    },
+    {
+      "question": "Can cross-layer transcoders serve as interpretable proxies for a broader range of vision tasks and for multimodal large language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can cross-layer transcoders replace MLP blocks in CLIP vision transformers while preserving zero-shot classification accuracy?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do cross-layer contribution scores from cross-layer transcoders in CLIP ViTs show how [CLS] and patch token representations are assembled across layers?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do cross-layer attribution scores faithfully identify the layers most important for the final representation of CLIP ViT-B/32?",
+      "status": "corrected",
+      "original_answer": "Removing the top-scored layer lowers accuracy and raises KL divergence (largest on ImageNet-100, about 5.6 points), while keeping only the top four of twelve layers nearly preserves baseline accuracy. This supports faithfulness of the scores.",
+      "reason": "The near-baseline result for keeping the top four layers is only within 0.2% on ImageNet-100; on CIFAR-100 the drop reaches about 1.7 points, so the claim should not be generalized across datasets."
+    },
+    {
+      "question": "Do cross-layer transcoders differ from per-layer transcoders in zero-shot accuracy when replacing MLP blocks in CLIP ViT-B/32?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "paper_doi": "arXiv:2602.01695",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Latent reasoning compresses chain-of-thought cheaply but uses dense, entangled transitions that are hard to inspect or intervene on, while sparse feature methods stay post-hoc, so the paper asks whether latent transitions can be parameterized sparsely and causally testably.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does ablating the most active sparse transition features degrade accuracy more in a sparse-transcoder latent reasoning model than ablating top dimensions in a dense latent reasoning baseline, on GSM8K-Aug?",
+      "answer": "Ablating the top-active sparse features cut accuracy by up to 16.5 points at ten features, versus small effects for random sparse features and for top dense dimensions in the dense baseline (CoLaR). Evidence is for one 1B model on one dataset.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.2-1B-Instruct",
+        "GSM8K-Aug",
+        "inference-time feature ablation",
+        "latent reasoning"
+      ],
+      "evidence_anchor": "Section 4.3 Feature-level causal ablation; Table 3",
+      "suggested_open_questions": [
+        "Are interpretable features causally involved in latent reasoning computation?",
+        "How can latent reasoning trajectories be made inspectable and intervenable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can latent reasoning transitions built from a linear skip path plus a Top-k sparse transcoder path match dense latent reasoning accuracy at equal compression on math benchmarks?",
+      "answer": "At compression ratio 5 the sparse-transcoder model averaged 43.3% versus 41.7% for the dense baseline (CoLaR), and at ratio 2 it averaged 48.4% versus 48.8%, at similar latent lengths. Removing either path in training lowered accuracy, and explicit CoT remained stronger on several benchmarks.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Llama-3.2-1B-Instruct",
+        "GSM8K-Aug, GSM-Hard, SVAMP, MultiArith",
+        "compression ratios 2 and 5"
+      ],
+      "evidence_anchor": "Section 4.2; Table 1",
+      "suggested_open_questions": [
+        "Can sparse, interpretable components be built into latent reasoning without losing efficiency or accuracy?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What are the separate functional roles of the linear skip path and the sparse path in a trained sparse-transcoder latent reasoning model, when each is masked at inference on GSM8K-Aug?",
+      "answer": "Masking the sparse path dropped accuracy from 40.2% to 35.2%, while masking the skip path dropped it to 0.3%. The skip path appears to sustain the latent trajectory and the sparse path adds residual updates.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.2-1B-Instruct",
+        "GSM8K-Aug",
+        "inference-time path masking"
+      ],
+      "evidence_anchor": "Section 4.3 Inference-time path masking; Table 2",
+      "suggested_open_questions": [
+        "How do components of latent reasoning transitions divide computational roles?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the number of active sparse features at inference be changed without retraining to adjust the capacity of latent reasoning transitions, and where in a trajectory are causally necessary steps located?",
+      "answer": "Raising the inference-time sparsity budget improved accuracy while average latent length stayed roughly stable. At compression ratio 2, causally necessary latent steps appeared front-loaded, suggesting early transitions carry more task-relevant updates.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "model trained at compression ratio 2 and k=128",
+        "GSM8K-Aug"
+      ],
+      "evidence_anchor": "Section 4.4; Figures 4 and 5",
+      "suggested_open_questions": [
+        "How can inference-time compute or capacity in latent reasoning be controlled?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a sparse-transcoder latent reasoning model transfer beyond arithmetic to commonsense reasoning on StrategyQA, relative to a dense latent baseline and explicit CoT?",
+      "answer": "On StrategyQA the sparse-transcoder model reached 61.13% accuracy versus 58.49% for the dense baseline (CoLaR) and 64.83% for explicit CoT, under the same compression setting.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "StrategyQA",
+        "Llama-3.2-1B-Instruct"
+      ],
+      "evidence_anchor": "Section 4.5",
+      "suggested_open_questions": [
+        "Do latent reasoning methods generalize beyond mathematical tasks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What concepts or semantic operations do individual active sparse features in latent reasoning transitions represent?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 3.1 and 4 (Figure 3 caption); Conclusion"
+    },
+    {
+      "question": "Can sparse latent reasoning be trained with reduced or no explicit chain-of-thought supervision?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion; Limitations"
+    },
+    {
+      "question": "Does sparse latent reasoning hold on broader natural-language reasoning and agentic settings?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations; Section 4.5"
+    },
+    {
+      "question": "Can the accuracy gap between latent reasoning and explicit chain-of-thought on harder symbolic benchmarks such as MATH be closed?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations; Section 4.5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does ablating the most active sparse transition features degrade accuracy more in a sparse-transcoder latent reasoning model than ablating top dimensions in a dense latent reasoning baseline, on GSM8K-Aug?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can latent reasoning transitions built from a linear skip path plus a Top-k sparse transcoder path match dense latent reasoning accuracy at equal compression on math benchmarks?",
+      "status": "corrected",
+      "original_answer": "At compression ratio 5 the sparse-transcoder model averaged 43.3% versus 41.7% for the dense baseline (CoLaR), and at ratio 2 48.4% versus 48.8%, with similar latent lengths. Removing either the sparse or skip path in training lowered accuracy; explicit CoT stayed stronger.",
+      "reason": "The answer states the sparse-versus-dense gap but generalizes 'explicit CoT stayed stronger' to all benchmarks, whereas the paper says CoT is strongest only across several benchmarks."
+    },
+    {
+      "question": "What are the separate functional roles of the linear skip path and the sparse path in a trained sparse-transcoder latent reasoning model, when each is masked at inference on GSM8K-Aug?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the number of active sparse features at inference be changed without retraining to adjust the capacity of latent reasoning transitions, and where in a trajectory are causally necessary steps located?",
+      "status": "corrected",
+      "original_answer": "Raising the inference-time sparsity budget improved accuracy while average latent length stayed roughly stable. Causally necessary latent steps were concentrated early in trajectories.",
+      "reason": "The answer drops the paper's hedge ('suggesting') and the compression-ratio condition under which the front-loaded pattern was shown."
+    },
+    {
+      "question": "Does a sparse-transcoder latent reasoning model transfer beyond arithmetic to commonsense reasoning on StrategyQA, relative to a dense latent baseline and explicit CoT?",
+      "status": "faithful"
+    }
+  ]
+}

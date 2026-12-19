@@ -1,0 +1,122 @@
+{
+  "paper_doi": "arXiv:2606.27321",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Top-k sparse autoencoders have no explicit sparsity regularizer and retain limitations (unconstrained activations, sensitivity to the choice of k), so the paper asks whether a pre-selection sparsity penalty can make their codes more interpretable.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparsity penalties applied to pre-selection activations improve monosemanticity of Top-k sparse autoencoders trained on vision foundation model embeddings, without reducing reconstruction quality?",
+      "answer": "Both penalties raised monosemanticity at matched reconstruction across three encoders, two datasets and k of 32/64/128, with minor exceptions. Class purity, measured on ImageNet-1K only, also rose; zero-shot gains held in nearly every configuration.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Top-k SAE",
+        "CLIP, SigLIP2, supervised ViT-L/16",
+        "ImageNet-1K and Open Images V7",
+        "k=32,64,128"
+      ],
+      "evidence_anchor": "Section 4: Table 1, Table 2, Figures 2-5; zero-shot transfer (Figure 3)",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be trained to yield more monosemantic features?",
+        "Which sparsity mechanisms best improve SAE interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does an ℓ1/ℓ2-ratio sparsity penalty make Top-k sparse autoencoder reconstruction more robust to the choice of k at inference time?",
+      "answer": "On CLIP embeddings of ImageNet-1K, the ratio penalty lowered reconstruction error when fewer units were kept than in training, and both penalties avoided the baseline's error increase when more units were kept. Effects were stronger at larger training k.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Top-k SAE",
+        "ImageNet-1K",
+        "CLIP, with SigLIP2 and ViT in appendix",
+        "k=32,64,128"
+      ],
+      "evidence_anchor": "Section 4, Robustness to the inference-time k; Figure 7 (left)",
+      "suggested_open_questions": [
+        "How sensitive are Top-k SAEs to the choice of k, and how can this be reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does an ℓ1/ℓ2-ratio sparsity penalty on Top-k sparse autoencoders improve linear probing accuracy when only the few largest activations of each code are kept?",
+      "answer": "The ratio penalty raised the normalized area under the accuracy-versus-truncation curve in all nine encoder/k configurations on ImageNet-1K. For CLIP at k=64, asymptotic accuracy was unchanged and the off-support penalty tracked the baseline.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ImageNet-1K classification",
+        "CLIP, SigLIP2, ViT-L/16",
+        "k=32,64,128"
+      ],
+      "evidence_anchor": "Section 4, Probing under activation truncation; Table 3, Figure 7 (right)",
+      "suggested_open_questions": [
+        "Do SAE features concentrate discriminative information usefully for downstream tasks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is restricting sparsity penalties to batch-active units needed to avoid dead latents in Top-k sparse autoencoders?",
+      "answer": "Applying either penalty to all units rather than only batch-active ones increased dead latents in nearly every configuration, often by one to two orders of magnitude. This ablation used a single seed.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Top-k SAE",
+        "single seed",
+        "three encoders, two datasets, k=32,64,128"
+      ],
+      "evidence_anchor": "Section 4, Necessity of the active-unit mask; Table 4",
+      "suggested_open_questions": [
+        "How can dead latents in sparse autoencoders be prevented?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the pre-selection sparsity regularizers also improve other Top-k-family sparse autoencoders, such as BatchTopK and Matryoshka SAEs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Conclusion"
+    },
+    {
+      "question": "Can the ℓ1/ℓ2 ratio serve as a general tool for shaping the geometry of sparse codes in representation learning?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparsity penalties applied to pre-selection activations improve monosemanticity of Top-k sparse autoencoders trained on vision foundation model embeddings, without reducing reconstruction quality?",
+      "status": "corrected",
+      "original_answer": "Both an off-support ℓ1 penalty and an ℓ1/ℓ2-ratio penalty raised monosemanticity and class purity at matched reconstruction across three encoders, two datasets and k of 32/64/128, with a few minor exceptions. The off-support penalty gave larger gains; gains persisted zero-shot across datasets.",
+      "reason": "The answer overstates class purity as a two-dataset result (it was measured only on ImageNet-1K) and drops the paper's 'nearly every configuration' hedge on zero-shot gains."
+    },
+    {
+      "question": "Does an ℓ1/ℓ2-ratio sparsity penalty make Top-k sparse autoencoder reconstruction more robust to the choice of k at inference time?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does an ℓ1/ℓ2-ratio sparsity penalty on Top-k sparse autoencoders improve linear probing accuracy when only the few largest activations of each code are kept?",
+      "status": "corrected",
+      "original_answer": "The ratio penalty raised area under the accuracy-versus-truncation curve in all nine encoder/k configurations on ImageNet-1K, while asymptotic accuracy was unchanged. The off-support penalty tracked the baseline.",
+      "reason": "The paper reports unchanged asymptotic accuracy and the off-support penalty's tracking of the baseline only for CLIP at k=64, and Table 3 shows the ratio penalty's top-1 differs at other configurations."
+    },
+    {
+      "question": "Is restricting sparsity penalties to batch-active units needed to avoid dead latents in Top-k sparse autoencoders?",
+      "status": "faithful"
+    }
+  ]
+}

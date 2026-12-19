@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2405.08366",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Without ground-truth features in realistic settings, it is hard to validate whether sparse dictionary learning methods such as sparse autoencoders actually find meaningful, useful features of model activations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How well do sparse autoencoders trained on the indirect object identification task or on OpenWebText approximate, control and interpret GPT-2 Small's task computation, compared with supervised feature dictionaries?",
+      "answer": "Both kinds of autoencoder find interpretable task features, but approximate and control the model worse than supervised dictionaries; task-specific ones are worse but not catastrophically so, and control is only partial. Task-specific ones need fewer edited features, though their most successful edits are larger than supervised ones.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "indirect object identification task",
+        "sparse autoencoders on IOI data and OpenWebText"
+      ],
+      "evidence_anchor": "Section 5.2; Figures 2-5; Appendix figures",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be evaluated objectively for interpretability and control?",
+        "Do sparse autoencoders find meaningful, causally useful features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can supervised feature dictionaries built from prompt attributes approximate, sparsely control and interpret the circuit activations of GPT-2 Small on the indirect object identification task?",
+      "answer": "Yes, for this task. Simple averaged dictionaries over name and position attributes reconstruct activations well, enable single-feature edits agreeing over 80% with ground-truth edits (S edits are weakly tested), and decompose circuit interactions sparsely, consistent with the known circuit.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 Small",
+        "indirect object identification circuit"
+      ],
+      "evidence_anchor": "Section 4; Figures 2-3; Appendix A.7",
+      "suggested_open_questions": [
+        "Can task activations be disentangled into features consistent with the linear representation hypothesis?",
+        "How can ground-truth feature dictionaries be obtained for evaluating unsupervised methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why do sparse autoencoders trained on GPT-2 Small's indirect object identification activations miss the weaker of two causally relevant attributes and split a binary attribute into many features?",
+      "answer": "Weaker-attribute (subject-name) features were missed; reducing the stronger attribute's magnitude increased their discovery, suggesting magnitude is a factor. Over-splitting was not due solely to overfitting; toy models show over-split autoencoders can reach lower loss.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "task-specific sparse autoencoders",
+        "name mover head queries",
+        "toy Gaussian and random-feature models"
+      ],
+      "evidence_anchor": "Section 6; Figure 6; Appendices A.14-A.15",
+      "suggested_open_questions": [
+        "What failure modes affect features learned by sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the supervised-dictionary evaluation framework and its findings hold for tasks other than indirect object identification and for language models other than GPT-2 Small?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8, Limitations"
+    },
+    {
+      "question": "Could better-tuned sparse autoencoders achieve significantly better performance on sufficiency, control and interpretability tests?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5.1, footnote 10"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How well do sparse autoencoders trained on the indirect object identification task or on OpenWebText approximate, control and interpret GPT-2 Small's task computation, compared with supervised feature dictionaries?",
+      "status": "corrected",
+      "original_answer": "Both kinds of autoencoder find interpretable task features, but approximate and control the model worse than supervised dictionaries. Task-specific ones beat full-distribution ones, needing fewer edited features, though edits are larger than supervised edits.",
+      "reason": "The answer drops the paper's hedges that the task-specific approximation is 'not catastrophically bad' and that control works only to a small extent, mainly for Pos and IO."
+    },
+    {
+      "question": "Can supervised feature dictionaries built from prompt attributes approximate, sparsely control and interpret the circuit activations of GPT-2 Small on the indirect object identification task?",
+      "status": "corrected",
+      "original_answer": "Yes. Simple mean-based dictionaries over name and position attributes reconstruct activations well, allow editing attributes by swapping one feature (over 80% agreement with ground-truth edits), and decompose circuit interactions sparsely, consistent with the known circuit.",
+      "reason": "The answer omits that the S-attribute results are weak because doing nothing often agrees with the ground-truth edit, and that the averaging method suits this task because its attributes are independent in the IOI distribution."
+    },
+    {
+      "question": "Why do sparse autoencoders trained on GPT-2 Small's indirect object identification activations miss the weaker of two causally relevant attributes and split a binary attribute into many features?",
+      "status": "corrected",
+      "original_answer": "Weaker-attribute features were missed when its magnitude was slightly lower; reducing the stronger attribute's magnitude restored them, and toy models reproduced this. Binary-attribute splitting was not explained by overfitting, and toy models showed over-split autoencoders can achieve lower loss.",
+      "reason": "The paper presents magnitude as a hypothesized factor rather than a demonstrated cause, and says over-splitting is 'not due solely to' overfitting, not that it is not explained by overfitting."
+    }
+  ]
+}

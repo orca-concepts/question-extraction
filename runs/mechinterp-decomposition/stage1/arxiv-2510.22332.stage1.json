@@ -1,0 +1,79 @@
+{
+  "paper_doi": "arXiv:2510.22332",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unclear whether features learned by proxy modules such as sparse autoencoders are actually more interpretable than the feature vectors already present in a model's feed-forward layers, since few studies compare them systematically.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are feed-forward key-value memory features in pretrained LLMs comparably interpretable to sparse autoencoder and transcoder features, under automatic benchmark and human evaluation?",
+      "answer": "On middle layers of Gemma-2-2B and Llama-3.1-8B, FF-KV scores fell in a similar range to SAEs. SAEs were slightly better on auto-interpretation; FF features had better absorption. A human study on Gemma-2-2B layer 13 found similar conceptual feature counts.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Llama-3.1-8B",
+        "SAEBench",
+        "single-annotator human evaluation"
+      ],
+      "evidence_anchor": "Sections 4.3 and 5.2, Tables 1-3, Figures 1-2",
+      "suggested_open_questions": [
+        "Do sparse autoencoders offer a real interpretability advantage over directly analyzing model components?",
+        "What baselines should feature-discovery methods be evaluated against?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How much do the features learned by a transcoder overlap with the feed-forward key-value features of the original layer in Gemma-2-2B?",
+      "answer": "Under tentative cosine thresholds (aligned above 0.9, unaligned below 0.3), only 3-6% of features aligned; 41% of FF and 66% of transcoder features had no counterpart. Many unaligned features were conceptual, so the cause remains undetermined.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B layer 13",
+        "transcoder",
+        "manual annotation of sampled pairs"
+      ],
+      "evidence_anchor": "Section 6.2, Figure 3, Table 4",
+      "suggested_open_questions": [
+        "Are features learned by sparse autoencoders and transcoders faithful to the computation of the original model?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are features learned by transcoders faithful to the original feed-forward module, or are they invented by the proxy module?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.2 Discussion; Limitations"
+    },
+    {
+      "question": "Does the comparable interpretability of feed-forward features and sparse autoencoders hold for other SAE and transcoder widths and architectures?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are feed-forward key-value memory features in pretrained LLMs comparably interpretable to sparse autoencoder and transcoder features, under automatic benchmark and human evaluation?",
+      "status": "corrected",
+      "original_answer": "Across Gemma-2, Llama-3.1, GPT-2 and Pythia, scores fell in a similar range. SAEs were slightly better on auto-interpretation, while feed-forward features had better absorption. Human annotation of 50 sampled features per method found similar numbers of conceptual features.",
+      "reason": "The answer generalizes to four models, but the main results cover only middle layers of Gemma-2-2B and Llama-3.1-8B, and the human evaluation covers only Gemma-2-2B layer 13."
+    },
+    {
+      "question": "How much do the features learned by a transcoder overlap with the feed-forward key-value features of the original layer in Gemma-2-2B?",
+      "status": "corrected",
+      "original_answer": "Using cosine similarity of feature vectors, only about 3-6% of features were aligned, while 41% of feed-forward and 66% of transcoder features had no counterpart. Many unaligned features were still conceptual, so the cause (decomposition versus invented features) remains undetermined.",
+      "reason": "The answer omits the cosine thresholds that define alignment, which the paper adopts only tentatively."
+    }
+  ]
+}

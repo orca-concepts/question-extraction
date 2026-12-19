@@ -1,0 +1,103 @@
+{
+  "paper_doi": "arXiv:2503.24277",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Top-k sparse autoencoders lack a principled way to choose the number of active features, and existing SAE evaluations ignore the relationship between input embeddings and feature activations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can an activation function that matches the feature-activation norm to the input embedding norm train sparse autoencoders without a fixed k and match or beat top-k and batch top-k reconstruction on GPT-2?",
+      "answer": "On GPT-2 layers 6, 7 and 8, the norm-matching activation function with a norm-matching loss gave lower reconstruction error than top-k and batch top-k, beating the earlier scaling-law boundary. This depends on tuning the loss coefficient.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 Small",
+        "residual stream layers 6, 7, 8",
+        "OpenWebText",
+        "dictionary size 16x model width"
+      ],
+      "evidence_anchor": "Section 7 (Experimental Results), Figure 5, Appendix I",
+      "suggested_open_questions": [
+        "How should sparsity be chosen when training sparse autoencoders?",
+        "How can sparse autoencoder architectures be improved?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the squared L2 norm of a sparse feature vector be bounded in closed form from the dense embedding norm and the quasi-orthogonality of a linear dictionary?",
+      "answer": "Yes. Assuming the linear representation hypothesis, the squared feature norm lies within a closed-form interval around the squared embedding norm, set by the dictionary's quasi-orthogonality and the number of features. This is shown by proof.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "linear representation hypothesis",
+        "linear decoder dictionaries"
+      ],
+      "evidence_anchor": "Section 4, Theorem 2 and proof",
+      "suggested_open_questions": [
+        "What theoretical principles govern sparse feature recovery under superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder feature activations be evaluated by comparing them to the input embedding, and does this give different assessments than normalized reconstruction error?",
+      "answer": "A lower-bound estimate of dictionary quasi-orthogonality and a plot of embedding norm versus feature norm assess input-feature alignment. On GPT-2 Small and Gemma Scope, this metric differs from normalized MSE in distribution shape, modality and ranking of layers.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "pretrained GPT-2 Small SAEs",
+        "Gemma Scope 2B SAEs",
+        "1k OpenWebText sequences"
+      ],
+      "evidence_anchor": "Sections 5-6, Figures 2-4",
+      "suggested_open_questions": [
+        "How should sparse autoencoder quality be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do decoders of pretrained sparse autoencoders satisfy the quasi-orthogonality level permitted by the Johnson-Lindenstrauss lemma?",
+      "answer": "No. Pretrained SAE decoders often exceed the Johnson-Lindenstrauss-derived upper bound on quasi-orthogonality, so even state-of-the-art SAEs do not reach the theoretically permitted level.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "pretrained SAE decoders"
+      ],
+      "evidence_anchor": "Section 5, Appendix G",
+      "suggested_open_questions": [
+        "Do learned SAE dictionaries reflect the geometry predicted by superposition?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can an activation function that matches the feature-activation norm to the input embedding norm train sparse autoencoders without a fixed k and match or beat top-k and batch top-k reconstruction on GPT-2?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the squared L2 norm of a sparse feature vector be bounded in closed form from the dense embedding norm and the quasi-orthogonality of a linear dictionary?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder feature activations be evaluated by comparing them to the input embedding, and does this give different assessments than normalized reconstruction error?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do decoders of pretrained sparse autoencoders satisfy the quasi-orthogonality level permitted by the Johnson-Lindenstrauss lemma?",
+      "status": "faithful"
+    }
+  ]
+}

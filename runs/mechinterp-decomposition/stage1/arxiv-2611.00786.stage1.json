@@ -1,0 +1,116 @@
+{
+  "paper_doi": "arXiv:2611.00786",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing circuit-discovery methods represent neuron interactions only as pairwise edges, so they miss the higher-order causal dependencies among groups of neurons that underlie distributed feature representations and polysemanticity.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can filtered directed simplicial complexes built from counterfactual ablations of groups of neurons recover known higher-order feature pathways in small handcrafted MLP classifiers on a synthetic quadrant task?",
+      "answer": "Yes. In two handcrafted MLPs, the low-filtration simplices follow the designed computation and later simplices show class transitions. Complexes for mixed-class inputs lie closer to their two constituent classes than to the others, though not the union of them.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "small ReLU MLPs",
+        "synthetic two-dimensional quadrant classification",
+        "handcrafted networks"
+      ],
+      "evidence_anchor": "Section 3 (Methods); Section 4 Results, handcrafted networks and Jaccard distance paragraphs; Figure 2",
+      "suggested_open_questions": [
+        "How can higher-order interactions among groups of neurons be identified in neural networks?",
+        "How can distributed feature representations and polysemanticity be characterised?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the size and dimension of directed simplicial complexes built from neuron ablations indicate learned structure, when comparing trained with handcrafted and randomly initialised small MLPs?",
+      "answer": "Not by themselves. Trained networks give larger complexes, reaching dimension four for some input sets, while randomly initialised networks give comparable sizes and dimensions, and some untrained complexes are larger than trained ones.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "small ReLU MLPs",
+        "synthetic quadrant classification",
+        "trained vs randomly initialised networks"
+      ],
+      "evidence_anchor": "Section 4 Results, trained and untrained networks paragraph",
+      "suggested_open_questions": [
+        "How can structure learned by a network be distinguished from structure present at initialisation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the edges of simplicial complexes built from neuron ablations agree with circuits found by ACDC, edge attribution patching and its integrated-gradients variant, in small handcrafted MLPs?",
+      "answer": "Largely, on edges that circuits can represent (direct predictor-to-target connections). The established methods keep all such edges in 26 of 32 comparisons and rank them highly (mean AUC 0.86). Other edges and higher-dimensional simplices have no analogue.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "handcrafted quadrant-classifier MLPs",
+        "ACDC, EAP, EAP-IG baselines"
+      ],
+      "evidence_anchor": "Section 4 Results, 1-skeleton compatibility paragraph; Appendix on method comparisons",
+      "suggested_open_questions": [
+        "How do circuit-discovery methods compare with one another and with higher-order approaches?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do directed simplicial complexes built from neuron ablations identify polysemantic neurons in neural networks?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 Discussion"
+    },
+    {
+      "question": "Do higher-dimensional simplices in complexes built from neuron ablations reflect genuine higher-order interactions between neurons rather than the effect of individual predictors?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 Discussion"
+    },
+    {
+      "question": "Can a relevance test that compares the joint effect of ablating several neurons with the effects of the individual neurons detect higher-order interactions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Discussion"
+    },
+    {
+      "question": "Do the questions on polysemantic neuron identification and higher-order interactions hold on further architectures and tasks where neuron semantics are known?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 Discussion"
+    },
+    {
+      "question": "Can the ablation-based simplicial complex construction be applied to larger networks and natural data?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 Discussion, final paragraph"
+    },
+    {
+      "question": "Can restricting the candidate simplices lift the computational limit on network size and simplex dimension?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5 Discussion, limitations paragraph"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can filtered directed simplicial complexes built from counterfactual ablations of groups of neurons recover known higher-order feature pathways in small handcrafted MLP classifiers on a synthetic quadrant task?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do the size and dimension of directed simplicial complexes built from neuron ablations indicate learned structure, when comparing trained with handcrafted and randomly initialised small MLPs?",
+      "status": "corrected",
+      "original_answer": "Not by themselves. Trained networks give larger, higher-dimensional complexes (up to dimension four) than handcrafted ones, but randomly initialised networks give comparable sizes and dimensions, with some untrained complexes larger than trained ones.",
+      "reason": "The paper says the trained complexes reach dimension four only for two of four one-hot input sets, and the answer omits this hedge."
+    },
+    {
+      "question": "Do the edges of simplicial complexes built from neuron ablations agree with circuits found by ACDC, edge attribution patching and its integrated-gradients variant, in small handcrafted MLPs?",
+      "status": "faithful"
+    }
+  ]
+}

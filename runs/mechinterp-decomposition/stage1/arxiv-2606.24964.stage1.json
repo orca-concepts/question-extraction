@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2606.24964",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Computation in superposition is supported only by theory, which predicts error correction that privileges feature directions, and this prediction has not been empirically tested in LLMs.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do LLM residual-stream activations show feature-specific error correction, i.e. higher sensitivity to perturbations along candidate feature directions than along mixtures of them, versus non-feature directions?",
+      "answer": "Contrastive, MELBO and SAE-decoder directions give a fitted exponent above 2 (about 2.2–2.4), while random, PCA and random-difference directions give about 2. Contrastive results hold across six LLMs and many setup variations.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "early-layer residual stream",
+        "Gemma-2-9B, Qwen3-1.7B, Llama-3.1-8B, Mistral-7B-v0.3, Aya-Expanse-8B, Yi-1.5-9B",
+        "SAE directions on Gemma-2-9B only"
+      ],
+      "evidence_anchor": "Sections 4.1, 4.3; Figures 2, 4, 6",
+      "suggested_open_questions": [
+        "Do LLMs perform computation in superposition?",
+        "Are features represented as privileged directions in LLM activation space?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the perturbation-sensitivity exponent decrease toward 2 as perturbation directions are rotated away from known true features in a toy denoising network that computes in superposition?",
+      "answer": "In a two-layer toy denoising model, ground-truth feature directions give an exponent of about 3–3.4, degrading toward 2 as they are rotated toward random directions. The paper cautions against weighting these specific values heavily. The LLM contrastive sweep decays from about 2.4 to 2.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "two-layer toy denoising model with known features",
+        "feature-to-neuron ratios 4x, 8x, 16x",
+        "contrastive directions in LLMs"
+      ],
+      "evidence_anchor": "Section 5, Figure 7; Section 4.2, Figure 5",
+      "suggested_open_questions": [
+        "How can methods for detecting feature directions be validated without ground-truth features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a quadratic-form (L2) response to perturbations privilege more feature directions than the residual-stream dimension under superposition?",
+      "answer": "No: an L2 response is a quadratic form with at most as many nonzero eigenvalues as the model dimension, so it cannot privilege the many feature directions superposition requires. Exponents above 2 lift this constraint.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "response model as a weighted sum of projections raised to a power"
+      ],
+      "evidence_anchor": "Section 6.1, Equation 14",
+      "suggested_open_questions": [
+        "What signatures would computation in superposition leave in LLM activations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can directions that maximize the perturbation-sensitivity exponent be used as an unsupervised objective to find features, or is an exponent above 2 necessary but not sufficient for a direction to be a feature?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Future work"
+    },
+    {
+      "question": "Does maximizing the sensitivity exponent recover the ground-truth features in a toy model of error correction?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Future work"
+    },
+    {
+      "question": "Can toy models of error correction with standard activation functions and deeper architectures reproduce the sensitivity exponents measured in LLMs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Future work"
+    },
+    {
+      "question": "Do activation plateaus reflect error correction, or learned robustness such as broad basins of attraction or off-manifold perturbations being mapped back onto a lower-dimensional activation manifold?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do LLM residual-stream activations show feature-specific error correction, i.e. higher sensitivity to perturbations along candidate feature directions than along mixtures of them, versus non-feature directions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the perturbation-sensitivity exponent decrease toward 2 as perturbation directions are rotated away from known true features in a toy denoising network that computes in superposition?",
+      "status": "corrected",
+      "original_answer": "In a two-layer toy denoising model, ground-truth feature directions give an exponent of about 3–3.4, degrading monotonically toward 2 when rotated toward random directions. The same rotation sweep on LLM contrastive directions also decays from about 2.4 to 2.",
+      "reason": "The answer omits the paper's caveat that the toy-model values are only validation and should not be weighted heavily, given the toy model's differences from LLMs."
+    },
+    {
+      "question": "Can a quadratic-form (L2) response to perturbations privilege more feature directions than the residual-stream dimension under superposition?",
+      "status": "faithful"
+    }
+  ]
+}

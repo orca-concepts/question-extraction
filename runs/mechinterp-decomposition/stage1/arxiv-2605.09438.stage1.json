@@ -1,0 +1,120 @@
+{
+  "paper_doi": "arXiv:2605.09438",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard crosscoders are meant to recover features spanning multiple transformer layers, but they mostly learn layer-localized latents that capture surface-level patterns.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding low-rank tensor factorization and stochastic layer masking to crosscoders improve cross-layer dependence, reconstruction and sparse probing on GPT2-Small, Pythia-410M, Pythia-1.4B and Gemma2-2B?",
+      "answer": "Factorization with masking roughly doubles functional coherence, though factorization alone does not. Factorized variants cut reconstruction MSE by 25–50% relative to standard crosscoders and raise probing F1 above per-layer SAEs; masking costs a few F1 points and some reconstruction.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT2-Small",
+        "Pythia-410M",
+        "Pythia-1.4B",
+        "Gemma2-2B",
+        "16,384 latents, BatchTopK, residual stream at eight middle layers"
+      ],
+      "evidence_anchor": "Sections 4.2 and 4.5, Figure 2, Table 4; Appendices C–E",
+      "suggested_open_questions": [
+        "How can crosscoders be improved to recover genuinely cross-layer features?",
+        "How can dictionary learning be made to yield better features than per-layer SAEs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do latents of standard crosscoders depend functionally on many layers, as their near-uniform decoder weight norms across layers suggest?",
+      "answer": "No. Decoder norms spread evenly across layers (norm coherence above 7), but masking each layer's input shows a latent's activation is driven by only about two layers on average. A new functional coherence metric exposes this.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "standard crosscoders",
+        "Pythia-410M (distributions shown)",
+        "eight residual-stream layers"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 2; Introduction (C1)",
+      "suggested_open_questions": [
+        "How can we measure whether a crosscoder latent represents a genuinely multi-layer feature?",
+        "How faithfully do crosscoders recover cross-layer features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are crosscoder latents with high cross-layer functional coherence more likely to be semantic concept detectors than layer-localized latents, which may capture only surface patterns?",
+      "answer": "Qualitatively, high-coherence latents are concept detectors (e.g. US states, negative-affect words) and low-coherence ones are digit or punctuation detectors. Three LLM judges find 2.6–14 times more semantic latents with masked factorized crosscoders than standard ones across four models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma2-2B qualitative examples",
+        "four base LLMs for the LLM-judge evaluation",
+        "three LLM judges"
+      ],
+      "evidence_anchor": "Section 4.3, Tables 1 and 2; Appendix F",
+      "suggested_open_questions": [
+        "What kinds of features do cross-layer dictionaries recover, and are they interpretable?",
+        "How can the interpretability of learned dictionary features be evaluated at scale?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features discovered by factorized masked crosscoders causally steer language model outputs when their decoder directions are added to the residual stream?",
+      "answer": "Yes, in Gemma2-2B, steering appears to raise next-token probability of the targeted concept by 25–56 percentage points on generic prompts (five latents tested), and shifts targeted generations toward the feature's meaning.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma2-2B",
+        "masked factorized crosscoder latents",
+        "generic OpenWebText prompts and hand-written targeted prompts"
+      ],
+      "evidence_anchor": "Section 4.4, Table 3",
+      "suggested_open_questions": [
+        "Do discovered dictionary features have causal effects on model behavior?",
+        "How can learned features be used to steer language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How should the layer masking probability and factorization ranks be chosen in advance when the downstream task is unknown?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5 Limitations; Appendix C"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding low-rank tensor factorization and stochastic layer masking to crosscoders improve cross-layer dependence, reconstruction and sparse probing on GPT2-Small, Pythia-410M, Pythia-1.4B and Gemma2-2B?",
+      "status": "corrected",
+      "original_answer": "Factorization with masking roughly doubles functional coherence, though factorization alone does not. Factorized variants cut reconstruction error by 25–50% and raise probing F1 above per-layer SAEs; masking costs a few F1 points and some reconstruction.",
+      "reason": "The 25–50% MSE reduction is measured against standard crosscoders, which the answer leaves unstated."
+    },
+    {
+      "question": "Do latents of standard crosscoders depend functionally on many layers, as their near-uniform decoder weight norms across layers suggest?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are crosscoder latents with high cross-layer functional coherence more likely to be semantic concept detectors than layer-localized latents, which may capture only surface patterns?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do features discovered by factorized masked crosscoders causally steer language model outputs when their decoder directions are added to the residual stream?",
+      "status": "corrected",
+      "original_answer": "Yes, in Gemma2-2B. Steering single latents raises next-token probability of the targeted concept by roughly 25–56 percentage points on generic prompts, and shifts generated text in targeted prompts toward the feature's meaning.",
+      "reason": "The paper presents the steering evidence as supporting a causal effect with only five latents tested, so the answer overstates certainty and omits that scope."
+    }
+  ]
+}

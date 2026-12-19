@@ -1,0 +1,121 @@
+{
+  "paper_doi": "arXiv:2611.36612",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing interpretability methods for vision models operate at a single scale, local or global, and do not explain how spatially localized concepts compose into image-level semantic concepts.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a jointly trained sparse bridge between patch-level and image-level sparse autoencoder features recover known part–whole structure in a vision transformer better than post-hoc statistics?",
+      "answer": "On Part-ImageNet with CLIP ViT-B/16, the learned bridge gave higher F1 than co-occurrence and positive pointwise mutual information baselines, mainly through better recall. Ablations show both loss terms and iterative refinement contribute.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16",
+        "Part-ImageNet",
+        "TopK and BatchTopK SAEs"
+      ],
+      "evidence_anchor": "Section 5.1, Tables 1-2, Figure 2; Section 5.4 composition survey",
+      "suggested_open_questions": [
+        "How are local visual features composed into global semantic concepts in vision models?",
+        "How can learned features be organized into hierarchical or compositional structure?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a concept bottleneck built on multiscale sparse autoencoder features give spatially grounded concepts while keeping classification accuracy competitive with other concept bottleneck models?",
+      "answer": "On Part-ImageNet and COCO-Stuff, local concepts outperformed prior localization baselines on locality, consistency and impurity. Accuracy on ImageNet (78.4) and Places (54.5) was close to the best concept bottleneck models, though not the highest.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16",
+        "Part-ImageNet",
+        "COCO-Stuff",
+        "ImageNet",
+        "Places365"
+      ],
+      "evidence_anchor": "Section 5.2, Tables 3-4",
+      "suggested_open_questions": [
+        "How can concept-based explanations be spatially grounded without losing accuracy?",
+        "How can vision model predictions be explained with human-interpretable concepts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does editing a single local concept within a spatial region of a vision model's concept bottleneck change the model's predictions in a region-specific and concept-specific way?",
+      "answer": "On Part-ImageNet, suppressing one anchored local concept inside its ground-truth part mask produced a monotonic drop in predicted-class probability. Suppression outside the mask had a substantially smaller effect, and random concepts had virtually none.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Part-ImageNet validation set",
+        "CLIP ViT-B/16 concept bottleneck"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 3",
+      "suggested_open_questions": [
+        "How can model behavior be steered through concept-level interventions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does matching local sparse autoencoder features to patch-level CLIP similarities yield concept labels that people judge better than image-level CLIP-Dissect labels?",
+      "answer": "In a user study with 32 participants on 15 local features labeled with the Broden vocabulary, participants rated the patch-level labels higher than CLIP-Dissect labels. This suggests spatial information reduces context-driven labeling errors.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Broden vocabulary",
+        "local SAE features",
+        "user study with 32 participants",
+        "15 features"
+      ],
+      "evidence_anchor": "Section 4.2, Section 5.4 concept naming survey, Figure 4(b)",
+      "suggested_open_questions": [
+        "How can learned features be automatically labeled with accurate human-interpretable names?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can improved feature disentanglement make the learned local–global links more reliable when underlying sparse autoencoder features are entangled?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, limitation and future work"
+    },
+    {
+      "question": "Can adaptive pruning of the cross-scale bridge improve the reliability of learned local–global concept connections?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6, future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a jointly trained sparse bridge between patch-level and image-level sparse autoencoder features recover known part–whole structure in a vision transformer better than post-hoc statistics?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a concept bottleneck built on multiscale sparse autoencoder features give spatially grounded concepts while keeping classification accuracy competitive with other concept bottleneck models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does editing a single local concept within a spatial region of a vision model's concept bottleneck change the model's predictions in a region-specific and concept-specific way?",
+      "status": "corrected",
+      "original_answer": "On Part-ImageNet, suppressing one anchored local concept inside its ground-truth part mask produced a monotonic drop in predicted-class probability. Suppression outside the mask or of random concepts had little effect; one example showed amplification correcting a misclassification.",
+      "reason": "The paper reports that in-mask suppression has a substantially larger effect than outside-mask suppression, not that outside-mask suppression had little effect."
+    },
+    {
+      "question": "Does matching local sparse autoencoder features to patch-level CLIP similarities yield concept labels that people judge better than image-level CLIP-Dissect labels?",
+      "status": "faithful"
+    }
+  ]
+}

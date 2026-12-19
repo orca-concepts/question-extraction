@@ -1,0 +1,157 @@
+{
+  "paper_doi": "arXiv:2605.24057",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Structured concepts emerge during training, but detecting when this happens normally requires post-hoc, label-dependent metrics, so a label-free real-time signal of concept emergence is missing.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does the emergence of cluster structure in a learning encoder correspond to a pitchfork bifurcation at a critical precision computable from hidden-state covariance, with a label-free ratio tracking it across training methods?",
+      "answer": "A Gaussian-mixture probe's Hessian gives a critical precision (inverse top covariance eigenvalue); a finite-time crossing is proved under stated assumptions. Four trajectory regimes (full V, fold-back, delayed escape, no arc) were observed in SAEs, CIFAR self-supervised learning and grokking.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "Gaussian-mixture probe on encoder outputs",
+        "SAEs on Pythia-160M",
+        "DINO/SimCLR on CIFAR-10/100",
+        "modular-arithmetic grokking"
+      ],
+      "evidence_anchor": "Sec. 3 (Theory, Proposition 1); Sec. 4.1, Fig. 2, Table 1",
+      "suggested_open_questions": [
+        "When do structured representations emerge during training?",
+        "Are there universal dynamical signatures of representation learning across methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does weight decay control the delay between the precision crossing and the generalization jump in grokking of a one-layer transformer on modular addition?",
+      "answer": "The crossing happens within roughly 34 to 60 steps regardless of weight decay. In this grokking setup only, escape time falls with weight decay, fitting an empirical power law (exponent about -1.23, 3 seeds per level), and no run escaped at zero weight decay within 50,000 steps.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "1-layer transformer",
+        "modular addition, p=97 and 113",
+        "six weight-decay levels",
+        "3 seeds"
+      ],
+      "evidence_anchor": "Sec. 4.2, Fig. 3, Tables 2-3",
+      "suggested_open_questions": [
+        "Why does generalization occur long after memorization in grokking?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a sparse autoencoder atom's part-of-speech purity early in training predict its final purity, for SAEs trained on frozen Pythia-160M layer-6 activations?",
+      "answer": "Identity-matched rank correlation between purity at 5% of training and at convergence was about 0.41 (3 seeds, top-K SAE, size 2048). Top-decile atoms reached 0.82 versus 0.47 for the bottom decile; correlation stayed positive, 0.26 to 0.41, across sizes 256 to 8192.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M layer 6",
+        "top-K and soft-L1 SAEs",
+        "WikiText-103",
+        "part-of-speech purity"
+      ],
+      "evidence_anchor": "Sec. 5.1-5.2, 5.6, Figs. 4-5, Table 5",
+      "suggested_open_questions": [
+        "How do SAE features form and stabilize during training?",
+        "Can SAE feature quality be predicted early in training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do dictionary size and sparsity mechanism (top-K versus soft-L1) affect part-of-speech purity of SAE features on Pythia-160M layer 6?",
+      "answer": "Top-K atoms reached median purity 0.56 versus 0.33 for soft-L1 at dictionary size 2048. Median purity fell from 0.725 to 0.370 as size rose from 256 to 8192, a trend partly confounded by the 15-class metric.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-160M layer 6",
+        "dictionary sizes 256–8192 at 3% top-K sparsity",
+        "part-of-speech purity only"
+      ],
+      "evidence_anchor": "Sec. 5.3-5.4, Fig. 5, Table 4",
+      "suggested_open_questions": [
+        "How should SAE dictionary size and sparsity be chosen for interpretability?",
+        "How should SAE feature interpretability be measured without metric bias?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the label-free precision-to-critical-precision ratio separate perturbed from healthy self-supervised training before cluster accuracy or training loss does, in DINO on CIFAR?",
+      "answer": "In single-seed runs, the ratio diverged about 8 epochs before cluster accuracy for gradual perturbations and within one batch for removal of the teacher moving average. Thresholds were chosen post hoc.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ResNet-18 DINO",
+        "CIFAR-10 from scratch and CIFAR-100 mid-training interventions",
+        "1 seed per condition"
+      ],
+      "evidence_anchor": "Sec. 6.1-6.2, Figs. 6-7",
+      "suggested_open_questions": [
+        "Can training health be monitored with label-free signals?",
+        "Can representation collapse be detected early?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do finer-grained features undergo secondary phase transitions later in training, at critical precisions predicted from within-cluster covariance?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5.6 (ii)"
+    },
+    {
+      "question": "How does a representation-health indicator based on this ratio perform in detection time versus false-positive rate across multiple seeds?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 6.1 Threshold caveat; Conclusion"
+    },
+    {
+      "question": "Which SAE dictionary size is best when judged by an interpretability metric not biased by dictionary size, such as causal mediation or LLM-based scoring?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5.4 Pareto frontier caveat"
+    },
+    {
+      "question": "Are SAE atoms detecting finer structure, such as named entities or phrase patterns, also determined early in training?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5.6 (i)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does the emergence of cluster structure in a learning encoder correspond to a pitchfork bifurcation at a critical precision computable from hidden-state covariance, with a label-free ratio tracking it across training methods?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does weight decay control the delay between the precision crossing and the generalization jump in grokking of a one-layer transformer on modular addition?",
+      "status": "corrected",
+      "original_answer": "The crossing happens within about 40 steps regardless of weight decay. Escape time falls monotonically with weight decay, fitting a power law with exponent about -1.23 (3 seeds per level), and no run escaped at zero weight decay within 50,000 steps.",
+      "reason": "The paper gives a crossing range of 34 to 60 steps, and the power-law fit is an empirical characterization specific to this modular-arithmetic setup rather than a general result."
+    },
+    {
+      "question": "Does a sparse autoencoder atom's part-of-speech purity early in training predict its final purity, for SAEs trained on frozen Pythia-160M layer-6 activations?",
+      "status": "corrected",
+      "original_answer": "Rank correlation between purity at 5% of training and at convergence was about 0.41 (3 seeds). Top-decile atoms reached purity 0.82 versus 0.47 for the bottom decile; it held for both SAE architectures and dictionary sizes 256–8192, and early activation concentration did not predict final purity.",
+      "reason": "The 0.82 versus 0.47 decile figures and the 0.41 value come from the top-K SAE at size 2048, and the paper reports only the correlation range, not decile purity, across dictionary sizes and architectures."
+    },
+    {
+      "question": "How do dictionary size and sparsity mechanism (top-K versus soft-L1) affect part-of-speech purity of SAE features on Pythia-160M layer 6?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the label-free precision-to-critical-precision ratio separate perturbed from healthy self-supervised training before cluster accuracy or training loss does, in DINO on CIFAR?",
+      "status": "faithful"
+    }
+  ]
+}

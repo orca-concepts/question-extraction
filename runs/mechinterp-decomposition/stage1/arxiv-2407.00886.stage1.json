@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2407.00886",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing automated circuit discovery methods based on activation patching or its approximations are slow, approximate, need training or hand-crafted examples, and cannot efficiently find fine-grained circuits at specific sequence positions.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can contextual decomposition for transformers discover attention-head circuits faster than ACDC and edge attribution patching while recovering manually identified circuits at least as well, on IOI, greater-than and docstring tasks?",
+      "answer": "Yes. On three tasks in language models, the method recovered manual circuits with about 97% average ROC AUC, matching or beating both baselines. Runtime was seconds, similar to edge attribution patching and far below ACDC's hours.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "transformer language models",
+        "attention-head circuits",
+        "indirect object identification, greater-than, docstring tasks",
+        "coarse node-level runtime comparison"
+      ],
+      "evidence_anchor": "Section 4.2.1, Figure 1 (left)",
+      "suggested_open_questions": [
+        "How can circuit discovery be automated and scaled efficiently to large models?",
+        "How can circuit discovery methods be validated against reference circuits?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can contextual decomposition be extended to transformer attention to isolate the contribution of arbitrary internal activations without training or approximation, enabling circuits at attention-head-by-sequence-position granularity?",
+      "answer": "The paper derives decomposition equations for self-attention that compose across modules and work for encoder and decoder transformers. They support circuits at attention head and sequence-position granularity; evaluation used only attention heads.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "transformers (BERT-like and GPT-like)",
+        "attention heads at specific sequence positions"
+      ],
+      "evidence_anchor": "Sections 3.2, 3.3.2, Algorithm 1; Section 4.2.2",
+      "suggested_open_questions": [
+        "How can interpretability methods analyze models at finer granularity than whole components?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are circuits found by contextual decomposition for transformers more faithful to the full model than random circuits of the same size, and how many nodes do they need to match full-model behavior compared with edge attribution patching?",
+      "answer": "Circuits beat random circuits of up to about 60% of model size for IOI and Greater-than, and up to 80% for Docstring, at q=0.8. They reached full-model faithfulness with fewer nodes than EAP on all three tasks, though manual circuits did better at equal size.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "indirect object identification, greater-than, docstring tasks",
+        "attention-head circuits"
+      ],
+      "evidence_anchor": "Sections 4.2.2 and 4.3.1, Figures 1 (right) and 2",
+      "suggested_open_questions": [
+        "How can the faithfulness of discovered circuits be measured and validated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does mean ablation yield more faithful circuits than zero ablation when discovering attention-head circuits with contextual decomposition?",
+      "answer": "Mean ablation tended to yield higher faithfulness than zero ablation on Greater-than and Docstring, and was quite comparable on indirect object identification.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "indirect object identification, greater-than, docstring tasks"
+      ],
+      "evidence_anchor": "Section 4.3.1, Figure 2",
+      "suggested_open_questions": [
+        "How does the choice of ablation method affect circuit discovery results?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can circuits with heterogeneous components, particularly MLPs, be discovered automatically with contextual decomposition?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Would a relevance metric that distinguishes the sign of a node's contribution improve circuit discovery?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 3.3.2 and 5"
+    },
+    {
+      "question": "Do the findings generalize to a broader set of models, datasets and interpretation methods?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Can the heuristic settings, such as the number of heads selected per iteration, be set without manual tuning?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can contextual decomposition for transformers discover attention-head circuits faster than ACDC and edge attribution patching while recovering manually identified circuits at least as well, on IOI, greater-than and docstring tasks?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can contextual decomposition be extended to transformer attention to isolate the contribution of arbitrary internal activations without training or approximation, enabling circuits at attention-head-by-sequence-position granularity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are circuits found by contextual decomposition for transformers more faithful to the full model than random circuits of the same size, and how many nodes do they need to match full-model behavior compared with edge attribution patching?",
+      "status": "corrected",
+      "original_answer": "Circuits beat random circuits up to about 60% of model size (80% for docstring) at the q=0.8 level. They reached full-model faithfulness with fewer nodes than edge attribution patching on all three tasks, though manual circuits still did better at equal size.",
+      "reason": "The 60% size bound applies only to IOI and Greater-than, while the 80% bound applies to Docstring, and the answer blurred these together with the q=0.8 threshold."
+    },
+    {
+      "question": "Does mean ablation yield more faithful circuits than zero ablation when discovering attention-head circuits with contextual decomposition?",
+      "status": "corrected",
+      "original_answer": "Mean ablation gave higher faithfulness than zero ablation on greater-than and docstring, and was comparable on indirect object identification.",
+      "reason": "The paper says mean ablation 'tends to' yield higher faithfulness, a hedge the answer drops by stating it as a firm result."
+    }
+  ]
+}

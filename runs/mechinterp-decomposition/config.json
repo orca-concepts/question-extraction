@@ -1,0 +1,103 @@
+{
+  "name": "mechinterp-decomposition",
+  "field": "Mechanistic interpretability",
+  "scope": "Research whose main contribution is about decomposing a neural network's activations or parameters into more interpretable parts: new or improved decomposition methods (sparse autoencoders, transcoders, crosscoders and other sparse dictionary learning; dimensionality reduction; parameter decomposition); evaluations, comparisons, benchmarks, failure analyses and scaling studies of these methods; theory of superposition and of decomposition; and neural network architectures or training methods designed to make a network's internal mechanisms easier to decompose (intrinsic interpretability in the mechanistic sense, such as weight-sparse or monosemantic-by-design models). Out of scope: papers that use a decomposition method as a tool toward another goal, such as steering or editing a model, safety or deception monitoring, reducing hallucinations, data selection, or studying a particular model, domain or task (for example protein or chemistry models, vision tasks, multilingual representations), unless the paper also makes a substantial contribution to the decomposition method itself. Also out of scope: interpretability work that does not decompose the model, such as probing for a predefined concept or input attribution maps. Also out of scope: interpretable-by-design models for prediction tasks (for example interpretable time-series, tabular or clinical models), where interpretability means explaining predictions rather than decomposing a network's internal mechanisms.",
+  "seed_review": {
+    "id": "arXiv:2501.16496",
+    "title": "Open Problems in Mechanistic Interpretability",
+    "url": "https://arxiv.org/abs/2501.16496",
+    "section": "2.1.2 Reverse engineering step 1: Neural network decomposition"
+  },
+  "window": {
+    "from": "2025-01-01",
+    "to": "2026-12-31"
+  },
+  "search": {
+    "source": "openalex",
+    "categories": [
+      "cs.LG",
+      "cs.CL",
+      "cs.AI",
+      "cs.CV",
+      "stat.ML"
+    ],
+    "terms": [
+      "sparse autoencoder",
+      "sparse dictionary learning",
+      "transcoder",
+      "crosscoder",
+      "superposition",
+      "parameter decomposition",
+      "intrinsic interpretability",
+      "monosemanticity",
+      "mechanistic interpretability",
+      "weight sparsity",
+      "weight-sparse",
+      "loss landscape decomposition",
+      "features in superposition"
+    ],
+    "openalex_fields": [
+      "fields/17"
+    ],
+    "required_terms": [
+      "neural net",
+      "deep learning",
+      "deep neural",
+      "transformer",
+      "language model",
+      "llm",
+      "vlm",
+      "interpretab",
+      "autoencoder",
+      "machine learning",
+      "representation",
+      "embedding",
+      "dictionary learning",
+      "sparse coding",
+      "polysemant",
+      "monosemant",
+      "mlp",
+      "attention head",
+      "residual stream",
+      "vision model",
+      "foundation model",
+      "gpt"
+    ]
+  },
+  "shape": {
+    "fan_out_min": 3,
+    "fan_out_max": 10,
+    "max_depth": 6
+  },
+  "budgets": {
+    "max_papers": 700,
+    "max_sourcing_searches": 20,
+    "max_generated_gaps": 1,
+    "max_cost_usd": 360
+  },
+  "notes": {
+    "refresh_every_papers": 25,
+    "surprise_threshold": 3
+  },
+  "models": {
+    "screen": "claude-sonnet-5-5",
+    "extract": "claude-sonnet-5-5",
+    "verify": "claude-haiku-5-5",
+    "place": "claude-sonnet-5-5",
+    "judge": "claude-opus-5-5"
+  },
+  "prices_usd_per_mtok": {
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5
+    },
+    "claude-sonnet-5-5": {
+      "input": 2,
+      "output": 10
+    },
+    "claude-opus-5-5": {
+      "input": 4,
+      "output": 20
+    }
+  }
+}

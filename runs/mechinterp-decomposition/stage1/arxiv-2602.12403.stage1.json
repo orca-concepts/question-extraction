@@ -1,0 +1,102 @@
+{
+  "paper_doi": "arXiv:2602.12403",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoder objectives only indirectly promote monosemantic features, and existing monosemanticity metrics are too costly to use as training signals.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding a monosemanticity-score-based training loss to sparse autoencoders on frozen vision encoder features increase latent monosemanticity and class purity, and what does it cost in reconstruction quality?",
+      "answer": "Across 12 encoder–SAE pairs, the loss raised monosemanticity in 11 of 12 and class purity in all 12, usually with modest reconstruction cost. On ImageNet-1K, gains also held under DINOv2 similarity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "sparse autoencoders",
+        "frozen vision encoder features",
+        "CLIP, SigLIP2, supervised ViT",
+        "ImageNet-1K and OpenImagesV7"
+      ],
+      "evidence_anchor": "Section 4.1, Figures 3, 5-7, Tables 1-3",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training be modified to yield more interpretable, monosemantic features?",
+        "How can monosemanticity of learned features be evaluated reliably?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the monosemanticity score be computed exactly in time linear, rather than quadratic, in the number of images, and does a mini-batch version track the full-dataset score?",
+      "answer": "An exact single-pass reformulation gives identical scores with linear complexity, about 1200 times faster at 50k images. On supervised ViT features for two SAE types, batch-wise scores correlate nearly 1 with full-dataset scores, and a BatchTopK SAE's training overhead is about 4%.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "vision encoders",
+        "OpenImagesV7",
+        "ImageNet-1K",
+        "H100 GPU"
+      ],
+      "evidence_anchor": "Sections 3.2-3.4, Figure 2, Figure 4, Appendix A",
+      "suggested_open_questions": [
+        "How can interpretability metrics be made efficient enough to use during training and large-scale evaluation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a monosemanticity regularizer added to cross-entropy during finetuning improve classification accuracy of ResNet-50 and CLIP ViT-B/32 on ImageNet-1K, CIFAR-10 and CIFAR-100?",
+      "answer": "Accuracy gains were small but mostly positive at suitable regularization weights, up to about 0.6% on ImageNet-1K for ResNet-50 and under 0.5% elsewhere. Top-activating examples looked more semantically coherent, with training time nearly unchanged.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ResNet-50",
+        "CLIP ViT-B/32",
+        "ImageNet-1K, CIFAR-10, CIFAR-100",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 4.2, Tables 4-5, Figure 8",
+      "suggested_open_questions": [
+        "Does encouraging interpretable representations improve downstream task performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a monosemanticity training objective based on embedding similarity generalize to language and multimodal models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Would ensembles of semantic models or more robust similarity estimates reduce the sensitivity of embedding-similarity-based monosemanticity scores to bias and model quality?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Limitations; Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding a monosemanticity-score-based training loss to sparse autoencoders on frozen vision encoder features increase latent monosemanticity and class purity, and what does it cost in reconstruction quality?",
+      "status": "corrected",
+      "original_answer": "Across 12 encoder–SAE pairs (CLIP, SigLIP2, supervised ViT; four SAE types) on ImageNet-1K and OpenImagesV7, the loss raised monosemanticity in 11 of 12 and class purity in all 12, usually with modest reconstruction cost. Gains also held under DINOv2 similarity.",
+      "reason": "The DINOv2 cross-encoder check was run only on ImageNet-1K, so the answer should not present it as a general result."
+    },
+    {
+      "question": "Can the monosemanticity score be computed exactly in time linear, rather than quadratic, in the number of images, and does a mini-batch version track the full-dataset score?",
+      "status": "corrected",
+      "original_answer": "An exact single-pass algebraic reformulation gives identical scores with linear complexity, about 1200 times faster at 50k images. Batch-wise scores correlate nearly perfectly with full-dataset scores during training, and training overhead is about 4%.",
+      "reason": "The batch-wise correlation was shown only for BatchTopK and JumpReLU SAEs on supervised ViT features, and the 4% overhead was measured for one BatchTopK SAE setting."
+    },
+    {
+      "question": "Does a monosemanticity regularizer added to cross-entropy during finetuning improve classification accuracy of ResNet-50 and CLIP ViT-B/32 on ImageNet-1K, CIFAR-10 and CIFAR-100?",
+      "status": "faithful"
+    }
+  ]
+}

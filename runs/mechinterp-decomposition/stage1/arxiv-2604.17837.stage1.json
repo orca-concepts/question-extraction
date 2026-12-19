@@ -1,0 +1,103 @@
+{
+  "paper_doi": "arXiv:2604.17837",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "How Mixture-of-Experts models organize computation is poorly understood because individual experts are polysemantic and prior work only correlates routing with external variables without isolating what causally drives expert selection.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do multi-layer expert paths in mixture-of-experts language models group tokens by semantic function across languages and surface forms, even though individual experts are polysemantic?",
+      "answer": "In gpt-oss-20b, tokens sharing a mid-layer top-1 expert path form semantically coherent groups across English, Chinese and Spanish. The same token follows different paths for different functions, e.g. in Qwen3-30B-A3B. Evidence is qualitative examples.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "mixture-of-experts LLMs",
+        "gpt-oss-20b mid-layers 8-16",
+        "English/Chinese/Spanish tokens",
+        "Qwen3-30B-A3B for the colon example"
+      ],
+      "evidence_anchor": "Section 4 (Paths cluster by meaning), Figure 1, Figure 4",
+      "suggested_open_questions": [
+        "What is the right unit of analysis for interpreting mixture-of-experts models?",
+        "How do mixture-of-experts models specialize computation across layers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a mixture-of-experts layer's residual stream be exactly split, using the router's weight matrix, into a router-visible component and an orthogonal router-blind component?",
+      "answer": "Yes: projecting the hidden state onto the row space of the routing matrix gives a parameter-free split, where the router-blind part provably cannot affect expert selection. Probes confirm the visible part predicts current-layer expert choice almost perfectly.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "mixture-of-experts LLMs",
+        "six models, 7B-106B parameters"
+      ],
+      "evidence_anchor": "Section 2; Section 3 (Control rotates; content accumulates), Figure 3",
+      "suggested_open_questions": [
+        "How can the causal drivers of routing be separated from information merely carried through the residual stream?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which information drives expert routing versus passes unseen by the router in mixture-of-experts LLMs: surface features like language, token identity and position, or abstract function, and how does this change across layers?",
+      "answer": "Across six models, surface features (language, token identity, position) reside mainly in the content channel, though they re-enter at the earliest and final layers. Control-subspace clusters contain about four times more unique tokens than content clusters at comparable interpretability.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "six mixture-of-experts LLMs",
+        "about 2M tokens from C4 and HPLT",
+        "clustering on gpt-oss-20b layers 8-16"
+      ],
+      "evidence_anchor": "Section 3 (Routers amplify; Control rotates; Routing bypasses surface features), Section 4 (The control subspace is the source), Appendices D-F",
+      "suggested_open_questions": [
+        "What do mixture-of-experts routers actually encode and use to select experts?",
+        "How do mixture-of-experts models organize computation across layers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the orthogonality between router-visible and router-blind components of the residual stream carry through to downstream model behavior in mixture-of-experts LLMs?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Implications for neural control"
+    },
+    {
+      "question": "Can perturbing the router-visible subspace steer expert selection without corrupting content in mixture-of-experts LLMs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Implications for neural control"
+    },
+    {
+      "question": "Do dense transformer language models also separate state from instruction within the residual stream, despite lacking a discrete routing decision?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Broader perspective"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do multi-layer expert paths in mixture-of-experts language models group tokens by semantic function across languages and surface forms, even though individual experts are polysemantic?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a mixture-of-experts layer's residual stream be exactly split, using the router's weight matrix, into a router-visible component and an orthogonal router-blind component?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which information drives expert routing versus passes unseen by the router in mixture-of-experts LLMs: surface features like language, token identity and position, or abstract function, and how does this change across layers?",
+      "status": "corrected",
+      "original_answer": "Across six models, surface features sit mainly in the router-blind content, while the router-visible signal changes layer to layer and clusters tokens by function. Its clusters contain about four times more unique tokens than content clusters.",
+      "reason": "The answer omits the paper's exception that surface features re-enter the control signal at the earliest and final layers, and drops the 'comparable interpretability' condition on the four-fold diversity figure."
+    }
+  ]
+}

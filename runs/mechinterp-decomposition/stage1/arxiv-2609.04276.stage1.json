@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2609.04276",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing failure prediction methods for vision-language models give limited interpretability about how internal representations change during failures, and sparse autoencoder interpretations rarely become useful for failure prediction.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoder latent activations from a CLIP vision encoder, trained in three stages, predict zero-shot classification failures more accurately than existing failure prediction baselines?",
+      "answer": "With CLIP-B/16 on CIFAR-10, CIFAR-100 and ImageNet-1K, the method beat the baselines on all reported metrics; ORCA was compared only on binary metrics. Ablations support sparse decomposition and both later stages; other VLMs were shown without baselines.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP-B/16, CLIP-B/32, CLIP-L/14, SigLIP-B/16",
+        "CIFAR-10, CIFAR-100, ImageNet-1K",
+        "in-distribution, corruption and adversarial failures"
+      ],
+      "evidence_anchor": "Performance of Failure Prediction: Table 1, Table 2, Figure 2, Table 3",
+      "suggested_open_questions": [
+        "How can interpretability tools be made useful for practical downstream tasks such as failure prediction?",
+        "How can failures of vision-language models be predicted reliably?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does fine-tuning a sparse autoencoder with a failure-prediction objective make its latent directions more class-specific without harming reconstruction or decoder orthogonality, in CLIP-B/16 on ImageNet-1K validation?",
+      "answer": "Reconstruction error and decoder orthogonality were nearly unchanged. Latent directions became more selective, label entropy fell, and more top-activated directions were judged to be coherent class-consistent concepts than in a standard sparse autoencoder.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP-B/16",
+        "ImageNet-1K validation set"
+      ],
+      "evidence_anchor": "Impact of failure-aware training on SAE: Figure 3, Figure 4, human evaluation",
+      "suggested_open_questions": [
+        "How does training a sparse autoencoder on a downstream objective affect the interpretability of its features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do CLIP-B/16 representations during correct versus failed predictions differ in the type of sparse autoencoder concepts activated (class-specific versus ambiguous or style-related)?",
+      "answer": "Failed predictions, whether in-distribution, corrupted or adversarial, activated fewer class-specific concepts and more ambiguous or style-related ones than correct predictions. Class-level examples showed class-specific directions disappearing and stylistic ones appearing under corruption.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16",
+        "ImageNet-1K-based failure dataset"
+      ],
+      "evidence_anchor": "Concept-Level Analysis of Failures: Table 4, Figure 5",
+      "suggested_open_questions": [
+        "What changes in internal representations accompany model failures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can failure prediction and sparse autoencoder latent interventions be used to recover from vision-language model failures at runtime?",
+      "answer": "Occluding regions that raise predicted correctness recovered 81.2% of patch-attack failures on ImageNet-1K. Zeroing latent directions tied to the wrong class corrected one illustrated misclassification, with no systematic evaluation.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLIP",
+        "patch attacks on ImageNet-1K",
+        "single qualitative latent intervention example"
+      ],
+      "evidence_anchor": "Runtime Failure Recovery: Figure 6",
+      "suggested_open_questions": [
+        "How can interpretability findings be used to correct model behavior at runtime?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can sparse autoencoder latent activations from a CLIP vision encoder, trained in three stages, predict zero-shot classification failures more accurately than existing failure prediction baselines?",
+      "status": "corrected",
+      "original_answer": "On CIFAR-10, CIFAR-100 and ImageNet-1K with CLIP-B/16, the method beat all four baselines on fine-grained and binary metrics. Ablations show sparse decomposition and both later training stages help, and results held across other vision-language models and top-K settings.",
+      "reason": "The answer implies a win on fine-grained and binary metrics against all four baselines, but ORCA reports only binary results, and the other VLMs in Table 3 have no baseline comparison."
+    },
+    {
+      "question": "Does fine-tuning a sparse autoencoder with a failure-prediction objective make its latent directions more class-specific without harming reconstruction or decoder orthogonality, in CLIP-B/16 on ImageNet-1K validation?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do CLIP-B/16 representations during correct versus failed predictions differ in the type of sparse autoencoder concepts activated (class-specific versus ambiguous or style-related)?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can failure prediction and sparse autoencoder latent interventions be used to recover from vision-language model failures at runtime?",
+      "status": "faithful"
+    }
+  ]
+}

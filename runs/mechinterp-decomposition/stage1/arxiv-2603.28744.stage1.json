@@ -1,0 +1,100 @@
+{
+  "paper_doi": "arXiv:2603.28744",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Under superposition, it is unclear whether the out-of-distribution failure of sparse autoencoders stems from amortised inference or from dictionary learning, and how sparse inference can recover true latent factors under compositional distribution shift.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Is the out-of-distribution compositional failure of sparse autoencoders under superposition caused by the learned dictionary rather than the amortised encoder, in synthetic sparse-latent data?",
+      "answer": "On synthetic data, replacing the SAE encoder with per-sample FISTA on the same learned dictionary does not close the gap to a true-dictionary oracle; the dictionary is the limiting factor. More training data does not close the SAE's amortisation gap.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic sparse latents with known ground-truth dictionary",
+        "compositional out-of-distribution split",
+        "ReLU, JumpReLU, Top-K and matching-pursuit SAEs"
+      ],
+      "evidence_anchor": "Sections 4.1-4.3; Figures 5-12; Section 5",
+      "suggested_open_questions": [
+        "Why do sparse autoencoders fail to recover true features, and how can dictionary learning be improved?",
+        "How well do SAEs generalise out of distribution?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can linear probes recover labels under superposition when concepts are compositionally shifted out of distribution, given that labels are linearly separable in concept space?",
+      "answer": "When latent dimension exceeds activation dimension, a label linear in concept space can become nonlinear in activation space, so linear probes trained in distribution may fail under compositional shift. Per-sample sparse inference with the true dictionary achieved near-perfect OOD accuracy at all scales tested.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "overcomplete linear mixing",
+        "sparse latents",
+        "compositional shift"
+      ],
+      "evidence_anchor": "Section 3 (Linear Probing under the LRH); Figures 1, 4; Section 4.1",
+      "suggested_open_questions": [
+        "Under what conditions are concepts linearly accessible in activations under superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does per-sample sparse inference with a learned dictionary match or exceed linear probes and SAEs on sparse probing of real LLM activations (Pythia-70M, Gemma-2-2B)?",
+      "answer": "Per-sample FISTA with a learned dictionary slightly exceeded raw-activation probes on Pythia-70M and beat Top-K SAEs on all eight Gemma-2-2B datasets, and raw probes on six of eight. SAE codes never exceeded raw probes; this is in-distribution only.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-70M layer 4",
+        "Gemma-2-2B layer 12",
+        "sparse probing benchmark with eight text-classification datasets",
+        "in-distribution evaluation"
+      ],
+      "evidence_anchor": "Section 4.4; Tables 2 and 3",
+      "suggested_open_questions": [
+        "Do sparse autoencoders outperform linear probes on downstream tasks in real language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can dictionary learning be scaled so that sparse inference under superposition recovers correct dictionaries at large latent dimensions?",
+      "kind": "explicit",
+      "evidence_anchor": "Abstract; Section 5 Conclusion"
+    },
+    {
+      "question": "Can compositional out-of-distribution splits of natural-language concepts be constructed to test sparse coding and sparse autoencoders on real LLM activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Is the out-of-distribution compositional failure of sparse autoencoders under superposition caused by the learned dictionary rather than the amortised encoder, in synthetic sparse-latent data?",
+      "status": "corrected",
+      "original_answer": "Replacing the SAE encoder with per-sample FISTA on the same learned dictionary does not close the gap to an oracle using the true dictionary. SAE decoder columns point in substantially wrong directions, so dictionary learning is the limiting factor; more data or sparsity changes do not remove it.",
+      "reason": "The answer says more data does not remove the failure, but the paper shows more data closes the dictionary-learning gap for DL-FISTA; only the SAE amortisation gap persists."
+    },
+    {
+      "question": "Can linear probes recover labels under superposition when concepts are compositionally shifted out of distribution, given that labels are linearly separable in concept space?",
+      "status": "corrected",
+      "original_answer": "When latent dimension exceeds activation dimension, a label linear in concept space becomes nonlinear in activation space, and linear probes trained in distribution fail under compositional shift. Per-sample sparse inference with the true dictionary recovers labels near-perfectly.",
+      "reason": "The answer drops the paper's hedges \"can become\" and \"may fail\" and the \"at all scales tested\" qualifier on the oracle result."
+    },
+    {
+      "question": "Does per-sample sparse inference with a learned dictionary match or exceed linear probes and SAEs on sparse probing of real LLM activations (Pythia-70M, Gemma-2-2B)?",
+      "status": "faithful"
+    }
+  ]
+}

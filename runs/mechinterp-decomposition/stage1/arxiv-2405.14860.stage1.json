@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2405.14860",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The linear representation hypothesis assumes all language model features are one-dimensional, and the paper asks whether some representations are inherently multi-dimensional and needed to mechanistically decompose model behavior.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do language models such as Mistral 7B and Llama 3 8B causally use circular representations of days of the week and months of the year when solving calendar modular arithmetic tasks?",
+      "answer": "Intervening on the circular subspace at early layers changes outputs almost as much as patching the whole layer, and usually more than patching the top principal components. This indicates the circles are causally used, more clearly for weekdays than months.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Mistral 7B",
+        "Llama 3 8B",
+        "weekday and month modular addition prompts"
+      ],
+      "evidence_anchor": "Section 5.1, Figures 6-7; Section 5.2, Figure 8",
+      "suggested_open_questions": [
+        "Are some language model features irreducibly multi-dimensional rather than one-dimensional?",
+        "What are the fundamental units of computation in language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders, with clustering of dictionary elements, automatically discover irreducible multi-dimensional features in language models such as GPT-2 and Mistral 7B?",
+      "answer": "Clustering sparse autoencoder dictionary elements and scoring clusters for separability and mixture recovered circular day, month and year features in GPT-2. Under the main ranking they placed 9th, 28th and 15th of 1000 clusters, but an alternative ranking put one at 105th.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 small SAEs on all layers",
+        "Mistral 7B SAEs on layers 8, 16, 24"
+      ],
+      "evidence_anchor": "Section 4, Figures 1, 3, 15; Appendix D",
+      "suggested_open_questions": [
+        "How can multi-dimensional features be found automatically in language models?",
+        "Are individual SAE features appropriate units for understanding model computation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are circular day-of-week representations in Mistral 7B continuous, placing intermediate times of day between adjacent weekdays?",
+      "answer": "Activations for phrases like very early or very late on a weekday fall toward the previous or next weekday along the circle. This suggests the representation respects a continuous notion of time, shown in one layer of Mistral 7B.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Mistral 7B",
+        "layer 30",
+        "weekday plus time-of-day phrases"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 9",
+      "suggested_open_questions": [
+        "How do language models represent continuous quantities such as time?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why were few interpretable multi-dimensional features found: are they uninterpreted, higher-dimensional, missed by the clustering technique, or genuinely rare in language models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Are individual sparse autoencoder features appropriate mediators for understanding model computation if some features are multi-dimensional?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Discussion"
+    },
+    {
+      "question": "Do language models use representations in ways that necessitate that the representations are non-linear?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Do higher-dimensional irreducible features exist in language models, and can they be found?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do language models such as Mistral 7B and Llama 3 8B causally use circular representations of days of the week and months of the year when solving calendar modular arithmetic tasks?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoders, with clustering of dictionary elements, automatically discover irreducible multi-dimensional features in language models such as GPT-2 and Mistral 7B?",
+      "status": "corrected",
+      "original_answer": "Clustering sparse autoencoder dictionary elements and scoring clusters with separability and mixture indices recovered interpretable circular features for days, months and years. These ranked within the top 30 of 1000 GPT-2 clusters. The method also succeeded on synthetic toy data.",
+      "reason": "The top-30 ranking holds only under the main metric; the paper's alternative ranking places one of the circular clusters at 105, and the method's success on Mistral 7B is limited to days and months."
+    },
+    {
+      "question": "Are circular day-of-week representations in Mistral 7B continuous, placing intermediate times of day between adjacent weekdays?",
+      "status": "faithful"
+    }
+  ]
+}

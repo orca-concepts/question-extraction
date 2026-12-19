@@ -1,0 +1,129 @@
+{
+  "paper_doi": "arXiv:2610.19907",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Mechanistic interpretability lacks ground-truth units to evaluate feature-extraction and circuit-discovery methods against, and existing toy-model testbeds do not process natural language.",
+    "cites_seed_review": true
+  },
+  "questions": [
+    {
+      "question": "Does a small language model with TopK-sparse MLP layers have more interpretable, monosemantic neurons and compact circuits than a loss-matched dense transformer, when trained on TinyStories?",
+      "answer": "The sparse model scored 0.866 on automated interpretability versus 0.605 for a loss-matched dense model. In 14 of 15 additional prompts, circuits reached faithfulness of at least 0.95 within 50 neurons, with a median of 12.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "5-layer decoder-only transformer",
+        "TinyStories",
+        "TopK-sparse MLP",
+        "100 sampled neurons",
+        "16 prompts"
+      ],
+      "evidence_anchor": "Section 4 (Table 2, Figure 1, Appendix B and C)",
+      "suggested_open_questions": [
+        "How can interpretability methods be evaluated without ground-truth units?",
+        "Can models be built to be interpretable by design without losing performance?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do Transcoders recover a sparse MLP's true neuron vectors more faithfully than sparse autoencoders trained on the MLP output, in a language model with known neuron basis?",
+      "answer": "On layer 2 of the sparse transformer, Transcoders reached 3.8x lower reconstruction error and 52.6% higher mean-max cosine similarity to true value vectors than SAE decoders. The ranking held across sparsity levels, BatchTopK and Matryoshka variants, and three seeds.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "single MLP layer (layer 2)",
+        "TinyStories sparse transformer",
+        "dictionary size 8192"
+      ],
+      "evidence_anchor": "Section 5, Figure 3, Appendix A Table 3",
+      "suggested_open_questions": [
+        "Which feature-learning methods recover true model features most reliably?",
+        "Do SAE latents correspond to genuine computational units?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does compressing a sparse MLP into a narrower dense MLP produce polysemantic neurons that superpose multiple sparse features, in a language model trained on natural text?",
+      "answer": "In an 8x-narrower dense student trained by distillation, each dense neuron drew 80% of its mass from about 150 sparse neurons. Co-occurring features mapped to overlapping neurons, and student weights aligned with weighted averages of teacher weights (cosine about 0.60).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "single MLP layer (layer 2)",
+        "distillation to 8x fewer dense neurons",
+        "TinyStories"
+      ],
+      "evidence_anchor": "Section 6, Figures 4 and 5",
+      "suggested_open_questions": [
+        "Why do neurons become polysemantic, and does the superposition hypothesis explain it?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do MLP width and activation sparsity jointly determine validation loss in TopK-sparse transformers trained on TinyStories?",
+      "answer": "Within the tested grid, a power law fit (R²=0.944) implies that moving from 64 to 8 active neurons needs about 2.3x more width to hold loss constant; width matters more than sparsity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "5-layer transformers",
+        "width multipliers 1–64",
+        "active neurons 8–64 or dense",
+        "TinyStories"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 2, Table 1",
+      "suggested_open_questions": [
+        "Can interpretable sparse architectures scale to larger language models without performance loss?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can systematic circuit discovery methods be evaluated on natural-language models that have a known reference basis of neurons?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.2, end of circuit description"
+    },
+    {
+      "question": "Can the superposition and polysemanticity claims be empirically tested using language models with a known sparse reference basis?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusion"
+    },
+    {
+      "question": "Does a larger sparse transformer trained along the width–sparsity frontier remain interpretable and capture more abstract features?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a small language model with TopK-sparse MLP layers have more interpretable, monosemantic neurons and compact circuits than a loss-matched dense transformer, when trained on TinyStories?",
+      "status": "corrected",
+      "original_answer": "The sparse model (32x width, 8 active neurons) scored 0.866 on automated interpretability versus 0.605 for a loss-matched dense model and 0.667 for a width-matched one. Circuits of median 12 neurons reproduced individual predictions.",
+      "reason": "The paper reports the 12-neuron median only for circuits that reached the faithfulness threshold on 14 of 15 additional prompts, not as a general claim that circuits reproduce individual predictions."
+    },
+    {
+      "question": "Do Transcoders recover a sparse MLP's true neuron vectors more faithfully than sparse autoencoders trained on the MLP output, in a language model with known neuron basis?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does compressing a sparse MLP into a narrower dense MLP produce polysemantic neurons that superpose multiple sparse features, in a language model trained on natural text?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do MLP width and activation sparsity jointly determine validation loss in TopK-sparse transformers trained on TinyStories?",
+      "status": "corrected",
+      "original_answer": "Across 35 models, validation loss followed a power law in width and active neurons (R²=0.944), with loss more sensitive to width. Moving from 64 to 8 active neurons needs only about 2.3x more width to hold loss constant.",
+      "reason": "The 2.3x figure is an extrapolation from the fitted law within the paper's own grid, so the answer needs that scope restored."
+    }
+  ]
+}

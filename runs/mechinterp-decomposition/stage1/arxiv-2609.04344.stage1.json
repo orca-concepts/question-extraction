@@ -1,0 +1,113 @@
+{
+  "paper_doi": "arXiv:2609.04344",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder training and latent labeling are repeated for every language model, and the paper asks whether one shared dictionary of latents can replace many per-model sparse autoencoders.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can one shared sparse autoencoder dictionary with per-model encoders and decoders match dedicated per-model SAEs in reconstruction while sharing latents across four 1B-scale language models?",
+      "answer": "Under solo TopK, one shared dictionary trained on four 1B-scale base models retains about 96.6% of dedicated SAEs' mean explained variance and nearly matches their spliced next-token behavior. It beats earlier shared-dictionary methods, including under single-model inference.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "four 1B-scale base language models (Qwen3, Llama-3.2, OLMo-2, Gemma-3)",
+        "residual stream at about 85% depth",
+        "English FineWeb-Edu"
+      ],
+      "evidence_anchor": "Section 3; Section 4.1, Tables 1-2; Table 6 (ablations)",
+      "suggested_open_questions": [
+        "Can a single sparse autoencoder serve multiple language models without per-model training?",
+        "How can SAE training cost be reduced across models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do latents of a shared sparse autoencoder dictionary trained across four language models get selected by the same models, fire with correlated magnitudes, and carry the same meaning across those models?",
+      "answer": "Most shared latents are used about equally by all four models. Under single-model selection, magnitude correlations exceed post-hoc matched SAEs and prior shared methods. Labels validated in one model transfer substantially, but functional alignment is only partial.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "four 1B-scale base language models",
+        "single-model and joint latent selection",
+        "automatic labeling with clarity filtering"
+      ],
+      "evidence_anchor": "Section 4.2-4.4; Figures 3-8; Table 3",
+      "suggested_open_questions": [
+        "Do different language models learn shared interpretable features?",
+        "Can feature descriptions be reused across models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a new language model be attached to a frozen shared SAE dictionary, reusing existing latent descriptions, while keeping near-dedicated reconstruction quality?",
+      "answer": "With vote-source dropout, training only a new model's encoder, decoder and biases reaches about 97-101% of dedicated SAE reconstruction on held-out, hybrid, post-trained and cross-lab models. Adapted models share the latent space like co-trained ones and outperform alternative attachment routes.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "leave-one-out folds",
+        "Qwen3.5-2B hybrid",
+        "Llama-3.2-1B-Instruct",
+        "Hunyuan-1.8B"
+      ],
+      "evidence_anchor": "Section 5; Tables 4-5",
+      "suggested_open_questions": [
+        "How can interpretability tools be extended to newly released models without retraining?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can a measure of cross-model latent alignment be built that does not depend on any part of the shared selection or training machinery?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does a shared sparse autoencoder dictionary remain alignable across language models at larger scales and in languages other than English?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does adapting a post-trained checkpoint to a frozen base-model SAE dictionary generalize beyond a single instruct model?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Can full-coverage automatic labeling of shared latents be achieved?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can one shared sparse autoencoder dictionary with per-model encoders and decoders match dedicated per-model SAEs in reconstruction while sharing latents across four 1B-scale language models?",
+      "status": "corrected",
+      "original_answer": "A single shared dictionary trained on four 1B-scale base models retains about 96.6% of dedicated SAEs' mean explained variance and nearly matches their spliced next-token behavior. It beats earlier shared-dictionary methods, including under single-model inference.",
+      "reason": "The 96.6% figure is the solo-TopK mean (0.803 vs 0.831), while the joint TopK gives a lower share, so the answer needs the solo condition."
+    },
+    {
+      "question": "Do latents of a shared sparse autoencoder dictionary trained across four language models get selected by the same models, fire with correlated magnitudes, and carry the same meaning across those models?",
+      "status": "corrected",
+      "original_answer": "Most shared latents are used about equally by all four models. Under single-model selection, magnitude correlations exceed post-hoc matched SAEs and prior shared methods (about 1.8 times as high as post-hoc matching). Labels transfer across models, but functional alignment is only partial.",
+      "reason": "The paper qualifies label transfer as holding for source-validated labels and reports it as a qualified conclusion, not a general one."
+    },
+    {
+      "question": "Can a new language model be attached to a frozen shared SAE dictionary, reusing existing latent descriptions, while keeping near-dedicated reconstruction quality?",
+      "status": "corrected",
+      "original_answer": "Training only a new model's encoder, decoder and biases reaches about 97-101% of dedicated SAE reconstruction for held-out, hybrid-architecture, post-trained and cross-lab models. The adapted models share the latent space like co-trained ones and outperform linear-alignment and decoder-only attachment.",
+      "reason": "The hybrid-architecture result holds only with vote-source dropout (the seed-only run reaches 0.436), and the outperformance claim is tested only against two attach routes."
+    }
+  ]
+}

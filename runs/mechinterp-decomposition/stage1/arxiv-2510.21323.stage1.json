@@ -1,0 +1,119 @@
+{
+  "paper_doi": "arXiv:2510.21323",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The vision-language alignment mechanism of VLMs remains poorly interpretable because existing concept-based methods cannot map both modalities' representation semantics into a single unified concept set.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder with a distance-based encoder and modality-specific decoders map vision and language representations of CLIP, LLaVA and Qwen-VL into a unified, higher-quality concept set than baseline SAEs?",
+      "answer": "Trained on CC3M representations, the proposed autoencoder gave higher image-text consistency within neurons and greater diversity across neurons than separate or shared SAEs. Ablations show each component helps; top-k sparsification, more data, and an auxiliary alignment autoencoder for LVLMs also help.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "OpenCLIP ViT-B/32 to ViT-H/14",
+        "LLaVA1.5",
+        "Qwen-VL",
+        "CC3M"
+      ],
+      "evidence_anchor": "Sections 3.2-3.3, 4.2, 4.4; Figures 3, 4, 7; Tables 3-5",
+      "suggested_open_questions": [
+        "How can the semantics of multi-modal representations be mapped into a shared interpretable concept space?",
+        "How can sparse autoencoders be designed for multi-modal models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can concept activations from a vision-language sparse autoencoder be used to interpret how vision and language representations align in CLIP and why LLaVA 1.5 hallucinates objects?",
+      "answer": "In CLIP examples, irrelevant concepts activated by one modality are not co-activated by the other, so aligned concepts match both. In one LLaVA example, hallucinated objects appear only in language concepts, suggesting incomplete object transfer.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "OpenCLIP-ViT-L/14",
+        "LLaVA1.5",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Section 4.3, Figures 5 and 6",
+      "suggested_open_questions": [
+        "How do vision-language models align visual and textual representations internally?",
+        "What causes hallucinations in large vision-language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding cosine similarity of concept activations from a vision-language sparse autoencoder to image-text similarity improve zero-shot image classification accuracy of OpenCLIP models?",
+      "answer": "Across four OpenCLIP model sizes and 14 datasets, adding the concept-based similarity improved mean accuracy by roughly 0.6 to 0.9 points, with larger gains on some datasets such as Eurosat and MNIST.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "OpenCLIP ViT-B/32, B/16, L/14, H/14",
+        "14 zero-shot classification datasets"
+      ],
+      "evidence_anchor": "Section 4.3, Table 1",
+      "suggested_open_questions": [
+        "Can interpretability methods be used to improve model performance on downstream tasks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can aligning language concept activations with vision concept activations through a vision-language sparse autoencoder reduce object hallucination in LLaVA 1.5 and Qwen-VL on the POPE benchmark?",
+      "answer": "Used with contrastive decoding, it raised POPE accuracy and F1 over regular decoding and over visual contrastive decoding in most settings. Gains were smaller for Qwen-VL, where some metrics were comparable.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA1.5",
+        "Qwen-VL",
+        "POPE random/popular/adversarial"
+      ],
+      "evidence_anchor": "Section 4.3, Table 2",
+      "suggested_open_questions": [
+        "How can hallucinations in vision-language models be mitigated using interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the vision-language sparse autoencoder approach extend to more vision-language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Conclusion"
+    },
+    {
+      "question": "Can concept-level interpretation of vision-language representations support tasks such as model unlearning and continual learning?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder with a distance-based encoder and modality-specific decoders map vision and language representations of CLIP, LLaVA and Qwen-VL into a unified, higher-quality concept set than baseline SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can concept activations from a vision-language sparse autoencoder be used to interpret how vision and language representations align in CLIP and why LLaVA 1.5 hallucinates objects?",
+      "status": "corrected",
+      "original_answer": "In CLIP, single-modality representations activate irrelevant concepts that the other modality does not co-activate, so aligned concepts are semantically accurate. In LLaVA, hallucinated objects appear as concepts in language representations but not vision ones, suggesting incomplete transfer of object information; shown in qualitative examples.",
+      "reason": "The paper presents these as illustrative examples from single figures, and its LLaVA explanation is hedged as an indication rather than a established finding."
+    },
+    {
+      "question": "Does adding cosine similarity of concept activations from a vision-language sparse autoencoder to image-text similarity improve zero-shot image classification accuracy of OpenCLIP models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can aligning language concept activations with vision concept activations through a vision-language sparse autoencoder reduce object hallucination in LLaVA 1.5 and Qwen-VL on the POPE benchmark?",
+      "status": "faithful"
+    }
+  ]
+}

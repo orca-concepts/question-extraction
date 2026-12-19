@@ -1,0 +1,96 @@
+{
+  "paper_doi": "arXiv:2510.03659",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unknown whether higher interpretability of sparse autoencoder features actually implies better utility for steering large language model behavior.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does higher interpretability of a sparse autoencoder predict better steering performance across SAEs of different architectures and sparsity levels, in Gemma-2-2B, Qwen-2.5-3B and Gemma-2-9B?",
+      "answer": "Only a weak positive rank association was found (Kendall tau-b about 0.30 pooled, about 0.25 axis-controlled), varying by architecture, sparsity and model. Interpretability is an insufficient proxy for steering performance in these 90 SAEs.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "90 SAEs",
+        "Gemma-2-2B, Qwen-2.5-3B, Gemma-2-9B",
+        "five architectures, six sparsity levels",
+        "16k dictionary width, single mid-layer"
+      ],
+      "evidence_anchor": "Section 3.4, Table 1",
+      "suggested_open_questions": [
+        "Does SAE interpretability translate into downstream utility such as steering?",
+        "How should SAE quality be evaluated beyond reconstruction and interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does selecting SAE features by the change in next-token confidence under single-feature amplification improve steering scores over output-score-based selection and unselected SAE features?",
+      "answer": "Selection by change in top-k token confidence raised steering scores across three LLMs and five SAE architectures, averaging 52.52% above the output-score selector. BatchTopK showed the most stable gains.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B, Qwen-2.5-3B, Gemma-2-9B",
+        "five SAE architectures",
+        "AxBench steering evaluation"
+      ],
+      "evidence_anchor": "Section 4.2, Table 2, Figure 4",
+      "suggested_open_questions": [
+        "How can steering-effective SAE features be identified?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "After selecting high-impact steering features, does SAE interpretability still correlate with the steering gain obtained from selection?",
+      "answer": "No consistent link was found: pooled Kendall tau-b was about -0.07 and axis-controlled about -0.06, near zero or slightly negative. Interpretability is not a reliable prior for steering gain after selection.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "90 SAEs",
+        "three LLMs",
+        "steering gain as percentage lift from feature selection"
+      ],
+      "evidence_anchor": "Section 4.3, Table 3",
+      "suggested_open_questions": [
+        "Is interpretability at odds with steering effectiveness for the most effective features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can task-general utility indicators be developed that reliably predict steerability of SAE features across models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Can SAE training objectives that directly optimize controllability under sparsity yield utility-calibrated features without heavy post-hoc feature selection?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does higher interpretability of a sparse autoencoder predict better steering performance across SAEs of different architectures and sparsity levels, in Gemma-2-2B, Qwen-2.5-3B and Gemma-2-9B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does selecting SAE features by the change in next-token confidence under single-feature amplification improve steering scores over output-score-based selection and unselected SAE features?",
+      "status": "faithful"
+    },
+    {
+      "question": "After selecting high-impact steering features, does SAE interpretability still correlate with the steering gain obtained from selection?",
+      "status": "faithful"
+    }
+  ]
+}

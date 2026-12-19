@@ -1,0 +1,129 @@
+{
+  "paper_doi": "arXiv:2602.01045",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Prior theories of power-law training dynamics assume sufficient model width, leaving unclear how the interference noise of feature superposition in LLMs alters training dynamics.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a superposition bottleneck change the mid-training power-law exponent of loss in a sparse-feature linear teacher-student model, relative to training without superposition?",
+      "answer": "In simulations (1024 features), a superposition bottleneck gives a mid-training exponent near 1 regardless of data decay, channel decay or student width, up to roughly tenfold faster than the sequential case. This relies on ReLU and bias; linear analysis does not explain the value.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy teacher-student model",
+        "1024 input features",
+        "sparse power-law features",
+        "mid-training regime"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 4-6",
+      "suggested_open_questions": [
+        "How does superposition shape neural network training dynamics and scaling laws?",
+        "Why do large language models train with power-law loss curves?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What power-law exponent governs training loss in a diagonal linear teacher-student model without superposition, given power-law feature frequencies and channel importance?",
+      "answer": "Analytic derivation, confirmed by simulation, gives mid-training loss decaying as a power law with exponent (a+2b−1)/a, where a is feature frequency decay and b is channel importance decay, valid when a+2b>1. Features are learned sequentially.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "no superposition",
+        "diagonal linear student",
+        "gradient descent, small initialization"
+      ],
+      "evidence_anchor": "Section 3, Figure 3, Section 4.2",
+      "suggested_open_questions": [
+        "How do data statistics determine power-law training dynamics?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a random-projection superposition student learn features in parallel rather than sequentially, as seen in per-feature loss and learned weight structure?",
+      "answer": "Without superposition, per-feature losses show a sequential traveling wave and only about 400 of 1024 features are learned mid-training. With superposition, all features are learned in parallel and decay together, explaining the acceleration.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy teacher-student model",
+        "mid-training snapshot",
+        "1024 features"
+      ],
+      "evidence_anchor": "Section 5.1, Figures 8-9",
+      "suggested_open_questions": [
+        "What mechanism makes superposition equalize feature learning rates?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a superposition toy model reproduce compute-optimal scaling, where optimal model size grows with compute budget?",
+      "answer": "Loss curves for different student widths show an optimal compute frontier, with optimal width increasing with compute (roughly doubling per tenfold compute; preliminary exponent about 0.27). Iso-compute curves have distinct minima in width.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy teacher-student model",
+        "feature decay 1.1, channel decay 0",
+        "widths 32 to 1024"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 7",
+      "suggested_open_questions": [
+        "Can toy models reproduce the scaling laws of large language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the uniform, accelerated training under superposition persist or amplify in multi-layer architectures with attention?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Outlook"
+    },
+    {
+      "question": "Why does the mid-training exponent under nonlinear superposition settle at about 1 rather than other values?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Outlook; Section 4.2"
+    },
+    {
+      "question": "How do late-training dynamics, where the bottleneck's irreducible error dominates, behave, and do they relate to grokking?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Outlook"
+    },
+    {
+      "question": "Can structured or learned embeddings outperform random projections in mid- or late-training under superposition?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Outlook"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a superposition bottleneck change the mid-training power-law exponent of loss in a sparse-feature linear teacher-student model, relative to training without superposition?",
+      "status": "faithful"
+    },
+    {
+      "question": "What power-law exponent governs training loss in a diagonal linear teacher-student model without superposition, given power-law feature frequencies and channel importance?",
+      "status": "corrected",
+      "original_answer": "Analytic derivation, confirmed by simulation, gives loss decaying as a power law with exponent (a+2b−1)/a, where a is feature frequency decay and b is channel importance decay, valid when a+2b>1. Features are learned sequentially.",
+      "reason": "The paper's power law is an asymptotic result for the mid-training regime with large feature dimension, which the answer omits."
+    },
+    {
+      "question": "Does a random-projection superposition student learn features in parallel rather than sequentially, as seen in per-feature loss and learned weight structure?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a superposition toy model reproduce compute-optimal scaling, where optimal model size grows with compute budget?",
+      "status": "faithful"
+    }
+  ]
+}

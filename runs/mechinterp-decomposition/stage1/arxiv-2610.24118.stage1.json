@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2610.24118",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Programming success alone does not show which program properties a model represents, so the paper asks which variable-role distinctions are recoverable from LLMs, how faithfully SAEs retain them, and whether they enable correctness-preserving control.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can variable-role distinctions be recovered from LLM residual activations and SAE features beyond lexical baselines, and how well do SAE readouts retain them under role-changing edits and renaming?",
+      "answer": "Residual probes beat single SAE features and tested name/code n-gram baselines across five model–SAE systems, with modest losses after neutral renaming. Combined SAE features close much of the gap, but reconstruction probes are less sensitive to role-changing edits; fixed-threshold false positives are frequent.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B, Gemma 3 4B/12B, Llama 3.1 8B, Qwen3.5 9B",
+        "C, C++, JavaScript, Python",
+        "matched pairs, four layers per model"
+      ],
+      "evidence_anchor": "Section 4, Figures 3-4, Table 2",
+      "suggested_open_questions": [
+        "Do language models represent program semantics such as variable behavior?",
+        "How faithfully do SAEs capture the concepts present in model activations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding or removing SAE-feature directions associated with variable roles change role-related behavior in generated code while preserving functional correctness on MBPP?",
+      "answer": "Interventions often change role annotations at a correctness cost; removal suggests causal involvement with limited specificity, and positive steering gives weak sufficiency. Changes with passing tests show no clear advantage over random controls.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "Gemma 2 2B, Gemma 3 4B/12B",
+        "MBPP",
+        "small overlapping cohorts"
+      ],
+      "evidence_anchor": "Section 5, Figures 5-6, Table 3",
+      "suggested_open_questions": [
+        "Can interpretability-derived directions be used to steer model behavior reliably without degrading performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can all eleven Sajaniemi variable roles be annotated automatically at scale in multilingual natural source code using static analysis?",
+      "answer": "Static rules over code property graphs yielded a corpus of 126,926 files in five languages with 1,737,758 role-labeled variables. A 660-variable human evaluation assessed quality, which varies across roles and does not support corpus-wide precision estimates.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "C, C++, JavaScript, Python, Ruby",
+        "GitHub code files"
+      ],
+      "evidence_anchor": "Section 3, Table 1, Appendix D",
+      "suggested_open_questions": [
+        "How can program-semantic concept annotations be built to evaluate code model representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do variable-role representations in code models transfer to unseen programming languages and implementations?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Future work"
+    },
+    {
+      "question": "Can variable-role representations in code models be combined into higher-level programming plans?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Future work"
+    },
+    {
+      "question": "Can interventions on model representations change variable behavior in generated code while preserving program correctness?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can variable-role distinctions be recovered from LLM residual activations and SAE features beyond lexical baselines, and how well do SAE readouts retain them under role-changing edits and renaming?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding or removing SAE-feature directions associated with variable roles change role-related behavior in generated code while preserving functional correctness on MBPP?",
+      "status": "corrected",
+      "original_answer": "Interventions often change role annotations but at a correctness cost; removal shows limited specificity and positive steering gives weak sufficiency. Changes with passing tests show no clear aggregate advantage over random controls, and correctness-constrained calibration mostly selects no intervention.",
+      "reason": "The answer states removal's causal involvement as established, but the paper only says it suggests this, and it drops the hedge on the correctness-constrained calibration result, which is limited to ten of eleven cells selecting no intervention."
+    },
+    {
+      "question": "Can all eleven Sajaniemi variable roles be annotated automatically at scale in multilingual natural source code using static analysis?",
+      "status": "faithful"
+    }
+  ]
+}

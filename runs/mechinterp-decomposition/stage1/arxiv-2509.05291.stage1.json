@@ -1,0 +1,103 @@
+{
+  "paper_doi": "arXiv:2509.05291",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is not well understood when and how specific linguistic abilities emerge during LLM pretraining, because benchmarks and activation-shift measures reveal only when changes occur, not the concept-level mechanism.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can crosscoders trained across pretraining checkpoints, with a causal feature-attribution ratio, trace when individual features emerge, persist or vanish in 1B-parameter LLMs?",
+      "answer": "Yes. Crosscoders between checkpoints reconstruct activations with small cross-entropy increase (mostly under 0.2), and the relative indirect effect ratio identifies checkpoint-specific and shared task-relevant features in Pythia, OLMo and BLOOM 1B models.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Pythia-1B, OLMo-1B, BLOOM-1B",
+        "middle-layer activations",
+        "subject-verb agreement tasks"
+      ],
+      "evidence_anchor": "Sections 4, 6.1, 6.2, 7.2; Figures 2 and 4; Table 6",
+      "suggested_open_questions": [
+        "How can concept-level feature evolution be tracked during LLM pretraining?",
+        "How do interpretable features form over training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do monolingual LLMs shift from token-specific detectors to abstract grammatical features for subject-verb agreement during pretraining?",
+      "answer": "Pythia-1B supports this, and OLMo-1B shows a similar but longer-horizon trend: early checkpoints favor token-specific features, later ones favor group-level grammatical detectors. Pythia's continue emerging after accuracy plateaus. Based on manual annotation.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-1B",
+        "OLMo-1B",
+        "BLiMP subject-verb agreement"
+      ],
+      "evidence_anchor": "Section 7.1; Table 1; Figures 3, 4, 6",
+      "suggested_open_questions": [
+        "How do linguistic abstractions emerge across LLM pretraining?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do multilingual LLMs consolidate language-specific syntactic features into shared crosslingual features over pretraining, and does this differ by language?",
+      "answer": "In BLOOM-1B, early language-specific features merge into crosslingual ones, with higher top-feature overlap by the final checkpoint for Latin-script languages. Hindi and Arabic show less overlap in the middle layer, suggesting retained language-specific representations.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "BLOOM-1B",
+        "middle layer",
+        "MultiBLiMP and CLAMS agreement tasks",
+        "six languages"
+      ],
+      "evidence_anchor": "Sections 8.1, 8.2; Table 2; Figure 5",
+      "suggested_open_questions": [
+        "How do multilingual models develop shared crosslingual representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do language-specific representations for morphologically complex languages such as Hindi and Arabic persist across other layers of a multilingual model?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8.2, final paragraph"
+    },
+    {
+      "question": "How do distributed circuits of computation, rather than individual features, evolve over pretraining and across layers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9 Conclusion"
+    },
+    {
+      "question": "Does crosscoder-based checkpoint analysis scale to models beyond 7B parameters across many checkpoint comparisons?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can crosscoders trained across pretraining checkpoints, with a causal feature-attribution ratio, trace when individual features emerge, persist or vanish in 1B-parameter LLMs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do monolingual LLMs shift from token-specific detectors to abstract grammatical features for subject-verb agreement during pretraining?",
+      "status": "corrected",
+      "original_answer": "Yes, in Pythia-1B and OLMo-1B: early checkpoints rely on token-specific and low-level features, while later ones favor group-level grammatical detectors that keep emerging after accuracy plateaus. Based on manual annotation of top features.",
+      "reason": "The answer's unqualified 'Yes' overstates the result, since the paper's OLMo trend is only described as similar and longer-horizon, and the post-plateau emergence is shown for Pythia."
+    },
+    {
+      "question": "Do multilingual LLMs consolidate language-specific syntactic features into shared crosslingual features over pretraining, and does this differ by language?",
+      "status": "faithful"
+    }
+  ]
+}

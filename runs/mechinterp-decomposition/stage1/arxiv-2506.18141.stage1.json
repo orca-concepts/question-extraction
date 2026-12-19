@@ -1,0 +1,148 @@
+{
+  "paper_doi": "arXiv:2506.18141",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unclear how SAE features from different layers organize and coordinate to produce responses, and existing circuit and computation graphs are too dense to interpret without manual grouping.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can ablating and amplifying groups of coactivating sparse autoencoder features steer Gemma 2 2B to counterfactual answers on concept-relation tasks (country facts, word translation, verb transformation)?",
+      "answer": "Yes. Ablating in-prompt concept or relation components and amplifying target ones steered outputs to predictable counterfactual answers, and composite steering also worked. Success was highest on country facts and translation, and lowest on verb transformations.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "country facts, word translation, verb transformation tasks",
+        "residual-stream SAEs"
+      ],
+      "evidence_anchor": "Sections 3.1-3.2, Tables 1-4",
+      "suggested_open_questions": [
+        "How are concepts and relations organized and composed in LLM internal representations?",
+        "How can LLM behavior be steered via interpretable features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder feature coactivation across adjacent layers, pruned by activation density, automatically identify semantically coherent, context-consistent network components in an LLM?",
+      "answer": "Largely yes. Coactivation graphs pruned to low-density features gave components mostly consistent across prompts. However, feature descriptions were often unreliable, and some tasks needed manual selection or unions of components.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma 2 2B",
+        "16k-width residual SAEs",
+        "few prompts per concept-relation pair"
+      ],
+      "evidence_anchor": "Sections 2, 3.1, Figures 2-3",
+      "suggested_open_questions": [
+        "How can interpretable functional modules be discovered automatically without exhaustive circuit tracing?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In which layers of Gemma 2 2B do concept components and relation components appear?",
+      "answer": "Concept components mostly begin in the first layer, while relation components concentrate in later layers, often the last quarter to half of the network. This may suggest concrete entities arise earlier and abstract relations later.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "country facts, translation, verb transformation tasks"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 4",
+      "suggested_open_questions": [
+        "How does information processing depend on layer depth in LLMs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering with whole coactivation-derived components outperform steering with the single most causally impactful sparse autoencoder feature on country-fact tasks?",
+      "answer": "Yes. On country facts, single-feature steering reached 83%, 83% and 75% for concept, relation and composite steering, versus 96%, 93% and 90% for full components, suggesting distributed representation across feature groups.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "country facts task"
+      ],
+      "evidence_anchor": "Section 3.4",
+      "suggested_open_questions": [
+        "Are concepts represented by individual SAE features or by distributed groups of features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does ablating components identified for one task preserve Gemma 2 2B's accuracy on other tasks?",
+      "answer": "Largely. Ablating country-fact or translation components kept accuracy near 100% on other tasks, with slight translation degradation, while ablating verb-transformation components lowered accuracy on all tasks to about 62-73%.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma 2 2B",
+        "three tasks"
+      ],
+      "evidence_anchor": "Section 3.5, Table 5",
+      "suggested_open_questions": [
+        "How specific are interpretable components to the functions attributed to them?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the manual selection and combination of components representing each concept and relation be replaced by an automated algorithm, such as intersecting the most impactful components across prompts?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations, Reliance on manual intervention"
+    },
+    {
+      "question": "What computational functions do high-activation-density sparse autoencoder features serve, given that ablating them produces incoherent outputs?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations, Focus on sparsely activating features"
+    },
+    {
+      "question": "Does coactivation-based component extraction generalize to other tasks and larger or different LLMs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations, Limited datasets and Limited selection of interpretability methods and models"
+    },
+    {
+      "question": "Would improved sparse autoencoder architectures yield more refined functional module identification?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations, Limited selection of interpretability methods and models"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can ablating and amplifying groups of coactivating sparse autoencoder features steer Gemma 2 2B to counterfactual answers on concept-relation tasks (country facts, word translation, verb transformation)?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder feature coactivation across adjacent layers, pruned by activation density, automatically identify semantically coherent, context-consistent network components in an LLM?",
+      "status": "corrected",
+      "original_answer": "Yes. Correlation-based inter-layer graphs pruned to low-density features gave components that were largely consistent across prompts, with a few causally dominant ones per prompt. Feature descriptions were unreliable, and some tasks needed manual selection or union of components.",
+      "reason": "The answer drops the paper's hedges that descriptions were 'often' unreliable and that component extraction was automated only up to a manual selection step."
+    },
+    {
+      "question": "In which layers of Gemma 2 2B do concept components and relation components appear?",
+      "status": "corrected",
+      "original_answer": "Concept components mostly begin in the first layer, while relation components concentrate in later layers, often the last quarter to half of the network. This suggests concrete entities arise earlier and abstract relations later.",
+      "reason": "The paper hedges the interpretation with 'may suggest', and the late-layer span is stated for country-fact and translation-language relations rather than generally."
+    },
+    {
+      "question": "Does steering with whole coactivation-derived components outperform steering with the single most causally impactful sparse autoencoder feature on country-fact tasks?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does ablating components identified for one task preserve Gemma 2 2B's accuracy on other tasks?",
+      "status": "faithful"
+    }
+  ]
+}

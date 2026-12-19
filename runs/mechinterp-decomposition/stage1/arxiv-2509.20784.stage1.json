@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2509.20784",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The fundamental representational units of large language models lack a formal definition, which hinders principled evaluation and identification of units such as neurons and features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders with threshold activation identify faithful, stable fundamental representational units across layers of Gemma2-2B, Gemma2-9B and Llama3.1-8B, when capacity is matched to data scale?",
+      "answer": "Yes, statistically. With TSAE capacity matched to data scale, units across layers of these models average about 99.9% faithfulness and 99.85% stability, approaching ideal atoms and showing higher monosemanticity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma2-2B",
+        "Gemma2-9B",
+        "Llama3.1-8B",
+        "CounterFact subject entities",
+        "all layers"
+      ],
+      "evidence_anchor": "Sections 3.2-3.4, 4.3, 4.4; Table 1; Figs. 5-6",
+      "suggested_open_questions": [
+        "What are the fundamental units of representation in language models?",
+        "How can sparse autoencoders be made to identify faithful and stable features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are neurons or SAE features ideal fundamental representational units of LLMs, as judged by faithfulness (R²) and stability?",
+      "answer": "No. Neurons are perfectly faithful but extremely unstable (about 0.5% stability), while features are more stable (about 68%) but unfaithful (about 49% R²), across layers of Gemma2-2B, Gemma2-9B and Llama3.1-8B.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma2-2B",
+        "Gemma2-9B",
+        "Llama3.1-8B",
+        "CounterFact subject entities"
+      ],
+      "evidence_anchor": "Section 4.2; Fig. 4",
+      "suggested_open_questions": [
+        "Are SAE features or neurons the right unit of analysis for interpretability?",
+        "How faithful and stable are SAE features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do hidden representations in LLMs show a global angular bias under the Euclidean inner product, and does a non-Euclidean inner product derived from activation covariance correct it?",
+      "answer": "Yes. Across layers of GPT-2, GPT-J, Pythia, Llama and Gemma models, pairwise angles centre away from 90 degrees under the Euclidean inner product. The atomic inner product restores the centroid to about 90 degrees.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2",
+        "GPT-J",
+        "Pythia",
+        "Llama-2/3/3.1",
+        "Gemma2",
+        "128 WikiData subject entities"
+      ],
+      "evidence_anchor": "Section 4.1; Figs. 2-3",
+      "suggested_open_questions": [
+        "What is the geometry of representation spaces in language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What is the theoretical characterization of the training paradigm in which sparse autoencoders are fit to activations from large-scale corpora with finite capacity?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Training Dynamics and Model Selection"
+    },
+    {
+      "question": "Can scalable methods incrementally build large representation repositories of fundamental units to study edge cases, anomalous behaviors and safety-sensitive scenarios in LLMs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Extended Analysis and Applications"
+    },
+    {
+      "question": "Does the atomic inner product and the atom framework extend to other neural networks, such as diffusion models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Applicability of Atom Theory"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders with threshold activation identify faithful, stable fundamental representational units across layers of Gemma2-2B, Gemma2-9B and Llama3.1-8B, when capacity is matched to data scale?",
+      "status": "corrected",
+      "original_answer": "Yes. A formal definition and a proof of identifiability under threshold-activated sparse autoencoders are given. Matching capacity to data scale yields units with about 99.9% faithfulness and 99.85% stability, approximately orthogonal and more monosemantic.",
+      "reason": "The paper says the units approach ideal atoms only statistically, and its monosemanticity gain is shown empirically for high-faithfulness, high-stability units, so the answer should keep those hedges."
+    },
+    {
+      "question": "Are neurons or SAE features ideal fundamental representational units of LLMs, as judged by faithfulness (R²) and stability?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do hidden representations in LLMs show a global angular bias under the Euclidean inner product, and does a non-Euclidean inner product derived from activation covariance correct it?",
+      "status": "faithful"
+    }
+  ]
+}

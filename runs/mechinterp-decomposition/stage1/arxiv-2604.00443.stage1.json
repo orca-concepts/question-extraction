@@ -1,0 +1,141 @@
+{
+  "paper_doi": "arXiv:2604.00443",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard polysemanticity metrics cannot distinguish neurons that fire for a shared word form from neurons compressing unrelated concepts, so they may overestimate superposition.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "In transformer language models, does sharing a word form (different meaning) produce more MLP neuron activation overlap than sharing a meaning (different word)?",
+      "answer": "Yes. Same-word/different-sense pairs consistently showed more overlap than different-word/same-sense pairs across nine models (110M–70B parameters) and across layers. The lexical share declines with depth but stays above zero, an empirical observation rather than a guaranteed property.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "nine transformers, 110M–70B parameters",
+        "407 polysemous words from SemCor",
+        "MLP intermediate activations"
+      ],
+      "evidence_anchor": "Sections 5.1, 5.2, 5.6; Figure 3",
+      "suggested_open_questions": [
+        "How much of measured polysemanticity reflects genuine superposition versus other causes?",
+        "Are current polysemanticity metrics valid measures of superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do pre-trained sparse autoencoders on GPT-2 and Pythia-410M learn features that blend multiple senses of the same word?",
+      "answer": "Yes. About 18–32% of active features per layer in GPT-2 SAEs, and 19–36% in Pythia-410M SAEs, fire similarly across senses of a word. Quadrupling dictionary size gave nearly identical ratios. One inspected feature fires on 232 unrelated words despite a narrow auto-generated label.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "pre-trained GPT-2 SAEs (32k, 128k features)",
+        "Pythia-410M SAEs (65k)"
+      ],
+      "evidence_anchor": "Section 5.3; Figure 4",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features correspond to monosemantic concepts?",
+        "How reliable are sparse autoencoder features and their automated labels?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do neurons that fire for a word regardless of sense differ functionally and causally from sense-selective neurons in GPT-2 and other language models?",
+      "answer": "In GPT-2, word-form detectors identified without sense labels were mostly sense-blind (67%), and probes decoded sense at near chance (42%) from blind neurons versus 91% from selective neurons. Ablating selective neurons affected one sense more specifically, with small absolute effects.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 primarily; ablation up to 13B models",
+        "mean-ablation and probing"
+      ],
+      "evidence_anchor": "Sections 5.4, 5.5; Table 2",
+      "suggested_open_questions": [
+        "What do individual neurons in language models encode, and how can this be validated causally?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the lexical-identity confound be removed from polysemanticity scores, for example by correcting for form detectors or projecting out a low-dimensional lexical subspace?",
+      "answer": "A form-detector-based adjusted score reclassified 6.5–10.4% of flagged GPT-2 neurons, mostly confirmed as form detectors. Removing 20 lexical-subspace dimensions (≤1% of activation space) cut the word-form-versus-meaning gap by 37–51%. The score requires sense labels.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 and Pythia-1B",
+        "sense-labeled data required for score"
+      ],
+      "evidence_anchor": "Sections 5.7, 5.8; Appendix D",
+      "suggested_open_questions": [
+        "How can interpretability metrics be corrected for confounds?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does filtering out sense-blind neurons improve word sense disambiguation and the selectivity of ROME knowledge edits in GPT-2 and Pythia-1B?",
+      "answer": "Yes, modestly. Sense-selective neurons gave about 5–6 points higher disambiguation accuracy than sense-blind ones, and filtered ROME edits were slightly but significantly more selective than standard edits (0.540 vs 0.519, p=0.002).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "20 CoarseWSD-20 words",
+        "GPT-2 and Pythia-1B",
+        "ROME edits"
+      ],
+      "evidence_anchor": "Section 5.9",
+      "suggested_open_questions": [
+        "How can interpretability findings improve model editing and steering?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the lexical confound in polysemanticity scores be corrected without sense labels, in an unsupervised way?",
+      "kind": "explicit",
+      "evidence_anchor": "Sections 5.7, 6 (Limitations)"
+    },
+    {
+      "question": "Would a lexical-identity penalty during sparse autoencoder training yield features that are monosemantic at the sense level?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Recommendations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "In transformer language models, does sharing a word form (different meaning) produce more MLP neuron activation overlap than sharing a meaning (different word)?",
+      "status": "corrected",
+      "original_answer": "Yes. Same-word/different-sense pairs consistently showed more overlap than different-word/same-sense pairs across nine models (110M–70B parameters) and all layers, exceeding a token-embedding baseline. The lexical share of overlap declines with depth but stays above zero.",
+      "reason": "The paper does not say overlap exceeds a token-embedding baseline; the embedding value is a control, and the answer omits the paper's hedge that the above-zero lexical share is empirical, not guaranteed."
+    },
+    {
+      "question": "Do pre-trained sparse autoencoders on GPT-2 and Pythia-410M learn features that blend multiple senses of the same word?",
+      "status": "corrected",
+      "original_answer": "Yes. About 18–36% of active features per layer fire similarly across senses of a word, and quadrupling dictionary size gives nearly identical ratios. One inspected feature fires on 232 unrelated words despite a narrow auto-generated label.",
+      "reason": "The 18–36% range combines GPT-2 and Pythia-410M, and the paper gives 18–32% for GPT-2 per layer and 19–36% for Pythia-410M."
+    },
+    {
+      "question": "Do neurons that fire for a word regardless of sense differ functionally and causally from sense-selective neurons in GPT-2 and other language models?",
+      "status": "corrected",
+      "original_answer": "Word-form detectors identified without sense labels were mostly sense-blind (67%) and probes decoded sense at near chance (42%) from them versus 91% from selective neurons. Ablating selective neurons affected one sense more specifically, with small absolute effects.",
+      "reason": "The form-detector and probing results are reported only for GPT-2, so the answer needs that scope restored."
+    },
+    {
+      "question": "Can the lexical-identity confound be removed from polysemanticity scores, for example by correcting for form detectors or projecting out a low-dimensional lexical subspace?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does filtering out sense-blind neurons improve word sense disambiguation and the selectivity of ROME knowledge edits in GPT-2 and Pythia-1B?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2602.13483",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Understanding the internal circuits language models use to solve tasks, in particular why each attention head attends where it does, remains a central challenge in mechanistic interpretability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can per-prompt circuits that are causal for attention decisions be traced from a single forward pass, without replacement models or patching, giving smaller and lower-dimensional circuits than earlier attention-causal tracing?",
+      "answer": "Under the counterfactual attention-weight criterion, circuits are typically 2x to 10x smaller than earlier attention-causal traces, mostly using single-direction signals, and show high overlap with reference and patching-based circuits on IOI, Greater-Than and Gender Pronoun tasks.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 Small",
+        "Pythia-160M",
+        "Gemma-2 2B",
+        "IOI, Greater-Than, Gender Pronoun tasks"
+      ],
+      "evidence_anchor": "Section 2, Table 1, Appendix E",
+      "suggested_open_questions": [
+        "How can circuits in language models be identified efficiently and faithfully?",
+        "How can attention head decisions be causally explained?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the low-dimensional attention signals identified in circuit tracing be given short natural-language descriptions by automated interpretation?",
+      "answer": "Automated interpretation scores approach those of sparse autoencoder features. Fractions of signals passing a significance criterion are 63% in GPT-2 Small, 50% in Pythia-160M and 31% in Gemma-2 2B, judged by an LLM, so the results are suggestive.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "IOI prompts",
+        "GPT-2 Small",
+        "Pythia-160M",
+        "Gemma-2 2B"
+      ],
+      "evidence_anchor": "Section 2, Table 2, Appendix F",
+      "suggested_open_questions": [
+        "How can internal model components be interpreted automatically?",
+        "How can circuit components be given human-understandable meaning?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do indirect object identification circuits vary with prompt structure, and do different prompt templates use different signals into the same attention heads?",
+      "answer": "Prompt-level circuits cluster by template: GPT-2 Small by name order (ABBA vs BABA), Pythia-160M by surface wording. In GPT-2 the name-mover head reuses across templates but receives different signals, e.g. 'second item in a parallel pair' for BABA.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "Pythia-160M",
+        "IOI task templates"
+      ],
+      "evidence_anchor": "Section 3.1, Figures 4-6, Appendix H",
+      "suggested_open_questions": [
+        "How do circuits vary across prompts and how robust are they to input variation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In multilingual indirect object identification, do language models reuse the same circuit components and signals across English, Spanish, French and Portuguese, and does circuit distance track linguistic relatedness?",
+      "answer": "Components are reused across languages but signals are partly language-specific: circuits cluster by template first, then by language. Circuit distance correlates with syntactic and genetic language distance (r about 0.80-0.88) in mGPT and Gemma-2 2B, based on only six language pairs.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "mGPT",
+        "Gemma-2 2B",
+        "four languages",
+        "IOI task"
+      ],
+      "evidence_anchor": "Section 3.2, Figures 7-8, Appendix I",
+      "suggested_open_questions": [
+        "How do language models represent and process multiple languages?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is there a principled, dataset-agnostic rule for choosing the attention threshold used to decide when an attention weight counts as removed in circuit tracing?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Can circuit tracing also identify the upstream components that cause feedforward modules to output attention-causal signals?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Does the link between circuit distance and linguistic distance hold with more language pairs than the six tested?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations; Section 3.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can per-prompt circuits that are causal for attention decisions be traced from a single forward pass, without replacement models or patching, giving smaller and lower-dimensional circuits than earlier attention-causal tracing?",
+      "status": "corrected",
+      "original_answer": "The improved tracing method produces circuits 2x to 10x smaller than the earlier method, with mostly single-direction signals, preserving the traced attention decisions. It recovers circuits overlapping reference and patching-based circuits on IOI, Greater-Than and Gender Pronoun tasks in three models.",
+      "reason": "The paper states the size reduction as typical, the single-direction signals as a majority, and the preservation of attention decisions only under its counterfactual attention-weight criterion, all of which the answer drops."
+    },
+    {
+      "question": "Can the low-dimensional attention signals identified in circuit tracing be given short natural-language descriptions by automated interpretation?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do indirect object identification circuits vary with prompt structure, and do different prompt templates use different signals into the same attention heads?",
+      "status": "faithful"
+    },
+    {
+      "question": "In multilingual indirect object identification, do language models reuse the same circuit components and signals across English, Spanish, French and Portuguese, and does circuit distance track linguistic relatedness?",
+      "status": "faithful"
+    }
+  ]
+}

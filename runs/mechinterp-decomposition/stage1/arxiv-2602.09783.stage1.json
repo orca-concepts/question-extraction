@@ -1,0 +1,170 @@
+{
+  "paper_doi": "arXiv:2602.09783",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper addresses why simple linear methods such as linear probes and sparse autoencoders succeed at recovering semantic structure from deep, nonlinear transformer representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Must a semantic feature decoded through a linear interface in a transformer (attention OV circuit, unembedding) occupy a context-invariant linear subspace?",
+      "answer": "The paper proves, under stated architectural assumptions (additive residual stream, linear interfaces, shared parameters), that a feature decoded linearly must lie in a context-invariant subspace. This is offered as an architectural explanation for why linear probes and SAEs work.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "decoder-only transformers",
+        "features decoded through linear interfaces"
+      ],
+      "evidence_anchor": "Section 3.3 (Theorem 3.7), Section 3.4, Appendix A-B",
+      "suggested_open_questions": [
+        "Why do linear interpretability methods work on nonlinear transformers?",
+        "Why do neural networks learn linear feature representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does replacing a transformer's linear unembedding with a nonlinear MLP readout remove the need for linear, circular structure in representations on modular division?",
+      "answer": "With an MLP head on modular division (p=97), linear probes succeeded only in seeds where Fourier structure emerged and failed (about 20%) otherwise, even though the model reached about 95% accuracy. This suggests linear readouts, not just training dynamics, constrain geometry.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "2-layer transformer",
+        "modular division p=97",
+        "MLP classification head"
+      ],
+      "evidence_anchor": "Section 3.6, Figure 2",
+      "suggested_open_questions": [
+        "Do readout architectures or training dynamics cause linear representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a token's hidden representation align with the representations of contexts that express the same concept, in attention-head outputs of LLaMA3-8B?",
+      "answer": "In most attention heads (about 86-98% across four datasets), class tokens were more similar to implicit instances of their own class than to other classes. This is consistent with tokens providing feature directions.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaMA3-8B",
+        "attention head outputs",
+        "Countries, Animals, Cartoon Characters, Emotions"
+      ],
+      "evidence_anchor": "Section 3.8, Figure 3",
+      "suggested_open_questions": [
+        "Are semantic features represented as context-invariant directions in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can class-token directions be used to classify implicit instances of a class without labeled instances, using zero-shot, contrastive unsupervised, or SAE-based probes on attention heads?",
+      "answer": "Across eight tasks and four models, the best attention heads of the SAE, unsupervised and zero-shot probes often classified well above chance, sometimes rivaling text-output baselines. The contrastive probe generally beat zero-shot, while GPT2-Small was much weaker.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "LLaMA3-8B",
+        "Mistral-7B",
+        "LLaMA3.2-3B",
+        "GPT2-Small",
+        "eight classification tasks"
+      ],
+      "evidence_anchor": "Section 4, Section 5.2, Table 2",
+      "suggested_open_questions": [
+        "Can semantic feature directions be identified without labeled data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained on attention-head outputs of implicit instances only recover features shared with the corresponding class tokens?",
+      "answer": "In the animal dataset, the top 32 SAE dimensions of a class token overlapped substantially with the most frequent dimensions across that class's instances (15-25 of 32), though class tokens were never in SAE training.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "attention-head SAEs",
+        "animal dataset",
+        "top-32 dimensions"
+      ],
+      "evidence_anchor": "Section 5.4, Figure 4",
+      "suggested_open_questions": [
+        "Do sparse autoencoders recover the same feature directions as other linear methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the meanings of a polysemous token such as \"Apple\" (fruit versus company) represented as coexisting directions that a token-direction classifier can separate?",
+      "answer": "Fruit and company datasets each classified accurately, and a single \"Apple\" token versus two separate sense tokens gave comparable accuracy (69% vs 65.7%). The authors read this as both meanings coexisting in superposition.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Apple fruit/company",
+        "Fruits and Companies datasets"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 5",
+      "suggested_open_questions": [
+        "How do language models represent polysemy and superposition of word senses?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do features operating through nonlinear gating, such as query-key routing, exhibit the same context-invariant subspace structure?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "When do invariant feature subspaces in transformers collapse to a single direction rather than higher-dimensional structures?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Can token-derived feature directions support scalable, unsupervised circuit discovery in transformers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Future Directions"
+    },
+    {
+      "question": "Can the link between SAE features and token directions provide new evaluation criteria for dictionary learning?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Future Directions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Must a semantic feature decoded through a linear interface in a transformer (attention OV circuit, unembedding) occupy a context-invariant linear subspace?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does replacing a transformer's linear unembedding with a nonlinear MLP readout remove the need for linear, circular structure in representations on modular division?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a token's hidden representation align with the representations of contexts that express the same concept, in attention-head outputs of LLaMA3-8B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can class-token directions be used to classify implicit instances of a class without labeled instances, using zero-shot, contrastive unsupervised, or SAE-based probes on attention heads?",
+      "status": "corrected",
+      "original_answer": "On eight tasks and four models, all three methods classified well above chance in the best attention heads, often rivaling text-output baselines. The class-token-trained contrastive probe generally beat the zero-shot probe, while GPT2-Small was much weaker.",
+      "reason": "The answer overgeneralizes: GPT2-Small results are often near chance and text-output baselines sometimes beat the probes, so 'all methods well above chance' and 'often rivaling' need those conditions restored."
+    },
+    {
+      "question": "Do sparse autoencoders trained on attention-head outputs of implicit instances only recover features shared with the corresponding class tokens?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are the meanings of a polysemous token such as \"Apple\" (fruit versus company) represented as coexisting directions that a token-direction classifier can separate?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "paper_doi": "arXiv:2610.01864",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Interpretability methods such as probing and sparse autoencoders identify isolated features and miss the relational structure among features, which matters for music concepts organized under pitch transposition.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can aligning sparse autoencoders trained on pitch-shifted views of audio recover ordered feature orbits for chords, keys and melodic patterns in music foundation model representations?",
+      "answer": "Yes. Aligned Top-K sparse autoencoders trained on pitch-shifted views of Slakh2100 recovered 12-feature rings for major and minor chords and a melody-like chain in both MuQ and MusicFM. A few anchor examples sufficed to interpret a ring.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "MuQ and MusicFM, layer-wise frame representations",
+        "Slakh2100 training data",
+        "pitch transposition as inductive bias"
+      ],
+      "evidence_anchor": "Sections 3, 4.2; Figure 2",
+      "suggested_open_questions": [
+        "How can interpretability methods recover structured, relational concepts rather than isolated features?",
+        "How can sparse autoencoders be improved to find meaningful features in music models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do recovered chord rings from aligned sparse autoencoders support chord recognition competitive with supervised linear probes and a task-specific model, in MuQ and MusicFM?",
+      "answer": "With minimal label supervision, chord rings give root and major/minor recall competitive with supervised probes and a dedicated chord recognizer, and generally match or exceed standard SAEs. MuQ rings beat MusicFM rings.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "POP909, RWC, Slakh2100",
+        "MuQ and MusicFM",
+        "estimated and oracle chord boundaries"
+      ],
+      "evidence_anchor": "Section 5.4.1; Table 1",
+      "suggested_open_questions": [
+        "How well do sparse autoencoder features support downstream music understanding tasks compared with supervised probes?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do MuQ and MusicFM representations encode key information as an explicit local scale-degree feature ring, and how accurately does it detect musical key?",
+      "answer": "MuQ yielded a ring tied to the subdominant of the relative major key, which supported key detection at or above probe accuracy; MusicFM yielded no such ring. Tonic and dominant rings were not recovered.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MuQ and MusicFM",
+        "FMAKv2, Gtzan, Giantsteps key datasets",
+        "frame-level features"
+      ],
+      "evidence_anchor": "Sections 4.2, 5.4.2; Table 2",
+      "suggested_open_questions": [
+        "How do music foundation models internally represent tonal concepts such as key?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does linear recoverability of tonic and dominant key information from music model representations imply that sparse autoencoders will find them as explicit concepts?",
+      "answer": "Not necessarily. Linear probes detected weak tonic and dominant signals that SAEs did not surface, suggesting this information may not be an explicit concept; key may instead be dispersed across chord activations.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "MuQ and MusicFM",
+        "key detection",
+        "linear probes versus Top-K sparse autoencoders"
+      ],
+      "evidence_anchor": "Sections 5.4.2-5.4.4; Figure 3; Table 3",
+      "suggested_open_questions": [
+        "What do sparse autoencoders reveal about model representations that linear probing does not?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How do music foundation models organize and aggregate frame-level concepts over time?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Can transformations other than pitch transposition be used to organize pitch-invariant concepts such as rhythm, and to interpret non-Western music in foundation models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Can known transformations used as inductive biases enable structure-based interpretability in domains other than music?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Can the presence of consistent transformation-induced structure serve as a criterion for evaluating how well a model's learned representations organize concepts?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can aligning sparse autoencoders trained on pitch-shifted views of audio recover ordered feature orbits for chords, keys and melodic patterns in music foundation model representations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do recovered chord rings from aligned sparse autoencoders support chord recognition competitive with supervised linear probes and a task-specific model, in MuQ and MusicFM?",
+      "status": "corrected",
+      "original_answer": "With minimal label supervision, chord rings give root and major/minor recall competitive with supervised probes and a dedicated chord recognizer, usually slightly below them. They generally match or exceed standard sparse autoencoders, and MuQ rings beat MusicFM rings.",
+      "reason": "Table 1 shows the orbit-based SAE sometimes exceeds the probe and LVCR (e.g., MuQ oracle root), so 'usually slightly below them' is unsupported and the paper only claims competitiveness."
+    },
+    {
+      "question": "Do MuQ and MusicFM representations encode key information as an explicit local scale-degree feature ring, and how accurately does it detect musical key?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does linear recoverability of tonic and dominant key information from music model representations imply that sparse autoencoders will find them as explicit concepts?",
+      "status": "corrected",
+      "original_answer": "No. Linear probes detected weak tonic and dominant signals that sparse autoencoders did not surface; key could also be inferred from chord activations, suggesting that such information is dispersed rather than an explicit concept.",
+      "reason": "The paper frames this as a hypothesis supported by the divergence, not a definitive 'No', and says linear recoverability does not guarantee explicit organization."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2611.36866",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Preference optimization for reducing multimodal LLM hallucinations relies on LLM-judge labels that can favor linguistic style over visual grounding, so a grounding signal not confounded by style is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does labeling preference pairs with a sparse-autoencoder cross-modal grounding score reduce hallucinations in multimodal LLMs under DPO more than LLM-as-Judge and other labeling methods?",
+      "answer": "On three backbones and three benchmarks, grounding-score labeling generally gave the lowest hallucination under DPO versus LLM-as-Judge, CLIP-based and SAE-based baselines. On mDPO it was described as competitive, and on-policy tuning was compared only against LLM-as-Judge.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-1.5-7B",
+        "LLaVA-1.5-13B",
+        "InternVL3-8B",
+        "AMBER, Object HalBench, MSCOCO",
+        "VLFeedback preference pairs",
+        "object hallucination"
+      ],
+      "evidence_anchor": "Section 4.4, Tables 3-5; ablation of modality-specific banks (Appendix I)",
+      "suggested_open_questions": [
+        "How can interpretability-derived signals be used to reduce model hallucination?",
+        "How can preference supervision for multimodal LLMs be made more visually grounded?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do LLM judges score multimodal responses higher when hedging and stylistic phrasing are added without changing the claims, and is this bias passed on through DPO to trained models?",
+      "answer": "Adding hedging and stylistic phrases to 96 MMHal-Bench responses significantly raised scores from three LLM judges. Judge-labeled preferred responses contained more hedging, and DPO on them increased hedging in LLaVA-1.5-7B outputs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MMHal-Bench responses from LLaVA-1.5-7B",
+        "three LLM judges",
+        "VLFeedback preference pairs"
+      ],
+      "evidence_anchor": "Section 4.2, Table 1, Appendix A",
+      "suggested_open_questions": [
+        "What biases do LLM judges have and how do they affect preference training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does separating vision-specific, text-specific and cross-modal features in a sparse autoencoder yield more coherent, better-aligned cross-modal features in multimodal LLMs than existing multimodal SAEs?",
+      "answer": "A modality-partitioned SAE with Barlow Twins alignment on the shared bank scored best on all five feature-quality metrics against vanilla, contrastive and group-sparse SAEs across three MLLMs. Ablations showed partitioning and alignment each contributed.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-1.5-7B",
+        "LLaVA-1.5-13B",
+        "InternVL3-8B",
+        "midpoint-layer residual stream"
+      ],
+      "evidence_anchor": "Section 4.3, Table 2, Appendix E",
+      "suggested_open_questions": [
+        "How can sparse autoencoders learn shared features across vision and text modalities?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can cross-modal sparse autoencoder features separate image-grounded object mentions from hallucinated ones in multimodal LLM responses?",
+      "answer": "On 500 MSCOCO samples, grounded object mentions had significantly higher image support, the fraction of cross-modal features also activated by image tokens, than hallucinated mentions across all three backbones.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "500 MSCOCO samples",
+        "object mentions",
+        "three MLLM backbones"
+      ],
+      "evidence_anchor": "Section 4.4 Grounding Signal Analysis, Figures 3-4",
+      "suggested_open_questions": [
+        "How can hallucinations in multimodal models be detected using internal representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can grounding-based preference labeling be extended to hallucinations involving attributes, relations and knowledge-dependent claims rather than objects only?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, limitations"
+    },
+    {
+      "question": "Do the modality-aware feature decomposition and grounding signal remain effective in substantially larger multimodal LLMs than 13B parameters?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, limitations"
+    },
+    {
+      "question": "Does a modality-specific and shared feature decomposition extend to other modalities such as audio, video, tactile and multi-sensor data?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does labeling preference pairs with a sparse-autoencoder cross-modal grounding score reduce hallucinations in multimodal LLMs under DPO more than LLM-as-Judge and other labeling methods?",
+      "status": "corrected",
+      "original_answer": "On three backbones (LLaVA-1.5-7B, 13B, InternVL3-8B) and three benchmarks, grounding-score labeling generally gave the lowest hallucination under DPO versus LLM-as-Judge, CLIP-based and SAE-based baselines. Gains were smaller on InternVL3-8B, and carried over to mDPO and on-policy tuning.",
+      "reason": "The answer overstates the mDPO and on-policy results, which the paper describes as competitive and as compared only against LLM-as-Judge, and the claim that gains were smaller on InternVL3-8B is not stated in the paper."
+    },
+    {
+      "question": "Do LLM judges score multimodal responses higher when hedging and stylistic phrasing are added without changing the claims, and is this bias passed on through DPO to trained models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does separating vision-specific, text-specific and cross-modal features in a sparse autoencoder yield more coherent, better-aligned cross-modal features in multimodal LLMs than existing multimodal SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can cross-modal sparse autoencoder features separate image-grounded object mentions from hallucinated ones in multimodal LLM responses?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "paper_doi": "arXiv:2505.10465",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The origin of the neural scaling law, in which loss falls as a power law with model size, remains unclear, and the paper asks whether representation superposition can explain it.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does strong representation superposition make loss scale inversely with model dimension across feature-frequency distributions, in a toy autoencoder with weight decay controlling superposition?",
+      "answer": "Under strong superposition, loss scaled roughly as one over model dimension when feature frequencies were even, due to near-isotropic overlaps. With skewed frequencies the exponent became greater than one, and a simple worst-case conjecture gives about twice the data exponent minus one, so robustness is lower.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy autoencoder model of superposition",
+        "strong superposition regime",
+        "power-law feature frequencies"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 5",
+      "suggested_open_questions": [
+        "What causes neural scaling laws?",
+        "How does superposition affect loss scaling with model width?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "When superposition is weak in a toy autoencoder, does loss follow a power law in model dimension, and what sets the exponent?",
+      "answer": "Loss is the summed frequency of unrepresented features, so it follows a power law in model dimension only if feature frequencies are power-law distributed and the model dimension is large enough. With data exponent above 1, the model exponent is about the data exponent minus one.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy autoencoder model of superposition",
+        "weak superposition regime"
+      ],
+      "evidence_anchor": "Section 3.1, Figure 4",
+      "suggested_open_questions": [
+        "What causes neural scaling laws?",
+        "How does data structure determine scaling exponents?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do open-source LLMs operate in strong superposition, and does their loss scale inversely with model dimension as the toy model predicts?",
+      "answer": "Language model head rows showed superposition and mean squared overlaps near one over model dimension. Loss versus model dimension gave an exponent of about 0.91, and Chinchilla-derived scaling gave about 0.88, both close to 1.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "OPT, GPT-2, Qwen and Pythia models",
+        "roughly 100M to 70B parameters",
+        "language model head representations"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 6",
+      "suggested_open_questions": [
+        "What causes neural scaling laws in real LLMs?",
+        "How prevalent is superposition in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can weight decay, including negative weight decay, be used to tune the degree of superposition in a toy autoencoder of superposition?",
+      "answer": "Small or negative weight decay gave strong superposition, with nearly all features represented. Large positive weight decay gave weak superposition, with about as many features represented as dimensions, across the feature-frequency distributions tested.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "toy autoencoder model of superposition"
+      ],
+      "evidence_anchor": "Section 2, Figure 3",
+      "suggested_open_questions": [
+        "How can the degree of superposition be controlled or measured?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does loss scale with dataset size and training steps when representations are in strong superposition?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Discussion"
+    },
+    {
+      "question": "How does the loss from parsing or processing in transformer layers scale with model depth, independent of representation-limited loss?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Discussion"
+    },
+    {
+      "question": "When does the model exponent lose robustness under superposition, and how does it depend on feature frequencies when they are skewed?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.2"
+    },
+    {
+      "question": "Do LLMs with different degrees of superposition but equal pretraining loss differ in emergent abilities such as reasoning or trainability by reinforcement learning?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Discussion"
+    },
+    {
+      "question": "Why do LLMs operate in the strong superposition regime?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does strong representation superposition make loss scale inversely with model dimension across feature-frequency distributions, in a toy autoencoder with weight decay controlling superposition?",
+      "status": "corrected",
+      "original_answer": "Under strong superposition, loss scaled roughly as one over model dimension when feature frequencies were even, because of near-isotropic geometric overlaps. With strongly skewed frequencies the exponent rose to about twice the data exponent minus one, so it was less robust.",
+      "reason": "The paper gives 2(α−1) only as a worst-case conjecture that is close to observations, and says the real configuration is more complicated, so the answer overstates it as a result."
+    },
+    {
+      "question": "When superposition is weak in a toy autoencoder, does loss follow a power law in model dimension, and what sets the exponent?",
+      "status": "corrected",
+      "original_answer": "Loss is the summed frequency of unrepresented features, so it follows a power law in model dimension only if feature frequencies are power-law distributed. With data exponent above 1 the model exponent is about the data exponent minus one.",
+      "reason": "The paper's power-law claim is conditioned on m being sufficiently large and on n ≫ m, which the answer drops."
+    },
+    {
+      "question": "Do open-source LLMs operate in strong superposition, and does their loss scale inversely with model dimension as the toy model predicts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can weight decay, including negative weight decay, be used to tune the degree of superposition in a toy autoencoder of superposition?",
+      "status": "faithful"
+    }
+  ]
+}

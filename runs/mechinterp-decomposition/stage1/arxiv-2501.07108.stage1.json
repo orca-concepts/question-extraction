@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2501.07108",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear how GPT models construct internal world models during training, and whether those representations are accurate and generalizable or incomplete and brittle.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders reveal more distinct, disentangled board-state features than linear probes across the layers of a GPT trained on random legal Othello moves?",
+      "answer": "In an 8-layer Othello-trained GPT, linear probe accuracy rises across layers but shows no distinct per-layer features. Sparse autoencoder features, aggregated over 10 seeds, show clearer structured tile-color patterns (edges, corners, center) than the dispersed probe-based neuron maps. The comparison is qualitative.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "8-layer OthelloGPT",
+        "synthetic random legal-move games",
+        "tile color",
+        "10 SAE seeds"
+      ],
+      "evidence_anchor": "Sections 4.1-4.2; Figures 2-4",
+      "suggested_open_questions": [
+        "How do sparse autoencoders compare with probing for interpreting model representations?",
+        "How do transformers build internal world models during training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do the board features encoded in a GPT trained on random legal Othello moves change from early to late layers?",
+      "answer": "Layer 1 features emphasize static structure such as corners and edges, while layers 2 and 4 show activations concentrated on central tiles that flip often. This is only suggestive, inferred from sparse autoencoder activation patterns.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "8-layer OthelloGPT",
+        "sparse autoencoders on residual stream",
+        "tile color"
+      ],
+      "evidence_anchor": "Section 4.2; Figure 3",
+      "suggested_open_questions": [
+        "How do transformers build internal world models during training?",
+        "How does feature abstraction progress with depth in transformers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features in an Othello-trained GPT encode tile stability (tiles that cannot be flipped), and in which layers?",
+      "answer": "Sparse autoencoder features predicting tile stability appear most often in layers 2-4, not in layer 1 or layers 5-8. Variability across seeds means these may be compositions of finer features, such as corner or edge detectors.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "8-layer OthelloGPT",
+        "104,000 board states",
+        "two seeds"
+      ],
+      "evidence_anchor": "Section 4.3; Figure 5; Tables 1, 2, 4",
+      "suggested_open_questions": [
+        "Do language models represent abstract strategic concepts such as board control?",
+        "How do transformers build internal world models during training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are the features interpreted as tile stability in an Othello-trained GPT compositions of finer features such as corner or edge detectors, and what is their causal role?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.3"
+    },
+    {
+      "question": "Which features causally influence move selection in an Othello-trained GPT, as identified by attribution analysis or automated interpretability?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Does hierarchical layer-wise feature learning hold consistently across other board-game models and large language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "How well do an Othello-trained GPT's learned features align with established human strategic concepts of Othello gameplay?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders reveal more distinct, disentangled board-state features than linear probes across the layers of a GPT trained on random legal Othello moves?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do the board features encoded in a GPT trained on random legal Othello moves change from early to late layers?",
+      "status": "corrected",
+      "original_answer": "Early layers emphasize static board structure such as corners and edges, and middle layers emphasize central tiles that flip often. This is inferred from sparse autoencoder activation patterns and is hedged as suggestive.",
+      "reason": "The paper hedges the central-tile and dynamic-tile reading as something the features 'could' or 'suggest' capturing, and it names only layers 1, 2 and 4, not a general early/middle split."
+    },
+    {
+      "question": "Do sparse autoencoder features in an Othello-trained GPT encode tile stability (tiles that cannot be flipped), and in which layers?",
+      "status": "corrected",
+      "original_answer": "Features predicting tile stability appear most often in intermediate layers (2-4), not in layer 1 or layers 5-8, consistent across two seeds. Variability across seeds suggests these may be compositions of finer features such as corner or edge detectors.",
+      "reason": "The paper acknowledges substantial seed-to-seed variability and calls for more seeds, so 'consistent across two seeds' overstates its evidence."
+    }
+  ]
+}

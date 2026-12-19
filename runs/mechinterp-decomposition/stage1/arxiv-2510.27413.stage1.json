@@ -1,0 +1,79 @@
+{
+  "paper_doi": "arXiv:2510.27413",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpreting each new language model requires training sparse autoencoders and labeling and validating their features, a cost that does not scale with the pace of model development.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a new language model's latent space be aligned to a labeled SAE-based concept space using only shared text inputs and linear alignment, so its features can be semantically identified and retrieved?",
+      "answer": "Yes. Orthogonal Procrustes alignment preserved semantic structure best, with near-perfect feature retrieval (MRR 0.97) in Llama-IT layer 19 and clearly better than covariance, correlation, regression and Semantic Lens. It remained strong with about 50k training samples.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2, Qwen 2.5, Ministral and Llama 3.1 variants",
+        "Gemma Scope SAE at layer 20 as concept atlas",
+        "Pile subset, MLP and residual features"
+      ],
+      "evidence_anchor": "Sec. 4.2.1, Sec. 4.3.1 (Table 1, Figure 5), Sec. 4.3.2 (Table 2)",
+      "suggested_open_questions": [
+        "How can interpretability of language models be made scalable across models?",
+        "Do different language models share representational structure that allows cross-model transfer?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can concept directions defined in a labeled SAE-based concept space be mapped into other language models to steer generation toward a target concept without concept-specific labeled datasets?",
+      "answer": "Yes. Orthogonal Procrustes-translated directions raised concept expression most consistently (faithfulness above 24 in GPT-2 and Qwen 3B, up to 85 with multi-layer Llama-IT steering), far above random directions. Covariance and correlation worked only for some layers.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2, Qwen 3B, Llama-IT residual stream",
+        "10 concept queries, 32 prompts, 50-token continuations"
+      ],
+      "evidence_anchor": "Sec. 4.2.2 (Figure 4), Sec. 4.4 (Table 3)",
+      "suggested_open_questions": [
+        "How can language model behavior be steered without labeled concept data?",
+        "Can steering controls be transferred across models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "When and how widely do the Platonic Representation Hypothesis and the Linear Representation Hypothesis hold across language models?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5 Conclusion"
+    },
+    {
+      "question": "What are the data requirements for aligning a language model's latent space to a concept atlas, and how do they trade off against alignment quality and retrieval?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 Conclusion"
+    },
+    {
+      "question": "Can alignment to a labeled concept space be extended to attention head features in transformer language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a new language model's latent space be aligned to a labeled SAE-based concept space using only shared text inputs and linear alignment, so its features can be semantically identified and retrieved?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can concept directions defined in a labeled SAE-based concept space be mapped into other language models to steer generation toward a target concept without concept-specific labeled datasets?",
+      "status": "faithful"
+    }
+  ]
+}

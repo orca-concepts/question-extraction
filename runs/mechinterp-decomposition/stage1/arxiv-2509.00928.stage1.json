@@ -1,0 +1,137 @@
+{
+  "paper_doi": "arXiv:2509.00928",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Superposition, where multiple features share latent directions, is well studied in MLPs and transformers but underexplored in graph neural networks, which hinders interpretability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How does the width of the final hidden layer affect feature overlap (superposition) in graph-level and node-level representations of GCN, GIN and GAT models on a synthetic adjacent-pair task?",
+      "answer": "Overlap shows three phases as width grows: it first falls, rises near the point where width matches the number of concepts, then falls again. Graph-level features approach near-ideal packing at high width, while node-level features often stay entangled.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GCN, GIN, GAT",
+        "synthetic chain graphs with 16 classes",
+        "16 seeds"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 1",
+      "suggested_open_questions": [
+        "How does superposition arise in neural networks and how do architectural choices modulate it?",
+        "How do model capacity and width relate to polysemanticity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does graph topology cause different cycle-motif features to share directions in node-level representations of GNNs, even when width exceeds the number of motifs, and does max pooling reduce this?",
+      "answer": "Even with width well above the number of motifs, nearby cycle-length detectors often become nearly collinear at node level, and accurate models still show high overlap. Max pooling reduces but does not eliminate this sharing; GCN shows the most sharing, then GAT, then GIN.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "3-layer GCN, GIN, GATv2",
+        "synthetic cycle-conjunction graphs",
+        "250 seeds"
+      ],
+      "evidence_anchor": "Section 4.3, Figures 2-3, Table 1",
+      "suggested_open_questions": [
+        "How does graph structure shape the features and geometry that GNNs learn?",
+        "Is superposition in neural networks only a symptom of limited capacity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does sharper pooling (power-mean toward max) increase alignment of feature directions with coordinate axes and reduce feature sharing in GNN representations?",
+      "answer": "On a synthetic pairwise task, raising the power-mean exponent increases axis alignment at graph level, and at node level when applied locally in the last layer. Local sharpening also lowers node-level superposition; global effects depend on width.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GCN, GIN, GATv2",
+        "synthetic chain graphs with 16 classes",
+        "bottleneck and wide regimes"
+      ],
+      "evidence_anchor": "Section 5, Figures 4-5, Appendices C-D",
+      "suggested_open_questions": [
+        "How do architectural choices such as pooling and activation functions shape the geometry of learned features?",
+        "Why do some networks align features with neuron axes?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can shallow GNNs settle into metastable low-rank pooled embeddings with fewer effective dimensions than learned features while accuracy stays high, and what conditions favor this?",
+      "answer": "Some training runs stay below the layer width in numerical rank, forcing features to share axes, while others reach full width. Collapse is more likely with narrower last layers, GIN over GCN, and more task features. ReLU gating and a loss preference for mutually obtuse class directions are proposed causes; LeakyReLU reduces dead channels.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GCN and GIN",
+        "synthetic chain graphs",
+        "pooled graph embeddings"
+      ],
+      "evidence_anchor": "Section 6, Figure 6, Appendices E-F",
+      "suggested_open_questions": [
+        "What training dynamics cause networks to settle into low-rank representations?",
+        "How does representation rank relate to superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can superposition in GNN latent spaces be quantified in a basis-invariant way using class-conditional centroids or linear-probe directions with effective-rank and Welch-normalized overlap measures?",
+      "answer": "The paper defines a superposition index based on effective rank, a Welch-normalized overlap, and an axis-alignment index. These applied consistently to graph-level centroids and node/graph probes across architectures, and yielded interpretable trends in the controlled experiments.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GCN, GIN, GAT",
+        "synthetic datasets with known concepts"
+      ],
+      "evidence_anchor": "Section 3, Sections 4-5",
+      "suggested_open_questions": [
+        "How can superposition and feature geometry be measured in neural networks?",
+        "How can interpretability methods be extended to graph neural networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How do superposition dynamics in graph neural networks relate to over-smoothing and over-squashing, in combination with spectral, dynamical and topological analyses?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How does the width of the final hidden layer affect feature overlap (superposition) in graph-level and node-level representations of GCN, GIN and GAT models on a synthetic adjacent-pair task?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does graph topology cause different cycle-motif features to share directions in node-level representations of GNNs, even when width exceeds the number of motifs, and does max pooling reduce this?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does sharper pooling (power-mean toward max) increase alignment of feature directions with coordinate axes and reduce feature sharing in GNN representations?",
+      "status": "corrected",
+      "original_answer": "Yes. Increasing the power-mean exponent raises axis alignment at graph level, and at node level when applied locally in the last layer. Local sharpening also lowers node-level superposition, while global effects depend on whether the model is width-limited. Gradient concentration and noise-robustness arguments are offered as explanation.",
+      "reason": "The paper's evidence for sharper pooling comes from the Pairwise dataset only, and the global-pooling effect on node superposition holds only in the wide regime, so both conditions need restoring."
+    },
+    {
+      "question": "Can shallow GNNs settle into metastable low-rank pooled embeddings with fewer effective dimensions than learned features while accuracy stays high, and what conditions favor this?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can superposition in GNN latent spaces be quantified in a basis-invariant way using class-conditional centroids or linear-probe directions with effective-rank and Welch-normalized overlap measures?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "paper_doi": "arXiv:2509.26507",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Language models lack a micro-level, brain-like account of reasoning and do not provably generalize reasoning over time, so the paper seeks models that share the scaling and limit behavior of natural reasoning systems.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a language model built from locally interacting neurons with Hebbian-style synaptic state match GPT2-style Transformer loss at equal parameter counts (10M to 1B) on language and translation?",
+      "answer": "A GPU-friendly variant of this model generally compares favorably to GPT2-style Transformers, rivalling them on language and translation at equal parameters (10M to 1B), and appears to learn faster per token.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "language and translation next-token prediction",
+        "10M to 1B parameters",
+        "GPT2-style Transformer baselines"
+      ],
+      "evidence_anchor": "Section 4.2, Fig. 7; Empirical Finding 1",
+      "suggested_open_questions": [
+        "Can architectures with brain-like local dynamics match Transformer performance at scale?",
+        "How can language models be designed to be inherently interpretable without losing performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can Transformer-style attention and feed-forward computation be formally expressed as local graph dynamics of neurons and synapses with Hebbian plasticity and excitatory/inhibitory circuits?",
+      "answer": "The paper argues, through definitions and claims, that a special-case edge-reweighting graph model matches the tensor-based variant under a particular parameter choice, and that it can be realized with spiking neurons, Hebbian updates and thresholding.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "theoretical framework",
+        "language and reasoning inference",
+        "attention as synaptic state"
+      ],
+      "evidence_anchor": "Sections 2.2-2.5, 3.3-3.4; Observations 1-5, Claims 3-4",
+      "suggested_open_questions": [
+        "How does reasoning and language function emerge from neuronal dynamics in the brain?",
+        "What is the relationship between Transformer mechanisms and brain computation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do modular, heavy-tailed neuron-neuron graph structures emerge in the parameter matrices and attention state of trained language models with sparse positive activations?",
+      "answer": "In a 24M-parameter trained model, one representative thresholded encoder-decoder matrix showed high modularity well above random baselines, and heavy-tailed degrees. Not every sub-matrix fit the predicted pattern.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "24M-parameter models",
+        "five random seeds",
+        "Europarl translation model for attention-state graph"
+      ],
+      "evidence_anchor": "Sections 5.5 and 6.2; Figs. 9-11; Empirical Finding 3",
+      "suggested_open_questions": [
+        "Why does modular, scale-free structure emerge in trained neural networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual attention-state entries (synapses) in a small trained language model selectively track specific concepts, such as currencies, across languages?",
+      "answer": "Specific synapses increased whenever currency or country concepts appeared, in both English and French. A rank test on 50 versus 50 generated sentences showed significantly higher currency-synapse values for currency sentences, with a large effect size.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Europarl-trained translation model",
+        "currency and country concepts",
+        "English and French"
+      ],
+      "evidence_anchor": "Section 6.3; Figs. 12-13",
+      "suggested_open_questions": [
+        "Can interpretable, monosemantic units be found in language model state, not only in neurons?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is activation sparsity in a language model with positive sparse activations lower when the input is more predictable?",
+      "answer": "In a model trained on a synthetic repeated-word task, the fraction of active units in higher layers fell from about 4-7.5% during memorization to about 2.5% during repetition. The largest drop occurred in slow-acting neuron populations.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic next-letter prediction task",
+        "65536 neurons, 4 layers"
+      ],
+      "evidence_anchor": "Section 6.4; Fig. 14",
+      "suggested_open_questions": [
+        "How does activation sparsity relate to input predictability and computational effort in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can independently fine-tuned small translation models be merged into a larger one by concatenating neuron-dimension parameters, without further training?",
+      "answer": "Merging two models of about 19M parameters fine-tuned on different language pairs gave a 38M model that translated Spanish, French and Portuguese into English. It mixed the three languages when generating non-English output.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "English-Spanish base model",
+        "English-French and English-Portuguese tuning",
+        "no post-merge training"
+      ],
+      "evidence_anchor": "Section 7.1; Table 2; Fig. 15",
+      "suggested_open_questions": [
+        "Can separately trained language models be composed by weight-level merging?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does removing backpropagation through time (detaching attention keys and values) affect language and translation performance in a language model with sparse synaptic state?",
+      "answer": "Preliminary experiments showed the model kept some language modeling ability but lost cross-language concept matching in translation. English loss rose from about 0.65 to roughly 0.75-1.05, depending on model variant.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "preliminary experiments",
+        "translation tasks",
+        "no tuning for this setting"
+      ],
+      "evidence_anchor": "Section 7.2",
+      "suggested_open_questions": [
+        "Can sequence models be trained efficiently without full backpropagation through time?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does the brain transfer short-term, synapse-based in-context state into long-term memory at timescales beyond minutes (thousands of tokens or more)?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 1.3 (lifelong learning) and Section 8.2"
+    },
+    {
+      "question": "Which local graph kernels are optimal under criteria such as minimality, training rate per token, or closeness to brain function?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 2.4"
+    },
+    {
+      "question": "Can the local reasoning kernels proposed be grounded in and validated against experimental findings from brain science?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8.2"
+    },
+    {
+      "question": "Can a thermodynamic-limit theory yield PAC-like bounds on generalization of reasoning over time for large language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Abstract; Section 1.1"
+    },
+    {
+      "question": "Can training approaches that do not need full backpropagation through time be optimized for models with sparse synaptic state?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a language model built from locally interacting neurons with Hebbian-style synaptic state match GPT2-style Transformer loss at equal parameter counts (10M to 1B) on language and translation?",
+      "status": "corrected",
+      "original_answer": "A GPU-friendly variant with shared low-rank weights, linear attention in a high neuron dimension and positive sparse activations matched or beat GPT2-style Transformers on next-token loss at equal parameters, and appeared to learn faster per token. Tested up to about 1B parameters.",
+      "reason": "The paper says the model 'rivals' or 'generally compares favorably' to GPT2 and that one variant 'matches'; the answer's 'matched or beat' overstates this and omits the hedge."
+    },
+    {
+      "question": "Can Transformer-style attention and feed-forward computation be formally expressed as local graph dynamics of neurons and synapses with Hebbian plasticity and excitatory/inhibitory circuits?",
+      "status": "corrected",
+      "original_answer": "The paper argues, by definitions, equivalence observations and claims, that a local edge-reweighting graph model equals the tensor-based variant and can be implemented with spiking neurons, Hebbian synaptic updates and excitatory/inhibitory thresholding. No data bear on this; the biological link is argued by emulation.",
+      "reason": "Observation 4 gives formal equivalence only for a specific parameter choice (G_s all-ones, up to LayerNorm placement), and the biological link is argued rather than shown."
+    },
+    {
+      "question": "Do modular, heavy-tailed neuron-neuron graph structures emerge in the parameter matrices and attention state of trained language models with sparse positive activations?",
+      "status": "corrected",
+      "original_answer": "In small trained models (about 24M parameters, five seeds), thresholded encoder-decoder matrices showed high Newman modularity far above random baselines, and heavy-tailed degree distributions. The attention state of one layer also showed a scale-free-like degree distribution; not every sub-matrix fit the predicted pattern.",
+      "reason": "The modularity result is for one representative matrix of one model, and only three of four encoder heads and all decoders fit the prior across the five models, so the answer overgeneralizes."
+    },
+    {
+      "question": "Do individual attention-state entries (synapses) in a small trained language model selectively track specific concepts, such as currencies, across languages?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is activation sparsity in a language model with positive sparse activations lower when the input is more predictable?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can independently fine-tuned small translation models be merged into a larger one by concatenating neuron-dimension parameters, without further training?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does removing backpropagation through time (detaching attention keys and values) affect language and translation performance in a language model with sparse synaptic state?",
+      "status": "faithful"
+    }
+  ]
+}

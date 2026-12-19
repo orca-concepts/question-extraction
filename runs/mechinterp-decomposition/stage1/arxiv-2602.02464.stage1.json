@@ -1,0 +1,136 @@
+{
+  "paper_doi": "arXiv:2602.02464",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Activation decomposition methods assume concepts are individual global linear directions, which misses nonlinear or multi-dimensional concepts, and it remains open how to turn local-geometry insights into practical decomposition and steering tools.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a mixture of factor analyzers trained on residual-stream activations decompose language model activations into interpretable regions and local subspaces at the scale of thousands of components?",
+      "answer": "Yes. Models with 1K, 8K and 32K components trained on Gemma-2-2B and Llama-3.1-8B yield regions with a centroid plus low-rank local variation, ranging from narrow token-specific regions to broad thematic ones.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B",
+        "Llama-3.1-8B",
+        "residual stream",
+        "1K/8K/32K components, rank 10"
+      ],
+      "evidence_anchor": "Sections 3 and 4; Figures 2-3",
+      "suggested_open_questions": [
+        "How can activations be decomposed into units that capture nonlinear or multi-dimensional concepts?",
+        "What is the right unit of analysis for concepts in language model activation space?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are semantic concepts in language model activation space spread across neighborhoods of several nearby Gaussian regions, and how do region breadth and within-region variation change with the number of components?",
+      "answer": "In 8K MFAs, 61% of 670 components had at least one same-theme neighbor among their three nearest, and 20% had all three. Increasing the number of components gave narrower regions and more semantic local variation, with the magnitude model-dependent.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Llama-3.1-8B",
+        "8K-component neighborhood analysis",
+        "LLM-judge and human annotation"
+      ],
+      "evidence_anchor": "Section 4; Figure 3; Multi-Gaussian Concepts",
+      "suggested_open_questions": [
+        "What geometric structure do concepts have in language model activation space?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a mixture-of-factor-analyzers decomposition of activations yield more interpretable parts than sparse autoencoder decompositions in Gemma-2-2B and Llama-3.1-8B?",
+      "answer": "On 50 activations per method, the share of decomposition magnitude judged interpretable averaged 0.96 for the mixture model versus 0.29 for public sparse autoencoders, which activate many features that are not interpretable from context.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Llama-3.1-8B",
+        "Gemma Scope and Llama Scope SAEs",
+        "50 Pile activations"
+      ],
+      "evidence_anchor": "Section 5; Figure 4",
+      "suggested_open_questions": [
+        "How interpretable are the features found by sparse autoencoders compared to alternative decomposition methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do mixture-of-factor-analyzer components localize causal variables better than PCA, sparse autoencoders and supervised baselines on the MIB MCQA and RAVEL tasks?",
+      "answer": "On RAVEL it beats PCA and sparse autoencoders by 3-16 points and masking in 5 of 6 cases; on MCQA it beats sparse autoencoders but trails DAS. On Gemma, centroids alone roughly keep RAVEL accuracy but not MCQA.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MIB benchmark validation split",
+        "Gemma-2-2B",
+        "Llama-3.1-8B",
+        "MCQA and RAVEL"
+      ],
+      "evidence_anchor": "Section 6.1; Table 2",
+      "suggested_open_questions": [
+        "How can causal variables be localized in model representations without supervision?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering by interpolating toward mixture-of-factor-analyzer centroids give better concept alignment and fluency than sparse autoencoder features or difference-in-means vectors in Gemma-2-2B and Llama-3.1-8B?",
+      "answer": "In most settings the centroids beat sparse autoencoders and difference-in-means, roughly doubling the median score on Gemma and improving it by about a third on Llama. Supervised ReFT-r1 and prompting remain better, and larger mixtures give no consistent gain.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Llama-3.1-8B",
+        "two layers each",
+        "250 sampled features/centroids",
+        "GPT-4o-mini scoring"
+      ],
+      "evidence_anchor": "Section 6.2; Figure 5",
+      "suggested_open_questions": [
+        "How can unsupervised interpretability units be used to steer model behavior effectively?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a mixture of factor analyzers trained on residual-stream activations decompose language model activations into interpretable regions and local subspaces at the scale of thousands of components?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are semantic concepts in language model activation space spread across neighborhoods of several nearby Gaussian regions, and how do region breadth and within-region variation change with the number of components?",
+      "status": "corrected",
+      "original_answer": "Of 670 components, 61% had at least one same-theme neighbor among their three nearest, and 20% had all three. More components give narrower regions and more semantic local variation, with model-dependent magnitude.",
+      "reason": "The 61% and 20% figures come only from the 8K MFAs, and the narrowing trend is strongest in Gemma while Llama stays mostly broad, so the answer needs that scope."
+    },
+    {
+      "question": "Does a mixture-of-factor-analyzers decomposition of activations yield more interpretable parts than sparse autoencoder decompositions in Gemma-2-2B and Llama-3.1-8B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do mixture-of-factor-analyzer components localize causal variables better than PCA, sparse autoencoders and supervised baselines on the MIB MCQA and RAVEL tasks?",
+      "status": "corrected",
+      "original_answer": "On RAVEL it beats PCA and sparse autoencoders by 3-16 points and desiderata-based masking in 5 of 6 cases; on MCQA it beats sparse autoencoders but trails the supervised DAS. Centroids alone suffice for RAVEL but not MCQA.",
+      "reason": "The centroid-only ablation was run only on Gemma-2-2B and the paper says centroids mainly capture RAVEL variables, not that they suffice, so the claim needs that scope and hedge."
+    },
+    {
+      "question": "Does steering by interpolating toward mixture-of-factor-analyzer centroids give better concept alignment and fluency than sparse autoencoder features or difference-in-means vectors in Gemma-2-2B and Llama-3.1-8B?",
+      "status": "faithful"
+    }
+  ]
+}

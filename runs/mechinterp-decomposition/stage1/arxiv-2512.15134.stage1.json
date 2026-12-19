@@ -1,0 +1,125 @@
+{
+  "paper_doi": "arXiv:2512.15134",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unclear to what extent common featurization methods such as sparse autoencoders and probes disentangle one concept from another, since feature quality is usually evaluated in isolation under implicit independence assumptions.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does steering the top-correlated sparse autoencoder feature for one concept selectively affect only that concept, or also other concepts, in language models on synthetic multi-concept text?",
+      "answer": "Steering raises the target concept as expected, but also measurably shifts many unrelated concepts, and concepts are influenced by many features. Mean selectivity and independence are low, though best-case scores are high, across all tested architectures and correlation levels.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-70M and Gemma-2-2B",
+        "ReLU, Top-K and shift-trained sparse autoencoders",
+        "four concepts in grammar-generated text",
+        "training correlations 0.1 and 0.9"
+      ],
+      "evidence_anchor": "Section 5.1, Figure 4, Table 1",
+      "suggested_open_questions": [
+        "How can we evaluate whether interpretability features support selective, independent control of concepts?",
+        "Do disentangled representations imply independent manipulability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders and probes score highly on correlational disentanglement metrics (mean correlation coefficient, DCI-ES) for known concepts, and how does concept correlation in training data affect this?",
+      "answer": "Probes outperform sparse autoencoders up to cross-concept correlations of 0.9, and Top-K SAEs perform well among unsupervised methods. Sparse autoencoders score high on disentanglement, informativeness and explicitness but low on completeness, so concepts split across many features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-70M and Gemma-2-2B",
+        "grammar-generated text with voice, tense, sentiment, domain",
+        "varying cross-concept correlation"
+      ],
+      "evidence_anchor": "Sections 4.1 and 4.2, Figures 2 and 3",
+      "suggested_open_questions": [
+        "How well do unsupervised featurization methods recover ground-truth concepts under spurious correlations?",
+        "How prevalent is feature splitting in sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the absence of interaction effects between steered sparse autoencoder features (additive effects on concept log-odds) imply that steering is selective for one concept?",
+      "answer": "No. Joint steering effects almost exactly equal the sum of separate effects (near-perfect additivity), yet individual features still affect many concepts. Non-interaction therefore does not establish selective steering or independent mechanisms.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-70M and Gemma-2-2B",
+        "ReLU, Top-K and shift-trained sparse autoencoders",
+        "five steering coefficients"
+      ],
+      "evidence_anchor": "Section 5.2, Figure 5, Table 2",
+      "suggested_open_questions": [
+        "What evidence suffices to establish that two model mechanisms are independent?",
+        "Is circuit overlap a valid proxy for mechanistic independence?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can concept disentanglement in featurizers be evaluated with a dataset where each sentence has multiple ground-truth concept labels and adjustable correlations between concepts?",
+      "answer": "A grammar-generated dataset labeled for voice, tense, sentiment and domain with controllable concept correlation was built, along with independence and selectivity steering metrics, and used to evaluate featurizers on two models.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "probabilistic context-free grammar text",
+        "four categorical concepts"
+      ],
+      "evidence_anchor": "Section 3, Section 5.1, Appendix A",
+      "suggested_open_questions": [
+        "How can interpretability methods be benchmarked against known ground-truth concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can featurization methods be designed that directly optimize for counterfactual independence of concept representations, for example using causal abstraction?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Discussion and Conclusions"
+    },
+    {
+      "question": "Is circuit overlap a poor proxy for mechanistic independence, and do featurizers optimizing for feature orthogonality fail to recover independent mechanisms?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Discussion and Conclusions"
+    },
+    {
+      "question": "Do the findings hold with a larger number of concepts and with continuous rather than categorical concepts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does steering the top-correlated sparse autoencoder feature for one concept selectively affect only that concept, or also other concepts, in language models on synthetic multi-concept text?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoders and probes score highly on correlational disentanglement metrics (mean correlation coefficient, DCI-ES) for known concepts, and how does concept correlation in training data affect this?",
+      "status": "corrected",
+      "original_answer": "Probes beat sparse autoencoders, and shift-trained and Top-K autoencoders do best among unsupervised methods. Disentanglement, informativeness and explicitness are high but completeness is low, indicating concepts split across many features; robustness to correlation varies by method.",
+      "reason": "The answer omits that the probe advantage holds only up to correlations of 0.9, and it presents the high DCI-ES scores without noting that MCCs remain far from ideal."
+    },
+    {
+      "question": "Does the absence of interaction effects between steered sparse autoencoder features (additive effects on concept log-odds) imply that steering is selective for one concept?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can concept disentanglement in featurizers be evaluated with a dataset where each sentence has multiple ground-truth concept labels and adjustable correlations between concepts?",
+      "status": "faithful"
+    }
+  ]
+}

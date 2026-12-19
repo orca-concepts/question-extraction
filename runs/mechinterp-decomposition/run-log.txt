@@ -1,0 +1,1830 @@
+Re-extracted arxiv-2409.14507 (3 question(s)).
+Re-extracted arxiv-2410.22366 (4 question(s)).
+Re-extracted arxiv-2410.21508 (2 question(s)).
+Re-extracted arxiv-2410.11767 (4 question(s)).
+Re-extracted arxiv-2411.00743 (3 question(s)).
+Re-extracted arxiv-2411.10397 (5 question(s)).
+Re-extracted arxiv-2411.00786 (3 question(s)).
+Re-extracted arxiv-2501.06254 (3 question(s)).
+Re-extracted arxiv-2501.07108 (3 question(s)).
+Re-extracted arxiv-2501.16374 (2 question(s)).
+Extracted arxiv-2501.14926 (2 question(s)).
+Extracted arxiv-2501.16615 (3 question(s)).
+Extracted arxiv-2501.17148 (4 question(s)).
+Extracted arxiv-2501.17727 (3 question(s)).
+Extracted arxiv-2501.18823 (3 question(s)).
+Extracted arxiv-2501.18838 (3 question(s)).
+Extracted arxiv-2501.19406 (5 question(s)).
+Extracted arxiv-2502.00127 (3 question(s)).
+Extracted arxiv-2502.16994 (4 question(s)).
+Extracted arxiv-2502.03032 (3 question(s)).
+Extracted arxiv-2502.03714 (5 question(s)).
+Extracted arxiv-2502.04878 (3 question(s)).
+Extracted arxiv-2502.05407 (3 question(s)).
+Extracted arxiv-2502.06755 (3 question(s)).
+Extracted arxiv-2502.12179 (3 question(s)).
+Extracted arxiv-2502.11367 (4 question(s)).
+Extracted arxiv-2502.12131 (3 question(s)).
+Extracted arxiv-2502.12483 (3 question(s)).
+Extracted arxiv-2502.12892 (5 question(s)).
+Extracted arxiv-2502.15576 (4 question(s)).
+Extracted arxiv-2502.17514 (5 question(s)).
+Extracted arxiv-2502.16681 (4 question(s)).
+Extracted arxiv-2502.18147 (5 question(s)).
+Extracted arxiv-2502.19964 (4 question(s)).
+Extracted arxiv-2502.20578 (5 question(s)).
+Extracted arxiv-2410.14670 (4 question(s)).
+Extracted arxiv-2503.01822 (3 question(s)).
+Extracted arxiv-2503.01824 (4 question(s)).
+Extracted arxiv-2503.07639 (4 question(s)).
+Extracted arxiv-2503.07050 (3 question(s)).
+Extracted arxiv-2503.08200 (4 question(s)).
+Extracted arxiv-2503.08764 (4 question(s)).
+Extracted arxiv-2503.08980 (4 question(s)).
+Extracted arxiv-2503.09532 (6 question(s)).
+Extracted arxiv-2503.12730 (6 question(s)).
+Extracted arxiv-2503.17272 (4 question(s)).
+Extracted arxiv-2503.17547 (4 question(s)).
+Extracted arxiv-2410.19750 (3 question(s)).
+Extracted arxiv-2503.24277 (4 question(s)).
+Extracted arxiv-2504.00194 (3 question(s)).
+Extracted arxiv-2504.02821 (3 question(s)).
+Extracted arxiv-2504.02922 (5 question(s)).
+Extracted arxiv-2504.02667 (3 question(s)).
+Extracted arxiv-2501.10165 (2 question(s)).
+Extracted arxiv-2504.08842 (6 question(s)).
+Extracted arxiv-2504.08729 (3 question(s)).
+Extracted arxiv-2408.07413 (2 question(s)).
+Extracted arxiv-2504.11489 (2 question(s)).
+Extracted arxiv-2504.11695 (4 question(s)).
+Extracted arxiv-2504.12359 (2 question(s)).
+Extracted arxiv-2504.13151 (5 question(s)).
+Extracted arxiv-2504.19475 (3 question(s)).
+Extracted arxiv-2504.20197 (3 question(s)).
+Extracted arxiv-2504.20938 (3 question(s)).
+Extracted arxiv-2505.00190 (5 question(s)).
+Extracted arxiv-2505.07831 (2 question(s)).
+Extracted arxiv-2406.04093 (6 question(s)).
+Extracted arxiv-2405.08366 (3 question(s)).
+Extracted arxiv-2410.08201 (3 question(s)).
+Extracted arxiv-2412.05276 (3 question(s)).
+Extracted arxiv-2405.14860 (3 question(s)).
+Extracted arxiv-2410.07656 (4 question(s)).
+Extracted arxiv-2412.04139 (4 question(s)).
+Extracted arxiv-2409.04185 (4 question(s)).
+Extracted arxiv-2410.21869 (6 question(s)).
+Extracted arxiv-2412.07992 (5 question(s)).
+Extracted arxiv-2410.21331 (4 question(s)).
+Extracted arxiv-2502.20914 (3 question(s)).
+Extracted arxiv-2410.08417 (3 question(s)).
+Extracted arxiv-2503.10894 (4 question(s)).
+Extracted arxiv-2407.00886 (4 question(s)).
+Extracted arxiv-2405.15756 (4 question(s)).
+Extracted arxiv-2505.08080 (3 question(s)).
+Extracted arxiv-2505.10465 (4 question(s)).
+Extracted arxiv-2505.11611 (4 question(s)).
+Extracted arxiv-2505.11756 (3 question(s)).
+Extracted arxiv-2505.11836 (4 question(s)).
+Extracted arxiv-2505.12421 (4 question(s)).
+Extracted arxiv-2505.16004 (5 question(s)).
+Extracted arxiv-2505.16077 (4 question(s)).
+Extracted arxiv-2505.17769 (3 question(s)).
+Extracted arxiv-2505.18235 (3 question(s)).
+Extracted arxiv-2505.18441 (4 question(s)).
+Extracted arxiv-2505.19440 (3 question(s)).
+Extracted arxiv-2505.20063 (5 question(s)).
+Extracted arxiv-2505.20254 (4 question(s)).
+Extracted arxiv-2505.20132 (3 question(s)).
+Extracted arxiv-2505.21364 (3 question(s)).
+Extracted arxiv-2505.22255 (5 question(s)).
+Extracted arxiv-2505.22506 (4 question(s)).
+Extracted arxiv-2505.24360 (5 question(s)).
+Extracted arxiv-2505.24473 (3 question(s)).
+Extracted arxiv-2506.01197 (3 question(s)).
+Extracted arxiv-2506.03093 (4 question(s)).
+Extracted arxiv-2506.04373 (2 question(s)).
+Extracted arxiv-2506.04706 (5 question(s)).
+Extracted arxiv-2506.04859 (4 question(s)).
+Extracted arxiv-2506.05239 (2 question(s)).
+Extracted arxiv-2506.06609 (5 question(s)).
+Extracted arxiv-2506.07691 (3 question(s)).
+Extracted arxiv-2506.07985 (3 question(s)).
+Extracted arxiv-2504.12939 (3 question(s)).
+Extracted arxiv-2506.10920 (3 question(s)).
+Extracted arxiv-2506.14002 (5 question(s)).
+Extracted arxiv-2506.15679 (4 question(s)).
+Extracted arxiv-2506.15538 (4 question(s)).
+Extracted arxiv-2506.15963 (2 question(s)).
+Extracted arxiv-2506.17673 (3 question(s)).
+Extracted arxiv-2506.18141 (5 question(s)).
+Extracted arxiv-2506.19382 (4 question(s)).
+Extracted arxiv-2506.20040 (3 question(s)).
+Extracted arxiv-2506.20790 (3 question(s)).
+Extracted arxiv-2506.21468 (4 question(s)).
+Extracted arxiv-2506.23951 (3 question(s)).
+Extracted arxiv-2507.00269 (4 question(s)).
+Re-extracted arxiv-2507.08802 (3 question(s)).
+Extracted arxiv-2507.06265 (4 question(s)).
+Extracted arxiv-2507.08473 (3 question(s)).
+Extracted arxiv-2507.09816 (3 question(s)).
+Extracted arxiv-2507.16836 (3 question(s)).
+Extracted arxiv-2507.12070 (3 question(s)).
+Extracted arxiv-2507.12990 (3 question(s)).
+Extracted arxiv-2507.22918 (3 question(s)).
+Extracted arxiv-2507.15977 (1 question(s)).
+Extracted arxiv-2507.15798 (3 question(s)).
+Extracted arxiv-2507.18512 (4 question(s)).
+Extracted arxiv-2508.09363 (3 question(s)).
+Extracted arxiv-2508.11277 (4 question(s)).
+Extracted arxiv-2508.15094 (4 question(s)).
+Extracted arxiv-2508.16560 (4 question(s)).
+Extracted arxiv-2508.16929 (3 question(s)).
+Extracted arxiv-2508.17320 (3 question(s)).
+Extracted arxiv-2508.17540 (4 question(s)).
+Extracted arxiv-2508.17456 (3 question(s)).
+Extracted arxiv-2509.05309 (2 question(s)).
+Extracted arxiv-2508.21324 (2 question(s)).
+Extracted arxiv-2509.00691 (2 question(s)).
+Extracted arxiv-2509.00749 (2 question(s)).
+Extracted arxiv-2509.00928 (5 question(s)).
+Extracted arxiv-2509.02565 (2 question(s)).
+Extracted arxiv-2509.01874 (2 question(s)).
+Extracted arxiv-2509.03738 (4 question(s)).
+Extracted arxiv-2509.05291 (3 question(s)).
+Extracted arxiv-2509.18127 (4 question(s)).
+Extracted arxiv-2509.17196 (4 question(s)).
+Extracted arxiv-2509.17401 (5 question(s)).
+Extracted arxiv-2509.21379 (4 question(s)).
+Extracted arxiv-2509.20784 (3 question(s)).
+Extracted arxiv-2509.20997 (6 question(s)).
+Extracted arxiv-2509.22015 (4 question(s)).
+Extracted arxiv-2509.22033 (3 question(s)).
+Extracted arxiv-2509.22994 (3 question(s)).
+Extracted arxiv-2509.23323 (3 question(s)).
+Extracted arxiv-2509.23717 (3 question(s)).
+Extracted arxiv-2509.23926 (5 question(s)).
+Extracted arxiv-2509.24793 (3 question(s)).
+Extracted arxiv-2509.25045 (5 question(s)).
+Extracted arxiv-2509.25596 (6 question(s)).
+Extracted arxiv-2412.12101 (6 question(s)).
+Extracted arxiv-2509.26507 (7 question(s)).
+Extracted arxiv-2510.00404 (3 question(s)).
+Extracted arxiv-2510.18462 (5 question(s)).
+Extracted arxiv-2510.00468 (4 question(s)).
+Extracted arxiv-2510.03186 (4 question(s)).
+Extracted arxiv-2510.03659 (3 question(s)).
+Extracted arxiv-2510.04128 (3 question(s)).
+Extracted arxiv-2510.04500 (3 question(s)).
+Extracted arxiv-2410.13928 (5 question(s)).
+Extracted arxiv-2412.16247 (3 question(s)).
+Extracted arxiv-2506.05774 (3 question(s)).
+Extracted arxiv-2510.07364 (3 question(s)).
+Extracted arxiv-2510.08855 (2 question(s)).
+Extracted arxiv-2510.11709 (4 question(s)).
+Extracted arxiv-2510.14936 (3 question(s)).
+Extracted arxiv-2510.16820 (3 question(s)).
+Extracted arxiv-2411.14982 (4 question(s)).
+Extracted arxiv-2510.18148 (3 question(s)).
+Extracted arxiv-2510.21323 (4 question(s)).
+Extracted arxiv-2510.22332 (2 question(s)).
+Extracted arxiv-2510.23671 (3 question(s)).
+Extracted arxiv-2510.26411 (3 question(s)).
+Extracted arxiv-2511.05541 (3 question(s)).
+Extracted arxiv-2510.27413 (2 question(s)).
+Re-extracted arxiv-2511.18409 (2 question(s)).
+Re-extracted arxiv-2511.20273 (3 question(s)).
+Extracted arxiv-2511.01836 (4 question(s)).
+Extracted arxiv-2511.05745 (2 question(s)).
+Extracted arxiv-2511.06048 (3 question(s)).
+Extracted arxiv-2511.06739 (3 question(s)).
+Extracted arxiv-2511.07572 (4 question(s)).
+Extracted arxiv-2511.09432 (4 question(s)).
+Extracted arxiv-2511.11711 (2 question(s)).
+Extracted arxiv-2511.08854 (3 question(s)).
+Extracted arxiv-2511.10094 (3 question(s)).
+Extracted arxiv-2511.13981 (3 question(s)).
+Extracted arxiv-2511.16309 (4 question(s)).
+Extracted arxiv-2511.17645 (4 question(s)).
+Extracted arxiv-2511.17735 (5 question(s)).
+Extracted arxiv-2511.18024 (4 question(s)).
+Extracted arxiv-2511.20820 (2 question(s)).
+Extracted arxiv-2512.02004 (5 question(s)).
+Extracted arxiv-2512.02194 (4 question(s)).
+Extracted arxiv-2512.05534 (5 question(s)).
+Extracted arxiv-2512.05794 (2 question(s)).
+Extracted arxiv-2512.05865 (3 question(s)).
+Extracted arxiv-2512.06655 (4 question(s)).
+Extracted arxiv-2512.07355 (3 question(s)).
+Extracted arxiv-2512.10547 (3 question(s)).
+Extracted arxiv-2512.10720 (3 question(s)).
+Extracted arxiv-2512.10805 (4 question(s)).
+Extracted arxiv-2512.11263 (4 question(s)).
+Extracted arxiv-2512.13568 (5 question(s)).
+Extracted arxiv-2512.15134 (4 question(s)).
+Extracted arxiv-2512.19734 (3 question(s)).
+Extracted arxiv-2512.15987 (3 question(s)).
+Extracted arxiv-2512.18452 (3 question(s)).
+Extracted arxiv-2512.24975 (3 question(s)).
+Extracted arxiv-2410.11468 (4 question(s)).
+Extracted arxiv-2601.03047 (4 question(s)).
+Extracted arxiv-2601.05679 (3 question(s)).
+Extracted arxiv-2601.05770 (5 question(s)).
+Extracted arxiv-2601.06478 (5 question(s)).
+Extracted arxiv-2601.12703 (5 question(s)).
+Extracted arxiv-2601.12879 (3 question(s)).
+Extracted arxiv-2601.15441 (4 question(s)).
+Extracted arxiv-2601.20028 (4 question(s)).
+Extracted arxiv-2601.20075 (5 question(s)).
+Extracted arxiv-2601.20420 (3 question(s)).
+Extracted arxiv-2601.22447 (4 question(s)).
+Extracted arxiv-2601.22594 (3 question(s)).
+Extracted arxiv-2602.00924 (3 question(s)).
+Extracted arxiv-2602.01322 (5 question(s)).
+Extracted arxiv-2602.01045 (4 question(s)).
+Extracted arxiv-2602.02464 (5 question(s)).
+Extracted arxiv-2602.02726 (3 question(s)).
+Extracted arxiv-2602.01695 (5 question(s)).
+Extracted arxiv-2602.02224 (2 question(s)).
+Extracted arxiv-2602.05027 (5 question(s)).
+Extracted arxiv-2602.04718 (2 question(s)).
+Extracted arxiv-2602.05859 (5 question(s)).
+Extracted arxiv-2602.06218 (5 question(s)).
+Extracted arxiv-2602.06964 (4 question(s)).
+Extracted arxiv-2602.07311 (4 question(s)).
+Extracted arxiv-2602.09783 (6 question(s)).
+Extracted arxiv-2602.10216 (3 question(s)).
+Extracted arxiv-2602.10371 (4 question(s)).
+Extracted arxiv-2602.10496 (5 question(s)).
+Extracted arxiv-2602.11388 (3 question(s)).
+Extracted arxiv-2602.11246 (4 question(s)).
+Extracted arxiv-2602.11881 (4 question(s)).
+Extracted arxiv-2602.12026 (4 question(s)).
+Extracted arxiv-2602.11729 (3 question(s)).
+Extracted arxiv-2602.12403 (3 question(s)).
+Extracted arxiv-2602.13483 (4 question(s)).
+Extracted arxiv-2602.14111 (3 question(s)).
+Extracted arxiv-2602.14687 (3 question(s)).
+Extracted arxiv-2603.04426 (4 question(s)).
+Extracted arxiv-2602.17867 (5 question(s)).
+Extracted arxiv-2602.20330 (4 question(s)).
+Extracted arxiv-2602.20904 (3 question(s)).
+Extracted arxiv-2603.00824 (3 question(s)).
+Extracted arxiv-2603.19460 (4 question(s)).
+Extracted arxiv-2603.03031 (4 question(s)).
+Extracted arxiv-2603.04198 (4 question(s)).
+Extracted arxiv-2603.05805 (2 question(s)).
+Extracted arxiv-2603.06557 (5 question(s)).
+Extracted arxiv-2603.08869 (3 question(s)).
+Extracted arxiv-2603.09972 (4 question(s)).
+Extracted arxiv-2603.10377 (2 question(s)).
+Extracted arxiv-2603.15919 (4 question(s)).
+Extracted arxiv-2603.18056 (3 question(s)).
+Extracted arxiv-2603.20381 (4 question(s)).
+Extracted arxiv-2603.21014 (5 question(s)).
+Extracted arxiv-2603.25075 (4 question(s)).
+Extracted arxiv-2603.28744 (3 question(s)).
+Extracted arxiv-2604.00208 (3 question(s)).
+Extracted arxiv-2604.00443 (5 question(s)).
+Extracted arxiv-2604.02178 (3 question(s)).
+Extracted arxiv-2604.02685 (3 question(s)).
+Extracted arxiv-2604.03436 (3 question(s)).
+Extracted arxiv-2604.03919 (4 question(s)).
+Extracted arxiv-2604.04037 (4 question(s)).
+Extracted arxiv-2604.06256 (5 question(s)).
+Extracted arxiv-2604.06495 (4 question(s)).
+Extracted arxiv-2604.06005 (3 question(s)).
+Extracted arxiv-2604.05724 (3 question(s)).
+Extracted arxiv-2604.11061 (5 question(s)).
+Extracted arxiv-2605.04072 (5 question(s)).
+Extracted arxiv-2604.13304 (4 question(s)).
+Extracted arxiv-2604.14434 (4 question(s)).
+Extracted arxiv-2604.14925 (3 question(s)).
+Extracted arxiv-2604.16042 (2 question(s)).
+Extracted arxiv-2605.05223 (3 question(s)).
+Extracted arxiv-2604.16889 (4 question(s)).
+Extracted arxiv-2604.17837 (3 question(s)).
+Extracted arxiv-2601.19208 (3 question(s)).
+Extracted arxiv-2508.01916 (4 question(s)).
+Extracted arxiv-2604.23829 (4 question(s)).
+Extracted arxiv-2604.24936 (3 question(s)).
+Extracted arxiv-2604.28119 (4 question(s)).
+Extracted arxiv-2604.27529 (5 question(s)).
+Extracted arxiv-2605.01192 (6 question(s)).
+Extracted arxiv-2605.01555 (4 question(s)).
+Extracted arxiv-2605.01829 (6 question(s)).
+Extracted arxiv-2605.08218 (3 question(s)).
+Extracted arxiv-2605.05151 (2 question(s)).
+Extracted arxiv-2605.05341 (4 question(s)).
+Extracted arxiv-2605.06494 (3 question(s)).
+Extracted arxiv-2605.06610 (3 question(s)).
+Extracted arxiv-2605.07324 (3 question(s)).
+Extracted arxiv-2605.07922 (4 question(s)).
+Extracted arxiv-2605.08740 (6 question(s)).
+Extracted arxiv-2605.08891 (5 question(s)).
+Extracted arxiv-2605.09224 (3 question(s)).
+Extracted arxiv-2510.03799 (3 question(s)).
+Extracted arxiv-2605.08934 (3 question(s)).
+Extracted arxiv-2605.09438 (4 question(s)).
+Extracted arxiv-2605.09887 (3 question(s)).
+Extracted arxiv-2605.11887 (6 question(s)).
+Extracted arxiv-2605.12122 (3 question(s)).
+Extracted arxiv-2605.12770 (5 question(s)).
+Extracted arxiv-2605.12426 (5 question(s)).
+Extracted arxiv-2605.12671 (4 question(s)).
+Extracted arxiv-2605.12874 (3 question(s)).
+Extracted arxiv-2605.14694 (4 question(s)).
+Extracted arxiv-2605.14347 (5 question(s)).
+Extracted arxiv-2605.15183 (4 question(s)).
+Extracted arxiv-2605.17493 (4 question(s)).
+Extracted arxiv-2605.18229 (2 question(s)).
+Extracted arxiv-2605.18629 (5 question(s)).
+Extracted arxiv-2605.18537 (2 question(s)).
+Extracted arxiv-2605.20337 (4 question(s)).
+Extracted arxiv-2605.21849 (3 question(s)).
+Extracted arxiv-2605.22462 (7 question(s)).
+Extracted arxiv-2605.22679 (3 question(s)).
+Extracted arxiv-2605.22902 (2 question(s)).
+Extracted arxiv-2605.24033 (5 question(s)).
+Extracted arxiv-2605.24057 (5 question(s)).
+Extracted arxiv-2412.19847 (5 question(s)).
+Extracted arxiv-2605.24577 (6 question(s)).
+Extracted arxiv-2605.24946 (4 question(s)).
+Extracted arxiv-2605.27813 (3 question(s)).
+Extracted arxiv-2605.27819 (3 question(s)).
+Extracted arxiv-2605.28149 (3 question(s)).
+Extracted arxiv-2605.28896 (4 question(s)).
+Extracted arxiv-2605.28567 (3 question(s)).
+Extracted arxiv-2605.27989 (4 question(s)).
+Extracted arxiv-2605.29358 (8 question(s)).
+Extracted arxiv-2605.29507 (4 question(s)).
+Extracted arxiv-2605.31183 (3 question(s)).
+Extracted arxiv-2605.31245 (5 question(s)).
+Extracted arxiv-2605.31304 (4 question(s)).
+Extracted arxiv-2605.31518 (4 question(s)).
+Extracted arxiv-2606.00356 (3 question(s)).
+Extracted arxiv-2606.07617 (2 question(s)).
+Extracted arxiv-2606.02061 (3 question(s)).
+Extracted arxiv-2606.02385 (5 question(s)).
+Extracted arxiv-2607.22570 (3 question(s)).
+Extracted arxiv-2606.02765 (4 question(s)).
+Extracted arxiv-2310.04649 (5 question(s)).
+Extracted arxiv-2606.06333 (5 question(s)).
+Extracted arxiv-2606.06664 (5 question(s)).
+Extracted arxiv-2606.07007 (6 question(s)).
+Extracted arxiv-2606.08496 (4 question(s)).
+Extracted arxiv-2606.09940 (4 question(s)).
+Extracted arxiv-2606.09607 (3 question(s)).
+Extracted arxiv-2606.09653 (5 question(s)).
+Extracted arxiv-2606.11722 (5 question(s)).
+Extracted arxiv-2606.12138 (4 question(s)).
+Extracted arxiv-2606.12629 (6 question(s)).
+Extracted arxiv-2606.14040 (4 question(s)).
+Extracted arxiv-2606.14990 (6 question(s)).
+Extracted arxiv-2606.14673 (2 question(s)).
+Extracted arxiv-2606.15054 (3 question(s)).
+Extracted arxiv-2606.15796 (5 question(s)).
+Extracted arxiv-2606.16044 (4 question(s)).
+Extracted arxiv-2606.16193 (3 question(s)).
+Extracted arxiv-2606.18322 (3 question(s)).
+Extracted arxiv-2606.18383 (4 question(s)).
+Extracted arxiv-2606.18538 (3 question(s)).
+Extracted arxiv-2606.21197 (3 question(s)).
+Extracted arxiv-2607.13047 (3 question(s)).
+Extracted arxiv-2606.22994 (2 question(s)).
+Extracted arxiv-2606.23939 (5 question(s)).
+Extracted arxiv-2606.24716 (5 question(s)).
+Extracted arxiv-2606.24964 (3 question(s)).
+Extracted arxiv-2606.25657 (4 question(s)).
+Extracted arxiv-2606.26620 (3 question(s)).
+Extracted arxiv-2608.26136 (3 question(s)).
+Extracted arxiv-2606.27321 (4 question(s)).
+Extracted arxiv-2606.27440 (3 question(s)).
+Extracted arxiv-2606.26474 (4 question(s)).
+Extracted arxiv-2606.27941 (3 question(s)).
+Extracted arxiv-2606.28548 (3 question(s)).
+Extracted arxiv-2606.29341 (4 question(s)).
+Extracted arxiv-2606.29888 (3 question(s)).
+Extracted arxiv-2606.30609 (3 question(s)).
+Extracted arxiv-2606.31394 (5 question(s)).
+Extracted arxiv-2607.19386 (5 question(s)).
+Extracted arxiv-2607.01799 (5 question(s)).
+Extracted arxiv-2607.02964 (4 question(s)).
+Extracted arxiv-2607.04800 (2 question(s)).
+Extracted arxiv-2607.08499 (3 question(s)).
+Extracted arxiv-2607.08605 (3 question(s)).
+Extracted arxiv-2607.16295 (2 question(s)).
+Extracted arxiv-2607.12166 (6 question(s)).
+Extracted arxiv-2607.11990 (4 question(s)).
+Extracted arxiv-2607.17117 (4 question(s)).
+Extracted arxiv-2607.17425 (4 question(s)).
+Extracted arxiv-2607.17770 (4 question(s)).
+Extracted arxiv-2607.20596 (5 question(s)).
+Extracted arxiv-2607.20652 (5 question(s)).
+Extracted arxiv-2607.24645 (4 question(s)).
+Extracted arxiv-2607.27404 (5 question(s)).
+Extracted arxiv-2603.21236 (6 question(s)).
+Extracted arxiv-2608.03913 (4 question(s)).
+Extracted arxiv-2608.06969 (3 question(s)).
+Extracted arxiv-2608.09928 (5 question(s)).
+Extracted arxiv-2608.10172 (6 question(s)).
+Extracted arxiv-2608.10537 (4 question(s)).
+Extracted arxiv-2608.11197 (3 question(s)).
+Extracted arxiv-2608.13337 (4 question(s)).
+Extracted arxiv-2608.13538 (3 question(s)).
+Extracted arxiv-2608.14922 (2 question(s)).
+Extracted arxiv-2608.20117 (3 question(s)).
+Extracted arxiv-2608.22007 (4 question(s)).
+Extracted arxiv-2608.22155 (2 question(s)).
+Extracted arxiv-2608.23809 (5 question(s)).
+Extracted arxiv-2608.24007 (5 question(s)).
+Extracted arxiv-2609.29551 (4 question(s)).
+Extracted arxiv-2611.03655 (6 question(s)).
+Extracted arxiv-2608.25941 (4 question(s)).
+Extracted arxiv-2608.27515 (6 question(s)).
+Extracted arxiv-2608.27754 (4 question(s)).
+Extracted arxiv-2608.27540 (3 question(s)).
+Extracted arxiv-2608.27254 (4 question(s)).
+Extracted arxiv-2608.29034 (2 question(s)).
+Extracted arxiv-2609.22197 (4 question(s)).
+Extracted arxiv-2611.18599 (8 question(s)).
+Extracted arxiv-2411.03993 (3 question(s)).
+Extracted arxiv-2609.04276 (4 question(s)).
+Extracted arxiv-2609.03629 (3 question(s)).
+Extracted arxiv-2609.04344 (3 question(s)).
+Extracted arxiv-2609.06862 (4 question(s)).
+Extracted arxiv-2609.07037 (3 question(s)).
+Extracted arxiv-2609.07876 (5 question(s)).
+Extracted arxiv-2609.09055 (4 question(s)).
+Extracted arxiv-2609.09556 (4 question(s)).
+Extracted arxiv-2609.10299 (3 question(s)).
+Extracted arxiv-2609.12591 (3 question(s)).
+Extracted arxiv-2604.14477 (3 question(s)).
+Extracted arxiv-2609.15533 (3 question(s)).
+Extracted arxiv-2609.24379 (3 question(s)).
+Extracted arxiv-2609.24370 (3 question(s)).
+Extracted arxiv-2609.28809 (3 question(s)).
+Extracted arxiv-2609.29362 (3 question(s)).
+Extracted arxiv-2609.31056 (4 question(s)).
+Extracted arxiv-2609.32355 (6 question(s)).
+Extracted arxiv-2609.32966 (3 question(s)).
+Extracted arxiv-2610.13997 (4 question(s)).
+Extracted arxiv-2609.35890 (2 question(s)).
+Extracted arxiv-2609.35351 (2 question(s)).
+Extracted arxiv-2609.35367 (4 question(s)).
+Extracted arxiv-2609.35521 (4 question(s)).
+Extracted arxiv-2609.36294 (3 question(s)).
+Extracted arxiv-2609.35210 (5 question(s)).
+Extracted arxiv-2609.35020 (3 question(s)).
+Extracted arxiv-2609.37857 (4 question(s)).
+Extracted arxiv-2609.36455 (4 question(s)).
+Extracted arxiv-2609.37731 (4 question(s)).
+Extracted arxiv-2511.13653 (5 question(s)).
+Extracted arxiv-2602.13524 (2 question(s)).
+Extracted arxiv-2609.39625 (3 question(s)).
+Extracted arxiv-2610.01864 (4 question(s)).
+Extracted arxiv-2610.01821 (6 question(s)).
+Extracted arxiv-2610.04112 (4 question(s)).
+Extracted arxiv-2610.04020 (4 question(s)).
+Extracted arxiv-2610.04905 (5 question(s)).
+Extracted arxiv-2610.04925 (5 question(s)).
+Extracted arxiv-2610.07389 (4 question(s)).
+Extracted arxiv-2610.10865 (5 question(s)).
+Extracted arxiv-2610.11775 (3 question(s)).
+Extracted arxiv-2610.11744 (7 question(s)).
+Extracted arxiv-2610.14190 (4 question(s)).
+Extracted arxiv-2610.12842 (3 question(s)).
+Extracted arxiv-2610.15850 (4 question(s)).
+Extracted arxiv-2610.17898 (3 question(s)).
+Extracted arxiv-2610.18462 (6 question(s)).
+Extracted arxiv-2610.19907 (4 question(s)).
+Extracted arxiv-2610.20139 (4 question(s)).
+Extracted arxiv-2610.20680 (4 question(s)).
+Extracted arxiv-2610.20851 (4 question(s)).
+Extracted arxiv-2610.21025 (5 question(s)).
+Extracted arxiv-2610.20748 (8 question(s)).
+Extracted arxiv-2610.21261 (5 question(s)).
+Extracted arxiv-2610.23801 (6 question(s)).
+Extracted arxiv-2610.24118 (3 question(s)).
+Extracted arxiv-2610.24908 (5 question(s)).
+Extracted arxiv-2610.24521 (5 question(s)).
+Extracted arxiv-2610.26489 (4 question(s)).
+Extracted arxiv-2610.27375 (2 question(s)).
+Extracted arxiv-2610.27402 (6 question(s)).
+Extracted arxiv-2610.27421 (2 question(s)).
+Extracted arxiv-2610.33072 (6 question(s)).
+Extracted arxiv-2610.30474 (5 question(s)).
+Extracted arxiv-2610.31894 (4 question(s)).
+Extracted arxiv-2611.33182 (4 question(s)).
+Extracted arxiv-2610.38326 (4 question(s)).
+Extracted arxiv-2610.40505 (3 question(s)).
+Extracted arxiv-2601.02063 (2 question(s)).
+Extracted arxiv-2611.00606 (4 question(s)).
+Extracted arxiv-2611.00786 (3 question(s)).
+Extracted arxiv-2611.01513 (4 question(s)).
+Extracted arxiv-2611.03420 (4 question(s)).
+Extracted arxiv-2611.05655 (4 question(s)).
+Extracted arxiv-2611.05522 (4 question(s)).
+Extracted arxiv-2611.07756 (3 question(s)).
+Extracted arxiv-2611.08551 (4 question(s)).
+Extracted arxiv-2611.08089 (3 question(s)).
+Extracted arxiv-2611.08487 (5 question(s)).
+Extracted arxiv-2611.09233 (4 question(s)).
+Extracted arxiv-2611.10503 (3 question(s)).
+Extracted arxiv-2611.11398 (5 question(s)).
+Extracted arxiv-2611.13548 (6 question(s)).
+Extracted arxiv-2611.14168 (5 question(s)).
+Extracted arxiv-2611.17856 (3 question(s)).
+Extracted arxiv-2611.18179 (4 question(s)).
+Extracted arxiv-2611.21348 (2 question(s)).
+Extracted arxiv-2611.25165 (3 question(s)).
+Extracted arxiv-2611.26711 (2 question(s)).
+Extracted arxiv-2611.33252 (3 question(s)).
+Extracted arxiv-2611.33640 (3 question(s)).
+Extracted arxiv-2611.34637 (3 question(s)).
+Extracted arxiv-2611.35253 (3 question(s)).
+Extracted arxiv-2611.36612 (4 question(s)).
+Extracted arxiv-2611.36866 (4 question(s)).
+Extracted arxiv-2611.39151 (4 question(s)).
+Extracted arxiv-2611.38535 (4 question(s)).
+Extracted arxiv-2611.41523 (4 question(s)).
+Extracted arxiv-2612.00242 (4 question(s)).
+Extracted arxiv-2612.00222 (5 question(s)).
+Extracted arxiv-2612.00458 (3 question(s)).
+Extracted arxiv-2612.01593 (4 question(s)).
+Extracted arxiv-2612.04671 (3 question(s)).
+Extracted arxiv-2612.06206 (5 question(s)).
+Extracted arxiv-2612.07792 (3 question(s)).
+Extracted arxiv-2612.06811 (4 question(s)).
+Extracted arxiv-2612.08557 (2 question(s)).
+Extracted arxiv-2612.09091 (3 question(s)).
+Extracted arxiv-2612.09835 (4 question(s)).
+Extracted arxiv-2612.17128 (5 question(s)).
+Re-extracted 13 paper(s) whose stage 1 record predated prompt v0.7.
+Extracted 561 paper(s) this run; 0 failed.
+Verified arxiv-2409.14507: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2410.22366: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2410.21508: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2410.11767: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2411.00743: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2411.10397: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2411.00786: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2501.06254: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2501.07108: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2501.16374: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2501.14926: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2501.16615: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2501.17148: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2501.17727: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2501.18823: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2501.18838: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2501.19406: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2502.00127: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2502.16994: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2502.03032: 0 faithful, 3 corrected, 0 removed.
+Verified arxiv-2502.03714: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2502.04878: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2502.05407: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2502.06755: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2502.12179: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2502.11367: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2502.12131: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2502.12483: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2502.12892: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2502.15576: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2502.17514: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2502.16681: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2502.18147: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2502.19964: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2502.20578: 1 faithful, 4 corrected, 0 removed.
+Verified arxiv-2410.14670: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2503.01822: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2503.01824: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2503.07639: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2503.07050: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2503.08200: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2503.08764: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2503.08980: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2503.09532: 3 faithful, 3 corrected, 0 removed.
+Verified arxiv-2503.12730: 4 faithful, 2 corrected, 0 removed.
+Verified arxiv-2503.17272: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2503.17547: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2410.19750: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2503.24277: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2504.00194: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2504.02821: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2504.02922: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2504.02667: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2501.10165: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2504.08842: 4 faithful, 2 corrected, 0 removed.
+Verified arxiv-2504.08729: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2408.07413: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2504.11489: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2504.11695: 0 faithful, 4 corrected, 0 removed.
+Verified arxiv-2504.12359: 2 faithful, 0 corrected, 0 removed.
+Verified arxiv-2504.13151: 5 faithful, 0 corrected, 0 removed.
+Verified arxiv-2504.19475: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2504.20197: 0 faithful, 3 corrected, 0 removed.
+Verified arxiv-2504.20938: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2505.00190: 1 faithful, 4 corrected, 0 removed.
+Verified arxiv-2505.07831: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2406.04093: 4 faithful, 2 corrected, 0 removed.
+Verified arxiv-2405.08366: 0 faithful, 3 corrected, 0 removed.
+Verified arxiv-2410.08201: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2412.05276: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2405.14860: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2410.07656: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2412.04139: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2409.04185: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2410.21869: 3 faithful, 3 corrected, 0 removed.
+Verified arxiv-2412.07992: 5 faithful, 0 corrected, 0 removed.
+Verified arxiv-2410.21331: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2502.20914: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2410.08417: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2503.10894: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2407.00886: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2405.15756: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2505.08080: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2505.10465: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2505.11611: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2505.11756: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2505.11836: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2505.12421: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2505.16004: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2505.16077: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2505.17769: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2505.18235: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2505.18441: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2505.19440: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2505.20063: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2505.20254: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2505.20132: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2505.21364: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2505.22255: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2505.22506: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2505.24360: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2505.24473: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2506.01197: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2506.03093: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2506.04373: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2506.04706: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2506.04859: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2506.05239: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2506.06609: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2506.07691: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2506.07985: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2504.12939: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2506.10920: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2506.14002: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2506.15679: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2506.15538: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2506.15963: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2506.17673: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2506.18141: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2506.19382: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2506.20040: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2506.20790: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2506.21468: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2506.23951: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2507.00269: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2507.08802: 0 faithful, 3 corrected, 0 removed.
+Verified arxiv-2507.06265: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2507.08473: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2507.09816: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2507.16836: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2507.12070: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2507.12990: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2507.22918: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2507.15977: 0 faithful, 1 corrected, 0 removed.
+Verified arxiv-2507.15798: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2507.18512: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2508.09363: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2508.11277: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2508.15094: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2508.16560: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2508.16929: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2508.17320: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2508.17540: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2508.17456: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2509.05309: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2508.21324: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2509.00691: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2509.00749: 2 faithful, 0 corrected, 0 removed.
+Verified arxiv-2509.00928: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2509.02565: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2509.01874: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2509.03738: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2509.05291: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2509.18127: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2509.17196: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2509.17401: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2509.21379: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2509.20784: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2509.20997: 5 faithful, 1 corrected, 0 removed.
+Verified arxiv-2509.22015: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2509.22033: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2509.22994: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2509.23323: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2509.23717: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2509.23926: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2509.24793: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2509.25045: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2509.25596: 4 faithful, 2 corrected, 0 removed.
+Verified arxiv-2412.12101: 4 faithful, 2 corrected, 0 removed.
+Verified arxiv-2509.26507: 4 faithful, 3 corrected, 0 removed.
+Verified arxiv-2510.00404: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2510.18462: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2510.00468: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2510.03186: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2510.03659: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2510.04128: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2510.04500: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2410.13928: 1 faithful, 4 corrected, 0 removed.
+Verified arxiv-2412.16247: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2506.05774: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2510.07364: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2510.08855: 2 faithful, 0 corrected, 0 removed.
+Verified arxiv-2510.11709: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2510.14936: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2510.16820: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2411.14982: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2510.18148: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2510.21323: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2510.22332: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2510.23671: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2510.26411: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2511.05541: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2510.27413: 2 faithful, 0 corrected, 0 removed.
+Verified arxiv-2511.18409: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2511.20273: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2511.01836: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2511.05745: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2511.06048: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2511.06739: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2511.07572: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2511.09432: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2511.11711: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2511.08854: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2511.10094: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2511.13981: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2511.16309: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2511.17645: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2511.17735: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2511.18024: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2511.20820: 2 faithful, 0 corrected, 0 removed.
+Verified arxiv-2512.02004: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2512.02194: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2512.05534: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2512.05794: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2512.05865: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2512.06655: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2512.07355: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2512.10547: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2512.10720: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2512.10805: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2512.11263: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2512.13568: 5 faithful, 0 corrected, 0 removed.
+Verified arxiv-2512.15134: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2512.19734: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2512.15987: 0 faithful, 3 corrected, 0 removed.
+Verified arxiv-2512.18452: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2512.24975: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2410.11468: 0 faithful, 4 corrected, 0 removed.
+Verified arxiv-2601.03047: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2601.05679: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2601.05770: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2601.06478: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2601.12703: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2601.12879: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2601.15441: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2601.20028: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2601.20075: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2601.20420: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2601.22447: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2601.22594: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2602.00924: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2602.01322: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.01045: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.02464: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2602.02726: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.01695: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2602.02224: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.05027: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2602.04718: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.05859: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.06218: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.06964: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2602.07311: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.09783: 5 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.10216: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.10371: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2602.10496: 5 faithful, 0 corrected, 0 removed.
+Verified arxiv-2602.11388: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2602.11246: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2602.11881: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.12026: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2602.11729: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.12403: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2602.13483: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.14111: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.14687: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2603.04426: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.17867: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2602.20330: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2602.20904: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2603.00824: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2603.19460: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2603.03031: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2603.04198: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2603.05805: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2603.06557: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2603.08869: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2603.09972: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2603.10377: 2 faithful, 0 corrected, 0 removed.
+Verified arxiv-2603.15919: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2603.18056: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2603.20381: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2603.21014: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2603.25075: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2603.28744: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2604.00208: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2604.00443: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2604.02178: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2604.02685: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2604.03436: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2604.03919: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2604.04037: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2604.06256: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2604.06495: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2604.06005: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2604.05724: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2604.11061: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.04072: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2604.13304: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2604.14434: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2604.14925: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2604.16042: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.05223: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2604.16889: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2604.17837: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2601.19208: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2508.01916: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2604.23829: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2604.24936: 0 faithful, 3 corrected, 0 removed.
+Verified arxiv-2604.28119: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2604.27529: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.01192: 3 faithful, 3 corrected, 0 removed.
+Verified arxiv-2605.01555: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.01829: 5 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.08218: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.05151: 2 faithful, 0 corrected, 0 removed.
+Verified arxiv-2605.05341: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.06494: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.06610: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2605.07324: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.07922: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.08740: 3 faithful, 3 corrected, 0 removed.
+Verified arxiv-2605.08891: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.09224: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2510.03799: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.08934: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.09438: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.09887: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.11887: 4 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.12122: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.12770: 1 faithful, 4 corrected, 0 removed.
+Verified arxiv-2605.12426: 1 faithful, 4 corrected, 0 removed.
+Verified arxiv-2605.12671: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.12874: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.14694: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2605.14347: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2605.15183: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.17493: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2605.18229: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.18629: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.18537: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.20337: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.21849: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.22462: 6 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.22679: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.22902: 2 faithful, 0 corrected, 0 removed.
+Verified arxiv-2605.24033: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.24057: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2412.19847: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.24577: 2 faithful, 4 corrected, 0 removed.
+Verified arxiv-2605.24946: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.27813: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.27819: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.28149: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.28896: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.28567: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.27989: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.29358: 4 faithful, 4 corrected, 0 removed.
+Verified arxiv-2605.29507: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2605.31183: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.31245: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.31304: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2605.31518: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.00356: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.07617: 2 faithful, 0 corrected, 0 removed.
+Verified arxiv-2606.02061: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2606.02385: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2607.22570: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2606.02765: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2310.04649: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2606.06333: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2606.06664: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2606.07007: 2 faithful, 4 corrected, 0 removed.
+Verified arxiv-2606.08496: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2606.09940: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.09607: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2606.09653: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.11722: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.12138: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.12629: 4 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.14040: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2606.14990: 3 faithful, 3 corrected, 0 removed.
+Verified arxiv-2606.14673: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.15054: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.15796: 1 faithful, 4 corrected, 0 removed.
+Verified arxiv-2606.16044: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2606.16193: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2606.18322: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.18383: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.18538: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2606.21197: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2607.13047: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.22994: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.23939: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2606.24716: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.24964: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2606.25657: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2606.26620: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2608.26136: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2606.27321: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.27440: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2606.26474: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2606.27941: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2606.28548: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.29341: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2606.29888: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2606.30609: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2606.31394: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2607.19386: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2607.01799: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2607.02964: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2607.04800: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2607.08499: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2607.08605: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2607.16295: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2607.12166: 3 faithful, 3 corrected, 0 removed.
+Verified arxiv-2607.11990: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2607.17117: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2607.17425: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2607.17770: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2607.20596: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2607.20652: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2607.24645: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2607.27404: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2603.21236: 5 faithful, 1 corrected, 0 removed.
+Verified arxiv-2608.03913: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2608.06969: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2608.09928: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2608.10172: 4 faithful, 2 corrected, 0 removed.
+Verified arxiv-2608.10537: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2608.11197: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2608.13337: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2608.13538: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2608.14922: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2608.20117: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2608.22007: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2608.22155: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2608.23809: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2608.24007: 1 faithful, 4 corrected, 0 removed.
+Verified arxiv-2609.29551: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2611.03655: 2 faithful, 4 corrected, 0 removed.
+Verified arxiv-2608.25941: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2608.27515: 3 faithful, 3 corrected, 0 removed.
+Verified arxiv-2608.27754: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2608.27540: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2608.27254: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2608.29034: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.22197: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2611.18599: 7 faithful, 1 corrected, 0 removed.
+Verified arxiv-2411.03993: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2609.04276: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.03629: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.04344: 0 faithful, 3 corrected, 0 removed.
+Verified arxiv-2609.06862: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.07037: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2609.07876: 1 faithful, 4 corrected, 0 removed.
+Verified arxiv-2609.09055: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.09556: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.10299: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2609.12591: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2604.14477: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2609.15533: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.24379: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.24370: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2609.28809: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.29362: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.31056: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2609.32355: 5 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.32966: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.13997: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2609.35890: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2609.35351: 0 faithful, 2 corrected, 0 removed.
+Verified arxiv-2609.35367: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.35521: 4 faithful, 0 corrected, 0 removed.
+Verified arxiv-2609.36294: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.35210: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.35020: 0 faithful, 3 corrected, 0 removed.
+Verified arxiv-2609.37857: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2609.36455: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.37731: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2511.13653: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2602.13524: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2609.39625: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2610.01864: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.01821: 4 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.04112: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.04020: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.04905: 5 faithful, 0 corrected, 0 removed.
+Verified arxiv-2610.04925: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.07389: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.10865: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.11775: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2610.11744: 5 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.14190: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2610.12842: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2610.15850: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.17898: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2610.18462: 1 faithful, 5 corrected, 0 removed.
+Verified arxiv-2610.19907: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.20139: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2610.20680: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2610.20851: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2610.21025: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2610.20748: 5 faithful, 3 corrected, 0 removed.
+Verified arxiv-2610.21261: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.23801: 4 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.24118: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2610.24908: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2610.24521: 1 faithful, 4 corrected, 0 removed.
+Verified arxiv-2610.26489: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.27375: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2610.27402: 4 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.27421: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2610.33072: 3 faithful, 3 corrected, 0 removed.
+Verified arxiv-2610.30474: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2610.31894: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.33182: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2610.38326: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2610.40505: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2601.02063: 2 faithful, 0 corrected, 0 removed.
+Verified arxiv-2611.00606: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2611.00786: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.01513: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2611.03420: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2611.05655: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2611.05522: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.07756: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2611.08551: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.08089: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2611.08487: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2611.09233: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.10503: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2611.11398: 3 faithful, 2 corrected, 0 removed.
+Verified arxiv-2611.13548: 2 faithful, 4 corrected, 0 removed.
+Verified arxiv-2611.14168: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.17856: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.18179: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.21348: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.25165: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.26711: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.33252: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2611.33640: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.34637: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2611.35253: 3 faithful, 0 corrected, 0 removed.
+Verified arxiv-2611.36612: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.36866: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.39151: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.38535: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2611.41523: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2612.00242: 1 faithful, 3 corrected, 0 removed.
+Verified arxiv-2612.00222: 4 faithful, 1 corrected, 0 removed.
+Verified arxiv-2612.00458: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2612.01593: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2612.04671: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2612.06206: 2 faithful, 3 corrected, 0 removed.
+Verified arxiv-2612.07792: 1 faithful, 2 corrected, 0 removed.
+Verified arxiv-2612.06811: 3 faithful, 1 corrected, 0 removed.
+Verified arxiv-2612.08557: 1 faithful, 1 corrected, 0 removed.
+Verified arxiv-2612.09091: 2 faithful, 1 corrected, 0 removed.
+Verified arxiv-2612.09835: 2 faithful, 2 corrected, 0 removed.
+Verified arxiv-2612.17128: 4 faithful, 1 corrected, 0 removed.
+Verification: 561 paper(s) verified, 0 failed.
+Re-seed: cleared notes.json (node ids restart).
+Seeded 1 root(s) and 19 open question(s); fan-out band 3–10, max depth 6.
+Notes: refreshed 20, 0 unchanged.
+Placed arxiv-2409.14507.
+Placed arxiv-2410.22366.
+Placed arxiv-2410.21508.
+Placed arxiv-2410.11767.
+Placed arxiv-2411.00743.
+Placed arxiv-2411.10397.
+Placed arxiv-2411.00786.
+Placed arxiv-2501.06254.
+Placed arxiv-2501.07108.
+Placed arxiv-2501.16374.
+Placed arxiv-2501.14926.
+Placed arxiv-2501.16615.
+Placed arxiv-2501.17148.
+Placed arxiv-2501.17727.
+Placed arxiv-2501.18823.
+Placed arxiv-2501.18838.
+Placed arxiv-2501.19406.
+Placed arxiv-2502.00127.
+Placed arxiv-2502.16994.
+Placed arxiv-2502.03032.
+Placed arxiv-2502.03714.
+Placed arxiv-2502.04878.
+Placed arxiv-2502.05407.
+Placed arxiv-2502.06755.
+Placed arxiv-2502.12179.
+Notes: refreshed 21, 5 unchanged.
+Placed arxiv-2502.11367.
+Placed arxiv-2502.12131.
+Placed arxiv-2502.12483.
+Placed arxiv-2502.12892.
+Placed arxiv-2502.15576.
+Placed arxiv-2502.17514.
+Placed arxiv-2502.16681.
+Placed arxiv-2502.18147.
+Placed arxiv-2502.19964.
+Placed arxiv-2502.20578.
+Placed arxiv-2410.14670.
+Placed arxiv-2503.01822.
+Placed arxiv-2503.01824.
+Placed arxiv-2503.07639.
+Placed arxiv-2503.07050.
+Placed arxiv-2503.08200.
+Placed arxiv-2503.08764.
+Placed arxiv-2503.08980.
+Placed arxiv-2503.09532.
+Placed arxiv-2503.12730.
+Placed arxiv-2503.17272.
+Placed arxiv-2503.17547.
+Placed arxiv-2410.19750.
+Placed arxiv-2503.24277.
+Placed arxiv-2504.00194.
+Notes: refreshed 20, 6 unchanged.
+Placed arxiv-2504.02821.
+Placed arxiv-2504.02922.
+Placed arxiv-2504.02667.
+Placed arxiv-2501.10165.
+Placed arxiv-2504.08842.
+Placed arxiv-2504.08729.
+Placed arxiv-2408.07413.
+Placed arxiv-2504.11489.
+Placed arxiv-2504.11695.
+Placed arxiv-2504.12359.
+Placed arxiv-2504.13151.
+Placed arxiv-2504.19475.
+Placed arxiv-2504.20197.
+Placed arxiv-2504.20938.
+Placed arxiv-2505.00190.
+Placed arxiv-2505.07831.
+Placed arxiv-2406.04093.
+Placed arxiv-2405.08366.
+Placed arxiv-2410.08201.
+Placed arxiv-2412.05276.
+Placed arxiv-2405.14860.
+Placed arxiv-2410.07656.
+Placed arxiv-2412.04139.
+Placed arxiv-2409.04185.
+Placed arxiv-2410.21869.
+Notes: refreshed 22, 5 unchanged.
+Placed arxiv-2412.07992.
+Placed arxiv-2410.21331.
+Placed arxiv-2502.20914.
+Placed arxiv-2410.08417.
+Placed arxiv-2503.10894.
+Placed arxiv-2407.00886.
+Placed arxiv-2405.15756.
+Placed arxiv-2505.08080.
+Placed arxiv-2505.10465.
+Placed arxiv-2505.11611.
+Placed arxiv-2505.11756.
+Placed arxiv-2505.11836.
+Placed arxiv-2505.12421.
+Placed arxiv-2505.16004.
+Placed arxiv-2505.16077.
+Placed arxiv-2505.17769.
+Placed arxiv-2505.18235.
+Placed arxiv-2505.18441.
+Placed arxiv-2505.19440.
+Placed arxiv-2505.20063.
+Placed arxiv-2505.20254.
+Placed arxiv-2505.20132.
+Placed arxiv-2505.21364.
+Placed arxiv-2505.22255.
+Placed arxiv-2505.22506.
+Notes: refreshed 26, 7 unchanged.
+Placed arxiv-2505.24360.
+Placed arxiv-2505.24473.
+Placed arxiv-2506.01197.
+Placed arxiv-2506.03093.
+Placed arxiv-2506.04373.
+Placed arxiv-2506.04706.
+Placed arxiv-2506.04859.
+Placed arxiv-2506.05239.
+Placed arxiv-2506.06609.
+Placed arxiv-2506.07691.
+Placed arxiv-2506.07985.
+Placed arxiv-2504.12939.
+Placed arxiv-2506.10920.
+Placed arxiv-2506.14002.
+Placed arxiv-2506.15679.
+Placed arxiv-2506.15538.
+Placed arxiv-2506.15963.
+Placed arxiv-2506.17673.
+Placed arxiv-2506.18141.
+Placed arxiv-2506.19382.
+Placed arxiv-2506.20040.
+Placed arxiv-2506.20790.
+Placed arxiv-2506.21468.
+Placed arxiv-2506.23951.
+Placed arxiv-2507.00269.
+Notes: refreshed 23, 11 unchanged.
+Placed arxiv-2507.08802.
+Placed arxiv-2507.06265.
+Placed arxiv-2507.08473.
+Placed arxiv-2507.09816.
+Placed arxiv-2507.16836.
+Placed arxiv-2507.12070.
+Placed arxiv-2507.12990.
+Placed arxiv-2507.22918.
+Placed arxiv-2507.15977.
+Placed arxiv-2507.15798.
+Placed arxiv-2507.18512.
+Placed arxiv-2508.09363.
+Placed arxiv-2508.11277.
+Placed arxiv-2508.15094.
+Placed arxiv-2508.16560.
+Placed arxiv-2508.16929.
+Placed arxiv-2508.17320.
+Placed arxiv-2508.17540.
+Placed arxiv-2508.17456.
+Placed arxiv-2509.05309.
+Placed arxiv-2508.21324.
+Placed arxiv-2509.00691.
+Placed arxiv-2509.00749.
+Placed arxiv-2509.00928.
+Placed arxiv-2509.02565.
+Notes: refreshed 21, 15 unchanged.
+Placed arxiv-2509.01874.
+Placed arxiv-2509.03738.
+Placed arxiv-2509.05291.
+Placed arxiv-2509.18127.
+Placed arxiv-2509.17196.
+Placed arxiv-2509.17401.
+Placed arxiv-2509.21379.
+Placed arxiv-2509.20784.
+Placed arxiv-2509.20997.
+Placed arxiv-2509.22015.
+Placed arxiv-2509.22033.
+Placed arxiv-2509.22994.
+Placed arxiv-2509.23323.
+Placed arxiv-2509.23717.
+Placed arxiv-2509.23926.
+Placed arxiv-2509.24793.
+Placed arxiv-2509.25045.
+Placed arxiv-2509.25596.
+Placed arxiv-2412.12101.
+Placed arxiv-2509.26507.
+Placed arxiv-2510.00404.
+Placed arxiv-2510.18462.
+Placed arxiv-2510.00468.
+Placed arxiv-2510.03186.
+Placed arxiv-2510.03659.
+Notes: refreshed 28, 9 unchanged.
+Placed arxiv-2510.04128.
+Placed arxiv-2510.04500.
+Placed arxiv-2410.13928.
+Placed arxiv-2412.16247.
+Placed arxiv-2506.05774.
+Placed arxiv-2510.07364.
+Placed arxiv-2510.08855.
+Placed arxiv-2510.11709.
+Placed arxiv-2510.14936.
+Placed arxiv-2510.16820.
+Placed arxiv-2411.14982.
+Placed arxiv-2510.18148.
+Placed arxiv-2510.21323.
+Placed arxiv-2510.22332.
+Placed arxiv-2510.23671.
+Placed arxiv-2510.26411.
+Placed arxiv-2511.05541.
+Placed arxiv-2510.27413.
+Placed arxiv-2511.18409.
+Placed arxiv-2511.20273.
+Placed arxiv-2511.01836.
+Placed arxiv-2511.05745.
+Placed arxiv-2511.06048.
+Placed arxiv-2511.06739.
+Placed arxiv-2511.07572.
+Notes: refreshed 23, 14 unchanged.
+Placed arxiv-2511.09432.
+Placed arxiv-2511.11711.
+Placed arxiv-2511.08854.
+Placed arxiv-2511.10094.
+Placed arxiv-2511.13981.
+Placed arxiv-2511.16309.
+Placed arxiv-2511.17645.
+Placed arxiv-2511.17735.
+Placed arxiv-2511.18024.
+Placed arxiv-2511.20820.
+Placed arxiv-2512.02004.
+Placed arxiv-2512.02194.
+Placed arxiv-2512.05534.
+Placed arxiv-2512.05794.
+Placed arxiv-2512.05865.
+Placed arxiv-2512.06655.
+Placed arxiv-2512.07355.
+Placed arxiv-2512.10547.
+Placed arxiv-2512.10720.
+Placed arxiv-2512.10805.
+Placed arxiv-2512.11263.
+Placed arxiv-2512.13568.
+Placed arxiv-2512.15134.
+Placed arxiv-2512.19734.
+Placed arxiv-2512.15987.
+Notes: refreshed 27, 13 unchanged.
+Placed arxiv-2512.18452.
+Placed arxiv-2512.24975.
+Placed arxiv-2410.11468.
+Placed arxiv-2601.03047.
+Placed arxiv-2601.05679.
+Placed arxiv-2601.05770.
+Placed arxiv-2601.06478.
+Placed arxiv-2601.12703.
+Placed arxiv-2601.12879.
+Placed arxiv-2601.15441.
+Placed arxiv-2601.20028.
+Placed arxiv-2601.20075.
+Placed arxiv-2601.20420.
+Placed arxiv-2601.22447.
+Placed arxiv-2601.22594.
+Placed arxiv-2602.00924.
+Placed arxiv-2602.01322.
+Placed arxiv-2602.01045.
+Placed arxiv-2602.02464.
+Placed arxiv-2602.02726.
+Placed arxiv-2602.01695.
+Placed arxiv-2602.02224.
+Placed arxiv-2602.05027.
+Placed arxiv-2602.04718.
+Placed arxiv-2602.05859.
+Notes: refreshed 25, 15 unchanged.
+Placed arxiv-2602.06218.
+Placed arxiv-2602.06964.
+Placed arxiv-2602.07311.
+Placed arxiv-2602.09783.
+Placed arxiv-2602.10216.
+Placed arxiv-2602.10371.
+Placed arxiv-2602.10496.
+Placed arxiv-2602.11388.
+Placed arxiv-2602.11246.
+Placed arxiv-2602.11881.
+Placed arxiv-2602.12026.
+Placed arxiv-2602.11729.
+Placed arxiv-2602.12403.
+Placed arxiv-2602.13483.
+Placed arxiv-2602.14111.
+Placed arxiv-2602.14687.
+Placed arxiv-2603.04426.
+Placed arxiv-2602.17867.
+Placed arxiv-2602.20330.
+Placed arxiv-2602.20904.
+Placed arxiv-2603.00824.
+Placed arxiv-2603.19460.
+Placed arxiv-2603.03031.
+Placed arxiv-2603.04198.
+Placed arxiv-2603.05805.
+Notes: refreshed 23, 19 unchanged.
+Placed arxiv-2603.06557.
+Placed arxiv-2603.08869.
+Placed arxiv-2603.09972.
+Placed arxiv-2603.10377.
+Placed arxiv-2603.15919.
+Placed arxiv-2603.18056.
+Placed arxiv-2603.20381.
+Placed arxiv-2603.21014.
+Placed arxiv-2603.25075.
+Placed arxiv-2603.28744.
+Placed arxiv-2604.00208.
+Placed arxiv-2604.00443.
+Placed arxiv-2604.02178.
+Placed arxiv-2604.02685.
+Placed arxiv-2604.03436.
+Placed arxiv-2604.03919.
+Placed arxiv-2604.04037.
+Placed arxiv-2604.06256.
+Placed arxiv-2604.06495.
+Placed arxiv-2604.06005.
+Placed arxiv-2604.05724.
+Placed arxiv-2604.11061.
+Placed arxiv-2605.04072.
+Placed arxiv-2604.13304.
+Placed arxiv-2604.14434.
+Notes: refreshed 31, 12 unchanged.
+Placed arxiv-2604.14925.
+Placed arxiv-2604.16042.
+Placed arxiv-2605.05223.
+Placed arxiv-2604.16889.
+Placed arxiv-2604.17837.
+Placed arxiv-2601.19208.
+Placed arxiv-2508.01916.
+Placed arxiv-2604.23829.
+Placed arxiv-2604.24936.
+Placed arxiv-2604.28119.
+Placed arxiv-2604.27529.
+Placed arxiv-2605.01192.
+Placed arxiv-2605.01555.
+Placed arxiv-2605.01829.
+Placed arxiv-2605.08218.
+Placed arxiv-2605.05151.
+Placed arxiv-2605.05341.
+Placed arxiv-2605.06494.
+Placed arxiv-2605.06610.
+Placed arxiv-2605.07324.
+Placed arxiv-2605.07922.
+Placed arxiv-2605.08740.
+Placed arxiv-2605.08891.
+Placed arxiv-2605.09224.
+Placed arxiv-2510.03799.
+Place failed for arxiv-2510.03799; recorded place_error and continuing: Provider request failed with HTTP 502. <html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>cloudflare</center>
+</body>
+</html>
+Placed arxiv-2605.08934.
+Placed arxiv-2605.09438.
+Placed arxiv-2605.09887.
+Placed arxiv-2605.11887.
+Placed arxiv-2605.12122.
+Placed arxiv-2605.12770.
+Placed arxiv-2605.12426.
+Placed arxiv-2605.12671.
+Placed arxiv-2605.12874.
+Placed arxiv-2605.14694.
+Placed arxiv-2605.14347.
+Placed arxiv-2605.15183.
+Placed arxiv-2605.17493.
+Placed arxiv-2605.18229.
+Placed arxiv-2605.18629.
+Placed arxiv-2605.18537.
+Placed arxiv-2605.20337.
+Placed arxiv-2605.21849.
+Placed arxiv-2605.22462.
+Placed arxiv-2605.22679.
+Placed arxiv-2605.22902.
+Placed arxiv-2605.24033.
+Placed arxiv-2605.24057.
+Placed arxiv-2412.19847.
+Placed arxiv-2605.24577.
+Notes: refreshed 32, 12 unchanged.
+Placed arxiv-2605.24946.
+Placed arxiv-2605.27813.
+Placed arxiv-2605.27819.
+Placed arxiv-2605.28149.
+Placed arxiv-2605.28896.
+Placed arxiv-2605.28567.
+Placed arxiv-2605.27989.
+Placed arxiv-2605.29358.
+Placed arxiv-2605.29507.
+Placed arxiv-2605.31183.
+Placed arxiv-2605.31245.
+Placed arxiv-2605.31304.
+Placed arxiv-2605.31518.
+Placed arxiv-2606.00356.
+Placed arxiv-2606.07617.
+Placed arxiv-2606.02061.
+Placed arxiv-2606.02385.
+Placed arxiv-2607.22570.
+Placed arxiv-2606.02765.
+Placed arxiv-2310.04649.
+Placed arxiv-2606.06333.
+Placed arxiv-2606.06664.
+Placed arxiv-2606.07007.
+Placed arxiv-2606.08496.
+Placed arxiv-2606.09940.
+Notes: refreshed 23, 21 unchanged.
+Placed arxiv-2606.09607.
+Placed arxiv-2606.09653.
+Placed arxiv-2606.11722.
+Placed arxiv-2606.12138.
+Placed arxiv-2606.12629.
+Placed arxiv-2606.14040.
+Placed arxiv-2606.14990.
+Placed arxiv-2606.14673.
+Placed arxiv-2606.15054.
+Placed arxiv-2606.15796.
+Placed arxiv-2606.16044.
+Placed arxiv-2606.16193.
+Placed arxiv-2606.18322.
+Placed arxiv-2606.18383.
+Placed arxiv-2606.18538.
+Placed arxiv-2606.21197.
+Placed arxiv-2607.13047.
+Placed arxiv-2606.22994.
+Placed arxiv-2606.23939.
+Placed arxiv-2606.24716.
+Placed arxiv-2606.24964.
+Placed arxiv-2606.25657.
+Placed arxiv-2606.26620.
+Placed arxiv-2608.26136.
+Placed arxiv-2606.27321.
+Notes: refreshed 27, 19 unchanged.
+Placed arxiv-2606.27440.
+Placed arxiv-2606.26474.
+Placed arxiv-2606.27941.
+Placed arxiv-2606.28548.
+Place failed for arxiv-2606.29341; recorded place_error and continuing: EPERM: operation not permitted, rename 'C:\Users\17wil\orca\question-extraction\runs\mechinterp-decomposition\graph.json.tmp-14524-1797542055882' -> 'C:\Users\17wil\orca\question-extraction\runs\mechinterp-decomposition\graph.json'
+Placed arxiv-2606.29888.
+Placed arxiv-2606.30609.
+Placed arxiv-2606.31394.
+Placed arxiv-2607.19386.
+^CPlaced arxiv-2607.01799.
+Placed arxiv-2607.02964.
+Placed arxiv-2607.04800.
+Placed arxiv-2607.08499.
+Placed arxiv-2607.08605.
+Placed arxiv-2607.16295.
+Placed arxiv-2607.12166.
+Placed arxiv-2607.11990.
+Placed arxiv-2607.17117.
+Placed arxiv-2607.17425.
+Placed arxiv-2607.17770.
+Placed arxiv-2607.20596.
+Placed arxiv-2607.20652.
+Placed arxiv-2607.24645.
+Placed arxiv-2607.27404.
+Placed arxiv-2603.21236.
+Placed arxiv-2608.03913.
+Placed arxiv-2608.06969.
+Placed arxiv-2608.09928.
+Placed arxiv-2608.10172.
+Placed arxiv-2608.10537.
+Placed arxiv-2608.11197.
+Placed arxiv-2608.13337.
+Placed arxiv-2608.13538.
+Placed arxiv-2608.14922.
+Notes: refreshed 31, 18 unchanged.
+Placed arxiv-2608.20117.
+Placed arxiv-2608.22007.
+Placed arxiv-2608.22155.
+Placed arxiv-2608.23809.
+Placed arxiv-2608.24007.
+Placed arxiv-2609.29551.
+Placed arxiv-2611.03655.
+Placed arxiv-2608.25941.
+Placed arxiv-2608.27515.
+Placed arxiv-2608.27754.
+Placed arxiv-2608.27540.
+Placed arxiv-2608.27254.
+Placed arxiv-2608.29034.
+Placed arxiv-2609.22197.
+Placed arxiv-2611.18599.
+Placed arxiv-2411.03993.
+Placed arxiv-2609.04276.
+Placed arxiv-2609.03629.
+Placed arxiv-2609.04344.
+Placed arxiv-2609.06862.
+Placed arxiv-2609.07037.
+Placed arxiv-2609.07876.
+Placed arxiv-2609.09055.
+Placed arxiv-2609.09556.
+Placed arxiv-2609.10299.
+Notes: refreshed 32, 17 unchanged.
+Placed arxiv-2609.12591.
+Placed arxiv-2604.14477.
+Placed arxiv-2609.15533.
+Placed arxiv-2609.24379.
+Placed arxiv-2609.24370.
+Placed arxiv-2609.28809.
+Placed arxiv-2609.29362.
+Placed arxiv-2609.31056.
+Placed arxiv-2609.32355.
+Placed arxiv-2609.32966.
+Placed arxiv-2610.13997.
+Placed arxiv-2609.35890.
+Placed arxiv-2609.35351.
+Placed arxiv-2609.35367.
+Placed arxiv-2609.35521.
+Placed arxiv-2609.36294.
+Placed arxiv-2609.35210.
+Placed arxiv-2609.35020.
+Placed arxiv-2609.37857.
+Placed arxiv-2609.36455.
+Placed arxiv-2609.37731.
+Placed arxiv-2511.13653.
+Placed arxiv-2602.13524.
+Placed arxiv-2609.39625.
+Placed arxiv-2610.01864.
+Notes: refreshed 24, 25 unchanged.
+Placed arxiv-2610.01821.
+Placed arxiv-2610.04112.
+Placed arxiv-2610.04020.
+Placed arxiv-2610.04905.
+Placed arxiv-2610.04925.
+Placed arxiv-2610.07389.
+Placed arxiv-2610.10865.
+Placed arxiv-2610.11775.
+Placed arxiv-2610.11744.
+Placed arxiv-2610.14190.
+Placed arxiv-2610.12842.
+Placed arxiv-2610.15850.
+Placed arxiv-2610.17898.
+Placed arxiv-2610.18462.
+Placed arxiv-2610.19907.
+Placed arxiv-2610.20139.
+Placed arxiv-2610.20680.
+Placed arxiv-2610.20851.
+Placed arxiv-2610.21025.
+Placed arxiv-2610.20748.
+Placed arxiv-2610.21261.
+Placed arxiv-2610.23801.
+Placed arxiv-2610.24118.
+Placed arxiv-2610.24908.
+Placed arxiv-2610.24521.
+Notes: refreshed 28, 22 unchanged.
+Placed arxiv-2610.26489.
+Placed arxiv-2610.27375.
+Placed arxiv-2610.27402.
+Placed arxiv-2610.27421.
+Placed arxiv-2610.33072.
+Placed arxiv-2610.30474.
+Placed arxiv-2610.31894.
+Placed arxiv-2611.33182.
+Placed arxiv-2610.38326.
+Placed arxiv-2610.40505.
+Placed arxiv-2601.02063.
+Placed arxiv-2611.00606.
+Placed arxiv-2611.00786.
+Placed arxiv-2611.01513.
+Placed arxiv-2611.03420.
+Placed arxiv-2611.05655.
+Placed arxiv-2611.05522.
+Placed arxiv-2611.07756.
+Placed arxiv-2611.08551.
+Placed arxiv-2611.08089.
+Placed arxiv-2611.08487.
+Placed arxiv-2611.09233.
+Placed arxiv-2611.10503.
+Placed arxiv-2611.11398.
+Placed arxiv-2611.13548.
+Notes: refreshed 27, 24 unchanged.
+Placed arxiv-2611.14168.
+Placed arxiv-2611.17856.
+Placed arxiv-2611.18179.
+Placed arxiv-2611.21348.
+Placed arxiv-2611.25165.
+Placed arxiv-2611.26711.
+Placed arxiv-2611.33252.
+Placed arxiv-2611.33640.
+Placed arxiv-2611.34637.
+Placed arxiv-2611.35253.
+Placed arxiv-2611.36612.
+Placed arxiv-2611.36866.
+Placed arxiv-2611.39151.
+Placed arxiv-2611.38535.
+Placed arxiv-2611.41523.
+Placed arxiv-2612.00242.
+Placed arxiv-2612.00222.
+Placed arxiv-2612.00458.
+Placed arxiv-2612.01593.
+Placed arxiv-2612.04671.
+Placed arxiv-2612.06206.
+Placed arxiv-2612.07792.
+Placed arxiv-2612.06811.
+Placed arxiv-2612.08557.
+Placed arxiv-2612.09091.
+Notes: refreshed 26, 27 unchanged.
+Placed arxiv-2612.09835.
+Placed arxiv-2612.17128.
+Placed 152 paper(s) this run; 0 failed.
+Notes: refreshed 6, 47 unchanged.
+Match: dropped weaker match of c572 to o25.
+Match: dropped weaker match of c1496 to o25.
+Match: dropped weaker match of c1778 to o51.
+Match: dropped weaker match of c1481 to o78.
+Match: dropped weaker match of c1444 to o79.
+Match: dropped weaker match of c1778 to o79.
+Match: dropped weaker match of c1208 to o101.
+Match: dropped weaker match of c1211 to o102.
+Match: dropped weaker match of c457 to o102.
+Match: dropped weaker match of c2025 to o102.
+Match: dropped weaker match of c457 to o101.
+Match: dropped weaker match of c458 to o103.
+Match: dropped weaker match of c1208 to o103.
+Match: dropped weaker match of c1211 to o101.
+Match: dropped weaker match of c2025 to o103.
+Match: dropped weaker match of c959 to o78.
+Match: dropped weaker match of c246 to o131.
+Match: dropped weaker match of c378 to o94.
+Match: dropped weaker match of c1924 to o94.
+Match: dropped weaker match of c1405 to o147.
+Match: dropped weaker match of c1496 to o151.
+Match: dropped weaker match of c1445 to o153.
+Match: dropped weaker match of c719 to o153.
+Match: dropped weaker match of c1119 to o166.
+Match: dropped weaker match of c1709 to o169.
+Match: dropped weaker match of c1116 to o173.
+Match: dropped weaker match of c1621 to o181.
+Match: dropped weaker match of c1031 to o188.
+Match: dropped weaker match of c1621 to o196.
+Match: dropped weaker match of c1171 to o200.
+Match: dropped weaker match of c1643 to o200.
+Match: dropped weaker match of c1355 to o209.
+Match: dropped weaker match of c1496 to o226.
+Match: dropped weaker match of c1497 to o226.
+Match: dropped weaker match of c1611 to o226.
+Match: dropped weaker match of c1183 to o232.
+Match: dropped weaker match of c1687 to o246.
+Match: dropped weaker match of c1652 to o246.
+Match: dropped weaker match of c1837 to o247.
+Match: dropped weaker match of c1832 to o247.
+Match: dropped weaker match of c1759 to o249.
+Match: dropped weaker match of c1372 to o249.
+Match: dropped weaker match of c1765 to o251.
+Match: dropped weaker match of c1455 to o254.
+Match: dropped weaker match of c1643 to o256.
+Match: dropped weaker match of c1116 to o256.
+Match: dropped weaker match of c1116 to o257.
+Match: dropped weaker match of c1116 to o269.
+Match: dropped weaker match of c1239 to o269.
+Match: dropped weaker match of c1173 to o269.
+Match: dropped weaker match of c1641 to o272.
+Match: dropped weaker match of c1534 to o282.
+Match: dropped weaker match of c1962 to o283.
+Match: dropped weaker match of c1555 to o284.
+Match: dropped weaker match of c1780 to o291.
+Match: dropped weaker match of c1041 to o294.
+Match: dropped weaker match of c1641 to o308.
+Match: dropped weaker match of c1607 to o310.
+Match: dropped weaker match of c1295 to o312.
+Match: dropped weaker match of c1780 to o318.
+Match: dropped weaker match of c1778 to o318.
+Match: dropped weaker match of c1893 to o321.
+Match: dropped weaker match of c1687 to o330.
+Match: dropped weaker match of c1702 to o330.
+Match: dropped weaker match of c1833 to o330.
+Match: dropped weaker match of c1837 to o330.
+Match: dropped weaker match of c1652 to o330.
+Match: dropped weaker match of c1759 to o332.
+Match: dropped weaker match of c1893 to o336.
+Match: dropped weaker match of c1513 to o336.
+Match: dropped weaker match of c1518 to o81.
+Match: dropped weaker match of c1775 to o346.
+Match: dropped weaker match of c1774 to o346.
+Match: dropped weaker match of c1519 to o347.
+Match: dropped weaker match of c1774 to o347.
+Match: dropped weaker match of c1546 to o350.
+Match: dropped weaker match of c1743 to o367.
+Match: dropped weaker match of c1884 to o374.
+Match: dropped weaker match of c1759 to o386.
+Match: dropped weaker match of c1727 to o386.
+Match: examined 395, skipped 10 without candidates, matched 110; proposed 304, accepted 207, rejected 97.
+Notes: refreshed 138, 21 unchanged.
+Split round 1: examined 37 over-full goal(s), proposed 188, accepted 156, rejected 32.
+Split round 2: examined 49 over-full goal(s), proposed 75, accepted 39, rejected 36.
+Split round 3: examined 45 over-full goal(s), proposed 55, accepted 16, rejected 39.
+Split round 4: examined 43 over-full goal(s), proposed 44, accepted 5, rejected 39.
+Split: accepted 216 intermediate(s), rejected 146; 35 goal(s) changed.
+Notes: refreshed 252, 123 unchanged.
+Gap generation for o482 failed after retry: Response was not valid JSON: Unexpected end of JSON input
+Gaps: generated 260, rejected 14; 1 goal(s) already at the cap, 96 skipped, too little answered beneath.
+Roots: proposed 3 candidate root(s); 2 question(s) ungrouped.
+Wrote C:\Users\17wil\orca\question-extraction\runs\mechinterp-decomposition\report.json and C:\Users\17wil\orca\question-extraction\runs\mechinterp-decomposition\report.md.
+Total: $357.1967 over 9515 model call(s).
+By step:
+  screen: $10.8166 (4101 call(s), 5215377 in / 611875 out tokens)
+  extract: $41.3848 (634 call(s), 14577061 in / 1223069 out tokens)
+  seed: $1.6445 (8 call(s), 283570 in / 25511 out tokens)
+  place: $126.7650 (638 call(s), 57957292 in / 1085046 out tokens)
+  review: $84.0802 (1507 call(s), 15284198 in / 1147172 out tokens)
+  source: $0.0117 (7 call(s), 3087 in / 551 out tokens)
+  restructure: $0.4574 (3 call(s), 55193 in / 11830 out tokens)
+  gaps: $8.3395 (358 call(s), 945581 in / 227858 out tokens)
+  verify: $1.8128 (590 call(s), 11762786 in / 1273101 out tokens)
+  notes: $69.6797 (1104 call(s), 11546052 in / 4658760 out tokens)
+  match: $6.1551 (388 call(s), 2385896 in / 138327 out tokens)
+  split: $6.0322 (176 call(s), 1475426 in / 308133 out tokens)
+  roots: $0.0173 (1 call(s), 2384 in / 1251 out tokens)
+By model:
+  claude-haiku-5-5: $2.1146 (1940 call(s), 13281029 in / 1572920 out tokens)
+  claude-sonnet-5-5: $260.5606 (5699 call(s), 91644332 in / 7727193 out tokens)
+  claude-opus-5-5: $94.5216 (1876 call(s), 16568542 in / 1412371 out tokens)

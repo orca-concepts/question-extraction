@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2604.02178",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unknown whether the architectural sparsity of production-scale Mixture-of-Experts language models makes them inherently easier to interpret than dense feed-forward networks, which would reduce reliance on costly post-hoc concept extraction.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are neurons in Mixture-of-Experts language model experts less polysemantic than neurons in dense feed-forward layers, as measured by k-sparse probing, and does this depend on routing sparsity?",
+      "answer": "Across 12 models and 58 concepts, expert neurons often reached near-optimal probe F1 at k=1, where dense neurons struggled. The gap persisted against a dense model with more active parameters and widened as routing became sparser.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "12 open MoE and dense LLMs",
+        "58 concepts (part-of-speech, LaTeX, code, natural language)",
+        "k-sparse probing, best-layer selection"
+      ],
+      "evidence_anchor": "Section 4, Figures 1-4",
+      "suggested_open_questions": [
+        "Does architectural sparsity make models more interpretable by reducing superposition?",
+        "How can superposition and polysemanticity be reduced or resolved in neural networks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can whole experts in Mixture-of-Experts language models be automatically labeled with natural-language descriptions that are validated by held-out scoring and causal attribution?",
+      "answer": "An LLM explainer-and-scorer pipeline labeled all experts in 14 layers across three models, most scoring F1 above 0.8. In a trigger-target test on sampled OLMoE experts, matched prompts usually placed the expert among the top contributors, and control prompts often did not route to it.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "OLMoE-1B-7B, ERNIE-4.5-21B-A3B, Qwen3-30B-A3B",
+        "selected layers",
+        "causal test on 30 OLMoE experts"
+      ],
+      "evidence_anchor": "Section 5, Figures 5-6",
+      "suggested_open_questions": [
+        "How can model components be interpreted automatically at scale without training sparse autoencoders?",
+        "How can interpretability explanations be validated causally?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do experts in Mixture-of-Experts language models specialize in broad domains, in token-level features, or in fine-grained task operations?",
+      "answer": "Expert labels fell into morphological, syntactic, semantic and operational roles. Clustering of the unembedding showed late-layer functional specialization rising at fine granularity, indicating fine-grained task experts rather than broad domain or token-level specialists.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Prior work claiming experts specialize in broad domains such as biology or coding (Muennighoff et al.; Dai et al.; Liu et al.) or only in token-level syntactic features (Xue et al.; Jiang et al.).",
+      "scope": [
+        "OLMoE-1B-7B specialization analysis",
+        "labels from three MoE models",
+        "unembedding k-means clusters"
+      ],
+      "evidence_anchor": "Section 6, Table 1, Figure 7",
+      "suggested_open_questions": [
+        "What do experts in Mixture-of-Experts models specialize in?",
+        "What is the functional structure of components in large language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does reduced polysemanticity with sparser routing hold in the largest Mixture-of-Experts language models, such as DeepSeek-V3?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "How much superposition remains within experts, and does superposition occur between experts in Mixture-of-Experts language models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "How does the router sequence experts into complex computational pipelines in Mixture-of-Experts language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Experts as Sub-Circuits"
+    },
+    {
+      "question": "Does the relationship between sparse routing and monosemanticity continue to hold at extreme sparsity limits?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, The Scaling of Sparsity"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are neurons in Mixture-of-Experts language model experts less polysemantic than neurons in dense feed-forward layers, as measured by k-sparse probing, and does this depend on routing sparsity?",
+      "status": "corrected",
+      "original_answer": "Across 12 models and 58 concepts, expert neurons reached near-optimal probe F1 at k=1 where dense feed-forward neurons did not. The gap persisted against a dense model with more active parameters and was larger for sparser routing.",
+      "reason": "The paper says experts 'often' reach near-optimal F1 at k=1, not uniformly, and the answer drops that hedge."
+    },
+    {
+      "question": "Can whole experts in Mixture-of-Experts language models be automatically labeled with natural-language descriptions that are validated by held-out scoring and causal attribution?",
+      "status": "corrected",
+      "original_answer": "An LLM explainer-and-scorer pipeline labeled all experts in 14 layers across three models, mostly scoring F1 above 0.8. In a trigger-target test on OLMoE, labeled experts were usually top contributors to target tokens and rarely routed on control prompts.",
+      "reason": "The causal test used 10 sampled experts per layer in three OLMoE layers, and the paper reports Top-1 or Top-8 contributors and non-routing in 80% of control cases, not 'usually top contributors' or 'rarely routed'."
+    },
+    {
+      "question": "Do experts in Mixture-of-Experts language models specialize in broad domains, in token-level features, or in fine-grained task operations?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2606.02061",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Seed-to-seed instability of SAE features undermines their use as reusable interpretability units, and the paper asks whether archetypal SAEs' claimed stability reflects real convergence or an artifact of shared initialization.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does the archetypal constraint on SAE dictionaries improve cross-seed stability once the shared deterministic k-means decoder initialization is removed or ablated?",
+      "answer": "No. With random initialization, archetypal SAEs converge across seeds at about half the rate of classical TopK SAEs. Classical SAEs given the same k-means initialization match the stability of archetypal SAEs with the hull projection disabled, and both beat full archetypal SAEs.",
+      "central": true,
+      "answer_type": "dispute",
+      "disputes": "Fel et al. (2025) attributed improved end-of-training dictionary stability to the archetypal convex-hull constraint.",
+      "scope": [
+        "TopK SAEs",
+        "Pythia-160m layer 6 residual stream",
+        "DinoV2 patch embeddings (rabbit images)",
+        "reference hyperparameters"
+      ],
+      "evidence_anchor": "Sections 5 and 6, Figure 1, Table 3",
+      "suggested_open_questions": [
+        "How can the feature instability of SAEs across random seeds be reduced?",
+        "Does feature stability across seeds indicate that SAE features are valid units of analysis?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does cosine distance between dictionary atoms overstate SAE stability when activations are not centered, in language-model and vision settings?",
+      "answer": "Yes. Mean pairwise cosine similarity among k-means centroids is about 0.36 for Pythia-160m and 0.30 for DinoV2 before centering, and near zero after, so uncentered cosine metrics inflate apparent stability.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "k-means centroids",
+        "Pythia-160m layer 6",
+        "DinoV2 vision embeddings"
+      ],
+      "evidence_anchor": "Section 4.2, 4.3, Table 2",
+      "suggested_open_questions": [
+        "How should similarity between SAE dictionaries be measured validly?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can tracking inter-run dictionary distance across training steps distinguish genuine stabilization of independently initialized SAEs from endpoint agreement caused by shared initialization?",
+      "answer": "Yes. Plotting the distance trajectory shows classical random-init runs start far apart and converge, while shared-initialization runs sit at zero from step 0, so endpoint agreement alone does not show convergence.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Pythia-160m layer 6",
+        "50M training tokens",
+        "mean minimum cosine distance"
+      ],
+      "evidence_anchor": "Section 5, Figure 1",
+      "suggested_open_questions": [
+        "How should stability of SAE training across seeds be measured and reported?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the archetypal constraint on SAE dictionaries provide benefits beyond stability, such as visualization, atom scale control, or alignment with prototypes?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 2, Archetypal SAEs"
+    },
+    {
+      "question": "Is the convex-hull parameterization a well-suited inductive bias for activation data that offsets its reconstruction cost?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.1"
+    },
+    {
+      "question": "Are TopK SAEs more or less seed-stable than L1-regularized SAEs?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.1"
+    },
+    {
+      "question": "Does the archetypal constraint provide a stabilization benefit at other hyperparameter settings, longer training, or on other layers, models and image classes?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does the archetypal constraint on SAE dictionaries improve cross-seed stability once the shared deterministic k-means decoder initialization is removed or ablated?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does cosine distance between dictionary atoms overstate SAE stability when activations are not centered, in language-model and vision settings?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can tracking inter-run dictionary distance across training steps distinguish genuine stabilization of independently initialized SAEs from endpoint agreement caused by shared initialization?",
+      "status": "faithful"
+    }
+  ]
+}

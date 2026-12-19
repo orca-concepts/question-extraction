@@ -1,0 +1,80 @@
+{
+  "paper_doi": "arXiv:2606.14673",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether the Compressed Computation toy model really demonstrates computation in superposition, that is, computing more nonlinear functions than it has neurons.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Is the loss advantage of the Compressed Computation toy model (100 ReLU targets, 50 neurons, sparse inputs) over a 50-ReLU baseline due to computation in superposition or to label noise from its residual stream?",
+      "answer": "The advantage comes from inputs mixed into the labels via the noisy residual stream. It vanishes without a mixing matrix, reverts on clean labels, and grows with mixing magnitude only up to a limit, so the model is probably not computation in superposition.",
+      "central": true,
+      "answer_type": "dispute",
+      "disputes": "Braun et al. 2025 present the Compressed Computation model as seemingly computing 100 ReLU functions in superposition with 50 neurons.",
+      "scope": [
+        "toy model",
+        "1-layer MLP",
+        "100 sparse inputs, 50 neurons",
+        "embedding-like, random and symmetric mixing matrices"
+      ],
+      "evidence_anchor": "Section 3: simplified model reproduces results; mixing matrix requirement; scaling with noise magnitude; Figures 2 and 3",
+      "suggested_open_questions": [
+        "Can neural networks perform computation in superposition?",
+        "What toy models faithfully capture computation in superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What mechanism does the trained Compressed Computation toy model use, and can a baseline built only from the mixing matrix via semi-non-negative matrix factorization reproduce its loss and weights?",
+      "answer": "Neuron directions mostly lie in the mixing matrix's top-50 subspace, and weights correlate with its entries. The baseline beats the naive loss over a range of noise scales and qualitatively matches the curve, but has higher loss and less sparse weights.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "toy model",
+        "1-layer MLP",
+        "random and embedding-like mixing matrices"
+      ],
+      "evidence_anchor": "Section 3: potential mechanism; Figures 4, 5, 6",
+      "suggested_open_questions": [
+        "How can the algorithms learned by toy models be reverse-engineered?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can a toy model that genuinely implements computation in superposition be found?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4 Conclusion"
+    },
+    {
+      "question": "What is the full mechanism by which the trained Compressed Computation model achieves its loss, beyond the mixing-matrix baseline?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Is the loss advantage of the Compressed Computation toy model (100 ReLU targets, 50 neurons, sparse inputs) over a 50-ReLU baseline due to computation in superposition or to label noise from its residual stream?",
+      "status": "corrected",
+      "original_answer": "The advantage comes from the unintended mixing of inputs into the labels via the noisy residual stream. It vanishes with no mixing matrix, reverts on clean labels, and grows with mixing magnitude, so the model is probably not computation in superposition.",
+      "reason": "The paper reports that loss decreases with noise scale only for small σ (≲0.03) and increases again at large σ, so the scaling claim needs its limit."
+    },
+    {
+      "question": "What mechanism does the trained Compressed Computation toy model use, and can a baseline built only from the mixing matrix via semi-non-negative matrix factorization reproduce its loss and weights?",
+      "status": "corrected",
+      "original_answer": "Neuron directions lie mostly in the top-50 eigen/singular subspace of the mixing matrix, and the weight product correlates with it. The factorization baseline beats the naive loss and matches the loss-versus-noise shape qualitatively, but has a higher loss and denser weights than the trained model.",
+      "reason": "The paper says the weight product correlates with the mixing-matrix entries (not the subspace), and the baseline beats the naive loss only for a range of noise scales."
+    }
+  ]
+}

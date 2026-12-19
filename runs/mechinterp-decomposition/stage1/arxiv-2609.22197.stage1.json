@@ -1,0 +1,138 @@
+{
+  "paper_doi": "arXiv:2609.22197",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Latent-space reasoning models iterate without verbalized steps, so it is unclear which internal states support prediction and whether decodable features correspond to mechanisms actually used during inference.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does ablating top-ranked sparse autoencoder features change the behavior of a hierarchical latent reasoning model more than ablating random feature subsets, on Sudoku, Maze and ARC-AGI-2?",
+      "answer": "On Sudoku and Maze, SAE ablations hurt more than probe-direction ablations, but top-ranked features are no more impactful than random subsets across tasks. This also holds with BPTT training on Sudoku.",
+      "central": true,
+      "answer_type": "null",
+      "scope": [
+        "Hierarchical Reasoning Model, 27M parameters",
+        "Sudoku-Extreme, Maze-Hard, ARC-AGI-2",
+        "top-k vs random-k ablation",
+        "Sudoku control with within-step backpropagation through time"
+      ],
+      "evidence_anchor": "Section 6, Figure 4, Table 2",
+      "suggested_open_questions": [
+        "Do sparse autoencoders find causally meaningful features in recurrent latent reasoning models?",
+        "Is computation in latent reasoning models localized in compact feature sets or distributed?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do linear probe directions that decode task variables from a hierarchical latent reasoning model's recurrent states causally support its inference, compared with random direction ablation?",
+      "answer": "Solution-dependent task variables reach about 90% linear decoding accuracy at the final recurrent step. Ablating probe directions on Sudoku and Maze gives small effects comparable to random controls, so decodability does not imply causal use.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "Hierarchical Reasoning Model",
+        "Sudoku, Maze, ARC-AGI-2",
+        "linear probes vs rank-matched random directions"
+      ],
+      "evidence_anchor": "Section 5, Table 1, Figure 5",
+      "suggested_open_questions": [
+        "Does linear decodability of a feature indicate that a model uses it causally?",
+        "How reliable are probes for interpreting recurrent reasoning models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What functional roles do the high-level and low-level recurrent states play in a hierarchical reasoning model, and do they differ between Sudoku and Maze?",
+      "answer": "On Sudoku the high-level state carries a progressively refined solution, while freezing the low-level state has negligible effect. On Maze, the low-level state carries the intermediate path under patching and the high-level state matters most at final readout.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Hierarchical Reasoning Model",
+        "Sudoku-Extreme and Maze-Hard",
+        "ablation, freezing, temporal and cross-puzzle patching"
+      ],
+      "evidence_anchor": "Section 4, Figures 2 and 3",
+      "suggested_open_questions": [
+        "How do latent recurrent reasoning models divide computation across components?",
+        "What algorithms do latent-space reasoning models implement?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do recurrence and hierarchy each improve Sudoku-Extreme performance relative to non-recurrent Transformer and GRU baselines at comparable scale?",
+      "answer": "Recurrent models (hierarchical reasoning model, recurrent Transformer, Universal Transformer) beat the plain Transformer and GRU. A single-state recurrent Transformer matches or slightly exceeds the hierarchical model on puzzle accuracy, so hierarchy itself gives no clear gain.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Sudoku-Extreme only",
+        "five architectures, broadly matched parameters",
+        "16 recurrent steps"
+      ],
+      "evidence_anchor": "Section 4, Figure 1",
+      "suggested_open_questions": [
+        "Which architectural features of latent reasoning models drive their reasoning performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do other recursive latent reasoning models of different sizes have different internal organizations than the 27M-parameter hierarchical model studied?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations (iii); Future Work (iii)"
+    },
+    {
+      "question": "Do alternative feature bases or rankings, such as attribution-ranked sparse autoencoder features, transcoders or cross-step dictionaries, isolate causally important features in recurrent reasoning models?",
+      "kind": "future_work",
+      "evidence_anchor": "Future Work (i)"
+    },
+    {
+      "question": "Can training objectives that explicitly promote sparse, localizable features make recurrent reasoning models' causal computation more interpretable?",
+      "kind": "future_work",
+      "evidence_anchor": "Future Work (ii)"
+    },
+    {
+      "question": "Is a single reused 512-dimensional recurrent state encoding static input, constraint information and the evolving solution the reason for dense, superposed representations in recurrent reasoning models?",
+      "kind": "explicit",
+      "evidence_anchor": "Discussion, distributed representations paragraph"
+    },
+    {
+      "question": "Is magnitude-ranked sparse autoencoder feature selection the wrong unit of analysis for recurrent states, with the dictionary instead capturing a causally relevant subspace?",
+      "kind": "explicit",
+      "evidence_anchor": "Discussion, distributed representations paragraph"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does ablating top-ranked sparse autoencoder features change the behavior of a hierarchical latent reasoning model more than ablating random feature subsets, on Sudoku, Maze and ARC-AGI-2?",
+      "status": "corrected",
+      "original_answer": "Sparse autoencoder ablations cause larger behavioral changes than probe-direction ablations, but top-ranked features are no more impactful than size-matched random subsets across tasks and dictionary settings. This also holds in a Sudoku control trained with backpropagation through time.",
+      "reason": "The paper's SAE-over-probe comparison is stated for Sudoku and Maze, not all tasks, and the top-versus-random equivalence was tested at 50 features, which the answer omits."
+    },
+    {
+      "question": "Do linear probe directions that decode task variables from a hierarchical latent reasoning model's recurrent states causally support its inference, compared with random direction ablation?",
+      "status": "corrected",
+      "original_answer": "Constraint-related variables are linearly decodable at roughly 90% accuracy from both high- and low-level states across Sudoku, Maze and ARC-AGI-2. Ablating probe directions on Sudoku and Maze gives effects comparable to random controls, so decodability does not imply causal use.",
+      "reason": "The roughly 90% figure applies to dynamic, solution-dependent features at the final step, not to all constraint-related variables, and the ablation effects are described as small."
+    },
+    {
+      "question": "What functional roles do the high-level and low-level recurrent states play in a hierarchical reasoning model, and do they differ between Sudoku and Maze?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do recurrence and hierarchy each improve Sudoku-Extreme performance relative to non-recurrent Transformer and GRU baselines at comparable scale?",
+      "status": "faithful"
+    }
+  ]
+}

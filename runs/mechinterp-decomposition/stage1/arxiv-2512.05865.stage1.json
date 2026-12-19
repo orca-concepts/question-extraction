@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2512.05865",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpretability is bottlenecked by the model itself, because models are not incentivised to learn simple algorithms, so circuits and attention attribution remain complex even with good reverse-engineering tools.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does sparse post-training of attention make circuits found by activation patching in pre-trained language models (GPT-2, OLMo-7B) smaller than in the dense base models?",
+      "answer": "Yes. Sparse models needed 1.4–4.5 times fewer attention heads and 5.4–97 times fewer attention edges to explain 90% of behaviour across copy, indirect object identification, greater-than and docstring tasks. Their heads also showed cleaner induction patterns.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 124M",
+        "OLMo-7B",
+        "activation patching",
+        "task-specific circuits"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 2 and 3",
+      "suggested_open_questions": [
+        "How can models be made intrinsically more interpretable?",
+        "How can circuits in language models be simplified for analysis?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a post-training procedure with a constrained-loss sparsity penalty make transformer attention very sparse without raising pretraining loss, in models up to 7B parameters?",
+      "answer": "Yes. Constrained-loss fine-tuning kept cross-entropy within 0.01 of the target (slightly above base loss) while only 0.22% (GPT-2) and 0.44% (OLMo-7B) of attention edges stayed active. Benchmark performance of OLMo was largely retained.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 124M full fine-tuning",
+        "OLMo-7B LoRA fine-tuning",
+        "OpenWebText and Dolma"
+      ],
+      "evidence_anchor": "Sections 3.1–3.3 and 4.1",
+      "suggested_open_questions": [
+        "How can sparsity be induced in pre-trained models without losing capability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does sparse attention simplify attention attribution in cross-layer transcoder attribution graphs of GPT-2?",
+      "answer": "Yes. In sparse GPT-2, reaching 90% of edge attribution needed on average 16.1 times fewer key-query pairs and 3.4 times fewer heads. Attribution computation dropped from hours to minutes, and a case study gave a clear mediation circuit.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 124M",
+        "cross-layer transcoders",
+        "ten pruned attribution graphs"
+      ],
+      "evidence_anchor": "Section 4.3, Figures 4 and 5",
+      "suggested_open_questions": [
+        "How can feature-based and circuit-based interpretability be unified?",
+        "How can attention's role in attribution graphs be understood?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Would imposing a sparsity bias on attention during pretraining, rather than post-training, yield qualitatively different or simpler circuit structures?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations and Future Work"
+    },
+    {
+      "question": "Does sparsity regularisation promote interpretability when applied to transformer components other than attention?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations and Future Work"
+    },
+    {
+      "question": "Does combining attention sparsification with other intrinsically interpretable designs (sparse mixture-of-experts, sparse weights, limited superposition) give further interpretability gains?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations and Future Work"
+    },
+    {
+      "question": "Can sparsity regularisation of attention be applied within other post-training paradigms such as reinforcement learning or supervised fine-tuning?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations and Future Work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does sparse post-training of attention make circuits found by activation patching in pre-trained language models (GPT-2, OLMo-7B) smaller than in the dense base models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a post-training procedure with a constrained-loss sparsity penalty make transformer attention very sparse without raising pretraining loss, in models up to 7B parameters?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does sparse attention simplify attention attribution in cross-layer transcoder attribution graphs of GPT-2?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "paper_doi": "arXiv:2605.12671",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Circuit and sheaf discovery implicitly assumes each LLM function is implemented by a unique or near-unique internal mechanism, and the paper tests whether this assumption holds.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a single LLM task be supported by multiple structurally distinct, low-overlap circuits or sheaves that are each faithful, sparse and complete, in GPT-2 on common circuit-discovery benchmarks?",
+      "answer": "Yes. Two sheaves per task reached strong accuracy with IoU of roughly 4–11%, and across 20 runs the mutual intersection was mostly below 1% of the union. Repeating the analysis with ACDC, EAP and Edge Pruning gave similarly inconsistent circuits.",
+      "central": true,
+      "answer_type": "dispute",
+      "disputes": "Prior circuit discovery work (e.g. Wang et al. 2022; Conmy et al. 2023; Bhaskar et al. 2024) implicitly assumes a task is implemented by a unique or near-unique circuit.",
+      "scope": [
+        "GPT-2",
+        "IOI, BLiMP and other benchmark tasks",
+        "sheaf and circuit discovery"
+      ],
+      "evidence_anchor": "Sections 3.1–3.3; Tables 1–5; Figures 2–3",
+      "suggested_open_questions": [
+        "Are mechanistic explanations of LLM behaviour unique or canonical?",
+        "How should circuit discovery results be interpreted and evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can adding a penalty on structural overlap with previously found sheaves make gradient-based sheaf discovery find faithful, low-overlap sheaves for the same task?",
+      "answer": "Yes. The overlap penalty reduced mutual intersection across 20 runs relative to random initialisation in most tasks, while sparsity and accuracy stayed largely unchanged.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2",
+        "sheaf discovery with DiscoGP-style objective"
+      ],
+      "evidence_anchor": "Section 3.1; Table 3",
+      "suggested_open_questions": [
+        "How can multiple distinct mechanisms for the same task be discovered systematically?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the indirect object identification task in GPT-2 contain a minimal sheaf whose individual edges are indispensable, or can each edge be avoided?",
+      "answer": "A three-edge sheaf reaches 86.7% accuracy in isolation, but no single edge is indispensable. Removing any one edge leaves accuracy essentially unchanged, and decomposing the task into its two name-order templates still yields good sheaves that avoid all three edges.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2",
+        "indirect object identification",
+        "zero ablation"
+      ],
+      "evidence_anchor": "Section 4; Figures 4–5; Tables 6–7",
+      "suggested_open_questions": [
+        "Do minimal or essential components exist in LLM circuits?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does high-dimensional superposition imply that multiple structurally distinct, low-overlap circuits can be equally faithful to the same task behaviour?",
+      "answer": "By proof, under mild local linearity and a finite decision margin assumption, distinct edge subsets can give nearly identical readouts through subset-sum collisions. This establishes existence of multiple low-overlap, approximately faithful circuits.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "transformer residual-stream circuits",
+        "local linearity assumption"
+      ],
+      "evidence_anchor": "Section 5; Appendix A, Theorem A.4",
+      "suggested_open_questions": [
+        "Why do multiple distinct circuits arise for the same task in LLMs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a single LLM task be supported by multiple structurally distinct, low-overlap circuits or sheaves that are each faithful, sparse and complete, in GPT-2 on common circuit-discovery benchmarks?",
+      "status": "corrected",
+      "original_answer": "Yes. Two sheaves per task reached strong accuracy with IoU of roughly 4–11%, and across 20 runs the mutual intersection stayed below 1% of the union. Repeating the analysis with ACDC, EAP and Edge Pruning gave similarly inconsistent circuits.",
+      "reason": "Table 3 shows some random-initialisation mutual IoUs above 1% (e.g., BLiMP at 1.03%), and the paper says only 'in many cases' is it well below 1%."
+    },
+    {
+      "question": "Can adding a penalty on structural overlap with previously found sheaves make gradient-based sheaf discovery find faithful, low-overlap sheaves for the same task?",
+      "status": "corrected",
+      "original_answer": "Yes. The overlap penalty added to the sheaf discovery objective reduced mutual intersection across 20 runs relative to random initialisation alone, while sparsity and accuracy stayed largely unchanged.",
+      "reason": "Table 3 shows no reduction for the DNA task (17 vs. 17 edges), so the reduction holds for most tasks rather than all."
+    },
+    {
+      "question": "Does the indirect object identification task in GPT-2 contain a minimal sheaf whose individual edges are indispensable, or can each edge be avoided?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does high-dimensional superposition imply that multiple structurally distinct, low-overlap circuits can be equally faithful to the same task behaviour?",
+      "status": "faithful"
+    }
+  ]
+}

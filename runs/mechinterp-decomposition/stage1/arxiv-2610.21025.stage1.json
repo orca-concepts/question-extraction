@@ -1,0 +1,160 @@
+{
+  "paper_doi": "arXiv:2610.21025",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Behavioral timelines of when language models acquire capabilities pass through the unembedding matrix, which is itself still being learned, so output-based dating conflates what the model encodes with what its readout expresses.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do hidden states of Pythia language models encode task information (e.g., subject-verb agreement) before the model's own unembedding or any intermediate checkpoint's unembedding expresses it?",
+      "answer": "In Pythia-6.9B, a probe nears ceiling on simple agreement by step 512 while native and best swept readouts stay near chance. Pythia-1B shows a similar early gap on agreement sets whose probes start near chance.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-1B",
+        "Pythia-6.9B",
+        "binary agreement tasks",
+        "early checkpoints"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 4",
+      "suggested_open_questions": [
+        "How can we reliably date when a language model acquires a capability during training?",
+        "How do probing-based and output-based measures of training dynamics differ?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the development of the unembedding matrix across pretraining checkpoints be decomposed into sparse features using one shared dictionary fitted only to checkpoint weights?",
+      "answer": "Yes. Dictionaries fitted jointly to all checkpoints explain 0.81–0.92 of readout variance with about 1–2% of features active per row, no dead features, and a fixed feature index across checkpoints, nearly matching per-checkpoint sparse autoencoders.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Pythia-160M/1B/6.9B",
+        "OLMo-2-7B",
+        "32 checkpoints",
+        "full vocabulary"
+      ],
+      "evidence_anchor": "Section 2.1, Section 4 opening, Appendix C",
+      "suggested_open_questions": [
+        "How can sparse dictionary methods be used to track feature development across training checkpoints?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "When during pretraining does the unembedding matrix of language models reorganize, and do WordNet word categories become decodable from its rows in that period?",
+      "answer": "In Pythia, reorganization peaks at 0.4–1.1% of training, containing the end of warmup, and WordNet categories become decodable from rows by step 1000 in Pythia-160M. In OLMo-2-7B the window is at a similar fraction but not significant.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M/1B/6.9B",
+        "OLMo-2-7B",
+        "WordNet supersenses"
+      ],
+      "evidence_anchor": "Sections 4.1 and 4.2, Figures 2 and 3",
+      "suggested_open_questions": [
+        "What changes in model internals during early pretraining, and when?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does raising only the unembedding's learning rate in small language models pretrained from scratch make the readout develop earlier and close the encoding-expression gap sooner, without changing final loss?",
+      "answer": "In 31M-parameter models, a higher readout learning rate shifted feature peaks earlier and closed the probe-versus-output gap sooner, while halving warmup did not. Early loss improved but final losses agreed within 0.06 nats; one run per condition.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "31M-parameter models",
+        "10B tokens",
+        "one run per condition"
+      ],
+      "evidence_anchor": "Section 4.5, Figure 5",
+      "suggested_open_questions": [
+        "How do optimization choices shape the timing of capability and representation development in pretraining?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which sparse unembedding features carry the subject-verb agreement logit margin in early Pythia-1B hidden states when read through the final readout?",
+      "answer": "Eight features carry the margin: ablating them drops reconstructed agreement accuracy from 0.90 to 0.49, keeping only them gives 0.94, and ablating matched random features leaves 0.93.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-1B step-1000 states",
+        "subject-verb agreement"
+      ],
+      "evidence_anchor": "Section 4.4",
+      "suggested_open_questions": [
+        "How can model behavior be attributed to sparse weight-space components?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do recipe rankings of pretraining configurations made on early checkpoints using probes or swapped readouts match the rankings at the end of training?",
+      "kind": "future_work",
+      "evidence_anchor": "Future work"
+    },
+    {
+      "question": "Does training newly added vocabulary rows with their own learning rate speed adaptation when extending a pretrained model's vocabulary?",
+      "kind": "future_work",
+      "evidence_anchor": "Future work"
+    },
+    {
+      "question": "Does weight drift in every layer show whether each component, like the readout, settles on its own schedule during pretraining?",
+      "kind": "future_work",
+      "evidence_anchor": "Future work"
+    },
+    {
+      "question": "What drives the different feature trajectories (early-decaying, persistent, late-emerging) in the unembedding during early pretraining?",
+      "kind": "explicit",
+      "evidence_anchor": "Discussion"
+    },
+    {
+      "question": "Do native expression, probes and readout sweeps sharpen forecasts of larger-run capabilities from early checkpoints and small models, including safety-relevant ones?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion"
+    },
+    {
+      "question": "Does the effect of the readout learning rate on readout development hold in larger models where the readout is a smaller share of parameters?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do hidden states of Pythia language models encode task information (e.g., subject-verb agreement) before the model's own unembedding or any intermediate checkpoint's unembedding expresses it?",
+      "status": "corrected",
+      "original_answer": "Yes. In Pythia-1B and 6.9B, linear probes on hidden states reach high accuracy early (by step 512 on simple agreement) while native and best swapped readouts are still near chance. Later readouts decode early states better than their own.",
+      "reason": "The answer generalizes the simple-agreement result in 6.9B to 1B and states without qualification that later readouts decode early states better, which the paper shows only for next-token loss and not frame-independently."
+    },
+    {
+      "question": "Can the development of the unembedding matrix across pretraining checkpoints be decomposed into sparse features using one shared dictionary fitted only to checkpoint weights?",
+      "status": "faithful"
+    },
+    {
+      "question": "When during pretraining does the unembedding matrix of language models reorganize, and do WordNet word categories become decodable from its rows in that period?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does raising only the unembedding's learning rate in small language models pretrained from scratch make the readout develop earlier and close the encoding-expression gap sooner, without changing final loss?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which sparse unembedding features carry the subject-verb agreement logit margin in early Pythia-1B hidden states when read through the final readout?",
+      "status": "faithful"
+    }
+  ]
+}

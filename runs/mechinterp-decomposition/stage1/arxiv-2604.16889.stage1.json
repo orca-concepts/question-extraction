@@ -1,0 +1,115 @@
+{
+  "paper_doi": "arXiv:2604.16889",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Feature-interpretation pipelines spend interpretation budget on exhaustive or uniformly sampled features irrelevant to the target behavior, so which features to explain must be decided by pruning before interpreting.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a synergy-aware reranking of near-threshold features improve behavioral fidelity of pruned cross-layer transcoder circuits under strict feature budgets, versus gradient-based and relevance baselines?",
+      "answer": "On IOI and Doc-String tasks, synergy reranking gave the lowest KL in most 50–100 feature settings, not all. On IOI, 50 synergy-selected features functionally match 75 baseline features, cutting interpretation cost about 33%.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "cross-layer transcoders",
+        "Llama-3.2-1B",
+        "Gemma-2-2B",
+        "indirect object identification and docstring tasks",
+        "budgets 50-800 features"
+      ],
+      "evidence_anchor": "Sec. 4.1, Tables 1-2, effective budget paragraph",
+      "suggested_open_questions": [
+        "How can circuits be discovered efficiently and faithfully in cross-layer transcoder replacement models?",
+        "How should interpretation budgets be allocated across features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can first-order gradient-weighted attribution patching over cross-layer transcoder feature writes select circuits that preserve model behavior better than activation-magnitude, activation-patching and relevance-patching baselines?",
+      "answer": "Gradient-weighted attribution yields lower KL than activation-magnitude and activation-patching baselines, and is comparable to adapted relevance patching. On IOI, it also gives higher faithfulness at small budgets, though FActP has lower KL than FAP at K=50 on Gemma.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "cross-layer transcoders",
+        "Llama-3.2-1B",
+        "Gemma-2-2B",
+        "budgets up to 200 features in main text"
+      ],
+      "evidence_anchor": "Sec. 4.1, Tables 1-2, method comparison paragraphs",
+      "suggested_open_questions": [
+        "How can circuits be discovered efficiently and faithfully in cross-layer transcoder replacement models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are cross-layer transcoder features selected as causally relevant to a task more interpretable than features in general, and does pruning method affect automated interpretation quality?",
+      "answer": "On docstring tasks at 50 and 100 features, synergy-aware pruning gave the highest clarity and purity at 50 features, with methods compressing at 100. Circuit features are not compared directly with a general-feature population.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "docstring task",
+        "Llama-3.2-1B",
+        "Gemma-2-2B",
+        "budgets 50 and 100",
+        "LLM-based automated interpretation"
+      ],
+      "evidence_anchor": "Sec. 4.2, Table 3, Appendix F",
+      "suggested_open_questions": [
+        "How can automated interpretation of features be evaluated and made cost-efficient?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How many randomly chosen prompt-active cross-layer transcoder features are needed to match the behavioral fidelity of a 100-feature pruned circuit?",
+      "answer": "Random selection from prompt-active features needs roughly 4,000 features to match the fidelity of a 100-feature attribution-pruned circuit in both models, about 40 times more, indicating most active features are causally irrelevant.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.2-1B",
+        "Gemma-2-2B",
+        "cross-layer transcoders",
+        "indirect object identification"
+      ],
+      "evidence_anchor": "Sec. 4.1, Figure 2",
+      "suggested_open_questions": [
+        "How sparse is task-relevant computation among active features in replacement models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Does a synergy-aware reranking of near-threshold features improve behavioral fidelity of pruned cross-layer transcoder circuits under strict feature budgets, versus gradient-based and relevance baselines?",
+      "status": "corrected",
+      "original_answer": "On indirect object identification and docstring tasks in Llama-3.2-1B and Gemma-2-2B, synergy reranking gives the lowest KL at budgets of 50-100 features. At 50 features it matches baseline circuits of 75 features (about 33% cost saving); methods converge at 400 or more features.",
+      "reason": "The answer overstates 'lowest KL' as uniform, since FActP has lower KL than FAP-Synergy on Gemma IOI at K=50 (0.81 vs 0.82), and the 75-feature match is reported only for IOI."
+    },
+    {
+      "question": "Can first-order gradient-weighted attribution patching over cross-layer transcoder feature writes select circuits that preserve model behavior better than activation-magnitude, activation-patching and relevance-patching baselines?",
+      "status": "corrected",
+      "original_answer": "Gradient-weighted feature attribution yields lower KL than activation-magnitude and perturbation-based patching, which plateaus, and is comparable to or better than the adapted relevance patching, with higher faithfulness at small budgets, on both tested models and tasks.",
+      "reason": "Faithfulness results are reported only for IOI, not both tasks, and FActP beats base FAP on KL at K=50 for Gemma, which the answer's 'lower KL than' claim omits."
+    },
+    {
+      "question": "Are cross-layer transcoder features selected as causally relevant to a task more interpretable than features in general, and does pruning method affect automated interpretation quality?",
+      "status": "faithful"
+    },
+    {
+      "question": "How many randomly chosen prompt-active cross-layer transcoder features are needed to match the behavioral fidelity of a 100-feature pruned circuit?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "paper_doi": "arXiv:2511.05541",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders on language models tend to recover token-specific, noisy, local syntactic features rather than coherent high-level semantic concepts, because they ignore the temporal structure of language.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding a temporal contrastive loss on adjacent tokens make sparse autoencoders recover more semantic and contextual features, disentangled from syntactic ones, without hurting reconstruction?",
+      "answer": "Yes: sparse autoencoders with a temporal contrastive loss on a high-level feature split gave better semantic and contextual probing, smoother activations, and separation of high- and low-level features, with near-equal reconstruction and autointerp scores to baselines. Tested on Pythia-160m and Gemma2-2b.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160m layer 8",
+        "Gemma2-2b layer 12",
+        "16k-feature BatchTopK SAEs",
+        "MMLU, Wikipedia, FineFineWeb probing"
+      ],
+      "evidence_anchor": "Sections 4.2-4.4, Figures 2-4, Table 1, Appendix C",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be made to recover higher-level semantic concepts rather than token-level syntactic features?",
+        "How can structural priors of language be incorporated into unsupervised dictionary learning for interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering Gemma2-2b with high-level temporally consistent sparse autoencoder features give a better success-coherence tradeoff than steering with existing sparse autoencoders?",
+      "answer": "Yes: high-level features from the temporally trained autoencoders Pareto-dominated baselines, including the best public Gemma2-2b SAE, preserving coherence while changing semantics, over 30 features. Baselines often failed through token repetition at high strengths.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma2-2b",
+        "30 features",
+        "LLM-graded success and coherence"
+      ],
+      "evidence_anchor": "Section 4.5 Steering, Figure 5 right, Appendix B.2",
+      "suggested_open_questions": [
+        "Can sparse autoencoder features be made useful for steering language model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features help uncover safety-relevant concepts and spurious correlations in the Anthropic HH-RLHF preference data?",
+      "answer": "In a case study, temporally trained autoencoder features surfaced harm-related topics and a spurious correlation (rejected responses being longer, quoting, and more formal), whereas Matryoshka SAE features were largely unrelated. This is a single qualitative case study.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "HH-RLHF harmful/harmless split",
+        "Gemma2-2b"
+      ],
+      "evidence_anchor": "Section 4.5 Dataset understanding, Figure 5 left, Appendix B.1",
+      "suggested_open_questions": [
+        "Can unsupervised concept discovery reveal spurious correlations or failure modes in alignment datasets?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Does adding a temporal contrastive loss on adjacent tokens make sparse autoencoders recover more semantic and contextual features, disentangled from syntactic ones, without hurting reconstruction?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does steering Gemma2-2b with high-level temporally consistent sparse autoencoder features give a better success-coherence tradeoff than steering with existing sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder features help uncover safety-relevant concepts and spurious correlations in the Anthropic HH-RLHF preference data?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "paper_doi": "arXiv:2509.22033",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders suffer from feature absorption and feature composition, which undermine the interpretability of their latents, and existing fixes such as hierarchical Matryoshka SAEs add computational overhead and suffer from feature hedging.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does penalizing pairwise cosine similarity between decoder vectors during training reduce feature absorption and composition in sparse autoencoders trained on language model activations?",
+      "answer": "On Gemma-2-2B layer 12, the orthogonality penalty lowered absorption and composition rates relative to BatchTopK SAEs, approaching Matryoshka SAE levels, and raised the share of unique features. Qualitatively it split composite features into more atomic ones. Reconstruction was slightly lower than BatchTopK.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "Llama-3-8B and Gemma layer 20 (appendix)",
+        "65536-latent SAEs, L0 25-130"
+      ],
+      "evidence_anchor": "Sec. 4.2-4.3, Figs. 3-5, Appendix B",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be trained to avoid feature absorption and composition?",
+        "How can SAE features be made more atomic and interpretable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can an orthogonality regularizer on SAE decoder features be computed with cost linear in dictionary size without changing the SAE architecture?",
+      "answer": "A chunk-wise penalty that randomly partitions latents and takes the maximum cosine similarity within each chunk reduces complexity from quadratic to linear. Computing it every fifth step gave comparable performance with less overhead.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "BatchTopK-based SAE",
+        "65536 latents"
+      ],
+      "evidence_anchor": "Sec. 3.3, Appendix C",
+      "suggested_open_questions": [
+        "How can SAE training be scaled efficiently to larger dictionaries?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do SAEs trained with an orthogonality penalty perform differently on downstream benchmarks such as spurious correlation removal, probing and concept disentanglement?",
+      "answer": "On SAEBench, the orthogonality-penalized SAE improved spurious correlation removal over traditional SAEs, with modest gains on targeted probe perturbation. It matched them on sparse probing and RAVEL, while Matryoshka SAE scored highest on the first two.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SAEBench",
+        "Gemma-2-2B layer 12"
+      ],
+      "evidence_anchor": "Sec. 4.4, Fig. 6",
+      "suggested_open_questions": [
+        "How should the practical utility of SAEs for downstream tasks be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can orthogonal SAE features serve as more interpretable building blocks for discovering neural circuits in language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does penalizing pairwise cosine similarity between decoder vectors during training reduce feature absorption and composition in sparse autoencoders trained on language model activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can an orthogonality regularizer on SAE decoder features be computed with cost linear in dictionary size without changing the SAE architecture?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do SAEs trained with an orthogonality penalty perform differently on downstream benchmarks such as spurious correlation removal, probing and concept disentanglement?",
+      "status": "faithful"
+    }
+  ]
+}

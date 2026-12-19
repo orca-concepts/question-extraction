@@ -1,0 +1,99 @@
+{
+  "paper_doi": "arXiv:2508.21324",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "BatchTopK sparse autoencoders let rare, high-magnitude features dominate selection (an 'activation lottery'), potentially crowding out consistent mid-frequency features that may be more informative.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does restricting BatchTopK's candidate features by batch-level scores (L2 norm, squared L2, entropy) improve probing, feature absorption and feature density versus BatchTopK in a sparse autoencoder on Pythia-160M layer 6?",
+      "answer": "L2-norm and squared-L2 pools with small expansion factors improved probing and absorption and gave 2-3x more frequently active features at modest reconstruction cost. BatchTopK stayed best on reconstruction, so no setting wins on all metrics.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M layer 6",
+        "25M tokens of The Pile",
+        "SAEBench metrics",
+        "single model and layer"
+      ],
+      "evidence_anchor": "Section 5; Figures 2-6",
+      "suggested_open_questions": [
+        "How can sparse autoencoder architectures be improved to yield better features?",
+        "How should sparse autoencoders be evaluated and which trade-offs matter?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders with restricted candidate pools learn features different from BatchTopK's, and how consistent are their features across random seeds, on Pythia-160M layer 6?",
+      "answer": "The most distinctive features of each restricted-pool variant had low best-match similarity to BatchTopK features, typically below 0.15. Different scoring rules favored different feature types. Cross-seed similarity was higher for BatchTopK than for any restricted-pool variant.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M layer 6",
+        "three seeds",
+        "mean max cosine similarity"
+      ],
+      "evidence_anchor": "Section 5, unique features and similarity analyses; Table 1",
+      "suggested_open_questions": [
+        "How stable and reproducible are features learned by sparse autoencoders across seeds and architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are mid-activation, high-frequency sparse autoencoder features more interpretable than high-activation, low-density features?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Is there a theoretical guarantee that restricted-pool selection yields better feature approximations than BatchTopK, or adversarial cases where BatchTopK performs poorly?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Which feature scoring function is best justified for pre-selecting sparse autoencoder candidate features, for example ones with favorable geometric properties or leverage scores?",
+      "kind": "future_work",
+      "evidence_anchor": "Related Work; Limitations"
+    },
+    {
+      "question": "Can adaptive scoring functions or learned gating mechanisms improve candidate feature selection in sparse autoencoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Do restricted-pool sparse autoencoders recover ground-truth features across frequency and magnitude buckets in synthetic superposition data?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4"
+    },
+    {
+      "question": "Do the results hold for other layers and models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does restricting BatchTopK's candidate features by batch-level scores (L2 norm, squared L2, entropy) improve probing, feature absorption and feature density versus BatchTopK in a sparse autoencoder on Pythia-160M layer 6?",
+      "status": "corrected",
+      "original_answer": "Norm-based pre-selection with small candidate pools improved sparse probing, reduced absorption and gave 2-3x more frequently active features at modest reconstruction cost. BatchTopK stayed best on reconstruction and comparable on automated interpretability, so no single setting wins on all metrics.",
+      "reason": "The paper's probing, absorption and density gains are for L2-norm and squared-L2 scoring specifically, not entropy, which underperformed BatchTopK on probing."
+    },
+    {
+      "question": "Do sparse autoencoders with restricted candidate pools learn features different from BatchTopK's, and how consistent are their features across random seeds, on Pythia-160M layer 6?",
+      "status": "corrected",
+      "original_answer": "Variants found features with low decoder-and-description similarity to any BatchTopK feature, and different scoring rules favored different feature types. Cross-seed feature similarity was higher for BatchTopK than for any restricted-pool variant.",
+      "reason": "The paper reports low similarity only for the most unique features in its tables, with 'typically below 0.15', not for all features of every variant."
+    }
+  ]
+}

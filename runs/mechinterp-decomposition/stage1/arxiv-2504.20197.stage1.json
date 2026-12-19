@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2504.20197",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Features, the units into which neural network representations should be decomposed for interpretability, lack a principled definition, and the paper seeks to ground them in the geometry of the data distribution.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a random lattice model of a data distribution, analyzed with percolation theory, yield a principled taxonomy of the features a network learns (context, component, surface)?",
+      "answer": "Percolation theory implies three feature categories: context features identifying clusters, component features giving coordinates within a cluster, and surface features from imperfect general-purpose learning. Heuristically, it predicts each category's prevalence by data regime.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "random hypercubic lattice model",
+        "high-dimensional percolation",
+        "conceptual, no new experiments"
+      ],
+      "evidence_anchor": "Sections 2.2, 3.1–3.3, Table 1",
+      "suggested_open_questions": [
+        "What is a feature in a neural network?",
+        "How does data distribution geometry shape learned representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is a random lattice percolation model of data geometry qualitatively consistent with reported findings on feature splitting, multidimensional features and sparse autoencoder limitations?",
+      "answer": "The model's power-law feature frequency and self-similar cluster hierarchy appear consistent with feature splitting, absorption and composition in larger SAEs. Its predicted four-dimensional component features are in line with multidimensional features but contrast with circular manifolds.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "comparison with published SAE and language model interpretability findings",
+        "no new experiments"
+      ],
+      "evidence_anchor": "Sections 3.1, 3.4",
+      "suggested_open_questions": [
+        "Why do sparse autoencoders fail to recover true features?",
+        "Are neural network features multidimensional rather than one-dimensional directions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Under what data distribution regimes should sparse dictionary learning be expected to recover a network's features?",
+      "answer": "The model implies sparse dictionary learning is mainly useful for datasets in the subcritical regime, where feature sparsity predominates. Even there, some context features may activate in composition, as may all component features of a cluster.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse autoencoders",
+        "superposition hypothesis",
+        "subcritical vs supercritical percolation regimes"
+      ],
+      "evidence_anchor": "Sections 3.3, 3.4, Table 1",
+      "suggested_open_questions": [
+        "When do sparse autoencoders work as an interpretability method?",
+        "How should interpretability methods handle hierarchical or dense features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can the occupation probability of a random lattice data model be related formally and quantitatively to how context-dependent a target function is?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.3, footnote on occupation probability"
+    },
+    {
+      "question": "Would allowing bonds with varying weights in the lattice model better describe concepts defined by inexact family resemblance?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.2"
+    },
+    {
+      "question": "Can interpretability methods that find multidimensional features, such as clustering sparse autoencoder features or extracting mutually sparse sets of dense latents, recover component features better than standard sparse autoencoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.4"
+    },
+    {
+      "question": "Do interpretability methods with an inductive bias for hierarchical feature structure, such as nested-group sparse autoencoders, recover true features better than conventional sparse autoencoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a random lattice model of a data distribution, analyzed with percolation theory, yield a principled taxonomy of the features a network learns (context, component, surface)?",
+      "status": "corrected",
+      "original_answer": "Using percolation theory, the model implies three feature categories: context features identifying clusters and subclusters, component features giving coordinates within a cluster, and surface features from imperfect general-purpose learning. It predicts how sparse and how numerous each category is by data regime.",
+      "reason": "The paper calls Table 1 a heuristic summary and says the expected proportions depend on the dataset, so the regime predictions need that hedge."
+    },
+    {
+      "question": "Is a random lattice percolation model of data geometry qualitatively consistent with reported findings on feature splitting, multidimensional features and sparse autoencoder limitations?",
+      "status": "corrected",
+      "original_answer": "Argued qualitatively consistent: power-law feature frequency and self-similar cluster hierarchy match feature splitting, absorption and composition in larger SAEs. Predicted four-dimensional component features agree with multidimensional features but differ from the circular feature manifolds reported earlier.",
+      "reason": "The paper says its predictions are consistent with these findings and that SAEs 'may' be recovering nested features, not that they match them outright."
+    },
+    {
+      "question": "Under what data distribution regimes should sparse dictionary learning be expected to recover a network's features?",
+      "status": "corrected",
+      "original_answer": "The model implies sparse dictionary learning is mainly useful for datasets in the subcritical regime, where feature sparsity predominates. Even there, some context features and all component features of a cluster activate compositionally and densely.",
+      "reason": "The paper hedges the compositional, dense activation with 'may', which the answer drops."
+    }
+  ]
+}

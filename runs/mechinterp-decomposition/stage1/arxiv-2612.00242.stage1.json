@@ -1,0 +1,129 @@
+{
+  "paper_doi": "arXiv:2612.00242",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Behavior research needs to split broad LLM behaviors such as sycophancy into specific behaviors, each with an accurate natural-language description and its own activation direction, because existing activation-based and label-based methods give unfaithful or blended descriptions.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a method that learns natural-language descriptions of specific behaviors from data yield descriptions that match their activation directions better than PCA, SAEs and expert taxonomies?",
+      "answer": "Yes. On Qwen, learned descriptions had the highest fidelity in all 12 comparisons with several entries (mean 0.57 vs 0.37 SAE, 0.33 PCA). An independent judge agreed in 11 of 12 comparisons, and Llama and Gemma replicated the advantage.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-4B-Instruct",
+        "social sycophancy, deception, emotion",
+        "also Llama-3.1-8B and Gemma-3-12B"
+      ],
+      "evidence_anchor": "Section 6, Table 3, Figure 2, Appendix C.2 and C.6",
+      "suggested_open_questions": [
+        "How can interpretability methods produce faithful natural-language descriptions of model features?",
+        "How can broad behaviors be decomposed into specific internal representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering along one entry of a small learned behavioral dictionary change its own specific behavior more than other behaviors, compared with PCA, SAE and expert-taxonomy directions?",
+      "answer": "Yes for small dictionaries: with three entries, selectivity was about 2.7 to 3.1 vs 0.35 to 1.48 for other methods. The advantage narrows as dictionary size grows, falling below one at nine entries in deception and emotion.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen3-4B-Instruct",
+        "social sycophancy, deception, emotion",
+        "dictionary sizes 1 to 9",
+        "replicated on Llama and Gemma"
+      ],
+      "evidence_anchor": "Section 6, Table 3, Figure 2, Appendix C.6",
+      "suggested_open_questions": [
+        "How can behaviors be steered selectively in LLMs?",
+        "How can broad behaviors be decomposed into specific internal representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do learned behavioral dictionary entries, as descriptions or as directions, detect sycophancy and deception in new datasets better than PCA, SAEs and expert taxonomies?",
+      "answer": "Largely yes. A deception dictionary led all baselines at every size on instructed deception by five other models. On Reddit sycophancy, directions were best or competitive, and descriptions led from five entries onward, though the directions result is the cleaner evidence.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "sycophancy transfer to r/AmITheAsshole",
+        "deception transfer to LiarsBench",
+        "Qwen3-4B-Instruct"
+      ],
+      "evidence_anchor": "Section 7, Figure 3, Appendix B.3",
+      "suggested_open_questions": [
+        "Can interpretability-derived features support monitoring of model behaviors on new data?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which components of training soft prompts into behavior descriptions (prompt residualization, fidelity objective, language regularizer, cycle consistency) matter, and does optimizing beat selecting from LLM-generated candidates?",
+      "answer": "On sycophancy with five entries, removing any component lowered fidelity and selectivity; removing the fidelity objective cut selectivity most (2.87 to 0.63). Selecting from 1,000 LLM-proposed behaviors gave lower selectivity (1.24) and description explanatory power.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "sycophancy",
+        "five entries",
+        "Qwen3-4B-Instruct"
+      ],
+      "evidence_anchor": "Section 6, Table 4, Appendix D.1",
+      "suggested_open_questions": [
+        "How can interpretability methods be designed to yield behaviorally faithful features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can behaviors that a model represents internally but that never change its responses be discovered by description-based methods?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, discussion of why entries differ from other methods"
+    },
+    {
+      "question": "How many separable specific behaviors does a given broad behavior contain, and how should dictionary size be chosen without sweeping?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, dictionary size discussion"
+    },
+    {
+      "question": "Can benchmarks that measure each specific behavior separately be designed from learned behavior decompositions?",
+      "kind": "future_work",
+      "evidence_anchor": "Introduction and Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a method that learns natural-language descriptions of specific behaviors from data yield descriptions that match their activation directions better than PCA, SAEs and expert taxonomies?",
+      "status": "corrected",
+      "original_answer": "Yes. Learned descriptions had the highest fidelity in all comparisons with more than one entry (average 0.57 vs 0.37 for SAE, 0.33 for PCA, 0.17 for expert taxonomies). This held with an independent judge and on Llama and Gemma.",
+      "reason": "The answer says the result held with an independent judge in all comparisons, but the paper reports 11 of 12 for the independent judge, and the Llama/Gemma results are a mean-level replication rather than a full repeat."
+    },
+    {
+      "question": "Does steering along one entry of a small learned behavioral dictionary change its own specific behavior more than other behaviors, compared with PCA, SAE and expert-taxonomy directions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do learned behavioral dictionary entries, as descriptions or as directions, detect sycophancy and deception in new datasets better than PCA, SAEs and expert taxonomies?",
+      "status": "corrected",
+      "original_answer": "Largely yes. A deception dictionary led all baselines at every size on instructed deception by five other models. On Reddit sycophancy, directions were best or competitive and descriptions led from five entries onward.",
+      "reason": "The answer omits the paper's caveat that the descriptions test shares its judge with the test inputs, so the directions test is the cleaner evidence."
+    },
+    {
+      "question": "Which components of training soft prompts into behavior descriptions (prompt residualization, fidelity objective, language regularizer, cycle consistency) matter, and does optimizing beat selecting from LLM-generated candidates?",
+      "status": "corrected",
+      "original_answer": "Removing any component lowered fidelity and selectivity; removing the fidelity objective cut selectivity most (2.87 to 0.63). Picking from 1,000 LLM-proposed behaviors gave lower selectivity (1.24) and description explanatory power.",
+      "reason": "The ablation and concept-bank comparison were run only on sycophancy at K=5, which the answer does not state."
+    }
+  ]
+}

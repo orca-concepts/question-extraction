@@ -1,0 +1,102 @@
+{
+  "paper_doi": "arXiv:2603.20381",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unestablished whether meaning in language models is retrieved as context-independent content or constituted during interpretation, which would limit context-independent mechanistic interpretability and safety approaches.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do large language models of different scales violate the classical CHSH bound in semantic Bell tests on ambiguous words, and how does the violation vary with model, sampling parameters and word order?",
+      "answer": "All models exceeded the classical bound at some settings (35.6% of grid points overall). The interquartile range of |S| varied about sixfold across models, unpredicted by scale or architecture; no single sampling parameter drove it consistently, and word order modulated interpretations without directional bias.",
+      "central": true,
+      "answer_type": "replication",
+      "scope": [
+        "32 LLMs spanning four orders of magnitude in parameters",
+        "five ambiguous word pairs",
+        "temperature, nucleus and top-k sweep"
+      ],
+      "evidence_anchor": "Section 3 Results, Figure 1, Table 1",
+      "suggested_open_questions": [
+        "How does contextuality in language-model interpretation vary with model design and inference settings?",
+        "Do language models exhibit quantum-like contextuality in semantic interpretation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the spread or violation rate of CHSH |S| values across LLM inference settings correlated with MMLU, hallucination rate or nonsense-detection benchmark scores?",
+      "answer": "No meaningful relationship was found. Interquartile range of |S| correlated weakly with MMLU, hallucination rate and nonsense-detection pushback (|ρ| ≤ 0.27); violation rate showed weak anticorrelation (|ρ| ≤ 0.22).",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "25 LLMs with sufficient data",
+        "MMLU, hallucination rate, BullshitBench"
+      ],
+      "evidence_anchor": "Section 3 Results, Figure 2",
+      "suggested_open_questions": [
+        "What aspects of language-model behavior do standard benchmarks fail to capture?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does genuine contextuality in language-model interpretation limit the decomposability of semantic processing into context-independent internal representations, as sought in mechanistic interpretability?",
+      "answer": "The authors argue that Bell violations mean no assignment of fixed meanings to internal states can reproduce the observed correlations, so decompositional methods have bounded scope. This is argued from the results, not tested directly on internals.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "LLM semantic interpretation of ambiguous expressions"
+      ],
+      "evidence_anchor": "Section 4 Discussion; Section 5 Conclusions item 6",
+      "suggested_open_questions": [
+        "What are the limits of context-independent decomposition in mechanistic interpretability?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does genuine contextuality in language-model interpretation imply that context-independent guardrails alone cannot defend against prompt injection?",
+      "answer": "The authors argue that because interpretation is not fully determinate before the interpretive act, an adversarial frame can undermine a safety filter's pre-classification of meaning. No defense experiment was run.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "LLM safety filters and prompt injection"
+      ],
+      "evidence_anchor": "Section 4 Discussion; Section 5 Conclusions item 5",
+      "suggested_open_questions": [
+        "How can language models be made robust to prompt injection?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Do large language models of different scales violate the classical CHSH bound in semantic Bell tests on ambiguous words, and how does the violation vary with model, sampling parameters and word order?",
+      "status": "corrected",
+      "original_answer": "All tested models exceeded the classical bound at some settings (35.6% of grid points). Spread varied about sixfold across models, unpredicted by scale or architecture; no single sampling parameter drove it consistently, and word order modulated interpretations without directional bias.",
+      "reason": "The sixfold range applies to the interquartile range of |S|, not to spread generally, and the 35.6% figure is pooled across all grid points rather than per model."
+    },
+    {
+      "question": "Is the spread or violation rate of CHSH |S| values across LLM inference settings correlated with MMLU, hallucination rate or nonsense-detection benchmark scores?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does genuine contextuality in language-model interpretation limit the decomposability of semantic processing into context-independent internal representations, as sought in mechanistic interpretability?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does genuine contextuality in language-model interpretation imply that context-independent guardrails alone cannot defend against prompt injection?",
+      "status": "faithful"
+    }
+  ]
+}

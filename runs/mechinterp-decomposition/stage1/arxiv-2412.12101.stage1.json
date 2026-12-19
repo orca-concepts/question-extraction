@@ -1,0 +1,191 @@
+{
+  "paper_doi": "arXiv:2412.12101",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The internal mechanisms by which protein language models predict structure and function are poorly understood, and the paper addresses this by extracting interpretable features with sparse autoencoders.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoder features trained on ESM-2-8M layer embeddings align with known Swiss-Prot biological concepts better than individual ESM-2 neurons do, suggesting superposition?",
+      "answer": "Yes. Per layer, up to 2,548 sparse autoencoder features aligned strongly with up to 143 concepts, versus at most 46 neurons covering 15 concepts. The gap persisted across layers and vanished for randomized weights, which still yielded amino-acid-specific features.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ESM-2-8M",
+        "all six layers",
+        "Swiss-Prot concepts",
+        "domain-adjusted F1"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 3, Discussion 4.1, Appendix C",
+      "suggested_open_questions": [
+        "Do protein language models represent biological concepts in superposition?",
+        "What do protein language models learn internally?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can feature-to-concept association be scored fairly when database annotations cover whole domains but features fire on a few residues within them?",
+      "answer": "A metric computing precision per amino acid and recall per domain handled this granularity mismatch, e.g. giving a tyrosine recombinase feature recall 1.0 instead of 0.011. It enabled comparison of features, neurons and randomized baselines.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Swiss-Prot annotations",
+        "protein sparse autoencoder evaluation"
+      ],
+      "evidence_anchor": "Section 3.3, Methods 5.2, Discussion 4.1",
+      "suggested_open_questions": [
+        "How can interpretability of sparse autoencoder features be evaluated quantitatively?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a large language model generate accurate natural-language descriptions of protein sparse autoencoder features, including those without Swiss-Prot annotations?",
+      "answer": "Claude-generated descriptions predicted held-out protein activation with median Pearson r of 0.72 across a 1,200-feature random sample. Their accuracy was only weakly related to Swiss-Prot concept performance (r=0.11), suggesting they can characterize many unannotated features.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Claude-3.5 Sonnet",
+        "1,200 layer-4 features",
+        "Swiss-Prot metadata"
+      ],
+      "evidence_anchor": "Section 3.5, Figure 5, Methods 5.3, Appendix D",
+      "suggested_open_questions": [
+        "How can feature interpretation be automated at scale?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features activating on proteins lacking a Swiss-Prot label indicate missing or novel protein annotations?",
+      "answer": "In several case studies, apparent false positives likely reflected missing Swiss-Prot labels; for the Nudix box and peptidase S1 domain, InterPro confirmed the motif or domain. The suggested glycosyltransferase binding-site annotations would require further validation.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "selected case-study features",
+        "Swiss-Prot",
+        "InterPro"
+      ],
+      "evidence_anchor": "Section 3.6, Figure 6",
+      "suggested_open_questions": [
+        "Can interpretability of protein language models drive biological discovery or database curation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does clamping protein sparse autoencoder features at a single amino acid causally steer ESM-2-8M masked predictions, including at neighboring positions?",
+      "answer": "Activating periodic glycine features on one glycine raised glycine probability at that position and at masked positions three residues away, for a few repeats. Glycine-specific features affected only the edited position; tested on a few short sequences.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ESM-2-8M",
+        "periodic glycine features",
+        "collagen-like sequences"
+      ],
+      "evidence_anchor": "Section 3.7, Figure 7, Appendix F",
+      "suggested_open_questions": [
+        "Can sparse autoencoder features be used to steer protein sequence generation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do protein sparse autoencoder features with similar dictionary vectors form clusters sharing biological function with distinct specializations?",
+      "answer": "Clustering by dictionary vectors grouped features such as kinase binding-site and beta-barrel detectors, with members varying in spatial or hierarchical specificity (e.g., TonB-dependent receptor-specific versus general beta barrel). Shown through case-study clusters.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ESM-2-8M layer 4",
+        "case-study clusters"
+      ],
+      "evidence_anchor": "Section 3.4, Figure 4, Appendix E",
+      "suggested_open_questions": [
+        "How are biological concepts organized among learned features of protein language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What proportion of protein language model features is dedicated to memorizing conserved motifs versus other computational strategies?",
+      "kind": "explicit",
+      "evidence_anchor": "Discussion 4.1"
+    },
+    {
+      "question": "Through what mechanisms do features contribute to masked token prediction in protein language models?",
+      "kind": "explicit",
+      "evidence_anchor": "Discussion 4.1"
+    },
+    {
+      "question": "How do sparse autoencoder features combine into circuits for capabilities such as 3D contact prediction or binding site identification in protein language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.3"
+    },
+    {
+      "question": "Can feature steering be extended to more complex biological concepts, with robust methods and clear success metrics?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.3"
+    },
+    {
+      "question": "What information is encoded in masked token and CLS token embeddings of protein language models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.3"
+    },
+    {
+      "question": "Do the sparse autoencoder interpretability approach and findings scale to structure-prediction models such as ESMFold or AlphaFold?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4.3"
+    },
+    {
+      "question": "Could newer sparse autoencoder training methods and additional evaluation metrics improve feature interpretability?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4.3"
+    },
+    {
+      "question": "Which currently uncharacterized features correspond to novel biological motifs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.3"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoder features trained on ESM-2-8M layer embeddings align with known Swiss-Prot biological concepts better than individual ESM-2 neurons do, suggesting superposition?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can feature-to-concept association be scored fairly when database annotations cover whole domains but features fire on a few residues within them?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a large language model generate accurate natural-language descriptions of protein sparse autoencoder features, including those without Swiss-Prot annotations?",
+      "status": "corrected",
+      "original_answer": "Claude-generated descriptions predicted feature activation on held-out proteins with median Pearson correlation 0.72. Accuracy was only weakly related to a feature's Swiss-Prot concept score (r=0.11), so it works for many unannotated features; tested on 1,200 features.",
+      "reason": "The paper reports the 0.72 median on a random 10% feature sample, and says descriptions 'suggest' they can characterize many features, so the answer overstated the generality of the result."
+    },
+    {
+      "question": "Do features activating on proteins lacking a Swiss-Prot label indicate missing or novel protein annotations?",
+      "status": "corrected",
+      "original_answer": "In several case studies (Nudix box, peptidase S1 domain, glycosyltransferase UDP/Mg2+ binding sites), apparent false positives corresponded to missing Swiss-Prot labels, in two cases confirmed by InterPro. The suggested binding-site annotations were not experimentally validated.",
+      "reason": "The paper hedges the missing-label interpretation as 'likely' and calls the glycosyltransferase binding-site annotations potential suggestions needing validation, not established false positives."
+    },
+    {
+      "question": "Does clamping protein sparse autoencoder features at a single amino acid causally steer ESM-2-8M masked predictions, including at neighboring positions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do protein sparse autoencoder features with similar dictionary vectors form clusters sharing biological function with distinct specializations?",
+      "status": "faithful"
+    }
+  ]
+}

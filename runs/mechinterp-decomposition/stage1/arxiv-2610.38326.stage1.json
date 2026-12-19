@@ -1,0 +1,121 @@
+{
+  "paper_doi": "arXiv:2610.38326",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Evaluations of LLM ontological understanding rely on behavioral correctness and mechanistic interpretability has focused on instance-level facts, so whether ontology-level predictions are supported by faithful, causally identifiable internal mechanisms is unknown.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can learned internal interventions change an LLM's ontology-level answer in entity typing and subsumption prediction while leaving class-specific auxiliary attribute answers unchanged?",
+      "answer": "Learned interventions, best with distributed subspace methods, change the ontology-level answer causally and generalize across prompt settings and two Qwen3 models. Auxiliary information is only partially preserved, so the mechanism is accessible but not cleanly disentangled.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen3-8B and Qwen3-4B",
+        "entity typing and subsumption prediction",
+        "sparse autoencoder, masking and distributed alignment search methods"
+      ],
+      "evidence_anchor": "Results, Table 2 and supplementary Qwen3-4B results",
+      "suggested_open_questions": [
+        "Do LLMs represent ontological knowledge through identifiable causal mechanisms?",
+        "How faithful are LLM outputs to their internal computation on structured knowledge tasks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which design choices (multi-task training, contiguous multi-layer windows, intervention size, layer) improve the trade-off between changing the target and preserving auxiliary information in ontology interventions?",
+      "answer": "Multi-task training raised auxiliary preservation by about 0.08 at a cost of about 0.05 in target change, with overall disentanglement still improving. On Qwen3-8B, contiguous layer windows modestly beat single layers, and larger dimension can trade target change against preservation.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-8B",
+        "distributed alignment search variants",
+        "instance-of and subclass-of"
+      ],
+      "evidence_anchor": "Results, Tables 2-3, Figures 1-2",
+      "suggested_open_questions": [
+        "How can interpretability interventions be improved to disentangle target features from related information?",
+        "Where in the layers is ontological knowledge computed?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the success of ontology-level interchange interventions in LLMs vary across ontology classes and between base and source roles?",
+      "answer": "Success varies substantially: classes with concrete, regular attributes (e.g., airport, country) often score higher than broad, heterogeneous ones (e.g., material, food). Base and source roles are asymmetric, and similar class rankings recur across both Qwen3 models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-8B and Qwen3-4B",
+        "multi-layer multi-task distributed alignment search",
+        "instance-of"
+      ],
+      "evidence_anchor": "Results, Figure 3 and supplementary class-level analyses",
+      "suggested_open_questions": [
+        "How uniformly is ontological knowledge represented across different parts of an ontology in LLMs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can interchange interventions on ontology-level variables be benchmarked with a dataset pairing target taxonomic relations with class-specific auxiliary attributes and varied prompts?",
+      "answer": "A benchmark built from Wikidata, WordNet and schema.org covers entity typing and subsumption prediction, with auxiliary attributes and template and Wikipedia-based prompts. It supports measuring target change, auxiliary preservation and generalization.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "entity typing",
+        "subsumption prediction",
+        "54 and 39 classes"
+      ],
+      "evidence_anchor": "The MIOE Benchmark: Task Formulation, Dataset, Evaluation; Table 1",
+      "suggested_open_questions": [
+        "How can interpretability methods be evaluated on high-level structured knowledge rather than facts or synthetic circuits?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does ontology-level intervention behavior remain stable across richer ontology constraints, broader model families, other domains, prompts and complex reasoning contexts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Conclusion"
+    },
+    {
+      "question": "Is the incomplete disentanglement of ontological variables due to distributed, entangled representations or to insufficiently precise intervention-search methods?",
+      "kind": "explicit",
+      "evidence_anchor": "Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can learned internal interventions change an LLM's ontology-level answer in entity typing and subsumption prediction while leaving class-specific auxiliary attribute answers unchanged?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which design choices (multi-task training, contiguous multi-layer windows, intervention size, layer) improve the trade-off between changing the target and preserving auxiliary information in ontology interventions?",
+      "status": "corrected",
+      "original_answer": "Auxiliary-preservation training raises preservation at a small cost in target change, with a net gain. Contiguous two- or four-layer windows in mid-to-late layers beat single-layer interventions; larger dimension does not uniformly help.",
+      "reason": "The paper reports the multi-task cost as an average reduction of 0.052 (not a 'small' cost), and the window gains and dimension effects are shown for Qwen3-8B with the dimension effect being configuration-dependent rather than a general no-help claim."
+    },
+    {
+      "question": "Does the success of ontology-level interchange interventions in LLMs vary across ontology classes and between base and source roles?",
+      "status": "corrected",
+      "original_answer": "Success varies substantially: classes with concrete, regular attributes (e.g., airport, country) score higher than broad heterogeneous ones (e.g., material, food). Base and source roles are asymmetric, and class rankings are similar across both Qwen3 models.",
+      "reason": "The paper says concrete-attribute classes 'often' achieve higher Disentangle, and it describes class rankings as recurring similarly rather than as identical."
+    },
+    {
+      "question": "Can interchange interventions on ontology-level variables be benchmarked with a dataset pairing target taxonomic relations with class-specific auxiliary attributes and varied prompts?",
+      "status": "faithful"
+    }
+  ]
+}

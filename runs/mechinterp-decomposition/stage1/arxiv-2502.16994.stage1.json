@@ -1,0 +1,131 @@
+{
+  "paper_doi": "arXiv:2502.16994",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The field lacks standardized, multi-faceted quantitative methods for evaluating how well open-vocabulary descriptions of LLM features (SAE features and MLP neurons) align with the features' actual behavior.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can alignment between a language-model feature and its natural-language description be evaluated automatically along several complementary dimensions, for both MLP neurons and SAE features?",
+      "answer": "Yes. Four metrics (clarity, responsiveness, purity, faithfulness) were built, working for neurons and SAE features. They expose problems such as polysemanticity that single simulated-activation scores miss, which gave high scores despite low purity.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2b",
+        "Gemma Scope SAEs",
+        "Llama-3.1-8B-Instruct",
+        "layer 19/20 features",
+        "Pile dataset"
+      ],
+      "evidence_anchor": "Sections 3, 4.1 (Limitations of single-metric approaches), Figure 3",
+      "suggested_open_questions": [
+        "How can the validity of discovered features and their descriptions be evaluated quantitatively?",
+        "How can automated interpretability pipelines be standardly evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are feature descriptions harder to align with SAE features than with MLP neurons, and does description alignment vary with SAE width or layer, in Gemma-2-2b and Gemma Scope?",
+      "answer": "SAE features had lower average clarity but higher responsiveness and purity than neurons. Larger SAEs (65K vs 16K) did not inherently align better with descriptions, and layer 12 of Gemma-2-2b was hardest to interpret.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2b MLP neurons",
+        "Gemma Scope 16K and 65K SAEs",
+        "layers 3, 12, 20, 25",
+        "1000 random features"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 4, Tables 2 and 3",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features give more interpretable units than neurons?",
+        "How does feature interpretability vary with dictionary size and layer?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do choices in an automated interpretability pipeline (explainer model, prompt format, number of examples, baseline method) affect the quality of generated feature descriptions?",
+      "answer": "Larger explainer models generally, and more few-shot examples, improved clarity, responsiveness and purity, with modest gains from more samples. Numeric input slightly beat delimiters, contradicting prior work. The unembedding baseline had the best faithfulness but weaker other scores.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Choi et al. (2024) found delimiter-based prompts to work better than passing numeric activation values.",
+      "scope": [
+        "Gemma-2-2b",
+        "Gemma Scope SAEs",
+        "GPT-4o, GPT-4o mini, Llama explainers"
+      ],
+      "evidence_anchor": "Section 4.2, Tables 4-8",
+      "suggested_open_questions": [
+        "How can the quality of automatically generated feature descriptions be improved?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How capable must an evaluating LLM be to rate concept expression in text samples consistently with GPT-4o?",
+      "answer": "Larger models agreed more with GPT-4o ratings. Llama-3.3-70B (4-bit quantized) was comparable to GPT-4o mini, and models below Llama-3.1-8B are likely insufficient for optimal performance, though small models handle clear and absent concept cases reasonably.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma Scope SAE descriptions from Neuronpedia",
+        "Llama-3.x models and GPT-4o mini versus GPT-4o"
+      ],
+      "evidence_anchor": "Section 4.1 (Better models provide better evaluations), Table 1",
+      "suggested_open_questions": [
+        "Can LLM-based evaluation of features be made cheap and reliable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can KL-divergence-controlled steering strengths keep generated text grammatical and meaningful when measuring a feature's causal influence on outputs?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "How can inhibitory neurons and features be identified by automated interpretability and evaluated for description alignment?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does a more balanced evaluation corpus give more stable purity and responsiveness measures for underrepresented concepts and languages?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can alignment between a language-model feature and its natural-language description be evaluated automatically along several complementary dimensions, for both MLP neurons and SAE features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are feature descriptions harder to align with SAE features than with MLP neurons, and does description alignment vary with SAE width or layer, in Gemma-2-2b and Gemma Scope?",
+      "status": "corrected",
+      "original_answer": "SAE features had lower average clarity but higher responsiveness and purity than neurons. Larger SAEs (65K vs 16K) did not align better with descriptions, and layer 12 of Gemma-2-2b was hardest to interpret.",
+      "reason": "The paper hedges that increasing SAE size does not inherently improve alignment, and the answer drops the word 'inherently'."
+    },
+    {
+      "question": "How do choices in an automated interpretability pipeline (explainer model, prompt format, number of examples, baseline method) affect the quality of generated feature descriptions?",
+      "status": "corrected",
+      "original_answer": "Larger explainer models and more few-shot examples improved clarity, responsiveness and purity, with modest gains from more samples. Numeric input slightly beat delimiters, contradicting prior work. The unembedding baseline had the best faithfulness but weaker other scores.",
+      "reason": "Table 7 does not show a strict monotone gain (GPT-4o mini has higher clarity than Llama-3.3-70B), so 'generally' is needed, and the modest gains from more samples were dropped."
+    },
+    {
+      "question": "How capable must an evaluating LLM be to rate concept expression in text samples consistently with GPT-4o?",
+      "status": "corrected",
+      "original_answer": "Larger models agreed more with GPT-4o ratings. Llama-3.3-70B (4-bit quantized) was comparable to GPT-4o mini, and models below Llama-3.1-8B appear insufficient, though small models handle clear and absent concept cases reasonably.",
+      "reason": "The paper says smaller models are 'likely insufficient' for optimal performance, a hedged and performance-conditioned claim that the answer states as a flat conclusion."
+    }
+  ]
+}

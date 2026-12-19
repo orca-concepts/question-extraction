@@ -1,0 +1,143 @@
+{
+  "paper_doi": "arXiv:2607.11990",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The internal dynamics of Transformer FFN neuron activations are poorly understood because residual-stream superposition obscures which upstream components trigger a neuron, and existing causal or SAE-based methods are costly or operate on learned features rather than native neurons.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the activation of an FFN neuron in GPT-2 and Qwen2.5 models be preserved by a small subset of upstream neuron and attention activations, with all other inputs replaced by their mean?",
+      "answer": "Yes. Small subsets of upstream components preserve neuron activations with high fidelity (AUROC mostly above 0.9 even at 5% retained). Effective sparsity is smaller still once upstream activation sparsity is counted, and weight alignment carries most of the selection signal.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small/Medium/Large/XL",
+        "Qwen2.5-0.5B",
+        "MiniPile",
+        "mean-ablation of direct contributions"
+      ],
+      "evidence_anchor": "Sections 5.2 and 5.4, Figures 1, 2, 5",
+      "suggested_open_questions": [
+        "Do Transformer neurons depend on sparse sets of upstream components?",
+        "How can sparse computation circuits in language models be identified at the neuron level?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does applying neuron-specific sparse masks simultaneously in all FFN layers, so errors propagate through the network, leave language model perplexity largely unchanged?",
+      "answer": "At moderate sparsity, perplexity stays close to the unmodified model, while random selection degrades notably. The advantage over variance-only pruning narrows as sparsity tightens, with degradation accelerating at roughly 5–25% retained, depending on the model.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 family",
+        "Qwen2.5-0.5B",
+        "MiniPile test subset",
+        "mean-ablation"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 4",
+      "suggested_open_questions": [
+        "Can sparse dependency structure support efficient inference or pruning in language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a training-free, weight-and-activation-variance attribution score rank the upstream components influencing each FFN neuron across a whole Transformer without task-specific prompts?",
+      "answer": "A relevance score combining squared weight alignment with upstream activation variance can be computed from weights and sample statistics. It outperforms variance-only and random rankings, and beats alignment-only mainly in GPT-2 Medium and Qwen2.5-0.5B.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 family",
+        "Qwen2.5-0.5B"
+      ],
+      "evidence_anchor": "Sections 4.1–4.3, 5.4, Figure 5",
+      "suggested_open_questions": [
+        "How can neuron-level attribution scale to whole models without training or task-specific prompts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which layers supply the upstream components that most influence FFN neurons in GPT-2 and Qwen2.5, and do early layers rely on embeddings or attention?",
+      "answer": "Adjacent preceding layers typically contribute disproportionately (locality), and layers differ in how many components they supply. The first FFN layer appears dominated by token and positional embeddings, and the first attention layer is barely used in some models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 family",
+        "Qwen2.5-0.5B",
+        "15% sparsity"
+      ],
+      "evidence_anchor": "Section 5.2, Figure 3",
+      "suggested_open_questions": [
+        "How is information routed across layers in Transformer language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the sparsity of inter-layer neuron dependencies persist in substantially larger or instruction-tuned language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.5, Limitations"
+    },
+    {
+      "question": "Can alternative or input-conditional relevance criteria recover smaller sufficient sets of upstream components for FFN neurons?",
+      "kind": "implementation",
+      "evidence_anchor": "Sections 5.2 and 5.5"
+    },
+    {
+      "question": "Are sparse upstream pathways causally necessary, and not merely sufficient, for FFN neuron activations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.5, Limitations"
+    },
+    {
+      "question": "Does sparse-dependency masking preserve behavior on specific tasks or inputs, beyond aggregate perplexity?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.5, Limitations"
+    },
+    {
+      "question": "Does the analysis of sparse dependencies extend to attention heads, and how does attention aggregate information across positions before writing to the residual stream?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Conclusion"
+    },
+    {
+      "question": "Can sparse dependency structure yield practical inference speedups through specialized kernels or conditional execution?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 5.5 and 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the activation of an FFN neuron in GPT-2 and Qwen2.5 models be preserved by a small subset of upstream neuron and attention activations, with all other inputs replaced by their mean?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does applying neuron-specific sparse masks simultaneously in all FFN layers, so errors propagate through the network, leave language model perplexity largely unchanged?",
+      "status": "corrected",
+      "original_answer": "At moderate sparsity, perplexity stays close to the unmodified model and clearly beats random and variance-only selection. Degradation accelerates below roughly 5–25% retained components depending on the model.",
+      "reason": "The paper shows the gap to variance-only pruning narrowing at tighter sparsity, not a clear win over it at moderate sparsity, and the transition point varies by model."
+    },
+    {
+      "question": "Can a training-free, weight-and-activation-variance attribution score rank the upstream components influencing each FFN neuron across a whole Transformer without task-specific prompts?",
+      "status": "corrected",
+      "original_answer": "A relevance score combining squared weight alignment with upstream activation variance can be computed for all neurons from model weights and sample statistics. It selects upstream subsets that outperform alignment-only, variance-only and random rankings, notably in GPT-2 Medium and Qwen2.5-0.5B.",
+      "reason": "Alignment alone was close to the full score for GPT-2 S, L and XL, so the advantage over alignment-only holds only for GPT-2 Medium and Qwen2.5-0.5B."
+    },
+    {
+      "question": "Which layers supply the upstream components that most influence FFN neurons in GPT-2 and Qwen2.5, and do early layers rely on embeddings or attention?",
+      "status": "corrected",
+      "original_answer": "Adjacent preceding layers contribute disproportionately (locality), and layers differ in how many components they supply. The first FFN layer is dominated by token and positional embeddings, and the first attention layer is barely used in some models.",
+      "reason": "The paper hedges both the locality claim ('typically') and the embedding dominance ('appear to be dominated'), which the answer drops."
+    }
+  ]
+}

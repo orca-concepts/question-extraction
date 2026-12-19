@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2610.04112",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoders on vision models yield spatially fragmented features because their objective implicitly assumes patch codes are independent, and the paper seeks to replace this prior with a spatially aware one.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a spatially coupled sparse autoencoder (smooth plus sparse local codes) improve concept recovery over standard sparse autoencoders on synthetic data with known dictionaries and spatial structure?",
+      "answer": "Across 300 matched runs per architecture, the spatial variant wins most concept-recovery and polysemanticity comparisons (100% for TopK and BatchTopK, 85–100% for ReLU and JumpReLU). It concedes reconstruction except with JumpReLU, and the gain exceeds that from the two-stream decomposition alone.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic spatial benchmark, 16x16 grid",
+        "TopK, BatchTopK, ReLU, JumpReLU sparsifiers"
+      ],
+      "evidence_anchor": "Section 5.1, Table 1, Figure 5",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be improved to recover ground-truth concepts more reliably?",
+        "How can feature fragmentation and polysemanticity in sparse autoencoders be reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding a spatial prior to sparse autoencoders trained on frozen DINOv2 activations make features more concept-aligned, region-coherent and interpretable, and at what reconstruction cost?",
+      "answer": "On ADE20K, for all four sparsifiers, concept alignment, region coherence, map quality and monosemanticity improved (e.g. TopK normalized F1 57.5 to 65.4). Reconstruction cost is concentrated in high spatial frequencies and traces a tradeoff frontier.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv2 ViT-B/14",
+        "ADE20K",
+        "four sparsifiers",
+        "LLM-based blinded interpretability ratings"
+      ],
+      "evidence_anchor": "Section 5.2, Figure 6",
+      "suggested_open_questions": [
+        "How can sparse autoencoders yield more interpretable, non-fragmented features on vision models?",
+        "How should sparse autoencoders be evaluated beyond reconstruction?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do vision transformer patch activations exhibit spatial dependence that a patch-independent sparse autoencoder prior cannot capture?",
+      "answer": "Yes: activation structure follows the image layout, true grid neighbors explain more activation variance than shuffled neighborhoods from the same image, and nearby patches stay more similar than distant ones across layers. The tokenwise objective is permutation-invariant over patches.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv2 activations",
+        "tokenwise sparse autoencoder objective"
+      ],
+      "evidence_anchor": "Section 3.1, Proposition 3.1, Figure 2",
+      "suggested_open_questions": [
+        "What implicit assumptions do sparse autoencoders make that mismatch real model activations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is maximum a posteriori inference for sparse codes under a Markov-field prior with attractive smooth and repulsive innovation components equivalent to graph-regularized sparse coding amortizable by an encoder?",
+      "answer": "Under Gaussian noise with a fixed dictionary and an externally specified graph, MAP estimation of the smooth and innovation codes is a graph-regularized sparse-coding problem, with a smoothness term on one field and a contrast term on the other. A learned encoder then amortizes it in practice.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "patch graph over image activations"
+      ],
+      "evidence_anchor": "Section 4.1, Theorem 4.1, Appendix B",
+      "suggested_open_questions": [
+        "What probabilistic assumptions underlie sparse autoencoder training and how can they be modified?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Does a spatially coupled sparse autoencoder (smooth plus sparse local codes) improve concept recovery over standard sparse autoencoders on synthetic data with known dictionaries and spatial structure?",
+      "status": "corrected",
+      "original_answer": "Across 300 matched runs per sparsifier, the spatial variant wins most concept-recovery and polysemanticity comparisons (100% for TopK and BatchTopK, 85–99% for ReLU and JumpReLU). It concedes reconstruction except with JumpReLU, and the gain exceeds that from the two-stream decomposition alone.",
+      "reason": "The paper reports 100% for JumpReLU F1, so the range should extend to 100%, and the runs are matched per architecture rather than per sparsifier."
+    },
+    {
+      "question": "Does adding a spatial prior to sparse autoencoders trained on frozen DINOv2 activations make features more concept-aligned, region-coherent and interpretable, and at what reconstruction cost?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do vision transformer patch activations exhibit spatial dependence that a patch-independent sparse autoencoder prior cannot capture?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is maximum a posteriori inference for sparse codes under a Markov-field prior with attractive smooth and repulsive innovation components equivalent to graph-regularized sparse coding amortizable by an encoder?",
+      "status": "corrected",
+      "original_answer": "Proved: under Gaussian noise and the Markov-field prior, MAP estimation is a graph-regularized sparse-coding problem with a smoothness term on one field and a contrast term on the other. A learned encoder amortizes it.",
+      "reason": "Theorem 4.1 holds only for a fixed dictionary and externally specified graph, and the learned encoder is a practical amortization that the paper does not prove equivalent to the MAP problem."
+    }
+  ]
+}

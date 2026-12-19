@@ -1,0 +1,129 @@
+{
+  "paper_doi": "arXiv:2410.11468",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders have mainly been applied to language models, and it is unclear whether they can make latent representations of high-dimensional biological data such as single-cell gene expression interpretable.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders trained on embeddings of pretrained single-cell expression models extract biologically meaningful features that can steer cells toward specific programs?",
+      "answer": "Yes, for selected features. Manual steering and enrichment of a few features from one multi-omics model linked them to specific processes, and local features may reveal small subpopulations missed in the dense latent space.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "single-cell RNA-seq and multi-omics models",
+        "human bone marrow",
+        "Gene Ontology terms"
+      ],
+      "evidence_anchor": "Sections 5.1-5.2, Figure 2, Table S8",
+      "suggested_open_questions": [
+        "Can sparse autoencoders make the latent representations of biological foundation models interpretable?",
+        "How can learned features in biological models be validated against biological function?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder features of single-cell expression models be automatically annotated with Gene Ontology concepts via differential expression and enrichment analysis at scale?",
+      "answer": "Yes. An automated pipeline took about 30 seconds per feature and annotated 82% of active features in the multi-omics model's sparse autoencoder. Comparing the two models' feature spaces suggested a possibly shared broad structure but low feature-level similarity.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "human bone marrow",
+        "multi-omics generative model and Geneformer",
+        "Gene Ontology"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 3, Table S7",
+      "suggested_open_questions": [
+        "How can feature interpretation in biological models be automated at scale?",
+        "How do learned features differ between different models trained on similar data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How well do sparse autoencoders recover ground-truth hidden generative variables from autoencoder embeddings of simulated sparse count data, and how do architecture and hyperparameters affect this?",
+      "answer": "Observed and directly upstream variables were nearly perfectly recovered, especially with larger hidden dimensions, but distant variables were not individually represented. Sparse autoencoders showed no significant advantage over PCA, ICA or SVD, though they recovered 75-95% of connectivity structure on average. Vanilla gave the best tradeoff, TopK the worst.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "simulated single-cell-like count data",
+        "Vanilla, ReLU and TopK sparse autoencoders"
+      ],
+      "evidence_anchor": "Sections 4.2-4.3, Figures S4-S13, Table S5",
+      "suggested_open_questions": [
+        "Under what conditions can sparse autoencoders recover true generative factors from latent representations?",
+        "How do sparse autoencoders compare with simpler decomposition baselines?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which hidden generative variables are learned in superposition by autoencoders trained on simulated sparse count data, depending on their position in the generative process?",
+      "answer": "Variables directly upstream of observables were recovered best, followed by cell-type factors, batch effects and more distant variables. Recovery did not scale linearly with distance, and it seemed to decrease for distant variables in larger models despite lower validation loss.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "simulated count data",
+        "autoencoders of varied depth and width"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 1C, Figure S2",
+      "suggested_open_questions": [
+        "What determines which latent factors are represented in superposition in neural network representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Which metrics can evaluate the biological meaningfulness of embeddings and the differences between embeddings from different models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Conclusion"
+    },
+    {
+      "question": "Which methods can overcome the limits in recovering hidden variables that are difficult to decompose, such as indirectly acting variables with little generative structure?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Conclusion"
+    },
+    {
+      "question": "Much more research is needed on interpretable models in biology.",
+      "kind": "vague",
+      "evidence_anchor": "Section 6, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders trained on embeddings of pretrained single-cell expression models extract biologically meaningful features that can steer cells toward specific programs?",
+      "status": "corrected",
+      "original_answer": "Yes. Features from sparse autoencoders on single-cell model embeddings (a multi-omics generative model and Geneformer) were split into local (single-cell-type) and global features. Manual steering and enrichment analysis linked them to specific biological processes, and some small-subpopulation features would be missed in the dense latent space.",
+      "reason": "The manual steering and enrichment analysis covers only a few features from the multiDGD model, not Geneformer or all features, and the missed-subpopulation claim is hedged as 'would' rather than certain."
+    },
+    {
+      "question": "Can sparse autoencoder features of single-cell expression models be automatically annotated with Gene Ontology concepts via differential expression and enrichment analysis at scale?",
+      "status": "corrected",
+      "original_answer": "Yes. An automated pipeline took about 30 seconds per feature and annotated 82% of active features in the multi-omics model's sparse autoencoder. It also allowed comparing feature spaces of two models, which showed shared broad structure but low feature-level similarity.",
+      "reason": "The paper hedges the shared broad structure as something that 'may be' present, so stating it as shown overstates the result."
+    },
+    {
+      "question": "How well do sparse autoencoders recover ground-truth hidden generative variables from autoencoder embeddings of simulated sparse count data, and how do architecture and hyperparameters affect this?",
+      "status": "corrected",
+      "original_answer": "Observed and directly upstream hidden variables were recovered almost perfectly, but more distant variables were not individually represented. Sparse autoencoders gave no significant advantage over PCA, ICA and SVD baselines, though they recovered 75-95% of generative connectivity structure. Vanilla architectures gave the best tradeoff and TopK the worst.",
+      "reason": "The paper's near-perfect recovery holds especially for larger hidden dimensions, and the 75-95% figure is an average that depends on the threshold."
+    },
+    {
+      "question": "Which hidden generative variables are learned in superposition by autoencoders trained on simulated sparse count data, depending on their position in the generative process?",
+      "status": "corrected",
+      "original_answer": "Variables directly upstream of observables were recovered best, followed by cell-type factors, batch effects and more distant variables. Recovery did not scale linearly with distance, and it decreased for distant variables in larger models despite lower validation loss.",
+      "reason": "The paper says recovery of distant variables 'seemed to' decrease with larger models, so the answer should keep that hedge."
+    }
+  ]
+}

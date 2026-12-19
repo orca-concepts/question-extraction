@@ -1,0 +1,93 @@
+{
+  "paper_doi": "arXiv:2501.10165",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Neural models used for retrieval and evaluation in IR are opaque, and IR lacks accessible mechanistic interpretability tooling since existing resources target generative language models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can activation patching and other mechanistic interpretability interventions be supported in a single toolkit for both bi-encoder and cross-encoder neural retrieval models?",
+      "answer": "The paper presents an open-source Python package that extends TransformerLens-style hooks and activation patching to bi-encoders and cross-encoders. It adds paired perturbation dataset creation, integration with IR datasets and PyTerrier, and plotting.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "neural retrieval models",
+        "bi-encoders",
+        "cross-encoders",
+        "activation patching"
+      ],
+      "evidence_anchor": "Section 3 (MechIR Overview)",
+      "suggested_open_questions": [
+        "How can mechanistic interpretability tooling be made accessible for non-generative models such as neural rankers?",
+        "How can interpretability methods be integrated into IR research workflows?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do bi-encoder and cross-encoder rankers differ in which attention heads respond to added query terms in documents, as measured by activation patching?",
+      "answer": "In a preliminary demonstration on a TREC DL19/DL20 subsample, bi-encoder responses were diffuse and added terms were often penalized in early layers. Cross-encoders had several consistently activating heads, mostly in late layers but some in middle layers, with slight increases for salient terms.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "TREC DL19 and DL20 subsample of 1000",
+        "bi-encoder and cross-encoder",
+        "query term addition axioms"
+      ],
+      "evidence_anchor": "Section 4 (Demonstration), Figure 2",
+      "suggested_open_questions": [
+        "How do neural ranking models internally implement relevance matching?",
+        "Do neural rankers satisfy classical IR axioms, and which components are responsible?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is the penalization of added query terms in early layers of bi-encoder rankers caused by term matching behavior or by positional bias?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4 (Demonstration)"
+    },
+    {
+      "question": "Can mechanistic interpretability methods be extended to other IR areas such as recommender systems?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 (Target Audience and Potential Use Cases)"
+    },
+    {
+      "question": "Can localizing behavior to model components be used to intervene on neural rankers, for example to reduce bi-encoder penalization of salient terms?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4 (Demonstration)"
+    },
+    {
+      "question": "Can interpretability-derived diagnostics improve neural ranker performance, mitigate bias, prevent adversarial attacks, and enable steerable, personalized systems?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 (Target Audience and Potential Use Cases)"
+    },
+    {
+      "question": "Can additional mechanistic interpretability methods such as path patching be supported for neural retrieval models?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 3 (Open Source Materials)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can activation patching and other mechanistic interpretability interventions be supported in a single toolkit for both bi-encoder and cross-encoder neural retrieval models?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do bi-encoder and cross-encoder rankers differ in which attention heads respond to added query terms in documents, as measured by activation patching?",
+      "status": "corrected",
+      "original_answer": "In a preliminary demonstration on a relevance-stratified subsample of TREC DL19/DL20, bi-encoder responses were diffuse and the added terms were often penalized in early layers. Cross-encoders showed consistent heads, mostly in late layers, with slight increases for more discriminative terms.",
+      "reason": "The answer omits that cross-encoder strong activations also appear in middle layers (particularly under TDC), and that the early-layer penalty may reflect term matching or positional bias, which the paper leaves for future work."
+    }
+  ]
+}

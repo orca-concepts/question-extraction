@@ -1,0 +1,87 @@
+{
+  "paper_doi": "arXiv:2602.10216",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Users of text-to-image diffusion models cannot systematically explore the range of semantic variations a single prompt can produce, because random resampling and prompt editing are unsystematic or coarse.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the local structure of the family of image distributions a text-to-image diffusion model produces be recovered by backpropagating differences between samples of a fixed prompt, and then decomposed with PCA or sparse autoencoders?",
+      "answer": "On a synthetic shape dataset with known ground truth, recovered subspaces had recall above 90% and mostly high precision (circle under 90%). On SDXL, directions found this way changed images far more than random directions of equal norm.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "synthetic shape dataset",
+        "SDXL",
+        "concept tokens in a fixed prompt template"
+      ],
+      "evidence_anchor": "Sec. 3; Sec. 4.1, Tables 1-2, Fig. 3",
+      "suggested_open_questions": [
+        "How can the structure of a generative model's learned output distribution be recovered and interpreted?",
+        "How can unsupervised semantic directions be discovered in diffusion model conditioning spaces?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do directions recovered from the diffusion model's own gradients expose a wider range of concept-relevant variation than directions derived from external CLIP image embeddings, in SDXL-DMD?",
+      "answer": "Steering SDXL-DMD with the recovered directions gave higher diversity than the base model and SliderSpace, with similar CLIP consistency. A VLM check found the variation concept-relevant, and a 40-person study preferred it for diversity and creativity, with fidelity statistically equivalent to the unperturbed model.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SDXL-DMD",
+        "five concepts",
+        "DreamSim diversity",
+        "user study with 40 evaluators"
+      ],
+      "evidence_anchor": "Sec. 4.2, Figs. 4-6, Table 3",
+      "suggested_open_questions": [
+        "How can the full range of a text-to-image model's capabilities be explored systematically?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can adding recovered conditioning directions mitigate mode collapse in distilled text-to-image diffusion models without retraining, as measured by FID against the teacher model?",
+      "answer": "Steering SDXL-DMD with sparse autoencoder directions lowered FID versus the teacher more than the base distilled model or an external-embedding baseline did. Directions transferred from the teacher SDXL performed best, and sparse autoencoders beat PCA.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SDXL-DMD distilled from SDXL",
+        "five concepts",
+        "FID to teacher samples"
+      ],
+      "evidence_anchor": "Sec. 4.3, Fig. 7, Table 4",
+      "suggested_open_questions": [
+        "How can mode collapse and diversity loss in distilled diffusion models be reversed?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can the local structure of the family of image distributions a text-to-image diffusion model produces be recovered by backpropagating differences between samples of a fixed prompt, and then decomposed with PCA or sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do directions recovered from the diffusion model's own gradients expose a wider range of concept-relevant variation than directions derived from external CLIP image embeddings, in SDXL-DMD?",
+      "status": "corrected",
+      "original_answer": "Steering with the recovered directions gave higher diversity than the base model and an external-embedding baseline, with similar CLIP consistency. A vision-language-model check and a 40-person user study indicated the variation was concept-relevant, with no fidelity loss.",
+      "reason": "The answer credits the user study with showing concept-relevance and 'no fidelity loss', but the VLM check showed concept-relevance, the user study showed preference for diversity and creativity, and fidelity was only within the confidence interval of equivalence."
+    },
+    {
+      "question": "Can adding recovered conditioning directions mitigate mode collapse in distilled text-to-image diffusion models without retraining, as measured by FID against the teacher model?",
+      "status": "faithful"
+    }
+  ]
+}

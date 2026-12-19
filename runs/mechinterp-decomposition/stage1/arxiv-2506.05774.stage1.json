@@ -1,0 +1,87 @@
+{
+  "paper_doi": "arXiv:2506.05774",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing neuron explanation evaluations use inconsistent, unjustified metrics, so it is unclear how reliable and truthful explanations are and which metrics should be trusted.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Which commonly used metrics for evaluating text explanations of individual neurons pass sanity checks where concept labels are randomly removed or added?",
+      "answer": "Of 18 metrics, only Pearson correlation, cosine similarity, AUPRC, IoU and F1-score pass both checks. Recall, precision, AUC, accuracy, mean activation difference and top-and-random sampling fail at least one, mostly due to poor handling of imbalanced concepts.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "vision and language models",
+        "hidden and final layer neurons, linear probes, concept bottleneck neurons",
+        "experiments plus theoretical analysis"
+      ],
+      "evidence_anchor": "Section 4 (Table 3, Figure 3), Appendices C-E",
+      "suggested_open_questions": [
+        "How can neuron explanations be evaluated reliably?",
+        "Which evaluation metrics for interpretability explanations are trustworthy?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can existing neuron explanation evaluation methods from vision and language work be expressed under a single mathematical framework?",
+      "answer": "Yes, almost all existing neuron explanation evaluations can be written as a score function of a neuron activation vector and a concept vector. Evaluations from 19 studies, covering 18 metrics, fit this framework, with a few exceptions.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "neurons, SAE features, concept bottleneck neurons, linear probes",
+        "vision and language"
+      ],
+      "evidence_anchor": "Section 3, Table 1",
+      "suggested_open_questions": [
+        "How can neuron explanation evaluations be standardized and compared?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which evaluation metrics best distinguish correct from incorrect explanations on neurons whose true concept is known, such as final-layer classification neurons?",
+      "answer": "Metrics passing the sanity checks generally scored higher, with Pearson correlation best, then cosine similarity, AUPRC, and F1/IoU. Continuous metrics somewhat outperformed binarized ones; Spearman correlation and top-and-random sampling variants did poorly.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "10 setups across 5 models and 4 datasets",
+        "vision and language",
+        "ground truth and pseudo-label concepts"
+      ],
+      "evidence_anchor": "Section 5, Table 4",
+      "suggested_open_questions": [
+        "Which evaluation metrics for neuron explanations best identify correct explanations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Which commonly used metrics for evaluating text explanations of individual neurons pass sanity checks where concept labels are randomly removed or added?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can existing neuron explanation evaluation methods from vision and language work be expressed under a single mathematical framework?",
+      "status": "corrected",
+      "original_answer": "Yes. Evaluations from 19 prior studies, covering 18 metrics, can be written as a score function of a neuron activation vector and a concept vector, differing in metric, concept source, granularity and probing dataset.",
+      "reason": "The paper says almost all existing evaluations fit the framework and that a few exceptions are discussed in Appendix B.2, so 'all' overstates the claim."
+    },
+    {
+      "question": "Which evaluation metrics best distinguish correct from incorrect explanations on neurons whose true concept is known, such as final-layer classification neurons?",
+      "status": "corrected",
+      "original_answer": "Metrics passing the sanity checks generally scored higher, with Pearson correlation best, then cosine similarity, AUPRC, and F1/IoU. Continuous metrics outperformed binarized ones; Spearman correlation and top-and-random sampling variants did poorly.",
+      "reason": "The paper says continuous metrics perform 'somewhat better' than binary ones, and the answer drops that hedge."
+    }
+  ]
+}

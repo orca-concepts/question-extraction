@@ -1,0 +1,115 @@
+{
+  "paper_doi": "arXiv:2505.18235",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "There is no general account of how a feature with continuous or multidimensional values is represented as a manifold in language model representations, or of how distance in representation space relates to relatedness in concept space.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "If a feature is a metric space whose representation is locally monotone in cosine similarity, do lengths of shortest on-manifold paths in representation space equal feature-space path lengths up to a constant?",
+      "answer": "Yes, as a theorem. Assuming a continuous one-to-one correspondence and a local inverse relation between cosine similarity and squared feature distance, representation path lengths equal feature path lengths times a constant, so shortest paths and intrinsic geometry correspond.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "features as compact metric spaces",
+        "representation manifolds on the unit hypersphere"
+      ],
+      "evidence_anchor": "Section 3, Hypothesis 2, Theorem 1 and appendix proof",
+      "suggested_open_questions": [
+        "How does distance in representation space relate to relatedness in concept space?",
+        "What is the geometry of feature representations in language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do continuous or cyclic features such as colours, dates and years have representations in language models that are topologically consistent with the features' conceptual shape?",
+      "answer": "In the examples tested, yes: colour and date embeddings roughly form loops, and year token activations form a curve, with Spearman correlation above 0.99 against temporal order, consistent with a conjectured homeomorphism.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "OpenAI text-embedding-3-large colours and dates",
+        "GPT-2 small layer 7 years",
+        "Mistral 7B days and months shown qualitatively"
+      ],
+      "evidence_anchor": "Section 2.3, Figures 1 and 2",
+      "suggested_open_questions": [
+        "What is the geometry of feature representations in language models?",
+        "Do language models represent features as manifolds?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is cosine similarity between representations of colours, dates and years in language models related to feature distance, with manifold geodesic distances proportional to distances in a hypothesised metric space?",
+      "answer": "Partly. Dates fit a linear relation under their circular metric (Pearson 0.97), and years fit only under a log-scale metric (0.99); colours show only weak support. Years on a linear scale fail, and low-dimensional projection tends to be necessary.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "text-embedding-3-large colours and dates",
+        "GPT-2 small years",
+        "K-nearest-neighbour graph geodesic estimates",
+        "low-dimensional PCA projection"
+      ],
+      "evidence_anchor": "Section 3.1, Figures 3 and 4",
+      "suggested_open_questions": [
+        "How does distance in representation space relate to relatedness in concept space?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the metric space of a feature be learned from representations rather than hypothesised manually, while remaining interpretable?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.1 Limitations"
+    },
+    {
+      "question": "Can more robust manifold estimation methods than nearest-neighbour graphs avoid short-circuit errors when estimating manifold distances in noisy representations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.1 Limitations"
+    },
+    {
+      "question": "Do language models encode distances in ways that are mechanistically useful but do not correspond to any existing human understanding of a feature?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.1 Limitations"
+    },
+    {
+      "question": "Does the sparsity penalty of a sparse autoencoder trained on a representation manifold lead it to learn dictionary vectors that trace the manifold, and does this explain feature splitting?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.2"
+    },
+    {
+      "question": "Can sparse autoencoders aware of manifold structure be developed, and can learning the map from feature space to representation manifold support steering of model outputs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "If a feature is a metric space whose representation is locally monotone in cosine similarity, do lengths of shortest on-manifold paths in representation space equal feature-space path lengths up to a constant?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do continuous or cyclic features such as colours, dates and years have representations in language models that are topologically consistent with the features' conceptual shape?",
+      "status": "corrected",
+      "original_answer": "In the examples tested, yes. Colour and date embeddings from a text embedding model form loops, and year token activations from GPT-2 small form a curve with near-perfect rank ordering (Spearman above 0.99), consistent with a homeomorphism.",
+      "reason": "The paper says the embeddings are 'roughly' arranged around a loop and that the homeomorphism is conjectured 'allowing for error', so the answer should keep those hedges."
+    },
+    {
+      "question": "Is cosine similarity between representations of colours, dates and years in language models related to feature distance, with manifold geodesic distances proportional to distances in a hypothesised metric space?",
+      "status": "corrected",
+      "original_answer": "Partly. Dates and years (under a log-scale metric) show strong proportionality, with Pearson correlations of 0.97 and 0.99, and colours only weak support. Years on a linear scale fail, so the metric space must be chosen carefully and projected to low dimension.",
+      "reason": "The answer wrongly attributes the log-scale metric to dates, which the paper tests under the original circular metric, and overstates the projection requirement as 'must' when the paper says it 'tends to be necessary'."
+    }
+  ]
+}

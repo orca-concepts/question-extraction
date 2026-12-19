@@ -1,0 +1,88 @@
+{
+  "paper_doi": "arXiv:2609.35351",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Interference between learned features is usually treated as purely geometric overlap, which ignores how features co-activate and how the encoder produces the codes.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How do architectural constraints on sparse autoencoders (tied weights, normalization, bias, encoder gain, untied encoder) shape interference among co-active features in language-model activations?",
+      "answer": "Under local fixed-support assumptions, tied, normalized SAEs tend to reduce overlap among co-active features without globally orthogonalizing the dictionary. Adding bias, gain, or an untied encoder lets constructive cross-contributions remain.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "sparse autoencoders",
+        "Pythia-160M residual stream layer 8",
+        "TopK, JumpReLU, BatchTopK and Matryoshka families",
+        "local fixed-support theory"
+      ],
+      "evidence_anchor": "Sections 4 and 5; Figures 2-6; Propositions 4.1-4.3",
+      "suggested_open_questions": [
+        "How do architecture and optimization choices shape the concepts and interference that sparse autoencoders recover?",
+        "Is orthogonality among learned features the right target for concept extraction?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can interference between learned features in an additive representation be measured jointly from dictionary geometry and code statistics, separating constructive from destructive and frequent-weak from rare-strong interactions?",
+      "answer": "Yes. The expected pairwise cross-term factorizes into geometric overlap, co-activation frequency and conditional magnitude. Its positive and negative parts separate constructive from destructive interaction, and overlap that never co-activates contributes nothing.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "additive representations",
+        "sparse autoencoder dictionaries and codes"
+      ],
+      "evidence_anchor": "Section 3, Definition 3.1, Eqs. 3.2-3.6; Appendix D",
+      "suggested_open_questions": [
+        "How should interference and superposition in learned representations be measured?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the local orthogonalization tendency extend to larger active supports, minibatch training, adaptive optimizers and transitions between supports, beyond two active features with a single support-preserving gradient step?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Discussion and limitations"
+    },
+    {
+      "question": "How can splitting and absorption of features be identified when interference measured within one decomposition is not invariant to them?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Discussion and limitations"
+    },
+    {
+      "question": "Do effective interference patterns in learned dictionaries reflect interactions among the latent ground-truth concepts of the data?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Discussion and limitations"
+    },
+    {
+      "question": "How does the gap between per-input optimal codes and amortized encoder codes behave under distribution shift?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Discussion and limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How do architectural constraints on sparse autoencoders (tied weights, normalization, bias, encoder gain, untied encoder) shape interference among co-active features in language-model activations?",
+      "status": "corrected",
+      "original_answer": "Tied, normalized, bias-free sparse autoencoders selectively reduce overlap among co-active features without globally orthogonalizing the dictionary. Adding bias, gain or an untied encoder lets constructive cross-contributions remain, in Pythia-160M with similar patterns on MNIST and other language-model SAEs. Local theory and experiments support but do not uniquely identify mechanisms.",
+      "reason": "The answer states the orthogonalizing effect as general, but the paper derives it only under local fixed-support assumptions, reports it as a tendency, and measures realized interference falling from its peak rather than geometric overlap."
+    },
+    {
+      "question": "Can interference between learned features in an additive representation be measured jointly from dictionary geometry and code statistics, separating constructive from destructive and frequent-weak from rare-strong interactions?",
+      "status": "corrected",
+      "original_answer": "Yes. The expected pairwise cross-term of the reconstruction factorizes into geometric orientation, co-activation frequency and conditional magnitude. Its signed positive and negative parts separate constructive from destructive interference, and it can be nonzero even where cosine similarity is small and vice versa.",
+      "reason": "The paper does not claim interference can be nonzero where cosine similarity is small or that the reverse holds; its factorization instead implies zero contribution when overlap is zero or the pair never co-activates."
+    }
+  ]
+}

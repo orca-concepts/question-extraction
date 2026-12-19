@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2606.30609",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders trained at large dictionary sizes suffer from feature splitting and feature absorption, which undermine the reliability of latents, because per-sample sparsity objectives lack cross-sample consistency.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a cross-sample penalty on co-activation of directionally similar latents reduce feature splitting and absorption in sparse autoencoders for LLM activations without degrading reconstruction?",
+      "answer": "On Gemma-2-2B layer 12, adding the regularizer to Batch TopK SAEs gave the lowest absorption, splitting and composition among baselines that preserve reconstruction, with interpretability and disentanglement comparable to baselines. Only Matryoshka SAEs scored lower on absorption and splitting, but they lost reconstruction fidelity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "65,536-latent SAEs",
+        "OpenWebText",
+        "sparsity levels k 60-120"
+      ],
+      "evidence_anchor": "Sections 6.4-6.8, Figures 2 and 3",
+      "suggested_open_questions": [
+        "How can feature splitting and absorption in sparse autoencoders be mitigated?",
+        "How can sparse autoencoder latents be made more reliable and atomic?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do per-sample sparsity objectives (L1 and TopK) favor feature splitting and absorption, and does a cross-sample L2 norm penalty on redundant latent pairs reverse that preference?",
+      "answer": "In a two-latent model, L1 provably, and TopK only heuristically, favor splitting and absorption over orthogonal decomposition. A cross-sample L2 penalty reverses this preference under a condition that held in 88.1% of measured absorption pairs.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "two-latent idealized model",
+        "condition checked on 65,536-latent SAEs on Gemma-2-2B"
+      ],
+      "evidence_anchor": "Sections 3-4, Lemma 4.1, Appendix K",
+      "suggested_open_questions": [
+        "Why do sparse autoencoder training objectives produce feature splitting and absorption?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a cross-sample consistency regularizer improve feature structure across other base SAE architectures, models, layers and training datasets, and downstream causal intervention tasks?",
+      "answer": "It improved structural metrics without hurting reconstruction on TopK, OrtSAE and AbsTopK backbones, on Qwen3-8B and Llama-3-8B, at another layer, and with other training data. It also beat TopK, Batch TopK and OrtSAE on spurious correlation removal and targeted probe perturbation.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B, Qwen3-8B, Llama-3-8B",
+        "SAEBench downstream tasks"
+      ],
+      "evidence_anchor": "Sections 6.9, 7, 7.1, Appendices G, I, J",
+      "suggested_open_questions": [
+        "Do improved SAE feature structure and sparse dictionary quality transfer to downstream causal interpretability tasks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can an unconditional theoretical guarantee against feature splitting and absorption be established for cross-sample consistency regularization in sparse autoencoders?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 9 Limitations"
+    },
+    {
+      "question": "Does cross-sample consistency regularization scale to larger models and to architectures such as Mixture-of-Experts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 9 Limitations"
+    },
+    {
+      "question": "Does cross-sample consistency regularization suppress legitimate polysemanticity when distinct features have moderately aligned decoder directions?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 9 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a cross-sample penalty on co-activation of directionally similar latents reduce feature splitting and absorption in sparse autoencoders for LLM activations without degrading reconstruction?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do per-sample sparsity objectives (L1 and TopK) favor feature splitting and absorption, and does a cross-sample L2 norm penalty on redundant latent pairs reverse that preference?",
+      "status": "corrected",
+      "original_answer": "In a two-latent model, L1 and TopK provably favor splitting and absorption over orthogonal decomposition. A cross-sample L2 penalty reverses this under a condition that held in 88.1% of measured absorption pairs.",
+      "reason": "The paper proves the L1 case, but its TopK argument is a heuristic pressure argument rather than a proof, and the reversal holds only under the conditional Eq. 13."
+    },
+    {
+      "question": "Does a cross-sample consistency regularizer improve feature structure across other base SAE architectures, models, layers and training datasets, and downstream causal intervention tasks?",
+      "status": "faithful"
+    }
+  ]
+}

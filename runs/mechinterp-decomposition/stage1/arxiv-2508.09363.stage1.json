@@ -1,0 +1,115 @@
+{
+  "paper_doi": "arXiv:2508.09363",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders trained on broad data distributions leave linearly predictable reconstruction error and produce fragmented or absorbed latents, so the paper asks whether confining training to one domain fixes these limitations.",
+    "cites_seed_review": true
+  },
+  "questions": [
+    {
+      "question": "Does training sparse autoencoders on a single domain (medical text) improve reconstruction fidelity over broad-distribution sparse autoencoders of the same width and sparsity, on Gemma-2 layer-20 activations?",
+      "answer": "Yes. Medical-domain sparse autoencoders explained roughly 15-20% more variance and recovered more language-model loss than GemmaScope sparse autoencoders across widths and sparsities, on Gemma-2-2b and 9b. Cosine similarity improved too, and shrinkage was minimal for both.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2b and Gemma-2-9b",
+        "layer 20 residual stream",
+        "JumpReLU SAEs",
+        "medical QA text",
+        "compared with GemmaScope"
+      ],
+      "evidence_anchor": "Section 4.1, Figures 2-3, Appendices C, E, F",
+      "suggested_open_questions": [
+        "How does the training data distribution affect sparse autoencoder reconstruction quality?",
+        "How can sparse autoencoder reconstruction error be reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the latents of sparse autoencoders trained on medical text more interpretable, by automated interpretability scoring, than medicine-related latents of broad-distribution GemmaScope sparse autoencoders on Gemma-2-9b?",
+      "answer": "On Gemma-2-9b, domain-specific latents shown had high detection and fuzzing F1 scores and clinically meaningful concepts. Illustrative GemmaScope latents were mostly generic words or tokens, though some were medical.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-9b",
+        "32k and 65k latent widths",
+        "automated interpretability pipeline",
+        "medical text"
+      ],
+      "evidence_anchor": "Section 4.2, Tables 2-3, Figure 4",
+      "suggested_open_questions": [
+        "How interpretable are the features learned by sparse autoencoders, and how should this be evaluated?",
+        "Do domain-specific sparse autoencoders yield more specific and less fragmented features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does restricting sparse autoencoder training to a medical domain reduce the linearly predictable part of reconstruction error (dark matter) in Gemma-2-9b layer-20 activations?",
+      "answer": "Domain-specific SAEs had lower error-norm predictability and an error-vector linear predictability that was not substantially inflated, leaving a more nonlinear residual. This was consistent across widths and sparsities, on Gemma-2-9b only.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-9b",
+        "layer 20",
+        "medical text",
+        "multiple widths and sparsities",
+        "compared with GemmaScope"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 5",
+      "suggested_open_questions": [
+        "What is the nature of the reconstruction error that sparse autoencoders leave behind, and how much is linear structure they failed to learn?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does training domain-specific sparse autoencoders on a much larger medical corpus (billions of tokens, including textbooks and preprints) improve feature granularity and robustness?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6.1 Future Work"
+    },
+    {
+      "question": "Do alternative sparse autoencoder training objectives, such as minimising description length rather than enforcing sparsity, yield more interpretable latent decompositions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.1 Future Work"
+    },
+    {
+      "question": "Does domain-specific sparse autoencoder training also help in other modalities or in crosscoders?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6.1 Future Work"
+    },
+    {
+      "question": "Do latents from domain-specific sparse autoencoders improve downstream uses such as constructing causal sparse feature circuits?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.1 Future Work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training sparse autoencoders on a single domain (medical text) improve reconstruction fidelity over broad-distribution sparse autoencoders of the same width and sparsity, on Gemma-2 layer-20 activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are the latents of sparse autoencoders trained on medical text more interpretable, by automated interpretability scoring, than medicine-related latents of broad-distribution GemmaScope sparse autoencoders on Gemma-2-9b?",
+      "status": "corrected",
+      "original_answer": "Domain-specific latents mostly matched clinically meaningful concepts with high detection and fuzzing F1 scores. GemmaScope latents relevant to medicine more often tracked generic words or tokens, and the comparison covered two Gemma-2-9b widths.",
+      "reason": "The paper gives only illustrative examples and no counts, so 'mostly matched' and 'more often' overstate the comparison, and the evaluation is on Gemma-2-9b only."
+    },
+    {
+      "question": "Does restricting sparse autoencoder training to a medical domain reduce the linearly predictable part of reconstruction error (dark matter) in Gemma-2-9b layer-20 activations?",
+      "status": "corrected",
+      "original_answer": "Yes. Domain-specific sparse autoencoders had lower linear predictability of both error norm and error vector than GemmaScope ones, leaving a smaller residual that was more purely nonlinear. This was consistent across widths and sparsities, on Gemma-2-9b only.",
+      "reason": "The paper says the error-vector R² is 'not substantially inflated' rather than clearly lower, so the answer overstates that part of the result."
+    }
+  ]
+}

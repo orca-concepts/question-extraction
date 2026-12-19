@@ -1,0 +1,96 @@
+{
+  "paper_doi": "arXiv:2601.05679",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Contrastively selected SAE 'reasoning features' may reflect lexical or stylistic confounds rather than internal reasoning computations, so it is unclear whether SAEs identify genuine reasoning features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do contrastively selected sparse autoencoder features for reasoning in LLMs survive causal token injection and LLM-guided counterexample tests as genuine reasoning features?",
+      "answer": "Mostly not: 45%–90% of candidates activate after injecting a few associated tokens into non-reasoning text. Of 248 remaining context-dependent features, none passed LLM-guided falsification, which found activating non-reasoning text and non-activating paraphrases of reasoning traces. Scope: the contrastive pipeline and models studied.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-3 4B and 12B, DeepSeek-R1-Distill-Llama-8B",
+        "22 configurations over layers and two reasoning datasets",
+        "top 100 features by Cohen's d"
+      ],
+      "evidence_anchor": "Sections 5.2-5.4, Tables 1-4, Figure 4",
+      "suggested_open_questions": [
+        "Do SAE features capture high-level behaviors such as reasoning rather than surface correlates?",
+        "How reliably can SAE feature interpretations be validated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparsity-regularized decoding preferentially retain a stable low-dimensional cue while suppressing high-dimensional variation within a behavior, in an idealized sparse coding model?",
+      "answer": "In a stylized Gaussian model with a perfect dictionary, an upper bound on the expected recovered energy of the high-dimensional component decays exponentially with its dimension at fixed sparsity, while the cue coordinate is comparatively easy to retain. The model is simplified and motivational.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "stylized model with L1 penalty and Top-K variant",
+        "idealized decoding rather than full SAE training"
+      ],
+      "evidence_anchor": "Section 3, Theorem 3.1, Appendix B",
+      "suggested_open_questions": [
+        "Why do SAEs favor token-level correlates over distributed high-level structure?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering on top contrastively selected SAE reasoning features improve reasoning benchmark accuracy in Gemma-3-12B-Instruct?",
+      "answer": "No improvement was seen: with three features at one layer and strength 2, accuracy on AIME and GPQA was unchanged or lower. This is a small supplementary study, and the authors note steering is an unreliable indicator of reasoning.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "Gemma-3-12B-Instruct layer 22",
+        "three features",
+        "AIME and GPQA one-shot"
+      ],
+      "evidence_anchor": "Section 5.5, Table 5",
+      "suggested_open_questions": [
+        "Can steering SAE features causally modulate reasoning behavior in LLMs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does reasoning-relevant information reside in non-monosemantic SAE features that mix cue-like patterns with reasoning aspects?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7 Limitations"
+    },
+    {
+      "question": "Is reasoning-relevant information distributed across many SAE features or represented nonlinearly in ways that resist single-feature attribution?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do contrastively selected sparse autoencoder features for reasoning in LLMs survive causal token injection and LLM-guided counterexample tests as genuine reasoning features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparsity-regularized decoding preferentially retain a stable low-dimensional cue while suppressing high-dimensional variation within a behavior, in an idealized sparse coding model?",
+      "status": "corrected",
+      "original_answer": "In a stylized Gaussian model with a perfect dictionary, the expected recovered energy of the high-dimensional component decays exponentially with its dimension at fixed sparsity, while the cue coordinate is comparatively easy to retain. The model is simplified and motivational.",
+      "reason": "Theorem 3.1 gives an upper bound on the expected energy, not an exact exponential decay, so the answer needs that hedge."
+    },
+    {
+      "question": "Does steering on top contrastively selected SAE reasoning features improve reasoning benchmark accuracy in Gemma-3-12B-Instruct?",
+      "status": "faithful"
+    }
+  ]
+}

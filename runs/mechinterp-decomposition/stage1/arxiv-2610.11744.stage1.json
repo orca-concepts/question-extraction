@@ -1,0 +1,198 @@
+{
+  "paper_doi": "arXiv:2610.11744",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The paper asks how many dimensions a superposed representation needs so that a whole family of Boolean gates can be read from the same stored vector.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How many dimensions does a single threshold layer on a Gaussian random dictionary need to compute Boolean gates on sparse random inputs, under a vanishing expected error count versus all outputs correct with high probability?",
+      "answer": "Sharp first-order thresholds are derived for conjunction, disjunction and majority. Requiring a vanishing expected error count can need more dimensions than requiring every output correct, because shared reads let rare draws cause many simultaneous errors. For pairwise conjunction the gap is up to a factor of two.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "single threshold layer",
+        "Gaussian random dictionary",
+        "uniform sparse Boolean inputs",
+        "all feature tuples"
+      ],
+      "evidence_anchor": "Sections 3-6 (Theorems 4.1, 4.2, 5.1, 5.4, 6.1; Corollaries 5.5, 6.2); Table 1; Section 9 simulations",
+      "suggested_open_questions": [
+        "How much dimension does computation in superposition require?",
+        "How do error criteria change capacity limits of superposed representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does computing a Boolean conjunction directly from a superposed random code need more dimensions than recovering every individual feature from the same code, with the same dictionary, input law and error criterion?",
+      "answer": "Yes, for a single threshold layer with a common bias. Direct r-way conjunction needs between 1 and r² times the dimension that threshold-probe feature recovery needs, depending on the dictionary size ratio β.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "Gaussian random dictionary",
+        "single threshold layer",
+        "sparse binary inputs"
+      ],
+      "evidence_anchor": "Section 6, Corollary 6.3 and following discussion",
+      "suggested_open_questions": [
+        "How does computation in superposition compare with feature recovery from superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the probability that all pairwise conjunction outputs are correct behave near the dimension threshold for a threshold layer on a Gaussian dictionary with sparse binary inputs?",
+      "answer": "The success probability follows explicit limiting profiles built from Gumbel and Poisson extreme-value variables, for both the midpoint and optimized biases. These profiles agree with exact simulations. The window is narrower with the optimized bias.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "pairwise conjunction",
+        "universal family of gates",
+        "Gaussian dictionary"
+      ],
+      "evidence_anchor": "Section 7, Theorem 7.1; Figure 2; Section 9",
+      "suggested_open_questions": [
+        "What is the finite-size behaviour of reliability transitions in superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How many dimensions are needed for midpoint-bias pairwise conjunction to be correct on every support of size k, when the support may be chosen adversarially depending on the dictionary?",
+      "answer": "With midpoint bias 3/2 and log k = o(log m), order k² log m dimensions are necessary and sufficient, up to absolute constants, for correctness on every support of size k.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "Gaussian dictionary",
+        "worst-case supports",
+        "log k = o(log m)"
+      ],
+      "evidence_anchor": "Section 8.1, Proposition 8.1",
+      "suggested_open_questions": [
+        "How do worst-case and random supports differ in the dimension needed for computation in superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the leading exponent of the one-gate error probability for midpoint pairwise conjunction hold for non-Gaussian dictionary entries?",
+      "answer": "Yes for independent centered, unit-variance sub-Gaussian entries: the leading exponent of the error probability matches the Gaussian case. The expected error count then vanishes once dimension exceeds roughly 16 k log(km). The reliability law is not shown to be universal.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sub-Gaussian i.i.d. entries",
+        "midpoint pairwise conjunction",
+        "expected error count"
+      ],
+      "evidence_anchor": "Section 8.2, Theorem 8.2",
+      "suggested_open_questions": [
+        "How sensitive are superposition computation thresholds to the dictionary distribution?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is a random linear dictionary the reason pairwise conjunctions over sparse features need on the order of k log m dimensions, or can unrestricted nonlinear encodings do better?",
+      "answer": "Yes. Without the linear dictionary, order k dimensions suffice for all pairwise conjunctions, via a polynomial-coefficient code with large coefficients and small normalized margins. In the skewed regime order k is also necessary for polynomially many threshold units.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "pairwise conjunction",
+        "unrestricted encodings",
+        "skewed regime of large m"
+      ],
+      "evidence_anchor": "Section 8.3, Propositions H.6 and H.7",
+      "suggested_open_questions": [
+        "How does the encoding class affect the dimension needed for computation in superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the success probability and expected error count of a threshold layer on a Gaussian dictionary be sampled exactly at extremely large dictionary sizes without constructing the dictionary?",
+      "answer": "Yes. The exact conditional law of the reads allows sampling a network from a few order statistics, at cost of order k log k per draw independent of dictionary size and dimension, enabling simulations at m up to k to the 64.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gaussian dictionary",
+        "sparse binary inputs"
+      ],
+      "evidence_anchor": "Section 3 (Theorem 3.1); Section 9",
+      "suggested_open_questions": [
+        "How can superposition computation be simulated at realistic scales?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can gate-local readout probes adapted to their own Gram matrices need fewer dimensions for all-outputs-correct reliability than a single shared readout representation?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 after Theorem 5.4; Section 10"
+    },
+    {
+      "question": "What are the sharp supremum constants for reliability of structured gate families, such as those with partially shared inputs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 10"
+    },
+    {
+      "question": "Does the reliability threshold for threshold gates hold for non-Gaussian, correlated or learned dictionaries?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8.2; Section 10"
+    },
+    {
+      "question": "Can a box-geometry reliability law be established for multilayer circuits, accounting for dependence created by earlier writes?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 10"
+    },
+    {
+      "question": "What extreme order statistics would be needed to derive a critical-window law for general Boolean gates beyond pairwise conjunction?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 10"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How many dimensions does a single threshold layer on a Gaussian random dictionary need to compute Boolean gates on sparse random inputs, under a vanishing expected error count versus all outputs correct with high probability?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does computing a Boolean conjunction directly from a superposed random code need more dimensions than recovering every individual feature from the same code, with the same dictionary, input law and error criterion?",
+      "status": "corrected",
+      "original_answer": "Yes, for a single threshold layer with a common bias. Direct r-way conjunction needs a factor between 1 and r squared more dimensions than feature recovery, depending on dictionary size. Other decoders such as the Lasso need different amounts.",
+      "reason": "The paper's ratio ((2r-1+β)/(1+β))² is specific to threshold-probe recovery followed by conjunction, and the comparison is not made for other decoders such as the Lasso."
+    },
+    {
+      "question": "How does the probability that all pairwise conjunction outputs are correct behave near the dimension threshold for a threshold layer on a Gaussian dictionary with sparse binary inputs?",
+      "status": "faithful"
+    },
+    {
+      "question": "How many dimensions are needed for midpoint-bias pairwise conjunction to be correct on every support of size k, when the support may be chosen adversarially depending on the dictionary?",
+      "status": "corrected",
+      "original_answer": "Order k squared times log m dimensions are necessary and sufficient, up to absolute constants. This is much larger than for random supports, because an adversary can align k-1 columns with a probe.",
+      "reason": "Proposition 8.1 holds only under the regime log k = o(log m) with canonical probes at bias 3/2, and the necessity direction needs d → ∞, which the answer omits."
+    },
+    {
+      "question": "Does the leading exponent of the one-gate error probability for midpoint pairwise conjunction hold for non-Gaussian dictionary entries?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is a random linear dictionary the reason pairwise conjunctions over sparse features need on the order of k log m dimensions, or can unrestricted nonlinear encodings do better?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the success probability and expected error count of a threshold layer on a Gaussian dictionary be sampled exactly at extremely large dictionary sizes without constructing the dictionary?",
+      "status": "faithful"
+    }
+  ]
+}

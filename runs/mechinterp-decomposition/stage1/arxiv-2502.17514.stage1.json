@@ -1,0 +1,135 @@
+{
+  "paper_doi": "arXiv:2502.17514",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Multimodal LLMs are hard to interpret and their alignment is unstable and sensitive to low-quality data, so bottom-up interpretability methods are needed that can directly improve the alignment process.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can data filtering based on cross-modal sparse autoencoder features improve multimodal LLM preference alignment (DPO) with less data than training on the full dataset, without extra models?",
+      "answer": "Largely yes: on LLaVA-NeXT-7B, cross-modal-weighted filtering reached about 108% of full-data performance with 20% of the data, beating random selection at most ratios. Other models and datasets showed gains, but these were smaller or mainly at moderate ratios.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-NeXT-7B, LLaVA-NeXT-13B and Chameleon-7B",
+        "Align-Anything, MMInstruct and RLAIF-V datasets",
+        "DPO, LLaVA-Bench evaluation"
+      ],
+      "evidence_anchor": "Section 4.2, 4.4; Figures 8-9; Tables 2-3",
+      "suggested_open_questions": [
+        "How can interpretability methods be applied to improve model alignment and data selection?",
+        "How can training data quality be assessed for multimodal models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders trained on multimodal data reconstruct multimodal LLM activations better than text-trained sparse autoencoders, and transfer to the base text-only LLM?",
+      "answer": "Trained on multimodal LLM activations, the multimodal autoencoders gave lower reconstruction loss than text-trained ones across LLaVA-NeXT, Chameleon and Anole, and also on the base LLM. Sparsity (L0) results were mixed across models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-NeXT-7B/13B, Chameleon-7B, Anole-7B, Mistral-7B",
+        "Pile and Obelics datasets"
+      ],
+      "evidence_anchor": "Section 3.1; Table 1; Figures 4-5",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be extended to interpret multimodal models?",
+        "Do sparse autoencoders transfer between base and fine-tuned models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the average cross-modal feature similarity of a multimodal LLM's sparse autoencoder features correlate with the model's multimodal benchmark performance after alignment training?",
+      "answer": "A positive linear correlation (coefficient about 0.84) was found between average cross-modal similarity of features and LLaVA-Bench performance across models fine-tuned on differently filtered data from LLaVA-NeXT-7B.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "LLaVA-NeXT-7B",
+        "Align-Anything filtered subsets"
+      ],
+      "evidence_anchor": "Section 4.3; Figure 10",
+      "suggested_open_questions": [
+        "How do internal features relate to multimodal model capability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder feature activation counts and cross-modal scores identify the key image patches for classification in a multimodal LLM on ImageNet?",
+      "answer": "Filtering patches by feature-based scores kept accuracy near full-image levels at 75% and 50% patches, and about 70% at 25% for most metrics, well above random patch retention.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ImageNet classification",
+        "LLaVA-NeXT-7B"
+      ],
+      "evidence_anchor": "Section 3.2; Figures 6-7",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features capture semantically important content in images?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does a sparse-autoencoder-based multimodal data filter compare with an instruction-following-difficulty filter adapted to multimodal LLMs?",
+      "answer": "The feature-based filter reached generally similar performance, with a slightly lower peak than the adapted instruction-following-difficulty metric, but needed no additional trained model.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "multimodal LLM alignment data filtering"
+      ],
+      "evidence_anchor": "Section 4.4; Figure 11",
+      "suggested_open_questions": [
+        "How can training data quality be assessed for multimodal models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What is the mathematical relationship between image-text similarity metrics, cross-modal co-occurring features and model performance?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitation"
+    },
+    {
+      "question": "Do multimodal sparse autoencoders work effectively on other modalities such as audio, video and embodied AI systems?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Limitation"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can data filtering based on cross-modal sparse autoencoder features improve multimodal LLM preference alignment (DPO) with less data than training on the full dataset, without extra models?",
+      "status": "corrected",
+      "original_answer": "Yes. Cross-modal-weighted feature filtering beat random selection at essentially all data ratios, e.g. about 108% of full-data performance with 20% of the data on LLaVA-NeXT-7B. Gains held for Chameleon-7B, LLaVA-NeXT-13B and three datasets.",
+      "reason": "The 108%-with-20% result is for one model setting, and the paper says differences were minimal at small data proportions for Chameleon-7B and that gains were concentrated in the mid-range for other settings, so the unqualified 'Yes' overstates them."
+    },
+    {
+      "question": "Can sparse autoencoders trained on multimodal data reconstruct multimodal LLM activations better than text-trained sparse autoencoders, and transfer to the base text-only LLM?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the average cross-modal feature similarity of a multimodal LLM's sparse autoencoder features correlate with the model's multimodal benchmark performance after alignment training?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder feature activation counts and cross-modal scores identify the key image patches for classification in a multimodal LLM on ImageNet?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does a sparse-autoencoder-based multimodal data filter compare with an instruction-following-difficulty filter adapted to multimodal LLMs?",
+      "status": "faithful"
+    }
+  ]
+}

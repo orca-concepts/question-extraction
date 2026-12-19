@@ -1,0 +1,118 @@
+{
+  "paper_doi": "arXiv:2501.17148",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "There is no large-scale benchmark that directly compares representation-based steering and concept detection methods, such as SAEs, against prompting and finetuning baselines.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How do sparse autoencoders and other representation-based steering methods compare with prompting and finetuning at steering long-form outputs of Gemma-2 2B and 9B models toward open-vocabulary concepts?",
+      "answer": "Prompting performed best, followed by finetuning; among representation methods only rank-1 representation finetuning was competitive, and difference-in-means beat SAEs. SAEs and most supervised vector methods lagged far behind. Better SAE feature selection did not improve steering.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B-it and Gemma-2-9B-it",
+        "500 concepts",
+        "two layers per model",
+        "LLM-judge scoring"
+      ],
+      "evidence_anchor": "Section 5.2, Tables 2-3, Figure 4",
+      "suggested_open_questions": [
+        "Are SAE-based interventions an effective way to steer language models compared with simple baselines?",
+        "Can representation-based steering match prompting and finetuning?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which methods best detect open-vocabulary concepts in Gemma-2 2B and 9B representations, and are SAEs competitive with supervised linear methods?",
+      "answer": "Difference-in-means, linear probes and rank-1 representation finetuning performed best by AUROC with no significant differences, ahead of prompting. SAEs were significantly outperformed by five supervised methods on balanced data, and still performed poorly under class imbalance.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B-it and Gemma-2-9B-it",
+        "500 concepts",
+        "synthetic labelled data",
+        "balanced and 1% positive settings"
+      ],
+      "evidence_anchor": "Section 5.1, Table 1, Figure 3",
+      "suggested_open_questions": [
+        "Do SAE features reliably detect the concepts they are labelled with?",
+        "How do unsupervised dictionary features compare to supervised probes for concept detection?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a weakly supervised rank-1 representation method trained jointly on a detection and a steering objective be competitive for both concept detection and steering in Gemma-2 models?",
+      "answer": "The jointly trained method matched the best detection methods and was the only representation-based method competitive with prompting and finetuning in steering, with Pareto-optimal concept-versus-instruction tradeoffs. It lagged prompting on the larger 9B model.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B-it and Gemma-2-9B-it",
+        "500 concepts",
+        "small synthetic training sets"
+      ],
+      "evidence_anchor": "Section 4 (ReFT-r1), Tables 1-3, Figure 4",
+      "suggested_open_questions": [
+        "How can representation-based steering methods be improved to close the gap with prompting?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a benchmark built from LLM-generated synthetic data evaluate concept detection and steering methods at SAE scale for arbitrary natural-language concept descriptions?",
+      "answer": "Generates synthetic training data and evaluation data (hard negatives only in evaluation) from concept descriptions at low cost; steering is scored by an LLM judge. Run on 500 concepts; datasets released for about 16,000 GemmaScope concepts, with dictionaries trained only for top methods.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2 2B and 9B",
+        "GemmaScope concept lists",
+        "synthetic data from gpt-4o-mini"
+      ],
+      "evidence_anchor": "Sections 3-4.1, Figure 2",
+      "suggested_open_questions": [
+        "How can steering and interpretability methods be evaluated at scale without ground-truth features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the performance of SAEs on concept detection and steering improve when better feature-labelling methods produce less shallow concept descriptions?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, SAE concept label quality"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How do sparse autoencoders and other representation-based steering methods compare with prompting and finetuning at steering long-form outputs of Gemma-2 2B and 9B models toward open-vocabulary concepts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which methods best detect open-vocabulary concepts in Gemma-2 2B and 9B representations, and are SAEs competitive with supervised linear methods?",
+      "status": "corrected",
+      "original_answer": "Difference-in-means, linear probes and rank-1 representation finetuning performed best by AUROC with no significant differences, ahead of prompting. SAEs were significantly outperformed by five supervised methods, including under class imbalance.",
+      "reason": "The paper reports the significant SAE gap only for the balanced AUROC setting; under class imbalance it says only that SAEs perform poorly and the method ordering is largely unchanged."
+    },
+    {
+      "question": "Can a weakly supervised rank-1 representation method trained jointly on a detection and a steering objective be competitive for both concept detection and steering in Gemma-2 models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a benchmark built from LLM-generated synthetic data evaluate concept detection and steering methods at SAE scale for arbitrary natural-language concept descriptions?",
+      "status": "corrected",
+      "original_answer": "The benchmark generates training and evaluation data, including hard negatives, from concept descriptions at low cost and scores steering with an LLM judge. It was used on 500 concepts and released for about 16,000 GemmaScope concepts, with trained feature dictionaries.",
+      "reason": "Hard negatives are used only in the evaluation set, and dictionaries were trained and released only for the best-performing methods from the 500-concept experiments."
+    }
+  ]
+}

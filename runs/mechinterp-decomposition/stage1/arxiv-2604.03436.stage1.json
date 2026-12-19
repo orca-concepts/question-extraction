@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2604.03436",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "SAE latents often blend distinct representational subspaces, which undermines safety-relevant uses such as steering and alignment detection that need atomic latents.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does jointly training a small meta SAE with a decomposability penalty on a primary SAE's decoder make latents more atomic, as measured by co-occurrence and automated interpretability, in GPT-2 large layer 20?",
+      "answer": "At the selected setting, mean pairwise co-occurrence fell 7.5% and fuzzing scores rose 7.6% versus an identical solo SAE, with 0.6 points extra cross-entropy overhead. A control without the penalty showed no effect, and alternative explanations were checked.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 large",
+        "layer 20 residual stream",
+        "BatchTopK SAE",
+        "20,480 latents",
+        "FineWeb"
+      ],
+      "evidence_anchor": "Sections 5.1-5.3, 7.1, Table 1, Figures 1-2",
+      "suggested_open_questions": [
+        "How can SAE training be modified to produce more atomic, monosemantic latents?",
+        "How can feature splitting and absorption in SAEs be reduced?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do SAE latents that fire on polysemantic words split into semantically distinct sub-latents under joint meta-SAE training with a decomposability penalty, in GPT-2 large and Gemma 2 9B?",
+      "answer": "Qualitative case studies show solo latents for 'too' and 'let' in GPT-2 large, and 'cookies' and 'flash' in Gemma 2 9B, each split into joint latents for distinct senses. These are hand-picked examples, not a systematic evaluation.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 large",
+        "Gemma 2 9B",
+        "qualitative case studies"
+      ],
+      "evidence_anchor": "Section 5.4, Section 6 qualitative examples, Tables 2-5",
+      "suggested_open_questions": [
+        "How can polysemantic SAE latents be identified and resolved into distinct features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does joint meta-SAE training with a decomposability penalty improve automated interpretability scores in a larger model, Gemma 2 9B at layer 23, using the hyperparameters chosen on GPT-2 large?",
+      "answer": "Only directional evidence: the GPT-2 large best setting was the only Gemma configuration with clearly positive fuzzing gain (+8.6%). The co-occurrence scan was underpowered and mixed, and the SAEs were not fully converged.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma 2 9B",
+        "layer 23",
+        "65,536 latents",
+        "not fully converged SAEs"
+      ],
+      "evidence_anchor": "Section 6",
+      "suggested_open_questions": [
+        "Do SAE training improvements for interpretability transfer across model scales?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does the size of the meta dictionary relative to the primary dictionary affect the compression pressure and the atomicity gains of the decomposability penalty?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.2, Meta dictionary size"
+    },
+    {
+      "question": "How do atomicity gains from penalizing decomposable decoder directions vary with layer depth, architecture and model scale?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7.2, Scope"
+    },
+    {
+      "question": "Do the default penalty strength and bandwidth values found on two models remain good at additional model scales?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7.2, Hyperparameters"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does jointly training a small meta SAE with a decomposability penalty on a primary SAE's decoder make latents more atomic, as measured by co-occurrence and automated interpretability, in GPT-2 large layer 20?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do SAE latents that fire on polysemantic words split into semantically distinct sub-latents under joint meta-SAE training with a decomposability penalty, in GPT-2 large and Gemma 2 9B?",
+      "status": "corrected",
+      "original_answer": "Case studies show single solo latents for words like 'too', 'let', 'cookies' and 'flash' divided into several joint latents, each with a distinct sense. These are hand-picked examples, not a systematic evaluation.",
+      "reason": "For 'flash' the paper splits out only one joint latent for the Adobe Flash sense, not several, and the examples come from two different models."
+    },
+    {
+      "question": "Does joint meta-SAE training with a decomposability penalty improve automated interpretability scores in a larger model, Gemma 2 9B at layer 23, using the hyperparameters chosen on GPT-2 large?",
+      "status": "faithful"
+    }
+  ]
+}

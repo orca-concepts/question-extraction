@@ -1,0 +1,97 @@
+{
+  "paper_doi": "arXiv:2501.16615",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Researchers hope sparse autoencoders can uncover the unique, true set of features a model uses, and the paper tests this presupposition by measuring how much learned features depend on the random seed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders trained on the same model, layer and data, differing only in random initialization seed, learn the same features?",
+      "answer": "No. Only about 42% of latents were shared in a 32K-latent Pythia 160M SAE pair and about 30% in a 131K-latent Llama 3 8B SAE. Overlap fell as dictionary size grew, and TopK SAEs were less stable than ReLU/L1 SAEs.",
+      "central": true,
+      "answer_type": "dispute",
+      "disputes": "Earlier work (Braun et al., 2024 and an anonymous 2024 paper) found that over 90% of latents were shared between GPT2 ReLU SAEs trained with different seeds.",
+      "scope": [
+        "Pythia 160M, GPT2, SmolLM, Llama 3 8B",
+        "MLP and residual stream SAEs",
+        "TopK, Gated and ReLU architectures",
+        "Pile and a second dataset"
+      ],
+      "evidence_anchor": "Sections 3, 4 and 6; Figures 1, 2, 4, 5",
+      "suggested_open_questions": [
+        "Do sparse autoencoders recover a unique, universal set of features used by a model?",
+        "How stable are sparse autoencoder features across training runs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are sparse autoencoder latents that have no close counterpart in SAEs trained with other seeds less interpretable than latents shared across seeds?",
+      "answer": "Shared latents have higher automated explanation scores on average, but many seed-specific latents still score highly. Individual training runs therefore likely miss some interpretable features.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "32K-latent TopK SAE on Pythia 160M MLP layer 6",
+        "two seeds",
+        "automated detection scoring"
+      ],
+      "evidence_anchor": "Section 5; Figure 6; Table 1",
+      "suggested_open_questions": [
+        "How can the interpretability of sparse autoencoder features be evaluated?",
+        "Do individual sparse autoencoders miss interpretable features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can features from independently trained sparse autoencoders be compared by optimal one-to-one matching with the Hungarian algorithm on encoder and decoder cosine similarity?",
+      "answer": "Yes. The matching separates high-similarity shared latents from low-similarity orphan latents, and gives results close to the simpler maximum-cosine-similarity measure.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Pythia 160M MLP SAEs",
+        "decoder and encoder cosine similarity"
+      ],
+      "evidence_anchor": "Section 3; Figures 1, A1, A2, A3",
+      "suggested_open_questions": [
+        "How can features learned by different sparse autoencoders be compared?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why do independently trained sparse autoencoders overlap less than expected, given that the loss has many local optima?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Would an absorption metric tuned for MLP-layer sparse autoencoders detect feature absorption that explains seed dependence?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders trained on the same model, layer and data, differing only in random initialization seed, learn the same features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are sparse autoencoder latents that have no close counterpart in SAEs trained with other seeds less interpretable than latents shared across seeds?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can features from independently trained sparse autoencoders be compared by optimal one-to-one matching with the Hungarian algorithm on encoder and decoder cosine similarity?",
+      "status": "faithful"
+    }
+  ]
+}

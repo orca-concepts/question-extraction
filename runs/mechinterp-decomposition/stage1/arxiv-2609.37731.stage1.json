@@ -1,0 +1,115 @@
+{
+  "paper_doi": "arXiv:2609.37731",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing interpretability methods study activation space and parameter space separately, and unsupervised parameter decomposition methods are neither grounded in activation features nor scalable to large pretrained models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can jointly learning sparse activation features and weight components, with a local reconstruction loss at the target matrix, yield interpretable, diverse, causally editable parameter decompositions in pretrained LLMs?",
+      "answer": "On one weight matrix each in GPT-2 small, Gemma-2-2B and Qwen-3-8B, the joint method gave higher interpretability, lower component overlap and more localized weight edits than a prior parameter decomposition baseline, which was near chance on the larger models.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "Gemma-2-2B",
+        "Qwen-3-8B",
+        "one weight matrix per model",
+        "2B training tokens"
+      ],
+      "evidence_anchor": "Sections 4.1-4.2, Tables 1-3",
+      "suggested_open_questions": [
+        "How can parameter decomposition be scaled to large pretrained models?",
+        "How can model weights be decomposed into interpretable mechanisms grounded in activation features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding a local reconstruction loss at the analyzed weight matrix improve the interpretability of an existing parameter decomposition method trained with final-output constraints?",
+      "answer": "Adding the local loss raised the baseline's interpretability on all three models, and its diversity on GPT-2 and Gemma but not Qwen-3-8B. Effects on weight editing and meaning alignment were mixed, and the baseline stayed weaker than the full method.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 small",
+        "Gemma-2-2B",
+        "Qwen-3-8B"
+      ],
+      "evidence_anchor": "Section 4.3, Tables 1-3",
+      "suggested_open_questions": [
+        "What training signals make parameter decomposition work in deeper models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can read–write interactions between learned weight components recover parameter-level mechanisms of the indirect object identification circuit in GPT-2 small without circuit labels?",
+      "answer": "Components matching induction, duplicate-token detection and S-inhibition were recovered, with interactions linking upstream heads to S-inhibition and name-mover heads. Removing a query–key component pair suppressed S-inhibition attention. Some mechanisms were not isolated at fine granularity.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 small",
+        "indirect object identification circuit",
+        "model-wide decomposition"
+      ],
+      "evidence_anchor": "Section 5.1, Figures 1-2, Appendix G",
+      "suggested_open_questions": [
+        "How can circuits be identified at the level of model parameters?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can interactions between weight components and activation features trace how semantic information is read, transformed and written through MLP weights in GPT-2 small?",
+      "answer": "In a layer-7 MLP, a component reading news-organization features interacted strongly with an output component writing broader news-related features. This is shown as a qualitative example of a localized semantic transformation.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 small",
+        "layer-7 MLP",
+        "qualitative case study"
+      ],
+      "evidence_anchor": "Section 5.2, Figure 3",
+      "suggested_open_questions": [
+        "How do model weights transform semantic information between activation features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can jointly decomposing activations and parameters support identifying what changed in a fine-tuned model's mechanisms compared with its base model?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.3, Implication"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can jointly learning sparse activation features and weight components, with a local reconstruction loss at the target matrix, yield interpretable, diverse, causally editable parameter decompositions in pretrained LLMs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding a local reconstruction loss at the analyzed weight matrix improve the interpretability of an existing parameter decomposition method trained with final-output constraints?",
+      "status": "corrected",
+      "original_answer": "Adding the local loss improved the baseline's interpretability and diversity on all three models. Effects on weight-edit localization and meaning alignment were mixed, and the baseline stayed weaker than the full method.",
+      "reason": "The paper claims diversity improved on all three models, but its Table 1 shows higher component overlap for the Qwen-3-8B baseline with the local loss added."
+    },
+    {
+      "question": "Can read–write interactions between learned weight components recover parameter-level mechanisms of the indirect object identification circuit in GPT-2 small without circuit labels?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can interactions between weight components and activation features trace how semantic information is read, transformed and written through MLP weights in GPT-2 small?",
+      "status": "faithful"
+    }
+  ]
+}

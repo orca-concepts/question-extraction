@@ -1,0 +1,168 @@
+{
+  "paper_doi": "arXiv:2606.14990",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Current sparse autoencoders hard-code a fixed encoder nonlinearity (ReLU, JumpReLU, TopK), which builds in a particular sparsity mechanism and can distort the reconstruction-versus-sparsity trade-off.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does replacing the fixed encoder activation of a pretrained sparse autoencoder with a trainable rational function and fine-tuning improve reconstruction fidelity at matched L0 sparsity on language-model residual streams?",
+      "answer": "Yes. Across GPT-2 small, Pythia-160m and Gemma-2-2B and ReLU, JumpReLU and TopK teachers, reconstruction error fell in most settings, with large gains for ReLU, modest ones for gated teachers, and a few small increases. Cross-entropy degradation also generally improved.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small, Pythia-160m, Gemma-2-2B residual stream",
+        "ReLU, JumpReLU and TopK teacher SAEs",
+        "dictionaries up to 65k latents"
+      ],
+      "evidence_anchor": "Section 5 Main results, Table 1, Tables 6-7, Figures 1-2",
+      "suggested_open_questions": [
+        "How can sparse autoencoders achieve a better reconstruction-sparsity trade-off?",
+        "Which SAE architectures best balance sparsity and reconstruction fidelity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a trainable rational-function encoder activation be proven to match ReLU SAEs and to improve reconstruction over JumpReLU and TopK SAEs at the same expected sparsity?",
+      "answer": "Yes, under stated assumptions: the rational SAE is never worse than ReLU, and it gains order-k reconstruction over JumpReLU with per-feature thresholds and over TopK only for large k relative to a square-root-of-k cost.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "matched expected L0",
+        "same decoder and latent width",
+        "stated stability and calibration assumptions"
+      ],
+      "evidence_anchor": "Section 3 Theorems 1-2, Appendices A.1-A.3",
+      "suggested_open_questions": [
+        "What theoretical guarantees can be given on SAE activation function choice and reconstruction?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the reconstruction gain from a trainable rational encoder activation come from the trainable activation itself rather than from extra fine-tuning, in Pythia-160m sparse autoencoders?",
+      "answer": "For ReLU teachers, most of the gain (about 93% of the reconstruction gain) comes from the trainable activation, not fine-tuning alone. For JumpReLU and TopK teachers, the contribution beyond reproducing the gate is modest.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160m layer 8",
+        "dictionary size 4096",
+        "frozen-rational control"
+      ],
+      "evidence_anchor": "Section 5 Isolating the rational activation, Table 2",
+      "suggested_open_questions": [
+        "Which components of improved SAE architectures account for their gains?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the reconstruction improvement from a rational encoder activation vary with the sparsity level (L0) of the baseline sparse autoencoder?",
+      "answer": "Relative gain generally grows with L0 for ReLU and TopK teachers: ReLU rose from 25% at L0 about 40 to 63% at L0 about 336; JumpReLU stayed under 6% up to L0 about 320; one TopK case worsened.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160m",
+        "dictionary sizes 4096 to 65536",
+        "L0 from about 20 to 640"
+      ],
+      "evidence_anchor": "Section 5 Ablation studies on sparsity and width, Figure 2, Table 6",
+      "suggested_open_questions": [
+        "How do SAE architecture improvements scale with sparsity budget and dictionary width?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a pretrained ReLU, JumpReLU or TopK sparse autoencoder be upgraded to a rational-activation one cheaply, using a closed-form initialization and short fine-tuning on a consumer GPU?",
+      "answer": "Yes. The upgrade adds 20 scalar parameters, and initialization with a short fitting step brings gated teachers within 1-3% of reconstruction error; a training run takes about 4-25 minutes on one consumer GPU.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "single RTX 5090 GPU",
+        "GPT-2 small, Pythia-160m, Gemma-2-2B"
+      ],
+      "evidence_anchor": "Section 4, Section 5 Runtime and scalability, Table 3",
+      "suggested_open_questions": [
+        "How can existing SAEs be improved efficiently without training from scratch?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does upgrading a ReLU sparse autoencoder with a trainable rational activation preserve sparse-probing accuracy on Pythia-160m?",
+      "answer": "Yes. Full-dictionary probe accuracy on the eight-task sparse-probing panel was essentially unchanged (93.71% versus 93.69% for the ReLU teacher), suggesting feature quality is not degraded.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "Pythia-160m",
+        "ReLU teacher",
+        "eight-task sparse probing"
+      ],
+      "evidence_anchor": "Section 5 Sanity check on feature quality, Appendix B.3",
+      "suggested_open_questions": [
+        "Do SAE reconstruction improvements translate into better feature quality or interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the reconstruction gains from a rational encoder activation hold on larger language models and wider sparse autoencoder dictionaries?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "How does a trainable rational encoder activation affect the interpretability of sparse autoencoder features?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Can a trainable rational activation be combined with Gated, BatchTopK or Matryoshka sparse autoencoders to improve them?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does replacing the fixed encoder activation of a pretrained sparse autoencoder with a trainable rational function and fine-tuning improve reconstruction fidelity at matched L0 sparsity on language-model residual streams?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a trainable rational-function encoder activation be proven to match ReLU SAEs and to improve reconstruction over JumpReLU and TopK SAEs at the same expected sparsity?",
+      "status": "corrected",
+      "original_answer": "Yes, by proof. The rational SAE exactly represents any ReLU SAE (non-inferiority). Under stability and nonlinear-calibration assumptions it gains order-k reconstruction over JumpReLU, and over TopK once k is large relative to a square-root-of-k support-replacement cost.",
+      "reason": "The answer omits that the JumpReLU result requires per-feature thresholds, that ReLU is only a non-inferiority result, and that the TopK gain is conditional on large k."
+    },
+    {
+      "question": "Does the reconstruction gain from a trainable rational encoder activation come from the trainable activation itself rather than from extra fine-tuning, in Pythia-160m sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the reconstruction improvement from a rational encoder activation vary with the sparsity level (L0) of the baseline sparse autoencoder?",
+      "status": "corrected",
+      "original_answer": "The relative gain generally grows with L0 for ReLU and TopK teachers, as in the theory's prediction. For example, ReLU gain rose from 25% to 63% from L0 of about 40 to about 336, while JumpReLU gains stayed small, and a few low-L0 cases got worse.",
+      "reason": "The answer generalizes JumpReLU gains as small, but they reached 50% at the widest dictionary at L0 about 640, and only one case worsened rather than a few."
+    },
+    {
+      "question": "Can a pretrained ReLU, JumpReLU or TopK sparse autoencoder be upgraded to a rational-activation one cheaply, using a closed-form initialization and short fine-tuning on a consumer GPU?",
+      "status": "corrected",
+      "original_answer": "Yes. The upgrade adds 20 scalar parameters; closed-form initialization reproduces gated teachers within 1-3% of reconstruction error, and fine-tuning takes roughly 4-25 minutes per run on one RTX 5090, up to about 1.5 hours including calibration.",
+      "reason": "Gated-teacher initialization fits scales and coefficients by optimization rather than being purely closed form, and the 1.5-hour figure includes repeated calibration rounds."
+    },
+    {
+      "question": "Does upgrading a ReLU sparse autoencoder with a trainable rational activation preserve sparse-probing accuracy on Pythia-160m?",
+      "status": "faithful"
+    }
+  ]
+}

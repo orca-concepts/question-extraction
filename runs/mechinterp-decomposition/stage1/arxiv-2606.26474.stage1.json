@@ -1,0 +1,138 @@
+{
+  "paper_doi": "arXiv:2606.26474",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "How RL fine-tuning changes a language model's internal representations to enable tool use is poorly understood, including which features emerge and whether they can be used for retraining-free behavioral control.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can steering a single feature in the model-specific partition of a dedicated feature crosscoder raise tool-call correctness in an RL-fine-tuned Qwen2.5-3B, and how does this compare with an unpartitioned crosscoder?",
+      "answer": "At layer 13, steering one A-exclusive feature raised tool correctness about 65 points, matching seven features. Across layers, one feature gave at least 35 points in 7 of 9 layers. An unpartitioned crosscoder needed 33 features for a similar peak, so ceilings were statistically indistinguishable.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen2.5-3B base vs ToolRL fine-tuned",
+        "tool-call generation",
+        "40 prompts per steering cell",
+        "single model pair"
+      ],
+      "evidence_anchor": "Section 6.1-6.6, Figures 3-4, Tables 4-6",
+      "suggested_open_questions": [
+        "Can interpretable features be used for retraining-free control of model behavior?",
+        "How does RL fine-tuning change model representations to enable tool use?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does passing a frozen base model's activations through a jointly trained crosscoder transfer tool-calling ability from an RL-fine-tuned model to the base model (Qwen2.5-3B)?",
+      "answer": "Across 48 crosscoder variants, reconstruction raised base-model tool correctness from 0% to about 6.8 points without fine-tuning, but never format accuracy. Reconstruction also raised the RL model's tool correctness by about 31 points; the architecture difference in spillover was not significant.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen2.5-3B base vs ToolRL fine-tuned",
+        "48 crosscoder variants",
+        "100 held-out prompts each"
+      ],
+      "evidence_anchor": "Sections 5.1-5.3, Tables 2-3",
+      "suggested_open_questions": [
+        "Does capability delocalize into shared representations across models in joint sparse decompositions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the model-specific partition of a dedicated feature crosscoder fully isolate the capability added by RL fine-tuning, acting as a sink rather than a filter?",
+      "answer": "No: penalizing the exclusive partition lowered RL-model fidelity (34.8 to 25.8 points at 5% share) and appears to push tool signal into shared features. The partition concentrates model-specific features but does not fully isolate the capability.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen2.5-3B ToolRL pair",
+        "exclusive shares of 5% and 10%",
+        "penalty 0 vs 1e-3"
+      ],
+      "evidence_anchor": "Section 5.4, Appendix Table 8, Section 7",
+      "suggested_open_questions": [
+        "How well do model-diffing methods isolate fine-tuning-induced capabilities?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does gradient-masked partitioning in a dedicated feature crosscoder produce separable decoder-feature geometry that an unpartitioned crosscoder with a size-matched proxy partition lacks?",
+      "answer": "With matched dictionary size and sparsity, the partitioned crosscoder showed clearly separated regions (neighbour purity 0.98, clustering agreement 0.93), whereas the unpartitioned crosscoder's proxy partition did not (purity 0.16, agreement 0.08). Autointerp found the most discriminative exclusive features to be tool-call template detectors.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "dictionary size 8,192",
+        "top-k 160",
+        "Qwen2.5-3B ToolRL pair"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 2, Section 6.7",
+      "suggested_open_questions": [
+        "What do features specific to a fine-tuned model represent in model diffing?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can crosscoder variants that explicitly model the asymmetric nature of fine-tuning give diffing fidelity sufficient for reliable runtime control of RL-induced behaviors?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Future Work"
+    },
+    {
+      "question": "Which features govern an agent's decision to commit to an action versus abstain under uncertainty?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Future Work"
+    },
+    {
+      "question": "What do the features in the shared partition of a crosscoder represent, given that they carry most of the spilled tool-calling capability?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "Do the best-cell steering results replicate on a fresh prompt sample?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "Do the findings hold for other model pairs and tasks beyond Qwen2.5-3B tool use?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can steering a single feature in the model-specific partition of a dedicated feature crosscoder raise tool-call correctness in an RL-fine-tuned Qwen2.5-3B, and how does this compare with an unpartitioned crosscoder?",
+      "status": "corrected",
+      "original_answer": "Steering one A-exclusive feature raised tool correctness by about 65 points, matching steering all seven such features, and the effect held across 7 of 9 probed layers. An unpartitioned crosscoder needed 33 features to reach a similar peak (about 70 points), so unbudgeted ceilings were indistinguishable.",
+      "reason": "The 65-point figure is from layer 13 only, the 7-of-9 result is a ≥35-point threshold, and the ceiling equivalence is only within the study's power."
+    },
+    {
+      "question": "Does passing a frozen base model's activations through a jointly trained crosscoder transfer tool-calling ability from an RL-fine-tuned model to the base model (Qwen2.5-3B)?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the model-specific partition of a dedicated feature crosscoder fully isolate the capability added by RL fine-tuning, acting as a sink rather than a filter?",
+      "status": "corrected",
+      "original_answer": "No: penalizing the exclusive partition lowered fidelity for the RL model (e.g., 34.8 to 25.8 points at 5% share) and pushed tool signal into shared features. The partition concentrates model-specific features but does not fully isolate the capability.",
+      "reason": "The paper hedges the mechanistic claim that tool signal is pushed into shared features with 'appears', which the answer drops."
+    },
+    {
+      "question": "Does gradient-masked partitioning in a dedicated feature crosscoder produce separable decoder-feature geometry that an unpartitioned crosscoder with a size-matched proxy partition lacks?",
+      "status": "corrected",
+      "original_answer": "With matched dictionary size and sparsity, the partitioned crosscoder showed clearly separated regions (neighbour purity 0.98, clustering agreement 0.93), whereas the unpartitioned crosscoder's proxy partition did not (purity 0.16, agreement 0.08). Autointerp found the exclusive features to be tool-call template detectors.",
+      "reason": "The paper's template-detector finding is stated for the most discriminative A-exclusive features, not for exclusive features in general."
+    }
+  ]
+}

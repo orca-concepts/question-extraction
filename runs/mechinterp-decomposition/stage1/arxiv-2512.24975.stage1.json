@@ -1,0 +1,102 @@
+{
+  "paper_doi": "arXiv:2512.24975",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder features are redundant and vary across training runs and sparsity levels, making interpretations hard to transfer and reuse, so the paper seeks a compact core of consistently useful features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can an iterative attribution-guided train-and-select procedure distill a compact core of consistently useful features in Matryoshka sparse autoencoders on Gemma-2-2B layer 12 residual activations?",
+      "answer": "Seven cycles of training and attribution-based selection on 500M tokens yielded a 197-feature core, defined as features selected in both of the final two cycles. Many features changed between cycles, but a subset persisted across restarts.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B",
+        "layer 12 residual stream",
+        "65k dictionary width",
+        "500M tokens"
+      ],
+      "evidence_anchor": "Methods (Algorithm 1, Fig. 2); Experiments: Multi-cycle distillation",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be made consistent across training runs and sparsity levels?",
+        "How can redundancy in sparse autoencoder dictionaries be reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a Matryoshka sparse autoencoder with a frozen distilled core of encoder directions improve SAEBench metrics over Matryoshka and BatchTopK baselines across sparsity levels on Gemma-2-2B layer 12?",
+      "answer": "Training new autoencoders from the distilled core matched or improved several SAEBench metrics, notably absorption and RAVEL, though automated interpretability scores dropped sharply at the lowest sparsities. A globally sparsity-matched variant showed similar overall trends.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B",
+        "layer 12",
+        "65k width",
+        "target sparsities 20 to 640"
+      ],
+      "evidence_anchor": "Fig. 4; Appendix E (Fig. 7); Experiments: Building from the distilled core",
+      "suggested_open_questions": [
+        "How can sparse autoencoder quality be improved on interpretability benchmarks?",
+        "How can sparse autoencoder features be made consistent across training runs and sparsity levels?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does attribution-based selection of core features produce cores that remain useful under retraining, compared with a randomly initialized core of equal size, in Matryoshka sparse autoencoders?",
+      "answer": "With a random core, core activity fell toward zero during training, while the attribution-selected core continued to be used for reconstruction. This suggests attribution-guided selection finds systematically useful encoder directions.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "sparsity target 320"
+      ],
+      "evidence_anchor": "Fig. 3; Experiments: Multi-cycle distillation",
+      "suggested_open_questions": [
+        "How can the importance of sparse autoencoder features be measured reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can useful sparse autoencoder core features be identified more efficiently than by multi-cycle retraining and selection?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations; Conclusion"
+    },
+    {
+      "question": "Would latent ablation give a better measure of feature importance for core selection than gradient times activation attribution in sparse autoencoders?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does the distillation approach extend to other language models and scientific domains?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can an iterative attribution-guided train-and-select procedure distill a compact core of consistently useful features in Matryoshka sparse autoencoders on Gemma-2-2B layer 12 residual activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a Matryoshka sparse autoencoder with a frozen distilled core of encoder directions improve SAEBench metrics over Matryoshka and BatchTopK baselines across sparsity levels on Gemma-2-2B layer 12?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does attribution-based selection of core features produce cores that remain useful under retraining, compared with a randomly initialized core of equal size, in Matryoshka sparse autoencoders?",
+      "status": "faithful"
+    }
+  ]
+}

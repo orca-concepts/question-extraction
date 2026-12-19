@@ -1,0 +1,193 @@
+{
+  "paper_doi": "arXiv:2504.08842",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing interpretability methods based on activation-space geometry, such as sparse autoencoders and transcoders, do not reveal the full feature dependency graph, the function computed, or the mechanism, so the paper seeks to interpret computation directly from the combinatorial structure of the weights.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do small MLPs trained by gradient descent on Boolean formulas (DNF, CNF, ORs) and a one-dimensional pattern-matching task learn combinatorial feature channel codes, readable from the sign structure of their weights?",
+      "answer": "Yes. Single-hidden-layer networks trained on several Boolean tasks and a consecutive-four task show overlapping neuron codes with soft-AND computation. For DNFs, some coding patterns exceed random frequency, but this advantage fades as clause count grows.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "single-hidden-layer MLPs",
+        "Boolean formulas",
+        "gradient descent training"
+      ],
+      "evidence_anchor": "Sections 3.2, 4.1, 4.7, 5.1, 5.2; Figures 2, 7, 13-15, Tables 1-2",
+      "suggested_open_questions": [
+        "How do neural networks compute with features in superposition?",
+        "Can the computation of trained networks be mechanistically interpreted directly from weights?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a Boolean formula's structure, or the features a network detects, be recovered statically from the weight matrices of a trained single-hidden-layer network, without using activations or auxiliary trained models?",
+      "answer": "Yes, in small cases. Correlating absolute first-layer weight columns recovered AND-pair structure almost always once training data sufficed. A decoder using layer-1 activations and positive-witness codes found consecutive-four features with over 92% detection and over 82% exact-match accuracy.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "small single-hidden-layer MLPs",
+        "pairwise-AND DNF",
+        "consecutive-four task"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 3; Section 5.2, Tables 3-4",
+      "suggested_open_questions": [
+        "Can the computation of trained networks be mechanistically interpreted directly from weights?",
+        "How can sparse-autoencoder-style feature extraction be replaced by weight-based analysis?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a combinatorial limit on packing coding patterns into the weight matrix explain why accuracy degrades as formula complexity grows relative to hidden-layer width in single-hidden-layer networks?",
+      "answer": "Largely yes. Training error rises when the number of clauses approaches the hidden width, as coding patterns per clause fall below about two, matching a simple packing estimate. Error then decreases with width alongside code frequency, with no fallback mechanism observed.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DNF with 4-variable clauses",
+        "32 inputs",
+        "16/32/64 hidden neurons",
+        "10 random formulas per setting"
+      ],
+      "evidence_anchor": "Sections 4.1-4.5; Figures 4, 7, 9, 11",
+      "suggested_open_questions": [
+        "What mechanistically explains neural scaling laws?",
+        "What limits the computational capacity of a network of a given parameter size?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do feature channel codes emerge over the course of gradient descent training in a small single-hidden-layer network learning a DNF formula?",
+      "answer": "Positive-witness coding patterns form within the first couple of epochs from random initialization, while negative-witness patterns shift from a two-positive-two-negative pattern to a three-negative-one-positive pattern, which is needed before training error vanishes.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "32 hidden neurons",
+        "4 clauses",
+        "20 epochs",
+        "10 runs averaged"
+      ],
+      "evidence_anchor": "Section 4.6, Figure 12",
+      "suggested_open_questions": [
+        "How do interpretable circuits and features form during training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can multiplying a layer's weights by a known input embedding reveal feature channel codes hidden in a network with an initial embedding layer, as a first step toward cascading disentanglement of deeper networks?",
+      "answer": "Yes, for small two-layer networks with Hadamard or symmetric random input embeddings. Multiplying the first-layer weights by the embedding matrix exposed the same coding structure seen without embedding. The procedure for deeper layers is proposed but not implemented.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "small two-layer MLPs",
+        "identity, Hadamard and random embeddings",
+        "8-clause 2-AND DNF"
+      ],
+      "evidence_anchor": "Sections 6.2-6.5, Figure 22",
+      "suggested_open_questions": [
+        "How can the circuits of deep networks be recovered from weights without auxiliary trained models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does feature channel coding persist in single-hidden-layer networks with multiple output neurons computing different Boolean formulas on shared hidden neurons?",
+      "answer": "Yes, for two and three outputs, where hidden neurons partition among outputs and fewer are used as negative witnesses. Accuracy was about 97% and 95%, and the structure was messier near the limit where clauses equal hidden width; four outputs trained poorly.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "32 inputs",
+        "32 hidden neurons",
+        "2-3 outputs",
+        "8 four-variable clauses per output"
+      ],
+      "evidence_anchor": "Section 7, Figures 23-24",
+      "suggested_open_questions": [
+        "How do networks share neurons across multiple computed features and outputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How do the fractions of positive-witness and negative-witness hidden neurons depend on the class balance of the training set, and why?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, discussion of Figure 5"
+    },
+    {
+      "question": "Why does gradient descent converge to overlapping polysemantic codes rather than monosemantic neurons when a network has more neurons than features?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.4"
+    },
+    {
+      "question": "How can the feature vectors computed at deeper layers be inferred from estimated codes so that later layers' decoding matrices can be constructed from weights alone?",
+      "kind": "dependency",
+      "depends_on": "Can feature channel codes be identified in the first layer of a trained network after removing an input embedding?",
+      "evidence_anchor": "Section 6.4"
+    },
+    {
+      "question": "Can the ratios of coding-pattern frequencies in smaller models be used to predict scaling behavior of larger models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.5"
+    },
+    {
+      "question": "Can combinatorial analysis of weight codes explain other aspects of neural computation, such as sparsity, quantization and the linear representation hypothesis?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8"
+    },
+    {
+      "question": "To what extent does computation in large production neural networks contain Boolean features and codes?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8"
+    },
+    {
+      "question": "Does the coding structure found suggest a computational mechanism in biological neural tissue?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8; Abstract"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do small MLPs trained by gradient descent on Boolean formulas (DNF, CNF, ORs) and a one-dimensional pattern-matching task learn combinatorial feature channel codes, readable from the sign structure of their weights?",
+      "status": "corrected",
+      "original_answer": "Yes. In single-hidden-layer networks trained on pairwise-AND DNFs, DNFs with negated variables, ORs, CNFs (learned as double-De-Morgan DNF-like codes) and a consecutive-four task, overlapping neuron codes with soft-AND ReLU computation appear. They are far more frequent than in random weights.",
+      "reason": "The answer overstates the random comparison: the paper says some patterns approach random frequency at higher clause counts, and no random baseline is reported for the OR, CNF or consecutive-four cases."
+    },
+    {
+      "question": "Can a Boolean formula's structure, or the features a network detects, be recovered statically from the weight matrices of a trained single-hidden-layer network, without using activations or auxiliary trained models?",
+      "status": "corrected",
+      "original_answer": "Yes, in small cases. Correlating absolute first-layer weight columns recovered the pairing structure of random AND-of-pairs formulas almost always once training data sufficed. Decoding with only positive-witness codes found consecutive-four features, with about 92% accuracy on detection and 83% on exact positions.",
+      "reason": "The consecutive-four decoding uses layer-1 post-activations rather than static weights alone, and the exact-match figure is about 82.6%, not 83%."
+    },
+    {
+      "question": "Does a combinatorial limit on packing coding patterns into the weight matrix explain why accuracy degrades as formula complexity grows relative to hidden-layer width in single-hidden-layer networks?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do feature channel codes emerge over the course of gradient descent training in a small single-hidden-layer network learning a DNF formula?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can multiplying a layer's weights by a known input embedding reveal feature channel codes hidden in a network with an initial embedding layer, as a first step toward cascading disentanglement of deeper networks?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does feature channel coding persist in single-hidden-layer networks with multiple output neurons computing different Boolean formulas on shared hidden neurons?",
+      "status": "faithful"
+    }
+  ]
+}

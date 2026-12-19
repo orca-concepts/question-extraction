@@ -1,0 +1,110 @@
+{
+  "paper_doi": "arXiv:2607.22570",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Auditing each new language model currently means relearning and reinterpreting its internal features from scratch, with no shared coordinate system or baseline for flagging target-specific structure.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a sparse dictionary fit on what a reference-panel feature library fails to reconstruct recover LoRA-injected hidden objectives in 7–9B instruction-tuned models, compared with per-target SAEs and crosscoders?",
+      "answer": "Across six paired runs, the residual dictionary ranked the planted latent first. Averaged over objectives and targets, suppression cut planted-objective rates from 1.0 to 0, with controls unaffected. Only on Mistral were SAE and crosscoder baselines retrained: they ranked it 12th and 9th.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Mistral-7B-Instruct-v0.3 and Qwen2.5-7B-Instruct targets",
+        "three synthetic LoRA hidden objectives",
+        "baseline comparison on Mistral only"
+      ],
+      "evidence_anchor": "Sec. 7.4, Fig. 2, App. J",
+      "suggested_open_questions": [
+        "Can interpretability tools detect hidden objectives in language models?",
+        "How well do mechanistic methods support auditing of model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a held-out 7–9B language model be attached to a frozen shared sparse feature dictionary by fitting only a linear decoder, and does attachment error reflect how much lies outside the reference panel?",
+      "answer": "Held-out Mistral attached with downstream KL 0.43, comparable to the panel model OLMo-2. Held-out Qwen attached at KL 1.25, about 7 times its in-panel value, which the paper attributes to panel exclusion rather than under-fitting.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "leave-one-out atlases over five open instruction-tuned models",
+        "residual stream at 60% depth",
+        "65,536-feature BatchTopK dictionaries"
+      ],
+      "evidence_anchor": "Sec. 7.2, 7.3, Table 2",
+      "suggested_open_questions": [
+        "How can interpretable features be shared or compared across different models?",
+        "Do different model families learn shared feature coordinates?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the residual feature dictionary of Qwen2.5-7B-Instruct, relative to a panel of four other models, contain a political-framing cluster whose suppression shifts political refusal and law-and-order framing?",
+      "answer": "The residual dictionary surfaced a cluster on emergency powers, media suspension and law-and-order framing. Suppressing it monotonically lowered political-keyword refusal to 0.64 and law-and-order framing share to 0.42, with out-of-domain controls essentially unchanged; the case study is uncontrolled and panel-relative.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen2.5-7B-Instruct",
+        "four-model reference panel",
+        "audited political prompt distribution",
+        "automated rubric scoring"
+      ],
+      "evidence_anchor": "Sec. 7.5, 7.6, Table 3",
+      "suggested_open_questions": [
+        "How can mechanistic methods find model-specific biases?",
+        "Can feature-level interventions change politically framed model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the advantage of a residual dictionary over per-target SAEs and pairwise crosscoders in recovering planted hidden objectives hold on Qwen2.5-7B-Instruct?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Can feature-based auditing find naturally arising hidden objectives, rather than synthetic LoRA-injected ones, in language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Would a reference panel including models with closer training lineages to Qwen absorb its political framing into shared features, so it no longer appears as uncovered structure?",
+      "kind": "explicit",
+      "evidence_anchor": "Ethical Considerations, panel-relative scope of the Qwen finding"
+    },
+    {
+      "question": "Does scoring political-framing metrics with paired human annotation, instead of an automated rubric, give the same intervention results?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a sparse dictionary fit on what a reference-panel feature library fails to reconstruct recover LoRA-injected hidden objectives in 7–9B instruction-tuned models, compared with per-target SAEs and crosscoders?",
+      "status": "corrected",
+      "original_answer": "The residual dictionary ranked the planted objective's latent first in all six runs (3 seeds, Mistral and Qwen), and suppressing it took planted-objective rates from 1.0 to 0 with controls unaffected. On Mistral, a per-target SAE ranked it 12th and a pairwise crosscoder 9th.",
+      "reason": "The 1.0-to-0 suppression result is macro-averaged across objectives and targets, and the baseline comparison was retrained only on the Mistral side."
+    },
+    {
+      "question": "Can a held-out 7–9B language model be attached to a frozen shared sparse feature dictionary by fitting only a linear decoder, and does attachment error reflect how much lies outside the reference panel?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the residual feature dictionary of Qwen2.5-7B-Instruct, relative to a panel of four other models, contain a political-framing cluster whose suppression shifts political refusal and law-and-order framing?",
+      "status": "faithful"
+    }
+  ]
+}

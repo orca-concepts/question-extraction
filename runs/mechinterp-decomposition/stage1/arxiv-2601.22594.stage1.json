@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2601.22594",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpretability work assumes the neuron basis is uninterpretable and turns to learned sparse bases, but it is unclear whether neuron-basis circuits can be as sparse and faithful as those from sparse autoencoders.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can circuits in the MLP neuron basis of language models be as sparse and faithful as circuits built from sparse autoencoder features, on subject-verb agreement tasks?",
+      "answer": "Yes, on subject-verb agreement. MLP activations give circuits about 100x smaller than MLP outputs; with RelP, they reach near-perfect faithfulness and completeness with about 200 neurons, comparable to SAEs.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama 3.1 8B",
+        "subject-verb agreement benchmark",
+        "paired and unpaired data",
+        "Gemma 2 2B and 9B in appendix"
+      ],
+      "evidence_anchor": "Sections 5.1-5.3, Figures 1-4",
+      "suggested_open_questions": [
+        "Is the neuron basis a sufficient unit of analysis for circuit tracing, or are learned sparse feature bases necessary?",
+        "What is the right basis of features for interpreting language model computation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a relevance-propagation-style attribution method (RelP) find more faithful circuit edges and nodes than integrated gradients on neuron circuits in language models?",
+      "answer": "RelP outperforms integrated gradients in almost all settings, using one backward pass instead of ten. For edges, RelP with stop-gradients reaches over 80% faithfulness while keeping high completeness with about 10% of candidate edges.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama 3.1 8B",
+        "subject-verb agreement benchmark",
+        "Mechanistic Interpretability Benchmark in appendix"
+      ],
+      "evidence_anchor": "Sections 5.2, 5.4, Figures 2, 4, 5; Appendix C",
+      "suggested_open_questions": [
+        "Which attribution methods most efficiently and accurately identify causally important components for circuit discovery?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can neuron-level circuit tracing reproduce interpretable multi-hop reasoning circuits (city to state to capital) previously found with cross-layer transcoders, in Llama 3.1 8B Instruct?",
+      "answer": "Yes. Traced neurons cluster into groups matching the earlier categories, and steering clusters changes outputs as hypothesised (except the state cluster). Steering a single 'say a capital' neuron flips the top output from capital to state in most examples.",
+      "central": false,
+      "answer_type": "replication",
+      "scope": [
+        "Llama 3.1 8B Instruct",
+        "50 state-capital questions",
+        "automatic neuron descriptions"
+      ],
+      "evidence_anchor": "Section 6, Figures 6-7",
+      "suggested_open_questions": [
+        "Do language models carry out multi-step reasoning internally, and can it be located in specific components?",
+        "Can circuit findings be steered to control model behaviour?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can neurons in a comprehensive circuit be clustered in a principled way, and how can automatic natural-language descriptions of neurons and neuron clusters be improved, so humans can interpret circuits?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "Can the efficiency of gradient computation for neuron-level circuit tracing be improved beyond serial autograd calls?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can circuits in the MLP neuron basis of language models be as sparse and faithful as circuits built from sparse autoencoder features, on subject-verb agreement tasks?",
+      "status": "corrected",
+      "original_answer": "Yes. Pre-down-projection MLP activations give far smaller circuits than MLP outputs (about 100x), and with a single-backward-pass attribution method (RelP) they reach near-perfect faithfulness and completeness with about 200 neurons, matching SAEs. Results hold with unpaired data and on Gemma models.",
+      "reason": "The Gemma results are addition experiments in an appendix offered as supporting evidence, not SVA results, and the unpaired-data finding is dropped while the near-perfect performance is tied to RelP and the paired setting."
+    },
+    {
+      "question": "Does a relevance-propagation-style attribution method (RelP) find more faithful circuit edges and nodes than integrated gradients on neuron circuits in language models?",
+      "status": "corrected",
+      "original_answer": "RelP outperforms integrated gradients in almost all settings with one backward pass instead of ten. For edges, RelP with stop-gradients on intermediate MLPs reaches over 80% faithfulness with about 10% of candidate edges and dominates the alternatives.",
+      "reason": "The paper's edge result is conditioned on maintaining high completeness, and the claim of dominating the alternatives is stated more strongly than the 'Pareto-dominates' result the paper reports for the same figure."
+    },
+    {
+      "question": "Can neuron-level circuit tracing reproduce interpretable multi-hop reasoning circuits (city to state to capital) previously found with cross-layer transcoders, in Llama 3.1 8B Instruct?",
+      "status": "faithful"
+    }
+  ]
+}

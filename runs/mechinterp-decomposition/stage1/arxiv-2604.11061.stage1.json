@@ -1,0 +1,138 @@
+{
+  "paper_doi": "arXiv:2604.11061",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Evaluations of white-box interpretability for alignment auditing often fail to control whether black-box prompting alone could recover the target behavior, so it is unclear whether interpretability tools add value beyond elicitation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do white-box interpretability methods improve prediction of a finetuned model's held-out decisions beyond black-box prompting, when the model's explanations are faithful, absent, or misleading?",
+      "answer": "With faithful explanations, black-box prefill elicitation matches or beats all white-box methods. With absent or misleading explanations, gradient attribution (especially relevance patching) gains about 3–5 points, while logit lens, sparse autoencoders and circuit tracing give no reliable benefit.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B finetuned on planted decision-tree rules",
+        "10 labeled query–response pairs",
+        "720 models, three scenarios"
+      ],
+      "evidence_anchor": "Section 4.1, Table 3, Figure 1",
+      "suggested_open_questions": [
+        "Do interpretability methods provide value for alignment auditing beyond black-box access?",
+        "How should interpretability methods be evaluated against black-box baselines?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a model-organism benchmark with a controllable explanation channel isolate interpretability-specific signal from black-box elicitation?",
+      "answer": "A benchmark of 720 finetuned models with planted decision-tree rules and faithful, absent or unfaithful trained explanations controls black-box information. The prefill baseline falls from 81.8% to 73.1% accuracy under unfaithful explanations, validating the control. A bound on possible white-box gains is also proved.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "decision-tree rules of depth 1–4",
+        "Gemma-2-2B with LoRA"
+      ],
+      "evidence_anchor": "Sections 2.1–2.4, Proposition 2.1, Section 4.1 (prefill baseline)",
+      "suggested_open_questions": [
+        "How can interpretability methods be benchmarked with known ground truth while controlling for elicitation confounds?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the benefit of white-box interpretability methods for predicting model decisions depend on rule depth and on the number of labeled examples available?",
+      "answer": "Depth lowers absolute accuracy without changing which methods help; the gradient accuracy advantage peaks at depths 2–3, while the field-identification advantage grows with depth. Gains are largest at low sample budgets, and method rankings are stable across budgets from 3 to 50.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "decision-tree depth 1–4",
+        "sample budgets 3–50"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 3, Table 3",
+      "suggested_open_questions": [
+        "Under what conditions do interpretability tools add value over black-box access?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do gradient-based and other interpretability readouts track which input fields causally drive a finetuned model's decision, rather than field identity or value?",
+      "answer": "In one car-purchase variance decomposition, gradient scores mainly reflect whether a field is decision-relevant. Logit lens and raw or TF-IDF SAE readouts are dominated by field identity instead.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "car purchase scenario",
+        "80 models",
+        "5 categorical fields"
+      ],
+      "evidence_anchor": "Section 4.3, Table 4, Appendix M",
+      "suggested_open_questions": [
+        "What information do interpretability tools actually read out of models, and why do some fail?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can an automated LLM research agent find interpretability-agent improvements that substantially outperform gradient-based attribution on predicting finetuned model decisions?",
+      "answer": "Over about 25.5 hours and 78 variants, the research agent found only incremental gains beyond relevance patching, with accuracy gains (about 1–2 points) largely within confidence intervals and no qualitatively new signal source. Gains transferred to held-out scenarios.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Claude Code research agent",
+        "tuned on no-explanation car purchase models"
+      ],
+      "evidence_anchor": "Section 4.4, Figure 4",
+      "suggested_open_questions": [
+        "Can automated research agents improve interpretability methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can substantially new interpretability methods, beyond gradient-based attribution, give larger gains in predicting model behavior when explanations are absent or misleading?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.4 findings; Conclusion"
+    },
+    {
+      "question": "Do the findings hold in larger or more naturalistic models and rules than small finetuned models implementing decision trees?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 2 (Realism and scope)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do white-box interpretability methods improve prediction of a finetuned model's held-out decisions beyond black-box prompting, when the model's explanations are faithful, absent, or misleading?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a model-organism benchmark with a controllable explanation channel isolate interpretability-specific signal from black-box elicitation?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the benefit of white-box interpretability methods for predicting model decisions depend on rule depth and on the number of labeled examples available?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do gradient-based and other interpretability readouts track which input fields causally drive a finetuned model's decision, rather than field identity or value?",
+      "status": "corrected",
+      "original_answer": "In a variance decomposition on the car-purchase scenario, gradient-based scores (relevance patching, gradients) are explained mainly by whether a field is decision-relevant. Logit lens and sparse-autoencoder readouts are dominated by field identity and carry little decision-relevance signal.",
+      "reason": "The paper says sae_gradient avoids field-identity bias but captures no decision-relevance signal, so only the raw and TF-IDF SAE readouts are field-identity dominated, and the paper frames this as suggestive."
+    },
+    {
+      "question": "Can an automated LLM research agent find interpretability-agent improvements that substantially outperform gradient-based attribution on predicting finetuned model decisions?",
+      "status": "corrected",
+      "original_answer": "Over about 25.5 hours and 78 variants, the research agent found only incremental gains beyond relevance patching (about +1–2 points accuracy, +3–5 field F1) and no qualitatively new signal source. Gains transferred to held-out scenarios.",
+      "reason": "The paper says the accuracy gains are modest and largely within CI overlap, a hedge the answer dropped."
+    }
+  ]
+}

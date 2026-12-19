@@ -1,0 +1,115 @@
+{
+  "paper_doi": "arXiv:2606.18383",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unclear when an SAE-based representation reliably preserves the predictive behavior of the underlying language model, and no mathematical certificate exists for this.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a post-hoc generalization bound on a frozen language model's population risk, computed through its SAE-reconstructed activations, become non-vacuous at practical sample sizes?",
+      "answer": "A derived bound from proxy risk, reconstruction loss gap and support mismatch (plus a conservative extension over all same-size feature pools) falls below the uniform-predictor baseline for GPT-2 Small, Gemma-2B and Llama-3-8B. It is looser than direct bounds on the model.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 Small",
+        "Gemma-2B",
+        "Llama-3-8B",
+        "pretrained SAEs",
+        "English C4"
+      ],
+      "evidence_anchor": "Section 4.3 (Theorem 1, Corollary 1); Section 5.1, Figure 1, Tables 1-2",
+      "suggested_open_questions": [
+        "How can we verify that SAE representations faithfully preserve a model's behavior?",
+        "How can sparse autoencoder reconstruction error be evaluated and bounded?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the choice of SAE insertion layer affect certifiability of Llama-3-8B, and is the effect due to reconstruction fidelity or downstream error amplification?",
+      "answer": "Later layers (20–30) are much easier to certify; layers 4–16 never become non-vacuous, even asymptotically. The advantage is attributed mainly to better local reconstruction fidelity and weaker downstream error amplification. GPT-2 Small shows much weaker layer dependence.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3-8B",
+        "layers 4-30",
+        "pretrained SAEs",
+        "GPT-2 Small contrast"
+      ],
+      "evidence_anchor": "Section 5.2, Tables 3-4, Figures 2-3, Appendix E",
+      "suggested_open_questions": [
+        "How does SAE reconstruction quality vary across layers and models?",
+        "Why do SAE errors compound through downstream computation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the learned assignment of SAE feature identities matter for reconstruction fidelity beyond sparsity and activation values, in GPT-2 Small, Gemma-2B and Llama-3-8B?",
+      "answer": "Randomly permuting feature identities while keeping coefficients, support sizes and pool size fixed substantially increases the reconstruction loss gap in all three models. This shows feature identity matters, though not that features are semantically interpretable.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "Gemma-2B",
+        "Llama-3-8B",
+        "fixed random permutation"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 5",
+      "suggested_open_questions": [
+        "Do SAE features carry meaningful structure beyond sparsity statistics?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are tighter late-layer certificates in Llama-3-8B accompanied by SAE features whose vocabulary projections align better with the model's next-token behavior?",
+      "answer": "In two deduction prompts, layer 24 proxies have much lower KL to the base model than layer 12, and their top features project to contextually relevant tokens. This is anecdotal; downstream tasks also degrade less at easier-to-certify layers.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-3-8B",
+        "two prompts",
+        "layers 12 and 24",
+        "logit lens"
+      ],
+      "evidence_anchor": "Section 5.2 Qualitative Case Study, Figure 4, Table 7 (Appendix D)",
+      "suggested_open_questions": [
+        "How well do SAE feature interpretations reflect model behavior?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a post-hoc generalization bound on a frozen language model's population risk, computed through its SAE-reconstructed activations, become non-vacuous at practical sample sizes?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the choice of SAE insertion layer affect certifiability of Llama-3-8B, and is the effect due to reconstruction fidelity or downstream error amplification?",
+      "status": "corrected",
+      "original_answer": "Later layers are far easier to certify; early and middle layers cannot become non-vacuous. Gains come from better local reconstruction fidelity and weaker downstream amplification of error. GPT-2 Small shows much weaker layer dependence.",
+      "reason": "The answer says all early and middle layers cannot become non-vacuous, but Layer 20 becomes non-vacuous at 450k samples, so only Layers 4–16 are excluded, and the paper frames the mechanism as a dual explanation."
+    },
+    {
+      "question": "Does the learned assignment of SAE feature identities matter for reconstruction fidelity beyond sparsity and activation values, in GPT-2 Small, Gemma-2B and Llama-3-8B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are tighter late-layer certificates in Llama-3-8B accompanied by SAE features whose vocabulary projections align better with the model's next-token behavior?",
+      "status": "corrected",
+      "original_answer": "In two deduction prompts, the layer 24 proxy matches base predictions with low KL and its top features project to contextually relevant tokens, unlike layer 12. This is anecdotal; downstream tasks also degrade less at easier-to-certify layers.",
+      "reason": "The answer says the layer 24 proxy matches base predictions, but in Prompt B the proxy predicts 'a' rather than the base model's 'insol' and its KL is 1.47 bits, so the claim should be limited to lower KL than layer 12."
+    }
+  ]
+}

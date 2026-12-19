@@ -1,0 +1,122 @@
+{
+  "paper_doi": "arXiv:2604.14434",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse Mixture-of-Experts models keep active computation fixed, but whether individual experts have meaningful, causal specialized roles remains poorly understood, given that routing topology does not affect language modeling quality.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do individual experts in a small sparse mixture-of-experts language model causally control specific output categories when steered, suppressed or rewritten at inference?",
+      "answer": "Steering toward a temporal expert raised temporal probability (median +321% across 44 prompts); suppressing one expert cut its category probability by 23–34%; rewriting a geographic expert's output halved geographic probability. Cross-layer effects compose nearly additively.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "76–84M parameter MoE",
+        "WikiText-103",
+        "rank-1 experts",
+        "10 semantic categories"
+      ],
+      "evidence_anchor": "Sections 8–10 (steering, suppression, surgery, robustness, composition)",
+      "suggested_open_questions": [
+        "Are individual experts in mixture-of-experts models causally meaningful units?",
+        "How can model behavior be controlled through identified internal components at inference time?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the semantic function of rank-1 experts in a mixture-of-experts language model be decoded by projecting their output vectors through the unembedding matrix?",
+      "answer": "Manual inspection of 8,192 experts found about 15% clearly monosemantic specialists, 12% garbage-collector experts and 65% moderately polysemantic. Clustering found further categories, such as small integers and auxiliary verbs.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "76–84M parameter MoE",
+        "8,192 experts",
+        "WikiText-103"
+      ],
+      "evidence_anchor": "Section 4 (Semantic Dictionary), Table 1",
+      "suggested_open_questions": [
+        "How can interpretable features or units be identified without post-hoc dictionary learning?",
+        "Do mixture-of-experts architectures yield more monosemantic units than dense models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does expert routing in a mixture-of-experts language model separate tokens by syntactic class rather than word frequency, and how does this vary with layer depth?",
+      "answer": "Syntax grouping beat frequency grouping at all eight layers after controlling for Zipf frequency, with syntax dominance rising with depth. In one example, the token 'bank' routed through mostly different experts by context; early layers routed more selectively.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "76–84M parameter MoE",
+        "WikiText-103",
+        "8 layers"
+      ],
+      "evidence_anchor": "Sections 5–7 (frequency-to-syntax gradient, polysemy branching, routing statistics)",
+      "suggested_open_questions": [
+        "What do routers in mixture-of-experts models learn to represent across layers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do linear-router mixture-of-experts models support expert steering comparable to cosine-router models, and does cosine routing make expert function easier to read?",
+      "answer": "Both router types supported steering (cosine temporal +107%, linear geographic +293%). Only cosine routing allowed experts to be found by reading centroids, whereas linear routing needed activation probing with category-specific prompts.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "76–84M parameter MoE",
+        "one linear-router checkpoint",
+        "WikiText-103"
+      ],
+      "evidence_anchor": "Section 11 (Cross-Routing Controllability)",
+      "suggested_open_questions": [
+        "Which architectural choices make model internals more interpretable by design?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do expert steering, suppression and composition effects persist in billion-parameter mixture-of-experts models with higher-rank experts and broader semantic coverage?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 12 (Scale limitations); Section 14 (Conclusion)"
+    },
+    {
+      "question": "Do experts with less clean specialization or weaker causal effects appear when more of the unclustered experts and discovered clusters are tested for steerability?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 14 (Limitations)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do individual experts in a small sparse mixture-of-experts language model causally control specific output categories when steered, suppressed or rewritten at inference?",
+      "status": "corrected",
+      "original_answer": "In an 8-layer model with rank-1 experts trained on WikiText-103, steering toward expert centroids raised target-category probability (median +321% for temporal), suppressing one expert cut it (−23% to −34%), and rewriting an output vector roughly halved it. Effects were category-dependent and cross-layer additive.",
+      "reason": "The +321% median is across 44 prompts, the suppression and surgery results cover only temporal and geographic categories, and the paper says cross-layer composition is 'nearly' additive, not fully additive."
+    },
+    {
+      "question": "Can the semantic function of rank-1 experts in a mixture-of-experts language model be decoded by projecting their output vectors through the unembedding matrix?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does expert routing in a mixture-of-experts language model separate tokens by syntactic class rather than word frequency, and how does this vary with layer depth?",
+      "status": "corrected",
+      "original_answer": "Syntax grouping beat frequency grouping at every layer after controlling for Zipf frequency effects, with syntax dominance growing with depth. Routing also differed by context for the same token, and early layers routed more selectively than late layers.",
+      "reason": "The context-dependence claim rests on a single 'bank' example, not a general measurement, and the depth trend is a correlation (Spearman ρ = 0.81, p = 0.015)."
+    },
+    {
+      "question": "Do linear-router mixture-of-experts models support expert steering comparable to cosine-router models, and does cosine routing make expert function easier to read?",
+      "status": "faithful"
+    }
+  ]
+}

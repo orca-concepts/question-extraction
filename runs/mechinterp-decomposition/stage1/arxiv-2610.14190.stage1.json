@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2610.14190",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing data-attribution methods for vision-language models treat training examples as monolithic units and cannot show which multimodal concepts, phrases or image regions carry a training example's influence on a prediction.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a training example's influence on a vision-language model prediction be decomposed through a shared sparse image–text latent space and localized to text phrases and image regions?",
+      "answer": "Yes. Combining a shared sparse autoencoder with EK-FAC influence estimation yields a chain from prediction to training example to latent to phrase or image region. Case studies on captioning and visual question answering (VQA) illustrate it, including a correct versus an incorrect prediction.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Qwen3-VL-2B and Gemma-4-E2B",
+        "VizWiz captioning",
+        "GQA visual question answering",
+        "qualitative case studies"
+      ],
+      "evidence_anchor": "Sections 3.4-3.5, 4.5, 4.6; Figures 4, 9, 10",
+      "suggested_open_questions": [
+        "How can model predictions be traced to the training data that shaped them?",
+        "How can training-data attribution be made fine-grained and auditable in multimodal models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding region-based structured sparsity and phrase–region alignment to a shared image–text sparse autoencoder give more localized, cross-modally aligned features without degrading task performance?",
+      "answer": "Yes. Visual footprint drops (e.g., 0.688 to 0.120 on GQA with Qwen), and modality balance generally improves, though dead latents rise on CheXpert with Qwen. Task performance changes only marginally after sparse autoencoder insertion. Structured sparsity and alignment contribute complementary gains.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-VL-2B and Gemma-4-E2B",
+        "VizWiz, CheXpert, GQA",
+        "mid-to-late layer SAE"
+      ],
+      "evidence_anchor": "Section 4.2; Tables 1-3; Figure 3",
+      "suggested_open_questions": [
+        "How can sparse autoencoders for vision-language models be made spatially grounded and cross-modally interpretable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are sparse autoencoder latents ranked by training-data influence more necessary and sufficient for a vision-language model's predictions than latents ranked by activation magnitude, firing frequency or at random?",
+      "answer": "Yes, generally. Removing influence-ranked latents changes predictions far more (on GQA with Gemma at 256 latents, 38.3% flips versus 8.3% for activation ranking). Keeping only 64 influence-ranked latents recovers the original answer more often, with similar trends on VizWiz and CheXpert.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-VL-2B and Gemma-4-E2B",
+        "VizWiz, CheXpert, GQA",
+        "top 64-1024 latents"
+      ],
+      "evidence_anchor": "Section 4.3; Figures 5-7",
+      "suggested_open_questions": [
+        "How can feature-level attributions be validated as causally faithful to model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does removing the image input change which training examples are most influential for a vision-language model's prediction more than it changes the latent features carrying that influence?",
+      "answer": "Yes. Training-example influence rankings become negatively correlated with and reorganized relative to the full-input rankings (Spearman -0.797 to -0.564). Absolute latent influence stays moderately to strongly positively correlated (0.543 to 0.795) across six model–dataset settings.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-VL-2B and Gemma-4-E2B",
+        "VizWiz, CheXpert, GQA",
+        "image-removed versus multimodal input"
+      ],
+      "evidence_anchor": "Section 4.4; Figure 8",
+      "suggested_open_questions": [
+        "How does visual evidence shape which training data supports a multimodal model's predictions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a training example's influence on a vision-language model prediction be decomposed through a shared sparse image–text latent space and localized to text phrases and image regions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding region-based structured sparsity and phrase–region alignment to a shared image–text sparse autoencoder give more localized, cross-modally aligned features without degrading task performance?",
+      "status": "corrected",
+      "original_answer": "Yes. Visual footprint drops sharply (e.g., 0.688 to 0.120 on GQA with Qwen) and dictionary health and modality balance improve, with similar gains across tasks and backbones. Task performance changes only marginally after sparse autoencoder insertion. Structured sparsity and alignment contribute complementary gains.",
+      "reason": "The paper's Table 3 shows dead-latent counts rising for CheXpert with Qwen, so dictionary health and balance improve in most settings rather than uniformly."
+    },
+    {
+      "question": "Are sparse autoencoder latents ranked by training-data influence more necessary and sufficient for a vision-language model's predictions than latents ranked by activation magnitude, firing frequency or at random?",
+      "status": "corrected",
+      "original_answer": "Yes. Removing influence-ranked latents changes predictions far more (on GQA with Gemma at 256 latents, 38.3% flips versus 8.3% for activation ranking). Keeping only 64 influence-ranked latents recovers the original answer more often, with similar trends on VizWiz and CheXpert.",
+      "reason": "The paper says removing influence-ranked latents 'generally' causes larger changes, and the answer drops that hedge."
+    },
+    {
+      "question": "Does removing the image input change which training examples are most influential for a vision-language model's prediction more than it changes the latent features carrying that influence?",
+      "status": "corrected",
+      "original_answer": "Yes. Training-example influence rankings become negatively correlated with and reorganized relative to the full-input rankings (Spearman -0.797 to -0.564). Latent influence rankings stay moderately to strongly positively correlated (0.543 to 0.795) across six model–dataset settings.",
+      "reason": "The paper's latent correlations are for absolute latent influence, a qualifier the answer omits."
+    }
+  ]
+}

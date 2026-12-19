@@ -1,0 +1,110 @@
+{
+  "paper_doi": "arXiv:2603.00824",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The premise that one global feature dictionary can explain a layer uniformly across contexts may fail under superposition, so interpretability needs measurable local-to-global obstructions.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do linear transports between context-cluster charts of mid-layer LLM activations show nonzero proxy mismatch and path-dependent holonomy, obstructing a single global feature account?",
+      "answer": "Yes, in Llama 3.2 3B at layer 16: mean normalised mismatch was about 0.20 and mean holonomy about 0.55. Holonomy stayed substantial after conditioning-based filtering. Mismatch is defined relative to a fixed proxy, not absolute semantics.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama 3.2 3B Instruct, layer 16",
+        "context-cluster graph of 128 clusters",
+        "WikiText, C4 and code corpora",
+        "linear transports"
+      ],
+      "evidence_anchor": "Sections 9.2-9.3 (Tables 1-3, Figure 1); appendix robustness experiments",
+      "suggested_open_questions": [
+        "When and why does a single global feature dictionary fail to explain a model layer across contexts?",
+        "How does superposition make feature identities context-dependent?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can cross-context mismatch and path-dependent holonomy of feature transports be computed in a gauge-invariant way and estimated stably from finite overlap samples of a frozen LLM?",
+      "answer": "Yes. Spanning-tree gauge fixing makes chord residuals match fundamental-cycle holonomy to numerical precision. Shearing lower-bounds a transfer mismatch energy, relative to a fixed proxy. Bootstrap estimates stabilise with overlap size, more so on well-conditioned edges.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Llama 3.2 3B Instruct",
+        "frozen model",
+        "bootstrap resampling of overlap sets"
+      ],
+      "evidence_anchor": "Theorems 4.2, 5.1; Sections 9.2, 9.3, 9.5 (Tables 1, 3, 6-10)",
+      "suggested_open_questions": [
+        "How can the consistency of feature descriptions across contexts be measured reliably?",
+        "How can path dependence in learned representations be quantified?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can interference among overcomplete dictionary atoms be lower-bounded in a certified, non-vacuous way when weighted by predictive consequence, for per-context dictionaries of LLM activations?",
+      "answer": "Yes. A Welch-type certified lower bound on Fisher-weighted interference held with zero violations. About 85-90% of analysed charts admitted a nontrivial bound across seeds and dictionary size and sparsity settings.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama 3.2 3B Instruct, layer 16",
+        "40 analysed charts",
+        "sparse-coding dictionaries of size 128-512"
+      ],
+      "evidence_anchor": "Theorem 6.2; Section 9.4 (Tables 4-5, Figure 4)",
+      "suggested_open_questions": [
+        "How can interference from superposition be quantified in feature dictionaries?",
+        "How much feature interference is unavoidable under superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do nonlinear transport maps between context charts give different shearing and holonomy results than the linear transports used here?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 11, Limitations (item 2)"
+    },
+    {
+      "question": "How sensitive are measured mismatch and holonomy conclusions to the choice of correspondence proxy between charts?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 11, Limitations (items 1 and 5)"
+    },
+    {
+      "question": "Do these obstruction diagnostics predict downstream task-level failures of interpretability methods?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 11, Limitations (item 5)"
+    },
+    {
+      "question": "Can scalable diagonal, block or low-rank Fisher approximations replace full Fisher matrices for large dictionaries without changing the diagnostics?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 11, Limitations (item 4)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do linear transports between context-cluster charts of mid-layer LLM activations show nonzero proxy mismatch and path-dependent holonomy, obstructing a single global feature account?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can cross-context mismatch and path-dependent holonomy of feature transports be computed in a gauge-invariant way and estimated stably from finite overlap samples of a frozen LLM?",
+      "status": "corrected",
+      "original_answer": "Yes. After spanning-tree gauge fixing, chord residuals equal fundamental-cycle holonomy to numerical precision. Mismatch lower-bounds transfer error. Bootstrap estimates concentrate with overlap size, especially on well-conditioned edges.",
+      "reason": "The paper's bound is on transfer mismatch energy relative to a fixed correspondence proxy, not on transfer error, and the concentration evidence is stronger for persistent (well-conditioned) subsystems."
+    },
+    {
+      "question": "Can interference among overcomplete dictionary atoms be lower-bounded in a certified, non-vacuous way when weighted by predictive consequence, for per-context dictionaries of LLM activations?",
+      "status": "faithful"
+    }
+  ]
+}

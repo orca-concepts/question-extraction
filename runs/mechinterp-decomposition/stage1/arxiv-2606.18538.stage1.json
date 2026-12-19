@@ -1,0 +1,108 @@
+{
+  "paper_doi": "arXiv:2606.18538",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Polysemanticity impedes mechanistic interpretability, and the paper aims to give a rigorous mathematical account of how much superposition and nonlinearity help a simple sparse autoencoder reduce reconstruction loss.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How does the optimal L2 reconstruction loss of a tied-weight one-layer autoencoder with odd power activation scale with hidden dimension and input sparsity, for sparse inputs with equal feature importance?",
+      "answer": "Upper and lower bounds show superposition beats the orthogonal baseline: optimal (negated) loss reduction is at least order min(p·d^m, d·p^(1/m)) and at most order p·d^m, with an order-d cap under strong log-concavity. The bounds are tight in the very sparse regime.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "tied-weight one-layer autoencoder",
+        "odd power activation",
+        "p-sparse inputs",
+        "equal feature importance",
+        "n > d^m"
+      ],
+      "evidence_anchor": "Theorem 2.2; Sections 3 and 4; Figures 2 and 3",
+      "suggested_open_questions": [
+        "How much does superposition improve reconstruction when features are sparse?",
+        "Why do neural networks represent features in superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a superposed (non-orthogonal) weight matrix in a one-layer autoencoder with sparse inputs achieve lower reconstruction loss than orthogonal or linear solutions?",
+      "answer": "Yes, for power activations and very sparse inputs, up to constant factors. Orthogonal and linear solutions reach order p·d, while superposed constructions reach order min(p·d^m, d·p^(1/m)), which is larger for small p.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "power activation m>=3 implied by gain",
+        "very sparse regime",
+        "equal importance"
+      ],
+      "evidence_anchor": "Section 2 baseline analysis; Theorem 4.2; Figure 3",
+      "suggested_open_questions": [
+        "Does nonlinearity enable superposition to compress sparse features beyond linear limits?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a rank-d matrix with unit diagonal and off-diagonal entries of order d^(-1/2) be constructed in dimension d^m, improving on random constructions?",
+      "answer": "Yes. A finite-field-based construction gives such a matrix, removing the logarithmic factor of random constructions, and it is used to prove the lower bound.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "matrices of size d^m by d^m",
+        "sufficiently large d"
+      ],
+      "evidence_anchor": "Lemma 4.1; Appendix Lemma A.4",
+      "suggested_open_questions": [
+        "How can many nearly orthogonal feature directions be packed into a low-dimensional space?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What is the true order of the optimal reconstruction objective for the sparse one-layer autoencoder under natural conditions on the feature magnitude distribution?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, item 1"
+    },
+    {
+      "question": "Does the order-d upper bound on the autoencoder's reconstruction objective hold under conditions on the feature distribution weaker than strong log-concavity?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, item 2"
+    },
+    {
+      "question": "What is the tight optimum of the first-order-in-sparsity loss, an optimization over low-rank positive semidefinite matrices, which governs very sparse inputs?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, item 3"
+    },
+    {
+      "question": "Does gradient descent training of the sparse autoencoder converge to highly structured near-orthogonal solutions like the theoretical construction, or to different solutions?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, item 4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How does the optimal L2 reconstruction loss of a tied-weight one-layer autoencoder with odd power activation scale with hidden dimension and input sparsity, for sparse inputs with equal feature importance?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a superposed (non-orthogonal) weight matrix in a one-layer autoencoder with sparse inputs achieve lower reconstruction loss than orthogonal or linear solutions?",
+      "status": "corrected",
+      "original_answer": "Yes, for power activations and very sparse inputs. Orthogonal and linear solutions achieve optimal order p·d, while superposed constructions reach order min(p·d^m, d·p^(1/m)), which is larger for small p. Numerical simulations at small p are consistent with this.",
+      "reason": "The superposed advantage is only an order-of-magnitude result that hides constants and holds in the very sparse regime, and the numerics are a single m=3 case with the paper calling larger p ambiguous."
+    },
+    {
+      "question": "Can a rank-d matrix with unit diagonal and off-diagonal entries of order d^(-1/2) be constructed in dimension d^m, improving on random constructions?",
+      "status": "faithful"
+    }
+  ]
+}

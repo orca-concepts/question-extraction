@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2612.06811",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing cross-model alignment and model diffing work operates on single layers and representations, and circuit-tracing tools handle only single models, so there is no way to discover and compare shared circuits across models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How much of their class-level circuitry do pretrained vision transformers share, and is the shared feature set sufficient for classification, across pairs differing in training recipe and data?",
+      "answer": "On ImageNet-100, shared universal features (136–485 per class) recovered 78–99% of full-circuit per-class accuracy (mean about 90%) in most cases. The exception was SigLIP's side of SigLIP–ViT, where its model-specific features supplied the missing accuracy.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ViT, DinoV1 and SigLIP pairs",
+        "ImageNet-100 and STL10",
+        "last six MLP blocks"
+      ],
+      "evidence_anchor": "Sections 4.1–4.2, Figure 3, Table 1",
+      "suggested_open_questions": [
+        "To what extent do different neural networks share the same internal computation?",
+        "How do training objectives and data shape the circuits models learn?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can circuits that span multiple layers be discovered jointly across two vision models, with a shared feature basis, by extending cross-layer transcoders with joint sparsity and cross-reconstruction?",
+      "answer": "A joint training scheme with a shared binding of feature indices across models, model-specific capacity, cross-model reconstruction and a classifier-fidelity loss yielded aligned features. Removing cross-reconstruction cut the share of circuits kept by both models from 47–68% to 11–16%.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "vision transformers",
+        "cross-layer transcoders"
+      ],
+      "evidence_anchor": "Sections 3.2, 4.3, Figure 3a–b, Appendix A.6",
+      "suggested_open_questions": [
+        "How can circuits be compared across different models?",
+        "How can interpretable features be aligned across models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do shared circuit features in different vision models also share wiring, in edges, signs and attribution weights, beyond what shared features alone would predict?",
+      "answer": "Edge and path overlap exceeded rewired controls in all pairs on both datasets. Shared edges had matching signs in 65–79% of cases and attribution weights correlated at 0.38–0.71, versus at most 0.07 after rewiring.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ViT, DinoV1 and SigLIP pairs",
+        "ImageNet-100 and STL10"
+      ],
+      "evidence_anchor": "Section 4.1, Table 1",
+      "suggested_open_questions": [
+        "Do different models implement the same algorithms for the same task?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a linear probe trained on one vision model's shared feature space for a held-out class be transferred to another model without gradient steps in the target model?",
+      "answer": "Probes transferred at median AUROC 0.97–0.99 versus 0.98–0.99 for target-trained probes, but fell to chance with independently trained transcoders. A closed-form readout fit on unlabeled target images carried probes into the residual stream (0.95–0.99), unlike naive decoder composition.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "held-out VOC 2012 classes",
+        "ViT, DinoV1 and SigLIP pairs",
+        "STL10 and ImageNet-100 transcoders"
+      ],
+      "evidence_anchor": "Section 5, Figure 5, Table 2, Appendix A.2",
+      "suggested_open_questions": [
+        "Can interpretability findings be reused across models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do cross-model circuit findings hold in language, multimodal and dense-prediction settings?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Do trends in circuit sharing across levels of model divergence hold with more than one model pair per level?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "How can edges in circuits be causally intervened on, given that only features can currently be ablated?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "How does attention-mediated computation, left outside the transcoder circuit graph, contribute to shared circuits across models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How much of their class-level circuitry do pretrained vision transformers share, and is the shared feature set sufficient for classification, across pairs differing in training recipe and data?",
+      "status": "corrected",
+      "original_answer": "Shared universal features recovered 78–99% of full-circuit per-class accuracy (mean about 90%) with 136–485 features per class, except for SigLIP paired with ViT, where model-specific features carried the missing accuracy. Overlap shrank as pairs diverged.",
+      "reason": "The answer omits that the 78–99% result is for ImageNet-100 and misattributes the exception to SigLIP paired with ViT, when only SigLIP's side of that pair fell short."
+    },
+    {
+      "question": "Can circuits that span multiple layers be discovered jointly across two vision models, with a shared feature basis, by extending cross-layer transcoders with joint sparsity and cross-reconstruction?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do shared circuit features in different vision models also share wiring, in edges, signs and attribution weights, beyond what shared features alone would predict?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a linear probe trained on one vision model's shared feature space for a held-out class be transferred to another model without gradient steps in the target model?",
+      "status": "faithful"
+    }
+  ]
+}

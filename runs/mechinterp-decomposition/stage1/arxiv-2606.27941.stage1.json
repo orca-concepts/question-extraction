@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2606.27941",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder features are usually named post hoc and are not directly connected to the model's token vocabulary, so the paper aims to give learned features intrinsic token names during training.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder be trained on Transformer residual streams with a vocabulary-anchoring loss so that most decoder features lie close to token embeddings, giving each feature a nearest-token name?",
+      "answer": "Yes. In GPT-2-small about 89–94% of features in layers 0–10 exceed a 0.8 cosine cutoff, versus none for a standard SAE. In Llama-3.1-8B, alignment is high in shallow layers (92.8%), lower in middle layers, and unstable in the final layer, and requires a larger anchor coefficient.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2-small",
+        "Llama-3.1-8B",
+        "residual-stream top-k SAE",
+        "WikiText-103"
+      ],
+      "evidence_anchor": "Section 3; Section 4.3, Figure 2",
+      "suggested_open_questions": [
+        "How can SAE features be given meaningful names without post hoc interpretation?",
+        "How do SAE dictionary directions relate to the model's token embedding space?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding a vocabulary-anchoring loss preserve reconstruction quality of residual-stream sparse autoencoders compared with a standard SAE, and is a decoder hard-tied to token embeddings sufficient?",
+      "answer": "In the tested settings, reconstruction is essentially unchanged: variance explained and cross-entropy recovery match a standard SAE on GPT-2-small and Llama-3.1-8B (averaged across layers, not seeds). A decoder fixed to token embeddings performs far worse, so it is not sufficient in those settings.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2-small",
+        "Llama-3.1-8B",
+        "top-k=32",
+        "vocabulary-sized dictionary"
+      ],
+      "evidence_anchor": "Section 4.2, Table 1",
+      "suggested_open_questions": [
+        "What is the trade-off between SAE interpretability constraints and reconstruction fidelity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do nearest-token names of vocabulary-aligned SAE features that are elevated relative to the sentence-mean sparse code relate to the input tokens and context in GPT-2-small and Llama-3.1-8B?",
+      "answer": "In qualitative case studies, shallow and middle GPT-2-small layers show names related to the input context, such as location words. In Llama-3.1-8B, this holds in the shallow layer, is less consistent in the middle layer and unstable in the final layer.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2-small",
+        "Llama-3.1-8B",
+        "qualitative case studies",
+        "single-sentence examples"
+      ],
+      "evidence_anchor": "Section 4.4, Figures 3-4, Appendix E",
+      "suggested_open_questions": [
+        "Do SAE feature labels reflect what the features represent in context?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do anchors based on the unembedding matrix work better than input-embedding anchors for aligning SAE features in language models with untied embeddings, especially in later layers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 2.1; Limitations"
+    },
+    {
+      "question": "Does vocabulary-aligned anchoring hold up under broader anchor-strength sweeps, additional model families and scales, and additional initialization baselines?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Do the nearest-token names of SAE features support causal or mechanistic interpretation, such as circuit roles or behavioral control under intervention?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5; Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder be trained on Transformer residual streams with a vocabulary-anchoring loss so that most decoder features lie close to token embeddings, giving each feature a nearest-token name?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding a vocabulary-anchoring loss preserve reconstruction quality of residual-stream sparse autoencoders compared with a standard SAE, and is a decoder hard-tied to token embeddings sufficient?",
+      "status": "corrected",
+      "original_answer": "Reconstruction is essentially unchanged: variance explained and cross-entropy recovery match a standard SAE on GPT-2-small and Llama-3.1-8B (averaged across layers, not seeds). A decoder fixed to token embeddings performs far worse, so it is not sufficient.",
+      "reason": "The paper's comparisons are limited to the tested settings (k=32, the tested anchor coefficients), and the answer drops that hedge."
+    },
+    {
+      "question": "Do nearest-token names of vocabulary-aligned SAE features that are elevated relative to the sentence-mean sparse code relate to the input tokens and context in GPT-2-small and Llama-3.1-8B?",
+      "status": "faithful"
+    }
+  ]
+}

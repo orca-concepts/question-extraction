@@ -1,0 +1,146 @@
+{
+  "paper_doi": "arXiv:2606.23939",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Classical variable projection targets unconstrained separable nonlinear least-squares, leaving open how to use it when the remaining nonlinear variables are subject to convex constraints.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a projection-free conditional-gradient method on a variable-projection reduced problem with convex-constrained variables reach lower objective values faster in wall-clock time than projected gradient descent on the joint problem?",
+      "answer": "Experiments on sparse autoencoding, dictionary learning and blind deconvolution suggest the method can reach lower loss or objective values than projected gradient descent on the joint problem, with wall-clock advantages shown for some of them.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "sparse autoencoding on MNIST and CIFAR10",
+        "dictionary learning on MNIST",
+        "blind deconvolution on synthetic data",
+        "projected gradient descent baseline"
+      ],
+      "evidence_anchor": "Section 6.1-6.3, Figures 1-3",
+      "suggested_open_questions": [
+        "How can structured least-squares variables be eliminated efficiently in constrained learning problems?",
+        "How can sparse autoencoders and dictionary learning be trained more efficiently?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the conditional-gradient scheme for the reduced constrained problem with a compact convex block and an unconstrained block converge to first-order stationary points, and at what rate in the Frank-Wolfe gap?",
+      "answer": "Under Lipschitz-gradient and lower-boundedness assumptions with suitable stepsizes (including Armijo line search), the minimum Frank-Wolfe gap over T iterations is bounded above by a term of order one over square root of T. Zero gap is equivalent to first-order stationarity.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "compact convex block plus unconstrained block",
+        "Lipschitz gradient assumption"
+      ],
+      "evidence_anchor": "Section 5, Theorem 5.1 and Lemma 5.2",
+      "suggested_open_questions": [
+        "What convergence guarantees hold for projection-free methods on bilevel or collapsed bilevel problems?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can exact reduced gradients of a collapsed bilevel least-squares problem be computed with automatic differentiation without differentiating through the normal equations?",
+      "answer": "Yes, when the lower-level solution is available in closed form and Hessian-vector products can be computed by automatic differentiation, the paper derives a hypergradient formula. It vanishes when upper and lower problems share the same least-squares operator.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "least-squares lower-level problems with full column rank"
+      ],
+      "evidence_anchor": "Section 3.3, Equations 9-10",
+      "suggested_open_questions": [
+        "How can hypergradients in bilevel optimization be computed accurately and efficiently?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "When the eliminated least-squares variable is restricted to a Chebyshev set, for which sets is the lower-level solution map differentiable everywhere?",
+      "answer": "With a positive regularizer, the metric-projected lower-level solution is differentiable for all data if and only if the constraint set is affine. Global differentiability is therefore restrictive for non-affine sets.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "finite-dimensional Chebyshev constraint sets",
+        "regularized least squares with positive regularization"
+      ],
+      "evidence_anchor": "Section 3.4, Proposition 3.1",
+      "suggested_open_questions": [
+        "How can structured or constrained lower-level variables be handled in differentiable optimization layers?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a bilevel variable-projection formulation with a closed-form linear head improve data efficiency and training time over standard fine-tuning in 10-way 1-shot CIFAR10 classification with a pretrained ResNet-18?",
+      "answer": "In a 10-way 1-shot CIFAR10 setting, the bilevel formulation achieved better accuracy and training time than frozen ridge, cross-entropy linear probe and linear-probe-then-fine-tune baselines. Evidence comes from one small experiment.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CIFAR10",
+        "pretrained ResNet-18",
+        "10-way 1-shot",
+        "fourth layer plus linear head"
+      ],
+      "evidence_anchor": "Section 6.4, Figure 4",
+      "suggested_open_questions": [
+        "How can few-shot adaptation of pretrained networks be made more data efficient?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the constrained variable-projection method be extended to use inexact solutions of the lower-level least-squares problem?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusions"
+    },
+    {
+      "question": "Can stochastic variants of the constrained variable-projection conditional-gradient method be developed?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusions"
+    },
+    {
+      "question": "Can the framework be extended to broader classes of structured lower-level constraints?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a projection-free conditional-gradient method on a variable-projection reduced problem with convex-constrained variables reach lower objective values faster in wall-clock time than projected gradient descent on the joint problem?",
+      "status": "corrected",
+      "original_answer": "On sparse autoencoding, dictionary learning and blind deconvolution, the method reached lower objective or test loss at fixed wall-clock or iteration budgets than projected gradient descent on the joint problem, despite higher per-iteration cost. Evidence is limited to a few small-scale experiments.",
+      "reason": "The paper only says the results suggest the method can improve wall-clock efficiency, and the wall-clock comparison is shown for autoencoding and blind deconvolution, not for dictionary learning, which uses equal iteration budgets."
+    },
+    {
+      "question": "Does the conditional-gradient scheme for the reduced constrained problem with a compact convex block and an unconstrained block converge to first-order stationary points, and at what rate in the Frank-Wolfe gap?",
+      "status": "corrected",
+      "original_answer": "Under Lipschitz-gradient and lower-boundedness assumptions with suitable stepsizes (including Armijo line search), the minimum Frank-Wolfe gap over T iterations decays at rate on the order of one over square root of T. Zero gap is equivalent to first-order stationarity.",
+      "reason": "Theorem 5.1 gives an upper bound, a maximum of a 1/√T term and a 1/T term, not an exact decay rate."
+    },
+    {
+      "question": "Can exact reduced gradients of a collapsed bilevel least-squares problem be computed with automatic differentiation without differentiating through the normal equations?",
+      "status": "corrected",
+      "original_answer": "Yes. The paper derives a hypergradient formula using the closed-form lower-level solution and vector-Jacobian products, which vanishes in the classical case where upper and lower problems share the same least-squares operator.",
+      "reason": "The paper's formula is conditional on efficient lower-level evaluation and computable mixed Hessian-vector products, so an unconditional 'Yes' overstates it."
+    },
+    {
+      "question": "When the eliminated least-squares variable is restricted to a Chebyshev set, for which sets is the lower-level solution map differentiable everywhere?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a bilevel variable-projection formulation with a closed-form linear head improve data efficiency and training time over standard fine-tuning in 10-way 1-shot CIFAR10 classification with a pretrained ResNet-18?",
+      "status": "faithful"
+    }
+  ]
+}

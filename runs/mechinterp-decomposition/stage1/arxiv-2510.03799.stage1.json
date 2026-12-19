@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2510.03799",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The paper asks whether LLMs capture meaningful human concepts such as socio-political cognitive frames, and whether those frames can be localized inside the model's hidden representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse probes on mid-layer hidden states of an LLM detect texts evoking the 'strict father' or 'nurturing parent' frame, and in which positions and layers does frame information sit?",
+      "answer": "Causal tracing on Llama-3-8B-Instruct shows frame information recoverable at the last subject token in early layers and at the last prompt token in later layers. A layer-17 sparse probe reaches about 0.8 F1 with one of 4096 dimensions; small samples and lexical shortcuts are possible.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-3-8B-Instruct",
+        "strict father and nurturing parent frames",
+        "about 39 texts per class"
+      ],
+      "evidence_anchor": "Section 5, Fig. 1, Table 4",
+      "suggested_open_questions": [
+        "Where and how are human-interpretable concepts represented inside language models?",
+        "Can abstract socio-political concepts be localized in hidden representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can instruction-tuned LLMs generate short texts (original stories, Bible or sci-fi passages) that human annotators judge to evoke specified socio-political cognitive frames, without frame details being given in the prompt?",
+      "answer": "Yes, with variation: about 90% of GPT-4 texts evoked the correct frame, versus 55–78% for the open-source models. Original stories scored better than quoted Bible or sci-fi passages, about a third of which contained hallucinated details.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ten socio-political frames",
+        "GPT-4 and four 7B chat models",
+        "two human annotators"
+      ],
+      "evidence_anchor": "Section 4.1, Tables 1 and 2",
+      "suggested_open_questions": [
+        "How well do LLMs understand and produce abstract human concepts such as cognitive frames?",
+        "Can LLMs produce persuasive frame-laden misinformation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can LLMs recognize the 'strict father' and 'nurturing parent' frames implicit in texts in a zero-shot setting?",
+      "answer": "Llama-3-70B recognized all true strict father and nurturing parent cases, Llama-3-8B did so reasonably, and Llama-2-7B misclassified many texts. Results come from a small, partly manually rephrased dataset with overlapping frames.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-2-7B-Chat, Llama-3-8B-Instruct, Llama-3-70B-Instruct",
+        "about 156 texts",
+        "zero-shot prompting"
+      ],
+      "evidence_anchor": "Section 4.2, Table 3",
+      "suggested_open_questions": [
+        "How well can LLMs recognize implicit framing in text?",
+        "How does frame recognition vary with model size and generation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What causes the differences in frame generation and recognition ability among instruction-tuned LLMs of similar parameter size?",
+      "kind": "explicit",
+      "evidence_anchor": "Sections 4.1, 4.2 and 6"
+    },
+    {
+      "question": "How do frame recognition capabilities develop across model versions and sizes?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.2"
+    },
+    {
+      "question": "Can the presence of a socio-political frame in model output be increased or decreased by intervening on hidden representations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Do the findings hold for more frames and more model sizes, and how does training data shape LLM learning of abstract socio-political frames?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse probes on mid-layer hidden states of an LLM detect texts evoking the 'strict father' or 'nurturing parent' frame, and in which positions and layers does frame information sit?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can instruction-tuned LLMs generate short texts (original stories, Bible or sci-fi passages) that human annotators judge to evoke specified socio-political cognitive frames, without frame details being given in the prompt?",
+      "status": "corrected",
+      "original_answer": "Yes, with variation: annotators judged about 90% of GPT-4 texts to evoke the correct frame, versus 78% Mistral-7B, 72% Llama-2-7B, 65% Yi-6B and 55% Vicuna-7B. Original stories scored better than quoted passages, which often contained hallucinated details.",
+      "reason": "The answer's 'often contained hallucinated details' overstates the paper, which reports that about a third of quoted texts had hallucinations, and the open-source range should be stated as a range."
+    },
+    {
+      "question": "Can LLMs recognize the 'strict father' and 'nurturing parent' frames implicit in texts in a zero-shot setting?",
+      "status": "faithful"
+    }
+  ]
+}

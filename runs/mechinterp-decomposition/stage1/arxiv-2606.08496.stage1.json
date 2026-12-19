@@ -1,0 +1,118 @@
+{
+  "paper_doi": "arXiv:2606.08496",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing methods for explaining SAE features are open-loop and single-pass, so they cannot use mechanistic activation feedback to correct hallucinated or over-broad explanations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can training an explainer language model with activation-based preference optimization produce more faithful and causally valid natural-language explanations of SAE features than existing methods?",
+      "answer": "On three target LLMs and two layers each, the trained explainer beat Neuronpedia, Activation Oracles and stronger-LLM Neuronpedia explanations on most metrics, especially generative accuracy and the activation gap. Gains were not universal; some baselines tied or won on a few metrics.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-9B",
+        "Gemma-2-27B",
+        "Llama-3.1-8B",
+        "residual-stream SAEs",
+        "unseen features"
+      ],
+      "evidence_anchor": "Section 4.2, Table 1; Section 4.4, Table 2",
+      "suggested_open_questions": [
+        "How can SAE features be explained accurately and automatically at scale?",
+        "How can explanations of SAE features be validated against model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a second round of preference optimization, using pairs built from the first-round model, improve SAE feature explanations beyond supervised fine-tuning and a single round?",
+      "answer": "On Llama-3.1-8B layer 15, one preference round raised generative accuracy by about 26 points over supervised fine-tuning alone. A second round improved all three metrics further, supporting iterative self-improvement.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.1-8B",
+        "layer 15",
+        "llamascope 32k SAE"
+      ],
+      "evidence_anchor": "Section 4.6, Figure 2(a), Table 5",
+      "suggested_open_questions": [
+        "Can model-generated explanations be iteratively improved using mechanistic feedback?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do activation-trained explanations of SAE features distinguish dissimilar features better than Neuronpedia explanations, as measured by explanation similarity across vector-distant feature pairs?",
+      "answer": "On 2,000 held-out Llama-3.1-8B layer 15 features, the trained explainer lowered the rate of semantically colliding explanations from 15.92% to 3.74% and distant-text similarity from 0.475 to 0.383 relative to Neuronpedia. Related features kept reasonable similarity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.1-8B",
+        "layer 15",
+        "2,000 held-out features"
+      ],
+      "evidence_anchor": "Section 4.3, Tables 3 and 4",
+      "suggested_open_questions": [
+        "How specific and discriminative are automated SAE feature explanations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the quality of feature explanations from an activation-trained explainer vary with layer depth in Gemma-2-9B?",
+      "answer": "Across layers at 10–90% depth, all three explanation metrics peaked at 30% depth and dipped at 50%. In deep layers input score stayed high while output score declined, so downstream effects were harder to explain.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-9B",
+        "gemmascope 16k SAE",
+        "layers 4, 12, 20, 29, 37"
+      ],
+      "evidence_anchor": "Section 4.5, Figure 2(b)",
+      "suggested_open_questions": [
+        "How does feature interpretability differ across model depth?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the activation-feedback explanation training framework remain effective and stable when the explainer model's hidden dimensions differ from those of the target model?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Can the extra compute cost of iterative explainer training be kept manageable when applied to extremely large target models?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can training an explainer language model with activation-based preference optimization produce more faithful and causally valid natural-language explanations of SAE features than existing methods?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a second round of preference optimization, using pairs built from the first-round model, improve SAE feature explanations beyond supervised fine-tuning and a single round?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do activation-trained explanations of SAE features distinguish dissimilar features better than Neuronpedia explanations, as measured by explanation similarity across vector-distant feature pairs?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the quality of feature explanations from an activation-trained explainer vary with layer depth in Gemma-2-9B?",
+      "status": "faithful"
+    }
+  ]
+}

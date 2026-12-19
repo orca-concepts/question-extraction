@@ -1,0 +1,87 @@
+{
+  "paper_doi": "arXiv:2610.27375",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder features may not be semantically selective enough under tight feature budgets, and the paper asks whether shaping activations before learning an SAE can improve them.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does projecting residual-stream activations onto the high-downstream-gain subspace of the averaged Jacobian improve sparse probing accuracy, with or without a subsequent SAE, in Gemma-2-2B?",
+      "answer": "Without an SAE, projected activations beat raw ones on SAEBench and match or slightly exceed them on SAE Probes. With an SAE, gains appear only in some settings, such as tight feature budgets, so the benefit carries over only partially.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B layers 12 and 20",
+        "GPT-2 Small in appendix",
+        "SAEBench and SAE Probes sparse probing"
+      ],
+      "evidence_anchor": "Sections 6.1–6.3, Figures 4–6; Introduction observations",
+      "suggested_open_questions": [
+        "Can transforming activations before dictionary learning make SAE features more semantically selective?",
+        "Which activation subspaces carry the semantically relevant information in LLMs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does an SAE with a learned affine transform and tied TopK matched-filter atoms for selection and reconstruction outperform existing SAEs on sparse probing in Gemma-2-2B?",
+      "answer": "On SAEBench, the unshaped version of the new SAE beats TopK, Gemma Scope JumpReLU and Matryoshka baselines at both layers and sparsity levels tested, with only marginal SAE Probes gains. It recovers 97–99% of cross-entropy loss, with 62–89% of atoms alive.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layers 12 and 20",
+        "16K dictionary, k=40 and 80",
+        "GPT-2 Small in appendix"
+      ],
+      "evidence_anchor": "Section 4, Section 6.3 (Figures 5–6), Section 6.4 (Table 1)",
+      "suggested_open_questions": [
+        "How can SAE architectures be improved to yield more useful features?",
+        "Do SAE features outperform dense activations on downstream probing tasks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can linear activation shaping best be combined with sparse coding, given that it helps the matched-filter SAE only at tight feature budgets?",
+      "kind": "explicit",
+      "evidence_anchor": "Introduction observations; Section 7 Limitations (Shaping mechanisms)"
+    },
+    {
+      "question": "Do low-gain (quiet) Jacobian directions carry semantic information that matters in specific contexts or at intermediate layers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 Limitations (Jacobian analysis)"
+    },
+    {
+      "question": "Do the sparse-probing gains from Jacobian-based shaping and the matched-filter SAE hold on models larger than Gemma-2-2B?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7 Limitations (Scope)"
+    },
+    {
+      "question": "Can nonlinear shaping transformations of activations further improve SAE feature quality?",
+      "kind": "vague",
+      "evidence_anchor": "Section 7 Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does projecting residual-stream activations onto the high-downstream-gain subspace of the averaged Jacobian improve sparse probing accuracy, with or without a subsequent SAE, in Gemma-2-2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does an SAE with a learned affine transform and tied TopK matched-filter atoms for selection and reconstruction outperform existing SAEs on sparse probing in Gemma-2-2B?",
+      "status": "corrected",
+      "original_answer": "It outperforms TopK, JumpReLU (Gemma Scope) and Matryoshka baselines on SAEBench at both layers and sparsity levels tested, with only marginal gains on SAE Probes. It recovers 97–99% of cross-entropy loss with many atoms alive.",
+      "reason": "The 97–99% loss recovery and the 62–89% alive-atom figures apply only to the raw (unshaped) SAE, not the live version, which recovers 89–94%, so the answer must name the raw variant."
+    }
+  ]
+}

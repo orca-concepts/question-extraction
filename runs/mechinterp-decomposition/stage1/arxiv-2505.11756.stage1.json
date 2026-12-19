@@ -1,0 +1,103 @@
+{
+  "paper_doi": "arXiv:2505.11756",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "SAEs underperform supervised baselines such as linear probes, and the paper seeks to identify fundamental problems that explain this underperformance so they can be fixed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a sparse autoencoder narrower than the number of true features mix components of correlated or hierarchical features into its latents, in toy models with known ground-truth features?",
+      "answer": "Yes. In toy models, a too-narrow SAE mixes positive components for positively correlated or hierarchical features and negative components for anti-correlated ones. The amount of mixing tracks correlation strength, and it is absent for independent features or full-width SAEs.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy models with orthogonal synthetic features",
+        "SAEs narrower than the number of true features",
+        "independent, hierarchical, positively and negatively correlated features"
+      ],
+      "evidence_anchor": "Section 3 (3.1-3.5), Figures 2-7, Appendix A.1-A.2",
+      "suggested_open_questions": [
+        "Why do SAEs underperform supervised baselines, and what fundamental failure modes do they have?",
+        "Do SAE latents learn the true underlying features of a model?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the degree of feature hedging in SAEs trained on LLM activations be measured, and how does it vary with SAE width, sparsity, layer and architecture?",
+      "answer": "Hedging can be measured by how existing decoder directions shift toward newly added ones. It is much higher in narrower SAEs, stays above zero even at width 65536, depends only weakly on sparsity and layer, and is greater in BatchTopK than L1 SAEs.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2b layer 12",
+        "Llama-3.2-1b",
+        "SAE widths 128 to 65536",
+        "L1, TopK and BatchTopK SAEs"
+      ],
+      "evidence_anchor": "Section 4, Figure 8, Appendix A.4-A.5",
+      "suggested_open_questions": [
+        "How can we measure and diagnose pathologies in SAE latents without ground-truth features?",
+        "How does SAE width affect the quality of learned features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can weighting the loss of each nested level in a matryoshka SAE balance feature hedging against feature absorption and improve SAE performance?",
+      "answer": "In a hierarchical toy model, a suitable intermediate loss weight roughly cancels hedging and absorption. In Gemma-2-2b SAEs, a multiplier near 0.75 improved several SAEBench metrics while keeping absorption low, but no single coefficient balances all features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "matryoshka BatchTopK SAEs",
+        "Gemma-2-2b layer 12",
+        "5 nested levels",
+        "SAEBench metrics and a part-of-speech probing task"
+      ],
+      "evidence_anchor": "Section 5, Figures 9-10, Appendix A.7-A.9",
+      "suggested_open_questions": [
+        "How can SAE architectures be improved to avoid feature absorption and related pathologies?",
+        "How can SAE training better recover monosemantic features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does learning a separate loss-balancing coefficient for each latent in a matryoshka SAE improve interpretability beyond a single shared coefficient per level?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 5 and 7"
+    },
+    {
+      "question": "Is hedging, together with absorption, a core reason SAEs underperform supervised baselines such as linear probes?",
+      "kind": "explicit",
+      "evidence_anchor": "Abstract and Section 7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a sparse autoencoder narrower than the number of true features mix components of correlated or hierarchical features into its latents, in toy models with known ground-truth features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the degree of feature hedging in SAEs trained on LLM activations be measured, and how does it vary with SAE width, sparsity, layer and architecture?",
+      "status": "corrected",
+      "original_answer": "A metric based on how existing decoder latents shift toward newly added latents detects hedging in Gemma-2-2b and Llama-3.2-1b SAEs. Hedging is much higher for narrower SAEs, stays above zero up to width 65536, and depends only weakly on L0 and layer.",
+      "reason": "The answer omits the architecture comparison the question asks about (BatchTopK shows more hedging than L1), and it does not note that the width and layer results are for Gemma-2-2b."
+    },
+    {
+      "question": "Can weighting the loss of each nested level in a matryoshka SAE balance feature hedging against feature absorption and improve SAE performance?",
+      "status": "corrected",
+      "original_answer": "In a hierarchical toy model, an intermediate loss weight cancels hedging and absorption. In Gemma-2-2b BatchTopK SAEs, a multiplier near 0.75 improved several SAEBench metrics, though one metric worsened and one coefficient cannot balance all features.",
+      "reason": "The paper does not report that one metric worsened (SCR instead performed better at higher multipliers), and it says the balance is only roughly achieved and a single coefficient is not always possible."
+    }
+  ]
+}

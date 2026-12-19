@@ -1,0 +1,123 @@
+{
+  "paper_doi": "arXiv:2601.12879",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Circuit discovery methods fail beyond about two billion parameters because exhaustive ablation search is exponentially costly and features are reused across pathways, so circuits cannot yet be extracted from billion-parameter language models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse circuits be extracted from language models of 117M to 70B parameters at tractable cost, with high behavioral preservation, using hierarchical decomposition of transcoder attribution graphs?",
+      "answer": "Yes, for modular arithmetic: preservation was 0.82–0.97 with 49–347-node circuits up to 70B parameters, under 30 hours at 70B, while ACDC ran out of memory at 1.4B. The complexity bound is a worst-case argument; causal validation did not change preservation.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2, Pythia and Llama models, 117M–70B parameters",
+        "MLP/transcoder features only, attention omitted",
+        "algorithmic and natural language tasks"
+      ],
+      "evidence_anchor": "Sections III.D (Theorem 1), V.A, V.D, V.E; Tables II, V, VI; Fig. 4",
+      "suggested_open_questions": [
+        "How can circuit discovery be scaled to frontier-size language models?",
+        "How can the cost of circuit search be reduced?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do circuits found for the same task in different transformer model families share structure, and does similarity differ between within-family and cross-family pairs?",
+      "answer": "Edge overlap ranged from 0.38 to 0.82. The only within-family pair tested (Llama-7B to Llama-70B) scored highest, and algorithmic tasks transferred best, suggesting partial rather than universal shared structure.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2, Pythia, Llama",
+        "modular arithmetic, factual recall, WinoGrande"
+      ],
+      "evidence_anchor": "Section V.C; Table IV; Fig. 3",
+      "suggested_open_questions": [
+        "Are circuits universal across model architectures and scales?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do the size and modularity of extracted circuits differ between algorithmic tasks and natural language tasks in large language models?",
+      "answer": "Natural language tasks (WinoGrande, HellaSwag) gave larger, less modular circuits with lower preservation than modular arithmetic. Factual recall circuits were the most modular of the language tasks.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Large, Pythia-2.8B, Llama-7B and Llama-70B",
+        "MLP/transcoder circuits"
+      ],
+      "evidence_anchor": "Section V.B; Table III; Fig. 2",
+      "suggested_open_questions": [
+        "How does circuit structure depend on task type and complexity?",
+        "Are circuits in large models small enough to be human-interpretable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can circuits combining attention heads and MLP features be extracted jointly from large transformers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section VII; Section VI.C (Attention Circuit Gaps)"
+    },
+    {
+      "question": "What information is contained in the 15–20% of activation variance that transcoder reconstructions leave unexplained, and does it vary across tasks and layers?",
+      "kind": "explicit",
+      "evidence_anchor": "Section VI.C (Reconstruction Dark Matter); Section VII"
+    },
+    {
+      "question": "Can the graph neural network that guides circuit search be trained without expensive ground-truth circuit labels?",
+      "kind": "future_work",
+      "evidence_anchor": "Section VI.C (GNN Training Requirements); Section VII"
+    },
+    {
+      "question": "Are extracted circuits with hundreds of nodes and thousands of edges within human interpretability limits?",
+      "kind": "explicit",
+      "evidence_anchor": "Section VI.C (Circuit Interpretability at Scale)"
+    },
+    {
+      "question": "Do circuit extraction results hold up under rigorous statistical evaluation with confidence intervals across repeated runs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section VII"
+    },
+    {
+      "question": "Do shared computational motifs across model families persist across more diverse architectures, training regimes and task domains?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section VI.A"
+    },
+    {
+      "question": "How can causal validation of circuits avoid the circularity of using ablation experiments that assume circuit completeness?",
+      "kind": "explicit",
+      "evidence_anchor": "Section VI.C (Validation Circularity)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse circuits be extracted from language models of 117M to 70B parameters at tractable cost, with high behavioral preservation, using hierarchical decomposition of transcoder attribution graphs?",
+      "status": "corrected",
+      "original_answer": "Yes, on modular arithmetic: preservation was 0.82–0.97 with 49–347-node circuits up to 70B parameters, in under 30 hours, while ACDC ran out of memory at 1.4B. The complexity bound is proved by argument; ablations show all components contribute.",
+      "reason": "The answer presents the complexity bound and the claim that all components contribute more firmly than the paper does: the bound is a worst-case argument, and Table V shows no preservation change when causal validation is removed."
+    },
+    {
+      "question": "Do circuits found for the same task in different transformer model families share structure, and does similarity differ between within-family and cross-family pairs?",
+      "status": "corrected",
+      "original_answer": "Edge overlap between circuits ranged from 0.38 to 0.82. Within-family pairs (Llama-7B to Llama-70B) were most similar and algorithmic tasks transferred best, suggesting partial but not universal shared structure.",
+      "reason": "The answer says 'pairs' plural, but the paper tests only one within-family pair, so the within-family finding rests on a single comparison."
+    },
+    {
+      "question": "How do the size and modularity of extracted circuits differ between algorithmic tasks and natural language tasks in large language models?",
+      "status": "faithful"
+    }
+  ]
+}

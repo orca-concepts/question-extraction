@@ -1,0 +1,159 @@
+{
+  "paper_doi": "arXiv:2502.20578",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Current sparse autoencoder methods must trade off reconstruction quality against sparsity, which limits their usefulness for interpreting and controlling CLIP vision-language representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a sparse autoencoder trained with multiple nested TopK granularities achieve a better sparsity–reconstruction trade-off than ReLU, TopK and BatchTopK sparse autoencoders on CLIP embeddings?",
+      "answer": "Yes. On CLIP embeddings, the hierarchical autoencoder gives better sparsity than ReLU and better fidelity than TopK or BatchTopK, with under 1% dead neurons. Its neighborhood alignment is stronger, and its advantages over TopK tend to grow at higher expansion rates.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-L/14 and ViT-B/16",
+        "trained on CC3M, evaluated on ImageNet-1k and CC3M text",
+        "expansion rates 8, 16, 32"
+      ],
+      "evidence_anchor": "Sections 4.2-4.4, Table 1, Figures 2-3",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be improved to better trade off reconstruction and sparsity?",
+        "How can the quality of SAE features be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a sparse autoencoder trained with nested TopK granularities learn hierarchical features, so reconstruction keeps improving as more top-magnitude activations are used at inference?",
+      "answer": "Yes. Reconstruction and alignment keep improving as more activations are used, passing the plateau of TopK models and exceeding ReLU models, though slightly below TopK at the highest sparsity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-L/14",
+        "ImageNet-1k",
+        "expansion rate 8"
+      ],
+      "evidence_anchor": "Section 4.7, Figure 5; Section 4.6, Figure 4",
+      "suggested_open_questions": [
+        "Do sparse autoencoders learn hierarchical feature structure?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the modality (image or text) used to train a sparse autoencoder on CLIP embeddings affect its performance within and across modalities?",
+      "answer": "For the hierarchical autoencoder, each variant performs best on its training modality, but text-trained variants generalize better across modalities, reach higher sparsity and show no dead neurons.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Matryoshka sparse autoencoder",
+        "CLIP ViT-L/14",
+        "CC3M text and image, ImageNet-1k"
+      ],
+      "evidence_anchor": "Section 4.8, Table 2",
+      "suggested_open_questions": [
+        "How do SAEs transfer across modalities in multimodal models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder features of CLIP embeddings be automatically named with a vocabulary and validated as concepts across both image and text?",
+      "answer": "Yes. Cosine similarity between decoder directions and vocabulary embeddings names features, and over 120 concepts were validated across image and text. Concepts like 'face' appeared consistently mainly in the hierarchical variants, suggesting only they learned it.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLIP",
+        "image and text modalities"
+      ],
+      "evidence_anchor": "Section 5.1, Table 3, Figure 8, Appendix A",
+      "suggested_open_questions": [
+        "How can SAE features be reliably interpreted and labeled?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder concepts be used to steer CLIP similarity search and to reveal concept biases in a downstream gender classifier trained on CLIP embeddings from CelebA?",
+      "answer": "Yes. Amplifying concepts shifts nearest neighbors (e.g., toward German vehicles). In a CelebA gender classifier, bearded biases toward male, glasses show modest male bias, and blonde toward female, with concept interventions confirming this on a few examples.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLIP",
+        "ImageNet validation similarity search",
+        "CelebA gender classification"
+      ],
+      "evidence_anchor": "Sections 5.2-5.3, Figures 6-7, Appendix G",
+      "suggested_open_questions": [
+        "Can SAE features be used to steer model behavior and detect biases?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can hierarchical sparse autoencoders explain representations in other embedding spaces, such as SigLIP or modality-specific models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Limitations and future work"
+    },
+    {
+      "question": "Can LLM-based interpretability methods explain complex semantic features that are not captured by a simple concept vocabulary in sparse autoencoder features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations and future work"
+    },
+    {
+      "question": "Does training sparse autoencoders on varying ratios of text and image data, or training crosscoders on both modalities, improve cross-modal performance?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.8"
+    },
+    {
+      "question": "Can optimized parallel kernels reduce the computational overhead of multiple decoder passes in training hierarchical sparse autoencoders?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6, Limitations and future work"
+    },
+    {
+      "question": "What causes the remaining non-orthogonality of sparse autoencoder decoder features, such as feature absorption or learning similar concepts?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a sparse autoencoder trained with multiple nested TopK granularities achieve a better sparsity–reconstruction trade-off than ReLU, TopK and BatchTopK sparse autoencoders on CLIP embeddings?",
+      "status": "corrected",
+      "original_answer": "Yes. On CLIP ViT-L/14 and ViT-B/16 embeddings, the hierarchical autoencoder gives better sparsity than ReLU and better fidelity than TopK or BatchTopK, with few dead neurons. It also preserves semantics better (linear probing, alignment), and gains grow with expansion rate.",
+      "reason": "The paper credits the alignment metric, not linear probing, for semantic preservation, and its advantages over TopK are described as increasing only at higher expansion rates."
+    },
+    {
+      "question": "Does a sparse autoencoder trained with nested TopK granularities learn hierarchical features, so reconstruction keeps improving as more top-magnitude activations are used at inference?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the modality (image or text) used to train a sparse autoencoder on CLIP embeddings affect its performance within and across modalities?",
+      "status": "corrected",
+      "original_answer": "Each model performs best on its training modality, but text-trained models generalize better across modalities, reach higher sparsity and show no dead neurons.",
+      "reason": "The paper's modality results concern only its Matryoshka variants, and the cross-modal generalization claim is not uniform across Table 2."
+    },
+    {
+      "question": "Can sparse autoencoder features of CLIP embeddings be automatically named with a vocabulary and validated as concepts across both image and text?",
+      "status": "corrected",
+      "original_answer": "Yes. Cosine similarity between decoder directions and vocabulary embeddings names features, and over 120 concepts were validated across image and text. Concepts like 'face' appeared consistently only in the hierarchical autoencoder variants.",
+      "reason": "The paper hedges the 'face' result as 'primarily' in MSAE variants and as a suggestion, not a certainty."
+    },
+    {
+      "question": "Can sparse autoencoder concepts be used to steer CLIP similarity search and to reveal concept biases in a downstream gender classifier trained on CLIP embeddings from CelebA?",
+      "status": "corrected",
+      "original_answer": "Yes. Amplifying concepts shifts nearest neighbors (e.g., toward German vehicles). In a CelebA gender classifier, bearded and glasses bias toward male and blonde toward female, confirmed by concept interventions. This is shown qualitatively on a few examples.",
+      "reason": "The paper describes the glasses bias as modest and the intervention evidence as qualitative examples, which the answer omits."
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "paper_doi": "arXiv:2509.00691",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing automated evaluations of sparse autoencoder interpretability depend on external LLM judges, which introduces non-determinism, bias and poor reproducibility.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the interpretability of sparse autoencoders be evaluated without an external LLM judge, using contrastive story pairs, in a way that agrees with SAEBench interpretability rankings?",
+      "answer": "A contrastive, independence and sparsity-penalized score ranks sparse autoencoders in close agreement with SAEBench, reaching over 70% Spearman correlation on 48 validation SAEs with a grid-searched penalty weight. Subtracting a scaled sparsity penalty improved alignment over the unpenalized baseline.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B",
+        "48 pretrained SAEs with SAEBench scores",
+        "synthetic contrastive story pairs"
+      ],
+      "evidence_anchor": "Sections 2, 3, 4.1, Table 1",
+      "suggested_open_questions": [
+        "How can the interpretability of sparse autoencoders be evaluated reliably and reproducibly?",
+        "How can interpretability evaluation avoid reliance on LLM judges?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do SAE architecture, latent width, probed layer type and layer depth affect SAE interpretability in Gemma-2-2B, as measured by a contrastive LLM-free score?",
+      "answer": "Top-k and p-anneal scored most interpretable, and wider latents scored higher. Layer type did not significantly change scores; middle layers (10 and 15) scored highest, though the layer tests used only jumprelu SAEs at 16k width.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B",
+        "layer 12 for architecture, width and layer type",
+        "residual stream for depth",
+        "Gemma Scope and SAEBench SAEs"
+      ],
+      "evidence_anchor": "Sections 4.2-4.5, Figures 2-5",
+      "suggested_open_questions": [
+        "Which SAE design choices produce more interpretable features?",
+        "At which layers do SAEs yield the most interpretable features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does an interpretability benchmark built on synthetic narrative stories generalize to varied or domain-specific text contexts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Does generating evaluation text with a single LLM bias interpretability scores toward SAEs that capture that LLM's stylistic and semantic regularities?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the interpretability of sparse autoencoders be evaluated without an external LLM judge, using contrastive story pairs, in a way that agrees with SAEBench interpretability rankings?",
+      "status": "corrected",
+      "original_answer": "A contrastive, independence and sparsity-based score computed from activations on generated story pairs ranks sparse autoencoders consistently with SAEBench (over 70% Spearman correlation). Subtracting a scaled sparsity penalty improved alignment over the unpenalized baseline.",
+      "reason": "The 70% Spearman figure applies only to the tuned penalty weight (α = 0.25) on the 48-SAE validation testbed, and the paper says the score 'closely aligns' with SAEBench rather than ranking consistently with it."
+    },
+    {
+      "question": "How do SAE architecture, latent width, probed layer type and layer depth affect SAE interpretability in Gemma-2-2B, as measured by a contrastive LLM-free score?",
+      "status": "corrected",
+      "original_answer": "Top-k and p-anneal architectures scored most interpretable, and wider latent spaces scored higher. Layer type (attention, MLP, residual) made little difference, and middle layers (around 10 and 15) scored highest.",
+      "reason": "The answer omits that the layer-type and layer-depth findings come from a single jumprelu, 16k-width setting in the inference-only testbed, so they are not general results."
+    }
+  ]
+}

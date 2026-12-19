@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2503.01822",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether sparse autoencoders uncover all concepts a model uses or are biased toward certain kinds of concepts, and whether different architectures find different concepts.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do ReLU, JumpReLU and TopK sparse autoencoders fail to recover concepts that are nonlinearly separable or have heterogeneous intrinsic dimensionality, on synthetic, formal-language and vision activations?",
+      "answer": "On Gaussian clusters, ReLU and JumpReLU F1 on nonlinear concepts stayed near or below 0.5, and TopK needed sparsity above each concept's dimension. Formal-language results were similar; vision results only showed varying linear separability across classes.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic Gaussian clusters",
+        "2-layer transformer on probabilistic context-free grammar",
+        "DINOv2 on Imagenette"
+      ],
+      "evidence_anchor": "Sec. 5.1-5.4, Figs. 5-8",
+      "suggested_open_questions": [
+        "Do sparse autoencoders recover all concepts a model uses, or are they biased toward certain concept structures?",
+        "How do SAE architectural choices determine which concepts are found?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder architectures be formulated as a bilevel optimization whose encoder projection set implies assumptions about how concepts are organized in representations?",
+      "answer": "The paper argues that each SAE solves a bilevel sparse dictionary learning problem with an encoder constrained to a projection set. This yields receptive-field shapes and implicit assumptions: linear separability for ReLU and JumpReLU, angular separability with fixed dimensionality for TopK.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "ReLU, JumpReLU and TopK SAEs"
+      ],
+      "evidence_anchor": "Sec. 3, Claim 3.1, Sec. 4, Theorem 4.1, Tables 1-3",
+      "suggested_open_questions": [
+        "What theoretical foundations explain what SAEs can and cannot detect?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a sparse autoencoder with a distance-based encoder and sparsemax projection recover nonlinearly separable and heterogeneous-dimension concepts better than ReLU, JumpReLU and TopK SAEs?",
+      "answer": "In the tested synthetic, formal-language and DINOv2 settings, this autoencoder had the most monosemantic latents, adaptive sparsity and lower latent co-occurrence. It can over-specialize into sub-clusters, and the paper does not claim it is optimal generally.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic Gaussian clusters",
+        "formal-language transformer",
+        "DINOv2 on Imagenette"
+      ],
+      "evidence_anchor": "Sec. 4.1, Sec. 5.1-5.4, Figs. 5-8",
+      "suggested_open_questions": [
+        "How can SAEs be designed using knowledge of concept geometry?",
+        "Can new SAE architectures reveal concepts existing SAEs miss?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Which data properties beyond nonlinear separability and heterogeneous intrinsic dimensionality matter for improving sparse autoencoder performance?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 6 Limitations"
+    },
+    {
+      "question": "Do sparse autoencoder receptive-field analyses extend to other interpreter models such as transcoders?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 6 Discussion"
+    },
+    {
+      "question": "How should sparse autoencoder assumptions be analyzed for co-occurring, non-mutually-exclusive concepts?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 6 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do ReLU, JumpReLU and TopK sparse autoencoders fail to recover concepts that are nonlinearly separable or have heterogeneous intrinsic dimensionality, on synthetic, formal-language and vision activations?",
+      "status": "corrected",
+      "original_answer": "Yes. ReLU and JumpReLU latents were less monosemantic on nonlinearly separable concepts, and TopK needed a sparsity level exceeding each concept's dimension, so it could not adapt. This held on Gaussian clusters, transformer activations on a formal grammar and DINOv2 activations.",
+      "reason": "The answer overgeneralizes: the TopK heterogeneity failure was shown only on Gaussian clusters and formal languages, and the vision section reports only varying ReLU/JumpReLU F1 across classes, not a demonstrated failure of all three architectures."
+    },
+    {
+      "question": "Can sparse autoencoder architectures be formulated as a bilevel optimization whose encoder projection set implies assumptions about how concepts are organized in representations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a sparse autoencoder with a distance-based encoder and sparsemax projection recover nonlinearly separable and heterogeneous-dimension concepts better than ReLU, JumpReLU and TopK SAEs?",
+      "status": "faithful"
+    }
+  ]
+}

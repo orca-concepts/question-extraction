@@ -1,0 +1,118 @@
+{
+  "paper_doi": "arXiv:2609.15533",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpretations of language models read off interpretable replacement networks are only evaluated empirically on clean data, so their faithfulness under adversarial inputs is neither tested nor formally guaranteed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the faithfulness gap between a language model's MLP or residual stream and its sparse autoencoder or transcoder be formally upper-bounded under semantics-preserving adversarial inputs?",
+      "answer": "Yes. Adapting neural network verifiers with reachability analysis gives sound upper bounds on the faithfulness gap. A substantial gap is verified at all layers of GPT-2 and grows in later layers, more so for transcoders.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 (main body)",
+        "sparse autoencoders and transcoders",
+        "per-layer verification with locally constructed input sets",
+        "other model families in appendix"
+      ],
+      "evidence_anchor": "Sec. 4, Fig. 4, Def. 1; Sec. C.2",
+      "suggested_open_questions": [
+        "How can formal guarantees be obtained for mechanistic interpretations of large language models?",
+        "How faithful are interpretable replacement networks to the models they replace?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the dominant active features of sparse autoencoders and transcoders change under semantically equivalent paraphrases of the input in open-weight language models?",
+      "answer": "Yes. Single-word synonym substitutions and LLM paraphrases lower the worst-layer top-20 feature overlap, with attack-found upper bounds on the Jaccard overlap across the tested models and both SAEs and transcoders. This confirms earlier reports of SAE fragility.",
+      "central": false,
+      "answer_type": "replication",
+      "scope": [
+        "GPT-2, Gemma 2 2B, Gemma 3 1B, Llama 3.2 1B, R1-Distill-Qwen 1.5B",
+        "synonym and LLM paraphrase attacks",
+        "top-20 Jaccard overlap of active features"
+      ],
+      "evidence_anchor": "Sec. 3, Tab. 1",
+      "suggested_open_questions": [
+        "How robust are interpretations from sparse dictionary methods to input perturbations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does verification-aware fine-tuning of a sparse autoencoder narrow its certified faithfulness gap to the underlying language model compared with standard training?",
+      "answer": "Yes. For the GPT-2 layer-6 sparse autoencoder, reachable-set training cut the verified upper bound on the difference by about 90% and gave sparser features. Provably retained top-20 features remained only 2–3, partly because the underlying model itself is fragile.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 layer 6 sparse autoencoder",
+        "compared with adversarial training and low-rank fine-tuning",
+        "other models in appendix"
+      ],
+      "evidence_anchor": "Sec. 5, Fig. 5, Fig. 6",
+      "suggested_open_questions": [
+        "How can interpretable replacement networks be trained to be more faithful and robust?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the faithfulness of an entire language model's replacement networks be verified compositionally block by block, with output sets contained in the next block's input sets?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 6 (Current state)"
+    },
+    {
+      "question": "How can a language model itself be made robust to paraphrases so that feature preservation can be certified for its replacement networks?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 (figure note: what if the model is not robust?); Sec. 6"
+    },
+    {
+      "question": "Can interpretable replacement networks gain features dynamically when a verified difference set stays large, and does this improve completeness of the feature set?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 8 Conclusion"
+    },
+    {
+      "question": "How can the individual components of a model and its replacement networks be aligned automatically while obtaining tight difference sets without sacrificing model capabilities?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 8 Conclusion"
+    },
+    {
+      "question": "Can language models and their replacement networks be designed with formal verification in mind?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 8 Conclusion"
+    },
+    {
+      "question": "Can the verification approach be extended to cross-layer transcoders and the remaining model families' replacement networks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 8 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the faithfulness gap between a language model's MLP or residual stream and its sparse autoencoder or transcoder be formally upper-bounded under semantics-preserving adversarial inputs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do the dominant active features of sparse autoencoders and transcoders change under semantically equivalent paraphrases of the input in open-weight language models?",
+      "status": "corrected",
+      "original_answer": "Yes. Even single-synonym substitutions sharply reduce the overlap of the top-20 active features, and LLM paraphrases reduce it further, across five model families and both replacement network types. This confirms earlier reported fragility of sparse autoencoders.",
+      "reason": "The paper's overlap numbers are attack-derived upper bounds rather than exact overlaps, the 'sharp' drop is overstated, and the transcoder result is not shown for every model (Qwen appears only for SAEs in Tab. 1)."
+    },
+    {
+      "question": "Does verification-aware fine-tuning of a sparse autoencoder narrow its certified faithfulness gap to the underlying language model compared with standard training?",
+      "status": "faithful"
+    }
+  ]
+}

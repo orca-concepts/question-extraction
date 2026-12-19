@@ -1,0 +1,115 @@
+{
+  "paper_doi": "arXiv:2508.16560",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "SAE practitioners treat L0 as a free hyperparameter traded off against reconstruction, but it is unclear whether an incorrect L0 stops SAEs from recovering the true underlying features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does setting SAE L0 below or above the true number of active features cause sparse autoencoders to learn mixed, non-monosemantic latents in toy models with known ground-truth features?",
+      "answer": "Yes. In toy models, SAEs at the true L0 recover the true features; too-low L0 mixes components of correlated and anti-correlated features into every latent, and too-high L0 gives degenerate mixed solutions. Low-L0 damage persists when L0 is later corrected.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy models with orthogonal ground-truth features",
+        "BatchTopK and JumpReLU SAEs"
+      ],
+      "evidence_anchor": "Sections 3.1-3.3, 3.5, 3.7; Figures 1-3, 5; Appendix F",
+      "suggested_open_questions": [
+        "What determines whether SAEs recover the true features of a model?",
+        "How should SAE hyperparameters such as L0 be chosen?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are sparsity–reconstruction tradeoff plots a valid way to compare SAEs when L0 is below the true L0?",
+      "answer": "No. In toy models at L0 below the true value, a ground-truth SAE reconstructs worse than a trained SAE with mixed, polysemantic latents, so mean squared error favors incorrect dictionaries; theory shows the disentangled SAE is not a minimizer there.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy models",
+        "BatchTopK SAEs"
+      ],
+      "evidence_anchor": "Sections 3.3-3.4; Figures 4 and 6; Appendix F",
+      "suggested_open_questions": [
+        "How should SAE architectures and training methods be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the average pairwise cosine similarity between SAE decoder latents identify the correct L0, and does it coincide with peak sparse probing performance in LLM SAEs?",
+      "answer": "In toy models the metric is minimized at the true L0. In Gemma-2-2b and Llama-3.2-1b SAEs, the elbow before its low-L0 jump (around L0 200) matches peak sparse probing, though minima can be broad and correlation imperfect at high L0.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "toy models",
+        "Gemma-2-2b layers 5 and 12",
+        "Llama-3.2-1b layer 7",
+        "BatchTopK and JumpReLU SAEs"
+      ],
+      "evidence_anchor": "Sections 3.6, 3.7, 4, 4.1; Figures 7-10; Appendix G",
+      "suggested_open_questions": [
+        "How can the correct L0 for an SAE be found without ground-truth features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do commonly used open-source SAEs have an L0 that is too low?",
+      "answer": "Yes, the authors argue most open-source SAEs have L0 that is too low. A cursory search of Neuronpedia SAEs found L0 below 100 very common, even for large models. The search was cursory, not a systematic check.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "open-source SAEs listed on Neuronpedia"
+      ],
+      "evidence_anchor": "Section 6; Appendix K",
+      "suggested_open_questions": [
+        "How should SAE hyperparameters such as L0 be chosen?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the L0 of a sparse autoencoder be optimized automatically during training rather than by sweeping over L0 values?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, final paragraph; Appendix I"
+    },
+    {
+      "question": "Can correlations between the decoder latents of a sparse autoencoder reveal the correlational structure between underlying model features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does setting SAE L0 below or above the true number of active features cause sparse autoencoders to learn mixed, non-monosemantic latents in toy models with known ground-truth features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are sparsity–reconstruction tradeoff plots a valid way to compare SAEs when L0 is below the true L0?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the average pairwise cosine similarity between SAE decoder latents identify the correct L0, and does it coincide with peak sparse probing performance in LLM SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do commonly used open-source SAEs have an L0 that is too low?",
+      "status": "corrected",
+      "original_answer": "Partially supported: a cursory search of public SAEs shows L0 below 100 is common even for large models, which the authors judge too low relative to their LLM-based estimates. No direct per-SAE verification was reported.",
+      "reason": "The paper states the claim directly and does not call it partial; the 'LLM-based estimates' comparison is not in the paper, which instead relies on its own elbow findings."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "paper_doi": "arXiv:2504.12359",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "How experts in mixture-of-experts language models collaborate to produce outputs is poorly understood, which limits interpretability and optimization such as compression.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do mixture-of-experts language models show consistent expert collaboration patterns, recoverable by sparse dictionary learning, that correspond to semantic content and input domain?",
+      "answer": "Hierarchical sparse dictionary learning on expert activations in one MoE model on MMLU-Pro found hierarchical, increasingly fine-grained semantic patterns. Expert activation distributions were closer for semantically similar domains, and the patterns largely matched the most frequent expert combinations from exhaustive search.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Phi MoE model",
+        "MMLU-Pro, five domains",
+        "pairs and triplets of experts in exhaustive comparison"
+      ],
+      "evidence_anchor": "Section 4.3 (Figures 5-7)",
+      "suggested_open_questions": [
+        "How do experts in mixture-of-experts models collaborate and what do their joint activations represent?",
+        "Can sparse dictionary learning be used to interpret mixture-of-experts language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can pruning experts using collaboration patterns from sparse dictionary learning preserve performance in MoE language models better than routing-score or output-impact pruning baselines?",
+      "answer": "On DeepSeek with 25% of experts dropped, the pattern-based pruning scored 0.612 average accuracy on six benchmarks versus about 0.587 for two baselines and 0.500 for random. Domain-targeted pruning of 50% of experts on Phi gave uneven accuracy drops across domains.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DeepSeek MoE model",
+        "Phi MoE model",
+        "six general benchmarks",
+        "25% and 50% pruning"
+      ],
+      "evidence_anchor": "Section 5.2 (Table 1, Figures 8-9)",
+      "suggested_open_questions": [
+        "How can mixture-of-experts language models be compressed by expert pruning without losing performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Do mixture-of-experts language models show consistent expert collaboration patterns, recoverable by sparse dictionary learning, that correspond to semantic content and input domain?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can pruning experts using collaboration patterns from sparse dictionary learning preserve performance in MoE language models better than routing-score or output-impact pruning baselines?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "paper_doi": "arXiv:2507.08473",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Measuring how interpretable sparse autoencoder latents are is hard because existing evaluations depend on generated natural language explanations, which confound the explanation pipeline with the latents' actual interpretability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can SAE latent interpretability be measured without natural language explanations, using LLM-based intruder detection, and do LLM scores agree with human scores?",
+      "answer": "Intruder sentence detection works without explanations. Human accuracy averaged 65% on 56 latents, and LLM scores correlated with human scores at about 0.85 (Spearman). Humans mostly rated latents more interpretable than the LLM did.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "SAEs on SmolLM2 135M MLP outputs",
+        "56 latents",
+        "layers 9, 15, 21, 27",
+        "Claude Sonnet 3.5 and other LLMs"
+      ],
+      "evidence_anchor": "Sections 3.1, 4.1, 4.1.2; Figure 2; Table 1",
+      "suggested_open_questions": [
+        "How can the interpretability of SAE latents be evaluated in a standardized, reliable way?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a small sentence-embedding model score SAE latent interpretability cheaply by testing whether activating examples cluster apart from non-activating ones?",
+      "answer": "Embedding-based scoring is fast but weakly sensitive. AUROCs were near chance except for the highest activation decile (0.64–0.70), and correlation with human intruder scores was lower (0.48) than for LLM intruder scores (0.84).",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "all-MiniLM-L6-v2 embedding model",
+        "SmolLM2 135M SAEs",
+        "56 latents"
+      ],
+      "evidence_anchor": "Sections 3.2, 4.2; Figure 4; Table 2",
+      "suggested_open_questions": [
+        "How can SAE interpretability be evaluated cheaply and at scale?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the interpretability of SAE latents vary across the activation strength distribution, and are latents binary or scalar features?",
+      "answer": "Higher activation deciles are more interpretable, but low deciles remain significantly above chance. Cross-decile intruder accuracy was asymmetric, with no clear evidence for perfect scalar features, though most features are not both binary and monosemantic.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "SmolLM2 135M SAEs",
+        "intruder detection and embedding scoring",
+        "Llama 3.1 70b for decile task"
+      ],
+      "evidence_anchor": "Sections 4.1, 4.1.1, 4.2; Figures 3, 4, A1",
+      "suggested_open_questions": [
+        "What do SAE latents represent across their full activation range?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can SAE latent interpretability be measured without natural language explanations, using LLM-based intruder detection, and do LLM scores agree with human scores?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a small sentence-embedding model score SAE latent interpretability cheaply by testing whether activating examples cluster apart from non-activating ones?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the interpretability of SAE latents vary across the activation strength distribution, and are latents binary or scalar features?",
+      "status": "corrected",
+      "original_answer": "Higher activation deciles are more interpretable, but low deciles remain above chance. Distinguishing deciles within active examples gave an asymmetric accuracy pattern, with no clear evidence of scalar features, though latents are not simply binary and monosemantic.",
+      "reason": "The paper says it sees no clear evidence for perfect scalar features and rules out only that most features are both binary and monosemantic, and the low-decile result is 'significantly above random', so the answer overstates these points."
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2509.23717",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Examining a sparse autoencoder feature's activating examples shows what it does but not how reliably it fires on similar text, so feature sensitivity needs a scalable way to be evaluated.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the sensitivity of sparse autoencoder features be measured at scale by having an LLM generate text like a feature's activating examples, without writing a feature description, and is the generated text valid?",
+      "answer": "An explanation-free generation pipeline scores thousands of features by how often they activate on LLM-generated look-alike text. Blinded humans rated failing generated text nearly as relevant as true activating text (79% vs 83% indistinguishable). Generations avoided long copying and were only modestly less diverse than the baseline.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma 2 2B layer 12 residual stream SAE features",
+        "GPT-4.1-mini generation",
+        "features with high auto-interpretability scores in human study"
+      ],
+      "evidence_anchor": "Sections 3, 5.1, 5.2; Figures 4 and 5",
+      "suggested_open_questions": [
+        "How can the quality of individual SAE features be evaluated reliably?",
+        "How can automated interpretability evaluation avoid errors from natural language feature descriptions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is feature sensitivity distinct from auto-interpretability, activation frequency and decoder cosine similarity, and do interpretable SAE features often have poor sensitivity?",
+      "answer": "Sensitivity correlates only weakly with frequency and decoder similarity and moderately with auto-interpretability. Among 1347 highly interpretable features, 82 had sensitivity at or below 0.5 and 23 at or below 0.2, in a filtered sample of one 1M-width Gemma 2 2B SAE.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma Scope 1M-width SAE, Gemma 2 2B layer 12 residual stream",
+        "2,061 filtered features"
+      ],
+      "evidence_anchor": "Section 4; Figure 3",
+      "suggested_open_questions": [
+        "What makes a high-quality SAE feature beyond interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does average feature sensitivity change with SAE dictionary width and sparsity across SAE architectures and models?",
+      "answer": "Average sensitivity falls with width (0.92–0.94 at 65K vs 0.85–0.87 at 1M in GemmaScope) and rises with L0. Wider SAEs show worse sensitivity across 7 architectures, though noisily; vanilla ReLU SAEs score low.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma Scope JumpReLU SAEs 65K–1M width",
+        "SAEBench SAEs on Pythia-160M and Gemma-2-2B",
+        "7 architectures"
+      ],
+      "evidence_anchor": "Section 6; Figures 6, 7, 8",
+      "suggested_open_questions": [
+        "What problems arise when scaling SAEs to larger dictionary sizes?",
+        "How do SAE architectures compare on feature quality?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can studying feature activations on generated text reveal the boundaries between activating and non-activating inputs for a given feature?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.1"
+    },
+    {
+      "question": "Can groups of SAE features collectively represent specific concepts with high sensitivity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.1"
+    },
+    {
+      "question": "How does sensitivity behave for thresholded neurons, transcoders and cross-layer transcoders?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7.1"
+    },
+    {
+      "question": "Does the finding on sensitivity hold for rare features and for features that depend on longer contexts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7.1"
+    },
+    {
+      "question": "How can feature activation magnitude be incorporated into evaluating SAE features, including sensitivity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.1"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the sensitivity of sparse autoencoder features be measured at scale by having an LLM generate text like a feature's activating examples, without writing a feature description, and is the generated text valid?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is feature sensitivity distinct from auto-interpretability, activation frequency and decoder cosine similarity, and do interpretable SAE features often have poor sensitivity?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does average feature sensitivity change with SAE dictionary width and sparsity across SAE architectures and models?",
+      "status": "corrected",
+      "original_answer": "Average sensitivity falls as width grows, e.g. 0.92–0.94 at 65K versus 0.85–0.87 at 1M in Gemma Scope, and rises with L0. Width-related declines held across 7 SAE architectures (including Matryoshka) on Pythia-160M and Gemma-2-2B; vanilla ReLU SAEs scored low.",
+      "reason": "The cross-architecture width trend is only reported as noisier with small samples, and vanilla ReLU being among the worst is hedged in the paper, so these conditions must be restored."
+    }
+  ]
+}

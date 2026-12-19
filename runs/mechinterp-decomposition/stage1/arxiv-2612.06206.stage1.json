@@ -1,0 +1,153 @@
+{
+  "paper_doi": "arXiv:2612.06206",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Circuit analysis uses transcoders both for finite interventions and for frozen-mask linearizations, and it is unclear whether accuracy at predicting a full patch implies accurate local slopes.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How does a public sparse transcoder's error in predicting a native MLP-input patch effect compare with native first-order, path-integrated and ridge predictors as edit size grows, in small language models?",
+      "answer": "At 5% of the donor displacement the native first-order prediction beat the transcoder in all 29 cells. At the donor endpoint the transcoder won 25 of 29, but four-point path integration beat it in all 23 measured cells, and a ridge map in 13 of 29.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-3-270M, Gemma-2-2B, Gemma-3-1B, Llama-3.2-1B, Qwen3-0.6B",
+        "final-token MLP input patches",
+        "FP32",
+        "29 signal-qualified model-layer-readout cells"
+      ],
+      "evidence_anchor": "Section 3, Table 2, Figure 1, Appendix Tables 8-10",
+      "suggested_open_questions": [
+        "How faithfully do sparse transcoders approximate native MLP computation under interventions?",
+        "Can sparse replacement models be trusted for circuit analysis?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a transcoder's fixed-mask local derivative match the native MLP derivative in its effect on a logit margin, for small edits in small language models?",
+      "answer": "In Gemma-3-270M at dose 0.01, the dense-edit readout correlation was only 0.449. Across five selected cells, even the best global rescaling left residual errors of 0.365–0.900.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "five selected model-layer-readout cells",
+        "edit size 1% of donor displacement",
+        "dense donor edits and active-feature encoder directions"
+      ],
+      "evidence_anchor": "Section 5, Table 4, Figure 2",
+      "suggested_open_questions": [
+        "How accurate are the local linear attributions used in transcoder-based circuit graphs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do changes in which transcoder features are active account for its accuracy at predicting a full donor patch in Gemma-3-270M layer 15?",
+      "answer": "On one layer and task, post hoc on previously exposed blocks, allowing only 32 selected feature switches reproduced the unrestricted endpoint error. Blocking them raised mean squared error about 85-fold.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-3-270M layer 15",
+        "pronoun readout",
+        "post hoc on previously exposed test blocks"
+      ],
+      "evidence_anchor": "Section 4, Table 3, Appendix Table 11",
+      "suggested_open_questions": [
+        "What mechanisms let sparse dictionaries predict finite interventions despite inaccurate local slopes?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a released transcoder predict full-patch effects better than the same number of native MLP neurons per endpoint, as the neuron baseline's centering varies?",
+      "answer": "The result depends on centering. With general-text centering the transcoder won all four selected success cells, two narrowly; with task-prompt centering native neurons won two of five cells and three differences were unresolved.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "five selected diagnostic cells",
+        "neuron count matched to average active transcoder features",
+        "Gemma, Llama, Qwen"
+      ],
+      "evidence_anchor": "Section 7, Table 5, Figure 3, Appendix Table 14",
+      "suggested_open_questions": [
+        "Do learned sparse dictionaries offer a better basis for explaining model computation than native neurons?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does lower error in the MLP output vector imply lower error in the downstream logit-margin readout for surrogate predictors of a patch effect?",
+      "answer": "Not in general. In Gemma-3-270M, ridge had lower vector error but higher readout error, and an affine-skip transcoder had the same split up to full dose. Among the diagnostic cells only Llama L11 SVA reversed this ordering.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "five diagnostic cells",
+        "affine-skip comparison on one layer and task"
+      ],
+      "evidence_anchor": "Section 6, Figure 2 (right)",
+      "suggested_open_questions": [
+        "How should reconstruction error of sparse surrogates be measured so that it reflects downstream behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do transcoder-derived source-to-target edges in multilayer attribution graphs match native edges when measured at the intervention strength used to interpret them?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 10, Section 9"
+    },
+    {
+      "question": "How do edge signs, graph topology and error accumulation behave in multilayer transcoder graphs?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 9"
+    },
+    {
+      "question": "Which property of the task distribution makes the task-based center improve native-neuron baselines when comparing a dictionary with native neurons?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "How does local transcoder fidelity scale with model parameter count?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How does a public sparse transcoder's error in predicting a native MLP-input patch effect compare with native first-order, path-integrated and ridge predictors as edit size grows, in small language models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a transcoder's fixed-mask local derivative match the native MLP derivative in its effect on a logit margin, for small edits in small language models?",
+      "status": "corrected",
+      "original_answer": "Agreement was partial and varied by model. In Gemma-3-270M the dense-edit readout correlation was only 0.449, and even after best global rescaling, residual errors on dense donor edits were 0.37–0.90 across five selected cells.",
+      "reason": "The paper's residual range and correlation are measured at dose 0.01 on five selected diagnostic cells, and the answer drops both conditions."
+    },
+    {
+      "question": "Do changes in which transcoder features are active account for its accuracy at predicting a full donor patch in Gemma-3-270M layer 15?",
+      "status": "corrected",
+      "original_answer": "Yes, on one layer and task. Allowing only the 32 highest-scoring feature switches reproduced the unrestricted endpoint error, blocking them raised mean squared error nearly a hundredfold, and freezing the recipient's active features gave a relative error of 1.084.",
+      "reason": "The paper's mask test is post hoc, not a fresh holdout, and it does not identify a native causal circuit, so the unqualified 'Yes' overstates it."
+    },
+    {
+      "question": "Does a released transcoder predict full-patch effects better than the same number of native MLP neurons per endpoint, as the neuron baseline's centering varies?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does lower error in the MLP output vector imply lower error in the downstream logit-margin readout for surrogate predictors of a patch effect?",
+      "status": "corrected",
+      "original_answer": "No. In Gemma-3-270M, ridge had lower vector error but higher readout error than the transcoder, and an affine-skip transcoder had lower vector error but higher readout error up to full dose. Other cells showed the opposite pattern.",
+      "reason": "The paper says the other three diagnostic cells agree in ordering, so 'other cells showed the opposite pattern' is wrong; only Llama L11 SVA reverses it."
+    }
+  ]
+}

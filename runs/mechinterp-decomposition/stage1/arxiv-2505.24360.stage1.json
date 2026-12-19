@@ -1,0 +1,165 @@
+{
+  "paper_doi": "arXiv:2505.24360",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Understanding the feature composition of large text-to-image diffusion models and being able to intervene in generation would improve transparency and artistic control, but it is unclear whether dictionary learning scales to such models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders trained on residual stream activations of a large text-to-image diffusion transformer (FLUX.1) give features that reconstruct well and are more interpretable than MLP neurons?",
+      "answer": "On FLUX.1 Schnell, mainly one middle layer, sparse autoencoders reconstruct residual stream activations well and score higher than MLP neurons on automated visual interpretability, though a few neurons score very high.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "FLUX.1 Schnell",
+        "residual stream",
+        "single-step 256x256 generation",
+        "mainly layer 18"
+      ],
+      "evidence_anchor": "Sections 5.1, 5.2; Figures 6, 7",
+      "suggested_open_questions": [
+        "Can dictionary learning scale to decompose activations of large diffusion models into interpretable features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does inference-time decomposition of activations (dictionary built from data points, gradient-pursuit encoding) match sparse autoencoders in reconstruction and interpretability on a diffusion transformer?",
+      "answer": "On FLUX.1 layer 18, it generally reconstructs better at similar dictionary sizes and has comparable automated interpretability scores. Manual inspection shows its features typically encode more general attributes and sparser activation than sparse autoencoder features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "FLUX.1 Schnell",
+        "layer 18",
+        "residual stream"
+      ],
+      "evidence_anchor": "Sections 5.1, 5.2, 7; Figures 6, 7; Appendix B",
+      "suggested_open_questions": [
+        "How do alternative dictionary learning methods compare with sparse autoencoders in interpretability and efficiency?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder features be used to steer image generation in a large text-to-image diffusion transformer through activation addition?",
+      "answer": "Adding feature directions to image regions in early denoising steps often produces effects matching the feature's top activations, but only when the prompt relates to the feature. Steering at all steps caused artifacts; negative steering worked only partly.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "FLUX.1 Schnell",
+        "layer 18",
+        "activation addition on first 5 of 7 steps"
+      ],
+      "evidence_anchor": "Section 5.3; Figure 1",
+      "suggested_open_questions": [
+        "Can interpretable features be used to control generative model outputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can interpretability of image features be measured automatically with a vision-language model that explains and classifies images with overlaid activations?",
+      "answer": "A pipeline with an explainer model viewing activation-overlaid images and a classifier judging image membership was built and used to score features of FLUX.1 dictionaries. Its possible biases, such as sensitivity to color, were not investigated.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemini 2.0 Flash backend",
+        "FLUX.1 features"
+      ],
+      "evidence_anchor": "Section 5.2; Appendix D",
+      "suggested_open_questions": [
+        "How can feature interpretability be evaluated automatically for vision and diffusion models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why do sparse autoencoders trained on FLUX.1 residual streams yield mostly dead features, and does whitening the inputs with PCA fix it?",
+      "answer": "Residual stream variance is concentrated in a few dozen principal components, and standard training gave over 99% dead features. PCA whitening of inputs reduced dead features to under 30%.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "FLUX.1 Schnell",
+        "residual stream",
+        "TopK sparse autoencoders"
+      ],
+      "evidence_anchor": "Sections 3.3, 3.4, 4.2; Figure 5",
+      "suggested_open_questions": [
+        "How should sparse autoencoder training be adapted to anisotropic activation distributions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse autoencoder features of image activations in diffusion models be used for vision tasks such as classification, segmentation and depth estimation, analogous to sparse probing?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Would sparse autoencoder architectures with spatial inductive bias, such as convolutional encoders, work better on image activations than language-model-style architectures?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does a multimodal diffusion transformer share features between its text and image streams?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Can steering be improved by making it resemble finetuning or aware of its own effects?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Do sparse autoencoder features hold at variable image resolutions and at intermediate denoising timesteps, not only pure noise?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Which features correspond between the step-distilled and guidance-distilled variants of FLUX.1, and which are unique to the step-distilled one?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does automated visual interpretability scoring pick up on simple image characteristics such as color rather than semantic content?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders trained on residual stream activations of a large text-to-image diffusion transformer (FLUX.1) give features that reconstruct well and are more interpretable than MLP neurons?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does inference-time decomposition of activations (dictionary built from data points, gradient-pursuit encoding) match sparse autoencoders in reconstruction and interpretability on a diffusion transformer?",
+      "status": "corrected",
+      "original_answer": "On FLUX.1 layer 18, it reconstructs better at similar dictionary sizes and has comparable automated interpretability scores. Manual inspection shows its features encode more general attributes and sparser activation than sparse autoencoder features.",
+      "reason": "The paper says ITDA is 'generally' superior in reconstruction and that its features 'typically' encode general attributes, so the answer should keep these hedges."
+    },
+    {
+      "question": "Can sparse autoencoder features be used to steer image generation in a large text-to-image diffusion transformer through activation addition?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can interpretability of image features be measured automatically with a vision-language model that explains and classifies images with overlaid activations?",
+      "status": "corrected",
+      "original_answer": "A pipeline with an explainer model viewing activation-overlaid images and a classifier judging image membership was built and used to score features of FLUX.1 dictionaries. Its biases, such as sensitivity to color, were not investigated.",
+      "reason": "The paper only says the pipeline 'may pick up on' characteristics like color, so color sensitivity is a possible bias rather than an established one."
+    },
+    {
+      "question": "Why do sparse autoencoders trained on FLUX.1 residual streams yield mostly dead features, and does whitening the inputs with PCA fix it?",
+      "status": "faithful"
+    }
+  ]
+}

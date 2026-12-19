@@ -1,0 +1,86 @@
+{
+  "paper_doi": "arXiv:2604.05724",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Semantic analysis of sparse autoencoder features in CLIP cannot reveal over what spatial extent a feature aggregates evidence, so a complementary axis (information scope) is needed to characterize feature functional roles.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoder features of CLIP vision encoders be separated into local-scope and global-scope groups using their spatial activation stability under small contextual shifts of the input?",
+      "answer": "A metric based on Earth Mover's Distance between feature activation maps of overlapping shifted crops gives a multimodal distribution, with a dominant low-score peak and distinct high-score peaks, allowing a threshold partition. High-score features respond preferentially to outlier tokens.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "CLIP ViT-B/16, L/14, L/14-336px",
+        "final-layer patch tokens",
+        "BatchTopK SAEs trained on ImageNet-1K"
+      ],
+      "evidence_anchor": "Sections 4.3, 5.3; Figure 3; Table 2",
+      "suggested_open_questions": [
+        "How can SAE features be characterized beyond their semantic meaning?",
+        "How can SAE feature properties be measured and validated in vision models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features of different information scope play different functional roles in CLIP's downstream linear-probe performance on classification, semantic segmentation and depth estimation?",
+      "answer": "Removing local-scope features sharply degrades segmentation and depth, and classification for the two smaller models but not the largest. Removing global-scope features improves classification and depth for all models, while segmentation is about the same or slightly lower for two models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16, L/14, L/14-336px",
+        "linear probes on ImageNet-1K, ADE20K, NYUd",
+        "frozen backbone"
+      ],
+      "evidence_anchor": "Section 5.4; Table 3; Figure 5",
+      "suggested_open_questions": [
+        "What functional roles do different groups of SAE features play in model predictions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the positions of high-norm outlier tokens in CLIP vision transformers stable when the input is shifted by one patch with overlapping crops?",
+      "answer": "No. Attention to outlier tokens shifts much more than attention to non-outlier tokens between overlapping crops shifted by one patch, especially in semantic heads, suggesting outlier status depends on context rather than patch content.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16, L/14, L/14-336px",
+        "1,000 ImageNet-1K validation images",
+        "final layer attention"
+      ],
+      "evidence_anchor": "Sections 4.2, 5.2; Figure 1; Table 1",
+      "suggested_open_questions": [
+        "What are outlier (high-norm) tokens in vision transformers and what role do they play?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can sparse autoencoder features of CLIP vision encoders be separated into local-scope and global-scope groups using their spatial activation stability under small contextual shifts of the input?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do features of different information scope play different functional roles in CLIP's downstream linear-probe performance on classification, semantic segmentation and depth estimation?",
+      "status": "corrected",
+      "original_answer": "Removing local-scope features sharply degrades segmentation and depth, and classification for the two smaller models but not the largest. Removing global-scope features leaves or slightly improves most results, with a minor segmentation drop for one model.",
+      "reason": "The answer understates the segmentation drop: after removing global-scope features, segmentation falls for two models (L/14 slightly, L/14-336px by about 0.9 mIoU), not one."
+    },
+    {
+      "question": "Are the positions of high-norm outlier tokens in CLIP vision transformers stable when the input is shifted by one patch with overlapping crops?",
+      "status": "faithful"
+    }
+  ]
+}

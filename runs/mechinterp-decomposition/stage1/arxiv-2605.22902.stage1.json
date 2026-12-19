@@ -1,0 +1,63 @@
+{
+  "paper_doi": "arXiv:2605.22902",
+  "input_type": "abstract",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "How visual inputs are transformed into text in generative vision-language models remains poorly understood, and sparse autoencoders on static residual representations miss the functional updates driving cross-modal interaction.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do transcoder-based attributions identify image-patch-to-token pathways in a vision-language model more faithfully than sparse autoencoder attributions, as measured by patch ablation and image-region alignment?",
+      "answer": "On Gemma 3-4B-IT, transcoder attributions gave stronger and more stable effects on visually grounded tokens under patch ablation than sparse autoencoder attributions, and aligned better with semantically relevant image regions. A counterfactual analysis indicated the pathways are specific to vision-language interaction.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 3-4B-IT",
+        "vision-language model",
+        "visually grounded tokens"
+      ],
+      "evidence_anchor": "Abstract; patch ablation and counterfactual grounding analyses (sections not available from abstract)",
+      "suggested_open_questions": [
+        "How do vision-language models transform visual inputs into text?",
+        "Which feature-decomposition methods give faithful circuit-level accounts of model computation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can graph-based features extracted from transcoder circuit traces predict hallucinated generations in a vision-language model?",
+      "answer": "A logistic classifier over graph features from transcoder circuit traces predicted hallucinations with an AUC of 0.68 on Gemma 3-4B-IT, a modest but above-chance signal.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma 3-4B-IT",
+        "hallucinated generations",
+        "logistic classifier"
+      ],
+      "evidence_anchor": "Abstract; hallucination structural analysis (section not available from abstract)",
+      "suggested_open_questions": [
+        "Can interpretability-derived signals detect hallucinations in multimodal models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Do transcoder-based attributions identify image-patch-to-token pathways in a vision-language model more faithfully than sparse autoencoder attributions, as measured by patch ablation and image-region alignment?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can graph-based features extracted from transcoder circuit traces predict hallucinated generations in a vision-language model?",
+      "status": "faithful"
+    }
+  ]
+}

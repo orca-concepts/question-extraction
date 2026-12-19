@@ -1,0 +1,124 @@
+{
+  "paper_doi": "arXiv:2605.31304",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing methods for disentangling polysemantic neurons, such as sparse autoencoders, trade off monosemanticity against functional faithfulness, so the paper seeks a lossless, explicit and unsupervised disentanglement.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can polysemantic neurons in pretrained vision models be split into more monosemantic subunits that exactly preserve the original function, without labels or auxiliary-model training?",
+      "answer": "Yes. Splitting each neuron's incoming weights by clustering upstream contributions gave state-of-the-art or competitive monosemanticity with exact reconstruction and unchanged accuracy. This held on DINOv2 and across several other vision models, layers and expansion factors; ablations showed gains are not due to expansion alone.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "pretrained vision backbones (DINOv2, ViT, SigLIP2, ConvNeXtV2)",
+        "ImageNet-1k probing"
+      ],
+      "evidence_anchor": "Sections 3, 4.1; Table 2; Tables 12-14 (B.6, B.7); Fig. 1",
+      "suggested_open_questions": [
+        "How can polysemantic neurons be disentangled without sacrificing model faithfulness?",
+        "How can monosemantic features be extracted from neural networks without reconstruction error?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does concept-specific steering on disentangled subunits remove a target concept from a vision-language model's captions while retaining other content better than steering on original neurons or SAE features?",
+      "answer": "At several target-removal levels, steering via the subunits preserved more non-target concepts than steering on original neurons or the four strongest SAE baselines. Tested on LLaVA-OneVision captioning of COCO images.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-OneVision 0.5B",
+        "COCO validation images",
+        "concept removal via attribution patching"
+      ],
+      "evidence_anchor": "Section 4.3; Figures 5, 6; Appendix B.4, Tables 8-10",
+      "suggested_open_questions": [
+        "How can interpretable features be used to steer model behavior precisely?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the lossless neuron-splitting approach produce more stable disentanglements across repeated runs than SAEs, transcoders and other baselines?",
+      "answer": "Across three repeated runs on DINOv2-B/14, the method's matched-concept similarity was 91.7% (±3.9), above Archetypal SAE (86.9%) and other SAEs and the transcoder in this comparison; only deterministic PCA scored higher (100%).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv2-B/14",
+        "three runs on fixed data"
+      ],
+      "evidence_anchor": "Section 4.2; Table 6; Appendix A.6",
+      "suggested_open_questions": [
+        "How stable and reproducible are features learned by dictionary-learning interpretability methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the lossless neuron-splitting approach transfer to language-model MLP neurons, and how does its monosemanticity compare with SAEs and transcoders?",
+      "answer": "It preserved the model's next-token predictions (100% R2, KL rounding to 0.00) in Gemma 3 270M and Qwen3 0.6B. Monosemanticity was mixed: highest simulation score only on Gemma layer 16, and behind some SAEs on most other metrics, with threshold-dependent results.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma 3 270M-IT",
+        "Qwen3 0.6B",
+        "MLP down-projection neurons",
+        "~2B tokens"
+      ],
+      "evidence_anchor": "Appendix C; Tables 18-20; Figures 19-21",
+      "suggested_open_questions": [
+        "Do lossless disentanglement methods generalize from vision to language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can lossless neuron disentanglement be extended to attention heads and other architectural components beyond linear layers and 1x1 convolutions?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Can redundancy among subunits of different neurons at the layer level be reduced without sacrificing faithfulness?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Do dense, partially negative subunit activations limit the interpretability of lossless linear disentanglement compared with sparse non-negative codes?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can polysemantic neurons in pretrained vision models be split into more monosemantic subunits that exactly preserve the original function, without labels or auxiliary-model training?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does concept-specific steering on disentangled subunits remove a target concept from a vision-language model's captions while retaining other content better than steering on original neurons or SAE features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the lossless neuron-splitting approach produce more stable disentanglements across repeated runs than SAEs, transcoders and other baselines?",
+      "status": "corrected",
+      "original_answer": "Across three repeated runs on DINOv2-B/14, the method's matched-concept similarity was 91.7%, above Archetypal SAE (86.9%), other SAEs and the transcoder; only deterministic PCA scored higher (100%).",
+      "reason": "The answer omits the large run-to-run variance and the 'in this comparison' hedge the paper attaches to its stability claim."
+    },
+    {
+      "question": "Does the lossless neuron-splitting approach transfer to language-model MLP neurons, and how does its monosemanticity compare with SAEs and transcoders?",
+      "status": "corrected",
+      "original_answer": "It preserved the model exactly (100% R2, zero next-token KL) in Gemma 3 270M and Qwen3 0.6B. Monosemanticity was mixed: best on simulation, behind some SAEs on automated-interpretability, intruder and embedding scores, and better at higher activation thresholds.",
+      "reason": "The paper reports KL only as rounding to 0.00, and the best-simulation result holds only for Gemma layer 16, not for the other settings; the answer also omits that other SAEs beat DUNE on most metrics and that results depend on the activation threshold."
+    }
+  ]
+}

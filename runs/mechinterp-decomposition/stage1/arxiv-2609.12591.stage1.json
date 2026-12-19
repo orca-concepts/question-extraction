@@ -1,0 +1,113 @@
+{
+  "paper_doi": "arXiv:2609.12591",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unclear how residual-state features and MLP-update features interact to produce downstream residual features, which matters for understanding how adapted foundation models evolve.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can strong causal cross-layer SAE feature transitions through an MLP layer be recovered from pairwise decoder cosine similarity alone, in Pythia-160M layers 7 to 8?",
+      "answer": "No. Of 38,125 strong ablation-effect transitions, 88.0% had both state-target and update-target decoder cosine below 0.7, and 62.1% were below 0.4. High update-target cosine captured only a direct-write subpopulation.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "layers 7 to 8",
+        "20M tokens",
+        "custom-trained TopK SAEs",
+        "MLP updates"
+      ],
+      "evidence_anchor": "Section 3, Figure 2(a)",
+      "suggested_open_questions": [
+        "How do SAE features interact across layers to produce downstream features?",
+        "Can decoder geometry alone identify causal feature flow between layers?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the low recall of pairwise decoder cosine for strong causal MLP feature transitions also hold in Gemma-3-4B layers 21 to 22 with pretrained Gemma Scope SAEs?",
+      "answer": "Partially. Among 12,139 strong-effect candidates in the top 30,000 validated triples, 53.6% had both cosines below 0.7. A top-30k update-target cosine baseline overlapped 68.2% of them. This is weaker than Pythia and is not a full-atlas validation.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-3-4B",
+        "layers 21 to 22",
+        "top 30,000 ranked candidates",
+        "Gemma Scope SAEs"
+      ],
+      "evidence_anchor": "Section 3, Figure 2(b)",
+      "suggested_open_questions": [
+        "Do SAE feature-flow findings generalize across models and SAE families?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can triples of a residual-state feature, an MLP-update feature and a target feature be discovered from SAE activation statistics and validated by ablating the decoded update feature?",
+      "answer": "Yes. A pipeline of sparse event extraction, candidate scoring and ablation validation produced 262,735 filtered Pythia triples, 14.5% with strong ablation effects. In a smaller check on top-ranked state-update pairs, ablating the state feature strongly changed the update feature in most pairs.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Pythia-160M",
+        "layers 7 to 8",
+        "MLP updates",
+        "20M tokens"
+      ],
+      "evidence_anchor": "Section 2.1, Section 3",
+      "suggested_open_questions": [
+        "How can feature-level causal interactions across layers be mapped efficiently?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How much does the low recall of decoder cosine similarity for causal feature transitions depend on model scale, layer choice, SAE architecture, pruning parameters and validation budget?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4"
+    },
+    {
+      "question": "Do context-conditioned feature-flow relations appear consistently across multiple layer transitions of a pretrained model such as Gemma?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4"
+    },
+    {
+      "question": "Which scoring functions for ranking feature transition triples before causal validation work best?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4"
+    },
+    {
+      "question": "Can comparing feature-flow atlases across successive stages of adaptation reveal mechanisms of transfer, interference and knowledge integration in foundation models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can strong causal cross-layer SAE feature transitions through an MLP layer be recovered from pairwise decoder cosine similarity alone, in Pythia-160M layers 7 to 8?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the low recall of pairwise decoder cosine for strong causal MLP feature transitions also hold in Gemma-3-4B layers 21 to 22 with pretrained Gemma Scope SAEs?",
+      "status": "corrected",
+      "original_answer": "Partially. Among 12,139 strong-effect triples in the top 30,000 validated candidates, 53.6% had both cosines below 0.7. Update-target cosine recovered 68.2%, so the result is weaker than for Pythia and not a full-atlas validation.",
+      "reason": "The 68.2% figure is the overlap of a top-30k update-target cosine baseline with strong-effect candidates, not a general recovery rate, and the answer drops that condition."
+    },
+    {
+      "question": "Can triples of a residual-state feature, an MLP-update feature and a target feature be discovered from SAE activation statistics and validated by ablating the decoded update feature?",
+      "status": "corrected",
+      "original_answer": "Yes. A three-stage pipeline of sparse event extraction, interaction scoring and ablation validation produced 262,735 filtered triples in Pythia-160M, of which 14.5% showed strong ablation effects. Ablating state features strongly changed the paired update feature in most tested pairs.",
+      "reason": "The state-ablation result comes from a smaller complementary experiment on the highest-ranked pairs with at least ten active tokens, which the answer omits."
+    }
+  ]
+}

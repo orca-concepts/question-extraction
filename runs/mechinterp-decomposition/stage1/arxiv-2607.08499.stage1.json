@@ -1,0 +1,108 @@
+{
+  "paper_doi": "arXiv:2607.08499",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Because dictionary learning is non-convex, independently trained networks learn misaligned feature spaces, so cross-seed universal interpretability of sparse autoencoder features remains a fundamental challenge.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does conditioning joint top-k end-to-end sparse autoencoder training on an orthogonal Procrustes rotation yield more cross-seed universal features than post-hoc matched independent SAEs in fine-tuned BERT models?",
+      "answer": "On three classification datasets and five seed pairs of BERT, the full pipeline gave the highest top-100 cross-seed correlation on all datasets and the most universal features on two of three. Gains came mainly from rotation combined with joint training; the extra cross-seed loss added only minor improvement.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "bert-base-uncased layer 10",
+        "SST-2, Stanford Politeness, TweetEval Emotion",
+        "five seed pairs",
+        "per-token activations"
+      ],
+      "evidence_anchor": "Section 5, Table 1; Appendix Table 5 (mean pooling)",
+      "suggested_open_questions": [
+        "How can feature universality across independently trained models be achieved in sparse autoencoders?",
+        "Do SAE features generalize across model seeds?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the cross-seed feature universality gain caused by the Procrustes rotation itself rather than by joint training or chance, in BERT seed pairs?",
+      "answer": "With cross-loss disabled on a data subset, the true rotation beat all 30 random rotations and the identity and mismatched controls in every experiment. Alignment quality explained about 70% of universal-feature variance; post-hoc rotation gave no consistent benefit.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "BERT seed pairs",
+        "three datasets",
+        "cross-seed loss disabled"
+      ],
+      "evidence_anchor": "Section 5; Appendix 11, Table 6, Figure 4; Appendix 9, Table 4",
+      "suggested_open_questions": [
+        "What alignment methods make features comparable across independently trained models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a sparse autoencoder feature from a fine-tuned BERT model be validated as encoding a sociolinguistic pattern using minimal counterfactual edits of inputs?",
+      "answer": "For one politeness-dataset feature, minimal edits such as modal swaps or turning questions into statements reduced peak activation by 12% to 100%, consistent with a feature for sentence-initial modal verbs in indirect requests. This is a single-feature illustration, not a systematic evaluation.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "single feature",
+        "Stanford Politeness dataset",
+        "BERT"
+      ],
+      "evidence_anchor": "Section 5.1, Table 2",
+      "suggested_open_questions": [
+        "How can the interpretability of SAE features be evaluated?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does the Procrustes-conditioned joint sparse autoencoder compare directly with feature-aligned SAEs and orthogonal SAEs on cross-seed universality?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does the cross-seed alignment approach remain robust across more seeds and other language model families beyond a single BERT family?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does the choice of layer affect cross-seed feature universality, for example with earlier layers giving higher correlations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does the auxiliary dead-feature revival loss without ReLU gating improve feature interpretability?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does conditioning joint top-k end-to-end sparse autoencoder training on an orthogonal Procrustes rotation yield more cross-seed universal features than post-hoc matched independent SAEs in fine-tuned BERT models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the cross-seed feature universality gain caused by the Procrustes rotation itself rather than by joint training or chance, in BERT seed pairs?",
+      "status": "corrected",
+      "original_answer": "The true rotation gave more universal features than all 30 random orthogonal rotations, the identity and mismatched-correspondence controls in every experiment. Alignment quality explained about 70% of the variance in universal feature count; applying rotation post-hoc to independent SAEs gave no consistent benefit.",
+      "reason": "The rotation controls were run on a 35-batch subset with the cross-loss set to 0, a condition the answer drops, and the 70% figure is a regression fit rather than a causal attribution."
+    },
+    {
+      "question": "Can a sparse autoencoder feature from a fine-tuned BERT model be validated as encoding a sociolinguistic pattern using minimal counterfactual edits of inputs?",
+      "status": "faithful"
+    }
+  ]
+}

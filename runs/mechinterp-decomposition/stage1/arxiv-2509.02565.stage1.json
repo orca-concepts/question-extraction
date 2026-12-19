@@ -1,0 +1,82 @@
+{
+  "paper_doi": "arXiv:2509.02565",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Feature manifolds (multi-dimensional features) might cause sparse autoencoders to scale pathologically, learning far fewer features than they have latents and worsening interpretability dark matter.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Under a capacity-allocation model of sparse autoencoder scaling, when do feature manifolds cause an autoencoder to learn far fewer features than it has latents?",
+      "answer": "Under this simplified model, when the loss-curve exponent beta is below the feature-frequency exponent alpha, latents can accumulate on common manifolds, so discovered features grow sublinearly with latent count.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse autoencoder scaling model",
+        "power-law feature frequencies",
+        "orthogonal features assumed",
+        "latents specific to features assumed"
+      ],
+      "evidence_anchor": "Sections 2.2-2.6, Figure 2, Appendix B",
+      "suggested_open_questions": [
+        "How do feature manifolds affect sparse autoencoder scaling and the amount of interpretability dark matter?",
+        "Why do sparse autoencoders follow scaling laws with the number of latents?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the number of latents a ReLU sparse autoencoder can usefully allocate to a toy feature manifold depend on the manifold's geometry?",
+      "answer": "Yes. On a circle, loss falls gradually as latents tile the manifold; on other synthetic manifolds, especially with radial variation, loss plateaus quickly. So the loss-versus-latents curve depends on geometry, and real manifold geometry is unresolved.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ReLU sparse autoencoders with L1 penalty",
+        "synthetic manifolds such as circle, hypersphere and radially varying shells"
+      ],
+      "evidence_anchor": "Section 2.4, Figures 1 and 3, Section 3, Appendix Figure 6",
+      "suggested_open_questions": [
+        "What is the geometry of feature manifolds in real neural network representations?",
+        "How do feature manifolds affect sparse autoencoder scaling and the amount of interpretability dark matter?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are sparse autoencoders trained on real neural networks in the pathological scaling regime where latents accumulate on common feature manifolds?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4 Discussion, Appendix A.1"
+    },
+    {
+      "question": "What is the distribution of true feature frequencies in neural network activations, which determines the power-law exponent of feature frequency decay?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4 Discussion"
+    },
+    {
+      "question": "What is the geometry of feature manifolds in real neural networks, and how quickly does reconstruction loss fall as more latents tile them?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4 Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Under a capacity-allocation model of sparse autoencoder scaling, when do feature manifolds cause an autoencoder to learn far fewer features than it has latents?",
+      "status": "corrected",
+      "original_answer": "With power-law feature frequencies (exponent alpha) and power-law per-feature loss curves (exponent beta), the model gives two regimes. When beta is below alpha, latents accumulate on common manifolds and discovered features grow sublinearly in latent count.",
+      "reason": "The paper's result holds only under its simplified assumptions (equal per-feature loss curves, power-law frequencies), and it hedges the accumulation as something that 'could' or 'can' happen rather than certainly does."
+    },
+    {
+      "question": "Does the number of latents a ReLU sparse autoencoder can usefully allocate to a toy feature manifold depend on the manifold's geometry?",
+      "status": "faithful"
+    }
+  ]
+}

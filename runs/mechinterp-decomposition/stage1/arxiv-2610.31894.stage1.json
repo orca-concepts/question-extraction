@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2610.31894",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing sparse autoencoders learn a flat feature space that ignores the taxonomic organization of knowledge, so readout lacks taxonomic consistency and control lacks granularity.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a stack of sparse autoencoders trained with a taxonomic alignment loss read out concepts and their hypernyms more accurately than flat or unsupervised baselines, including for abstract concepts not queried in training?",
+      "answer": "On two factual QA taxonomies (biographical relations, animals) with GPT-2 small, it matches or beats all baselines in readout accuracy, with up to 25 points gain on non-terminal questions and 31.3 points on hypernym readout. Activations are concentrated in about one slot per concept.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small, with Qwen2.5-0.5B repeated on one dataset",
+        "biographical relation and animal taxonomies",
+        "three-level taxonomies, at most 18 terminal nodes"
+      ],
+      "evidence_anchor": "Sec. 6.1, Table 1, Figs. 4-5",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be aligned with the structure of real-world knowledge?",
+        "How can interpretability methods give reliable readout of concepts in language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does editing taxonomically aligned sparse autoencoder slots give more precise control of language model answers, in concept swaps and selective suppression, than unsupervised feature-selection baselines?",
+      "answer": "On the biographical taxonomy, swaps succeed more often (up to +25.5 points at the intermediate level), and higher levels read the target's hypernyms in 93–100% of swaps. On both taxonomies, suppressing a concept drops its own accuracy to 0–2%, versus 91–100% on other concepts.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "biographical relation and animal taxonomies",
+        "slot edits on last-token hidden state"
+      ],
+      "evidence_anchor": "Sec. 6.2, Table 2, Fig. 6",
+      "suggested_open_questions": [
+        "How can model knowledge be edited or suppressed precisely and with controlled scope?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a sparse autoencoder stack supervised only on terminal concepts place concepts never seen in training under the correct hypernyms?",
+      "answer": "On 24 unseen animals, it reads the right intermediate and top-level node for 63.9% and 76.1% of questions, versus 26.0% and 56.8% for the difference-in-means baseline. Unseen biographical relations show the same pattern.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "unseen animal and biographical relation concepts",
+        "synonym or template shifts"
+      ],
+      "evidence_anchor": "Sec. 6.1, Fig. 3, App. C",
+      "suggested_open_questions": [
+        "Do interpretability features generalize to concepts unseen in supervision?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which training losses are necessary for a taxonomy-aligned stacked sparse autoencoder to achieve both accurate readout and effective control?",
+      "answer": "On the biographical taxonomy, removing the taxonomic alignment loss collapses readout and swap success to random-baseline levels. Removing complement alignment, value prediction or the orthogonality losses mainly lowers swap success while readout stays comparable.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "biographical relation taxonomy"
+      ],
+      "evidence_anchor": "Sec. 6.3, Fig. 7, App. F",
+      "suggested_open_questions": [
+        "Which training objectives make supervised sparse autoencoder features both readable and controllable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can taxonomy-aligned sparse autoencoders be extended to larger language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 7 Conclusion"
+    },
+    {
+      "question": "Can logical relations beyond taxonomic is-a relations be encoded into sparse autoencoder feature spaces?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 7 Conclusion"
+    },
+    {
+      "question": "Does taxonomy-aligned sparse autoencoder readout and control transfer to languages other than English?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does taxonomy-aligned sparse autoencoder readout and control hold for taxonomies deeper than three levels or with more than 18 terminal nodes?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a stack of sparse autoencoders trained with a taxonomic alignment loss read out concepts and their hypernyms more accurately than flat or unsupervised baselines, including for abstract concepts not queried in training?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does editing taxonomically aligned sparse autoencoder slots give more precise control of language model answers, in concept swaps and selective suppression, than unsupervised feature-selection baselines?",
+      "status": "corrected",
+      "original_answer": "On the biographical taxonomy, swaps succeed more often, with up to 25.5 points gain at the intermediate level, and higher levels read the target's hypernyms in 93–100% of swaps. Suppressing a concept drops its own accuracy to 0–2% while keeping 91–100% on others.",
+      "reason": "The suppression result (0–2% own vs. 91–100% other) is shown across both taxonomies in Fig. 6, not only the biographical one, so the answer's scope should be restored."
+    },
+    {
+      "question": "Can a sparse autoencoder stack supervised only on terminal concepts place concepts never seen in training under the correct hypernyms?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which training losses are necessary for a taxonomy-aligned stacked sparse autoencoder to achieve both accurate readout and effective control?",
+      "status": "faithful"
+    }
+  ]
+}

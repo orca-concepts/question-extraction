@@ -1,0 +1,148 @@
+{
+  "paper_doi": "arXiv:2607.19386",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Autointerpretability scores are used for cross-paper comparison of SAE architectures, but it is unknown whether they are stable enough for this or instead reflect evaluation pipeline choices.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do evaluation pipeline choices (corpus, random draw, explainer model, paraphrasing) account for more autointerpretability score variance than SAE architecture, for SAEs on Pythia-160M and Apertus-8B?",
+      "answer": "Yes: combined pipeline variance exceeded architectural variance for every metric on both models. Architecture contributed negligibly on Pythia-160M and at most 11% on Apertus-8B, and architecture effect sizes were small and inconsistent across metrics. Tested only with a fixed scorer and layer.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "Apertus-8B",
+        "BatchTopK, Matryoshka and Standard SAEs",
+        "fixed scorer model and layer"
+      ],
+      "evidence_anchor": "Section 3 R1, Figure 2, Figure 4, Table 2",
+      "suggested_open_questions": [
+        "Are autointerpretability scores reliable enough for cross-paper comparison of SAE architectures?",
+        "How can SAE interpretability be evaluated reliably?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the score instability of simulation, detection, fuzzing and purity autointerpretability metrics differ across corpus, random draw, explainer model and paraphrase variation?",
+      "answer": "Simulation and purity are most sensitive to random draw, detection to corpus choice (possibly partly genuine domain specificity), and fuzzing is unreliable across all conditions. Detection is most stable overall, though its draw and corpus reliability are still low; paraphrasing is the most benign variation.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "Apertus-8B",
+        "intraclass correlation reliability"
+      ],
+      "evidence_anchor": "Section 3 R2, Table 2, Figure 3",
+      "suggested_open_questions": [
+        "Which autointerpretability metrics are reliable for evaluating SAE features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the top-ranked SAE features by autointerpretability score stay consistent across corpora and random draws, even when mean scores are stable?",
+      "answer": "No: mean scores were stable across conditions, but top-k feature sets had near-chance overlap across draws and corpora. Overlap was higher across paraphrases and explainers; corpus instability also appeared between similar web corpora.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "Apertus-8B",
+        "top-10 and top-20 features"
+      ],
+      "evidence_anchor": "Section 3 R3, Figure 3, Figure 5, Table 15, Table 16",
+      "suggested_open_questions": [
+        "Can individual SAE features be reliably identified as interpretable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can embedding cosine similarity or BERTScore between explanations serve as a diagnostic of autointerpretability score instability?",
+      "answer": "No: explanation similarity stayed high across conditions even when autointerpretability scores varied substantially, so it cannot detect the instability.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "Apertus-8B",
+        "E5-small-v2 cosine similarity and BERTScore"
+      ],
+      "evidence_anchor": "Section 3 intro, Appendix E.1, Table 13",
+      "suggested_open_questions": [
+        "How can the reliability of autointerpretability evaluation be checked cheaply?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a stability check and minimum reporting checklist make autointerpretability evaluations of SAEs more reliable and comparable across papers?",
+      "answer": "The authors propose varying a methodological factor, computing intraclass correlation and top-k Jaccard lift against thresholds, and reporting corpus, sampling, draws, explainer and stability. Their usefulness is argued from the findings, not tested.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "autointerpretability evaluation of SAEs"
+      ],
+      "evidence_anchor": "Section 4, Tables 3 and 4",
+      "suggested_open_questions": [
+        "What reporting standards enable reproducible SAE interpretability evaluation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can feature interpretability be evaluated with causal or interventionist methods that do not rely solely on language-model-judged explanations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, future work paragraph"
+    },
+    {
+      "question": "Under what conditions do causal, interventionist and explanation-based evaluations of SAE features agree, and how reliable is each?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, future work paragraph"
+    },
+    {
+      "question": "Does scorer model variation add further instability to autointerpretability scores for SAEs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, limitations"
+    },
+    {
+      "question": "Does the dominance of pipeline variance over architectural variance hold across other SAE layers, architectures and scorers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do evaluation pipeline choices (corpus, random draw, explainer model, paraphrasing) account for more autointerpretability score variance than SAE architecture, for SAEs on Pythia-160M and Apertus-8B?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the score instability of simulation, detection, fuzzing and purity autointerpretability metrics differ across corpus, random draw, explainer model and paraphrase variation?",
+      "status": "corrected",
+      "original_answer": "Each metric has a distinct profile: simulation and purity are most sensitive to random draw, detection to corpus choice, and fuzzing is unreliable under all conditions. Detection is most stable overall; paraphrasing is the most benign variation.",
+      "reason": "The answer drops the paper's hedges that detection's corpus sensitivity may reflect genuine domain specificity and that detection's draw and corpus reliability remain low despite its overall stability."
+    },
+    {
+      "question": "Do the top-ranked SAE features by autointerpretability score stay consistent across corpora and random draws, even when mean scores are stable?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can embedding cosine similarity or BERTScore between explanations serve as a diagnostic of autointerpretability score instability?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a stability check and minimum reporting checklist make autointerpretability evaluations of SAEs more reliable and comparable across papers?",
+      "status": "faithful"
+    }
+  ]
+}

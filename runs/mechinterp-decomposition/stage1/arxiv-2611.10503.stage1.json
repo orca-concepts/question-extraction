@@ -1,0 +1,106 @@
+{
+  "paper_doi": "arXiv:2611.10503",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing cross-model sparse autoencoders only align latent coordinates while concepts stay model-specific, so there is no unified, reusable, model-agnostic concept dictionary shared across foundation models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a single shared sparse dictionary, learned jointly with private per-model dictionaries, reconstruct final-layer ImageNet-1K representations of several different vision foundation models?",
+      "answer": "A gated shared/private sparse autoencoder reached mean R² of about 0.60 overall and 0.54 using the shared dictionary alone, comparable to prior methods' self-reconstruction and well above their cross-model reconstruction. The private dictionaries contributed little.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "ViT, SigLIP, DINOv2 (plus ConvNeXt configurations)",
+        "ImageNet-1K",
+        "final-layer features"
+      ],
+      "evidence_anchor": "Section 4.1, Table 1; Appendix B",
+      "suggested_open_questions": [
+        "How can concepts from different models be unified in a shared, model-agnostic dictionary?",
+        "How can sparse dictionary learning be extended to cross-model interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the shared dictionary's concepts human-interpretable and faithful to model predictions, and do they support zero-shot cross-model retrieval, across ViT, SigLIP and DINOv2 on ImageNet-1K?",
+      "answer": "Visualized shared atoms were semantically recognizable, local or global. Shared concepts showed much stronger sufficiency and comprehensiveness than private ones, and zero-shot cross-model retrieval recall exceeded baselines by up to two orders of magnitude.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ViT, SigLIP, DINOv2",
+        "ImageNet-1K",
+        "linear probe attribution"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 2-4",
+      "suggested_open_questions": [
+        "How can we evaluate the faithfulness and interpretability of learned concepts?",
+        "Do different models share a common semantic concept space?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a trained shared dictionary be reused for an unseen vision model and for downstream classification and retrieval tasks with only light linear adaptation?",
+      "answer": "For unseen CLIP, adapting a linear projector and private decoder gave R² of 0.83 total and about 0.5 shared. Shared-branch reconstructed features gave 0.86 Acc@1 on ImageNet classification, above projected features and prior methods, and also performed well in trained cross-model retrieval.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CLIP as unseen model",
+        "ImageNet-1K classification and retrieval",
+        "linear heads"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 5, Table 2; Appendix E",
+      "suggested_open_questions": [
+        "Do learned interpretable features generalize across models and downstream tasks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a shared cross-model concept dictionary approach extend to language models, multimodal architectures, or domains with less visual regularity?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Does a shared cross-model dictionary retain its usefulness on a broader range of downstream tasks beyond linear classification?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Can approximate or hierarchical alignment strategies make shared-dictionary learning scale to large collections of models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Is there a principled criterion for choosing the gate regularization strength that sets the shared versus private split without empirical tuning?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a single shared sparse dictionary, learned jointly with private per-model dictionaries, reconstruct final-layer ImageNet-1K representations of several different vision foundation models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are the shared dictionary's concepts human-interpretable and faithful to model predictions, and do they support zero-shot cross-model retrieval, across ViT, SigLIP and DINOv2 on ImageNet-1K?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a trained shared dictionary be reused for an unseen vision model and for downstream classification and retrieval tasks with only light linear adaptation?",
+      "status": "faithful"
+    }
+  ]
+}

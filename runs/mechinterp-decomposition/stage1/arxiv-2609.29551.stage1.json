@@ -1,0 +1,142 @@
+{
+  "paper_doi": "arXiv:2609.29551",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Prior work documents feature absorption in sparse autoencoders only empirically, with no closed-form prediction of when a shared parent-family direction is the cost-optimal representation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Under an L0-penalized reconstruction objective with a hierarchical Bernoulli generator, at what sparsity penalty does coding a family by its parent direction become cheaper than coding each active child?",
+      "answer": "The theorem gives λc = α²k/(k−1) for k active children, with the modal active count used for the aggregate onset. It predicted synthetic onsets within ±15% in all 30 cells; trained TopK SAEs recovered the crossover within one budget in 12 of 16 cells.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "hierarchical Bernoulli generator",
+        "synthetic data",
+        "L0-penalized objective",
+        "TopK SAEs on a 4x4 sub-grid"
+      ],
+      "evidence_anchor": "Section 3 (Theorem 1, Propositions 2–4); Section 4 Phase-Boundary Validation (RQ1), Figure 3",
+      "suggested_open_questions": [
+        "When and why does feature absorption occur in sparse autoencoders?",
+        "Can sparse autoencoder failure modes be predicted from theory?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the gap between parent and child decoder directions in Pythia-160m TopK SAEs follow the predicted ordering across unseen WordNet families, beyond family size and randomized sibling groups?",
+      "answer": "On discovery and frozen holdout families, partial correlations controlling family size were −0.61 to −0.93 at layers 6 and 11, with layer-specific statistics chosen on discovery data. Randomized sibling nulls reached the minimum p=0.002, but they do not jointly match token frequency, decoder norm, depth or lexical similarity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160m",
+        "EleutherAI TopK SAEs",
+        "layers 3, 6, 9, 11",
+        "WordNet noun families"
+      ],
+      "evidence_anchor": "Section 4 Hierarchical Structure Recovery (RQ2) and Specificity and Robustness (RQ3); Table 1; Figure 4",
+      "suggested_open_questions": [
+        "Do real SAE dictionaries preserve semantic hierarchy?",
+        "How should feature absorption be evaluated in sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the parent-direction SAE activation rise with the number of active child concepts in composed Pythia-160m activations?",
+      "answer": "In controlled sets of one to four child activations, parent-direction activation increased with the number of active children at layers 6, 9 and 11 (Spearman about +0.85 to +0.96). This links the theory's active-child count to trained TopK SAEs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160m",
+        "TopK SAEs",
+        "layers 6, 9, 11",
+        "composed singleton activation prototypes"
+      ],
+      "evidence_anchor": "Section 4 Mechanistic Relevance (RQ4), Active-count response",
+      "suggested_open_questions": [
+        "Do theoretical predictions about sparse coding transfer to trained SAEs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding recovered family directions to the layer-6 residual stream of Pythia-160m change logits of the parent category, relative to sign-flipped and random controls?",
+      "answer": "Parent-signed layer-6 injection raised the true-parent logit margin (median +0.05), sign flip reversed it, and random controls were near zero. Child directions gave the same shift, which suggests a family-subspace effect, though finer parent-versus-child decomposition remains untested.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160m",
+        "layer 6",
+        "residual-stream injection",
+        "sufficiency only"
+      ],
+      "evidence_anchor": "Section 4 Residual-stream intervention; Table 2; Section 5 Scope of the causal evidence",
+      "suggested_open_questions": [
+        "Are SAE-derived feature directions causally relevant to model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do orthogonalized parent-versus-child interventions separate the causal contribution of the parent direction from that of child directions in a semantic family?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Scope of the causal evidence; Section 7 Conclusion"
+    },
+    {
+      "question": "Does the parent-child decoder gap remain after matching sibling nulls jointly on token frequency, decoder norm, hierarchy depth and lexical similarity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4 Specificity and Robustness; Section 6 Generalization and residual confounding"
+    },
+    {
+      "question": "Does the family-level structural recovery hold in larger models such as Pythia-410m?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Generalization and residual confounding"
+    },
+    {
+      "question": "Are family-aligned directions necessary for parent-category predictions under natural prompting, not only sufficient under controlled residual-stream perturbation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Causal identifiability"
+    },
+    {
+      "question": "Are the training objectives of explicit L0-penalized sparse coding and TopK SAEs equivalent?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Theory–implementation gap"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Under an L0-penalized reconstruction objective with a hierarchical Bernoulli generator, at what sparsity penalty does coding a family by its parent direction become cheaper than coding each active child?",
+      "status": "corrected",
+      "original_answer": "Derived a closed-form critical penalty, alpha^2·k/(k−1), for k active children and residual scale alpha. It predicted the synthetic transition within ±15% in all 30 cells. Trained TopK SAEs matched it in 12 of 16 cells; the deviations fell in the mixed regime.",
+      "reason": "The answer says trained SAEs 'matched' the boundary, but the paper reports only recovery within one budget in 12 of 16 cells, and the aggregate onset uses the modal active count."
+    },
+    {
+      "question": "Does the gap between parent and child decoder directions in Pythia-160m TopK SAEs follow the predicted ordering across unseen WordNet families, beyond family size and randomized sibling groups?",
+      "status": "corrected",
+      "original_answer": "Partial correlations controlling family size were −0.68 (layer 6) and −0.93 (layer 11) on discovery families, and −0.61 and −0.91 on a frozen holdout. Randomized sibling nulls did not reproduce them (p=0.002). The signal was weaker at layer 9 and absent at layer 3.",
+      "reason": "The answer omits that the statistics were layer-specific and selected on discovery data, and that the sibling null does not control for frequency, norm, depth or lexical similarity, which the paper flags as a remaining gap."
+    },
+    {
+      "question": "Does the parent-direction SAE activation rise with the number of active child concepts in composed Pythia-160m activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding recovered family directions to the layer-6 residual stream of Pythia-160m change logits of the parent category, relative to sign-flipped and random controls?",
+      "status": "corrected",
+      "original_answer": "Parent-signed injection raised the true-parent logit margin, sign flip reversed it, and random controls had near-zero effect. Child directions produced the same median shift, so the effect localizes to the family subspace rather than a unique parent atom.",
+      "reason": "The answer states the localization to the family subspace as settled, whereas the paper hedges it as suggestive and says a finer causal decomposition is still required."
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "paper_doi": "arXiv:2609.28809",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpretability techniques struggle to scale to very large language models, so the authors seek smaller, parameter-efficient models whose structure lends itself to interpretability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a recurrent multi-stream transformer with learned attention-based communication between streams match GPT-2 language-modeling loss at similar or lower parameter count, unlike the Hierarchical Reasoning Model?",
+      "answer": "On OpenWebText after about 5B tokens, the new model matched GPT-2 loss with roughly half the parameters (68M vs 124M) and beat it at similar size, at 6-7 times the compute time. The original Hierarchical Reasoning Model performed far worse.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "language modeling",
+        "OpenWebText",
+        "short training (~5B tokens)",
+        "models of 68M to 454M parameters"
+      ],
+      "evidence_anchor": "Section 5, Table 1, Figure 4; Section 2 (motivation)",
+      "suggested_open_questions": [
+        "How can interpretable-by-design architectures be built that remain competitive with standard transformers?",
+        "How can mechanistic interpretability scale to larger models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What routing and functional specialization patterns emerge across streams in a recurrent multi-stream transformer trained on language data?",
+      "answer": "Hub-like streams appear in every model, and the largest adds sink streams and depth-varying routing; routing gets sparser as streams are added. Connection outputs are nearly orthogonal to input embeddings with a slight positive bias, and some largest-model streams show distinct update behavior.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "three model sizes (68M, 134M, 454M parameters)",
+        "OpenWebText-trained models",
+        "attention edges above 0.10 threshold"
+      ],
+      "evidence_anchor": "Section 6 (6.1-6.3), Figures 5, 9-11, 16-18, 23-24",
+      "suggested_open_questions": [
+        "What internal structure and specialization do recurrent models learn?",
+        "How can internal communication between model components be analyzed mechanistically?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do depth, backpropagation length, stream count and size, step ordering, and pre- or post-steps affect the performance of a recurrent multi-stream transformer on language modeling?",
+      "answer": "In short 0.5B-token runs, returns diminished beyond backpropagating through 4 layers. Step ordering mattered little, pre-steps hurt, post-steps gave similar or better results, and performance jumped between 4 and 8 streams when stream width changed.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "0.5B-token (about 1000 step) sweeps",
+        "OpenWebText",
+        "fixed depth of 8 layers"
+      ],
+      "evidence_anchor": "Section 4 (4.1-4.4), Figures 3 and 6",
+      "suggested_open_questions": [
+        "How should recurrent or looped transformer architectures be configured for best efficiency?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can dictionary learning methods such as sparse autoencoders or cross-layer transcoders reveal whether routing switches between streams depend on interpretable features in a recurrent multi-stream model?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.1"
+    },
+    {
+      "question": "Does training a recurrent multi-stream transformer on language-based reasoning tasks with deep reinforcement learning yield strong reasoning performance?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7.2"
+    },
+    {
+      "question": "What critical roles do individual streams play in a recurrent multi-stream language model, and do they resemble brain regions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 (Conclusion)"
+    },
+    {
+      "question": "How does the optimal number of backpropagated layers depend on other hyperparameters in a recurrent multi-stream transformer?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4.1"
+    },
+    {
+      "question": "Do post-step layers improve recurrent multi-stream transformer performance through a structural benefit or only through added parameter count?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a recurrent multi-stream transformer with learned attention-based communication between streams match GPT-2 language-modeling loss at similar or lower parameter count, unlike the Hierarchical Reasoning Model?",
+      "status": "faithful"
+    },
+    {
+      "question": "What routing and functional specialization patterns emerge across streams in a recurrent multi-stream transformer trained on language data?",
+      "status": "corrected",
+      "original_answer": "Stream-wise attention shows hub-like streams and, in the largest model, sink streams, with routing becoming sparser and varying with depth as streams are added. Connection outputs are nearly orthogonal to input embeddings, and some streams in the largest model show distinct update behavior.",
+      "reason": "The paper reports sink streams and depth-varying routing only for SRM-large, and the orthogonality finding has a small positive bias that the answer omits."
+    },
+    {
+      "question": "How do depth, backpropagation length, stream count and size, step ordering, and pre- or post-steps affect the performance of a recurrent multi-stream transformer on language modeling?",
+      "status": "faithful"
+    }
+  ]
+}

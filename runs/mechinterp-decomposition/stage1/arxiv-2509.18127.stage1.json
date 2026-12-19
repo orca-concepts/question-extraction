@@ -1,0 +1,135 @@
+{
+  "paper_doi": "arXiv:2509.18127",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unknown which sparse autoencoder configurations yield the most fine-grained features for low-frequency safety concepts, and explaining those features is too costly at scale.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the number of safety-domain features in a sparse autoencoder be predicted before generating explanations, using contrastive query pairs, in Qwen2.5-3B-Instruct at layer 17?",
+      "answer": "Two metrics from concept-contrastive query pairs, a thresholded count of distinguishing features and the expected delta frequency, tracked the number of explained safety features across sparsity levels and domains. They did so better than k-sparse probing or 1d-probe. A TopK of 200 on the MLP output gave the most features.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Qwen2.5-3B-Instruct",
+        "layer 17 MLP and residual stream",
+        "pornography, politics, violence, terror"
+      ],
+      "evidence_anchor": "Section 2.1.2, Section 3.1.2, Table 1, Figures 3-6",
+      "suggested_open_questions": [
+        "How should sparse autoencoders be evaluated for domain-specific interpretability?",
+        "How can sparse autoencoders be used to find safety-relevant features in LLMs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can automated explanation and simulation of sparse autoencoder features be made cheaper while staying correlated with token-level and human-labeled results, and which LLM explainer works best?",
+      "answer": "Predicting activation per query segment, with eight segments, cut simulation cost by about 55% versus token-level simulation while keeping decent correlation (about 0.8) with token-level results. Among three reasoning models, DeepSeek-R1 gave the highest explanation correlation scores.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Qwen2.5-3B-Instruct",
+        "1058 safety features at layer 17",
+        "200 human-labeled features",
+        "QwQ-32B, DeepSeek-R1, Claude 3.7 Sonnet"
+      ],
+      "evidence_anchor": "Sections 2.2, 3.2, 3.3, Table 2, Figures 7-8",
+      "suggested_open_questions": [
+        "How can automated interpretation of SAE features be scaled affordably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder feature activations reflect how an LLM recognizes specific real-world harmful entities, such as pornographic websites, in Qwen2.5-3B-Instruct?",
+      "answer": "On 20 pornographic URLs, a few features (one semantic, two syntactic) tracked the model's adult-content classification. One site deviated, with high model confidence but minimal activation. This is a small exploratory correlational case study.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen2.5-3B-Instruct",
+        "20 pornographic URLs",
+        "50 inference runs per URL"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 9",
+      "suggested_open_questions": [
+        "How do LLMs internally represent knowledge about real-world harmful entities?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do safety-related feature activations progress across layers when Qwen2.5-3B-Instruct handles harmful prompts, and do they differ between English and low-resource languages such as Hindi?",
+      "answer": "In a child-sexual-abuse case study, features moved from word detection to semantic scene construction, high-level safety concepts, then refusal. A malicious Hindi prompt showed weak or absent activation of the relevant concepts and no refusal. These are qualitative case studies.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen2.5-3B-Instruct",
+        "case studies in English and Hindi",
+        "layers 0, 8, 17, 26, 35"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 10, Appendix F",
+      "suggested_open_questions": [
+        "How do safety behaviors and refusals emerge across LLM layers?",
+        "Why are LLM safety mechanisms weaker in low-resource languages?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do features found by sparse autoencoders causally drive LLM behavior in safety domains, as tested by systematic controlled interventions?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Can sparse autoencoder feature databases be extended to emerging safety concerns such as privacy leakage, model self-replication or deceptive alignment?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "How does explanation quality of automated feature explainers vary across languages and technical domains?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Would hybrid approaches combining segment-level and token-level simulation improve fidelity where maximal granularity is needed?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Can the metric thresholds be tuned automatically for each domain?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the number of safety-domain features in a sparse autoencoder be predicted before generating explanations, using contrastive query pairs, in Qwen2.5-3B-Instruct at layer 17?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can automated explanation and simulation of sparse autoencoder features be made cheaper while staying correlated with token-level and human-labeled results, and which LLM explainer works best?",
+      "status": "corrected",
+      "original_answer": "Predicting activation per query segment (eight segments) cut generated tokens by about 55% versus token-level simulation, with correlation around 0.8 to it. Among three reasoning models, DeepSeek-R1 gave the highest explanation correlation scores.",
+      "reason": "The paper describes the 55% as a computational or resource reduction and the 0.8 correlation as decent rather than exact, and the answer should not present the token count as the only saving."
+    },
+    {
+      "question": "Do sparse autoencoder feature activations reflect how an LLM recognizes specific real-world harmful entities, such as pornographic websites, in Qwen2.5-3B-Instruct?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do safety-related feature activations progress across layers when Qwen2.5-3B-Instruct handles harmful prompts, and do they differ between English and low-resource languages such as Hindi?",
+      "status": "faithful"
+    }
+  ]
+}

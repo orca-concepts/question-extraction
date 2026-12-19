@@ -1,0 +1,95 @@
+{
+  "paper_doi": "arXiv:2605.06610",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders with a fixed number of active features per input ignore the varying complexity of real data, so a mechanism that adapts sparsity to each input is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder learn an input-dependent number of active features via a differentiable soft top-k operator, while keeping reconstruction and feature quality competitive with fixed-sparsity SAEs?",
+      "answer": "A sparse autoencoder with a learned per-input sparsity level matched TopK and BatchTopK on reconstruction versus sparsity for CLIP embeddings and was comparable to Matryoshka on Gemma-2-2B. It was competitive or better on feature absorption, spurious correlation removal and targeted probe perturbation, mostly at higher sparsity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16 embeddings",
+        "Gemma-2-2B layer 12 activations",
+        "dictionary sizes 4096 and 16384",
+        "five target sparsity levels each"
+      ],
+      "evidence_anchor": "Sections 3-4; Figures 5-7",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be improved to yield better, more faithful features?",
+        "Can sparsity in SAEs adapt to input complexity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a learned per-input sparsity level in a sparse autoencoder correlate with the visual or textual complexity of the input?",
+      "answer": "Qualitatively, simple images (uniform background, single entity) received low sparsity levels, while cluttered multi-entity images and text received higher ones. For text, the level rose with the context and knowledge needed to capture meaning. Evidence is by visual inspection of examples.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CLIP image embeddings",
+        "Gemma-2-2B text activations",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Section 4 Qualitative Analysis; Figures 3-4; Appendix B",
+      "suggested_open_questions": [
+        "Does the number of active SAE features reflect the intrinsic complexity of inputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is adaptive per-input sparsity in sparse autoencoders theoretically motivated by the local intrinsic dimensionality of the activation data manifold?",
+      "answer": "The paper argues that natural data has varying local intrinsic dimensionality, so a single fixed number of active features is suboptimal. This is a conceptual argument motivated by prior dimensionality estimation work, not a formal proof or direct measurement.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse autoencoders",
+        "activation manifolds"
+      ],
+      "evidence_anchor": "Abstract; Section 1; Section 3.1",
+      "suggested_open_questions": [
+        "Does the number of active SAE features reflect the intrinsic complexity of inputs?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the differentiable soft top-k operator be made computationally efficient enough for very large sparse autoencoder dictionaries, such as 65536 features?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations; Conclusions"
+    },
+    {
+      "question": "Can adaptive sparsity be integrated into broader neural systems such as generative pipelines to improve efficiency and interpretability?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder learn an input-dependent number of active features via a differentiable soft top-k operator, while keeping reconstruction and feature quality competitive with fixed-sparsity SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a learned per-input sparsity level in a sparse autoencoder correlate with the visual or textual complexity of the input?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is adaptive per-input sparsity in sparse autoencoders theoretically motivated by the local intrinsic dimensionality of the activation data manifold?",
+      "status": "faithful"
+    }
+  ]
+}

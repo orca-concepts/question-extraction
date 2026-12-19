@@ -1,0 +1,120 @@
+{
+  "paper_doi": "arXiv:2605.06494",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing SAE feature analyses rely on top-activating token lists or decoder vectors, leaving unexamined how to systematically organise and compare large dictionaries of features through higher-order co-occurrence structure.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does clustering SAE features by token co-occurrence graph similarity recover token-type motif families that decoder-vector cosine clustering and token-histogram clustering do not?",
+      "answer": "In a GPT-2 Small layer-6 SAE on a synthetic corpus, graph-kernel clustering yields an alphabetic-dominant cluster (purity 0.516) that decoder cosine lacks (0.000). Token histograms beat it on overall purity (0.854 vs 0.760), so the graph view is only complementary.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 Small",
+        "layer 6 residual SAE",
+        "2048 features",
+        "synthetic mixed-domain corpus",
+        "heuristic token-type purity"
+      ],
+      "evidence_anchor": "Sections 6.1-6.2, Table 1; Section 6.4, Table 2",
+      "suggested_open_questions": [
+        "How can large dictionaries of SAE features be systematically organised and compared?",
+        "What structure do SAE features share beyond individual top-activating tokens?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can SAE features be represented as token co-occurrence graphs and compared with a Weisfeiler-Lehman-style graph kernel to cluster them?",
+      "answer": "A custom frequency-binned Weisfeiler-Lehman-style kernel over weighted co-occurrence graphs can be computed and used with kernel PCA and k-means to cluster 2048 SAE features. Ablations indicate edge structure drives the alphabetic cluster.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 Small",
+        "layer 6 residual SAE",
+        "custom kernel departing from standard Weisfeiler-Lehman subtree kernel"
+      ],
+      "evidence_anchor": "Sections 4.2-4.3, 6.1, 6.4 ablation (Table 2)",
+      "suggested_open_questions": [
+        "How can graph-based representations be used to analyse SAE features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are graph-kernel clusters of SAE features stable across graph-construction hyperparameters, k-means seeds, feature-selection cutoffs, edge directedness and a Python-code corpus?",
+      "answer": "Clusters were stable across k-means seeds and feature-selection cutoffs, and roughly stable on a generated Python spot check (ARI 0.944, treated as suggestive). Graph hyperparameters shifted purity (0.655–0.812); a directed approximation eliminated the alphabetic cluster.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 Small",
+        "layer 6 residual SAE",
+        "synthetic corpus",
+        "single feature sample"
+      ],
+      "evidence_anchor": "Sections 6.3-6.6, Appendices D-F",
+      "suggested_open_questions": [
+        "How robust are SAE feature analysis results to analysis choices?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the alphabetic-cluster advantage over decoder cosine persist when using the standard Weisfeiler-Lehman subtree kernel instead of a custom variant?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8, Custom kernel rather than standard WL"
+    },
+    {
+      "question": "Do graph-structured motifs of SAE features persist across newer SAE architectures such as gated, TopK and JumpReLU?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 3 Related Work; Section 8"
+    },
+    {
+      "question": "Do motif families found by graph clustering of SAE features correspond to meaningful interpretability categories under human or probe-based validation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 Scope of evaluation; Section 9"
+    },
+    {
+      "question": "Does the graph-based clustering result hold on naturalistic corpora such as OpenWebText or The Stack, and across other layers and models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sections 5.1, 6.6, 8, 9"
+    },
+    {
+      "question": "How can graph-kernel comparison of SAE features be scaled to full dictionaries of tens or hundreds of thousands of features?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 8, Scalability"
+    },
+    {
+      "question": "Do clusters change when co-occurrence graphs are built with true positional causal ordering rather than undirected or triangular approximations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8, Causal graph structure; Section 6.6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does clustering SAE features by token co-occurrence graph similarity recover token-type motif families that decoder-vector cosine clustering and token-histogram clustering do not?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can SAE features be represented as token co-occurrence graphs and compared with a Weisfeiler-Lehman-style graph kernel to cluster them?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are graph-kernel clusters of SAE features stable across graph-construction hyperparameters, k-means seeds, feature-selection cutoffs, edge directedness and a Python-code corpus?",
+      "status": "corrected",
+      "original_answer": "Clusters were stable across seeds (purity std ~0.002), selection cutoffs, and a Python corpus (ARI 0.944), with moderate sensitivity to graph hyperparameters (purity 0.655–0.812). A directed-edge approximation eliminated the alphabetic cluster.",
+      "reason": "The answer drops the paper's explicit hedge that the generated-template Python check is only suggestive, and it does not note that hyperparameter changes shift cluster boundaries."
+    }
+  ]
+}

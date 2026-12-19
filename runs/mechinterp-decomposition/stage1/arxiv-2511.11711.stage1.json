@@ -1,0 +1,103 @@
+{
+  "paper_doi": "arXiv:2511.11711",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder features are hard to validate as real computational patterns rather than spurious correlations, and interpretability lacks statistical methods that control false discoveries across thousands of candidate features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can Model-X knockoffs with knockoff+ selection be adapted to choose task-relevant sparse autoencoder latents while controlling the false discovery rate at a target level?",
+      "answer": "The paper adapts Gaussian Model-X knockoffs with energy-based feature reduction and l1-regularized logistic regression, selecting 129 of 512 latents at target false discovery rate 0.1. The finite-sample guarantee is argued from standard knockoff theory, not tested empirically.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Pythia-70M layer 3 residual stream SAE",
+        "SST-2 sentiment classification",
+        "512 highest-energy latents",
+        "4,096 samples"
+      ],
+      "evidence_anchor": "Sections 3 and 4.2.1; Figure 1",
+      "suggested_open_questions": [
+        "How can we statistically validate which SAE features are genuinely meaningful?",
+        "How can multiple-testing-aware inference be applied in interpretability research?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What fraction of the most active sparse autoencoder latents in one layer of Pythia-70M carry sentiment-relevant signal beyond spurious correlation?",
+      "answer": "In one layer of Pythia-70M on SST-2, 129 of the top 512 energy-ranked latents were selected at target false discovery rate 0.1, about a quarter. The remaining latents are not shown to be noise.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-70M layer 3",
+        "SST-2",
+        "top 512 latents by average activation"
+      ],
+      "evidence_anchor": "Sections 4.2.1-4.2.5, 4.3; Tables 1-2",
+      "suggested_open_questions": [
+        "What fraction of SAE features encode genuine task-relevant information?",
+        "Do naive feature-analysis approaches yield mostly false positives?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can knockoff-based feature selection be extended to settings with many more features than samples, such as full SAE dictionaries, using hierarchical testing or approximate knockoffs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2 Limitations and Future Directions"
+    },
+    {
+      "question": "How does the validity of task-relevant sparse autoencoder features vary across model layers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.2, cross-layer and cross-model analysis"
+    },
+    {
+      "question": "Do sparse autoencoder features found to be real for one task generalize to other tasks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.2, cross-layer and cross-model analysis"
+    },
+    {
+      "question": "How does knockoff-based feature selection interact with different SAE training objectives and architectures?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2, cross-layer and cross-model analysis"
+    },
+    {
+      "question": "Can combining knockoff selection with intervention-based causal analysis show that selected sparse autoencoder features are causally important to model behavior?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2, causal interpretation"
+    },
+    {
+      "question": "Can knockoff-based statistical validation of sparse autoencoder features be combined with automated interpretation pipelines to also explain what the validated features represent?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2, feature interpretation; Section 7"
+    },
+    {
+      "question": "Can block-diagonal covariance approximations, screening, or distributed implementations reduce the quadratic computational cost of knockoff construction for large feature sets?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5.2, computational cost"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can Model-X knockoffs with knockoff+ selection be adapted to choose task-relevant sparse autoencoder latents while controlling the false discovery rate at a target level?",
+      "status": "faithful"
+    },
+    {
+      "question": "What fraction of the most active sparse autoencoder latents in one layer of Pythia-70M carry sentiment-relevant signal beyond spurious correlation?",
+      "status": "corrected",
+      "original_answer": "About a quarter (129 of 512) of high-energy latents were selected as task-relevant at target false discovery rate 0.1. Selected latents show about 5.4 times larger knockoff statistics than rejected ones, with a single layer, model and task.",
+      "reason": "The answer treats the selected count as a proven share of task-relevant latents and the rest as spurious, but the paper only reports selections under FDR control for one layer, model and task, and does not establish that rejected latents are noise."
+    }
+  ]
+}

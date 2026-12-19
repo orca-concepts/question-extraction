@@ -1,0 +1,111 @@
+{
+  "paper_doi": "arXiv:2510.26411",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Scaling mechanistic interpretability techniques to multimodal medical models is an open challenge, and medical AI needs representations that are both accurate and interpretable.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders trained on MedCLIP chest X-ray image embeddings yield more monosemantic and interpretable neurons than the raw MedCLIP embedding dimensions?",
+      "answer": "On balanced CheXpert images, autoencoder neurons had lower label-correlation entropy than raw embeddings (2.25 vs 2.38). They also had higher concept-detection accuracy: 21 neurons exceeded 70% versus two raw dimensions. About 30% of units were dead.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "MedCLIP-ResNet last layer",
+        "CheXpert chest radiographs",
+        "ReLU sparse autoencoder, 16x expansion"
+      ],
+      "evidence_anchor": "Sections 4.3 and 4.4; Figures 2 and 3; Table 2",
+      "suggested_open_questions": [
+        "Can sparse autoencoders extract interpretable features from medical vision models?",
+        "How interpretable are sparse autoencoder features compared with raw model representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do MedCLIP image embeddings of composite chest X-ray images approximate a linear combination of the embeddings of their component images, as the linear superposition hypothesis predicts?",
+      "answer": "Embeddings of two-image composites were well reconstructed by a roughly equal-weight sum of component embeddings (weights about 0.5, cosine similarity 0.97). Weights varied considerably, so linearity holds only approximately.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "MedCLIP-ResNet",
+        "100,000 random CheXpert image pairs"
+      ],
+      "evidence_anchor": "Section 4.2; Table 1",
+      "suggested_open_questions": [
+        "Do the linear representation and superposition hypotheses hold in medical vision-language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a medical vision-language foundation model automatically name and validate the concepts encoded by sparse autoencoder neurons from their top-activating chest X-ray images?",
+      "answer": "Prompting a medical vision-language model with top-activating images gave concept names, many clinically coherent. Its detection task on activating versus non-activating images supported them, with shuffled pairs performing worse; expert validation is still needed.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "MedGemma",
+        "CheXpert chest radiographs",
+        "detection-accuracy validation"
+      ],
+      "evidence_anchor": "Sections 3.3 and 4.4; Figure 3; Table 2",
+      "suggested_open_questions": [
+        "How can features learned by sparse autoencoders be named and evaluated automatically in medical imaging?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do alternative sparse autoencoder architectures such as BatchTopK and Matryoshka improve feature utilization and interpretability on medical image embeddings compared with a standard ReLU sparse autoencoder?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusion"
+    },
+    {
+      "question": "Does analyzing sparse autoencoders across multiple layers of a medical vision-language model reveal nonlinear feature interactions and circuits?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusion"
+    },
+    {
+      "question": "Do medical experts judge the automatically generated neuron concept names to be clinically relevant and safe?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusion"
+    },
+    {
+      "question": "Do the learned sparse autoencoder features generalize across other architectures, modalities, institutions and patient populations?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Conclusion"
+    },
+    {
+      "question": "How sensitive is automated neuron naming to the choice of top-activating samples, and does it introduce dataset-specific biases?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders trained on MedCLIP chest X-ray image embeddings yield more monosemantic and interpretable neurons than the raw MedCLIP embedding dimensions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do MedCLIP image embeddings of composite chest X-ray images approximate a linear combination of the embeddings of their component images, as the linear superposition hypothesis predicts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a medical vision-language foundation model automatically name and validate the concepts encoded by sparse autoencoder neurons from their top-activating chest X-ray images?",
+      "status": "corrected",
+      "original_answer": "Prompting a medical vision-language model with top-activating images gave clinically coherent concept names, such as pleural effusion and cardiomegaly. A detection task on activating versus non-activating images validated them, with shuffled neuron-concept pairs performing worse.",
+      "reason": "The answer omits that the validation is performed by MedGemma itself, that only 'many' names are clinically coherent, and the paper's statement that human expert validation remains necessary."
+    }
+  ]
+}

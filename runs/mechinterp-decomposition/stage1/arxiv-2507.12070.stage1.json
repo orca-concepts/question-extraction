@@ -1,0 +1,122 @@
+{
+  "paper_doi": "arXiv:2507.12070",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Whether the anisotropic (permutation-symmetric) form of common activation functions is a causal origin of discrete, axis-aligned representational structures and downstream interpretability phenomena such as grandmother neurons and superposition.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does using activation functions equivariant to a discrete permutation-type symmetry, rather than to the continuous orthogonal group, cause latent representations in autoencoders to become discretised along the standard basis?",
+      "answer": "Autoencoders with permutation-equivariant tanh or Leaky-ReLU tend to form approximately discrete clusters aligned with the standard basis, whereas orthogonal-equivariant versions give smoother continua. The evidence is qualitative visual results from image reconstruction.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "autoencoders",
+        "CIFAR reconstruction",
+        "tanh and Leaky-ReLU families",
+        "latent layers"
+      ],
+      "evidence_anchor": "Sec. 4, Figs. 1-3; App. B",
+      "suggested_open_questions": [
+        "How do architectural and functional-form choices induce structure such as axis-alignment and superposition in learned representations?",
+        "Are interpretable features such as grandmother neurons and linear features fundamental to deep learning or artefacts of design choices?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can representation density, including both angular and magnitude information, be visualised by projecting high-dimensional representations onto planes spanned by pairs of privileged basis directions?",
+      "answer": "A projection method onto privileged two-dimensional planes with an angular threshold keeps magnitude information and avoids cone-width smearing, giving clearer geometric maps of representation clustering than the earlier method. It is qualitative only; no quantitative metric is provided.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "autoencoder latent layers",
+        "privileged planes",
+        "visual density plots"
+      ],
+      "evidence_anchor": "Sec. 3; Sec. 4 figures",
+      "suggested_open_questions": [
+        "How can the geometry of representations in high-dimensional spaces be measured and visualised reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is quantisation of latent representations in autoencoders associated with higher reconstruction error?",
+      "answer": "Preliminary results indicate that quantised representations from anisotropic activation functions correlate with higher reconstruction error. The authors state the exact mode of this effect is not established.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "autoencoders",
+        "preliminary results"
+      ],
+      "evidence_anchor": "App. D; Sec. 1.3",
+      "suggested_open_questions": [
+        "Is representational discretisation beneficial or detrimental to model performance?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the quantisation effect from anisotropic forms occur in other network primitives such as normalisers, initialisers and optimisers, and how do their influences combine in deeper general models?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5, future directions"
+    },
+    {
+      "question": "Can quantitative statistical metrics be developed to detect symmetry-organised clustering in representations, possibly combining the visual projection tool with the earlier cone-based method?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5"
+    },
+    {
+      "question": "Does quantisation of anisotropic representations produce embedding-free regions that make networks more susceptible to adversarial attacks?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5"
+    },
+    {
+      "question": "Do isotropic networks depend less on initialisation than anisotropic networks?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 4, final observation"
+    },
+    {
+      "question": "Is there a performance-interpretability tradeoff between anisotropic and isotropic activation functions?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 1.3; Sec. 5"
+    },
+    {
+      "question": "Do algebraic symmetries of network functions generally propagate their geometry into learned representations across a broad range of primitives and models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5"
+    },
+    {
+      "question": "Is representational superposition fully explained by anisotropic functional forms, given that the parameter-based form of the phenomenon could still apply under continuous representations?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does using activation functions equivariant to a discrete permutation-type symmetry, rather than to the continuous orthogonal group, cause latent representations in autoencoders to become discretised along the standard basis?",
+      "status": "corrected",
+      "original_answer": "Yes. Autoencoders with elementwise-style (permutation/hyperoctahedral-equivariant) tanh or Leaky-ReLU form dense, near-discrete clusters aligned with the standard basis, while orthogonal-equivariant (isotropic) versions give smoother continua. Shown on image reconstruction autoencoders, with only qualitative visual evidence.",
+      "reason": "The answer drops the paper's hedges: the paper reports 'tend to' and 'approximately discrete' clusters, not a flat 'Yes', and it treats the evidence as qualitative only."
+    },
+    {
+      "question": "Can representation density, including both angular and magnitude information, be visualised by projecting high-dimensional representations onto planes spanned by pairs of privileged basis directions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is quantisation of latent representations in autoencoders associated with higher reconstruction error?",
+      "status": "faithful"
+    }
+  ]
+}

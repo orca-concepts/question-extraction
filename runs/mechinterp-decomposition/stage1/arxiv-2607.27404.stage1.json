@@ -1,0 +1,157 @@
+{
+  "paper_doi": "arXiv:2607.27404",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing ECG foundation model benchmarks measure downstream predictive performance and say little about whether internal representations can be faithfully decomposed, clinically interpreted, or reproduced across independent analyses.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do six frozen ECG foundation models differ in representation interpretability (sparse reconstruction, single-feature clinical concept accessibility, cross-seed reproducibility) under capacity-matched sparse autoencoders on PTB-XL?",
+      "answer": "Yes. Models rank differently on each axis: HuBERT-ECG leads reconstruction, ECG-JEPA leads single-coordinate accessibility, and ECG-FM and CSFM lead matched-cosine and subspace reproducibility, respectively. Most pairwise contrasts survive multiplicity correction (15 of 15 for reconstruction, 13 of 15 for accessibility).",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "six frozen ECG foundation models",
+        "PTB-XL",
+        "49 clinical ECG measurements",
+        "matched BatchTopK sparse autoencoders",
+        "five depths, five widths, three seeds"
+      ],
+      "evidence_anchor": "Sections 4.1, 4.2, 4.6; Figures 2-5",
+      "suggested_open_questions": [
+        "How can the interpretability of foundation model representations be compared across models in a controlled way?",
+        "Do sparse autoencoder features of medical foundation models align with clinical concepts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the metric-specific interpretability leaders among ECG foundation models replicate on an external cohort (MIMIC-IV-ECG) with the same matched sparse autoencoder protocol?",
+      "answer": "Largely yes. On MIMIC-IV-ECG, reconstruction and clinical accessibility again identify different leading models: HuBERT-ECG for reconstruction, and ECG-JEPA for accessibility and coverage.",
+      "central": false,
+      "answer_type": "replication",
+      "scope": [
+        "MIMIC-IV-ECG",
+        "100,000 ECGs",
+        "six ECG foundation models"
+      ],
+      "evidence_anchor": "Section 4.3; Table 2; Appendix E; Table 1",
+      "suggested_open_questions": [
+        "Do interpretability findings for foundation model representations generalize across cohorts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are model orderings of interpretability metrics robust to sparse autoencoder capacity and to the sparsity parameterization (fixed active-feature fraction versus fixed fraction of dictionary width)?",
+      "answer": "Reconstruction rankings are highly stable across capacities and sparsity settings, whereas accessibility and coverage rankings change more, especially coverage at intermediate dictionary width. Conclusions depend partly on the sparse autoencoder budget.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "six ECG foundation models",
+        "PTB-XL",
+        "mid-depth sensitivity arm",
+        "five dictionary widths"
+      ],
+      "evidence_anchor": "Sections 4.5, 4.7; Figure 5",
+      "suggested_open_questions": [
+        "How sensitive are sparse autoencoder evaluations to dictionary width and sparsity settings?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do single sparse autoencoder coordinates expose clinical ECG measurements beyond random-dictionary baselines and retain dense-readout information in ECG foundation model representations?",
+      "answer": "Yes. The full sparse code retains about 80–87% of dense ridge mean correlation. On average, single train-selected coordinates beat matched random dictionaries at every depth for all six models, with about 79–88% of concept–depth cells winning.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "six ECG foundation models",
+        "PTB-XL",
+        "expansion factor 8",
+        "49 clinical measurements"
+      ],
+      "evidence_anchor": "Section 4.4; Appendix Table S2",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features capture meaningful structure beyond what random baselines recover?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a capacity-matched, leakage-controlled sparse autoencoder benchmark be built that compares interpretability of ECG foundation models reproducibly across depth, scale and seeds?",
+      "answer": "The authors construct a 450-cell matched grid with 75 six-model comparison blocks, train-selected concept coordinates, paired patient bootstrap and released executable code, enabling reproducible comparisons.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ECG foundation models",
+        "sparse autoencoders",
+        "PTB-XL and MIMIC-IV-ECG"
+      ],
+      "evidence_anchor": "Section 3; Figure 1; Section 7",
+      "suggested_open_questions": [
+        "How can interpretability benchmarks for foundation models be standardized?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the interpretability comparison be extended to newly released ECG foundation models and additional model scales?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, first limitation"
+    },
+    {
+      "question": "Does a broader clinical concept inventory (finer morphology, longitudinal changes, expert-annotated concepts) change the interpretability comparison of ECG foundation models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, second limitation"
+    },
+    {
+      "question": "Do finer capacity ranges, alternative sparsity objectives or other dictionary-learning methods change the interpretability orderings of ECG foundation models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, third limitation"
+    },
+    {
+      "question": "Can capacity-controlled sparse autoencoder auditing be applied to foundation models for EEG, medical imaging and electronic health records?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sections 5 and 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do six frozen ECG foundation models differ in representation interpretability (sparse reconstruction, single-feature clinical concept accessibility, cross-seed reproducibility) under capacity-matched sparse autoencoders on PTB-XL?",
+      "status": "corrected",
+      "original_answer": "Yes. Models rank differently on each axis: HuBERT-ECG leads reconstruction, ECG-JEPA leads single-coordinate clinical accessibility, and ECG-FM and CSFM lead feature and subspace reproducibility, respectively. Orderings hold under patient-bootstrap uncertainty with multiplicity correction.",
+      "reason": "The answer says all orderings hold under bootstrap uncertainty and correction, but the paper reports only 13 of 15 accessibility contrasts surviving Benjamini–Hochberg correction."
+    },
+    {
+      "question": "Do the metric-specific interpretability leaders among ECG foundation models replicate on an external cohort (MIMIC-IV-ECG) with the same matched sparse autoencoder protocol?",
+      "status": "corrected",
+      "original_answer": "Largely yes. On MIMIC-IV-ECG, reconstruction and clinical accessibility again identify different leading models (HuBERT-ECG for reconstruction; ECG-JEPA for accessibility and coverage), and the accessibility order is preserved under harmonized input protocols.",
+      "reason": "The paper's input-harmonization audit (Table 1) is on PTB-XL, so the claim that the accessibility order is preserved under harmonized protocols is not shown for MIMIC-IV-ECG."
+    },
+    {
+      "question": "Are model orderings of interpretability metrics robust to sparse autoencoder capacity and to the sparsity parameterization (fixed active-feature fraction versus fixed fraction of dictionary width)?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do single sparse autoencoder coordinates expose clinical ECG measurements beyond random-dictionary baselines and retain dense-readout information in ECG foundation model representations?",
+      "status": "corrected",
+      "original_answer": "Yes. The full sparse code retains roughly 80-87% of dense ridge readout correlation, and single train-selected coordinates outperform matched random dictionaries across all six models and depths.",
+      "reason": "The answer implies that single coordinates beat random dictionaries across all depths without noting that this holds on average, with only about 79–88% of concept–depth wins."
+    },
+    {
+      "question": "Can a capacity-matched, leakage-controlled sparse autoencoder benchmark be built that compares interpretability of ECG foundation models reproducibly across depth, scale and seeds?",
+      "status": "faithful"
+    }
+  ]
+}

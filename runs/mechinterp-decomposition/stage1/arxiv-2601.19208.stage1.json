@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2601.19208",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper addresses the lack of a principled account of how semantic associations between tokens emerge during training of attention-based transformers on natural language data.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the early-training weights of attention-only transformers trained with next-token prediction on natural text be written in closed form via leading terms of the gradients?",
+      "answer": "Yes. Under small Gaussian or zero initialization, the output, value, query-key and positional weights stay close to leading-term expressions built from bigram, token-interchangeability and context co-occurrence statistics, for a number of steps on the order of the inverse learning rate.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "attention-only transformer",
+        "relative positional encoding, causal mask, residual stream",
+        "early training, gradient descent"
+      ],
+      "evidence_anchor": "Section 4.1 Theorem 4.1; Section 4.2; Appendix D",
+      "suggested_open_questions": [
+        "How do transformers learn semantic associations during training?",
+        "Can training dynamics of realistic transformers be characterized theoretically?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the learned weights of a small attention-only transformer trained on TinyStories match their theoretical leading-term expressions, and do the corpus statistics reflect semantic and grammatical associations?",
+      "answer": "At a small learning rate, the minimum cosine similarity between learned and predicted weights stayed above 0.998 across all epochs, and all matrices stayed above 0.7 after 100 epochs. Top-correlated tokens under each basis show grammatical and semantic relations, such as fish with pond and lake.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "3-layer attention-only transformer",
+        "TinyStories, 3,000-word vocabulary"
+      ],
+      "evidence_anchor": "Section 5.1, Table 1, Figures 4 and 5",
+      "suggested_open_questions": [
+        "How can learned token associations in transformer weights be interpreted?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do token correlations in the weights and layer outputs of Pythia-1.4B, with MLPs and multi-head attention, agree with leading-term features computed from OpenWebText over training checkpoints?",
+      "answer": "Agreement is strong early in training across layers, except the first layer's attention, and drifts gradually from earlier layers onward. Intermediate-layer attention heads appear to specialize first. MLP ablation suggests the first-layer MLP may resemble the leading-term value mapping, as one possible hypothesis.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-1.4B",
+        "OpenWebText and FineWeb",
+        "training checkpoints"
+      ],
+      "evidence_anchor": "Section 5.2, Figures 6 and 7, Appendix B",
+      "suggested_open_questions": [
+        "Do theoretical results on simplified transformers transfer to practical LLMs?",
+        "How do attention heads and MLPs specialize during training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the MLP layers of language models at early training function similarly to the leading-term value mapping?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.2, MLP ablation"
+    },
+    {
+      "question": "Can common shared factors be found that let weight matrices across transformer components be decomposed into simple functions of those factors?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusion"
+    },
+    {
+      "question": "Can theory of training dynamics be used to formulate broad hypotheses about how complex concepts arise in language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusion"
+    },
+    {
+      "question": "How do transformer weights evolve beyond early-stage fixed associative features to represent richer knowledge during full training?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2 Results"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the early-training weights of attention-only transformers trained with next-token prediction on natural text be written in closed form via leading terms of the gradients?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do the learned weights of a small attention-only transformer trained on TinyStories match their theoretical leading-term expressions, and do the corpus statistics reflect semantic and grammatical associations?",
+      "status": "corrected",
+      "original_answer": "Cosine similarity between learned and predicted weights exceeded 0.998 early and stayed above 0.7 after 100 epochs. Top-correlated tokens under each basis mapping show grammatical and semantic relations, such as fish with pond and lake.",
+      "reason": "The 0.998 figure is a minimum across all epochs in the small-learning-rate setting, not a reading taken early in training, and the answer omits that condition."
+    },
+    {
+      "question": "Do token correlations in the weights and layer outputs of Pythia-1.4B, with MLPs and multi-head attention, agree with leading-term features computed from OpenWebText over training checkpoints?",
+      "status": "corrected",
+      "original_answer": "Agreement is strong early in training across layers, except the first layer's attention, and drifts gradually from earlier layers onward. Intermediate-layer attention heads appear to specialize first, and MLP ablation suggests early MLPs resemble the leading-term value mapping.",
+      "reason": "The paper reports the MLP resemblance only for the first layer and presents it as a hypothesis, not as a general property of early-layer MLPs."
+    }
+  ]
+}

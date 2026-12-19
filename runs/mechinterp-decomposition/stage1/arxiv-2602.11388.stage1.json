@@ -1,0 +1,104 @@
+{
+  "paper_doi": "arXiv:2602.11388",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Classical complexity measures predict that LLMs with far more parameters than training tokens should overfit, yet they generalize, so a complexity measure that explains this and yields non-vacuous certificates is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a generalization bound based on the number of active sparse autoencoder features give non-vacuous certificates for pretrained language models at realistic evaluation sample sizes?",
+      "answer": "On GPT-2 Small and Gemma-2B, the bound falls below the random-guess baseline at roughly 3-6 × 10^4 evaluation sequences when the feature pool is calibrated on enough data. Gemma-2B certifies with less calibration data, whereas GPT-2 Small is vacuous with small calibration sets.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "Gemma-2B",
+        "pretrained sparse autoencoders",
+        "32-token sequences",
+        "top-k 64"
+      ],
+      "evidence_anchor": "Section 5.1, Figure 1, Table 1; Section 4.7 Theorem 3",
+      "suggested_open_questions": [
+        "How can generalization of overparameterized language models be explained and certified?",
+        "Can interpretability tools yield formal guarantees about model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the number of active sparse autoencoder features per input rise on out-of-distribution text (code, random tokens) relative to natural English, for GPT-2 Small and Gemma-2B?",
+      "answer": "Mean active feature count rises from English to code to random tokens in both models. Gemma-2B shows extreme maximum counts on random tokens, and the bound's mismatch term also rises sharply on noise.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "Gemma-2B",
+        "C4 English",
+        "Python code",
+        "random tokens"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 3, Table 3; Section 5.2, Table 2",
+      "suggested_open_questions": [
+        "Can sparse autoencoder features be used to detect out-of-distribution inputs or signal model uncertainty?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does permuting sparse autoencoder feature indices before decoding, while preserving sparsity and norm, increase the reconstruction loss gap in GPT-2 Small and Gemma-2B?",
+      "answer": "Shuffling feature indices raises the loss gap by about 6.5 bits for GPT-2 and 8.5 bits for Gemma-2B versus near zero for the real autoencoder. The bound therefore depends on semantic alignment of features, not only on sparsity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "Gemma-2B",
+        "shuffled feature ablation"
+      ],
+      "evidence_anchor": "Section 5.4, Figure 4",
+      "suggested_open_questions": [
+        "Do the specific semantic identities of sparse autoencoder features matter for faithfully representing model computation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does the ratio of active-feature complexity to parameter count evolve for frontier-scale language models, and does it saturate?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Which transformer layers govern memorization versus generalization, as measured by sparse autoencoder based bounds at different layers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Can generalization bounds based on sparse autoencoder features be extended to dynamic or context-dependent feature pools to give tighter guarantees under shifting domains?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a generalization bound based on the number of active sparse autoencoder features give non-vacuous certificates for pretrained language models at realistic evaluation sample sizes?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the number of active sparse autoencoder features per input rise on out-of-distribution text (code, random tokens) relative to natural English, for GPT-2 Small and Gemma-2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does permuting sparse autoencoder feature indices before decoding, while preserving sparsity and norm, increase the reconstruction loss gap in GPT-2 Small and Gemma-2B?",
+      "status": "faithful"
+    }
+  ]
+}

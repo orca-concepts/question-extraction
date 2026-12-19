@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2504.19475",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Vision mechanistic interpretability has lagged behind language because of missing accessible tooling, standardized code and pre-trained weights.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a single open-source toolkit support circuit analysis and sparse autoencoder, transcoder and crosscoder training and evaluation across many vision and video transformers?",
+      "answer": "The paper presents a toolkit with a unified hooked interface to 75+ vision and video transformers, sparse coder training and evaluation, circuit and visualization tools, 80+ released pre-trained sparse autoencoders and transcoders for CLIP and DINO, and toy vision transformers.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "vision transformers",
+        "video transformers",
+        "CLIP and DINO base models",
+        "ImageNet1k"
+      ],
+      "evidence_anchor": "Sections 3 and 4; Section 10 evaluation tables",
+      "suggested_open_questions": [
+        "How can tooling and shared pre-trained weights make mechanistic interpretability of vision and video models more accessible?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the sparsity (L0) of sparse autoencoders trained on CLIP and DINO vision transformers compare with that of language-model sparse autoencoders at similar reconstruction quality?",
+      "answer": "Effective vision sparse autoencoders had much higher L0 (about 500+ per patch for CLIP-B/32) than language ones, with comparable explained variance. Normalizing for token count and token type narrows the gap, but the cause remains unresolved.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CLIP-B/32",
+        "top-K and ReLU sparse autoencoders",
+        "CLS and spatial patch tokens",
+        "ImageNet1k"
+      ],
+      "evidence_anchor": "Section 5.1; Figure 2; Section 10 tables",
+      "suggested_open_questions": [
+        "What is the optimal sparsity for sparse autoencoders on vision model representations, and how does it differ from language?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can inserting sparse autoencoder reconstructions into the forward pass of CLIP and DINO vision transformers lower the original model's cross-entropy loss?",
+      "answer": "In some layers, substituting reconstructions lowered loss, mainly for CLS-token autoencoders, growing in deeper layers for CLIP Top-K=64 sets. Gains were not significant for transcoders or spatial-patch sets; the possibly denoising mechanism remains unclear.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP-B",
+        "DINO-B",
+        "CLS-token sparse autoencoders",
+        "ImageNet1k"
+      ],
+      "evidence_anchor": "Section 5.2; Figure 3",
+      "suggested_open_questions": [
+        "How faithful are sparse autoencoder reconstructions to the original vision model, and can they act as denoisers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What is the optimal sparsity level for sparse autoencoders trained on vision model representations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, introduction and Section 5.1"
+    },
+    {
+      "question": "What mechanism causes sparse autoencoder reconstructions to lower cross-entropy loss in vision transformers?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.2"
+    },
+    {
+      "question": "How does patch size relate to sparse autoencoder L0 in vision transformers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.1, patch granularity explanation"
+    },
+    {
+      "question": "Can vision-specific sparse autoencoder training techniques yield sparser representations than methods adapted from language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.1, domain-specific optimization"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a single open-source toolkit support circuit analysis and sparse autoencoder, transcoder and crosscoder training and evaluation across many vision and video transformers?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the sparsity (L0) of sparse autoencoders trained on CLIP and DINO vision transformers compare with that of language-model sparse autoencoders at similar reconstruction quality?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can inserting sparse autoencoder reconstructions into the forward pass of CLIP and DINO vision transformers lower the original model's cross-entropy loss?",
+      "status": "corrected",
+      "original_answer": "In some layers, mainly for CLS-token sparse autoencoders (CLIP and DINO), substituting reconstructions reduced loss, more strongly in deeper layers. No significant improvement appeared for CLIP transcoders or spatial-patch sparse autoencoders; the mechanism, possibly denoising, is untested.",
+      "reason": "The deeper-layer intensification is shown only for CLIP Top-K=64 CLS-only SAEs, and the paper says the mechanism is unclear rather than untested."
+    }
+  ]
+}

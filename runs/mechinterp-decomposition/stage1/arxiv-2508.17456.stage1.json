@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2508.17456",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Adversarial examples still have no consensus explanation, and the paper tests whether superposition, a concept from mechanistic interpretability, is a major or primary cause.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does superposition causally contribute to adversarial vulnerability in neural networks, as tested through interventions in toy models and adversarial training of ResNet18?",
+      "answer": "In toy models, sparsity-driven superposition increased adversarial vulnerability, and adversarial training reduced superposition. In ResNet18, robust models had lower sparse autoencoder error, which is only a proxy for superposition. This suggests superposition is at least one causal factor, not the only one.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "toy ReLU autoencoder models",
+        "ResNet18 on ImageNet",
+        "L2 attacks",
+        "sparse autoencoder loss as superposition proxy"
+      ],
+      "evidence_anchor": "Sections 3.2, 3.3, 3.4, 4.2; Figures 2-5",
+      "suggested_open_questions": [
+        "What causes adversarial examples in neural networks?",
+        "How does superposition affect model robustness?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can superposition theoretically account for the known phenomena of adversarial examples, such as existence, noise-like perturbations, transferability and the cost of adversarial training?",
+      "answer": "The authors argue that feature interference from superposition offers an explanation for six well-known adversarial phenomena. This is an argument, not a formal proof or experimental test.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "six documented adversarial example phenomena"
+      ],
+      "evidence_anchor": "Section 1, Table 1; Section 2",
+      "suggested_open_questions": [
+        "What causes adversarial examples in neural networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do adversarial attacks activate more interfering features than clean inputs, in toy models and in ResNet18 as measured by sparse autoencoders?",
+      "answer": "In toy models, adversarial inputs activated many interfering features and non-robust models showed about twice the mean off-diagonal interference of robust ones. In ResNet18, adversarial inputs raised the number of active sparse autoencoder features, with PGD rising 2.8 times at the deepest layer.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy models",
+        "ResNet18 sparse autoencoders",
+        "FGSM and PGD attacks"
+      ],
+      "evidence_anchor": "Section 3.3.2, Figure 3; Section 4.3, Figure 6",
+      "suggested_open_questions": [
+        "What mechanisms underlie adversarial vulnerability in neural networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can superposition be directly manipulated in real models, so that its effect on adversarial robustness can be tested causally?",
+      "kind": "dependency",
+      "depends_on": "Can superposition be measured and controlled directly in real neural networks?",
+      "evidence_anchor": "Section 1; Section 4; Section 5"
+    },
+    {
+      "question": "Why does adversarial vulnerability temporarily drop near antipodal superposition configurations in toy models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Why do models with equal overall superposition but different interference structure differ in robustness to L2 adversarial attacks?",
+      "kind": "explicit",
+      "evidence_anchor": "Sections 3.3, 5"
+    },
+    {
+      "question": "What fraction of adversarial vulnerability in real models is attributable to superposition rather than other causes?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does superposition causally contribute to adversarial vulnerability in neural networks, as tested through interventions in toy models and adversarial training of ResNet18?",
+      "status": "corrected",
+      "original_answer": "In toy models, raising superposition via feature sparsity increased adversarial vulnerability, and adversarial training reduced superposition. In ResNet18, more robust models had lower sparse autoencoder reconstruction error. This supports superposition as at least one causal factor, not the only one.",
+      "reason": "The answer omits that the ResNet18 superposition evidence rests on a proxy (sparse autoencoder loss), and that the superposition-to-robustness direction was not tested in real models."
+    },
+    {
+      "question": "Can superposition theoretically account for the known phenomena of adversarial examples, such as existence, noise-like perturbations, transferability and the cost of adversarial training?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do adversarial attacks activate more interfering features than clean inputs, in toy models and in ResNet18 as measured by sparse autoencoders?",
+      "status": "faithful"
+    }
+  ]
+}

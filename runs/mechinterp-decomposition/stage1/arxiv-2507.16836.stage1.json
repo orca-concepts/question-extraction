@@ -1,0 +1,110 @@
+{
+  "paper_doi": "arXiv:2507.16836",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Deep-learning speech models can detect Parkinson's disease but their black-box nature blocks clinical adoption, and existing interpretability methods for audio give noisy or insufficient explanations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoder dictionary entries on a speech-based Parkinson's disease detector correlate with known acoustic features of Parkinsonian speech, such as spectral flux and spectral flatness?",
+      "answer": "Yes. In a Whisper Small detector, the strongest correlated entries tracked spectral flux, spectral flatness and harmonic-to-noise ratio. Sex, age and pause measures showed no strong correlations, though distributed encoding of these cannot be fully ruled out.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Parkinson's disease detection",
+        "Whisper Small",
+        "Quebec Parkinson Network speech data",
+        "picture description task"
+      ],
+      "evidence_anchor": "Sections 5.1-5.2, Table 1, Figures 3-4",
+      "suggested_open_questions": [
+        "How can the internal representations of speech models used for clinical biomarkers be interpreted?",
+        "Can sparse autoencoders explain audio models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders be trained on small biomedical speech datasets using a mask-based activation, a single pooled dictionary vector per sample and a small dictionary while keeping high fidelity?",
+      "answer": "Yes, in one Whisper Small system: a mask-based activation with a 64-entry dictionary reconstructed activations closely, with under 2% absolute F1 drop, and beat ReLU on sparsity-fidelity trade-off across four sparsity weights.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "small biomedical speech dataset",
+        "Whisper Small detector",
+        "64-entry dictionary"
+      ],
+      "evidence_anchor": "Sections 3.2 and 4.3, Figure 2",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be adapted to small datasets and non-text modalities?",
+        "How can sparse autoencoder architectures improve the sparsity-fidelity trade-off?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is a speech feature linked to a sparse autoencoder entry in a Parkinson's detector associated with basal ganglia volumes measured by MRI in people with Parkinson's disease and controls?",
+      "answer": "Spectral flux and the corresponding dictionary entry's activation correlated significantly with putamen volume, but not with caudate, pallidum or accumbens volumes. Based on participant-averaged scores from MRI taken near the time of recording.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Parkinson's disease patients and controls",
+        "basal ganglia MRI volumes"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 5",
+      "suggested_open_questions": [
+        "Can interpretable speech-model features be linked to neuroanatomical or clinical biomarkers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How well do sparse autoencoder explanations of speech models generalize to neurological conditions other than Parkinson's disease?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Limitations; Section 7 Conclusions"
+    },
+    {
+      "question": "Can sparse-autoencoder interpretation of speech models identify condition-related features without prior knowledge of the condition's effects on speech, avoiding spurious correlations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Does a mask-based sparse autoencoder activation outperform other sparse autoencoder approaches across more architectures and datasets?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Can sparse-autoencoder-derived speech insights support longitudinal tracking or treatment planning in neurological disorders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 Conclusions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoder dictionary entries on a speech-based Parkinson's disease detector correlate with known acoustic features of Parkinsonian speech, such as spectral flux and spectral flatness?",
+      "status": "corrected",
+      "original_answer": "Yes. In a Whisper Small detector, the strongest correlated entries tracked spectral flux, spectral flatness and harmonic-to-noise ratio; the model also attended to low-energy regions. Sex, age and pause measures showed no strong correlations. Tested on one dataset (32 test subjects).",
+      "reason": "The paper hedges that distributed representations of confounds cannot be ruled out, which the answer states as a flat absence; the answer also leaves out the single-dataset, 32-subject test-set scope."
+    },
+    {
+      "question": "Can sparse autoencoders be trained on small biomedical speech datasets using a mask-based activation, a single pooled dictionary vector per sample and a small dictionary while keeping high fidelity?",
+      "status": "corrected",
+      "original_answer": "Yes. A mask-based activation with a 64-entry dictionary applied after attention pooling reconstructed activations closely, with under 2% absolute F1 drop when substituted. It gave a better sparsity-fidelity trade-off than ReLU activation across four sparsity weights.",
+      "reason": "The paper's evidence comes from a single Whisper Small system, and it states the mask approach has not been fully validated across other architectures and problems, which the unqualified 'Yes' omits."
+    },
+    {
+      "question": "Is a speech feature linked to a sparse autoencoder entry in a Parkinson's detector associated with basal ganglia volumes measured by MRI in people with Parkinson's disease and controls?",
+      "status": "faithful"
+    }
+  ]
+}

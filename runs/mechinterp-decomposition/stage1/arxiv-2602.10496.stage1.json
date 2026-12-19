@@ -1,0 +1,162 @@
+{
+  "paper_doi": "arXiv:2602.10496",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Empirical phenomena in transformer learning, such as attention concentration and robustness to noisy optimization, are studied in isolation, and the paper proposes a unifying geometric account based on the low-dimensional structure of training trajectories.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do training trajectories of attention-only transformers on marker-based modular addition collapse onto a low-dimensional subspace of parameter space, and is that dimension stable across seeds?",
+      "answer": "Within roughly the first 20–30% of training, each attention matrix's trajectory concentrates in about 3–5 effective dimensions (90% variance) despite 16,384 parameters per matrix. The dimension is consistent across seeds, but the subspace orientation differs between runs.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "attention-only transformers",
+        "embedding dimension 128",
+        "modular addition with markers, up to 6 markers",
+        "SGD"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 1",
+      "suggested_open_questions": [
+        "What is the geometric structure of transformer learning dynamics in parameter space?",
+        "How does the intrinsic dimension of learning trajectories relate to model size and task complexity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is sharp attention concentration during training in attention-only transformers on modular addition a smooth process that coincides with trajectory collapse onto a low-dimensional subspace?",
+      "answer": "Attention entropy falls smoothly rather than abruptly, and the timing correlates with stabilization of the low-dimensional trajectory subspace. The authors interpret this as continuous saturation along routing coordinates; the support is correlational.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "attention-only transformers",
+        "modular addition"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 2–3",
+      "suggested_open_questions": [
+        "How do sharp attention patterns form during training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the non-commutativity of SGD updates in attention-only transformers preferentially aligned with the PCA subspace of the weight trajectory, compared with random subspaces of equal dimension?",
+      "answer": "Over 92% of commutator magnitude lies outside the trajectory subspace throughout training. Within it, commutator energy is about 10 times a random-subspace baseline early in training, falling to about 2 times late.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "attention-only transformers",
+        "modular addition",
+        "SGD minibatch commutators"
+      ],
+      "evidence_anchor": "Section 4.3, Figures 3–5",
+      "suggested_open_questions": [
+        "What role does overparameterization play in learning dynamics?",
+        "How does SGD noise interact with the geometry of the loss landscape?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder latents trained on intermediate activations of a transformer trained on modular addition isolate the computation the model performs?",
+      "answer": "A few latents (3–5) correlate with task features such as marker count or position, but ablating them barely changes accuracy at any training stage. Execution appears distributed rather than captured by individual sparse features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "transformer on marker-based modular addition",
+        "SAE latent ablation at early, mid and late training"
+      ],
+      "evidence_anchor": "Section 4.4, Figure 6",
+      "suggested_open_questions": [
+        "Do sparse autoencoders recover the features a model actually uses for computation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding MLP blocks to transformers trained on modular addition change the low-dimensional structure of training trajectories, and does training curriculum affect forgetting versus compositional generalization?",
+      "answer": "With MLPs, trajectories show no clear collapse to 3–4 dimensions, and generalization is worse under comparable budgets. Progressive curriculum over marker counts causes forgetting of smaller counts, whereas mixed training generalizes compositionally. Reported qualitatively.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "modular addition with markers",
+        "standard versus attention-only transformers",
+        "curriculum versus mixed training over 1–4 markers"
+      ],
+      "evidence_anchor": "Section 4.5",
+      "suggested_open_questions": [
+        "How do architecture and training curriculum shape the solutions transformers learn?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does the intrinsic dimension of learning trajectories scale with model size, task complexity and dataset diversity, and can it be predicted from task structure?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.3, scaling laws bullet"
+    },
+    {
+      "question": "Can geometric measurements taken early in training, such as subspace distance or effective rank, reliably predict eventual generalization success?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.3, early-training diagnostics bullet"
+    },
+    {
+      "question": "For tasks without global linear structure, how should the intrinsic dimension of training trajectories be measured, and do local manifolds combine into a global picture?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.3, nonlinear extensions bullet"
+    },
+    {
+      "question": "How do multiple sub-circuits learned during training interact and compose over time, and what determines whether they merge into stable reusable circuits or remain entangled?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.3, circuit composition bullet"
+    },
+    {
+      "question": "Do similar low-dimensional trajectory geometries occur in naturalistic tasks such as language modeling or vision?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.3, first paragraph"
+    },
+    {
+      "question": "Do powerful models trained on complex tasks exhibit low-dimensional execution subspaces that make interpretability at scale tractable?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sections 5.2 and 6"
+    },
+    {
+      "question": "What explains the trade-off between architectural expressivity, such as MLPs, and geometric simplicity of training trajectories?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.3, second paragraph"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do training trajectories of attention-only transformers on marker-based modular addition collapse onto a low-dimensional subspace of parameter space, and is that dimension stable across seeds?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is sharp attention concentration during training in attention-only transformers on modular addition a smooth process that coincides with trajectory collapse onto a low-dimensional subspace?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the non-commutativity of SGD updates in attention-only transformers preferentially aligned with the PCA subspace of the weight trajectory, compared with random subspaces of equal dimension?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder latents trained on intermediate activations of a transformer trained on modular addition isolate the computation the model performs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding MLP blocks to transformers trained on modular addition change the low-dimensional structure of training trajectories, and does training curriculum affect forgetting versus compositional generalization?",
+      "status": "faithful"
+    }
+  ]
+}

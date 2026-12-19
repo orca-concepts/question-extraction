@@ -1,0 +1,120 @@
+{
+  "paper_doi": "arXiv:2605.20337",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing evaluation methods cannot reliably compare how interpretable the features of leading vision models are to humans, even though these models are being deployed in high-stakes settings.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are features from vision foundation models (DINOv2, DINOv3, CLIP, SigLIP) less interpretable to humans than those of size-matched supervised vision transformers, as measured by human psychophysics on sparse autoencoder features?",
+      "answer": "Yes. All four foundation models scored lower than the size-matched supervised ViT on localizability and on semanticity (plausibility and agreement), whether trained with language supervision or self-supervision. The two protocols produced strongly correlated rankings across six models.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "six vision transformers",
+        "last-layer sparse autoencoder features",
+        "377 Prolific participants",
+        "ImageNet"
+      ],
+      "evidence_anchor": "Section 4 (Results), Table 1; Section 5 Discussion",
+      "suggested_open_questions": [
+        "How interpretable are the features learned by different vision models to humans?",
+        "Do modern foundation models learn less human-interpretable representations than supervised models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the human interpretability of vision model features correlate with the model's downstream performance on ImageNet classification, semantic segmentation and perceptual grouping, across six vision transformers?",
+      "answer": "No significant correlation was found with any of the three benchmarks for localizability or semanticity. This suggests interpretability is largely independent of capability, though only six models were compared.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "six vision transformers",
+        "ImageNet-1k",
+        "ADE20K",
+        "object-instance binding benchmark"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 2",
+      "suggested_open_questions": [
+        "Is there a tradeoff between model capability and interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which representational properties (feature locality, alignment with human visual strategies, fine- or coarse-grained human similarity judgments) predict the human interpretability of vision model features across six vision transformers?",
+      "answer": "Feature locality and coarse-grained semantic alignment (significant for one of two datasets) correlated strongly with interpretability. Alignment with human visual strategies and fine-grained similarity did not correlate significantly. Evidence comes from only six models.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "six vision transformers",
+        "Hoyer sparsity of activation heatmaps",
+        "THINGS, Levels and NIGHTS similarity datasets"
+      ],
+      "evidence_anchor": "Section 4.1 (Locality), Section 4.2, Figure 3",
+      "suggested_open_questions": [
+        "What properties of a representation or training objective make its features interpretable to humans?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can human interpretability be compared fairly across vision models using chance-calibrated localization and description tasks on sparse autoencoder features, given that forced-choice protocols yield inflated, model-specific baselines?",
+      "answer": "In a control with uninformative reference images, forced-choice accuracy was above chance for ResNet-50 and ViT-B/32, reversing a prior ranking after baseline correction. The proposed localizability task uses chance-anchored scoring; semanticity is scored in a shared embedding space.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "sparse autoencoder features",
+        "vision transformers",
+        "online human participants"
+      ],
+      "evidence_anchor": "Section 3.1 (control experiment), Section 3.2",
+      "suggested_open_questions": [
+        "How can the human interpretability of neural network features be measured reliably and comparably across models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can training objectives that promote local feature activations close the interpretability gap in vision foundation models without reducing downstream capability?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Discussion (locality paragraph)"
+    },
+    {
+      "question": "Can training signals built from human odd-one-out similarity judgments improve the interpretability of vision model features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Discussion (coarse-grained alignment paragraph)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are features from vision foundation models (DINOv2, DINOv3, CLIP, SigLIP) less interpretable to humans than those of size-matched supervised vision transformers, as measured by human psychophysics on sparse autoencoder features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the human interpretability of vision model features correlate with the model's downstream performance on ImageNet classification, semantic segmentation and perceptual grouping, across six vision transformers?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which representational properties (feature locality, alignment with human visual strategies, fine- or coarse-grained human similarity judgments) predict the human interpretability of vision model features across six vision transformers?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can human interpretability be compared fairly across vision models using chance-calibrated localization and description tasks on sparse autoencoder features, given that forced-choice protocols yield inflated, model-specific baselines?",
+      "status": "corrected",
+      "original_answer": "In a control with uninformative reference images, the forced-choice protocol gave above-chance accuracy for ResNet-50 and ViT-B/32, reversing a prior model ranking after baseline correction. The proposed localization and description protocols with chance-anchored scoring give a common scale.",
+      "reason": "The answer wrongly says the description (semanticity) protocol uses chance-anchored scoring, whereas the paper applies chance anchoring only to localizability and uses a shared embedding space for semanticity."
+    }
+  ]
+}

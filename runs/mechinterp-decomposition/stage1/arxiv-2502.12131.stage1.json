@@ -1,0 +1,116 @@
+{
+  "paper_doi": "arXiv:2502.12131",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Mechanistic interpretability lacks an understanding of how transformers compute, since circuit and sparse autoencoder approaches give fragmentary insight, and the paper proposes a dynamical systems approach inspired by neuroscience.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How do residual stream activations in a transformer language model evolve across layers in magnitude, cross-layer correlation, mutual information and velocity?",
+      "answer": "In Llama 3.1 8B, activations grow in magnitude and density, most units stay strongly correlated across layers despite the non-privileged basis, and velocity accelerates, most steeply in the last third. Mutual information drops sharply in early layers.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama 3.1 8B",
+        "last token position",
+        "WikiText-2 samples"
+      ],
+      "evidence_anchor": "Section 3.1, Figure 1",
+      "suggested_open_questions": [
+        "How do representations change across layers of a transformer?",
+        "What computations does the residual stream perform?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual residual stream units in a transformer follow rotational, periodic-orbit-like trajectories in activation-gradient phase space across layers?",
+      "answer": "Most units showed rotational dynamics resembling unstable periodic orbits, averaging about 10.7 rotations versus roughly zero in layer-order-shuffled controls. Trajectories were not smooth and often spiraled outward.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama 3.1 8B",
+        "4096 residual stream units",
+        "WikiText-2"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 2",
+      "suggested_open_questions": [
+        "Can dynamical systems theory explain computation in transformers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the residual stream of a transformer follow low-dimensional curved trajectories with attractor-like, self-correcting dynamics under perturbation across layers?",
+      "answer": "Autoencoder and PCA projections showed curved low-dimensional trajectories that straighten in later layers. Teleporting states in PCA space gave recovery toward the mean trajectory, most robustly in mid layers, and highly variable outcomes at layer 0 and layer 31.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama 3.1 8B",
+        "2D PCA and autoencoder bottleneck",
+        "WikiText-2",
+        "teleportation perturbations"
+      ],
+      "evidence_anchor": "Sections 3.3-3.4, Figures 3-4",
+      "suggested_open_questions": [
+        "How robust are transformer computations to perturbations of internal activations?",
+        "Is transformer residual stream dynamics low-dimensional?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do residual stream dynamics similar to those in transformer language models appear in other architectures with a residual stream, such as ResNets?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "How do whole sequences of token positions, rather than only the last token, influence residual stream dynamics in transformers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "How do residual stream dynamics in transformers change over the course of training?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "How do the dimensionality and structure of residual stream dynamics scale with task complexity, such as in-context learning or complex reasoning?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "Does the self-correcting behavior of the residual stream persist under subtler perturbations such as noise injection or swapping activations between inputs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How do residual stream activations in a transformer language model evolve across layers in magnitude, cross-layer correlation, mutual information and velocity?",
+      "status": "corrected",
+      "original_answer": "In Llama 3.1 8B, unit activations grow denser and larger, stay strongly correlated across layers despite the non-privileged basis, and the stream accelerates, especially in the last third. Mutual information drops sharply in early layers.",
+      "reason": "The paper says most units maintain strong correlations, not all units, and the acceleration claim is a pattern with its steepest rise in the last third."
+    },
+    {
+      "question": "Do individual residual stream units in a transformer follow rotational, periodic-orbit-like trajectories in activation-gradient phase space across layers?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the residual stream of a transformer follow low-dimensional curved trajectories with attractor-like, self-correcting dynamics under perturbation across layers?",
+      "status": "corrected",
+      "original_answer": "Autoencoder and PCA projections showed structured curved low-dimensional trajectories. Teleporting states in PCA space produced recovery toward the mean trajectory, most robustly in mid layers, and highly variable outcomes when perturbing at the first and penultimate layers.",
+      "reason": "The answer omits that the trajectories straighten in later layers and that the attractor-like, self-correcting reading is a hedged suggestion, and it names layers that the paper describes only as the penultimate layer."
+    }
+  ]
+}

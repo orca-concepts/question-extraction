@@ -1,0 +1,158 @@
+{
+  "paper_doi": "arXiv:2609.07876",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Feature-based interpretability assumes layers additively build persistent features in the residual stream, and the paper tests this by checking whether adjacent layers instead systematically reverse each other's contributions.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do adjacent transformer layers in open-weight language models systematically write residual-stream contributions that oppose each other, as measured by negative cosine similarity?",
+      "answer": "In 5 of 7 model families, adjacent layers' contributions are anti-correlated (average about -0.2, as low as -0.4), mostly in the first two-thirds of layers. GPT-2 and Phi show no such pattern. Non-adjacent layers do not.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama 3, OLMo, Mistral, Gemma, Qwen2, GPT-2, Phi",
+        "WikiText tokens",
+        "mainly Llama 3.1 8B"
+      ],
+      "evidence_anchor": "Section 4.1, Figures 1-2, Appendix C and E",
+      "suggested_open_questions": [
+        "Do transformer layers additively build persistent features in the residual stream?",
+        "What is the computational role of individual layers in the forward pass?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "At what stage of training does adjacent-layer correction emerge in language models: at initialization, during pretraining, or during post-training?",
+      "answer": "In OLMo 7B checkpoints, the correction is absent at 5% of pretraining and begins to appear between middle-layer neighbours around 21%, then strengthens. This suggests it is learned during pretraining rather than architectural, and it is not from fine-tuning.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "OLMo 7B",
+        "OLMo 2 1B",
+        "OLMo 2 7B",
+        "seven checkpoints each"
+      ],
+      "evidence_anchor": "Section 4.2, Figures A9-A11",
+      "suggested_open_questions": [
+        "How do internal mechanisms of language models form over the course of training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which tokens and sublayers drive adjacent-layer correction in language models, and does correction frequency vary with token type or context position?",
+      "answer": "Correction is more frequent on numbers, dates, punctuation and structural tokens than on common English words, and rises with context position. MLP sublayers oppose both preceding MLP and attention outputs, suggesting the effect is layer-level with MLPs mainly executing corrections.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama 3.1 8B",
+        "Gemma 2 2B Instruct",
+        "79k generated tokens"
+      ],
+      "evidence_anchor": "Sections 4.3-4.4, Figures 2-3, Tables A1-A4",
+      "suggested_open_questions": [
+        "How do language models process context-dependent tokens?",
+        "What division of labor exists between attention and MLP sublayers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a transformer layer's correction of the preceding layer's output adapt causally to that output, and does it target specific subspaces rather than attenuating it uniformly?",
+      "answer": "Scaling the prior layer's contribution changes the correction near-linearly, consistent with direct dependence. Jacobian eigenanalysis shows a subspace reversed one-for-one and a smaller subspace reinforced, unlike non-correcting layer pairs; consistent with selective correction.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama 3.1 8B",
+        "50 correcting and 50 non-correcting layer pairs for Jacobian analysis"
+      ],
+      "evidence_anchor": "Sections 5.1-5.2, Figures 3(b) and 4, Appendices B and F",
+      "suggested_open_questions": [
+        "How do adjacent layers interact causally within the forward pass?",
+        "How can layer Jacobians be used to characterize what a layer corrects or reinforces?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is a propose-and-reject view of layer correction consistent with known limitations of sparse autoencoders, namely vague feature descriptions, extreme steering amplification and transcoder advantages?",
+      "answer": "The authors argue the view offers possible explanations for all three, since single-layer decompositions cannot separate persistent features from transient proposals. The hypothesis is not directly tested and remains a conceptual framework.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "conceptual argument",
+        "supported by Llama 3.1 8B amplification results"
+      ],
+      "evidence_anchor": "Sections 5.3 and 6, Appendix F",
+      "suggested_open_questions": [
+        "Why do sparse autoencoder features often have low specificity?",
+        "Why do transcoders outperform sparse autoencoders?",
+        "Why does effective feature steering require extreme amplification?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is adjacent-layer correction the most efficient mechanism available, or a consequence of architectural constraints?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does adjacent-layer correction develop in state-space sequence models or in transformer variants such as gated attention, NoPE and mixture-of-experts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Can the propose-and-reject account of layer correction be validated by decomposing corrections into semantically meaningful concepts using circuit tracing and automated feature labeling?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does steering along feature directions that layer correction does not target, identified via the layer Jacobian, work with less amplification?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do adjacent transformer layers in open-weight language models systematically write residual-stream contributions that oppose each other, as measured by negative cosine similarity?",
+      "status": "faithful"
+    },
+    {
+      "question": "At what stage of training does adjacent-layer correction emerge in language models: at initialization, during pretraining, or during post-training?",
+      "status": "corrected",
+      "original_answer": "Across OLMo 7B, OLMo 2 1B and OLMo 2 7B checkpoints, the correction is absent early in training, appears around 21% of pretraining, and strengthens thereafter. It is learned during pretraining, not architectural or from fine-tuning.",
+      "reason": "The 21% timing is specific to OLMo 7B and to middle layers, and the paper calls the mechanism learning-induced and pretraining-derived, not proven to be non-architectural."
+    },
+    {
+      "question": "Which tokens and sublayers drive adjacent-layer correction in language models, and does correction frequency vary with token type or context position?",
+      "status": "corrected",
+      "original_answer": "Correction is more frequent on numbers, dates, punctuation and structural tokens than on common English words, and rises with context position. MLP sublayers oppose both preceding MLP and attention outputs, so the effect is layer-level.",
+      "reason": "The paper says the layer-level reading 'appears to be' the case and that MLPs are 'primarily responsible', so the certainty is overstated."
+    },
+    {
+      "question": "Does a transformer layer's correction of the preceding layer's output adapt causally to that output, and does it target specific subspaces rather than attenuating it uniformly?",
+      "status": "corrected",
+      "original_answer": "Scaling the prior layer's contribution changes the correction near-linearly, indicating direct dependence. Jacobian eigenanalysis shows a subspace reversed one-for-one and a smaller subspace reinforced, unlike non-correcting layer pairs; consistent with selective correction.",
+      "reason": "The paper says the scaling result is 'consistent with' direct dependence rather than proving it, so the hedge needs restoring."
+    },
+    {
+      "question": "Is a propose-and-reject view of layer correction consistent with known limitations of sparse autoencoders, namely vague feature descriptions, extreme steering amplification and transcoder advantages?",
+      "status": "corrected",
+      "original_answer": "The authors argue the view is consistent with all three, since single-layer decompositions cannot separate persistent features from transient proposals. The hypothesis is not directly tested and remains a conceptual framework.",
+      "reason": "The paper uses hedged language ('may need to', 'one interpretation', 'in principle'), so 'consistent with all three' overstates its claims."
+    }
+  ]
+}

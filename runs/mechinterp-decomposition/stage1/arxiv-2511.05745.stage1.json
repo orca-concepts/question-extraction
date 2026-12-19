@@ -1,0 +1,68 @@
+{
+  "paper_doi": "arXiv:2511.05745",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Mixture-of-experts sparse autoencoders cut training and inference cost, but their experts fail to specialize and learn redundant features, which hurts interpretability and performance.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does activating several experts per input plus learnable high-frequency feature scaling improve reconstruction, loss recovered and automated interpretability over single-expert MoE, TopK and Gated SAEs at matched compute?",
+      "answer": "On OpenWebText at matched FLOPs, the GPT-2 layer 8 SAE had lower reconstruction MSE than all baselines (about 37–43% below the next best at L0 32–128). Loss recovered on biomedical text was comparable to TopK, which led at low sparsity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 layer 8 activations",
+        "OpenWebText and HLE-Biomedical",
+        "FLOPS-matched comparison"
+      ],
+      "evidence_anchor": "Sections 3.1, 3.2; Figures 3-5",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be made computationally efficient without losing interpretability?",
+        "How can sparse autoencoder architectures be improved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does co-activating multiple experts, and adding feature scaling, increase expert specialization and reduce feature redundancy in mixture-of-experts sparse autoencoders trained on GPT-2?",
+      "answer": "Single-expert routing gave high feature similarity and flat expert-usage distributions. Most multi-expert settings showed lower redundancy and steeper expert usage, though e=16 was flatter, and feature scaling reduced similarity in most settings. Evidence comes from one model layer.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 layer 8",
+        "feature cosine-similarity redundancy",
+        "verb-token activation analysis"
+      ],
+      "evidence_anchor": "Sections 3.3, 3.4; Figures 6-8",
+      "suggested_open_questions": [
+        "Do experts in mixture-of-experts sparse autoencoders learn specialized, non-redundant features?",
+        "How can feature redundancy and splitting in SAE dictionaries be reduced?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Does activating several experts per input plus learnable high-frequency feature scaling improve reconstruction, loss recovered and automated interpretability over single-expert MoE, TopK and Gated SAEs at matched compute?",
+      "status": "corrected",
+      "original_answer": "On GPT-2 layer 8 at matched FLOPs, the two-mechanism SAE had lower reconstruction MSE than all baselines (about 37–43% lower than the next best at L0 32–128). Loss recovered was comparable to TopK, and interpretability scores were higher. Ablations show both mechanisms contribute.",
+      "reason": "The 37–43% MSE advantage was shown on OpenWebText only, and loss recovered was only comparable to TopK, which was better at low sparsity."
+    },
+    {
+      "question": "Does co-activating multiple experts, and adding feature scaling, increase expert specialization and reduce feature redundancy in mixture-of-experts sparse autoencoders trained on GPT-2?",
+      "status": "corrected",
+      "original_answer": "Single-expert routing yielded high feature similarity and flat expert-usage distributions. Multi-expert routing gave lower feature redundancy and steeper expert usage, and feature scaling further cut feature similarity in most settings. Evidence comes from one model layer.",
+      "reason": "The paper reports that the e=16 model had a flatter, less concentrated expert-usage CDF, so the steeper-usage result does not hold for all multi-expert settings."
+    }
+  ]
+}

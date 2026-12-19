@@ -1,0 +1,110 @@
+{
+  "paper_doi": "arXiv:2605.28149",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoders force non-negative latents, so a bidirectional semantic axis must be split across two latents, which wastes dictionary capacity on anticorrelated features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder whose single latent carries both signs of one decoder direction, at half width, match a full-width non-negative Gated SAE on reconstruction and dead-latent fraction in Pythia-1B and SmolLM3-3B?",
+      "answer": "At matched L0=64, the half-width signed model cuts dead fraction by 0.35–0.82 absolute on all six cells. Against full-width Gated SAE, it matches or exceeds R² on three cells and stays within 0.025 on the rest, as seed-averaged comparisons. Removing the auxiliary loss or the two-sided gate is reported as essential.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-1B layer 8",
+        "SmolLM3-3B layer 18",
+        "MLP output, attention output and residual stream",
+        "three seeds",
+        "OpenWebText activations"
+      ],
+      "evidence_anchor": "Section 4 and 4.1, Table 1, Figures 2-3, ablation summary; Section 3.3 parameter accounting",
+      "suggested_open_questions": [
+        "How can sparse autoencoders represent bidirectional features without wasting dictionary capacity?",
+        "How can sparse autoencoder dictionaries be made more parameter- and capacity-efficient?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a single signed sparse-autoencoder latent encode a nameable semantic opposition, and does it act as a bidirectional causal dial, unlike a pair of opposite non-negative latents?",
+      "answer": "A blinded audit finds nameable opposition between a latent's two sides rare for the signed model and all baselines. Sign-conditioned interventions show a single signed latent acts as a bidirectional causal dial where a non-negative opposite pair does not.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "LLM sparse autoencoders",
+        "blinded judge audit",
+        "sign-conditioned interventions"
+      ],
+      "evidence_anchor": "Abstract; Section 5 'Semantic coherence of two-sided latents'; Appendix I (not reproduced in text)",
+      "suggested_open_questions": [
+        "Do sparse autoencoder latents correspond to interpretable, causally meaningful features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a full-width signed gated sparse autoencoder suffer reconstruction collapse on the SmolLM3-3B residual stream, and does small threshold initialization with dead-latent threshold resets prevent it?",
+      "answer": "Full-width training collapsed reproducibly (R² down to −4.3). A training-dynamics diagnosis locates the trigger at threshold unfreezing; runs with dead-latent threshold resets did not collapse, though width is not isolated.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "SmolLM3-3B layer 18 residual stream",
+        "width 32,768 vs 16,384"
+      ],
+      "evidence_anchor": "Section 4 pathologies paragraph; Section 5 residual-stream collapse; Appendices G, H",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training be made stable and reliable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the parameter-efficiency benefit of signed latents persist when dictionary width is reduced to a quarter or less of the baseline width?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Empirical scope"
+    },
+    {
+      "question": "Do signed-latent sparse autoencoders perform well on probing-style evaluations such as sparse-probing and RAVEL benchmarks?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Missing evaluation axes"
+    },
+    {
+      "question": "Does the advantage of signed latents hold across more layers, longer contexts, instruction-tuned models, and models larger than 3B parameters?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Empirical scope"
+    },
+    {
+      "question": "Do paired-duplicate and feature-ablation diagnostics show that signed latents reduce duplicated sign-split features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Missing evaluation axes and baseline coverage"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder whose single latent carries both signs of one decoder direction, at half width, match a full-width non-negative Gated SAE on reconstruction and dead-latent fraction in Pythia-1B and SmolLM3-3B?",
+      "status": "corrected",
+      "original_answer": "At matched L0=64, the half-width signed model cuts dead fraction by 0.35–0.82 absolute on all six cells. It matches or exceeds R² on three cells and stays within 0.025 on the rest. Removing auxiliary loss or the two-sided gate breaks training.",
+      "reason": "The answer drops that the R² comparison is a seed-averaged, non-certified comparison against the full-width Gated SAE, and it states the ablation result more strongly than the paper's abstract and ablation text support."
+    },
+    {
+      "question": "Does a single signed sparse-autoencoder latent encode a nameable semantic opposition, and does it act as a bidirectional causal dial, unlike a pair of opposite non-negative latents?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a full-width signed gated sparse autoencoder suffer reconstruction collapse on the SmolLM3-3B residual stream, and does small threshold initialization with dead-latent threshold resets prevent it?",
+      "status": "corrected",
+      "original_answer": "Full-width training collapsed reproducibly (R² down to −4.3), triggered at the threshold-unfreeze step. Runs with dead-latent threshold resets did not collapse, but the reported full- and half-width runs differ in this setting, so width is not isolated.",
+      "reason": "The answer presents the trigger as established rather than as the paper's diagnosis, and it omits that the recommended small threshold initialization with resets is the configuration the paper recommends."
+    }
+  ]
+}

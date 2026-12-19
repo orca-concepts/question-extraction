@@ -1,0 +1,161 @@
+{
+  "paper_doi": "arXiv:2605.04072",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "What clinical concepts electronic health record foundation models represent internally, and how they emerge through transformer depth, is largely unexplored, and existing post-hoc interpretability methods do not decompose internal representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoder features of a small autoregressive clinical event-sequence transformer shift from token-level detectors to multi-token clinical concepts with increasing layer depth?",
+      "answer": "Yes, on INSPECT and MIMIC-IV. Early-layer features were often single-token detectors (45.7% singleton), while layer-6 features spanned about 30 token types (0.5% singleton). Reconstruction quality followed a U-curve, troughing at layer 6.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "14.5M-parameter model",
+        "INSPECT outpatient",
+        "MIMIC-IV ICU",
+        "TopK SAE, 8x expansion, K=16"
+      ],
+      "evidence_anchor": "Section 2.1, Figures 1-2, Tables 1-2, Supplementary Table S2",
+      "suggested_open_questions": [
+        "How do concepts emerge across layers in domain-specific sequence models?",
+        "What do sparse autoencoder features of EHR foundation models represent?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features outperform dense layer representations for discrete event prediction (mortality) but underperform for continuous length-of-stay prediction, under simple linear probes on clinical sequence models?",
+      "answer": "Under full-sequence mean-pooled linear probes, SAE features beat dense representations for mortality but lost for length of stay across four datasets. The pattern held as K rose to 128 only on INSPECT, and did not extend to leakage-safe windows.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "full-sequence data",
+        "layer 6",
+        "INSPECT, MIMIC-IV, eICU-CRD, development dataset",
+        "logistic and ridge regression probes"
+      ],
+      "evidence_anchor": "Section 2.2, Tables 3-4, Figure 3",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features retain the task-relevant information of dense representations?",
+        "How does sparsity affect which information a decomposition preserves?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features match dense representations for in-hospital mortality prediction at leakage-safe observation windows in ICU and outpatient clinical sequence data?",
+      "answer": "Largely no: dense representations matched or exceeded SAE features at tested leakage-safe windows. The eICU-CRD gap was small (0.871 vs 0.880, zero-shot); MIMIC-IV (0.836 vs 0.914) and INSPECT 1y/3y (0.697 vs 0.800) gaps were larger.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "eICU-CRD zero-shot base model",
+        "MIMIC-IV 48h",
+        "INSPECT 1-year/3-year",
+        "layer 6 mean-pooled linear probes"
+      ],
+      "evidence_anchor": "Section 2.3, Tables 5-6, Figure 4",
+      "suggested_open_questions": [
+        "How can clinical prediction from EHR models be evaluated without end-of-stay information leakage?",
+        "What is the predictive cost of interpretable sparse decompositions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can an intervention that adds only the ablation-induced change to the original hidden state reduce reconstruction noise in sparse autoencoder feature perturbation of a clinical sequence model?",
+      "answer": "Yes. The noise floor fell about 86-fold versus replacing the hidden state with the SAE reconstruction. Ablating high-INR features produced larger warfarin–INR effects than random controls in 3 of 4 conditions, but none were formally significant.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "warfarin–INR association",
+        "200 patients",
+        "layers 6 and 9",
+        "10-20 random control sets"
+      ],
+      "evidence_anchor": "Section 2.4, Section 4.4, Table 7, Supplementary Table S4",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be causally validated through interventions?",
+        "How can interventions on sparse autoencoder features avoid reconstruction error?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How reproducible are sparse autoencoder features across random training seeds for a small clinical event-sequence transformer?",
+      "answer": "About 21% of layer-6 features matched across three seeds at cosine similarity 0.7, falling with depth (42% at layer 0). This is lower than a cited 30% for large language models, so individual features are illustrative rather than stable.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "INSPECT",
+        "three seeds",
+        "TopK SAE",
+        "cosine similarity threshold 0.7"
+      ],
+      "evidence_anchor": "Section 2.1.4, Supplementary Table S5",
+      "suggested_open_questions": [
+        "How stable are sparse autoencoder features across training runs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the advantage of sparse autoencoder features for discrete event prediction and the disadvantage for continuous magnitude prediction hold with other architectures and more expressive downstream readouts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 3.2, Section 3.4"
+    },
+    {
+      "question": "Does sparse autoencoder decomposition of larger EHR foundation models produce similar depth-wise patterns?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 3.4 (Single model architecture)"
+    },
+    {
+      "question": "Would larger random control sets and sparse autoencoders with higher explained variance make feature perturbation effects formally significant?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 3.4 (Feature perturbation results)"
+    },
+    {
+      "question": "How much do downstream mortality results vary across random seeds of sparse autoencoder training?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 2.1.4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoder features of a small autoregressive clinical event-sequence transformer shift from token-level detectors to multi-token clinical concepts with increasing layer depth?",
+      "status": "corrected",
+      "original_answer": "Yes, on outpatient and ICU data. Early-layer features were mostly single-token detectors (45.7% singleton), while layer-6 features spanned about 30 token types across categories (0.5% singleton). Reconstruction quality followed a U-curve with a trough at layer 6.",
+      "reason": "The answer says early features were 'mostly' single-token detectors, but 45.7% singleton is less than half, and the paper's own wording is 'near-perfect token detectors' with 45.7% singleton."
+    },
+    {
+      "question": "Do sparse autoencoder features outperform dense layer representations for discrete event prediction (mortality) but underperform for continuous length-of-stay prediction, under simple linear probes on clinical sequence models?",
+      "status": "corrected",
+      "original_answer": "Under full-sequence mean-pooled linear probes, SAE features beat dense representations for mortality but lost for length of stay across four datasets. The pattern persisted as K rose to 128; it was tested only with simple probes on one model.",
+      "reason": "The K=128 check was run only on INSPECT layer 6, and the paper says the advantage does not extend to leakage-safe windows, which the answer omits."
+    },
+    {
+      "question": "Do sparse autoencoder features match dense representations for in-hospital mortality prediction at leakage-safe observation windows in ICU and outpatient clinical sequence data?",
+      "status": "corrected",
+      "original_answer": "No. Dense representations matched or exceeded SAE features at all leakage-safe windows: eICU 48h 0.880 vs 0.871, MIMIC-IV 48h 0.914 vs 0.836, INSPECT 1y/3y 0.800 vs 0.697. On MIMIC-IV, a bag-of-tokens baseline also beat SAE features.",
+      "reason": "The paper calls the eICU-CRD comparison 'broadly comparable' with a small zero-shot gap, so a flat 'No' overstates the difference on that dataset."
+    },
+    {
+      "question": "Can an intervention that adds only the ablation-induced change to the original hidden state reduce reconstruction noise in sparse autoencoder feature perturbation of a clinical sequence model?",
+      "status": "faithful"
+    },
+    {
+      "question": "How reproducible are sparse autoencoder features across random training seeds for a small clinical event-sequence transformer?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "paper_doi": "arXiv:2504.02922",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Model diffing with crosscoders may misattribute concepts as unique to a fine-tuned model because of artifacts in the L1 training loss, so reliable methods are needed to find what chat-tuning actually changes.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does L1-trained crosscoder training misclassify concepts present in both base and chat models as chat-only, through complete shrinkage or latent decoupling, in Gemma 2 2B?",
+      "answer": "Yes. Most chat-only latents in the L1 crosscoder were also present in base activations, through complete shrinkage or latent decoupling. The BatchTopK crosscoder showed minimal such artifacts and found more genuinely chat-specific latents. Similar effects appeared in Llama 3 and RL-fine-tuned models.",
+      "central": true,
+      "answer_type": "dispute",
+      "disputes": "Lindsey et al. 2024 identified chat-only latents by zero base decoder norm and hypothesized they were concepts introduced during fine-tuning; this paper finds many are artifacts of the L1 loss.",
+      "scope": [
+        "Gemma 2 2B base vs chat",
+        "layer 13 residual stream",
+        "L1 vs BatchTopK crosscoders",
+        "also Llama 3 and RL-tuned models"
+      ],
+      "evidence_anchor": "Section 3.1, Figures 1-2, Appendices F, I, J",
+      "suggested_open_questions": [
+        "How does fine-tuning change a model's internal representations?",
+        "How can sparse dictionary learning artifacts be detected and avoided?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the presence of a crosscoder latent in a base model be measured by fitting an optimal scale of its chat decoder direction to base activations, reconstruction and error?",
+      "answer": "A least-squares scaling ratio flags spuriously chat-only latents and, applied to reconstruction and error, separates decoupling from shrinkage. Its top-ranked latents include a subset of the causally important L1 latents, nearly matching BatchTopK.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma 2 2B base vs chat",
+        "crosscoder latents"
+      ],
+      "evidence_anchor": "Section 2.3, Sections 3.1-3.2, Figure 4",
+      "suggested_open_questions": [
+        "How can latents specific to a fine-tuned model be identified reliably?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the decoder relative-norm difference identify causally important and interpretable chat-specific latents in BatchTopK versus L1 crosscoders for Gemma 2 2B?",
+      "answer": "In the BatchTopK crosscoder, high-norm-difference latents recover much more of the chat model's output divergence than low ones (50% vs 6% KL reduction on the first nine tokens). In the L1 crosscoder the norm difference fails, and the most artifact-affected latents are less interpretable.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "layer 13",
+        "patching into base activations",
+        "autointerpretability"
+      ],
+      "evidence_anchor": "Section 3.2 Figure 4, Section 3.3 Figure 5",
+      "suggested_open_questions": [
+        "How can the causal importance of model-diffing features be validated?",
+        "How can sparse dictionary learning artifacts be detected and avoided?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What concepts do chat-specific latents from a BatchTopK crosscoder on Gemma 2 2B base and chat models represent, and do chat template tokens carry much of the chat behavior?",
+      "answer": "Chat-specific latents are interpretable, covering refusal triggers, personal questions, false user claims and others. About 40% fire mainly on template tokens, and patching only template tokens equals or slightly beats the top half of latents, though not all divergence is recovered.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B chat",
+        "BatchTopK crosscoder",
+        "layer 13"
+      ],
+      "evidence_anchor": "Section 3.3, Figures 6-8, Appendix N",
+      "suggested_open_questions": [
+        "What behaviors does chat-tuning introduce into language models?",
+        "What role do chat template tokens play in chat model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How much of the behavioral difference between Gemma 2 2B base and chat models is captured by crosscoder latents rather than reconstruction error, and does it differ between early and later response tokens?",
+      "answer": "Both crosscoder types reduce divergence similarly (59% over full responses, 78% over the first nine tokens). The error term carries at least as much information as the dictionary over full responses, but is more than twice worse on the first nine tokens.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma 2 2B",
+        "layer 13",
+        "512 chat interactions"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 4",
+      "suggested_open_questions": [
+        "How much of a fine-tuned model's behavioral change can sparse dictionaries explain?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can crosscoders distinguish concepts truly newly learned in chat-tuning from existing concepts whose activation patterns merely shifted?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Can the scaling-based measure reveal model-specific latents in other sparse dictionary architectures?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Do base-only and shared crosscoder latents capture important differences between base and chat models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Do the findings about causality and interpretability of chat-specific latents hold for larger models and other layers, and how do dictionary width and sparsity affect them?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does L1-trained crosscoder training misclassify concepts present in both base and chat models as chat-only, through complete shrinkage or latent decoupling, in Gemma 2 2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the presence of a crosscoder latent in a base model be measured by fitting an optimal scale of its chat decoder direction to base activations, reconstruction and error?",
+      "status": "corrected",
+      "original_answer": "A least-squares scaling ratio flags spuriously chat-only latents. Applied separately to reconstruction and reconstruction error, it distinguishes latent decoupling from complete shrinkage. Latents it ranks as most chat-specific are the causally important ones in the L1 crosscoder.",
+      "reason": "The paper says Latent Scaling identifies a subset of causally important L1 latents that nearly matches BatchTopK, not that all top-ranked latents are the causally important ones."
+    },
+    {
+      "question": "Does the decoder relative-norm difference identify causally important and interpretable chat-specific latents in BatchTopK versus L1 crosscoders for Gemma 2 2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "What concepts do chat-specific latents from a BatchTopK crosscoder on Gemma 2 2B base and chat models represent, and do chat template tokens carry much of the chat behavior?",
+      "status": "corrected",
+      "original_answer": "Chat-specific latents are interpretable, covering refusal triggers, personal questions, false user claims and others. About 40% fire mainly on template tokens, and patching chat activations only at template tokens recovers as much divergence as the top half of latents, though not all.",
+      "reason": "The paper reports the template-only KL as equal to or slightly better than the top 50% of latents, not simply as recovering as much, and notes a remaining gap."
+    },
+    {
+      "question": "How much of the behavioral difference between Gemma 2 2B base and chat models is captured by crosscoder latents rather than reconstruction error, and does it differ between early and later response tokens?",
+      "status": "corrected",
+      "original_answer": "Both crosscoder types reduce divergence similarly (59% over full responses, 78% over the first nine tokens). The error term carries as much information as the dictionary over full responses, but is over twice worse on the first nine tokens.",
+      "reason": "The paper says the error term gives at least as much, slightly better, KL reduction over full responses, and 'more than twice worse' on early tokens, so 'as much' drops the hedge."
+    }
+  ]
+}

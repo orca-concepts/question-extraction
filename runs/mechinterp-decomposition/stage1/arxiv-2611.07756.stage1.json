@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2611.07756",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Storing activations for sparse autoencoder training is a bottleneck, and it is unclear how many unique activations are needed when the total training budget is fixed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "At a fixed total training budget, how does the number of unique stored activations affect reconstruction and downstream quality of sparse autoencoders trained on language model activations?",
+      "answer": "Explained variance rises with unique activations, then plateaus, after which replay is nearly as effective as fresh activations. In one BatchTopK sweep, MSE and AutoInterp stay near the plateau, but absorption does not improve monotonically.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.1 8B layer 15 main grid",
+        "BatchTopK, TopK and JumpReLU SAEs",
+        "dictionary sizes 16k-128k",
+        "budgets 128M-1.28B tokens",
+        "FineWeb, FineMath, Stack-Edu Python"
+      ],
+      "evidence_anchor": "Sections 4.1-4.8, Tables 1-4, Figures 2-4",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training be made cheaper and more efficient at scale?",
+        "How much training data do sparse autoencoders need?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a scaling law with an effective activation count, adapted from finite-data language model scaling, predict SAE explained variance as a function of dictionary size, buffer size and training budget?",
+      "answer": "A repetition scale depending on dictionary size fits the 96-run grid with RMSE 4.8e-3 EV, and AIC favors it over a constant scale. It predicts held-out budgets and, when sufficiently trained, held-out widths, but is less accurate for undertrained wider dictionaries.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Llama-3.1 8B layer 15",
+        "BatchTopK SAEs",
+        "fixed sparsity k=32"
+      ],
+      "evidence_anchor": "Sections 4.9-4.12, Figure 5, Table 5, Appendix B",
+      "suggested_open_questions": [
+        "What scaling laws govern sparse autoencoder training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the unique-activation count needed for saturation scale with dictionary size and total training budget for sparse autoencoders?",
+      "answer": "At the largest budget, the saturation interval grows roughly linearly with dictionary size, about doubling per width doubling. Once the budget comfortably exceeds saturation, the interval depends only weakly on total budget, so storage savings grow with budget, up to 64x.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.1 8B layer 15",
+        "BatchTopK",
+        "dictionary sizes 16k-128k",
+        "budgets 128M-1.28B"
+      ],
+      "evidence_anchor": "Sections 4.2-4.3, Table 1",
+      "suggested_open_questions": [
+        "How should SAE dictionary size and data budget be traded off?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the fitted scaling-law coefficients and width exponents transfer to other domains, models and layers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Limitations and future work"
+    },
+    {
+      "question": "Does adaptive refreshing of the activation buffer during sparse autoencoder training improve on a fixed replayed buffer?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations and future work"
+    },
+    {
+      "question": "Can a data scaling law for sparse autoencoders that accounts for sparsity level be fitted?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations and future work"
+    },
+    {
+      "question": "How much does buffer replay reduce end-to-end training runtime for sparse autoencoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 and Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "At a fixed total training budget, how does the number of unique stored activations affect reconstruction and downstream quality of sparse autoencoders trained on language model activations?",
+      "status": "corrected",
+      "original_answer": "Explained variance rises rapidly with unique activation count and then plateaus, after which replaying the buffer is nearly as good as fresh activations. Reconstruction MSE, automated interpretability, absorption and sparse probing change little beyond the plateau buffer. Saturation holds across layers, Qwen3 sizes, gate types and math/code text.",
+      "reason": "The downstream checks come from a single BatchTopK sweep at layer 15 and 640M tokens, and the paper says absorption does not improve monotonically (32k and 64k rise), so 'changes little' overstates it."
+    },
+    {
+      "question": "Can a scaling law with an effective activation count, adapted from finite-data language model scaling, predict SAE explained variance as a function of dictionary size, buffer size and training budget?",
+      "status": "corrected",
+      "original_answer": "A law with a repetition scale that depends on dictionary size fits the 96-run grid with RMSE 4.8e-3 EV, and AIC favors it over a constant scale. It interpolates held-out budgets but extrapolates poorly to undertrained wider dictionaries.",
+      "reason": "The answer drops the paper's condition that width prediction works only when dictionaries are sufficiently trained, and its 'interpolates held-out budgets' claim needs the same qualification."
+    },
+    {
+      "question": "How does the unique-activation count needed for saturation scale with dictionary size and total training budget for sparse autoencoders?",
+      "status": "faithful"
+    }
+  ]
+}

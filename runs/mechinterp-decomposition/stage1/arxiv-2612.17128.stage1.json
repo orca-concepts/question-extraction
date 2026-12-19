@@ -1,0 +1,148 @@
+{
+  "paper_doi": "arXiv:2612.17128",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether an object that is seen and an object that is named are encoded by the same direction in a generative vision-language model's residual stream, which matters for interpreting and controlling multimodal concepts.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do standard Top-K sparse autoencoders trained only for reconstruction on vision-language model residual streams contain latents selective for the same object category in both image patches and caption tokens?",
+      "answer": "Yes. Across seven models from three families and three annotated datasets, cross-modal latents were found for most object categories and stayed selective on held-out data. Explicit alignment was not required, and detection quality varied by backbone and dataset.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "seven VLMs, 2B–12B parameters",
+        "COCO-based, Pascal VOC, Open Images datasets",
+        "object categories",
+        "one late layer per model"
+      ],
+      "evidence_anchor": "Sec. 4.1, Table 1; Sec. 4.2, Table 2",
+      "suggested_open_questions": [
+        "Do vision-language models represent the same concept along shared directions across modalities?",
+        "What do sparse autoencoders reveal about multimodal feature structure?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the training-data modality (mixed, image-only, text-only, or off-the-shelf text-only language model SAEs) or an added alignment objective affect recovery of cross-modal features in vision-language models?",
+      "answer": "Cross-modal features appeared under all training modalities with no consistent best choice; off-the-shelf text-only SAEs also exposed them, though detection depends on backbone and dataset. Alignment helped two-tower SAEs but not shared ones.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "seven VLMs",
+        "alignment comparison on Qwen3-VL-2B-Instruct plus three other backbones"
+      ],
+      "evidence_anchor": "Sec. 4.2, Table 2; Sec. 4.3, Fig. 2",
+      "suggested_open_questions": [
+        "Is explicit alignment necessary for sparse autoencoders to find shared multimodal features?",
+        "Do cross-modal directions exist in the model independently of how the SAE is trained?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can adding or suppressing the decoder directions of cross-modal sparse autoencoder latents make a vision-language model introduce or remove mentions of an object category in generated descriptions?",
+      "answer": "Adding the directions introduced target mentions in images lacking the object, with strength varying by backbone (weak for Gemma 4 12B). Clamping five candidates removed the concept from 67.9% of descriptions on Qwen3-VL-2B while retaining 90.7% of other categories.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "seven VLMs, three datasets",
+        "suppression tested on Qwen3-VL-2B"
+      ],
+      "evidence_anchor": "Sec. 4.4, Fig. 3, Tables 30–32, 34",
+      "suggested_open_questions": [
+        "Can SAE features be used to causally steer multimodal model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can decision trees over sparse autoencoder activations from a vision-language model predict image labels defined by Boolean rules over object categories, with interpretable splits?",
+      "answer": "Depth-4 trees on max-pooled activations from Qwen3-VL-2B reached 90.7% balanced accuracy overall and 73.7% on near-boundary negatives. Most selected features (98 of 121) could be given semantic labels, many matching cross-modal features.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Qwen3-VL-2B",
+        "ten Boolean rule tasks on COCO categories",
+        "image-only inputs"
+      ],
+      "evidence_anchor": "Sec. 4.5, Fig. 4, Table 35",
+      "suggested_open_questions": [
+        "Can sparse features support interpretable compositional reasoning or classification in multimodal models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can visual and textual category selectivity of a sparse autoencoder latent be measured separately using human-annotated bounding boxes and captions?",
+      "answer": "Yes. The protocol scores visual selectivity by overlap with annotated boxes and textual selectivity at caption mentions in separate forward passes, with discovery on a selection split and frozen candidates evaluated on held-out data.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "object categories",
+        "three annotated datasets"
+      ],
+      "evidence_anchor": "Sec. 3.1–3.2",
+      "suggested_open_questions": [
+        "How can multimodal SAE features be evaluated against external ground-truth annotations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can cross-modal feature evaluation be extended beyond annotated objects and exact word matches using open-vocabulary matching and automatic segmentation?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5, Limitations & Future Work"
+    },
+    {
+      "question": "When during multimodal training do directions shared between vision and language emerge in vision-language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5, Limitations & Future Work"
+    },
+    {
+      "question": "Can shared vision-language sparse features be used in activation-based and neuro-symbolic reasoning?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5, Limitations & Future Work"
+    },
+    {
+      "question": "How do category representations in vision-language models change when images and captions are jointly contextualized rather than processed in separate passes?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do standard Top-K sparse autoencoders trained only for reconstruction on vision-language model residual streams contain latents selective for the same object category in both image patches and caption tokens?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the training-data modality (mixed, image-only, text-only, or off-the-shelf text-only language model SAEs) or an added alignment objective affect recovery of cross-modal features in vision-language models?",
+      "status": "corrected",
+      "original_answer": "Cross-modal features were recovered under all training modalities with no consistent best choice, and with text-only language-model SAEs transferred to their VLMs. Alignment helped two-tower SAEs but gave no benefit for a shared SAE.",
+      "reason": "The answer omits the paper's hedge that detection performance depends on backbone and dataset, and overstates the shared-SAE result, which the paper reports as slightly lower F1 with alignment rather than simply no benefit."
+    },
+    {
+      "question": "Can adding or suppressing the decoder directions of cross-modal sparse autoencoder latents make a vision-language model introduce or remove mentions of an object category in generated descriptions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can decision trees over sparse autoencoder activations from a vision-language model predict image labels defined by Boolean rules over object categories, with interpretable splits?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can visual and textual category selectivity of a sparse autoencoder latent be measured separately using human-annotated bounding boxes and captions?",
+      "status": "faithful"
+    }
+  ]
+}

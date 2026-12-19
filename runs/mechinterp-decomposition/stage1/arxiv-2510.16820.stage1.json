@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2510.16820",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Extracted latents in neural networks lack a compositional interpretation and depend on their inputs, so the paper proposes polynomial latents from bilinear autoencoders as input-independent, analysable primitives.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can bilinear autoencoders trained on language model activations reveal nonlinear manifolds, such as circles and triangles, directly from their weights, without input-dependent statistics?",
+      "answer": "Composite latents found from interacting latents, once projected onto a 3D subspace via eigendecomposition, show quadratic surfaces and linear directions. Of about 50 inspected candidates, roughly half showed nonlinear structure; examples were hand-picked and qualitative.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "bilinear autoencoders",
+        "Qwen3-0.6B layer 18",
+        "qualitative visualisation"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 1",
+      "suggested_open_questions": [
+        "How can nonlinear feature geometry and manifolds in neural representations be discovered and characterised?",
+        "How can latents be made compositionally interpretable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can bilinear autoencoders be trained efficiently on the quadratic product space of activations, and can ordering, clustering and scale-invariant sparsity be induced without post-hoc penalties?",
+      "answer": "Kernel-trick rewrite avoids materialising the quadratic space. Ordering, a linear bottleneck, and a Hoyer density penalty are added; density can fall from 0.6 to 0.2 at no reconstruction cost, but only up to a point, and ordering degrades the trade-off.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "bilinear autoencoders",
+        "Qwen3-0.6B layer 18"
+      ],
+      "evidence_anchor": "Sections 2.3, 3, 4.1, Figures 6-7",
+      "suggested_open_questions": [
+        "How can autoencoders for interpretability be trained at scale with structured latents?",
+        "How can sparsity and reconstruction be traded off in dictionary learning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How consistent are bilinear autoencoders across random seeds and sparsity penalties, when compared exactly from their weights using Frobenius similarity?",
+      "answer": "Autoencoders with comparable sparsity are near-identical (about 98%, over 99% across seeds for the vanilla variant). Similarity drops significantly between the densest and sparsest instances.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "bilinear autoencoders",
+        "Qwen3-0.6B layer 18",
+        "varying seed and sparsity penalty"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 8",
+      "suggested_open_questions": [
+        "How consistent and stable are features learned by autoencoders across training runs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can manifolds found by bilinear autoencoders serve as a basis for causal interventions and nonlinear steering of language model behaviour?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Future work"
+    },
+    {
+      "question": "Can linearly mapping between latent bases of stacked bilinear autoencoders trace how features are composed through a deep network?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Future work"
+    },
+    {
+      "question": "Can sparsity penalties be designed that align interacting latents to represent composite concepts rather than single-latent alignment?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Future work"
+    },
+    {
+      "question": "Can architectural priors such as bias terms restrict autoencoder latents to specific known geometries?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Future work"
+    },
+    {
+      "question": "Do bilinear autoencoders scale to larger models and latent spaces to discover circuits, debug failures or verify safety properties?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can bilinear autoencoders trained on language model activations reveal nonlinear manifolds, such as circles and triangles, directly from their weights, without input-dependent statistics?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can bilinear autoencoders be trained efficiently on the quadratic product space of activations, and can ordering, clustering and scale-invariant sparsity be induced without post-hoc penalties?",
+      "status": "corrected",
+      "original_answer": "A kernel-trick rewrite of the reconstruction loss avoids materialising the quadratic space. Cumulative reconstruction yields importance ordering, a linear bottleneck mixes latents, and a Hoyer density penalty sparsifies; density can fall from 0.6 to 0.2 with no reconstruction cost, though ordering degrades the trade-off.",
+      "reason": "The paper says density can be lowered at no reconstruction cost only up to about α = 0.1, beyond which errors increase, so the answer drops that condition."
+    },
+    {
+      "question": "How consistent are bilinear autoencoders across random seeds and sparsity penalties, when compared exactly from their weights using Frobenius similarity?",
+      "status": "faithful"
+    }
+  ]
+}

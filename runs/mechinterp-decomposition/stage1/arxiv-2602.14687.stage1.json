@@ -1,0 +1,102 @@
+{
+  "paper_doi": "arXiv:2602.14687",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Improving sparse autoencoders requires benchmarks that can precisely validate architectural innovations, because LLM-based benchmarks are too noisy and existing synthetic experiments are too small and unstandardized.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a large-scale synthetic data benchmark with correlation, hierarchy and superposition reproduce known LLM sparse autoencoder phenomena while providing ground-truth features?",
+      "answer": "Yes. Matryoshka SAEs had the best probing and latent quality despite poor reconstruction, Matching Pursuit the reverse, and SAE probing fell short of supervised probes. JumpReLU and BatchTopK performed nearly identically on F1 only at L0 of 20 and 25.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "synthetic data with linear representation by construction",
+        "16,384 features, hidden dimension 768",
+        "SAE width 4096, 200M training samples"
+      ],
+      "evidence_anchor": "Sections 5, 6, 6.1, 6.2; Figures 5-6; Table 1",
+      "suggested_open_questions": [
+        "How can sparse autoencoder architectures be evaluated reliably and precisely?",
+        "Do results on synthetic data transfer to SAEs trained on real language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does increasing superposition in synthetic data cause Matching Pursuit sparse autoencoders to improve reconstruction while losing ground-truth feature recovery?",
+      "answer": "Yes. Varying hidden dimension from 256 to 1536 at L0=25, Matching Pursuit SAEs increased variance explained with more superposition while MCC and F1 dropped, unlike other SAEs. This suggests overfitting to superposition noise.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic data",
+        "hidden dimension 256-1536",
+        "L0=25"
+      ],
+      "evidence_anchor": "Section 6.3; Figure 7",
+      "suggested_open_questions": [
+        "Why are simple linear-encoder SAEs hard to outperform with more expressive encoders?",
+        "How does superposition affect SAE failure modes?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do feature correlation strength and firing-magnitude variance change SAE reconstruction and feature recovery on synthetic data, and do architecture rankings stay stable?",
+      "answer": "Rankings were stable across ablations: Matryoshka SAEs led on latent quality, Matching Pursuit SAEs on reconstruction. Stronger correlation raised variance explained but slightly lowered F1; higher magnitude variance raised MCC but lowered F1.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "synthetic data ablations",
+        "correlation strength and rank, firing probabilities, magnitude stdev, hierarchy depth"
+      ],
+      "evidence_anchor": "Section 6.4; Appendix M",
+      "suggested_open_questions": [
+        "How do feature correlation and hierarchy affect SAE failure modes such as hedging?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can synthetic benchmarks be extended to non-linear representation hypotheses, such as softmax-induced polytope structure, to evaluate SAEs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8, future work"
+    },
+    {
+      "question": "Can SAEs be evaluated on synthetic data where features span manifolds rather than single linear directions?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 7 and 8"
+    },
+    {
+      "question": "Does comparing SAE training dynamics on synthetic data built under different representation hypotheses with those on LLMs help test the validity of those hypotheses?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a large-scale synthetic data benchmark with correlation, hierarchy and superposition reproduce known LLM sparse autoencoder phenomena while providing ground-truth features?",
+      "status": "corrected",
+      "original_answer": "Yes. On a 16k-feature synthetic model, Matryoshka SAEs had the best latent quality despite poor reconstruction, Matching Pursuit SAEs the reverse, SAE probing fell short of supervised probes, and L0 traded precision against recall. JumpReLU and BatchTopK performed nearly equally.",
+      "reason": "The paper reports JumpReLU and BatchTopK as nearly identical on F1 only at L0=20 and 25, with close but not identical MCC and reconstruction, so the unqualified 'nearly equally' drops that condition."
+    },
+    {
+      "question": "Does increasing superposition in synthetic data cause Matching Pursuit sparse autoencoders to improve reconstruction while losing ground-truth feature recovery?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do feature correlation strength and firing-magnitude variance change SAE reconstruction and feature recovery on synthetic data, and do architecture rankings stay stable?",
+      "status": "faithful"
+    }
+  ]
+}

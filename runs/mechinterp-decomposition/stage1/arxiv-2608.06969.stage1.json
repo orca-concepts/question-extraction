@@ -1,0 +1,85 @@
+{
+  "paper_doi": "arXiv:2608.06969",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Interpretability atlases built from trained proxy dictionaries place feature identity in the dictionary rather than in the network weights, so the paper looks for usable mechanisms defined directly by weight rules.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can column-tiled SVD of linear weight matrices in Gemma-2-2B yield on-distribution write directions that beat whole-matrix SVD, column sampling and random directions under a matched budget?",
+      "answer": "Yes. On WikiText-2, tiled SVD gave higher full-write energy lift than all three alternatives at nearly every residual-write layer, and coverage saturated by one or two modes per tile. All 182 site-layers passed, with mlp.up and attn.v needing effective-path maps rather than raw weights.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B",
+        "WikiText-2 16,384-token subsample",
+        "all seven linear maps across 26 layers"
+      ],
+      "evidence_anchor": "Sections 3.2, 3.3, 3.5; Figures 4-5; aggregate table",
+      "suggested_open_questions": [
+        "How can mechanisms be identified directly from model weights rather than from learned proxy dictionaries?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do residual-stream write directions from tiled SVD of mlp.down and attn.o in Gemma-2-2B, when steered after post-sublayer RMSNorm, shift output logits in line with their unembedding projection, and how does this vary with depth?",
+      "answer": "Mean Spearman correlation with the unembedding rises with depth, reaching about 0.91 for mlp.down and 0.75 for attn.o at layer 25. Early-layer values are more variable, especially for attn.o, and the early-layer check is waived.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "residual-write sites",
+        "steering strength 2",
+        "last-token logits over up to eight texts"
+      ],
+      "evidence_anchor": "Section 3.4; Figure 6 and depth-band table",
+      "suggested_open_questions": [
+        "How do weight-derived directions causally affect model outputs across layers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a tile-local energy-lift metric overstate the usefulness of one-column tiles compared with energy lift measured against the full write tensor of a linear layer?",
+      "answer": "Yes. Tile-local lift is close to 1 for column sampling by construction and so cannot separate methods. Lift measured against the full write does separate tiled SVD from the alternatives.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "energy-lift evaluation of weight-derived mechanisms",
+        "Gemma-2-2B residual writes"
+      ],
+      "evidence_anchor": "Sections 2.3, 3.2 (tile_lift note), 4",
+      "suggested_open_questions": [
+        "How should weight-derived mechanisms be evaluated fairly?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can column-tiled SVD of linear weight matrices in Gemma-2-2B yield on-distribution write directions that beat whole-matrix SVD, column sampling and random directions under a matched budget?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do residual-stream write directions from tiled SVD of mlp.down and attn.o in Gemma-2-2B, when steered after post-sublayer RMSNorm, shift output logits in line with their unembedding projection, and how does this vary with depth?",
+      "status": "corrected",
+      "original_answer": "Alignment between steered logit changes and the unembedding projection rises with depth. Rank correlation is near zero in early layers and reaches about 0.91 for mlp.down and 0.75 for attn.o at the final layer.",
+      "reason": "The paper reports early-layer values that are near zero only for mlp.down, with attn.o ranging up to about 0.53, and says the early-layer C1 check is waived rather than failed."
+    },
+    {
+      "question": "Does a tile-local energy-lift metric overstate the usefulness of one-column tiles compared with energy lift measured against the full write tensor of a linear layer?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "paper_doi": "arXiv:2511.17645",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Mechanistic interpretability and model editing lack explicit, machine-checkable guarantees about how far extracted or edited models can deviate from the original, so the paper seeks certified blockwise extraction.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can residual blocks of pretrained decoder-only transformers be extracted as explicit surrogates with machine-checkable certificates of error, coverage and artifact hashes?",
+      "answer": "On GPT-2 small, TinyLlama-1.1B-Chat and Llama-3.2-3B, extracted blocks reached high coverage (often at least 0.94) and small residuals on the evaluated prompts. A verifier re-checks hashes and metrics. Extraction was weight copying into an interpreter, not fitting, and guarantees are trace-restricted.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 small",
+        "TinyLlama-1.1B-Chat",
+        "Llama-3.2-3B",
+        "finite prompt sets"
+      ],
+      "evidence_anchor": "Sections 3, 4, 6.1-6.3",
+      "suggested_open_questions": [
+        "How can mechanistic interpretability artifacts be made verifiable with explicit guarantees?",
+        "How faithfully can extracted mechanisms reproduce the original network?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a TinyLlama-1.1B-Chat model stitched from extracted blocks reproduce the original model's perplexity and next-token behaviour on stress prompts and shifted prompt sets?",
+      "answer": "The fully stitched model matched baseline perplexity within about 6e-5 on ten stress prompts, and matched next-token predictions on a small probe set. Block metrics stayed above thresholds under prompt shift, though only trace-based evidence.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TinyLlama-1.1B-Chat",
+        "ten stress prompts",
+        "small prompt-shift test"
+      ],
+      "evidence_anchor": "Sections 6.4-6.6",
+      "suggested_open_questions": [
+        "How do per-block approximation errors accumulate across a full model?",
+        "Do extracted-model guarantees generalize beyond the certification prompts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can local per-block approximation errors be composed into a global deviation bound for a transformer, and how tight is that bound when instantiated for a real language model?",
+      "answer": "A Lean 4 formalized theorem bounds global deviation by a Lipschitz-weighted sum of local errors, assuming the blocks are Lipschitz. For TinyLlama, the resulting bound is many orders of magnitude above the observed maximum residual.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "Lipschitz assumption",
+        "TinyLlama-1.1B-Chat instantiation"
+      ],
+      "evidence_anchor": "Section 5, Section 6.6 Table 1, Appendix A",
+      "suggested_open_questions": [
+        "How can formal verification guarantees be scaled to large language models?",
+        "How can local certificates be lifted to global model guarantees?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does scaling the MLP residual in selected blocks change refusal behaviour of TinyLlama-1.1B-Chat and Llama-3.2-3B on a small refusal/safety prompt corpus, and can such edits be certified?",
+      "answer": "Scaling TinyLlama block-15 MLP to about 0.33 raised refusal accuracy from 0 to 0.25 on 12 harmful prompts with benign answers preserved; Llama-3.2-3B MLP edits in three blocks changed nothing. Evidence is a narrow heuristic-classifier illustration.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "24-prompt corpus",
+        "heuristic classifier",
+        "TinyLlama block 15",
+        "Llama-3.2-3B blocks 0, 10, 15"
+      ],
+      "evidence_anchor": "Section 7, Table 2",
+      "suggested_open_questions": [
+        "Which internal components mediate refusal behaviour in language models?",
+        "How can model edits be certified and their side effects bounded?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can certified local Lipschitz bounds for full transformer blocks over richer input regions give tighter global deviation bounds than the loose bounds obtained here?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2 Scope; Section 8.3 Limitations"
+    },
+    {
+      "question": "How well do trace-based block certificates generalize across tasks and distribution shifts?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8.3 Limitations"
+    },
+    {
+      "question": "Can certificates be extended to cover semantic properties such as question-answering behaviour or calibration?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8.1, Section 9"
+    },
+    {
+      "question": "Can blockwise certified extraction scale to much larger language models and more diverse architectures?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8.3 Scalability; Section 9"
+    },
+    {
+      "question": "Does a broader search over blocks, heads or feature directions reveal refusal mechanisms in Llama-3.2-3B that edits to a few MLP residuals did not?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.3"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can residual blocks of pretrained decoder-only transformers be extracted as explicit surrogates with machine-checkable certificates of error, coverage and artifact hashes?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a TinyLlama-1.1B-Chat model stitched from extracted blocks reproduce the original model's perplexity and next-token behaviour on stress prompts and shifted prompt sets?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can local per-block approximation errors be composed into a global deviation bound for a transformer, and how tight is that bound when instantiated for a real language model?",
+      "status": "corrected",
+      "original_answer": "A Lean 4-verified theorem bounds global deviation by a Lipschitz-weighted sum of local errors. Instantiated for TinyLlama with analytic and auto-LiRPA Lipschitz bounds, the bound is many orders of magnitude above the observed maximum residual.",
+      "reason": "The answer omits that the paper treats the Lipschitz property as a modeling assumption for real LLMs, not a proven result, and that the bound is conditional on it."
+    },
+    {
+      "question": "Does scaling the MLP residual in selected blocks change refusal behaviour of TinyLlama-1.1B-Chat and Llama-3.2-3B on a small refusal/safety prompt corpus, and can such edits be certified?",
+      "status": "faithful"
+    }
+  ]
+}

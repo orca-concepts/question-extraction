@@ -1,0 +1,102 @@
+{
+  "paper_doi": "arXiv:2502.03032",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "SAEs give interpretable features but do not explain how features evolve, interact and form computation across layers and modules, which limits precise model manipulation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can decoder-weight cosine similarity between sparse autoencoders at consecutive layers and modules trace feature origins and causal dependencies in a language model without using data?",
+      "answer": "Decoder-weight cosine similarity tracks activation co-occurrence with predecessors, and top-1 matching is informative for deactivation effects. It matches Pearson-correlation matching but trails exhaustive search on Gemma 2 2B; Llama Scope shows only a similar layer pattern.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma 2 2B",
+        "Gemma Scope JumpReLU SAEs, 16k dictionary",
+        "Llama Scope",
+        "residual, MLP and attention SAEs"
+      ],
+      "evidence_anchor": "Sections 3.2-3.3, 5.1, 5.2, Figures 3-8, Table 1",
+      "suggested_open_questions": [
+        "How can features be tracked across layers to reveal computational circuits in language models?",
+        "How can SAE features be linked across layers and modules without activation data?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How are features in a language model's residual stream distributed across layers by origin (carried over from the previous residual, processed or newly created by MLP or attention modules)?",
+      "answer": "Early layers (roughly 0-5) show much uncertainty, with many features of unclear origin; mid layers are relatively stable; after about layer 18, newly created MLP features appear to decline while carried-over residual features rise. Patterns differ across datasets in later layers.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "four datasets including Python code and TinyStories",
+        "similar pattern partly seen in Llama Scope"
+      ],
+      "evidence_anchor": "Section 5.1, Figure 5, Figure 19",
+      "suggested_open_questions": [
+        "How do features emerge and transform across layers of language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering with sets of related SAE features across multiple layers, found via cross-layer feature flow graphs, control topic generation better than intervening on a single initial feature?",
+      "answer": "Multi-layer deactivation outperformed single-feature intervention, especially at low rescaling strengths, and was less sensitive to hyperparameters. Multi-layer activation strengthened topic presence but can reduce text coherence.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "topic suppression and activation in text generation",
+        "behavioral and coherence scores"
+      ],
+      "evidence_anchor": "Section 5.3, Figures 9-11, Appendix B",
+      "suggested_open_questions": [
+        "How can SAE features be used to steer language model behavior reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can disentangling connections between features across layers, which are tangled so that changing a predecessor alters all later computation, yield better steering of language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 Conclusion"
+    },
+    {
+      "question": "Can feature flow graphs themselves, rather than individual SAE features or feature groups, serve as units of study in interpretability research?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.3, Long-range feature flows"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can decoder-weight cosine similarity between sparse autoencoders at consecutive layers and modules trace feature origins and causal dependencies in a language model without using data?",
+      "status": "corrected",
+      "original_answer": "Cosine similarity between decoder weights tracks activation co-occurrence of features with their predecessors and, via top-1 matching, predicts deactivation effects. Performance is comparable to Pearson-correlation matching but below exhaustive search, on Gemma 2 2B (also Llama Scope).",
+      "reason": "The paper reports the deactivation and exhaustive-search comparison only for Gemma 2 2B, and the Llama Scope result is a slightly similar layer-distribution pattern, not a general confirmation."
+    },
+    {
+      "question": "How are features in a language model's residual stream distributed across layers by origin (carried over from the previous residual, processed or newly created by MLP or attention modules)?",
+      "status": "corrected",
+      "original_answer": "Early layers (roughly 0-5) show many features with no identifiable source, mid layers are relatively stable, and after about layer 18 newly created MLP features decline while carried-over residual features dominate. Patterns vary across datasets.",
+      "reason": "The paper hedges these layer patterns with 'may reflect' and 'suggesting', and it notes dataset differences in the latter layers, which the answer omits."
+    },
+    {
+      "question": "Does steering with sets of related SAE features across multiple layers, found via cross-layer feature flow graphs, control topic generation better than intervening on a single initial feature?",
+      "status": "corrected",
+      "original_answer": "Multi-layer deactivation outperformed single-feature intervention, especially at low rescaling strengths, and was less sensitive to hyperparameters. Multi-layer activation strengthened topic presence but often reduced text coherence.",
+      "reason": "The paper says the cumulative advantage holds mainly in a low-r regime and that activation can reduce text quality, not that it often does, so the answer overstates both points."
+    }
+  ]
+}

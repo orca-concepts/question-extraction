@@ -1,0 +1,95 @@
+{
+  "paper_doi": "arXiv:2611.08089",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "What an individual expert in a mixture-of-experts model is responsible for remains poorly understood, and prior selection-count analyses on domain-labeled corpora impose coarse preset taxonomies and ignore how much an expert contributes.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do experts in a trained mixture-of-experts language model specialize in human-interpretable, fine-grained features, as revealed by per-expert contributions to sparse autoencoder latents of the layer output?",
+      "answer": "In Qwen3-30B-A3B, most latents are dominated by one or two experts and dominant sets are largely disjoint. At layer 30, experts cluster into unequal coarse domains with distinct subfields (e.g. Java versus front-end web), and overlap is mostly between neighboring subfields.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-30B-A3B",
+        "layers 4, 30 and 46",
+        "interpretation at layer 30 only"
+      ],
+      "evidence_anchor": "Sections 4.2, 4.3, 5.2-5.4; Figures 3, 4, 6, 7; Tables 1, 2",
+      "suggested_open_questions": [
+        "What do individual experts in mixture-of-experts models specialize in?",
+        "How are features organized across components of language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the contribution of each expert to a sparse autoencoder latent be decomposed exactly and used to analyze expert specialization in any mixture-of-experts layer without predefined domain labels?",
+      "answer": "Because the layer output is a router-weighted sum of expert outputs and the encoder is affine, each latent's pre-activation splits exactly into per-expert contributions. Aggregated over a corpus, these give each expert a dominant set of latents, demonstrated on three layers of one model.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "mixture-of-experts layers with linear combination of expert outputs",
+        "demonstrated on Qwen3-30B-A3B"
+      ],
+      "evidence_anchor": "Section 3; Section 4",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be used to attribute features to model components?",
+        "How can expert specialization in mixture-of-experts models be measured without preset taxonomies?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are expert contributions to sparse autoencoder latents more concentrated than router gating weights in a mixture-of-experts language model?",
+      "answer": "Yes, in layers 4, 30 and 46 of Qwen3-30B-A3B the rank profile of contribution is much steeper than that of gating weights; at layer 30 the top expert supplies about half of the contribution versus under a quarter of the gating weight. Truncation of negative contributions is not the main cause.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-30B-A3B",
+        "layers 4, 30 and 46",
+        "top-8 routing"
+      ],
+      "evidence_anchor": "Section 4.1; Figure 2",
+      "suggested_open_questions": [
+        "How well do router selection and gating weights reflect what experts actually contribute?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How do different routing objectives and load-balancing losses shape expert specialization in mixture-of-experts models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusion"
+    },
+    {
+      "question": "Does removing or editing an expert primarily affect the sparse autoencoder latents that it dominates, and can this guide expert pruning, merging and feature-level steering?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do experts in a trained mixture-of-experts language model specialize in human-interpretable, fine-grained features, as revealed by per-expert contributions to sparse autoencoder latents of the layer output?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the contribution of each expert to a sparse autoencoder latent be decomposed exactly and used to analyze expert specialization in any mixture-of-experts layer without predefined domain labels?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are expert contributions to sparse autoencoder latents more concentrated than router gating weights in a mixture-of-experts language model?",
+      "status": "faithful"
+    }
+  ]
+}

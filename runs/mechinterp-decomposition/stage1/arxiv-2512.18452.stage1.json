@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2512.18452",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "MLP layers in transformers are poorly understood, and the paper asks whether they can be understood without starting from simplifying assumptions about hyperparameters, data distribution or architecture.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the dense MLP layers of pretrained transformer LLMs be approximated by sparsely-activating mixture-of-experts layers with fewer active neurons, on real activations versus matched-covariance Gaussian inputs?",
+      "answer": "Distilling middle MLP layers of Pythia-70M, Gemma-270M and Pythia-410M, sparse MoE students capture significantly more variance than dense MLPs at equal active neurons, sometimes matching them with 8 times fewer. Gaussian data with matched covariance shows no significant gain.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-70M",
+        "Gemma-270M",
+        "Pythia-410M",
+        "middle MLP layer",
+        "Wikitext-103 activations",
+        "single-layer distillation"
+      ],
+      "evidence_anchor": "Section 4, Figures 2 and 4; Appendix A.3",
+      "suggested_open_questions": [
+        "What computation do MLP layers perform inside trained transformers?",
+        "Why do mixture-of-experts layers work well as replacements for dense MLPs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse mixtures of experts approximate linear and low-rank-interaction polynomial functions of inputs that are sparse in an approximately orthogonal dictionary, when they cannot do so for isotropic Gaussian inputs?",
+      "answer": "Under isotropic Gaussian inputs, hard-gated MoEs with few active neurons cannot approximate the identity. For dictionary-sparse inputs with an approximately orthogonal dictionary, sparse MoEs approximate linear and low-rank-interaction polynomials, with error scaling with the dictionary's non-orthogonality.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "hard-gated MoE",
+        "isotropic Gaussian inputs",
+        "dictionary-sparse inputs",
+        "linear and homogeneous polynomial targets"
+      ],
+      "evidence_anchor": "Section 3, Theorems 3.3, 3.6 and 3.10; Appendices B and C",
+      "suggested_open_questions": [
+        "How does sparse dictionary structure in activations relate to the computation of MLP layers?",
+        "What input-distribution structure makes sparse computation possible in neural networks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do low-rank routers and a shared expert improve the distillation of a pretrained LLM's MLP layer into a sparse mixture of experts compared with full-rank routing and no shared expert?",
+      "answer": "In distillation of Pythia and Gemma MLP layers, low-rank routing generally gave better variance explained than full-rank routing on activation data, with no difference on Gaussian data. A balanced shared expert beat a pure MoE in Pythia-70M.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-70M",
+        "Gemma-270M",
+        "Pythia-410M",
+        "single-neuron experts",
+        "layer-wise distillation"
+      ],
+      "evidence_anchor": "Section 4; Appendix A.1, A.2, Figure 6, Table 1",
+      "suggested_open_questions": [
+        "Which mixture-of-experts architecture design choices improve efficiency and performance?",
+        "Can layer-wise distillation serve as a cheap test-bed for architecture design?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why does reparametrizing a linear router as a product of two low-rank matrices make mixture-of-experts routers easier to train?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, student-teacher setup"
+    },
+    {
+      "question": "Do mixture-of-experts layers with low-rank routers outperform full-rank routers when trained in full transformer architectures with many experts?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2"
+    },
+    {
+      "question": "Can multi-level sparse autoencoders with nested dictionaries inform mixture-of-experts architectures with hierarchically organized experts of different precision?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, connections to SAE design"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the dense MLP layers of pretrained transformer LLMs be approximated by sparsely-activating mixture-of-experts layers with fewer active neurons, on real activations versus matched-covariance Gaussian inputs?",
+      "status": "corrected",
+      "original_answer": "Distilling middle MLP layers of Pythia-70M, Gemma-270M and Pythia-410M, sparse MoE students capture more variance than dense MLP students at equal active neurons, up to about 8x fewer in some cases. No significant gain appears on Gaussian data.",
+      "reason": "The paper's 8x figure is that MoEs match the MLP's variance with 8 times fewer neurons in some cases, not that they capture more variance by 8x, and the advantage is stated as significant only on activation data."
+    },
+    {
+      "question": "Can sparse mixtures of experts approximate linear and low-rank-interaction polynomial functions of inputs that are sparse in an approximately orthogonal dictionary, when they cannot do so for isotropic Gaussian inputs?",
+      "status": "corrected",
+      "original_answer": "Proofs show the identity function cannot be approximated by small hard-gated MoEs under isotropic Gaussian inputs. Under dictionary-sparse inputs with an approximately orthogonal dictionary, sparse MoEs approximate linear functions and low-rank-interaction homogeneous polynomials with error scaling with the dictionary's non-orthogonality.",
+      "reason": "The Gaussian impossibility holds only under the paper's size constraints (k·d_exp < d/2 and bounded expert configurations), which the answer drops."
+    },
+    {
+      "question": "Do low-rank routers and a shared expert improve the distillation of a pretrained LLM's MLP layer into a sparse mixture of experts compared with full-rank routing and no shared expert?",
+      "status": "faithful"
+    }
+  ]
+}

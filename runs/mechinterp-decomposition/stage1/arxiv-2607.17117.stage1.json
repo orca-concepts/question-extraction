@@ -1,0 +1,126 @@
+{
+  "paper_doi": "arXiv:2607.17117",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoders encode each token independently and hide information persisting across a sequence, and it is unclear whether each feature's timescale can be learned from data rather than predefined by architecture.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder with a learned per-feature persistence coefficient learn a spectrum of feature timescales while keeping reconstruction quality competitive with standard and temporal sparse autoencoders?",
+      "answer": "On Pythia-160M and Gemma-2-2B, the recurrent variant remains competitive with the strongest baselines on reconstruction. It learns mostly fast features with a small slow tail, with persistence values that align with empirical persistence.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Pythia-160M layer 8",
+        "Gemma-2-2B layer 12",
+        "Pile",
+        "16,384 features, k=20"
+      ],
+      "evidence_anchor": "Section 4; Section 5.1, Table 1, Figure 3",
+      "suggested_open_questions": [
+        "How can sparse autoencoders expose information that persists across tokens without predefining temporal roles?",
+        "How can feature timescales be learned from data?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do standard sparse autoencoder features show temporal persistence in language model hidden states, and do past feature activations help reconstruct later hidden states?",
+      "answer": "After a feature activates, hidden states stay aligned with its decoder direction longer in natural documents than in shuffled controls. Past activations partly reduce held-out reconstruction error, only for natural documents, with gains shrinking as lag grows.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "Gemma-2-2B",
+        "BatchTopK and Matryoshka SAEs",
+        "Pile documents vs shuffled control"
+      ],
+      "evidence_anchor": "Section 3, Figure 1",
+      "suggested_open_questions": [
+        "Do SAE features carry information across tokens that per-token SAEs fail to capture?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are fast-timescale and slow-timescale sparse autoencoder features differently interpretable, and do slow-feature states encode the subject of the text without labels?",
+      "answer": "Fast features are easier to explain locally and fire more on nouns, while slow features fire more on punctuation and conjunctions. Slow-feature states cluster by MMLU subject, and ranking features by persistence recovers subject information nearly as well as supervised selection.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "Gemma-2-2B",
+        "MMLU subjects",
+        "automated interpretability scoring"
+      ],
+      "evidence_anchor": "Sections 5.2-5.3, Figures 4-5, Table 1",
+      "suggested_open_questions": [
+        "What kinds of information do features with different timescales represent?",
+        "Do slow features capture higher-level contextual information in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do slow sparse autoencoder features retain prompt-injection signals over long contexts and causally influence a monitor model's judgement?",
+      "answer": "On failed AgentDojo injections monitored with Gemma-2-2B, slow-feature states retain a clearer injection signal at longer distances, while fast and baseline features fall toward chance. Steering along slow-feature directions gives the largest, most consistently positive effect on the monitor's answer.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "AgentDojo banking, travel and workspace trajectories",
+        "Gemma-2-2B replay monitor",
+        "failed attacks only"
+      ],
+      "evidence_anchor": "Section 5.4, Figure 6",
+      "suggested_open_questions": [
+        "How can interpretability features support monitoring of language model agents over long contexts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do richer recurrent dynamics, such as explicit cross-feature interactions, improve sparse autoencoders that model feature persistence?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Discussion and Limitations"
+    },
+    {
+      "question": "Do interventions on persistent sparse autoencoder features change end-to-end behaviour of the original language model agent under prompt injection?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Discussion and Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder with a learned per-feature persistence coefficient learn a spectrum of feature timescales while keeping reconstruction quality competitive with standard and temporal sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "On Pythia-160M and Gemma-2-2B, the recurrent variant matches the strongest baselines on reconstruction. It learns a broad range of persistence values, mostly fast with a small slow tail, that align with empirical persistence, unlike the baseline temporal SAE's predefined groups.",
+      "reason": "The paper says Persistent SAEs remain competitive, and Pythia FVE is slightly below BatchTopK, so 'matches' overstates the result."
+    },
+    {
+      "question": "Do standard sparse autoencoder features show temporal persistence in language model hidden states, and do past feature activations help reconstruct later hidden states?",
+      "status": "corrected",
+      "original_answer": "After a feature activates, hidden states stay aligned with its decoder direction longer in natural documents than in shuffled controls. Past activations also reduce held-out reconstruction error only for natural documents, with persistence varying widely across features.",
+      "reason": "The paper says past activations explain only part of the remaining error, and that the gains decrease as the lag grows."
+    },
+    {
+      "question": "Are fast-timescale and slow-timescale sparse autoencoder features differently interpretable, and do slow-feature states encode the subject of the text without labels?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do slow sparse autoencoder features retain prompt-injection signals over long contexts and causally influence a monitor model's judgement?",
+      "status": "corrected",
+      "original_answer": "On failed AgentDojo injections monitored with Gemma-2-2B, slow-feature states keep a decodable injection signal up to 350 tokens later while fast and baseline features fall toward chance. Steering along slow-feature directions gives the largest, most consistently positive effect on the monitor's answer.",
+      "reason": "The paper says slow features retain a clearer signal at longer distances, not that they keep a decodable signal throughout up to 350 tokens."
+    }
+  ]
+}

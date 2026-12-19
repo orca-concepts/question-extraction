@@ -1,0 +1,180 @@
+{
+  "paper_doi": "arXiv:2605.11887",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder features are mostly used for post-hoc analysis, and their use as practical interfaces for controlling, evaluating and improving LLMs in model-development workflows is underexplored.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoder features trained on Qwen3 and Qwen3.5 models be used as practical tools for steering, evaluation, data workflows and post-training of language models?",
+      "answer": "An open suite of layer-wise SAEs for 7 dense and mixture-of-experts Qwen backbones was trained and applied in steering case studies, benchmark analysis, toxicity classification, safety data synthesis, SFT and RL. The applications are demonstrated mostly on selected models and tasks.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Qwen3 and Qwen3.5 dense and MoE models",
+        "residual-stream SAEs"
+      ],
+      "evidence_anchor": "Sections 2-3, Table 1, Figure 3, Section 9",
+      "suggested_open_questions": [
+        "How can SAE features be turned into practical tools for controlling and improving LLMs?",
+        "Can interpretability methods be used in model development workflows?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the number of SAE features activated by a benchmark's samples estimate benchmark redundancy and inter-benchmark capability overlap without running model evaluations?",
+      "answer": "A feature-coverage redundancy score correlated with ranking-based redundancy (Spearman about 0.85, 17 benchmarks, 26 checkpoints). Feature overlap correlated with performance similarity across 28 benchmark pairs (Pearson 0.68, rising to 0.76 after controlling for general ability).",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "17 common LLM benchmarks",
+        "26 pretrained checkpoints"
+      ],
+      "evidence_anchor": "Section 4, Figures 5-6, Table 2",
+      "suggested_open_questions": [
+        "How can LLM evaluation be made cheaper and less redundant?",
+        "How can benchmark capability coverage be measured?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a small set of SAE features chosen by toxic-versus-clean firing frequency act directly as a rule-based multilingual toxicity classifier on Qwen3 models?",
+      "answer": "Top toxic-biased features gave held-out English F1 above 0.90 in Qwen3-1.7B and 8B without a trained head. English-discovered features transfer unevenly to other languages, working better for European languages and larger models. Layer selection by top feature gap and 10% of discovery data retained about 99% of performance.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-1.7B and Qwen3-8B",
+        "13 languages",
+        "multilingual toxicity corpus"
+      ],
+      "evidence_anchor": "Section 5, Figures 8-12",
+      "suggested_open_questions": [
+        "Are SAE features useful for downstream classification and monitoring?",
+        "Do SAE features capture cross-lingual concepts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does synthesizing safety SFT data to cover SAE features missing from existing data improve the safety–utility tradeoff for Qwen3-8B compared with random synthetic data or natural sampling?",
+      "answer": "Feature-driven synthesis reached 99.74% target feature coverage at matched budget, beating natural sampling and random synthesis. Adding 4k such examples to 4k real ones raised safety accuracy to 77.75 versus 72.00 for random synthetic data, with general benchmarks broadly stable.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-8B",
+        "LoRA SFT",
+        "WildJailbreak safety data",
+        "one SAE layer"
+      ],
+      "evidence_anchor": "Section 6, Figure 14, Table 3",
+      "suggested_open_questions": [
+        "How can interpretability guide training data construction?",
+        "How can safety fine-tuning cover long-tail unsafe behaviors?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding an auxiliary loss that suppresses language-specific SAE features during SFT reduce unexpected code-switching in multilingual LLMs without hurting general capability?",
+      "answer": "The feature-suppression loss cut code-switching more than SFT baselines, often by over 50%. General benchmark performance was largely maintained, with some small regressions, but this was tested only on two Qwen3 models and one dataset setting.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2, Llama-3.1, Qwen3",
+        "Chinese, Russian and Korean code-switching"
+      ],
+      "evidence_anchor": "Section 7, Figure 17, Tables 4-5",
+      "suggested_open_questions": [
+        "Can interpretability signals be used in training to fix model failure modes?",
+        "How can code-switching in multilingual LLMs be mitigated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding rollouts steered by SAE repetition features as rare negative samples during DAPO reinforcement learning reduce endless repetition in Qwen3 models?",
+      "answer": "Steered negative rollouts reduced the repeat ratio much faster and lower than vanilla RL for Qwen3 1.7B, 8B and 30B-A3B. General benchmark effects were mixed and task-dependent. The repetition features also fire on benign repetition.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-1.7B, 8B, 30B-A3B",
+        "DAPO without dynamic sampling",
+        "endless repetition"
+      ],
+      "evidence_anchor": "Section 8, Figures 19-22, Table 7",
+      "suggested_open_questions": [
+        "Can interpretability-based steering generate useful training signal in RL?",
+        "How can rare failure modes be mitigated in RL post-training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Which SAE features appear across reasoning branches in long chain-of-thought models, which steps are causally important, and how do trajectories change under resampling or intervention?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9.2, Reasoning-model interpretability"
+    },
+    {
+      "question": "Do internal SAE representations reveal risks such as deception, hidden objectives, jailbreak susceptibility and hallucination early and robustly when combined with probes and monitors?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9.2, Internals-based monitoring and auditing"
+    },
+    {
+      "question": "Which SAE features change after fine-tuning or reinforcement learning, and does post-training leave readable traces in activation space?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9.2, Model diffing and post-training analysis"
+    },
+    {
+      "question": "How do feature-level interventions used in training affect generalization, robustness and safety, and how can interpretable directions be incorporated into training pipelines?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9.2, Interpretability-driven control and training"
+    },
+    {
+      "question": "Can SAE features identify under-covered behaviors, prioritize training examples, and attribute undesirable behavior to influential data regions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9.2, Data-centric interpretability"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoder features trained on Qwen3 and Qwen3.5 models be used as practical tools for steering, evaluation, data workflows and post-training of language models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the number of SAE features activated by a benchmark's samples estimate benchmark redundancy and inter-benchmark capability overlap without running model evaluations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a small set of SAE features chosen by toxic-versus-clean firing frequency act directly as a rule-based multilingual toxicity classifier on Qwen3 models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does synthesizing safety SFT data to cover SAE features missing from existing data improve the safety–utility tradeoff for Qwen3-8B compared with random synthetic data or natural sampling?",
+      "status": "corrected",
+      "original_answer": "Feature-driven synthesis reached 99.74% target feature coverage at matched budget, beating natural sampling and random synthesis. Adding 4k such examples to 4k real ones raised safety accuracy to 77.75 versus 72.00 for random synthetic data, without hurting general benchmarks.",
+      "reason": "The paper says general benchmarks were preserved or improved on most measures, but BBH dropped slightly (76.79 to 76.53), so 'without hurting' overstates the result."
+    },
+    {
+      "question": "Does adding an auxiliary loss that suppresses language-specific SAE features during SFT reduce unexpected code-switching in multilingual LLMs without hurting general capability?",
+      "status": "corrected",
+      "original_answer": "Across five models from three families and three target languages, the feature-suppression loss cut code-switching more than SFT baselines, often by over 50%. General multilingual benchmark performance was largely maintained, with some small regressions. Inference-time ablation of the language feature also reduced code-switching.",
+      "reason": "The general-capability evidence (Table 5) covers only Qwen3-1.7B and 8B on the Chinese 110k setting, and the paper reports some small regressions."
+    },
+    {
+      "question": "Does adding rollouts steered by SAE repetition features as rare negative samples during DAPO reinforcement learning reduce endless repetition in Qwen3 models?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "paper_doi": "arXiv:2603.21236",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Mechanistic interpretability findings on image variational autoencoders are assumed to be general properties of VAE computation, but this has not been tested on tabular data, where VAEs are increasingly used.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do the causal circuit properties found in image variational autoencoders (modularity, causal effect strength, architecture rankings) carry over to VAEs trained on tabular data?",
+      "answer": "Only partly. Tabular VAEs showed about 1.4 times lower modularity and lower causal effect strength than the dSprites image benchmark, and architecture rankings shifted between modalities. Only one synthetic image dataset was used.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "variational autoencoders",
+        "four tabular datasets vs dSprites",
+        "five architectures",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 5.2, Table 4, Figures 1-2, Section 6.1",
+      "suggested_open_questions": [
+        "Do mechanistic interpretability findings generalize across data modalities and domains?",
+        "How do circuits in generative models differ from those in discriminative models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does strong KL reweighting in beta-VAE suppress the causal influence of latent dimensions on decoder output more on tabular data than on images, and is this tied to reconstruction quality?",
+      "answer": "Yes on these datasets. Causal effect strength collapsed on tabular data (about 260-fold on Adult) but only mildly on dSprites, and correlated strongly with reconstruction error (r = -0.886). Evidence is correlational, at one beta value.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "beta-VAE with beta = 4",
+        "four tabular datasets and dSprites",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 5.3, Table 5, Section 5.1, Section 6.2",
+      "suggested_open_questions": [
+        "How does regularization strength limit representational capacity and interpretability in VAEs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which causal intervention metrics best discriminate between standard, beta-, beta-TC-, Factor- and DIP-VAE architectures on tabular and image data?",
+      "answer": "Causal effect strength separated architectures best, with 9 of 11 significant pairwise differences after Holm-Šídák correction. Modularity, feature-group disentanglement and mutual information gap showed no significant differences, though pooling datasets may be questionable.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "five VAE architectures",
+        "75 training runs pooled across datasets",
+        "Wilcoxon tests"
+      ],
+      "evidence_anchor": "Section 5.4, Table 6, Section 7 (statistical validity)",
+      "suggested_open_questions": [
+        "How should interpretability and disentanglement metrics for generative models be evaluated and compared?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do circuit-level properties of tabular VAEs (causal effect strength, specificity, modularity) predict downstream task performance, robustness and fairness?",
+      "answer": "Intervention specificity was the strongest predictor, correlating with AUC (r = 0.460) but negatively with robustness. Causal effect strength correlated negatively with accuracy and positively with demographic parity gap; modularity and feature-group disentanglement showed no significant associations.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "tabular VAE latents",
+        "logistic regression downstream",
+        "75 models"
+      ],
+      "evidence_anchor": "Section 5.5, Table 7, Section 6.3",
+      "suggested_open_questions": [
+        "Do mechanistic interpretability metrics predict practical usefulness of learned representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can causal effect strength be calibrated to the posterior, and disentanglement adapted to feature groups, to give valid and comparable circuit measures for VAEs on tabular data?",
+      "answer": "The paper proposes posterior-calibrated causal effect strength (approximate under local linearity) and feature-group disentanglement, which equals DCI only for singleton, independent features. Semantic groupings beat random ones, though modularity and FGD remain grouping-dependent.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "fully connected VAE encoders",
+        "tabular and dSprites data"
+      ],
+      "evidence_anchor": "Sections 3.2-3.6, Propositions 1-5, Section 5.6",
+      "suggested_open_questions": [
+        "How can causal interventions be adapted to generative models and non-image data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do causal mediation analysis and layer-wise activation patching give layer-level discrimination in sequential fully connected VAE encoders without skip connections?",
+      "answer": "No. Mediation ratios saturated near 1 for every layer, group, architecture and dataset, with zero nonlinear interaction violations, and patching effects were flat across layers. The authors attribute this to the purely sequential encoder structure.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "fully connected ReLU encoders with three hidden layers",
+        "tabular datasets and dSprites"
+      ],
+      "evidence_anchor": "Section 5.7, Section 5.8, Figures 7-8, Proposition 2",
+      "suggested_open_questions": [
+        "What are the limits of causal mediation and activation patching methods across network architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the cross-modality circuit differences between tabular and image VAEs persist on more complex, real-world image benchmarks such as 3DShapes, CelebA or MPI3D?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6.6, Section 8"
+    },
+    {
+      "question": "Is the beta-VAE collapse on tabular data a gradual degradation or a phase transition as beta varies?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.6"
+    },
+    {
+      "question": "Do circuit metrics predict VAE performance on tabular tasks such as imputation, anomaly detection and synthetic data utility?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.6, Section 8"
+    },
+    {
+      "question": "Is the relationship between causal effect strength and demographic disparity confirmed by standard fairness metrics such as equalized odds and calibration?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.3, Section 8"
+    },
+    {
+      "question": "Do the strong correlation between causal effect strength and reconstruction error and the circuit findings hold for other generative models such as hierarchical VAEs, VQ-VAEs, normalizing flows and diffusion models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7 (external validity), Section 8"
+    },
+    {
+      "question": "Would encoders with skip connections, residual blocks or attention give informative layer-level causal mediation results in VAEs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.8, Section 8"
+    },
+    {
+      "question": "How do data-driven feature groupings, compared with domain-defined ones, change modularity and feature-group disentanglement results?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 3.6 (Remark)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do the causal circuit properties found in image variational autoencoders (modularity, causal effect strength, architecture rankings) carry over to VAEs trained on tabular data?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does strong KL reweighting in beta-VAE suppress the causal influence of latent dimensions on decoder output more on tabular data than on images, and is this tied to reconstruction quality?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which causal intervention metrics best discriminate between standard, beta-, beta-TC-, Factor- and DIP-VAE architectures on tabular and image data?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do circuit-level properties of tabular VAEs (causal effect strength, specificity, modularity) predict downstream task performance, robustness and fairness?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can causal effect strength be calibrated to the posterior, and disentanglement adapted to feature groups, to give valid and comparable circuit measures for VAEs on tabular data?",
+      "status": "corrected",
+      "original_answer": "The paper derives posterior-calibrated causal effect strength, exact path-specific activation patching for sequential encoders, and feature-group disentanglement that reduces to DCI completeness for singleton groups. Semantic groupings scored above random groupings, supporting the measures.",
+      "reason": "The calibration result is an approximation under a locally linear decoder, FGD matches DCI only under singleton and independence conditions, and modularity and FGD are group-dependent, which the answer omitted."
+    },
+    {
+      "question": "Do causal mediation analysis and layer-wise activation patching give layer-level discrimination in sequential fully connected VAE encoders without skip connections?",
+      "status": "faithful"
+    }
+  ]
+}

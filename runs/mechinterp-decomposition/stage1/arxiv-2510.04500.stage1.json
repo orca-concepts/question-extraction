@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2510.04500",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "If features interfere because they must share neurons, the paper asks whether spreading a fixed number of non-zero parameters across more neurons reduces interference and improves performance.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does increasing the number of neurons while holding the number of non-zero parameters fixed improve accuracy in small networks on Boolean tasks and vision classifiers?",
+      "answer": "Yes. Splitting neurons into sparser sub-neurons at fixed non-zero parameter count raised accuracy on Boolean formulas, FashionMNIST, CLIP-embedding classifiers, and CNN-backbone CIFAR-100. Gains were largest when neurons were few relative to feature demand; random splits gave much of the gain.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "small MLP classifiers",
+        "Boolean DNF tasks",
+        "FashionMNIST, CIFAR-100, ImageNet-100/1k",
+        "fixed non-zero parameter budget"
+      ],
+      "evidence_anchor": "Sections 4.1-4.2, 5.1-5.3; Figures 2, 4, 5, 6",
+      "suggested_open_questions": [
+        "Can superposition be reduced to improve model performance?",
+        "How does network width relate to performance at fixed parameter count?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the accuracy gain from widening at fixed non-zero parameter count associated with reduced feature interference (higher feature capacity, lower neuron cosine similarity) in small networks?",
+      "answer": "Yes. On Boolean tasks, expanded networks showed higher feature capacity and lower neuron cosine similarity, which tracked accuracy gains strongly; clause-split models also had fewer edge collisions. On CIFAR-100, only random-split models showed lower cosine similarity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Boolean DNF tasks",
+        "CLIP-embedding CIFAR-100",
+        "single hidden layer classifiers"
+      ],
+      "evidence_anchor": "Section 4.2 (feature capacity and cosine similarity), Figure 3, Figure 6c, Appendix A.9",
+      "suggested_open_questions": [
+        "How can polysemanticity and superposition be measured and linked to performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does splitting a network's neurons into more sub-neurons at fixed non-zero weight count reduce expected feature collisions while preserving feature coverage in Boolean DNF tasks, even with random splits?",
+      "answer": "Analysis suggests random sparsification into more sub-neurons preserves clause coverage with high probability while cutting expected clause collisions roughly by a power of the expansion factor tied to clause size. The analysis is simplified and motivating, not a full theory.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "Boolean DNF tasks",
+        "random weight partitioning"
+      ],
+      "evidence_anchor": "Section 3; Appendix A.5",
+      "suggested_open_questions": [
+        "What theoretical capacity limits govern feature representation under superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do width expansion at fixed non-zero parameter count and its interference reduction hold for larger models such as transformers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 1 scope paragraph; Section 7"
+    },
+    {
+      "question": "Can better feature attribution or disentanglement methods give more precise neuron splits than clustering heuristics on real data?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.1; Section 7"
+    },
+    {
+      "question": "How does the timing of the split (amount of pre-training before expansion) affect final accuracy?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5.3"
+    },
+    {
+      "question": "Can sparse autoencoders provide more precise feature partitions and larger gains when splitting neurons at fixed non-zero parameter count?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Do fixed non-zero parameter expanded networks yield practical speedups on accelerators given sparse kernel support and activation overhead?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does increasing the number of neurons while holding the number of non-zero parameters fixed improve accuracy in small networks on Boolean tasks and vision classifiers?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the accuracy gain from widening at fixed non-zero parameter count associated with reduced feature interference (higher feature capacity, lower neuron cosine similarity) in small networks?",
+      "status": "corrected",
+      "original_answer": "Yes. Expanded networks showed higher feature capacity, lower neuron cosine similarity, lower edge-level collisions and better clause recovery on Boolean tasks. These metrics tracked accuracy gains strongly; lower cosine similarity also appeared on CIFAR-100.",
+      "reason": "The collision and clause-recovery results apply only to clause-split models on Boolean tasks, and the CIFAR-100 cosine result applies only to random-split models, so the answer overgeneralizes both."
+    },
+    {
+      "question": "Does splitting a network's neurons into more sub-neurons at fixed non-zero weight count reduce expected feature collisions while preserving feature coverage in Boolean DNF tasks, even with random splits?",
+      "status": "faithful"
+    }
+  ]
+}

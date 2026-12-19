@@ -1,0 +1,122 @@
+{
+  "paper_doi": "arXiv:2603.18056",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is poorly understood whether interpretable features survive extreme activation sparsification, which matters for deploying transparent AI under compression and explainability requirements.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do interpretable sparse autoencoder features survive extreme activation sparsification (90% reduction in active neurons) in hybrid VAE-SAE models on dSprites and Shapes3D?",
+      "answer": "No. Reducing active neurons from 500 to 50 left 34.4% dead neurons on dSprites and 62.7% on Shapes3D under Top-k, and 41.7% and 90.6% under L1, despite revival mechanisms. Collapse worsened on the more complex dataset.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "hybrid VAE-SAE",
+        "dSprites",
+        "Shapes3D",
+        "Top-k and L1 sparsification",
+        "3 seeds"
+      ],
+      "evidence_anchor": "Sections 4.1, 4.3, 4.4; Tables 1-2; Figures 1-7",
+      "suggested_open_questions": [
+        "How does sparsity affect the interpretability of learned features?",
+        "How does feature interpretability behave under compression?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does neuron death in VAE-SAE models under sparsification persist across different sparsification methods, longer training and different dead-neuron and specialization thresholds?",
+      "answer": "Yes. L1 gave equal or worse dead-neuron collapse than Top-k. Under Top-k, 100 extra epochs gave no recovery on dSprites and only about 3 points on Shapes3D, and dead-neuron collapse held across tested thresholds.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "dSprites",
+        "Shapes3D",
+        "Top-k vs L1",
+        "100 additional epochs",
+        "threshold ranges 0.2-0.8 and 0.0005-0.01"
+      ],
+      "evidence_anchor": "Sections 4.4-4.6; Tables 3-5; Figures 6-11",
+      "suggested_open_questions": [
+        "Is dead-neuron collapse in sparse dictionaries avoidable through training or algorithm choice?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do global disentanglement scores (Mutual Information Gap) and reconstruction error reflect loss of local neuron-level interpretability under sparsification in VAE-SAE models?",
+      "answer": "No. Mutual Information Gap and reconstruction error stayed roughly stable while dead neurons and loss of specialized neurons grew, so global metrics masked local collapse in these datasets.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "VAE-SAE",
+        "dSprites",
+        "Shapes3D",
+        "k=500 to k=50"
+      ],
+      "evidence_anchor": "Sections 4.1, 4.2, 4.7; Table 6",
+      "suggested_open_questions": [
+        "How reliable are interpretability and disentanglement metrics as indicators of representation quality?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does neuron death under extreme sparsification also occur in Vision Transformers and other modern architectures?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.3 (1); Section 6"
+    },
+    {
+      "question": "Does the dependence of collapse severity on dataset complexity hold on real-world natural image datasets?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.3 (2)"
+    },
+    {
+      "question": "Do structured pruning, learnable masks or gradual magnitude pruning show different interpretability collapse dynamics than Top-k and L1 activation sparsity?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.3 (3)"
+    },
+    {
+      "question": "Can sparsification methods be designed that avoid catastrophic neuron death while preserving interpretability?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Can evaluation metrics be designed that are sensitive to representational collapse under sparsification?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "What theoretical account explains why collapse severity scales with dataset complexity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do interpretable sparse autoencoder features survive extreme activation sparsification (90% reduction in active neurons) in hybrid VAE-SAE models on dSprites and Shapes3D?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does neuron death in VAE-SAE models under sparsification persist across different sparsification methods, longer training and different dead-neuron and specialization thresholds?",
+      "status": "corrected",
+      "original_answer": "Yes. L1 gave equal or worse collapse than Top-k, 100 extra epochs gave no recovery on dSprites and about 3 points on Shapes3D, and collapse held across all tested thresholds.",
+      "reason": "The answer does not say that the extended-training result was obtained only under Top-k, and it implies the collapse held for the specialization thresholds when the robustness claim was about specialization and dead-neuron thresholds, which the paper reports as qualitatively robust."
+    },
+    {
+      "question": "Do global disentanglement scores (Mutual Information Gap) and reconstruction error reflect loss of local neuron-level interpretability under sparsification in VAE-SAE models?",
+      "status": "faithful"
+    }
+  ]
+}

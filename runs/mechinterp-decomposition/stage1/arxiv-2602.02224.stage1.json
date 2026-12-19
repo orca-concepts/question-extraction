@@ -1,0 +1,82 @@
+{
+  "paper_doi": "arXiv:2602.02224",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse linear feature decomposition discards the geometric structure by which features share representation space, so a theory is needed to recover the global geometry of features in superposition.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "In toy models of superposition trained at near-saturated capacity, do features localize onto single eigenspaces of the frame operator and form tight frames that classify the known geometries?",
+      "answer": "Assuming exact capacity saturation, theory shows features localize to single eigenspaces and form tight frames classifiable via association schemes. In 3,200 toy runs, capacity was approximately saturated, and linear dimensionality-norm fits held for most clusters, weaker at high sparsity.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "toy models of superposition",
+        "ReLU autoencoder",
+        "1024 features",
+        "3,200 training runs"
+      ],
+      "evidence_anchor": "Section 4, Theorems 1, 3, 4; Corollaries 2, 5; Figures 5-6",
+      "suggested_open_questions": [
+        "What geometric structure do features take in superposition and why?",
+        "How do toy models of superposition explain polysemanticity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a basis-invariant spectral measure of the frame operator, defined for arbitrary weight matrices, diagnose how each feature allocates norm across eigenspaces and how features interact?",
+      "answer": "The paper defines a per-feature spectral measure from the frame operator, shows via the Gram-frame correspondence that interactions are confined to shared eigenspaces, and expresses per-feature dimensionality through it. It is applied only to toy models; applicability to realistic models is argued, not measured.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "arbitrary weight matrices",
+        "demonstrated on toy examples and toy models"
+      ],
+      "evidence_anchor": "Sections 2.2 and 3",
+      "suggested_open_questions": [
+        "How can the geometry of feature interactions be measured in learned representations?",
+        "How can feature interference be distinguished from structural feature sharing?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do features in trained realistic neural networks exhibit spectral localization of their weight-derived operators?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Does capacity saturation hold in realistic models beyond toy models of superposition?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Can operator theory be used to move from studying individual features to explaining model behavior?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "In toy models of superposition trained at near-saturated capacity, do features localize onto single eigenspaces of the frame operator and form tight frames that classify the known geometries?",
+      "status": "corrected",
+      "original_answer": "Theoretically, capacity saturation forces each feature onto a single eigenspace and clusters into tight frames, classifiable via association schemes, covering simplices, polygons and antiprisms. In a sweep of 3,200 toy-model runs, capacity was near saturated and fractional dimensionality scaled linearly with squared norm, tighter at low sparsity.",
+      "reason": "The localization result is conditional on exact saturation, which the paper only observed approximately, and the linear fit was tested cluster by cluster with weaker fits at high sparsity, not uniformly."
+    },
+    {
+      "question": "Can a basis-invariant spectral measure of the frame operator, defined for arbitrary weight matrices, diagnose how each feature allocates norm across eigenspaces and how features interact?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "paper_doi": "arXiv:2611.33182",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Identifying which sparse autoencoder features are stable across seeds normally requires training many seeds at high cost, so the paper asks whether stable features can be identified from a single training run.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can cross-seed stability of TopK sparse autoencoder features be predicted from cheap statistics of a single training run, beyond what activation frequency alone gives?",
+      "answer": "Yes. Six single-run statistics fed to a logistic regression reach AUROC 0.869 versus 0.610 for activation frequency alone at k=64 and 1B tokens. The classifier transfers across seeds and holds with five-seed labels at 500M tokens. Transfer across training budgets is weaker.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs",
+        "Pythia-70m-deduped layer 3",
+        "k=64, 128, 256",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 4.1, Table 1; Section 5.1",
+      "suggested_open_questions": [
+        "How can reliable, reproducible features be identified without training many SAEs?",
+        "How can SAE feature quality be evaluated cheaply?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is a feature's local crowding in the decoder dictionary (similarity to its nearest neighbors) predictive of whether the feature recurs across seeds in TopK sparse autoencoders?",
+      "answer": "Yes. Neighbor crowding is the strongest single predictor (AUROC 0.816), with features in dense regions of the unit sphere more likely to recur. Random-rotation and activation-overlap controls indicate genuine cross-seed correspondence, not sphere density or matching of nearby directions.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs",
+        "Pythia-70m-deduped",
+        "k=64",
+        "also GPT-2 small"
+      ],
+      "evidence_anchor": "Section 4.2, Section 4.4, Section 5.3",
+      "suggested_open_questions": [
+        "What geometric properties of SAE dictionaries make features reproducible across training runs?",
+        "Do independently trained SAEs converge on shared features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does cross-seed feature stability in TopK sparse autoencoders vary with sparsity level k and with the number of training tokens?",
+      "answer": "At 1B tokens about 64% of features are stable at k=64, 56% at k=128 and near zero at k=256. Stability rises in an S-curve over training for k=64 and 128. Dead latents and the matching threshold do not explain the k=256 collapse.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs",
+        "Pythia-70m-deduped layer 3",
+        "50M to 1B tokens",
+        "three seeds with fixed data order"
+      ],
+      "evidence_anchor": "Section 4 opening, Table 1, Section 4.4",
+      "suggested_open_questions": [
+        "How do SAE hyperparameters such as sparsity and training budget affect feature reproducibility?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a stability classifier fitted on a small model's sparse autoencoder transfer to larger models of the same family and to a different model family?",
+      "answer": "Fitted on Pythia-70m, it comes within 0.012 AUROC of own-label classifiers on Pythia-160m and 410m. On GPT-2 small it comes within 0.051 only if statistics are re-standardized on the target; with the source scaling it falls below chance.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-70m to 160m and 410m",
+        "GPT-2 small",
+        "k=64",
+        "500M to 1B tokens"
+      ],
+      "evidence_anchor": "Section 4.3, Table 2, Section 5.2",
+      "suggested_open_questions": [
+        "Do properties of SAE features generalize across model scales and families?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does cross-seed stability of sparse autoencoder features persist when the order of training data differs between seeds, rather than only initialization?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Do matched sparse autoencoder features across seeds play the same causal role in a language model's computation, as tested by interventions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Does a single-run stability classifier remain predictive on other layers and on other sparse autoencoder architectures?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Does dropping the first sequence position, whose residual norm is very large, change the stability prediction results?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "How well does the stability predictor generalize more broadly, to other models and larger capacity ranges?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Limitations; Section 7 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can cross-seed stability of TopK sparse autoencoder features be predicted from cheap statistics of a single training run, beyond what activation frequency alone gives?",
+      "status": "corrected",
+      "original_answer": "Yes. Six single-run statistics fed to a logistic regression reach AUROC 0.869 versus 0.610 for activation frequency alone at k=64 and 1B tokens. The classifier transfers across seeds and holds with five-seed labels. Transfer across training budgets is weaker.",
+      "reason": "The five-seed check was run at 500M tokens, not 1B, so that condition must be stated."
+    },
+    {
+      "question": "Is a feature's local crowding in the decoder dictionary (similarity to its nearest neighbors) predictive of whether the feature recurs across seeds in TopK sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does cross-seed feature stability in TopK sparse autoencoders vary with sparsity level k and with the number of training tokens?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a stability classifier fitted on a small model's sparse autoencoder transfer to larger models of the same family and to a different model family?",
+      "status": "faithful"
+    }
+  ]
+}

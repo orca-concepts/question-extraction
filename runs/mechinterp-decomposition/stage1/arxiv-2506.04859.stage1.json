@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2506.04859",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Canonical sparse autoencoders need sensitive hyperparameters and nonconvex penalties, while variational autoencoders are hyperparameter-free but cannot produce adaptive, per-sample sparse representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a variational autoencoder whose decoder input is gated by the encoder variance recover per-manifold dimensions for data on a union of manifolds, unlike a standard variational autoencoder?",
+      "answer": "Proved that, as decoder variance goes to zero, global minima use active dimension counts matching each manifold's dimension, with vanishing reconstruction error. A standard VAE provably cannot in some datasets and tends to favor a fixed active set.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "data on a union of low-dimensional manifolds",
+        "global minimizers, decoder variance tending to zero",
+        "Lipschitz networks"
+      ],
+      "evidence_anchor": "Section 4.2, Theorem 4.5 and Corollary 4.6",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be improved to give adaptive sparsity with simpler training?",
+        "What theoretical guarantees exist for recovering manifold structure with sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a stochastic variance-gated variational autoencoder have fewer local minima than a deterministic sparse autoencoder with a concave sparsity penalty?",
+      "answer": "In a simplified setting (fixed orthonormal linear decoder, arbitrary encoder), the proposed model has a unique minimum per data point, while the sparse autoencoder loss has exponentially many local minimizers for some data. Shown only in this restricted regime.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "simplified linear-decoder setting",
+        "concave symmetric sparsity penalties"
+      ],
+      "evidence_anchor": "Section 4.3, Theorem 4.7, Corollary 4.8, Figure 3",
+      "suggested_open_questions": [
+        "Why are sparse autoencoder training landscapes hard to optimize, and how can local minima be avoided?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a variance-gated variational autoencoder estimate individual manifold dimensions and reach sparser latents at matched reconstruction error than sparse autoencoders and variational autoencoders on synthetic, image, language model activation and text embedding data?",
+      "answer": "On synthetic multi-manifold data it estimated per-manifold dimensions closer to ground truth than baselines. On real-world image and language data it usually gave fewer active dimensions at comparable reconstruction error, though top-k SAE was competitive on images.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic linear and nonlinear manifolds",
+        "MNIST and FashionMNIST",
+        "Pythia intermediate activations",
+        "Yelp ModernBERT embeddings"
+      ],
+      "evidence_anchor": "Section 5.1 Table 2; Section 5.2 Table 3 and Figure 4",
+      "suggested_open_questions": [
+        "How can sparse autoencoders produce sparser, more interpretable representations of language model activations at a given reconstruction error?",
+        "How can the intrinsic manifold dimension of data be estimated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a variance-gated variational autoencoder estimate manifold dimension more accurately than diffusion-model post-processing methods on images from a GAN with a known 16-dimensional latent space?",
+      "answer": "On generated pseudo-MNIST images with a ground-truth upper bound of 16 dimensions, the variational autoencoder estimate was about 15, far closer than two diffusion-based estimators, which gave roughly 106 and 170.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GAN-generated pseudo-MNIST",
+        "comparison with two diffusion-model dimension estimators"
+      ],
+      "evidence_anchor": "Section 5.3, Table 4",
+      "suggested_open_questions": [
+        "How can the intrinsic dimension of high-dimensional data manifolds be estimated reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a variational autoencoder whose decoder input is gated by the encoder variance recover per-manifold dimensions for data on a union of manifolds, unlike a standard variational autoencoder?",
+      "status": "corrected",
+      "original_answer": "Proved that global minima of the proposed variance-gated model use active dimension counts matching each manifold's dimension while reconstruction error vanishes. A standard variational autoencoder provably cannot in some datasets, and it favors a fixed set of active dimensions.",
+      "reason": "The paper's results hold only in the limit γ→0, and the VAE claim is a tendency for aggregated, not per-manifold, dimensions, so these hedges must be restored."
+    },
+    {
+      "question": "Does a stochastic variance-gated variational autoencoder have fewer local minima than a deterministic sparse autoencoder with a concave sparsity penalty?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a variance-gated variational autoencoder estimate individual manifold dimensions and reach sparser latents at matched reconstruction error than sparse autoencoders and variational autoencoders on synthetic, image, language model activation and text embedding data?",
+      "status": "corrected",
+      "original_answer": "On synthetic multi-manifold data it estimated per-manifold dimensions much closer to ground truth than the baselines. On MNIST, FashionMNIST, Pythia activations and Yelp embeddings it gave fewer active dimensions at comparable or lower reconstruction error, though a top-k sparse autoencoder was competitive on images.",
+      "reason": "Table 3 shows top-k SAE had fewer active dimensions on MNIST, so 'fewer active dimensions' across all real datasets overstates the result."
+    },
+    {
+      "question": "Does a variance-gated variational autoencoder estimate manifold dimension more accurately than diffusion-model post-processing methods on images from a GAN with a known 16-dimensional latent space?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "paper_doi": "arXiv:2502.18147",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders sparsify representations but not the computations connecting them, so the paper aims to learn bases in which the computation between layers is also sparse, to help understand LLM computations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a pair of sparse autoencoders on an MLP's input and output be trained so the Jacobian between their latents is sparse, without losing reconstruction quality, downstream performance or latent interpretability?",
+      "answer": "Adding a Jacobian L1 penalty greatly reduces large Jacobian elements versus standard SAEs. At a moderate penalty coefficient, cross-entropy and auto-interpretability scores are only slightly worse or similar; large coefficients degrade quality. Tested on Pythia models.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-70m, 160m and 410m",
+        "GPT-2-style MLPs",
+        "k-sparse (TopK) SAEs"
+      ],
+      "evidence_anchor": "Section 5.1; Figures 2, 4, 5, 6",
+      "suggested_open_questions": [
+        "How can we understand the computations performed by LLMs, not just their representations?",
+        "How can SAE-like methods yield sparse, interpretable computational graphs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the Jacobian between sparse input and output autoencoder latents of a transformer MLP be computed efficiently enough to train at LLM scale?",
+      "answer": "Yes. Restricting to the active entries via TopK and using a hand-derived Jacobian formula for GPT-2-style MLPs makes training a pair of Jacobian SAEs about twice as long as one standard SAE, as timed on Pythia-70m.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2-style MLPs",
+        "TopK SAEs",
+        "timed on Pythia-70m"
+      ],
+      "evidence_anchor": "Section 4.2; Appendix A",
+      "suggested_open_questions": [
+        "How can interpretability methods that involve Jacobians or circuit analysis be made computationally scalable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is Jacobian sparsity between input and output SAE latents of an MLP greater in pre-trained transformers than in randomly re-initialized ones?",
+      "answer": "Yes. Jacobians are substantially sparser in pre-trained Pythia models than in re-initialized ones, for both standard and Jacobian SAEs, and the gain from the Jacobian penalty is larger in trained models. This suggests sparsity reflects learned structure.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-410m and Pythia-70m",
+        "randomly re-initialized transformers as control"
+      ],
+      "evidence_anchor": "Section 5.3; Figure 7",
+      "suggested_open_questions": [
+        "Do interpretability tools capture learned structure rather than artifacts of the method or data?",
+        "How should interpretability methods be validated against randomized-model baselines?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the MLP, rewritten in the sparse SAE basis, approximately linear, so that Jacobian elements indicate computational dependence between input and output latents?",
+      "answer": "Largely yes. Most scalar input-to-output latent functions are linear, and the Jacobian predicts the output change for a large input change in about 98% of sampled pairs. The Jacobian penalty also increases linearity; the authors caution the evidence is not definitive.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-410m layer 15 main results",
+        "GPT-2-style MLPs"
+      ],
+      "evidence_anchor": "Section 5.4; Figure 8; Appendix B",
+      "suggested_open_questions": [
+        "Is Jacobian sparsity a valid proxy for sparsity of the computational graph in LLMs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the input latents with the largest Jacobian values for a given output latent form interpretable computational units in a transformer MLP?",
+      "answer": "Often yes in qualitative inspection. For example, an output latent for German text depends on input latents for German tokens, German-speaking place names and Third Reich terms. Examples are partly handpicked, with a larger unselected set released.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-410m layer 15",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Section 5.2; Figure 3; Appendix C",
+      "suggested_open_questions": [
+        "Can unsupervised methods find interpretable circuits inside LLM MLPs without specifying a task?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why does quality degradation at high Jacobian penalty coefficients occur almost entirely in the output SAE rather than the input SAE?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.1"
+    },
+    {
+      "question": "Can Jacobian-sparsity SAEs be extended from a single MLP layer to discover circuits across multiple layers or an entire model?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6; Section 2.3"
+    },
+    {
+      "question": "Can Jacobian-sparsity SAEs be extended to gated linear unit MLPs, as used in most recent LLMs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Can the efficient Jacobian computation be generalized to SAE activation functions other than TopK?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "To what degree do Jacobians capture the computational structure that matters when analyzing LLMs?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Can transcoders and Jacobian-sparsity SAEs be compared quantitatively, given they sparsify different things?",
+      "kind": "dependency",
+      "depends_on": "Can general auto-interpretability methods be developed for evaluating methods that explain MLP circuits?",
+      "evidence_anchor": "Section 2.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a pair of sparse autoencoders on an MLP's input and output be trained so the Jacobian between their latents is sparse, without losing reconstruction quality, downstream performance or latent interpretability?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the Jacobian between sparse input and output autoencoder latents of a transformer MLP be computed efficiently enough to train at LLM scale?",
+      "status": "corrected",
+      "original_answer": "Yes. Restricting to the k-by-k active entries (via a TopK on the inputs) and using a hand-derived Jacobian formula for GPT-2-style MLPs makes training a pair of Jacobian SAEs take about twice as long as one standard SAE.",
+      "reason": "The roughly two-fold training cost was measured only on Pythia-70m, which the answer omits."
+    },
+    {
+      "question": "Is Jacobian sparsity between input and output SAE latents of an MLP greater in pre-trained transformers than in randomly re-initialized ones?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the MLP, rewritten in the sparse SAE basis, approximately linear, so that Jacobian elements indicate computational dependence between input and output latents?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do the input latents with the largest Jacobian values for a given output latent form interpretable computational units in a transformer MLP?",
+      "status": "faithful"
+    }
+  ]
+}

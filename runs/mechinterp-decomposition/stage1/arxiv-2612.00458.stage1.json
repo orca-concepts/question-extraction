@@ -1,0 +1,123 @@
+{
+  "paper_doi": "arXiv:2612.00458",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The sparsity of causal importance assignments in parameter decomposition is read as evidence that a mechanism has been isolated, but this is never checked against the decomposition's own parameters.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does sparse causal importance in stochastic parameter decomposition methods imply that the learned subcomponents are sparse (non-distributed) across input features, in toy models with known ground truth?",
+      "answer": "No. A softmax-normalized, entropy-penalized importance function gives near one-hot assignments while subcomponents stay distributed across features; the original method at its best setting shows agreement. A sigmoid ablation, tested only on TMS, implicates the objective rather than the architecture.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy models of superposition",
+        "Toy Model of Geometry",
+        "Compressed Computation",
+        "single training run per configuration"
+      ],
+      "evidence_anchor": "Sections 4.1, 4.2, 4.3 (Table 2, Figures 1-2); Section 5 discussion",
+      "suggested_open_questions": [
+        "Is sparsity of importance reliable evidence that a parameter decomposition has isolated mechanisms?",
+        "How should parameter decomposition methods be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can an importance assignment in a parameter decomposition be tested against the learned weights by measuring what each subcomponent reads, writes and routes into downstream subcomponents?",
+      "answer": "Yes, in toy two-layer ReLU models. Weight-only read, write and cross-layer coupling measures agreed with importance for the original method at its best setting and exposed disagreement for the relational variant. It is read by inspection, not scored.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "two-layer ReLU toy models with known feature groups",
+        "not applicable to tied-weight autoencoders"
+      ],
+      "evidence_anchor": "Section 3.3; Sections 4.3 (Figure 2), 5 and Limitations",
+      "suggested_open_questions": [
+        "How can parameter decomposition quality be verified without ground truth?",
+        "How can cross-layer structure be recovered from decomposed parameters?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does increasing subcomponent rank let a parameter decomposition capture a multi-dimensional feature, such as a simplex's volume, in a single subcomponent in a toy model where rank one is insufficient?",
+      "answer": "No. In the triangle-volume toy model, higher rank spread features across fewer subcomponents, entangling computations that should stay separate, rather than consolidating each simplex. In paired superposition inputs, the trained model collapses pairs onto one direction, so rank one suffices.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Toy Model of Geometry with triangles in 2D",
+        "three simplices, 150 hidden neurons",
+        "rank swept at fixed minimality coefficient"
+      ],
+      "evidence_anchor": "Sections 3.2, 3.4, 4.1 (paired inputs), 4.3 'Varying the rank' and 'Consistency check: rank'",
+      "suggested_open_questions": [
+        "How can parameter decomposition handle features that span multiple dimensions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does clustering rank-one subcomponents using a weight-derived cross-layer coupling matrix recover multi-direction mechanisms better than clustering on co-activation statistics?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, 'Cross-layer structure from the weights'"
+    },
+    {
+      "question": "Can a read-side score, using the importance assignment to define groups, separate consistent from inconsistent decompositions, and how sensitive is it to the group threshold?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, 'Automating the check by scoring the reads'"
+    },
+    {
+      "question": "Does a weight-level routing check recover known mechanisms in transformers whose computation is specified by construction, such as compiled RASP programs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, 'Beyond toy models'"
+    },
+    {
+      "question": "How does the original stochastic parameter decomposition method behave on the Compressed Computation toy model, as a baseline for a distributed ground truth?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations, 'An incomplete control'"
+    },
+    {
+      "question": "Are the subcomponents learned by parameter decomposition reducible, and how can a reducibility criterion be extended from features to parameters?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations, 'Irreducibility of the recovered subcomponents'"
+    },
+    {
+      "question": "Do the findings about importance and routing hold on larger models where the true decomposition is unknown?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations, 'Scale and hyperparameter sensitivity'"
+    },
+    {
+      "question": "How much do the results vary across random seeds?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations, 'Scale and hyperparameter sensitivity'"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does sparse causal importance in stochastic parameter decomposition methods imply that the learned subcomponents are sparse (non-distributed) across input features, in toy models with known ground truth?",
+      "status": "corrected",
+      "original_answer": "No. A softmax-normalized, entropy-penalized importance function gives near one-hot assignments while subcomponents stay distributed across features; the original method at its best setting shows agreement. A sigmoid ablation implicates the objective, not the architecture.",
+      "reason": "The sigmoid ablation was run only on TMS 40-10 (SPD + attention), so the answer should state that limit, which the paper flags in its Limitations."
+    },
+    {
+      "question": "Can an importance assignment in a parameter decomposition be tested against the learned weights by measuring what each subcomponent reads, writes and routes into downstream subcomponents?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does increasing subcomponent rank let a parameter decomposition capture a multi-dimensional feature, such as a simplex's volume, in a single subcomponent in a toy model where rank one is insufficient?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "paper_doi": "arXiv:2511.06739",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The mechanisms behind the performance gains of reasoning models are poorly understood, and full finetuning changes many parameters diffusely, which makes interpretation hard.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a rank-1 LoRA adapter on all projection matrices recover most of the reasoning benchmark gains of a full-parameter finetune of Qwen-2.5-32B-Instruct?",
+      "answer": "Yes. Trained on 1,000 DeepSeek R1 reasoning traces, the rank-1 LoRA recovers about 73% (AIME'24), 86% (MATH500) and 90% (GPQA-Diamond) of the full finetune's gain, with under 0.03% as many trainable parameters.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen-2.5-32B-Instruct",
+        "rank-1 LoRA on all MLP and attention matrices",
+        "AIME'24, MATH500, GPQA-Diamond",
+        "1k R1 rollouts"
+      ],
+      "evidence_anchor": "Section 2, Table 1",
+      "suggested_open_questions": [
+        "How much of reasoning capability arises from small changes to base model parameters?",
+        "What mechanisms underlie the performance gains of reasoning models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the activations of a rank-1 LoRA, and sparse autoencoder features trained on its full activation state, interpretable and monosemantic compared with MLP neurons?",
+      "answer": "LoRA activations are about as often monosemantic as base-model MLP neurons but fire more on reasoning-related text such as answers, math symbols and discourse markers. A cross-layer SAE on the adapter state raises clean monosemanticity from 22% to 62%, by LLM-based judgments.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen-2.5-32B-Instruct rank-1 LoRA",
+        "LLM autointerpretation",
+        "batch-top-k cross-layer SAE",
+        "first 60 MLP neurons per layer as baseline"
+      ],
+      "evidence_anchor": "Section 3.1, Figures 1 and 2",
+      "suggested_open_questions": [
+        "How can the parameter changes from finetuning be interpreted?",
+        "Can sparse dictionary learning decompose adapter activations into meaningful features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which components of a rank-1 reasoning LoRA, MLP or attention adapters and which layers, contribute most to its effect on Qwen-2.5-32B-Instruct outputs and benchmark performance?",
+      "answer": "MLP adapters, especially on the gate projection, and mid-to-late layers affect output distribution most. Removing all MLP adapters severely degrades benchmark performance, while removing all attention adapters degrades it less and still beats the base model.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen-2.5-32B-Instruct rank-1 LoRA",
+        "zero-ablation",
+        "KL divergence and benchmark accuracy"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 3, Table 2",
+      "suggested_open_questions": [
+        "Which model components implement reasoning behavior acquired through finetuning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do individual rank-1 LoRA adapter directions have a causal effect on model outputs when used for steering?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, Limitations"
+    },
+    {
+      "question": "Which specific circuits in a language model do rank-1 reasoning LoRAs interface with, and what computation underlies reasoning?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Conclusion and Outlook"
+    },
+    {
+      "question": "Do models trained on larger reasoning datasets contain circuits that a rank-1 LoRA trained on a small dataset lacks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4, Limitations"
+    },
+    {
+      "question": "Do similar targeted parameter-efficient approaches help study other emergent capabilities, other models, and non-math reasoning tasks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4, Limitations and Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a rank-1 LoRA adapter on all projection matrices recover most of the reasoning benchmark gains of a full-parameter finetune of Qwen-2.5-32B-Instruct?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are the activations of a rank-1 LoRA, and sparse autoencoder features trained on its full activation state, interpretable and monosemantic compared with MLP neurons?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which components of a rank-1 reasoning LoRA, MLP or attention adapters and which layers, contribute most to its effect on Qwen-2.5-32B-Instruct outputs and benchmark performance?",
+      "status": "faithful"
+    }
+  ]
+}

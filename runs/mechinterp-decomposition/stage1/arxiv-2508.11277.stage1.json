@@ -1,0 +1,119 @@
+{
+  "paper_doi": "arXiv:2508.11277",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders are popular for interpreting language models but remain understudied for vision models, so the paper evaluates their representational power across vision encoders, multimodal models and diffusion models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do linear classifiers trained on sparse autoencoder features of image encoder embeddings generalize better to out-of-distribution ImageNet variants than classifiers on the original embeddings?",
+      "answer": "With λ=0.5 and 8× expansion, DINOv2 and CLIP SAE features mostly beat baselines on ImageNet and shifted variants, though not on all (e.g. lower on ImageNet-R for DINOv2). For ResNet, SAE features were worse.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "DINOv2, CLIP, ResNet",
+        "ImageNet-trained SAEs",
+        "ImageNet-V2, Sketch, A, R"
+      ],
+      "evidence_anchor": "Section 3.4, Table 1, Figure 2",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features improve downstream robustness and generalization in vision models?",
+        "How well do sparse autoencoders transfer to the vision domain?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features trained on DINOv2 layer activations capture higher-level concepts of the WordNet class hierarchy over ImageNet classes?",
+      "answer": "Yes. Later-layer SAE features show many cases of full coverage of higher-order WordNet groups (e.g. sharks and rays, whales), far more than random vectors or original encoder features; earlier layers mostly yield single-class or diffuse features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv2 ViT",
+        "ImageNet-1k",
+        "class token embeddings"
+      ],
+      "evidence_anchor": "Section 3.5, Figures 3-4, Table 2",
+      "suggested_open_questions": [
+        "Do sparse autoencoders recover the conceptual structure learned by vision models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder features from a diffusion model's text encoder be used to steer generated images toward interpretable semantic attributes?",
+      "answer": "Amplifying SAE features in Stable Diffusion's text encoder output produced images showing the features' attributes, found via an automated pipeline using a multimodal model. CLIP similarity to attribute-augmented prompts rose significantly; Stable Diffusion 3.5 was harder to steer.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Stable Diffusion v1.4",
+        "text encoder penultimate layer",
+        "Midjourney prompts"
+      ],
+      "evidence_anchor": "Section 4, Figure 5, Table 3",
+      "suggested_open_questions": [
+        "How can interpretability features be used to control generative model outputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features in LLaVA 1.5 reveal shared representations for the same concept across image and text inputs?",
+      "answer": "Qualitatively, similar SAE features activated for text and image inputs on the same ImageNet concept in most examined classes. Visual patch features also appeared to persist into early language-model layers; findings are preliminary.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "LLaVA 1.5",
+        "middle-layer ReLU SAE",
+        "ImageNet classes",
+        "qualitative"
+      ],
+      "evidence_anchor": "Section 5, Figures 6-7",
+      "suggested_open_questions": [
+        "Do multimodal models use shared representations across vision and language?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the shared image-text SAE features and the persistence of visual features in early layers of a multimodal model hold under quantitative evaluation?",
+      "kind": "future_work",
+      "evidence_anchor": "Introduction; Section 5"
+    },
+    {
+      "question": "Would extensive hyperparameter tuning of the baseline classifier heads reduce the advantage of sparse autoencoder features on out-of-distribution accuracy?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 3.4, footnote"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do linear classifiers trained on sparse autoencoder features of image encoder embeddings generalize better to out-of-distribution ImageNet variants than classifiers on the original embeddings?",
+      "status": "corrected",
+      "original_answer": "For DINOv2 and CLIP, SAE features mostly improved accuracy on ImageNet and shifted variants, though not on every dataset (e.g. lower on ImageNet-R for DINOv2). For ResNet, SAE features were worse than baseline.",
+      "reason": "Table 1 reports these comparisons only for λ=0.5 and 8-fold expansion, a condition the answer drops."
+    },
+    {
+      "question": "Do sparse autoencoder features trained on DINOv2 layer activations capture higher-level concepts of the WordNet class hierarchy over ImageNet classes?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder features from a diffusion model's text encoder be used to steer generated images toward interpretable semantic attributes?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder features in LLaVA 1.5 reveal shared representations for the same concept across image and text inputs?",
+      "status": "faithful"
+    }
+  ]
+}

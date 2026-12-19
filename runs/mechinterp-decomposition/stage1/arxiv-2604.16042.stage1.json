@@ -1,0 +1,90 @@
+{
+  "paper_doi": "arXiv:2604.16042",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Literature on intrinsic interpretability of LLMs is fragmented and lacks a unified framework organizing approaches around shared design principles, unlike the extensively surveyed post-hoc explanation methods.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can existing intrinsic interpretability methods for large language models be organized into a coherent taxonomy of shared design principles?",
+      "answer": "The survey organizes recent methods into five design principles: functional transparency, concept alignment, representational decomposability, explicit modularization and latent sparsity induction. It notes these are organizing principles rather than disjoint categories, and analyzes the trade-offs of each.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "intrinsic interpretability",
+        "large language models",
+        "literature survey up to late 2025"
+      ],
+      "evidence_anchor": "Sections 3 and 4, Figures 2 and 3",
+      "suggested_open_questions": [
+        "How can language models be built to be interpretable by design?",
+        "What architectural designs make LLM computation transparent without sacrificing performance?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do intrinsic and post-hoc interpretability differ in faithfulness, scope and design philosophy for neural language models?",
+      "answer": "Argued conceptually: post-hoc methods rely on external approximations, a fidelity gap that causal variants only partly mitigate; intrinsic methods place interpretable components on the critical computation path. Hybrids trade some fidelity for capability.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "neural language models",
+        "conceptual comparison"
+      ],
+      "evidence_anchor": "Section 2, Figure 1",
+      "suggested_open_questions": [
+        "How faithful are interpretability explanations to the model's true computation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can the quality, completeness and usability of explanations from intrinsically interpretable language models be evaluated rigorously, beyond proxies like sparsity or disentanglement?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Defining and Evaluating Intrinsic Interpretability"
+    },
+    {
+      "question": "When and how do architectural biases such as modularity, sparsity or concept alignment improve or hinder learning and generalization in language models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Balancing Interpretability and Expressivity"
+    },
+    {
+      "question": "Can intrinsic interpretability be preserved when architectures are scaled to language models with billions of parameters?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Scalability to Large-Scale Language Models"
+    },
+    {
+      "question": "How can the training efficiency and optimization stability of intrinsically interpretable language models be improved to match standard dense architectures?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Training Efficiency and Optimization Stability"
+    },
+    {
+      "question": "How can intrinsically interpretable architectures be integrated with post-hoc analysis in a principled framework?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Complementarity with Post-hoc Analysis"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can existing intrinsic interpretability methods for large language models be organized into a coherent taxonomy of shared design principles?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do intrinsic and post-hoc interpretability differ in faithfulness, scope and design philosophy for neural language models?",
+      "status": "corrected",
+      "original_answer": "Argued conceptually: post-hoc methods rely on external approximations with a fidelity gap, while intrinsic methods place interpretable components on the critical computation path, giving structural fidelity. Hybrid designs with side channels trade some fidelity for capability.",
+      "reason": "The paper says causal post-hoc methods only partially mitigate the fidelity gap, a qualification the answer omits when it presents post-hoc methods as uniformly lacking fidelity."
+    }
+  ]
+}

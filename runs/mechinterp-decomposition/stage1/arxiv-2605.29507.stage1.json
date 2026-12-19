@@ -1,0 +1,123 @@
+{
+  "paper_doi": "arXiv:2605.29507",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The semantic factors behind dense retrieval relevance scores are opaque, and sparse autoencoder features may fail to recover document meanings that are implicit in the embeddings.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding auxiliary document views (summary, purpose, question-answer) to sparse autoencoder training yield more interpretable features of dense retrieval embeddings than a standard sparse autoencoder?",
+      "answer": "Yes. With e5-large, the approach gives lower reconstruction error, more distinct active features, and higher description detection scores than a standard sparse autoencoder and an untrained control. A case study supports this qualitatively.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "dense retrieval embeddings",
+        "e5-large",
+        "BRIGHT and six other retrieval datasets",
+        "LLM-judged feature descriptions"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 3-5, Table 1",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be made more interpretable for dense retrieval models?",
+        "How can dense retrieval relevance scores be explained in human-understandable terms?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the sparse features shared by query and document, selected with auxiliary document views, influence a dense retriever's relevance scores more than those selected by a standard sparse autoencoder?",
+      "answer": "Yes, under matched feature counts. Erasing the selected spans lowers similarity on all seven datasets, with larger average drops than the baseline; retaining them raises similarity, with larger gains across datasets.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "e5-large",
+        "seven retrieval datasets",
+        "embedding-space interventions"
+      ],
+      "evidence_anchor": "Section 4.3.1, Figure 6",
+      "suggested_open_questions": [
+        "Can sparse features faithfully attribute dense retrieval relevance scores?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can modulating task-relevant sparse features steer dense retrieval performance more effectively when features come from auxiliary document views than from a standard sparse autoencoder?",
+      "answer": "Largely yes. Suppressing key features generally causes larger losses and amplifying them larger gains than the baseline, while amplifying other features lowers performance. Signal-1M is an exception, and suppression effects hold on most datasets rather than all.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "seven retrieval datasets",
+        "e5-large",
+        "SAE-decoded representations"
+      ],
+      "evidence_anchor": "Section 4.3.2, Figure 7",
+      "suggested_open_questions": [
+        "Can interpretable features be used to control retrieval behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding similarity to learned auxiliary document views improve retrieval effectiveness of frozen dense retrievers?",
+      "answer": "Yes on average for all six encoders tested (NDCG@10), with gains varying by encoder and task and some individual datasets slightly lower. The trend holds across teacher models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "six dense encoders",
+        "BRIGHT, NQ, MuTual, TREC-NEWS, Signal-1M, Robust04, ArguAna"
+      ],
+      "evidence_anchor": "Section 4.4, Table 2",
+      "suggested_open_questions": [
+        "Can generated semantic reformulations of documents improve dense retrieval?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can feature-level explanations of dense retrieval be produced when only rankings or relevance scores, not embeddings, are accessible?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does feature elicitation transfer to new languages or specialized domains without retraining the elicitors and sparse dictionary?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "How sensitive are LLM-generated feature descriptions and interpretability assessments to the choice of LLM and prompting?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding auxiliary document views (summary, purpose, question-answer) to sparse autoencoder training yield more interpretable features of dense retrieval embeddings than a standard sparse autoencoder?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do the sparse features shared by query and document, selected with auxiliary document views, influence a dense retriever's relevance scores more than those selected by a standard sparse autoencoder?",
+      "status": "corrected",
+      "original_answer": "Yes, under matched feature counts. Erasing the selected feature spans lowers similarity and retaining them raises it, more than for the baseline, on all seven datasets. Non-overlapping features show the opposite response.",
+      "reason": "The paper reports larger average decreases under erasure and larger increases across datasets under retention, not a larger effect than the baseline on every one of the seven datasets."
+    },
+    {
+      "question": "Can modulating task-relevant sparse features steer dense retrieval performance more effectively when features come from auxiliary document views than from a standard sparse autoencoder?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding similarity to learned auxiliary document views improve retrieval effectiveness of frozen dense retrievers?",
+      "status": "faithful"
+    }
+  ]
+}

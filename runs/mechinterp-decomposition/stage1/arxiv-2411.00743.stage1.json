@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2411.00743",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders miss rare, subdomain-specific concepts, and scaling their width to capture them is impractical, so more efficient methods for capturing tail concepts are needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does finetuning a general-purpose sparse autoencoder on retrieved subdomain data capture more rare, subdomain-specific concepts than a sparse autoencoder finetuned on general data, in a language model?",
+      "answer": "Yes. Finetuning on subdomain data selected by dense retrieval gave lower spliced-in perplexity at a given L0, and more tail tokens covered by features, than finetuning on general data. Dense retrieval beat BM25, and TracIn reranking added only a marginal gain. Tested on Gemma-2b for physics and toxicity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2b residual stream",
+        "physics (arXiv) and toxicity subdomains",
+        "in-distribution and out-of-distribution test sets"
+      ],
+      "evidence_anchor": "Sections 3.1.1-3.1.2; Figures 1, 2; Appendix C",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be made to capture rare concepts without scaling dictionary size?",
+        "How should training data for sparse autoencoders be selected?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does replacing a general sparse autoencoder with a subdomain-specialized one improve removal of spurious gender information from a Bias in Bios profession classifier using feature circuit editing?",
+      "answer": "Yes. Specialized autoencoders raised worst-group accuracy from 76.0 to 88.5 and profession accuracy by 1.7 points over general ones, with smaller gains after probe retraining. They also recovered most performance when the autoencoder was compressed to one-eighth width.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-70M classifier",
+        "Bias in Bios",
+        "gender as spurious feature"
+      ],
+      "evidence_anchor": "Section 3.1.3; Table 1",
+      "suggested_open_questions": [
+        "Can sparse autoencoders be used to control model behavior and remove spurious features?",
+        "Do sparse autoencoder features give practical downstream utility over baselines?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training sparse autoencoders with tilted empirical risk minimization (large tilt) improve recall of rare concepts and feature interpretability compared with standard empirical risk minimization?",
+      "answer": "Yes, at some cost to feature control. On TinyStories, large tilt lowered tail-token reconstruction error; on physics, it covered more tail tokens and raised interpretability F1 at comparable perplexity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TinyStories-1M general autoencoders",
+        "Gemma-2b physics and toxicity specialized autoencoders",
+        "automated interpretability scoring with Claude 3.5 Sonnet"
+      ],
+      "evidence_anchor": "Sections 3.2.1-3.2.3; Figures 3-8, 12-14",
+      "suggested_open_questions": [
+        "What training objectives help sparse autoencoders learn rare concepts?",
+        "How can the interpretability of sparse autoencoder features be improved and evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse autoencoders specialized to a subdomain be applied to targeted concept unlearning in foundation models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4 Conclusion and Future Work"
+    },
+    {
+      "question": "How sensitive are subdomain-specialized sparse autoencoders to the quality and choice of seed data, and can high-quality seed data be selected or generated automatically?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations: Dependence on Seed Data"
+    },
+    {
+      "question": "Can the computational cost of training sparse autoencoders with tilted empirical risk minimization be reduced?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations: Computational Efficiency of TERM"
+    },
+    {
+      "question": "Do subdomain-specialized sparse autoencoders remain effective across a broader range of tasks and datasets, such as AI safety, healthcare and fairness?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations: Generalizability Across Domains and Applications"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does finetuning a general-purpose sparse autoencoder on retrieved subdomain data capture more rare, subdomain-specific concepts than a sparse autoencoder finetuned on general data, in a language model?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does replacing a general sparse autoencoder with a subdomain-specialized one improve removal of spurious gender information from a Bias in Bios profession classifier using feature circuit editing?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does training sparse autoencoders with tilted empirical risk minimization (large tilt) improve recall of rare concepts and feature interpretability compared with standard empirical risk minimization?",
+      "status": "corrected",
+      "original_answer": "Yes, at the cost of feature control. On TinyStories and physics-finetuned autoencoders, large tilt lowered tail-token reconstruction error, covered more tail tokens and gave more broadly activating features. It raised automated interpretability F1 while keeping comparable perplexity at typical L0.",
+      "reason": "The answer attributes the tail-token reconstruction-error result to physics as well as TinyStories, but the paper reports that result only for TinyStories, and the physics results are tail-token coverage and F1."
+    }
+  ]
+}

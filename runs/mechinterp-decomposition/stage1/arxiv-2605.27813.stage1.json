@@ -1,0 +1,106 @@
+{
+  "paper_doi": "arXiv:2605.27813",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing sparse autoencoders for diffusion models treat timesteps separately or share a dictionary across time, so no single dictionary yields features that are whole trajectories across denoising time and also localized to the step where they act.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder trained on linearly residualized activation trajectories of a text-to-image diffusion model yield latents that each follow one feature across timesteps and act mainly at a single denoising transition?",
+      "answer": "Yes, on Stable Diffusion 1.5, 64% of the residualized autoencoder's latents place at least three fifths of their temporal profile on one transition, versus 4% for a raw concatenated autoencoder. It trades raw-activation fidelity (0.47 vs 0.58 explained variance) for transition-residual fidelity (0.31 vs 0.18).",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Stable Diffusion 1.5",
+        "mid-block cross-attention layer",
+        "matched sparsity",
+        "six subsampled timesteps"
+      ],
+      "evidence_anchor": "Sections 3.4, 4.2, 4.3; Figures 2-3",
+      "suggested_open_questions": [
+        "How can sparse autoencoders capture the temporal dynamics of diffusion model computation?",
+        "How should the reconstruction objective of a sparse autoencoder be chosen to make features interpretable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the timestep at which a prompt change was introduced during Stable Diffusion 1.5 generation be recovered from sparse autoencoder latent codes or from the temporal profiles of the few most-changed latents?",
+      "answer": "Partly. On Stable Diffusion 1.5, a linear classifier on the code difference recovers the switch step with accuracy 0.45 (chance 0.25), versus 0.31 for the raw concatenated version. Onset read from five latents' temporal profiles gives 0.60, versus 0.25.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Stable Diffusion 1.5",
+        "290 prompt pairs",
+        "four switch steps"
+      ],
+      "evidence_anchor": "Sections 4.4, 4.5; Figures 4-5",
+      "suggested_open_questions": [
+        "How can interpretability tools locate when in the generation process a feature or edit enters a diffusion model?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does a trajectory-level residualized sparse autoencoder compare with per-timestep, shared-dictionary and timestep-conditioned sparse autoencoders on localizing changes, following features across time, and steering?",
+      "answer": "Only the residualized autoencoder both spans all timesteps and follows features, though per-timestep autoencoders localize the switch best with all latents (0.63). On a Diffusion Transformer it beats a timestep-conditioned dictionary with all latents (0.80 vs 0.51), and steering differences lie within intervals.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Stable Diffusion 1.5",
+        "DiT-XL/2",
+        "matched sparsity",
+        "one layer per model"
+      ],
+      "evidence_anchor": "Sections 4.6, 4.7; Table 1",
+      "suggested_open_questions": [
+        "Which sparse autoencoder designs best capture time-varying features in diffusion models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What do features identified by temporal attribution mean, and what causal role do they play in diffusion generation?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Can sparse autoencoders using nonlinear dynamics between timesteps remove content that linear residualization leaves in the latents?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Limitations"
+    },
+    {
+      "question": "Do the findings hold for other layers, other sampling schedules, and multiple training runs per variant?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder trained on linearly residualized activation trajectories of a text-to-image diffusion model yield latents that each follow one feature across timesteps and act mainly at a single denoising transition?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the timestep at which a prompt change was introduced during Stable Diffusion 1.5 generation be recovered from sparse autoencoder latent codes or from the temporal profiles of the few most-changed latents?",
+      "status": "corrected",
+      "original_answer": "Yes. A linear classifier on the residualized autoencoder's code difference recovers the switch step with accuracy 0.45 (chance 0.25) versus 0.31 for the raw concatenated version. Reading onset from five latents' temporal profiles with no fitted parameters gives 0.60 versus 0.25.",
+      "reason": "The paper reports modest above-chance accuracy on one model, and the answer's unqualified 'Yes' omits this hedge."
+    },
+    {
+      "question": "How does a trajectory-level residualized sparse autoencoder compare with per-timestep, shared-dictionary and timestep-conditioned sparse autoencoders on localizing changes, following features across time, and steering?",
+      "status": "corrected",
+      "original_answer": "Of the designs compared, only the residualized autoencoder both spans all timesteps and localizes change well. Per-timestep autoencoders locate onset equally well with five latents but cannot follow features. On a Diffusion Transformer it beats a timestep-conditioned shared dictionary (0.80 vs 0.51 with all latents), and steering is comparable.",
+      "reason": "The answer omits that per-timestep SAEs locate the switch best with all latents and that the Diffusion Transformer gap is only with all latents, and it overstates steering as 'comparable' without the paper's interval caveat."
+    }
+  ]
+}

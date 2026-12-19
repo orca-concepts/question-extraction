@@ -1,0 +1,117 @@
+{
+  "paper_doi": "arXiv:2504.20938",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Attention heads in Transformers are often uninterpretable because multiple attention units are put in superposition across heads, so the paper aims to disentangle atomic attention units with a sparse replacement model.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse replacement of Transformer attention layers with many sparsely active, one-dimensional-output heads recover interpretable attention units, including known mechanisms such as induction and successor heads, in Pythia-160M and Llama-3.1-8B?",
+      "answer": "Yes. The trained sparse attention heads re-discover known behaviors (induction, name mover, successor, copy suppression, attention sink) in Pythia-160M, and in Llama-3.1-8B they reveal a family of arithmetic-specific heads and topic-specific long-range heads. Shared query/key weights were adopted as the default, since reducing query/key dimension degraded performance.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Pythia-160M",
+        "Llama-3.1-8B",
+        "attention layers",
+        "sparse dictionary learning"
+      ],
+      "evidence_anchor": "Sections 3, 5.1-5.3; Table 2; Figures 4-6",
+      "suggested_open_questions": [
+        "How can attention superposition be disentangled into interpretable units?",
+        "What attention-mediated computations do language models implement?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are sparse attention heads as interpretable as sparse autoencoder features trained on attention outputs, as judged by automated interpretability scoring in Pythia-160M?",
+      "answer": "Roughly comparable: across 24 layer-wise comparisons, sparse attention heads scored higher in 6, lower in 3 and tied in 15 at the 0.05 significance level. Scores for both methods decline in deeper layers.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "automated interpretability",
+        "same-size dictionaries"
+      ],
+      "evidence_anchor": "Section 4.3; Figure 3",
+      "suggested_open_questions": [
+        "How should interpretability of sparse dictionary learning methods be evaluated and compared?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do errors of a sparse attention replacement model correlate with errors of sparse autoencoders trained on the same attention layer?",
+      "answer": "Yes, a non-trivial correlation was found in average loss per layer, per-token loss on the same context, and error direction. This may suggest shared unexplained 'dark matter' across sparse dictionary learning methods.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "attention layers",
+        "sparse attention vs sparse autoencoders"
+      ],
+      "evidence_anchor": "Section 6 (Dark Matters); Appendix H",
+      "suggested_open_questions": [
+        "What is the unexplained residual (dark matter) in sparse dictionary learning, and can it be reduced?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the performance degradation from low-dimensional query/key circuits in sparse attention heads be overcome, allowing more independent heads with fewer residual features interacting through query/key?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Reducing QK Dimension and Unbinding QK circuits"
+    },
+    {
+      "question": "Why do both attention-output sparse autoencoders and sparse attention models contain a majority of inactive features or heads, unlike autoencoders on MLP outputs or the residual stream?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Inactive Attention SAE Features and Lorsa Heads"
+    },
+    {
+      "question": "Can a cross-layer variant of sparse attention decomposition capture inter-token feature interactions performed across more than one attention layer?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Cross Layer Attention Superposition"
+    },
+    {
+      "question": "Can systematic query/key/value composition between attention units across layers, such as in induction circuits, be identified using sparse attention heads?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Global Weights and Systematic Q/K/V Composition"
+    },
+    {
+      "question": "Can the unexplained error shared by sparse dictionary learning methods be reduced or understood?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Dark Matters"
+    },
+    {
+      "question": "Can sparse attention heads that share query/key weights be understood independently of each other?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Reducing QK Dimension and Unbinding QK circuits"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse replacement of Transformer attention layers with many sparsely active, one-dimensional-output heads recover interpretable attention units, including known mechanisms such as induction and successor heads, in Pythia-160M and Llama-3.1-8B?",
+      "status": "corrected",
+      "original_answer": "Yes. The trained sparse attention heads re-discover known behaviors (induction, name mover, successor, copy suppression, attention sink) in Pythia-160M, and in Llama-3.1-8B they reveal a family of arithmetic-specific heads and topic-specific long-range heads. Architectural choices such as shared query/key weights were needed to preserve performance.",
+      "reason": "The paper presents shared QK weights as a default design choice made because lower QK dimension caused performance drops and the scheme aids scalability, not as something strictly 'needed' to preserve performance."
+    },
+    {
+      "question": "Are sparse attention heads as interpretable as sparse autoencoder features trained on attention outputs, as judged by automated interpretability scoring in Pythia-160M?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do errors of a sparse attention replacement model correlate with errors of sparse autoencoders trained on the same attention layer?",
+      "status": "faithful"
+    }
+  ]
+}

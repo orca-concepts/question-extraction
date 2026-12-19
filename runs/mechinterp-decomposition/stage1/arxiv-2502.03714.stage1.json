@@ -1,0 +1,128 @@
+{
+  "paper_doi": "arXiv:2502.03714",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing methods find universal concepts across vision models only post-hoc, at high computational cost and without a shared space for translating between models, so the paper seeks a jointly learned, interpretable universal concept space.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a single sparse autoencoder be trained jointly on the activations of several pretrained vision models to give a shared dictionary that reconstructs each model and yields interpretable concepts?",
+      "answer": "A shared TopK sparse autoencoder trained on final-layer activations of DinoV2, SigLIP and ViT reconstructs activations across models (positive off-diagonal R²) and yields coherent concepts, from colors and textures to object parts and faces.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "DinoV2, SigLIP and ViT",
+        "final-layer activations",
+        "ImageNet"
+      ],
+      "evidence_anchor": "Sec. 3, Sec. 4.1, Sec. 4.2, Fig. 4, Fig. 5",
+      "suggested_open_questions": [
+        "How can concepts shared across different neural networks be discovered and aligned?",
+        "How can sparse autoencoders be scaled to multiple models at once?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How universal are the concepts learned by a joint sparse autoencoder across three vision models, and does a concept's universality relate to its importance for reconstruction?",
+      "answer": "Many concepts fire across all three models (bimodal firing entropy), and concept importance correlates with co-firing frequency (r=0.63 overall, rising to 0.89 for concepts with at least 1000 co-fires). DinoV2 co-fires less with the others than SigLIP and ViT do.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DinoV2, SigLIP and ViT",
+        "ImageNet validation patches"
+      ],
+      "evidence_anchor": "Sec. 4.3, Fig. 6",
+      "suggested_open_questions": [
+        "To what extent do different neural networks learn universal features?",
+        "Are the most important features universal across models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do concepts from jointly trained universal sparse autoencoders overlap with those from independently trained single-model sparse autoencoders on DinoV2, SigLIP and ViT?",
+      "answer": "Partially: about 23–38% of universal concepts match independent-SAE concepts (cosine similarity >0.5), highest for ViT and well above a random baseline. Universal training may also find concepts not found independently, and highly co-firing concepts match more often.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "DinoV2, SigLIP and ViT",
+        "dictionary size 6144"
+      ],
+      "evidence_anchor": "Sec. 4.4, Fig. 7",
+      "suggested_open_questions": [
+        "How do jointly trained and independently trained sparse autoencoder dictionaries differ?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can optimizing inputs to several vision models to maximize the same shared concept reveal how each model encodes that concept differently?",
+      "answer": "Coordinated activation maximization yields plausible per-model visualizations of shared concepts, exposing differences, e.g., DinoV2 shows larger-scale low-to-mid-level patterns and stronger 'curves' activation, and some models' 'brown grass' inputs include birds.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "DinoV2, SigLIP and ViT"
+      ],
+      "evidence_anchor": "Sec. 3.3, Sec. 4.5, Fig. 1, Fig. 8",
+      "suggested_open_questions": [
+        "How can differences in how models represent the same concept be visualized?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which concepts are unique to individual vision models such as DinoV2 and SigLIP, as found by low firing entropy in a shared concept space?",
+      "answer": "Concepts firing only for DinoV2 relate to perspective, depth cues, view invariance and low-level 3D geometry. SigLIP-specific concepts fire for both visual and textual elements. The authors link the DinoV2 concepts to its training regime and architecture.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DinoV2 and SigLIP",
+        "ImageNet"
+      ],
+      "evidence_anchor": "Sec. 4.6, Figs. 9-11, Appendix A.2-A.3",
+      "suggested_open_questions": [
+        "How do training objectives shape the features that vision models learn?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a single sparse autoencoder be trained jointly on the activations of several pretrained vision models to give a shared dictionary that reconstructs each model and yields interpretable concepts?",
+      "status": "faithful"
+    },
+    {
+      "question": "How universal are the concepts learned by a joint sparse autoencoder across three vision models, and does a concept's universality relate to its importance for reconstruction?",
+      "status": "corrected",
+      "original_answer": "Many concepts fire across all three models (bimodal firing entropy), and concept importance correlates with co-firing frequency (r=0.63 overall, 0.89 for frequently co-firing concepts). DinoV2 co-fires less with the others than SigLIP and ViT do.",
+      "reason": "The r=0.89 value applies only to the frequently co-firing subset (≥1000 co-fires), not to concepts in general."
+    },
+    {
+      "question": "Do concepts from jointly trained universal sparse autoencoders overlap with those from independently trained single-model sparse autoencoders on DinoV2, SigLIP and ViT?",
+      "status": "corrected",
+      "original_answer": "Partially: about 23–38% of universal concepts match independent-SAE concepts (cosine similarity >0.5), highest for ViT and well above a random baseline. Universal training also finds concepts not found independently, and highly co-firing concepts match more often.",
+      "reason": "The paper hedges that universal training 'may' discover concepts that do not emerge independently, which the answer states as certain."
+    },
+    {
+      "question": "Can optimizing inputs to several vision models to maximize the same shared concept reveal how each model encodes that concept differently?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which concepts are unique to individual vision models such as DinoV2 and SigLIP, as found by low firing entropy in a shared concept space?",
+      "status": "corrected",
+      "original_answer": "Concepts firing only for DinoV2 relate to perspective, depth cues, view invariance and low-level 3D geometry. SigLIP-specific concepts fire for both visual and textual elements. The authors link these to the models' training regimes.",
+      "reason": "The paper ties the training-regime explanation specifically to DinoV2; it does not make that link for SigLIP."
+    }
+  ]
+}

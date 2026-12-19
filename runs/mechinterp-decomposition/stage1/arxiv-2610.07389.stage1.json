@@ -1,0 +1,125 @@
+{
+  "paper_doi": "arXiv:2610.07389",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders struggle to recover overlapping or rarely active features because inference and dictionary learning are coupled, and the paper addresses both through one geometric framework.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can inference and dictionary learning in sparse autoencoders be unified as natural-gradient flows on one variational free energy, with closed-form dynamics and no backpropagation through inference?",
+      "answer": "Yes. For a Bernoulli-latent, linear-Gaussian-decoder, encoder-free model, closed-form inference and learning updates are derived, and a time-discretized algorithm is given. Dictionary learning then needs no backpropagation through the inference trajectory.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Bernoulli latents",
+        "factorized prior",
+        "linear Gaussian decoder"
+      ],
+      "evidence_anchor": "Section 3, Section 3.1, Appendix B",
+      "suggested_open_questions": [
+        "How can inference and dictionary learning in sparse autoencoders be improved by principled probabilistic methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does recurrent explaining-away inference recover overlapping features better than single-projection amortized encoders as superposition increases, in synthetic data with known features?",
+      "answer": "Proved that single-projection encoders cannot compute exact feature posteriors for generic overlapping atoms. On synthetic data the iterative model kept the highest dictionary recovery with no dead latents as superposition grew; removing lateral interactions reduced recovery as overlap increased.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic data with known ground-truth features",
+        "increasing superposition"
+      ],
+      "evidence_anchor": "Section 4.1, Proposition 4.1, Fig. 2, Fig. 3, Appendix C.2-C.3",
+      "suggested_open_questions": [
+        "How can sparse autoencoders disentangle features under superposition?",
+        "What are the limits of amortized inference in sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does Fisher-preconditioned (natural-gradient) dictionary learning improve learning and recovery of rarely active features compared with Euclidean updates in sparse coding?",
+      "answer": "Theory shows Euclidean learning rates scale with feature frequency, and matched Fisher preconditioning removes this under stated assumptions. On synthetic data, the model led baselines on dictionary recovery and rare-feature detection, and natural recipes beat Euclidean variants with fewer updates.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic benchmark with 16,384 features",
+        "frozen matched-moment theory"
+      ],
+      "evidence_anchor": "Section 4.2, Theorem 4.2, Fig. 4, Fig. 7, Appendix C.4-C.5",
+      "suggested_open_questions": [
+        "How can sparse autoencoders learn rare features?",
+        "How does feature frequency affect dictionary learning in sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does an iterative natural-gradient sparse autoencoder give better sparse-probing and feature-intervention scores than amortized SAEs on Gemma-2-2B layer-12 activations, and how does this change with dictionary width and training data?",
+      "answer": "It beat BatchTopK, Matryoshka BatchTopK and a mean-field baseline on single-feature probing and RAVEL disentanglement, improving with width up to 524k latents while the baselines largely plateaued. It matched Gemma Scope probing after about 6M tokens, versus 8B.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "16k-524k latent widths",
+        "50M-token budget"
+      ],
+      "evidence_anchor": "Section 5, Fig. 1, Tables 6 and 9",
+      "suggested_open_questions": [
+        "How does sparse autoencoder feature quality scale with dictionary width and training data?",
+        "How can sparse autoencoder features be evaluated for concept detection and intervention?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does adding pairwise interactions to a factorized variational family let sparse coding models capture dependencies between latent features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Can adding momentum to iterative inference speed up convergence in sparse autoencoders?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Can the computational cost of iterative inference and numerical decoder updates in sparse coding be reduced?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can inference and dictionary learning in sparse autoencoders be unified as natural-gradient flows on one variational free energy, with closed-form dynamics and no backpropagation through inference?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does recurrent explaining-away inference recover overlapping features better than single-projection amortized encoders as superposition increases, in synthetic data with known features?",
+      "status": "corrected",
+      "original_answer": "Proved that single-projection encoders cannot compute exact feature posteriors for generic overlapping atoms. On synthetic data the iterative model kept the highest dictionary recovery with no dead latents as superposition grew; removing lateral interactions lowered recovery.",
+      "reason": "The paper says removing lateral interactions reduces recovery specifically as feature overlap increases, and the answer drops that condition."
+    },
+    {
+      "question": "Does Fisher-preconditioned (natural-gradient) dictionary learning improve learning and recovery of rarely active features compared with Euclidean updates in sparse coding?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does an iterative natural-gradient sparse autoencoder give better sparse-probing and feature-intervention scores than amortized SAEs on Gemma-2-2B layer-12 activations, and how does this change with dictionary width and training data?",
+      "status": "corrected",
+      "original_answer": "It beat BatchTopK, Matryoshka BatchTopK and a mean-field baseline on single-feature probing and RAVEL disentanglement, improving with width up to 524k latents while baselines plateaued. It matched Gemma Scope probing after about 6M tokens, versus 8B.",
+      "reason": "The paper says the baselines 'largely plateau' and that they still gain about 0.6 points in single-feature accuracy, so 'plateaued' overstates the result."
+    }
+  ]
+}

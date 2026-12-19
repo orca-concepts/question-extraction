@@ -1,0 +1,110 @@
+{
+  "paper_doi": "arXiv:2502.00127",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder interpretability has focused on LLM embeddings, and it is unexplored whether it extracts mono-semantic features from non-textual embeddings such as speaker embeddings.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders trained on speaker embeddings from a telephony-adapted Titanet model extract mono-semantic latent features such as language and hold music that are not evident in the original embedding?",
+      "answer": "Yes, for Spanish-versus-English language (precision 99.2%, recall 95.5%) and hold music (precision 92.3%, recall 99.1%), both in one model with latent dimension 200 and K=20. Language recall varies with latent dimension and K; continuous attributes were not clearly found.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "speaker embeddings",
+        "Titanet",
+        "telephony customer-support calls",
+        "TopK sparse autoencoders"
+      ],
+      "evidence_anchor": "Section V-A, Figures 2-3; Section V-D",
+      "suggested_open_questions": [
+        "Do sparse autoencoder methods for interpretability extend to non-language model embeddings such as audio?",
+        "How can features in dense speaker embeddings be identified and interpreted?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a Spanish language latent feature in a sparse autoencoder on speaker embeddings split into separate male and female features as latent dimensionality grows?",
+      "answer": "Yes. The single Spanish latent splits into separate male and female Spanish latents at around 300 latent dimensions. The split occurs regardless of K, though the dimension at which it occurs varies and plateaus.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Titanet speaker embeddings",
+        "Spanish vs English",
+        "latent dimension 100-1,200",
+        "TopK 5-35"
+      ],
+      "evidence_anchor": "Section V-B, Figure 4",
+      "suggested_open_questions": [
+        "Do feature splitting phenomena in sparse autoencoders generalize beyond language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does manually activating or deactivating a sparse autoencoder latent for language or music shift reconstructed speaker embeddings toward the opposite class (feature steering)?",
+      "answer": "Yes. Deactivating the Spanish or music latent moved reconstructed embeddings from the original class's reference toward the other class, and activating it for the other class reversed the shift, in one model (latent dimension 200, K=20).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Titanet speaker embeddings",
+        "Spanish vs English",
+        "hold music vs voice",
+        "single SAE configuration"
+      ],
+      "evidence_anchor": "Section V-C, Figures 5-6, Tables III-IV",
+      "suggested_open_questions": [
+        "Can sparse autoencoder features be used to causally steer or manipulate model representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are mono-semantic features found by sparse autoencoders universal across different speaker embedding models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section V-D; Section VI"
+    },
+    {
+      "question": "Can sparse autoencoders applied to Whisper embeddings extract features capturing both linguistic and audio characteristics?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section VI"
+    },
+    {
+      "question": "How are continuous speaker attributes such as pitch, volume, prosody, speech rate and emotion encoded in the sparse autoencoder latent space of speaker embeddings?",
+      "kind": "explicit",
+      "evidence_anchor": "Section V-D"
+    },
+    {
+      "question": "Do sparse autoencoders on speaker embeddings with latent dimensions several orders of magnitude larger than the input behave differently?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section V-E"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders trained on speaker embeddings from a telephony-adapted Titanet model extract mono-semantic latent features such as language and hold music that are not evident in the original embedding?",
+      "status": "corrected",
+      "original_answer": "Yes, for Spanish-versus-English language (precision 99.2%, recall 95.5% in one model) and hold music (precision 92.3%, recall 99.1%). Results depend on latent dimension and TopK. Features are mostly binary ones; continuous attributes were not clearly found.",
+      "reason": "The music results come from the same single model (latent 200, K=20) as the language results, and the paper says music performance is largely uniform across SAEs, so the blanket claim that results depend on latent dimension and TopK overstates it."
+    },
+    {
+      "question": "Does a Spanish language latent feature in a sparse autoencoder on speaker embeddings split into separate male and female features as latent dimensionality grows?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does manually activating or deactivating a sparse autoencoder latent for language or music shift reconstructed speaker embeddings toward the opposite class (feature steering)?",
+      "status": "faithful"
+    }
+  ]
+}

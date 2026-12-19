@@ -1,0 +1,120 @@
+{
+  "paper_doi": "arXiv:2610.13997",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Concept representations in diffusion models drift across network depth and denoising time, yet existing sparse autoencoders give only per-block or per-timestep dictionaries, leaving no single feature dictionary for localization and intervention.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can one sparse autoencoder dictionary shared across several U-Net attention blocks and all denoising steps of SDXL reconstruct residual activations as well as separate per-block sparse autoencoders, at lower parameter cost?",
+      "answer": "A single shared sparse autoencoder over four attention blocks and 50 denoising steps reached an average fraction of variance unexplained of 0.400 versus 0.492 for block-wise SAEs, with 28.1M rather than 104.9M parameters. Localization was less stable across random seeds.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "SDXL 1.0",
+        "four U-Net attention blocks",
+        "50-step Euler sampler",
+        "compared with SDXL-Turbo block-wise SAEs"
+      ],
+      "evidence_anchor": "Sections 4.1-4.3; Tables 2-4",
+      "suggested_open_questions": [
+        "How can sparse dictionaries be made comparable across layers and time in diffusion models?",
+        "How can interpretability tools be made cheaper and more unified?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do a block-specific low-rank input adapter and a timestep conditioning module each contribute to a shared sparse autoencoder's dictionary quality and concept erasure in SDXL?",
+      "answer": "Removing the block adapter cut effective rank from 433 to 187 and, in one horse example, left the target recognizable. Removing temporal conditioning slightly lowered time-window stability (0.735 to 0.720) and, in that example, added a residual artifact.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "SDXL 1.0",
+        "ablation on shared sparse autoencoder",
+        "horse and train examples"
+      ],
+      "evidence_anchor": "Section 4.4; Table 5; Figure 6a",
+      "suggested_open_questions": [
+        "How can sparse dictionaries be made comparable across layers and time in diffusion models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can suppressing localized sparse autoencoder features during denoising erase object, nudity and style concepts from SDXL generations?",
+      "answer": "Nudity-positive generations fell from 139 to 1 on the detector-positive I2P subset, a lower rate than the published baselines on the I2P-142 subset. Most object concepts were erased, while styles were only attenuated and harder to localize.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SDXL 1.0",
+        "I2P nudity subset",
+        "16 object concepts",
+        "five styles"
+      ],
+      "evidence_anchor": "Section 4.5; Table 1; Figures 2, 7",
+      "suggested_open_questions": [
+        "How can interpretability-derived features be used to control model behavior?",
+        "How can unsafe concepts be removed from diffusion models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do concept-representative sparse features shift across U-Net blocks and denoising time in SDXL, and are features shared among related concepts?",
+      "answer": "Relative activation shares generally shifted from the earliest downsampling block toward middle and later blocks as denoising proceeded, with top-feature overlap decreasing. A feature shared across quadruped concepts means suppressing it can influence several of them.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SDXL 1.0",
+        "four attention blocks",
+        "object concepts"
+      ],
+      "evidence_anchor": "Section 4.5 (Concept Feature Sharing; Spatiotemporal Feature Succession); Figures 5, 6b, 8",
+      "suggested_open_questions": [
+        "How do internal concept representations evolve across depth and time in diffusion models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can a compact and precise set of sparse features be localized for distributed concepts such as global visual styles?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.5, Style Erasure"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can one sparse autoencoder dictionary shared across several U-Net attention blocks and all denoising steps of SDXL reconstruct residual activations as well as separate per-block sparse autoencoders, at lower parameter cost?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do a block-specific low-rank input adapter and a timestep conditioning module each contribute to a shared sparse autoencoder's dictionary quality and concept erasure in SDXL?",
+      "status": "corrected",
+      "original_answer": "Removing the block adapter cut the decoder's effective rank from 433 to 187 and left a horse recognizable after erasure. Removing temporal conditioning slightly lowered time-window stability (0.735 to 0.720) and introduced artifacts.",
+      "reason": "The recognizability and artifact effects come from a single horse example, and the answer omits that removing temporal conditioning suppressed the target more strongly."
+    },
+    {
+      "question": "Can suppressing localized sparse autoencoder features during denoising erase object, nudity and style concepts from SDXL generations?",
+      "status": "corrected",
+      "original_answer": "On the I2P detector-positive subset, NudeNet-positive generations fell from 139 to 1, below the baselines tested. Object concepts were mostly erased, while styles were only attenuated and more difficult to localize.",
+      "reason": "The 139-to-1 figure uses a different protocol from the I2P-142 baseline comparison in Table 1, and the answer does not say so."
+    },
+    {
+      "question": "How do concept-representative sparse features shift across U-Net blocks and denoising time in SDXL, and are features shared among related concepts?",
+      "status": "corrected",
+      "original_answer": "Concept activation shifted from the earliest downsampling block toward the middle and later blocks as denoising proceeded, with top-feature overlap decreasing over time. Some features were shared across related quadruped concepts, causing substitution and leakage during erasure.",
+      "reason": "The paper describes the block shift as a suggestion based on relative shares, and it says feature sharing can influence related concepts and cause leakage rather than establishing substitution as a direct effect."
+    }
+  ]
+}

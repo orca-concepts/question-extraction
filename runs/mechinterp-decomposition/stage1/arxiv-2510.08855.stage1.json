@@ -1,0 +1,90 @@
+{
+  "paper_doi": "arXiv:2510.08855",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder training suffers from feature absorption, where latents subsume related features, making model behaviors hard to identify and analyze consistently.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training sparse autoencoders with importance-based probabilistic temporal masking reduce feature absorption relative to TopK, JumpReLU and standard SAEs on Gemma-2-2B layer 12?",
+      "answer": "On one layer of Gemma-2-2B trained on 5M tokens, the masking approach had a mean absorption score of 0.0068, versus 0.1402 for TopK, 0.0114 for JumpReLU and 0.0161 for a standard SAE, with gains across token categories.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "dictionary size 16384",
+        "WikiText-103, 5M training tokens",
+        "first-letter absorption metric"
+      ],
+      "evidence_anchor": "Section 5.1; Table 1",
+      "suggested_open_questions": [
+        "How can feature absorption in sparse autoencoders be mitigated?",
+        "How can sparse autoencoder training yield stable, interpretable features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does temporal-masking SAE training preserve reconstruction quality and downstream sparse probing performance compared with TopK, JumpReLU and standard SAEs on Gemma-2-2B layer 12?",
+      "answer": "Reconstruction was better than TopK and JumpReLU but worse than the standard SAE, with L0 sparsity far less sparse than TopK. Sparse probing accuracy (0.716) matched JumpReLU and trailed TopK (0.770); single configuration only.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "single training run per method",
+        "35 binary probing tasks"
+      ],
+      "evidence_anchor": "Section 5.2; Table 1",
+      "suggested_open_questions": [
+        "What trade-offs exist between sparsity, reconstruction fidelity and interpretability in SAEs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is there a formal framework relating temporal training dynamics to feature stability in sparse autoencoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, future directions"
+    },
+    {
+      "question": "Does importance-tracking temporal masking for SAEs reduce feature absorption on models larger than Gemma-2-2B, and can its tracking be made cheaper?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, scaling behavior"
+    },
+    {
+      "question": "Does a wider range of hyperparameters improve the performance of temporal-masking SAEs?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6, hyperparameter optimization"
+    },
+    {
+      "question": "Can temporal feature statistics enable more precise knowledge editing in language models while preserving model capabilities?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, targeted interventions"
+    },
+    {
+      "question": "Can temporal importance tracking be extended across multiple layers to reveal hierarchical feature relationships?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, cross-layer integration"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training sparse autoencoders with importance-based probabilistic temporal masking reduce feature absorption relative to TopK, JumpReLU and standard SAEs on Gemma-2-2B layer 12?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does temporal-masking SAE training preserve reconstruction quality and downstream sparse probing performance compared with TopK, JumpReLU and standard SAEs on Gemma-2-2B layer 12?",
+      "status": "faithful"
+    }
+  ]
+}

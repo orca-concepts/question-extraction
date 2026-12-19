@@ -1,0 +1,110 @@
+{
+  "paper_doi": "arXiv:2507.22918",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether language models of different sizes converge on shared, universal internal features, which would enable transferable interpretability tools across models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoder features in Gemma-2-2B and Gemma-2-9B residual streams show aligned representations, and at which layers is similarity highest?",
+      "answer": "Aligned features show far higher SVCCA and RSA similarity than random pairings at nearly all layers. Similarity peaks in middle layers and is lower in early layers and the last layer of the larger model. Many-to-1 matching gives slightly lower scores.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Gemma-2-9B",
+        "residual-stream SAEs",
+        "SVCCA and RSA"
+      ],
+      "evidence_anchor": "Section 4.1, Figures 2-10",
+      "suggested_open_questions": [
+        "Do language models of different sizes learn universal features?",
+        "At which layers do different models represent concepts most similarly?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do semantically related concept subspaces, including overlapping and multi-token ones, align across Gemma-2-2B and Gemma-2-9B SAE features?",
+      "answer": "Sensible pairs such as nature and people aligned strongly, while country and people did not. Preliminary results for one multi-token subspace (emotions and time) showed high similarity in early and middle layers; only one was tested.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B",
+        "Gemma-2-9B",
+        "keyword-defined semantic subspaces",
+        "one multi-token subspace"
+      ],
+      "evidence_anchor": "Section 4.2, Tables 1-3, Appendices B-C",
+      "suggested_open_questions": [
+        "Do different language models encode semantic concepts in similar ways?",
+        "Do multi-token concepts have shared representations across models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the choice of feature-matching similarity measure (Pearson correlation, cosine similarity, Euclidean distance) change cross-model SAE feature alignment results?",
+      "answer": "Switching from Pearson correlation to cosine similarity or Euclidean distance produced no statistically significant change in the results, according to the authors. Details are not reported.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "Gemma-2-2B",
+        "Gemma-2-9B",
+        "SAE feature matching"
+      ],
+      "evidence_anchor": "Section 4.2, Distance metrics paragraph",
+      "suggested_open_questions": [
+        "How sensitive are cross-model similarity findings to the choice of metric?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does SAE feature universality hold across a wider range of architectures, parameter counts, tokenizers and layer comparisons?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "Does feature universality hold across a larger and more diverse set of semantic subspaces, including multiple multi-token subspaces?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "What internal representations are revealed by training SAEs on multiple model layers rather than a single layer?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 1, future research paragraph"
+    },
+    {
+      "question": "How universal are the features of SAEs trained on MLP layers across models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 1, future research paragraph"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoder features in Gemma-2-2B and Gemma-2-9B residual streams show aligned representations, and at which layers is similarity highest?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do semantically related concept subspaces, including overlapping and multi-token ones, align across Gemma-2-2B and Gemma-2-9B SAE features?",
+      "status": "corrected",
+      "original_answer": "Sensible concept pairs (e.g. nature and people) aligned strongly, while an incongruous pair (country and people) did not. A single multi-token subspace (emotions and time) aligned in early and middle layers; only one subspace was tested.",
+      "reason": "The answer drops the paper's hedges: the multi-token result is explicitly preliminary, and the paper says models only 'sometimes' encode multi-token concepts."
+    },
+    {
+      "question": "Does the choice of feature-matching similarity measure (Pearson correlation, cosine similarity, Euclidean distance) change cross-model SAE feature alignment results?",
+      "status": "faithful"
+    }
+  ]
+}

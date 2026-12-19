@@ -1,0 +1,121 @@
+{
+  "paper_doi": "arXiv:2602.12026",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The computational circuits underlying protein language model predictions remain poorly understood, and sparse autoencoders capture only per-layer representations rather than cross-layer computation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can cross-layer transcoders serve as a replacement model for ESM2 that recovers its performance on protein family classification and function prediction, and does it beat per-layer transcoders?",
+      "answer": "On ESM2-8M, cross-layer transcoders recovered about 89% (family) and 82% (function) of original performance, and compact circuits under 1% of latents recovered 79% and 76%, outperforming per-layer transcoders. Results were similar on ESM2-35M.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ESM2-8M",
+        "ESM2-35M",
+        "Swiss-Prot family classification",
+        "12 ProteinGym DMS assays"
+      ],
+      "evidence_anchor": "Section 3.1, Fig. 1c-d, Appendix G",
+      "suggested_open_questions": [
+        "How can the computational circuits of protein language models be faithfully recovered?",
+        "How can interpretability methods capture cross-layer computation in neural networks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does clamping latents in discovered function circuits of ESM2 steer generation toward higher-fitness protein variants than per-layer transcoder circuits, contrastive activation addition, or random mutations?",
+      "answer": "On seven deep mutational scanning assays with variants up to five mutations from wildtype, circuit steering beat contrastive activation addition and random mutations on all metrics. Cross-layer circuits outperformed per-layer transcoder circuits in 71% of cases.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ESM2-8M",
+        "7 ProteinGym DMS assays",
+        "variants within five mutations of wildtype"
+      ],
+      "evidence_anchor": "Section 3.2, Table 1",
+      "suggested_open_questions": [
+        "How can interpretability-based steering be used for protein design?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do circuits traced in ESM2 with cross-layer transcoders correspond to known structural and functional protein motifs such as kinase catalytic sites, NADP+ binding and GB1 stability?",
+      "answer": "Case studies of kinase, NADP+ binding and GB1 circuits showed latents matching known motifs, with earlier layers detecting residues feeding later motif detectors. Mutant analysis showed circuit changes consistent with high- and low-fitness variants; analysis was qualitative and manual.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ESM2-8M",
+        "three case studies",
+        "qualitative manual annotation"
+      ],
+      "evidence_anchor": "Section 3.3, Figs. 3-4",
+      "suggested_open_questions": [
+        "Do protein language models learn biologically meaningful motifs and mechanisms?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can windowed cross-layer transcoders that connect only a local window of preceding layers reduce compute for larger protein language models while retaining most circuit performance?",
+      "answer": "On ESM2-35M, windowed transcoders cut parameters by 40% and sped training 1.75x, capturing 82% of model performance on family tasks versus 85% for full cross-layer and 68% for per-layer transcoders.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ESM2-35M",
+        "protein family classification"
+      ],
+      "evidence_anchor": "Discussion (Scaling ProtoMech), Appendix G.3, Table 10",
+      "suggested_open_questions": [
+        "How can transcoder-based interpretability be scaled to larger models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can cross-layer transcoder circuit tracing be extended to autoregressive protein language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Discussion, Extending to Other pLM Architectures"
+    },
+    {
+      "question": "Can cross-layer transcoders be applied to diffusion-based protein language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Discussion, Extending to Other pLM Architectures"
+    },
+    {
+      "question": "Can automated annotation pipelines label circuits in protein language models without relying on manual interpretation and existing biological annotations?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can cross-layer transcoders serve as a replacement model for ESM2 that recovers its performance on protein family classification and function prediction, and does it beat per-layer transcoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does clamping latents in discovered function circuits of ESM2 steer generation toward higher-fitness protein variants than per-layer transcoder circuits, contrastive activation addition, or random mutations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do circuits traced in ESM2 with cross-layer transcoders correspond to known structural and functional protein motifs such as kinase catalytic sites, NADP+ binding and GB1 stability?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can windowed cross-layer transcoders that connect only a local window of preceding layers reduce compute for larger protein language models while retaining most circuit performance?",
+      "status": "faithful"
+    }
+  ]
+}

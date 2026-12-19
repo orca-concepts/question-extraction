@@ -1,0 +1,90 @@
+{
+  "paper_doi": "arXiv:2606.29888",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders on vision-language embeddings implicitly assume corresponding image and text features share directions, an untested assumption that leaves the modality split poorly explained and poorly addressed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do semantically corresponding image and text features, estimated by sparse autoencoders on vision-language model embeddings, share the same direction in the joint embedding space?",
+      "answer": "No. Across four vision-language models (CLIP, MetaCLIP, OpenCLIP, SigLIP2) on MS-COCO, cosine distances between corresponding features stay centered at positive values even for highly coactivating pairs. For human-annotated object categories the mean distance is about 0.51.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP, MetaCLIP, OpenCLIP, SigLIP2",
+        "MS-COCO",
+        "decoder columns as feature direction estimates"
+      ],
+      "evidence_anchor": "Section 4, Figure 2, Appendices D.1 and E.1-E.3",
+      "suggested_open_questions": [
+        "How are concepts represented across modalities in joint vision-language embedding spaces?",
+        "Do sparse autoencoder features reflect the true feature geometry of multimodal representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can differences in feature directions across modalities explain the modality split in shared sparse autoencoders, and why alignment losses reduce it only at the cost of reconstruction?",
+      "answer": "In the high-sparsity limit, reconstruction alone assigns differently directed features to separate latents, and limited capacity can collapse distinct directions. For two alignment losses, weights above a critical value merge directions into one latent and raise reconstruction error. Synthetic experiments agree.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse autoencoders with Top-K activation",
+        "synthetic embeddings with known features",
+        "single-concept analysis for alignment losses"
+      ],
+      "evidence_anchor": "Section 5, Corollary 1, Theorem 1, Propositions 1-2, Appendix C, Section 7.1",
+      "suggested_open_questions": [
+        "Why do sparse autoencoders trained on multimodal embeddings split the same concept across latents by modality?",
+        "What limits the faithfulness of sparse autoencoder features in joint embedding spaces?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training separate sparse autoencoders per modality and aligning their latents post hoc improve reconstruction, cross-modal retrieval and concept-conditioned retrieval over shared sparse autoencoders with alignment losses?",
+      "answer": "On CLIP ViT-B/32 embeddings trained on CC-3M, it gives the lowest reconstruction error and the strongest MS-COCO retrieval, with competitive ImageNet zero-shot accuracy. Concept-steered image retrieval also improves.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/32",
+        "CC-3M training data",
+        "MS-COCO and ImageNet1K evaluation",
+        "matched parameter budget"
+      ],
+      "evidence_anchor": "Section 6, Section 7.2, Table 1, Figure 6, Figures 4-5",
+      "suggested_open_questions": [
+        "How can sparse autoencoders produce aligned, interpretable features across modalities without losing reconstruction fidelity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Do semantically corresponding image and text features, estimated by sparse autoencoders on vision-language model embeddings, share the same direction in the joint embedding space?",
+      "status": "corrected",
+      "original_answer": "No. Across four CLIP-family models on MS-COCO, cosine distances between corresponding features stay centered at positive values even for highly coactivating pairs. For human-annotated object categories the mean distance is about 0.51.",
+      "reason": "The paper's four models include SigLIP2, which is not a CLIP-family model, so the family label should be replaced with the model list."
+    },
+    {
+      "question": "Can differences in feature directions across modalities explain the modality split in shared sparse autoencoders, and why alignment losses reduce it only at the cost of reconstruction?",
+      "status": "corrected",
+      "original_answer": "Theory shows reconstruction alone assigns differently directed features to separate latents, and limited capacity collapses distinct directions. For two alignment losses, large weights merge directions into one latent and raise reconstruction error. Synthetic experiments agree.",
+      "reason": "The theoretical results hold only as the sparsity parameter approaches 1, and the paper says limited capacity alone is not a reliable fix, so the answer needs these hedges."
+    },
+    {
+      "question": "Does training separate sparse autoencoders per modality and aligning their latents post hoc improve reconstruction, cross-modal retrieval and concept-conditioned retrieval over shared sparse autoencoders with alignment losses?",
+      "status": "faithful"
+    }
+  ]
+}

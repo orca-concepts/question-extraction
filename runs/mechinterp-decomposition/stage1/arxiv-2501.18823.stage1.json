@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2501.18823",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders compress activations rather than model the functional behavior of network components, so the paper asks whether transcoders, which approximate a component's input-output function, give more interpretable features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are the latents of transcoders trained on MLP layers more interpretable, at comparable sparsity and dictionary size, than those of sparse autoencoders trained on MLP outputs, as scored by automated interpretability?",
+      "answer": "Yes. On Pythia 160M, transcoders and skip transcoders scored higher on fuzzing, detection and simulation than sparse autoencoders, with narrower score distributions and explanations that stay accurate at lower activation quantiles. Skip transcoders also scored higher on Pythia 410M, Llama 3.2 1B and Gemma 2 2B.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "MLP layers",
+        "Pythia 160M/410M, Llama 3.2 1B, Gemma 2 2B",
+        "TopK sparse coders",
+        "LLM-based automated interpretability scoring"
+      ],
+      "evidence_anchor": "Section 3, Figures 1-2, Table 1",
+      "suggested_open_questions": [
+        "Which sparse dictionary learning architectures give the most interpretable features?",
+        "How should interpretability of sparse features be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding an affine skip connection to a TopK transcoder lower reconstruction loss without reducing latent interpretability, when trained on MLP layers of language models?",
+      "answer": "Yes, on Pythia 160M at k=32 and 64, skip transcoders had lower cross-entropy loss increase than transcoders and SAEs, with equal or higher interpretability. Other models were compared only against SAEs.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Pythia 160M/410M, Llama 3.2 1B, Gemma 2 2B",
+        "k of 32, 64, 128",
+        "dictionaries of 32k to 131k latents"
+      ],
+      "evidence_anchor": "Section 2, Section 3, Figure 1, Table 1",
+      "suggested_open_questions": [
+        "How can sparse coding architectures reduce reconstruction error without losing interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do skip transcoders match sparse autoencoders on SAEBench sparse probing and feature absorption for language model MLP layers?",
+      "answer": "Sparse probing performance was similar, with skip transcoders slightly ahead at later layers. Feature absorption was similar across sparse coders, though the results were noisy.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "SAEBench",
+        "Pythia models",
+        "sparse probing and letter-feature absorption"
+      ],
+      "evidence_anchor": "Section 3, Appendix A and B",
+      "suggested_open_questions": [
+        "How do sparse coding methods compare on standardized downstream benchmarks?",
+        "How can feature absorption in sparse dictionaries be reduced?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What role does the skip connection play in a transcoder, compared with a learned or analytically derived affine approximation of the MLP component?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Section 2"
+    },
+    {
+      "question": "Do transcoders with skip connections give better circuit reconstruction than ordinary transcoders, given their lower reconstruction error?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Can transcoder features be used for steering, given that unlearning and concept erasure benchmarks require latents containing all residual stream information?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Can approaches such as nested-dictionary (Matryoshka) sparse autoencoders reduce feature absorption in transcoders and skip transcoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are the latents of transcoders trained on MLP layers more interpretable, at comparable sparsity and dictionary size, than those of sparse autoencoders trained on MLP outputs, as scored by automated interpretability?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding an affine skip connection to a TopK transcoder lower reconstruction loss without reducing latent interpretability, when trained on MLP layers of language models?",
+      "status": "corrected",
+      "original_answer": "Yes. Skip transcoders had lower cross-entropy loss increase when patched into the model than transcoders and sparse autoencoders, with interpretability scores equal or higher. This held across the sparsity levels, dictionary sizes and models tested.",
+      "reason": "The transcoder comparison exists only for Pythia 160M, and the table reports only k=32 and 64 there, so the answer's claim of holding across all sparsity levels, sizes and models overgeneralizes."
+    },
+    {
+      "question": "Do skip transcoders match sparse autoencoders on SAEBench sparse probing and feature absorption for language model MLP layers?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "paper_doi": "arXiv:2609.36294",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing structured sparse autoencoders restrict features to single-parent trees, while post-hoc graphs allow multiple parents but neither guide feature learning nor reliably recover relations between features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoder training recover feature parent–child graphs allowing zero, one or multiple parents more reliably than single-parent tree SAEs and post-hoc graph baselines, in a toy model and LLM activations?",
+      "answer": "In a toy model with known structure, the method recovered all 24 parent sets and rejected all 32 hard negatives. On Gemma-2-2B layer-13 activations it led baselines on held-out predictive, non-redundancy and blinded semantic validity at comparable reconstruction quality.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy model with ground-truth structure",
+        "Gemma-2-2B layer 13",
+        "MiniPile"
+      ],
+      "evidence_anchor": "Sections 4.2 and 4.3, Table 1 panels A-D, Figures 2-3 case study",
+      "suggested_open_questions": [
+        "How can relations among SAE features be recovered reliably beyond single-parent trees?",
+        "How can the structure of feature organization in LLM activations be identified?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do SAE features trained with a recovered feature-graph signal give stronger feature addition and ablation causal effects than conventionally trained SAE features on first-letter concepts in Gemma-2-2B?",
+      "answer": "On average, leading features from the structure-guided method had larger ablation (3.23 to 3.91 logits) and addition (4.22 to 4.79 logits) effects than Vanilla SAE features, improving addition for 24 of 26 concepts, with gains concentrated in the top-1 feature.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "26 first-letter concepts",
+        "416 held-out prompts"
+      ],
+      "evidence_anchor": "Section 4.4, Figure 4",
+      "suggested_open_questions": [
+        "How can SAE features be made more useful for causal intervention on model behavior?",
+        "Do SAE features support reliable causal control beyond reconstruction quality?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does realigning parent-related content between child and parent SAE features, using a learned feature graph, reduce feature absorption without hurting reconstruction?",
+      "answer": "On a fixed trained SAE, one realignment update using the induced graph lowered absorption fraction from 42.08% to 28.11% and full absorption from 38.92% to 27.56%, with negligible change in explained variance and L0.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SAEBench feature absorption protocol",
+        "fixed trained SAE",
+        "Gemma-2-2B"
+      ],
+      "evidence_anchor": "Section 4.5, Appendix D.5",
+      "suggested_open_questions": [
+        "How can feature absorption in SAEs be mitigated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can SAE features' causal intervention capability be enhanced beyond what reconstruction quality provides?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.4, closing paragraph"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoder training recover feature parent–child graphs allowing zero, one or multiple parents more reliably than single-parent tree SAEs and post-hoc graph baselines, in a toy model and LLM activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do SAE features trained with a recovered feature-graph signal give stronger feature addition and ablation causal effects than conventionally trained SAE features on first-letter concepts in Gemma-2-2B?",
+      "status": "corrected",
+      "original_answer": "Leading features had larger mean ablation (3.23 to 3.91 logits) and addition (4.22 to 4.79 logits) effects than conventional SAE features, with gains concentrated in the top-1 feature. Evidence covers 26 first-letter concepts on 416 prompts.",
+      "reason": "The paper reports these as mean effects and per-concept consistency counts (addition 24/26, ablation 21/26), not uniform gains, and the answer drops that hedge and uses the paper's coined method name."
+    },
+    {
+      "question": "Does realigning parent-related content between child and parent SAE features, using a learned feature graph, reduce feature absorption without hurting reconstruction?",
+      "status": "faithful"
+    }
+  ]
+}

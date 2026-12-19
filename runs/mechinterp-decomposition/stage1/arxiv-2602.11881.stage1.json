@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2602.11881",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "SAE features are usually identified in isolation, so the hierarchical structure among them (hinted at by feature splitting) is not captured, and flat dictionaries are hard to navigate.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can parent-child feature hierarchies be learned jointly with sparse autoencoders on LLM residual activations, recovering more consistent hierarchies than post-hoc matching of independently trained SAEs?",
+      "answer": "Joint training with a parent-child constraint loss and random feature perturbation gave hierarchies with better parent-child alignment, co-activation and LLM-judged semantic validity than post-hoc assignment. Tested mainly on Gemma-2-2B layer 13, with similar results reported across other layers and sparsity levels.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B residual stream, layer 13",
+        "dictionary sizes 2048 to 16384",
+        "mini-PILE"
+      ],
+      "evidence_anchor": "Sections 3, 4.1-4.3, 4.5; Figures 1-4",
+      "suggested_open_questions": [
+        "How can the hierarchical organization of features in LLM representations be discovered and made interpretable?",
+        "How can SAE features be organized into structured, multi-scale groupings?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training sparse autoencoders with hierarchical constraints preserve reconstruction fidelity and standard SAE benchmark performance compared with independently trained SAEs?",
+      "answer": "Variance explained, sparsity and most SAEBench metrics were comparable to baseline SAEs across dictionary sizes. Feature absorption scores were notably better, especially at larger dictionary sizes.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 13",
+        "dictionary sizes 2048 to 16384",
+        "L0 of about 50"
+      ],
+      "evidence_anchor": "Section 4.4; Table 1",
+      "suggested_open_questions": [
+        "How can SAE architectures reduce feature absorption and splitting while remaining faithful and interpretable?",
+        "How should SAE quality be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do activations triggering sibling features in a learned SAE feature hierarchy cluster together in low-dimensional projections more than those of unrelated features?",
+      "answer": "UMAP projections showed activations for sibling features clustering more closely than those of unrelated features, shown qualitatively on a few examples. This suggests the hierarchy is reflected in the geometry of LLM activations.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B layer 13",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Section 4.6; Figure 5; Appendix G",
+      "suggested_open_questions": [
+        "What geometric structure do concept representations have in LLM activation space?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are SAE features with multiple children in a learned feature hierarchy more interpretable than features with a single child?",
+      "answer": "Root features with multiple children scored slightly higher on automated interpretability than single-child roots, about 2.49% on average. The authors describe this as preliminary evidence.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B layer 13",
+        "root features"
+      ],
+      "evidence_anchor": "Section 4.6; Figure 11 in Appendix G",
+      "suggested_open_questions": [
+        "How can the quality or semantic clarity of individual SAE features be assessed?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can more flexible hierarchy structures, with variable depth, capture varying levels of semantic abstraction in LLM features better than a fixed number of levels?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, limitations"
+    },
+    {
+      "question": "Do remaining parent-child misalignments in SAE feature hierarchies reflect methodological limits or genuinely non-hierarchical structure in some LLM activations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, limitations"
+    },
+    {
+      "question": "What scaling laws govern hierarchical feature discovery with sparse autoencoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Can feature hierarchies enable multi-scale model steering and safety auditing at chosen levels of semantic granularity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can parent-child feature hierarchies be learned jointly with sparse autoencoders on LLM residual activations, recovering more consistent hierarchies than post-hoc matching of independently trained SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does training sparse autoencoders with hierarchical constraints preserve reconstruction fidelity and standard SAE benchmark performance compared with independently trained SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do activations triggering sibling features in a learned SAE feature hierarchy cluster together in low-dimensional projections more than those of unrelated features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are SAE features with multiple children in a learned feature hierarchy more interpretable than features with a single child?",
+      "status": "corrected",
+      "original_answer": "Root features with multiple children had an automated interpretability score about 2.49% higher on average than single-child roots. The authors call this preliminary evidence.",
+      "reason": "The answer drops the paper's hedge 'slightly' and its 'often' framing, and it is about root features only, which the answer should make explicit."
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "paper_doi": "arXiv:2605.17493",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Deep learning weather models are opaque, and standard sparse autoencoders assume linear feature superposition, which may be ill-suited to nonlinear atmospheric dynamics, limiting mechanistic interpretability of their internal representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a sparse autoencoder with learnable per-feature B-spline activations learn a larger, less redundant feature dictionary than a ReLU sparse autoencoder on a transformer weather model's residual stream?",
+      "answer": "On one layer of one weather transformer, the B-spline version had 975 alive features versus 566 for the ReLU baseline, 20% lower redundancy, and slightly lower explained variance (84.2% vs 86.6%) at lower mean L1 norm.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "weather transformer residual stream, layer 5",
+        "ERA5 reanalysis",
+        "single model",
+        "one dictionary size (1,024)"
+      ],
+      "evidence_anchor": "Sections 5.2 and 5.6; Table 1; Figures 2, 3, 8",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be improved to better capture nonlinear features?",
+        "How can interpretability methods be adapted to scientific foundation models such as weather models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can unsupervised sparse autoencoder features in a deep learning weather model correspond to physical climate events such as European heatwaves and typhoons, and does nonlinear activation improve their localisation?",
+      "answer": "A feature matching the 2019 European heatwave was found by KAN-SAE, whereas the linear baseline's best match was displaced by 51 degrees. For Typhoon Mangkhut both models localised well, with the nonlinear one more concentrated.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "2019 European heatwave",
+        "Typhoon Mangkhut 2018",
+        "one layer of one model"
+      ],
+      "evidence_anchor": "Section 5.3; Figures 4, 5",
+      "suggested_open_questions": [
+        "Do AI weather models learn physically meaningful internal concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding a heatwave-associated sparse autoencoder feature direction to a weather transformer's residual stream causally change its forecast temperature over Europe?",
+      "answer": "Steering raised the 24-hour forecast temperature over western Europe, with a near-linear dose-response (r² above 0.99), localised hotspots above 3 K, and parallel geopotential and pressure changes. Tested on five heatwave days with one feature.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "one feature",
+        "25–29 June 2019",
+        "24-hour forecast",
+        "layer 5 steering"
+      ],
+      "evidence_anchor": "Section 5.4; Figure 6",
+      "suggested_open_questions": [
+        "How can features found by sparse autoencoders be validated causally?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder features at an early layer of a weather transformer be linked to a later-layer heatwave feature to reveal an interpretable circuit?",
+      "answer": "Two early-layer features correlated strongly with the heatwave feature: one excitatory (r=0.90) and one inhibitory (r=-0.897), suggesting a push–pull pathway. Evidence is correlational, from one feature.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "layer 0 to layer 5",
+        "one heatwave feature",
+        "correlation-based"
+      ],
+      "evidence_anchor": "Section 5.5; Figure 7",
+      "suggested_open_questions": [
+        "How can circuits be traced through sparse autoencoder features across layers?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do sparse autoencoders with learned nonlinear activations yield comparable benefits on other layers, other weather models and other climate phenomena?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Conclusion"
+    },
+    {
+      "question": "What principled criterion should determine the threshold for counting a feature as alive in a sparse autoencoder with spline activations?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6, Conclusion"
+    },
+    {
+      "question": "Do discovered sparse autoencoder features and circuits transfer across different weather model architectures?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a sparse autoencoder with learnable per-feature B-spline activations learn a larger, less redundant feature dictionary than a ReLU sparse autoencoder on a transformer weather model's residual stream?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can unsupervised sparse autoencoder features in a deep learning weather model correspond to physical climate events such as European heatwaves and typhoons, and does nonlinear activation improve their localisation?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding a heatwave-associated sparse autoencoder feature direction to a weather transformer's residual stream causally change its forecast temperature over Europe?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder features at an early layer of a weather transformer be linked to a later-layer heatwave feature to reveal an interpretable circuit?",
+      "status": "faithful"
+    }
+  ]
+}

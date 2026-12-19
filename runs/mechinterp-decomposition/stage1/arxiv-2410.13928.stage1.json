@@ -1,0 +1,150 @@
+{
+  "paper_doi": "arXiv:2410.13928",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders produce millions of features that cannot be interpreted manually, so scalable automated methods are needed to generate and evaluate natural language interpretations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can an open-source LLM-based pipeline generate natural language interpretations for millions of sparse autoencoder features at low cost across different models, layers and architectures?",
+      "answer": "Yes. Using Llama 3.1 70b Instruct as explainer, the pipeline interprets SAE features of Gemma 2 9b and Llama 3.1 8b at roughly $200 per million features. Features active over long contexts are expected to be poorly captured.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "SAEs on Gemma 2 9b and Llama 3.1 8b",
+        "Llama 3.1 70b Instruct explainer",
+        "32-token contexts"
+      ],
+      "evidence_anchor": "Sections 3.1-3.2, Figure 1, Data and Code Availability",
+      "suggested_open_questions": [
+        "How can the interpretation of SAE features be automated at scale?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can cheaper scoring methods (detection, fuzzing, surprisal, embedding) replace simulation scoring to evaluate SAE feature interpretations, and how do they agree with simulation and human ratings?",
+      "answer": "Detection and fuzzing are at least 5x cheaper than all-at-once simulation, which needs token log-probabilities; embedding is cheaper still. Fuzzing correlates most with simulation and humans (Spearman 0.69); surprisal and embedding correlate weakly with humans (about 0.3).",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma 2 9b SAE features",
+        "800 explanations",
+        "81 human-scored interpretations"
+      ],
+      "evidence_anchor": "Sections 3.3, 4.1, Table 1, Appendix D.6",
+      "suggested_open_questions": [
+        "How can the quality of feature interpretations be evaluated reliably and cheaply?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can intervening on an SAE feature and interpreting the effect on model output explain features that context-based interpretations fail to explain?",
+      "answer": "Intervention scores of trained SAE features exceed those of random features. Features with low context-based scores tend only slightly to have higher intervention scores, suggesting some are better explained by their output effects.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 9b layer 32 SAE with 131k features"
+      ],
+      "evidence_anchor": "Sections 3.2.1, 3.3.5, 4.1.1, Figure 3",
+      "suggested_open_questions": [
+        "Can causal effects of features be used to explain features that input-based interpretations miss?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do example-selection choices and explainer settings affect the quality of automatically generated SAE feature interpretations?",
+      "answer": "Top-activating examples give specific interpretations that generalize poorly across the activation distribution, while sampling across it gives broader ones, sometimes too broad. More examples help slightly; chain-of-thought and dataset choice matter little; a larger explainer helps only marginally.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "500+ feature testbed",
+        "Llama 3.1 70b and Claude Sonnet 3.5 explainers"
+      ],
+      "evidence_anchor": "Sections 3.2, 4.2, Figure 2, Tables A3-A9",
+      "suggested_open_questions": [
+        "How should prompts and examples be designed to produce better feature interpretations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do SAE size, location and layer depth affect the automatically scored interpretability of SAE features compared with neurons?",
+      "answer": "SAEs with more features score higher and significantly exceed neurons, even sparsified ones. Residual stream SAEs score slightly above MLP-output SAEs, and early layers score lower while scores stay roughly constant after the first few layers.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 9b and Llama 3.1 8b SAEs",
+        "residual stream and MLP outputs"
+      ],
+      "evidence_anchor": "Section 4.2, Table A10, Figure A5",
+      "suggested_open_questions": [
+        "How does SAE architecture affect feature interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can features that activate over long-range contexts be explained automatically?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.2"
+    },
+    {
+      "question": "Can interpretation length be incorporated into scoring metrics for feature interpretations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "How should non-activating examples be selected to improve evaluation of feature interpretations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Would better automatically generated interpretations improve model steering, concept localization and editing?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can an open-source LLM-based pipeline generate natural language interpretations for millions of sparse autoencoder features at low cost across different models, layers and architectures?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can cheaper scoring methods (detection, fuzzing, surprisal, embedding) replace simulation scoring to evaluate SAE feature interpretations, and how do they agree with simulation and human ratings?",
+      "status": "corrected",
+      "original_answer": "Detection and fuzzing are at least 5x cheaper than simulation and embedding is cheaper still. Fuzzing correlates most with simulation and human scores (Spearman 0.69), while surprisal and embedding correlate weakly with humans (about 0.3).",
+      "reason": "The 5x cost advantage holds only against the all-at-once simulation method, which requires log-probabilities, and the 0.69 figure is the human correlation."
+    },
+    {
+      "question": "Can intervening on an SAE feature and interpreting the effect on model output explain features that context-based interpretations fail to explain?",
+      "status": "corrected",
+      "original_answer": "Intervention scores of trained SAE features exceed those of random features and random interpretations. Features with low context-based scores tend to have higher intervention scores, suggesting many are better explained by their output effects.",
+      "reason": "The paper reports only a slight negative correlation on average, not a general tendency, and says 'many' rather than all such features are interpretable via their effects."
+    },
+    {
+      "question": "How do example-selection choices and explainer settings affect the quality of automatically generated SAE feature interpretations?",
+      "status": "corrected",
+      "original_answer": "Interpretations from top-activating examples are specific but generalize poorly across the activation distribution, while sampling across the distribution gives broader ones. More examples help slightly; chain-of-thought and dataset choice matter little; a larger explainer helps modestly.",
+      "reason": "The paper says a larger explainer gives only modest gains, with Claude Sonnet 3.5 not much higher than Llama 70b, and notes that broad sampling can be too broad."
+    },
+    {
+      "question": "How do SAE size, location and layer depth affect the automatically scored interpretability of SAE features compared with neurons?",
+      "status": "corrected",
+      "original_answer": "SAEs with more features score higher and far exceed neurons, even sparsified ones. Residual stream SAEs score slightly above MLP-output SAEs, and early layers score lower while scores stay roughly constant deeper.",
+      "reason": "The paper reports a significant advantage over neurons, not a 'far' one, and the depth plateau begins after only the first few layers."
+    }
+  ]
+}

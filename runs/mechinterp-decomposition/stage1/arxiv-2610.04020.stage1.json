@@ -1,0 +1,131 @@
+{
+  "paper_doi": "arXiv:2610.04020",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Editing and steering with SAEs requires matching features to target concepts, but current methods do this post hoc on a frozen unsupervised dictionary, which is unstable, so known concept labels should instead shape the dictionary during training.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can known class labels be used during sparse autoencoder training to learn a class-annotated dictionary whose feature-class associations generalize to held-out data, without post-hoc probing?",
+      "answer": "A jointly learned feature-class affinity matrix agreed closely with an independently estimated post-hoc matrix on held-out ImageNet validation data, outperforming post-hoc baselines on most agreement metrics. A control with shuffled labels collapsed to near zero, indicating real class structure.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "CLIP ViT-L/14 embeddings",
+        "ImageNet-1k",
+        "dictionary size 16384",
+        "5 seeds"
+      ],
+      "evidence_anchor": "Section 3 (Method); Section 4 'M-Honesty', Table 2",
+      "suggested_open_questions": [
+        "How can SAE features be reliably matched to target concepts?",
+        "Can supervision be used to make SAE dictionaries more interpretable and stable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a class-aligned sparse autoencoder and its learned feature-class matrix predict image classes directly, without a separately fitted classifier?",
+      "answer": "Reading class scores from the encoder's selection and the affinity matrix gave up to about 80% top-1 accuracy on ImageNet. The strongest variant beat all baselines on every metric, though a standard SAE with post-hoc matrix was competitive.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLIP ViT-L/14 embeddings",
+        "ImageNet-1k validation",
+        "1000 classes"
+      ],
+      "evidence_anchor": "Section 4 'An Out-of-the-Box Classifier', Table 3",
+      "suggested_open_questions": [
+        "How can SAE features be used directly for downstream prediction?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training a sparse autoencoder with a class-agreement objective improve class-targeted feature editing, as measured by targeted probe perturbation?",
+      "answer": "Class-aligned variants led at 600 features and under the PMI-graded edit, and two of them led at 200; at 20 features they scored lower than most baselines, which the authors attribute to top-k sensitivity.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CLIP ViT-L/14 embeddings",
+        "ImageNet-1k",
+        "targeted probe perturbation at 20, 200, 600 features"
+      ],
+      "evidence_anchor": "Section 4 'Editing What You Named', Table 4",
+      "suggested_open_questions": [
+        "How can SAEs support reliable concept editing, unlearning and steering?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What is the reconstruction cost of adding a class-agreement objective to a sparse autoencoder at matched sparsity, compared with other SAE architectures?",
+      "answer": "At near-matched sparsity (about 380 latents), class-aligned variants explained less variance (0.86–0.93) than most unsupervised baselines (about 0.97–0.99); the shuffled-label control suggests the cost comes from the class signal.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-L/14 embeddings",
+        "ImageNet-1k",
+        "L0 about 380"
+      ],
+      "evidence_anchor": "Section 4 'Reconstruction Quality', Table 1",
+      "suggested_open_questions": [
+        "How does supervision trade off against reconstruction fidelity in SAEs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the instabilities of unsupervised SAE dictionaries, such as non-canonical units and seed disagreement, stem from the absence of an external guiding signal?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 2, end of 'Sparsity and failure modes' paragraph"
+    },
+    {
+      "question": "Why do rare features keep their class annotations in joint training despite the fixed-encoder optimum predicting they would be dropped?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3, Proposition 1 consequence (iii)"
+    },
+    {
+      "question": "Does splitting the class-association budget per feature, rather than applying one selection over the whole matrix, change the learned annotation in practice?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 3, Proposition 1 consequence (ii)"
+    },
+    {
+      "question": "Can differentiable top-k selection be made efficient enough to scale class-aligned SAEs to larger dictionaries and very large class counts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can known class labels be used during sparse autoencoder training to learn a class-annotated dictionary whose feature-class associations generalize to held-out data, without post-hoc probing?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a class-aligned sparse autoencoder and its learned feature-class matrix predict image classes directly, without a separately fitted classifier?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does training a sparse autoencoder with a class-agreement objective improve class-targeted feature editing, as measured by targeted probe perturbation?",
+      "status": "corrected",
+      "original_answer": "Class-aligned variants led at larger numbers of edited features (200–600) and under a PMI-graded edit, using lower edit strength than most baselines. At 20 features per class they scored worse than unsupervised baselines.",
+      "reason": "The answer overstates the 200-feature result (the L1 variant did not lead there) and omits that the authors attribute the 20-feature shortfall to top-k sensitivity rather than a real deficit."
+    },
+    {
+      "question": "What is the reconstruction cost of adding a class-agreement objective to a sparse autoencoder at matched sparsity, compared with other SAE architectures?",
+      "status": "corrected",
+      "original_answer": "At about 380 active latents, the class-aligned variants had lower fraction of variance explained (0.86–0.93) than unsupervised baselines (about 0.97–0.99), but used all dictionary latents. A shuffled-label control showed the cost comes from the class signal.",
+      "reason": "The answer omits that Standard (0.899) is also an unsupervised baseline below that range, that the L1 variant does not match the 380 target (L0 of 444), and that 'used all latents' holds only for the ClasSAE variants."
+    }
+  ]
+}

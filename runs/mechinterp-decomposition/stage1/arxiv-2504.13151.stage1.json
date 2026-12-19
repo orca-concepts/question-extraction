@@ -1,0 +1,145 @@
+{
+  "paper_doi": "arXiv:2504.13151",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is hard to tell whether new mechanistic interpretability methods give real improvements because they are compared through ad hoc evaluations, so the paper builds a standardized benchmark for comparing them.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a standardized benchmark of shared tasks, models, fixed counterfactual inputs and metrics meaningfully compare circuit localization and causal variable localization methods in language models?",
+      "answer": "The authors built a two-track benchmark (four tasks, five models, public and private test sets, leaderboards). It separates methods clearly within each track, and the results both corroborate and challenge earlier claims.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "language models",
+        "circuit localization",
+        "causal variable localization",
+        "four tasks"
+      ],
+      "evidence_anchor": "Abstract; Sections 1, 2, 6",
+      "suggested_open_questions": [
+        "How can we reliably evaluate whether new interpretability methods make real progress?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can circuit discovery methods be compared independently of a circuit-size threshold by integrating faithfulness over circuit sizes, with separate measures for positive and for any strong effects?",
+      "answer": "Two area-based metrics were defined: area under the faithfulness-versus-size curve, and area between that curve and perfect faithfulness. A ground-truth-circuit model with edge-level AUROC complements them. They distinguished methods in the benchmark.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "circuit discovery",
+        "edge-level circuits",
+        "weighted edge count"
+      ],
+      "evidence_anchor": "Section 3.1; Figure 2; Table 2",
+      "suggested_open_questions": [
+        "How should the quality of discovered circuits be measured?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which circuit localization methods best recover faithful, small circuits across tasks and models (GPT-2, Qwen-2.5, Gemma-2, Llama-3.1)?",
+      "answer": "Edge attribution patching with integrated gradients over inputs and counterfactual ablations generally performs best. Activation-based variants and mask optimization are competitive. Exact activation patching is not always best, node-level circuits do poorly, and the non-causal information flow routes method beats random circuits but trails attribution methods.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "IOI, Arithmetic, MCQA, ARC",
+        "GPT-2, Qwen-2.5, Gemma-2, Llama-3.1",
+        "counterfactual, mean and optimal ablations"
+      ],
+      "evidence_anchor": "Section 3.3; Table 2; Table 14",
+      "suggested_open_questions": [
+        "Which circuit discovery methods are most effective?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which featurization methods best align hidden-vector features with known causal variables in language models?",
+      "answer": "The supervised distributed alignment search method consistently performs best. Masking over standard hidden dimensions is a strong baseline, while carry-the-one localization in two-digit addition is near chance or weak for the tested models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MCQA, ARC (Easy), Arithmetic, IOI, RAVEL",
+        "Gemma-2, Llama-3.1, Qwen-2.5, GPT-2"
+      ],
+      "evidence_anchor": "Section 4.3-4.7; Table 3",
+      "suggested_open_questions": [
+        "What are the right units of analysis for interpreting model internals?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features (and PCA components) localize known causal variables better than standard neuron dimensions of hidden vectors in language models?",
+      "answer": "No. Masking over SAE or PCA features generally does not beat masking over standard dimensions, and SAE features are usually the worst method except the untransformed full-vector baseline. PCA fails notably in the low-data multiple-choice task.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "Gemma-2 and Llama-3.1 SAEs (GemmaScope, LlamaScope)",
+        "MCQA, ARC (Easy), Arithmetic, RAVEL"
+      ],
+      "evidence_anchor": "Section 4.7; Table 3",
+      "suggested_open_questions": [
+        "Are sparse autoencoders useful for mechanistic interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is the carry-the-one variable in two-digit addition represented in a non-linear feature space in language models, rather than being absent?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.4 Results"
+    },
+    {
+      "question": "Can methods that explain when language models fail be evaluated analogously to measuring any strong effect on model behavior in circuit localization?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.1 Faithfulness metrics"
+    },
+    {
+      "question": "Which attention heads implement the subject token and position variables in indirect object identification for Gemma-2, Llama-3.1 and Qwen-2.5?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sections 4.2, 4.7"
+    },
+    {
+      "question": "Would exhaustive hyperparameter searches improve baseline featurization methods' alignment results on causal variable localization?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4.7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a standardized benchmark of shared tasks, models, fixed counterfactual inputs and metrics meaningfully compare circuit localization and causal variable localization methods in language models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can circuit discovery methods be compared independently of a circuit-size threshold by integrating faithfulness over circuit sizes, with separate measures for positive and for any strong effects?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which circuit localization methods best recover faithful, small circuits across tasks and models (GPT-2, Qwen-2.5, Gemma-2, Llama-3.1)?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which featurization methods best align hidden-vector features with known causal variables in language models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder features (and PCA components) localize known causal variables better than standard neuron dimensions of hidden vectors in language models?",
+      "status": "faithful"
+    }
+  ]
+}

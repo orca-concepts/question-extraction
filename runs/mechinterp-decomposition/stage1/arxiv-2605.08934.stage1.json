@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2605.08934",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Without a formal framework, mechanistic explanations of neural models cannot be objectively verified, compared, or composed, so a measurable and optimisable definition of interpretation quality is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can mechanistic interpretability of neural models be formalised as a category-theoretic framework in which explanations are syntax-semantics mappings that commute and are scored by faithfulness and complexity?",
+      "answer": "Yes, by definition: a compositional interpretation pairs syntactic and semantic mappings that must commute. Quality splits into compositional faithfulness and a compositional description length that provably upper-bounds the minimal description length of the explanation.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "neural models",
+        "category theory",
+        "minimum description length"
+      ],
+      "evidence_anchor": "Sections 2-3, Definitions 2.4, 3.1, 3.2, Theorem 3.3, Appendix B",
+      "suggested_open_questions": [
+        "How can the quality of mechanistic explanations be defined and measured objectively?",
+        "What formal foundations can unify mechanistic interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Under what conditions does restructuring a model into simpler parts while preserving its function (compressive refinement) yield a more concise, human-aligned explanation?",
+      "answer": "A refinement yields a more concise explanation if and only if the drop in representation complexity outweighs any rise in interpretation complexity. A coding distribution tracking interpretation complexity guarantees this only if the model's important behaviour is human-understandable; compositional sparsity suggests wiring stays tractable.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "compressive refinement",
+        "neural network decomposition"
+      ],
+      "evidence_anchor": "Section 4, Proposition 4.2, Corollary 4.4, Theorem 4.5",
+      "suggested_open_questions": [
+        "Why does compressibility align with human interpretability?",
+        "How can the discovery of interpretable model decompositions be automated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can prominent mechanistic interpretability methods such as neuron analysis, sparse dictionaries and cross-layer circuits be unified as special cases of syntactic refinement of a model?",
+      "answer": "Argued qualitatively: existing methods correspond to refinements of different strictness, from identity refinement on neurons to piecewise substitution, architectural invariants, or discarding the original syntax. The framework also relates to causal abstraction and symmetry-based approaches.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "mechanistic interpretability methods",
+        "related formalisms"
+      ],
+      "evidence_anchor": "Section 5, Appendix C",
+      "suggested_open_questions": [
+        "How do different mechanistic interpretability methods relate to one another?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can the description and validation stages of the reverse-engineering workflow be treated formally, including integrating compressive refinement with causal inference?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Future work, first bullet"
+    },
+    {
+      "question": "Can tensor networks make faithfulness and complexity efficiently measurable and optimisable for automated compressive refinement of neural models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Future work, second bullet"
+    },
+    {
+      "question": "Can a bounded-observer measure of complexity, such as epiplexity, better model human interpreters than standard description length?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Future work, third bullet"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can mechanistic interpretability of neural models be formalised as a category-theoretic framework in which explanations are syntax-semantics mappings that commute and are scored by faithfulness and complexity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Under what conditions does restructuring a model into simpler parts while preserving its function (compressive refinement) yield a more concise, human-aligned explanation?",
+      "status": "corrected",
+      "original_answer": "A compressive refinement gives a more parsimonious explanation if and only if the drop in representation complexity outweighs any rise in interpretation complexity. A coding distribution comonotonic with interpretation complexity guarantees this, with compositional sparsity arguing the wiring stays tractable.",
+      "reason": "The paper's guarantee from the comonotonic coding holds only if the explanatory optimism belief is assumed, and it says none of its formal results assume that belief, while compositional sparsity only suggests tractability (\"expected to grow only polynomially\")."
+    },
+    {
+      "question": "Can prominent mechanistic interpretability methods such as neuron analysis, sparse dictionaries and cross-layer circuits be unified as special cases of syntactic refinement of a model?",
+      "status": "faithful"
+    }
+  ]
+}

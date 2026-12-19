@@ -1,0 +1,130 @@
+{
+  "paper_doi": "arXiv:2605.01555",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "One-shot automated interpretations of features are brittle and assume the feature of interest is already known, so interpretability needs an automated, iterative experimental process that both finds and explains features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does an LLM agent that iteratively proposes and tests hypotheses with controlled prompts produce better explanations of sparse autoencoder features than one-shot automated interpretation?",
+      "answer": "Yes. Refined hypotheses beat the one-shot baseline under the paper's own seven-metric battery for about 64% of features (GPT-4o mini) and about 80% (Gemini 2.5 Pro, Claude 4 Sonnet), with gains tending to appear within one or two iterations.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2 SAE features",
+        "GPT-4o mini, Gemini 2.5 Pro, Claude 4 Sonnet as hypothesis generators",
+        "layers 0, 4, 13, 17"
+      ],
+      "evidence_anchor": "Section 4.1, Table 1, case studies 1 and 2, Appendix Table A1",
+      "suggested_open_questions": [
+        "How can automated interpretability explanations of features be made reliable and verifiable at scale?",
+        "Can interpretability workflows be automated with LLM agents?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can features related to a natural-language concept (language, coding, math, harmful content) be found without supervision by a nearest-neighbor graph and statistical test pipeline over activations?",
+      "answer": "Yes, in controlled benchmarks, though it requires labeled prompt groups; fully unsupervised discovery is future work. Markers were found for five language families and three non-linguistic categories that activated significantly more than random controls.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2 SAE features",
+        "layers 0, 8, 11",
+        "labeled prompt sets"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 4, Appendix Tables A5-A7",
+      "suggested_open_questions": [
+        "How can researchers find which internal features relate to a given concept or behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can an agent find a hazardous-content direction in a language model and causally validate that suppressing it reduces refusal behavior?",
+      "answer": "In one case study, a discovered direction transferred to Gemma-2-2B instruction-tuned and negative steering reduced refusal on a safety-sensitive prompt. It did not degrade benign instruction following or weaken refusal on an unrelated illicit request.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B instruction-tuned",
+        "single case study",
+        "explosives-related prompts"
+      ],
+      "evidence_anchor": "Section 4.2, Case Study 3, Figure 6",
+      "suggested_open_questions": [
+        "How can interpretability be used to audit safety-relevant behavior in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can statistical feature discovery and hypothesis refinement be applied directly to MLP neurons of weight-sparse transformers without sparse autoencoders?",
+      "answer": "Yes. With identical hyperparameters, the pipeline found marker neurons for Python syntax categories, recovered neurons previously found by manual circuit analysis, and the discovered neurons reached over 75% mean accuracy after hypothesis refinement.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "weight-sparse transformer",
+        "raw MLP neurons",
+        "Python syntax categories"
+      ],
+      "evidence_anchor": "Section 4.2 'Generality beyond SAE features', Figure 5, Appendix A.9",
+      "suggested_open_questions": [
+        "Can automated interpretability methods work on feature bases that are not derived from sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can marker features be discovered fully without supervision, without requiring prompt sets with group labels?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, limitations"
+    },
+    {
+      "question": "Can agents re-evaluate large public repositories of feature explanations to audit feature libraries at scale?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, conclusion"
+    },
+    {
+      "question": "Can agentic interpretability support causal analyses beyond single-feature interventions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, conclusion"
+    },
+    {
+      "question": "Can feature discovery and explanation agents be integrated with circuit-level methods that trace how a feature participates in model computation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does an LLM agent that iteratively proposes and tests hypotheses with controlled prompts produce better explanations of sparse autoencoder features than one-shot automated interpretation?",
+      "status": "corrected",
+      "original_answer": "Yes. Refined hypotheses outranked the one-shot baseline on a seven-metric battery for about 64% of features with GPT-4o mini and about 80% with Gemini 2.5 Pro and Claude 4 Sonnet, mostly within one or two iterations. Polysemantic features were flagged.",
+      "reason": "The win rates are the paper's own metric results, the Claude figure comes from layer 17 only, and the paper says gains tend to appear early, so the answer should carry these hedges; the polysemanticity flag is dropped as non-essential."
+    },
+    {
+      "question": "Can features related to a natural-language concept (language, coding, math, harmful content) be found without supervision by a nearest-neighbor graph and statistical test pipeline over activations?",
+      "status": "corrected",
+      "original_answer": "Yes, in controlled benchmarks. The pipeline recovered language groupings better than standard clustering baselines and found marker features for five language families and three non-linguistic categories that activated significantly more on category prompts than random controls (p<1e-4).",
+      "reason": "The paper's FeatureFinder needs group-labeled prompt sets and says fully unsupervised discovery remains future work, a condition the answer's 'without supervision' omits."
+    },
+    {
+      "question": "Can an agent find a hazardous-content direction in a language model and causally validate that suppressing it reduces refusal behavior?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can statistical feature discovery and hypothesis refinement be applied directly to MLP neurons of weight-sparse transformers without sparse autoencoders?",
+      "status": "faithful"
+    }
+  ]
+}

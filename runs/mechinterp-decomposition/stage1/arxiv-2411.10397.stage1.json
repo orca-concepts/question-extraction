@@ -1,0 +1,150 @@
+{
+  "paper_doi": "arXiv:2411.10397",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoders are trained only on activation values and ignore downstream effects, so they may miss features that strongly influence model outputs and may reflect dataset features rather than model features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding loss gradients to the TopK selection step of sparse autoencoders reduce the cross-entropy loss added by reconstructed activations at a given sparsity and dictionary size in GPT-2?",
+      "answer": "Gradient-aware SAEs add slightly less loss than TopK at equal sparsity, particularly at denser sparsities. They appear to use extra capacity more efficiently, and this holds across GPT-2 sizes. Too large a gradient weight degrades performance.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small residual stream, layer 7 (plus other GPT-2 sizes)",
+        "TopK and end-to-end SAE baselines",
+        "~14M training tokens"
+      ],
+      "evidence_anchor": "Sections 3, 4.1, 4.5; Figures 4 and 9; Table 1",
+      "suggested_open_questions": [
+        "How can SAE training be changed to find features that matter for model outputs?",
+        "How can SAE architectures be improved on the sparsity-fidelity frontier?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do latents from gradient-aware sparse autoencoders steer GPT-2 outputs toward their associated tokens more strongly and specifically than latents from TopK sparse autoencoders?",
+      "answer": "On average, gradient-aware latents raised the probability of their associated logits over 5x more than TopK latents, and raised other logits less, offering evidence of more targeted steering. Fewer latents had no effect; a single 'AI' latent example agreed.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small, layers 5 and 7",
+        "decoder directions as steering vectors",
+        "token-level steering"
+      ],
+      "evidence_anchor": "Section 4.2; Figures 5, 6, 7",
+      "suggested_open_questions": [
+        "Do SAE latents correspond to causally influential model features?",
+        "How can interpretability tools provide fine-grained control over model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the change in cross-entropy loss from perturbing GPT-2 activations better predicted by a gradient-based first-order estimate than by perturbation norm, and are feature directions especially gradient-sensitive?",
+      "answer": "Perturbation norm correlates only weakly with loss change, and effects vary by up to three orders of magnitude by direction. The gradient first-order estimate correlates more strongly, especially in later layers and for small perturbations; activation-difference directions had higher directional derivatives than random ones from layer 3 onward.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 residual stream and MLP outputs",
+        "isotropic and covariance-adjusted random perturbations"
+      ],
+      "evidence_anchor": "Sections 2.3, 2.4; Figures 2, 3",
+      "suggested_open_questions": [
+        "Does reconstruction error in activation space reflect effect on model outputs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are latents from gradient-aware sparse autoencoders as monosemantic to human raters as those of TopK and end-to-end sparse autoencoders in GPT-2 small?",
+      "answer": "Three human raters judged gradient-aware and TopK latents similarly interpretable, and end-to-end latents slightly less so. This is based on 32 latents per SAE across layers 3, 5, 7 and 9.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small residual stream layers 3, 5, 7, 9",
+        "3 human raters, 384 samples",
+        "sparsity 32"
+      ],
+      "evidence_anchor": "Section 4.6; Figure 10",
+      "suggested_open_questions": [
+        "How can the interpretability of SAE latents be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do activation frequency and decoder-direction similarity of latents differ between gradient-aware, TopK and end-to-end sparse autoencoders in GPT-2 small, and what does this imply for feature splitting?",
+      "answer": "Gradient-aware sparse autoencoders had a lower median activation frequency, fewer moderately frequent latents but more very frequent ones, and higher decoder similarity concentrated in high-gradient directions. Whether this means more feature splitting is unclear.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 small layer 7",
+        "sparsity 32"
+      ],
+      "evidence_anchor": "Sections 4.3, 4.4; Figure 8; Table 2",
+      "suggested_open_questions": [
+        "Does feature splitting in SAEs depend on training objective?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the higher decoder-direction similarity in gradient-aware sparse autoencoders lead to more problematic feature splitting?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.4"
+    },
+    {
+      "question": "How much does token-level steerability of SAE latents translate into steerability at higher levels of abstraction?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Evaluations"
+    },
+    {
+      "question": "Can an activation function that favors directions with large higher-order derivatives be implemented efficiently to handle locally flat, noise-robust regions of activation space?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Activation Plateaus"
+    },
+    {
+      "question": "More comprehensive evaluation frameworks for SAE quality and effect on model behavior are needed.",
+      "kind": "vague",
+      "evidence_anchor": "Section 6, Evaluations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding loss gradients to the TopK selection step of sparse autoencoders reduce the cross-entropy loss added by reconstructed activations at a given sparsity and dictionary size in GPT-2?",
+      "status": "corrected",
+      "original_answer": "Gradient-aware sparse autoencoders add slightly less loss than TopK at equal sparsity, with comparable reconstruction error and fewer dead latents. They use extra dictionary capacity more efficiently, and the benefit holds across GPT-2 sizes. Too large a gradient weight degrades performance.",
+      "reason": "The answer drops the paper's 'particularly at denser sparsities' condition and presents the capacity-efficiency and cross-size claims without the paper's hedges ('suggests', 'appear')."
+    },
+    {
+      "question": "Do latents from gradient-aware sparse autoencoders steer GPT-2 outputs toward their associated tokens more strongly and specifically than latents from TopK sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "On average, gradient-aware sparse autoencoder latents raised probability of their associated logits over 5x more than TopK latents and raised other logits less. Fewer latents had no effect; an 'AI' latent example agreed.",
+      "reason": "The paper frames these results as evidence from averages and one illustrative example, not as settled, and the answer omits that hedge."
+    },
+    {
+      "question": "Is the change in cross-entropy loss from perturbing GPT-2 activations better predicted by a gradient-based first-order estimate than by perturbation norm, and are feature directions especially gradient-sensitive?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are latents from gradient-aware sparse autoencoders as monosemantic to human raters as those of TopK and end-to-end sparse autoencoders in GPT-2 small?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do activation frequency and decoder-direction similarity of latents differ between gradient-aware, TopK and end-to-end sparse autoencoders in GPT-2 small, and what does this imply for feature splitting?",
+      "status": "faithful"
+    }
+  ]
+}

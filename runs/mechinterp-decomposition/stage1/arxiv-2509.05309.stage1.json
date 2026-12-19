@@ -1,0 +1,66 @@
+{
+  "paper_doi": "arXiv:2509.05309",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders applied to protein language models suffer from semantic entanglement, where individual neurons mix multiple concepts, making features hard to interpret reliably or use for steering.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training a sparse autoencoder with concept annotations and ontology constraints yield features more aligned with biological concepts than standard sparse autoencoders, on protein language model activations?",
+      "answer": "On ESM2-15B activations, the semantically guided sparse autoencoder gave higher concept-relevance F1 than naive, gated and TopK baselines. Its function-prediction performance was comparable to linear probing, and reconstruction quality stayed comparable across sparsity levels.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ESM2-15B activations",
+        "Gene Ontology concepts",
+        "ion binding sites",
+        "Swiss-Prot proteins"
+      ],
+      "evidence_anchor": "Section 5.2 (Fig. 3, Fig. 4, Table 1); Section 5.3 (Fig. 5)",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be made to correspond cleanly to single human-interpretable concepts?",
+        "How can sparse autoencoders reveal biologically meaningful features in protein language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does activating concept-specific sparse autoencoder features steer protein language model generation toward structures resembling proteins with a target biological concept?",
+      "answer": "In seven concept cases with half the tokens masked, intervention raised TM-score, lowered RMSD and improved pLDDT. Generated proteins were structurally similar to natural proteins with the concept while having low sequence identity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ESM2-15B",
+        "seven selected concepts",
+        "50% masked tokens"
+      ],
+      "evidence_anchor": "Section 5.4 (Fig. 7, Fig. 8)",
+      "suggested_open_questions": [
+        "Can sparse autoencoder features be used to reliably steer model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Does training a sparse autoencoder with concept annotations and ontology constraints yield features more aligned with biological concepts than standard sparse autoencoders, on protein language model activations?",
+      "status": "corrected",
+      "original_answer": "On ESM2-15B activations, the semantically guided sparse autoencoder gave higher concept-relevance F1 than naive, gated and TopK baselines. It matched linear probing on function prediction and kept reconstruction fidelity comparable across sparsity levels.",
+      "reason": "The paper says performance was comparable to linear probing, not matched, and linear probing still scores higher on AUPR (.522 vs .487)."
+    },
+    {
+      "question": "Does activating concept-specific sparse autoencoder features steer protein language model generation toward structures resembling proteins with a target biological concept?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "paper_doi": "arXiv:2611.11398",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Earth observation foundation model embeddings are opaque because each dimension entangles unrelated concepts, which makes them hard to interpret and their robustness under distribution shift hard to assess.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders decompose pixelwise AlphaEarth and Tessera embeddings into features that reconstruct better, align with fewer concepts and vary at finer spatial scales than PCA, ICA, NMF or raw dimensions?",
+      "answer": "At matched sparsity, trained sparse autoencoders reconstruct both embeddings better than every baseline. On AlphaEarth, their features align with fewer reference concept groups and carry more variance at fine spatial scales than raw dimensions. The alignment advantage was measured on AlphaEarth.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "AlphaEarth and Tessera embeddings",
+        "10 m pixels",
+        "ReLU+L1, BatchTopK and Matryoshka BatchTopK SAEs",
+        "global sample of 640 m patches"
+      ],
+      "evidence_anchor": "Sections 3.1-3.3; Figures 2-4",
+      "suggested_open_questions": [
+        "Can sparse autoencoders make Earth observation foundation model features interpretable?",
+        "How can the features of geospatial foundation models be disentangled into human-understandable concepts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do concept alignment and spatial-scale properties of sparse autoencoder features on Earth embeddings depend on a learned dictionary, or do they follow from sparsity alone?",
+      "answer": "A sparse autoencoder with a frozen random decoder matches trained ones on concept-group count and spatial scale, so these follow from sparsity. Only learning the dictionary gives accurate reconstruction: eight times less unexplained AlphaEarth variance at 16 active features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "AlphaEarth and Tessera embeddings",
+        "BatchTopK-style SAE with frozen random decoder baseline"
+      ],
+      "evidence_anchor": "Sections 3.1-3.3; Discussion",
+      "suggested_open_questions": [
+        "Do interpretability metrics for sparse autoencoders reflect learned structure rather than sparsity or random baselines?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders on satellite pixel embeddings be evaluated without LLM-based interpretation, using reconstruction at matched sparsity, spatial scale and alignment with reference land-cover maps?",
+      "answer": "The paper builds such a protocol, with 20 concept groups from a registry of 14 categorical and 3 continuous reference maps. It uses semivariance-based correlation length for spatial scale, and compares each score with baselines including a frozen random decoder.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "pixelwise Earth embeddings",
+        "reference products at 10 m resolution"
+      ],
+      "evidence_anchor": "Section 2.3 and Section 2.5",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be evaluated in domains where LLM-based automated interpretation does not apply?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder features of AlphaEarth embeddings reveal regional sub-types of woody vegetation without labels?",
+      "answer": "Three hand-picked features active on woody vegetation gave candidate sub-types, concentrated in tropical, hot semi-arid and subarctic climates and following climate and biome maps. Random compact subdivisions agree about as well, so the features may mainly reflect regions rather than vegetation types.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "AlphaEarth",
+        "Matryoshka BatchTopK SAE",
+        "woody vegetation",
+        "three hand-picked features"
+      ],
+      "evidence_anchor": "Section 3.4; Figure 5",
+      "suggested_open_questions": [
+        "Can sparse autoencoders support scientific discovery of sub-concepts in Earth observation data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does computing area-of-applicability distances in a sparse autoencoder code rank out-of-distribution prediction errors better than in raw embedding space, under synthetic covariate shift?",
+      "answer": "Under synthetic covariate shift, a ridge-weighted BatchTopK SAE distance ranked canopy-height errors better than raw distance in most hold-outs (median gain +0.17 to +0.21), but not for elevation, and a random sparse code gained as much on AlphaEarth.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "AlphaEarth and Tessera",
+        "ridge regression on canopy height and elevation",
+        "88 spatial or climate hold-outs per target"
+      ],
+      "evidence_anchor": "Section 3.5; Figure 6",
+      "suggested_open_questions": [
+        "Can interpretable sparse features improve detection of distribution shift in geospatial models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do sparse autoencoder architectures that incorporate geographical principles retrieve interpretable features of Earth embeddings more reliably than standard architectures?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "Can auto-interpretability of geospatial features using Earth observation vision-language models evaluate candidate sparse autoencoder features without labels?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "Do conclusions about sparse autoencoders on pixelwise Earth embeddings hold across time and for location embeddings such as SatCLIP?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "Do sparse autoencoder features active on woody vegetation separate vegetation types in field data, or mainly separate regions?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders decompose pixelwise AlphaEarth and Tessera embeddings into features that reconstruct better, align with fewer concepts and vary at finer spatial scales than PCA, ICA, NMF or raw dimensions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do concept alignment and spatial-scale properties of sparse autoencoder features on Earth embeddings depend on a learned dictionary, or do they follow from sparsity alone?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoders on satellite pixel embeddings be evaluated without LLM-based interpretation, using reconstruction at matched sparsity, spatial scale and alignment with reference land-cover maps?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder features of AlphaEarth embeddings reveal regional sub-types of woody vegetation without labels?",
+      "status": "corrected",
+      "original_answer": "Three hand-picked features active on woody vegetation were concentrated in tropical, dry-savanna and boreal regions, largely following climate zones, biomes and natural vegetation maps. Random compact subdivisions agree about as well, and the features are regional, so field validation is needed.",
+      "reason": "The answer drops the paper's hedge that the sub-types are only candidates and omits that random subdivisions match the maps about as well, so the features may track regions rather than vegetation types."
+    },
+    {
+      "question": "Does computing area-of-applicability distances in a sparse autoencoder code rank out-of-distribution prediction errors better than in raw embedding space, under synthetic covariate shift?",
+      "status": "corrected",
+      "original_answer": "For canopy height, SAE distance ranked errors better in most of 88 hold-outs (median gain about +0.17 to +0.21 in rank correlation). It did not help for elevation, and a random sparse code gained as much on AlphaEarth.",
+      "reason": "The answer omits that the gain was for a ridge-weighted BatchTopK code under synthetic shift, and that the SAE can also hurt in other cases."
+    }
+  ]
+}

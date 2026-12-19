@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2410.19750",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The paper addresses how the dictionary of concept vectors found by sparse autoencoders in language models is geometrically structured across small, intermediate and large scales, which is needed to understand how LLMs represent features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does the point cloud of sparse autoencoder features in a language model have a non-isotropic overall shape and clustering, and how do these properties vary across layers?",
+      "answer": "In Gemma-2-2b the covariance eigenvalues follow a power law, steeper for SAE features than raw activations, with the steepest slope in middle layers. Clustering entropy is lowest in middle layers, so the cloud is strongly clustered there.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2b",
+        "residual stream SAEs",
+        "layer-wise analysis"
+      ],
+      "evidence_anchor": "Section 5 (5.1 Shape Analysis, 5.2 Clustering Analysis); Figures 6-8",
+      "suggested_open_questions": [
+        "What is the large-scale geometry of SAE feature dictionaries and why does it arise?",
+        "How do representations differ across layers of a language model?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do groups of sparse autoencoder features that co-occur in documents also cluster spatially in feature space, forming functional modules, in a language model?",
+      "answer": "In a Gemma-2-2b layer-12 SAE, co-occurrence-based feature clusters are spatially localized far more than chance, at a coarse enough scale, under permutation and random-direction nulls. The phi coefficient gave the best correspondence among affinity measures.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2b",
+        "layer 12 residual SAE with 16k features",
+        "The Pile"
+      ],
+      "evidence_anchor": "Section 4; Figures 2-5",
+      "suggested_open_questions": [
+        "Is the individual SAE feature the right unit of analysis, or are there meaningful feature groupings?",
+        "Do SAE features have modular organization analogous to brain regions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features or model activations contain parallelogram or trapezoid structures reflecting semantic relations, and does removing distractor directions reveal them?",
+      "answer": "Initial searches found mostly noise; candidate analogy quadruplets were far from parallelograms. Projecting out distractor directions such as word length using linear discriminant analysis greatly improved cluster and parallelogram quality, tested on Gemma-2-2b early-layer activations with word-pair function vectors.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2b",
+        "early-layer activations",
+        "word-to-word function vector dataset"
+      ],
+      "evidence_anchor": "Section 3; Figure 1; Appendix B",
+      "suggested_open_questions": [
+        "How do language models represent semantic relations as linear directions?",
+        "Do SAE features exhibit geometric structure encoding semantic relations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What causes the geometric structure (crystals, lobes, power-law spectrum) of sparse autoencoder features to form?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Conclusions"
+    },
+    {
+      "question": "Do layer-wise variations in eigenvalue slope and clustering entropy of SAE features depend mainly on the prominence of parallelogram structures or functional lobes, or on a different mechanism?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2"
+    },
+    {
+      "question": "What is the origin of the stronger power-law eigenvalue decay in SAE features compared with raw model activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.1"
+    },
+    {
+      "question": "Is there a right scale of analysis for SAE features, given that groups of co-occurring, geometrically related features can be interpretable on their own?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4 closing discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does the point cloud of sparse autoencoder features in a language model have a non-isotropic overall shape and clustering, and how do these properties vary across layers?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do groups of sparse autoencoder features that co-occur in documents also cluster spatially in feature space, forming functional modules, in a language model?",
+      "status": "corrected",
+      "original_answer": "In a Gemma-2-2b layer-12 SAE, co-occurrence-based feature clusters (e.g., a math and code lobe) are spatially localized, far beyond chance under permutation and random-direction nulls. The phi coefficient gave the best correspondence among affinity measures.",
+      "reason": "The answer drops the paper's condition that spatial clustering holds only at a coarse enough cluster scale."
+    },
+    {
+      "question": "Do sparse autoencoder features or model activations contain parallelogram or trapezoid structures reflecting semantic relations, and does removing distractor directions reveal them?",
+      "status": "faithful"
+    }
+  ]
+}

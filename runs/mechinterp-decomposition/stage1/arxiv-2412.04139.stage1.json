@@ -1,0 +1,134 @@
+{
+  "paper_doi": "arXiv:2412.04139",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Polysemanticity hinders mechanistic interpretability, and sparse autoencoders trained post hoc degrade model performance, so interpretable, monosemantic features are needed that are built into pretraining and preserve the model's capabilities.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a mixture-of-experts transformer with 262,144 experts per layer, whose parameters grow with the square root of expert count, be pretrained end to end at competitive performance against dense models of matched size?",
+      "answer": "Yes. Models of 850M to 4.1B parameters using horizontal or vertical expert decomposition approach parameter-matched dense LLaMA models on 0-shot and 5-shot benchmarks, trailing slightly, and improve with scale. Vertical decomposition beats horizontal decomposition.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "language models 850M-4.1B parameters",
+        "100B pretraining tokens",
+        "0-shot and 5-shot benchmarks"
+      ],
+      "evidence_anchor": "Sections 3, 4.2, Table 1, Table 2",
+      "suggested_open_questions": [
+        "How can interpretable architectures be built without sacrificing language model performance?",
+        "Can sparse dictionary learning be integrated into end-to-end pretraining?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual experts in a highly granular mixture-of-experts language model specialize in single, human-interpretable concepts across contexts and languages?",
+      "answer": "Qualitative examples suggest individual experts activate on specific concepts, such as chemical compounds, US states, and string types in code, and separate different senses of the same token. This evidence is qualitative only, with no quantitative evaluation of monosemanticity.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Monet 1.4B and 4.1B",
+        "code model 1.4B",
+        "C4 and StarCoder text"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 2",
+      "suggested_open_questions": [
+        "Can architectures with monosemantic components make LLM internals interpretable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can deleting experts selected by routing statistics remove domain, programming-language or toxic knowledge from an LLM while preserving performance elsewhere, compared with SAE, MoE and dense baselines?",
+      "answer": "Deleting specialized experts mostly harmed the targeted MMLU domain or programming language and left others largely intact, outperforming SAE-feature, OLMoE and dense-neuron baselines. Removing toxic experts reduced toxicity on two benchmarks with little helpfulness loss, masking about 4% of experts on RealToxicityPrompts and up to 15% on ToxiGen.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Monet 1.4B",
+        "MMLU domains",
+        "MultiPL-E languages",
+        "RealToxicityPrompts and ToxiGen"
+      ],
+      "evidence_anchor": "Section 5, Figure 3, Tables 3-5",
+      "suggested_open_questions": [
+        "How can interpretability be used to steer or edit model behavior without degrading general capabilities?",
+        "Can interpretable units support targeted knowledge unlearning?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do post-hoc sparse autoencoders with 65K features, attached to Gemma 2 2B, degrade performance on open-ended language benchmarks?",
+      "answer": "Yes. Inserting 65K-feature SAEs reconstructing MLP output or the residual stream lowers average 0-shot benchmark accuracy, from 0.571 for the base Gemma 2 2B to 0.473 with MLP SAEs and 0.337 with residual-stream SAEs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "Gemma Scope 65K SAEs",
+        "0-shot benchmarks"
+      ],
+      "evidence_anchor": "Section 4.2, Table 2",
+      "suggested_open_questions": [
+        "How much do SAEs degrade model performance through reconstruction error?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can more advanced expert-selection methods than skewed routing scores or toxicity correlation identify domain-specific and toxic experts more effectively?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "How can automatically generated descriptions of individual experts be evaluated quantitatively for interpretability?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Can monosemantic experts help address hallucination, such as whether a model is confident in retrieving internal knowledge, and lifelong learning in sparse mixture-of-experts LLMs?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Can parametric knowledge manipulation in monosemantic-expert models go beyond unlearning?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a mixture-of-experts transformer with 262,144 experts per layer, whose parameters grow with the square root of expert count, be pretrained end to end at competitive performance against dense models of matched size?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do individual experts in a highly granular mixture-of-experts language model specialize in single, human-interpretable concepts across contexts and languages?",
+      "status": "corrected",
+      "original_answer": "Qualitative examples show individual experts activating on concepts such as chemical compounds, US states, and string types in code, and distinguishing different senses of the same token. A model's own generated descriptions are shown only qualitatively.",
+      "reason": "The answer omits that the monosemanticity evidence is purely qualitative and that the paper states quantitative evaluation of automated interpretation remains open."
+    },
+    {
+      "question": "Can deleting experts selected by routing statistics remove domain, programming-language or toxic knowledge from an LLM while preserving performance elsewhere, compared with SAE, MoE and dense baselines?",
+      "status": "corrected",
+      "original_answer": "Deleting specialized experts mostly harmed the targeted MMLU domain or programming language and left others largely intact, outperforming SAE-feature, OLMoE and dense-neuron baselines. Removing toxic experts reduced toxicity on two benchmarks with little helpfulness loss, up to about 4-5% of experts.",
+      "reason": "The paper reports masking 4.1% of experts on RealToxicityPrompts but 5.4% to 15.0% on ToxiGen, so the stated 'up to about 4-5%' understates the ToxiGen masking ratio."
+    },
+    {
+      "question": "Do post-hoc sparse autoencoders with 65K features, attached to Gemma 2 2B, degrade performance on open-ended language benchmarks?",
+      "status": "corrected",
+      "original_answer": "Yes. Inserting 65K-feature SAEs reconstructing MLP output or the residual stream sharply lowers average benchmark accuracy in 0-shot evaluation, with residual-stream SAEs falling close to chance level.",
+      "reason": "The paper reports these averages in Table 2 but does not describe the residual-stream results as close to chance level, so that comparison is an unstated interpretation."
+    }
+  ]
+}

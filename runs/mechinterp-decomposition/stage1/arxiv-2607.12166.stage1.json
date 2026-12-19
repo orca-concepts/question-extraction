@@ -1,0 +1,177 @@
+{
+  "paper_doi": "arXiv:2607.12166",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "SAE evaluation relies on correlational recovery metrics (cosine similarity between target directions and decoder atoms), which measure decoder geometry rather than whether the encoder actually activates atoms, so recovery claims lack causal validation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "What fraction of SAE features that pass a cosine-similarity recovery bar are causally inert, never activating when their target feature is present, in a toy superposition model and a published GPT-2-small SAE?",
+      "answer": "In a toy model, up to 77% of recovered features in a degraded SAE (17% on the deterministic re-audit) and 9% in a good SAE never fired when present. A GPT-2-small SAE showed 14% inert at small scale.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy superposition model, 32 features into 8 dimensions",
+        "TopK SAEs, 128 atoms",
+        "GPT-2-small residual SAE, one hook layer, 83 concepts"
+      ],
+      "evidence_anchor": "Sections 6, 9, 11.1; Tables 4, 5",
+      "suggested_open_questions": [
+        "Do correlational recovery metrics for SAE features reflect features the model causally uses?",
+        "How should SAE feature quality be evaluated causally?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What mechanisms make a correlationally well-matched SAE atom causally inert, and does inertness in reading (ablation) and writing (steering) directions coincide, in a toy superposition model?",
+      "answer": "Antipodal feature pairs sharing one atom make the negative-side feature unreadable under a positive-pass encoder, even in good SAEs, while TopK competition causes inertness only in degraded SAEs. Five antipodal pairs were unmonitorable yet steerable (specificity 143–310). One training run only.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy model, two TopK SAEs",
+        "single seed, deterministic pipeline"
+      ],
+      "evidence_anchor": "Section 10; Section 9",
+      "suggested_open_questions": [
+        "Why do SAE latents fail to fire on inputs where their concept is present?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a multi-seed reproduction of the superposition phase diagram in a ReLU toy model recover the dependence of feature packing on sparsity and overcompleteness, and what regimes appear at extreme overcompleteness?",
+      "answer": "Reproduced with 3 seeds: superposition appears at lower sparsity with more overcompleteness (4× and 8× similar). Under-training at high sparsity mimicked it. At 8× and 0.99 sparsity, features were substantially represented in a diffuse-sharing regime of uncertain status.",
+      "central": false,
+      "answer_type": "replication",
+      "scope": [
+        "toy ReLU model, 20 hidden dimensions",
+        "uniform importance",
+        "overcompleteness 1–8×, sparsity 0–0.99"
+      ],
+      "evidence_anchor": "Section 4; Table 1; Figure 1",
+      "suggested_open_questions": [
+        "Under what conditions do neural networks represent features in superposition, and with what geometry?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a TopK sparse autoencoder outperform an L1-penalized one at matched sparsity on toy superposed activations, and is L1 shrinkage the cause?",
+      "answer": "In one toy setting, TopK recovered all 22 features at L0≈4 versus 0.77 for L1. Refinement raised L1 magnitudes 22.5% but left TopK's mean magnitudes unchanged, consistent with shrinkage.",
+      "central": false,
+      "answer_type": "replication",
+      "scope": [
+        "toy model 32→8, sparsity 0.95",
+        "128-atom dictionaries",
+        "3 seeds"
+      ],
+      "evidence_anchor": "Section 5; Tables 2, 3; Figure 2",
+      "suggested_open_questions": [
+        "Which SAE training objectives best recover true features without biasing activations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can byte-identical results be guaranteed across platforms for floating-point SAE training pipelines, and what level of reproducibility is achievable?",
+      "answer": "Byte-exact reproduction held only within one pinned environment, since different torch builds round differently. Degraded-SAE counts shifted by one across platforms. Semantic equality within tolerance (rtol 1e-4, counts ±1) held everywhere.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CPU training of toy SAEs",
+        "Linux CI versus Windows, same torch version"
+      ],
+      "evidence_anchor": "Section 8",
+      "suggested_open_questions": [
+        "How can reproducibility of interpretability results be established and reported?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual decoder atoms in a published GPT-2-small residual-stream SAE act as the nearest probe-direction match for many semantically unrelated concepts?",
+      "answer": "A handful of atoms were the nearest match for many unrelated concepts (one atom for 8 of 83), replicated across three concept batches and not explained by prompt templates. Cause (antipodal geometry, probe artifact or polysemantic hub) is unresolved.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "gpt2-small-res-jb, one hook layer",
+        "83 hand-written concepts",
+        "difference-in-means probe directions"
+      ],
+      "evidence_anchor": "Section 11.2",
+      "suggested_open_questions": [
+        "Do SAE dictionaries allocate enough independent directions to separate distinct concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do atoms that are the nearest match for many unrelated concepts in a GPT-2-small SAE reflect antipodal-style geometry, a probe-direction artifact, or genuinely polysemantic features?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 11.2; Section 14"
+    },
+    {
+      "question": "Is the diffuse many-way packing at extreme overcompleteness and high sparsity a documented distinct phase of superposition?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.4"
+    },
+    {
+      "question": "Do interactions among simultaneously active features change the causal inertness of SAE atoms?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 13"
+    },
+    {
+      "question": "Does the causal inertness rate hold across more concepts, more hook layers and additional production SAEs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sections 11, 14"
+    },
+    {
+      "question": "Do the structural versus competitive inertness split and the read/write dissociation hold across multiple training seeds?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 13"
+    }
+  ],
+  "verification": [
+    {
+      "question": "What fraction of SAE features that pass a cosine-similarity recovery bar are causally inert, never activating when their target feature is present, in a toy superposition model and a published GPT-2-small SAE?",
+      "status": "corrected",
+      "original_answer": "In the toy model, 77% of recovered features in a degraded TopK SAE and 9% in a well-trained one never fired, including matches at cosine near 1.000. A GPT-2-small SAE showed 1 of 7 recovered concepts inert (14%) at small scale.",
+      "reason": "The 77% figure comes from the original multi-threaded run; the deterministic re-audit (Table 5) found 3 of 18 recovered features inert (17%) in the degraded SAE, and the paper hedges with \"up to\" and \"small scale.\""
+    },
+    {
+      "question": "What mechanisms make a correlationally well-matched SAE atom causally inert, and does inertness in reading (ablation) and writing (steering) directions coincide, in a toy superposition model?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a multi-seed reproduction of the superposition phase diagram in a ReLU toy model recover the dependence of feature packing on sparsity and overcompleteness, and what regimes appear at extreme overcompleteness?",
+      "status": "corrected",
+      "original_answer": "Reproduced with 3 seeds: superposition begins at lower sparsity with more overcompleteness. Under-training at high sparsity mimicked superposition. At 8× overcompleteness and 0.99 sparsity every feature was substantially represented in a diffuse-sharing regime.",
+      "reason": "The answer omits that the 4× and 8× transitions occur at similar sparsity and that the paper leaves open whether diffuse sharing is a documented phase."
+    },
+    {
+      "question": "Does a TopK sparse autoencoder outperform an L1-penalized one at matched sparsity on toy superposed activations, and is L1 shrinkage the cause?",
+      "status": "corrected",
+      "original_answer": "TopK dominated the reconstruction–sparsity front and recovered all 22 features at L0≈4 versus 0.77 for L1. Support-frozen refinement raised L1 magnitudes by 22.5% but left TopK unchanged (-0.05%), consistent with shrinkage.",
+      "reason": "The answer omits that the result comes from a single toy setting and that TopK's reconstruction still improved under refinement (64.8%); only its magnitudes stayed unchanged."
+    },
+    {
+      "question": "Can byte-identical results be guaranteed across platforms for floating-point SAE training pipelines, and what level of reproducibility is achievable?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do individual decoder atoms in a published GPT-2-small residual-stream SAE act as the nearest probe-direction match for many semantically unrelated concepts?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2606.27440",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Understanding which internal features drive the outputs of structural biology foundation models is hard, because standard sparse autoencoders do not transfer cleanly to pairformer architectures with pair representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder with shared token-level features, built on a tensor decomposition of pair representations, decode both sequence and pair representations in pairformer-style co-folding models?",
+      "answer": "A sparse autoencoder was built that summarizes pair tensors with a higher-order SVD and decodes shared token features into both sequence and pair representations. It was trained on Boltz-2 activations at two layers for protein–ligand complexes, yielding interpretable features.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Boltz-2",
+        "PLINDER protein–ligand complexes",
+        "third recycling step, layers 33 and 64"
+      ],
+      "evidence_anchor": "Section 3 (PairSAE); Section 4; Figure 1",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be adapted to architectures with pairwise representations?",
+        "How can interpretable features be extracted from protein structure prediction models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features learned from Boltz-2 activations predict UniProt residue annotations better than ESM2-650M neurons in protein–ligand complexes?",
+      "answer": "Yes. Under linear probing, a larger share of UniProt concepts reached F1 ≥ 0.5 with these features (about 50–53% at complex level, 24–29% at token level) than with ESM2-650M neurons (19.7% and 0.8%).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Boltz-2",
+        "PLINDER test set",
+        "UniProt annotations",
+        "layers 33 and 64"
+      ],
+      "evidence_anchor": "Section 4.1; Figure 2; Table 1",
+      "suggested_open_questions": [
+        "Do protein structure prediction models internally represent biologically meaningful concepts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder features from Boltz-2 predict its binding affinity outputs for protein–ligand complexes, and which features carry the predictive power?",
+      "answer": "Sparse regression on max-pooled features predicted affinity with R² of 0.528 on PoseBusters using 291 of 16,384 features at layer 64. Top features mostly activated on ligands, and a single feature separated high-affinity complexes.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Boltz-2 affinity",
+        "PLINDER training set of 980 complexes",
+        "PoseBusters test",
+        "layer 64"
+      ],
+      "evidence_anchor": "Section 4.2; Figure 3; Appendix C",
+      "suggested_open_questions": [
+        "Which internal features drive binding affinity predictions in structure foundation models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Which specific concepts do sparse features that activate on ligands in a protein–ligand co-folding model correspond to?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 (Conclusion, limitation)"
+    },
+    {
+      "question": "Do sparse autoencoder features from more layers and recycling steps of a co-folding model give different or additional interpretable concepts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 (Conclusion, future work)"
+    },
+    {
+      "question": "Can sparse autoencoder features be integrated into automated interpretability pipelines to accelerate concept discovery in structure prediction models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 (Conclusion, future work)"
+    },
+    {
+      "question": "Can interventions on sparse autoencoder features steer protein design models toward desired properties?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 (Conclusion, future work)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder with shared token-level features, built on a tensor decomposition of pair representations, decode both sequence and pair representations in pairformer-style co-folding models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do features learned from Boltz-2 activations predict UniProt residue annotations better than ESM2-650M neurons in protein–ligand complexes?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder features from Boltz-2 predict its binding affinity outputs for protein–ligand complexes, and which features carry the predictive power?",
+      "status": "faithful"
+    }
+  ]
+}

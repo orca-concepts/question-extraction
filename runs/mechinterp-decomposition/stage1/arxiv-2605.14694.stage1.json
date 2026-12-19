@@ -1,0 +1,114 @@
+{
+  "paper_doi": "arXiv:2605.14694",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders that reconstruct well with few features are often polysemantic, and the paper aims to characterize this tension and the resulting flaws in how sparse autoencoder interpretability is evaluated.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Under a toy model with orthogonal ground-truth concepts, does enforcing monosemanticity in a sparse autoencoder necessarily raise its rate or distortion, and does minimizing both yield monosemantic features?",
+      "answer": "Theory and synthetic experiments show tightening monosemanticity forces higher rate or distortion. Frequent concept co-occurrence under a tight rate budget makes polysemantic features optimal, so minimizing rate and distortion does not produce monosemanticity. Results hold only under simplifying assumptions.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "toy data-generating process with orthogonal concepts",
+        "TopK sparse autoencoders",
+        "synthetic experiments"
+      ],
+      "evidence_anchor": "Sections 3-4, Theorems 1-3, Lemma 1, Figure 4, Appendix F",
+      "suggested_open_questions": [
+        "Why do sparse autoencoders learn polysemantic features?",
+        "How can sparse autoencoder training be changed to yield monosemantic features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do widely used sparse autoencoder interpretability metrics satisfy the necessary condition that proxy polysemanticity decreases as rate and distortion worsen, on Gemma sparse autoencoders?",
+      "answer": "No widely used metric clearly satisfies the condition. AutoInterp and Unlearning move opposite to the predicted direction, Isolation and targeted probe perturbation are uncorrelated, and Absorption, Sparse Probing and Splitting show only weak agreement.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma TopK and ReLU sparse autoencoders",
+        "nine SAEBench metrics"
+      ],
+      "evidence_anchor": "Section 5, Figure 5, Appendix D",
+      "suggested_open_questions": [
+        "How can the interpretability of sparse autoencoders be reliably evaluated?",
+        "Which proxy metrics validly track polysemanticity without ground-truth concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a necessary-condition test, based on monotonicity of proxy polysemanticity with rate and distortion, validate polysemanticity metrics without access to ground-truth concepts?",
+      "answer": "The paper derives two tests, a pairwise violation rate and a rank correlation, that need only a sweep of trained sparse autoencoders. It applies them to existing metrics, but they give a necessary, not sufficient, condition.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "sparse autoencoders without known ground-truth concepts"
+      ],
+      "evidence_anchor": "Section 5, Definitions 3-4",
+      "suggested_open_questions": [
+        "How can the interpretability of sparse autoencoders be reliably evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do hedging and feature splitting arise in narrow sparse autoencoders under the same co-occurrence mechanism, rather than splitting occurring only in wide ones?",
+      "answer": "In a three-concept closed-form example, both hedging and feature splitting beat monosemantic codes in narrow sparse autoencoders when joint concept probabilities dominate marginals. This contrasts with the claim that splitting is a wide-dictionary phenomenon.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Chanin et al. (2025) claim feature splitting is a phenomenon of wide sparse autoencoders only.",
+      "scope": [
+        "three-concept toy model",
+        "narrow TopK sparse autoencoders"
+      ],
+      "evidence_anchor": "Section 4, Equation 9, Section F.4",
+      "suggested_open_questions": [
+        "Why do sparse autoencoders learn polysemantic features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can semantically controlled training data enable reliable quantification of interpretability improvements in sparse autoencoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 takeaway"
+    },
+    {
+      "question": "Which architectures and optimization strategies can reduce polysemanticity given concept co-occurrence in the training distribution?",
+      "kind": "future_work",
+      "evidence_anchor": "Introduction and Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Under a toy model with orthogonal ground-truth concepts, does enforcing monosemanticity in a sparse autoencoder necessarily raise its rate or distortion, and does minimizing both yield monosemantic features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do widely used sparse autoencoder interpretability metrics satisfy the necessary condition that proxy polysemanticity decreases as rate and distortion worsen, on Gemma sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a necessary-condition test, based on monotonicity of proxy polysemanticity with rate and distortion, validate polysemanticity metrics without access to ground-truth concepts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do hedging and feature splitting arise in narrow sparse autoencoders under the same co-occurrence mechanism, rather than splitting occurring only in wide ones?",
+      "status": "faithful"
+    }
+  ]
+}

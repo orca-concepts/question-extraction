@@ -1,0 +1,131 @@
+{
+  "paper_doi": "arXiv:2606.00356",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Auto-generated natural-language labels for SAE features are relied on to interpret and audit models, but it is untested whether they still hold when the same content appears in other languages or scripts.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do auto-generated labels for SAE features that track content in English and Russian still predict firing on the same content in Serbian, in Latin versus Cyrillic script?",
+      "answer": "Often not: content-labeled features missed Serbian up to about 4 times more often than within English, and missed Serbian Cyrillic more than Latin (up to 1.35x), with the gap growing with depth.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-3 SAEs (Gemma Scope 2)",
+        "Neuronpedia labels (Claude Sonnet, Gemini Flash Lite)",
+        "English, Russian, Serbian Latin/Cyrillic",
+        "300 FLORES+ sentences"
+      ],
+      "evidence_anchor": "Section 4.2, Table 3, Table 4; Appendix D, E",
+      "suggested_open_questions": [
+        "How reliable are automatically generated feature labels?",
+        "Do interpretability tools generalize across languages and scripts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do SAE active feature sets overlap when the same meaning is expressed in different languages, scripts and wordings in a multilingual language model?",
+      "answer": "In Gemma-3-27B, feature sets for the same meaning across language, script and wording appear to overlap (mean Jaccard 0.39 vs. 0.13 for random pairs, peaking at 0.57 in lower-middle layers). Script changes mattered least, then wording, then language.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-3-27B",
+        "Gemma Scope 2 SAEs",
+        "English, Russian, Serbian",
+        "last-token residual stream"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 1; Appendix B",
+      "suggested_open_questions": [
+        "Do language models represent meaning in a language-agnostic way?",
+        "What do SAE features represent across languages?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can script, language, wording and meaning be isolated in feature-level interpretability evaluation using Serbian digraphia and a human-validated multilingual sentence set?",
+      "answer": "Yes. A factorial design with 300 FLORES+ sentences in four language-script variants, validated paraphrases and matched random partners isolates each property. It was released for future work, though validation agreement for Serbian was only moderate.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "English, Russian, Serbian Latin/Cyrillic",
+        "300 sentences"
+      ],
+      "evidence_anchor": "Section 3.1, Section 3.3, Table 1, Table 2; Appendix A",
+      "suggested_open_questions": [
+        "How can controlled evaluation of interpretability methods across languages be built?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How do overlap between SAE feature sets from different language, script and wording variants change across layers of a multilingual model, and why?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.1, Script, language, and wording"
+    },
+    {
+      "question": "Do deeper layers concentrate feature firing on the most frequently seen language and script renderings of a meaning, explaining the growing cross-language label failure with depth?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, How the gap changes with depth"
+    },
+    {
+      "question": "Do mitigations such as drawing top-activating examples from multiple languages, or flagging features with inconsistent activation across equivalent inputs, make auto-interpretation labels more cross-lingually reliable?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Implications for practitioners"
+    },
+    {
+      "question": "When a content-labeled SAE feature fails to fire on an equivalent rendering in another language, which other features fire instead?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does the number of top-activating examples shown to the labeling model affect how well feature labels generalize across languages and scripts?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does the graded cross-lingual label failure extend to typologically more distant and lower-resource languages?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Do the label-failure patterns hold on other model families and labeling pipelines beyond Gemma and Neuronpedia?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Can larger LLM-generated sentence sets be validated against the human-validated set to measure the reliability of automated generation?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do auto-generated labels for SAE features that track content in English and Russian still predict firing on the same content in Serbian, in Latin versus Cyrillic script?",
+      "status": "corrected",
+      "original_answer": "Often not: content-labeled features missed Serbian up to about 4 times more often than within-language rewordings, and missed Serbian Cyrillic more than Latin (up to 1.35x). The gap grew with depth and replicated across Gemma sizes; labels gave no warning.",
+      "reason": "The 4x figure is relative to the English within-language floor specifically, not to within-language rewordings in general (the Russian floor is about 2x lower)."
+    },
+    {
+      "question": "Do SAE active feature sets overlap when the same meaning is expressed in different languages, scripts and wordings in a multilingual language model?",
+      "status": "corrected",
+      "original_answer": "Yes. Feature sets for the same meaning across language, script and wording overlapped at mean Jaccard 0.39 versus 0.13 for random pairs, peaking at 0.57 in lower-middle layers. Script changes mattered least, then wording, then language.",
+      "reason": "The paper scopes the result to Gemma-3-27B and hedges it as 'appear to' encode meaning, which the answer's unqualified 'Yes' drops."
+    },
+    {
+      "question": "Can script, language, wording and meaning be isolated in feature-level interpretability evaluation using Serbian digraphia and a human-validated multilingual sentence set?",
+      "status": "faithful"
+    }
+  ]
+}

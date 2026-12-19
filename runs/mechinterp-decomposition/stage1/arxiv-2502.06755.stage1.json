@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2502.06755",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Few post-hoc tools give vision-model features that are both human-interpretable and directly manipulable for causal testing, in a way that works with existing pre-trained models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoder features from a frozen pre-trained vision transformer be edited to causally change predictions in classification and semantic segmentation, without retraining the backbone or task head?",
+      "answer": "Qualitative demonstrations suggest yes: suppressing a blue-feather feature shifts a CLIP bird classification from blue jay to Clark's nutcracker, and suppressing a sand feature in DINOv2 changes segmentation of targeted patches while sparing other patches. No quantitative metrics are given.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "CLIP ViT-B/16 bird classification",
+        "DINOv2 ViT-B/16 ADE20K segmentation with linear probe",
+        "qualitative examples"
+      ],
+      "evidence_anchor": "Section 3.3, Section 5.1 (Fig. 6), Section 5.2 (Fig. 7)",
+      "suggested_open_questions": [
+        "How can interpretations of vision model features be validated causally?",
+        "How can discovered features be used for controlled intervention on pre-trained models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained on CLIP and DINOv2 activations reveal differences in the semantic abstractions each model learns, such as country-specific or style-invariant concepts?",
+      "answer": "By manual inspection of top-activating images, CLIP has features for countries and for concepts like accidents that hold across visual styles; no comparable single features were found in DINOv2. This is qualitative and the link to language supervision is hypothesized.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CLIP ViT-B/16",
+        "DINOv2 ViT-B/16",
+        "ImageNet-1K activations",
+        "manual inspection"
+      ],
+      "evidence_anchor": "Section 4.1, Section 4.2 (Figs. 3, 5, 8)",
+      "suggested_open_questions": [
+        "How do different pre-training objectives shape the internal representations of vision models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features of a vision transformer behave as functionally independent directions, so editing one concept leaves other patch predictions largely unchanged?",
+      "answer": "In qualitative segmentation examples, suppressing sand or grass features across all patches changes predictions mainly in the targeted regions, which the authors read as pseudo-orthogonality. This is shown only by example, not by quantitative tests.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "DINOv2 ViT-B/16",
+        "ADE20K semantic segmentation",
+        "qualitative"
+      ],
+      "evidence_anchor": "Section 5.2 (Fig. 7)",
+      "suggested_open_questions": [
+        "Are sparse autoencoder features disentangled enough for precise causal interventions?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the discovery of manipulable features in vision models be automated rather than relying on manual exploration?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusion"
+    },
+    {
+      "question": "How do feature interactions differ across vision model architectures?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Conclusion"
+    },
+    {
+      "question": "Can reliable feature-level control be extended to more sophisticated visual reasoning tasks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoder features from a frozen pre-trained vision transformer be edited to causally change predictions in classification and semantic segmentation, without retraining the backbone or task head?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoders trained on CLIP and DINOv2 activations reveal differences in the semantic abstractions each model learns, such as country-specific or style-invariant concepts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder features of a vision transformer behave as functionally independent directions, so editing one concept leaves other patch predictions largely unchanged?",
+      "status": "faithful"
+    }
+  ]
+}

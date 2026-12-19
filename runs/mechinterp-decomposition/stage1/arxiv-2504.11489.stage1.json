@@ -1,0 +1,80 @@
+{
+  "paper_doi": "arXiv:2504.11489",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Branch specialization in the later layers of InceptionV1 (mixed4a-4e) remained unexplained after earlier sparse autoencoder work on the early layers, partly because standard sparse autoencoders suffer from dead latents.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do the parallel convolution branches of InceptionV1's mixed4a-4e layers specialize in distinct kinds of features, as seen in features found by k-sparse autoencoders?",
+      "answer": "Yes, with examples, not a full taxonomy. The mixed4b-4e 5x5 branches are mostly animal-related: poses and positions in 4b, a mixed bag in 4c, species-specific features in 4d-4e. The mixed4a 5x5 branch's geometric-shape specialization is a hypothesis the paper finds plausible.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "InceptionV1",
+        "mixed4a-mixed4e",
+        "5x5 branches and some 1x1 branches",
+        "k-sparse autoencoders trained on ImageNet"
+      ],
+      "evidence_anchor": "Section 3.1, Figure 1, Appendix A",
+      "suggested_open_questions": [
+        "How do parallel branches in vision networks specialize, and what features do they represent?",
+        "What features do the later layers of InceptionV1 represent?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is branch specialization consistent across successive layers of InceptionV1, so that similar features are localized in the same convolution-size branch in each layer?",
+      "answer": "Evidence suggests yes for the 5x5 branches of mixed4b and mixed4c. Circuit analysis suggests connected features concentrate in 5x5 branches, and decoder-vector projections show similar structure, though mixed4c shows extra clustering.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "InceptionV1",
+        "mixed4b-mixed4d 5x5 branches",
+        "circuit analysis and UMAP projection"
+      ],
+      "evidence_anchor": "Section 3.2, Figures 2-4",
+      "suggested_open_questions": [
+        "Do features form progressively across layers within a specialized branch?",
+        "How can circuits in vision networks be traced using sparse autoencoder features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can automated interpretability methods be used to understand InceptionV1 features at a larger, whole-model scale?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4 (Conclusion)"
+    },
+    {
+      "question": "Can dashboards that visualize all features of InceptionV1 at once be created to support interpretation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4 (Conclusion)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do the parallel convolution branches of InceptionV1's mixed4a-4e layers specialize in distinct kinds of features, as seen in features found by k-sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "Yes, with examples rather than a full taxonomy. The 5x5 branches (and some 1x1 branches) hold specific feature types: geometric shapes in mixed4a, animal poses and positions in 4b-4c, animal parts, and dog-species features in 4d-4e.",
+      "reason": "The answer drops the paper's note that mixed4c is a mixed bag and that the mixed4a geometric-shape specialization is a prior hypothesis the paper finds plausible, not a firm finding."
+    },
+    {
+      "question": "Is branch specialization consistent across successive layers of InceptionV1, so that similar features are localized in the same convolution-size branch in each layer?",
+      "status": "corrected",
+      "original_answer": "Evidence suggests yes for the 5x5 branches of mixed4b and mixed4c. Circuit analysis shows connected features concentrated in 5x5 branches, and projections of decoder vectors show similar structure, though one layer shows extra clustering.",
+      "reason": "The paper says the circuit features 'seem' to be concentrated in the 5x5 branch and that the answer 'seems to be yes', so 'shows' overstates the circuit evidence."
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "paper_doi": "arXiv:2605.27989",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "How a fixed parameter budget should be divided between depth and width, studied through the network's end-to-end gradient response geometry and its link to generalization error.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Among Transformer language models of different depth-width shapes at fixed parameter budgets (0.3M–50M), do lower-loss shapes have a smaller input average-gradient-outer-product Frobenius norm?",
+      "answer": "From 10M to 50M parameters, test loss and the norm correlate strongly within each budget (r ≥ 0.95), and validation-selected shapes occupy a low-norm region. At 1M and 1.6M the association is weak or negative.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "byte-level Transformers",
+        "152 shapes, twelve budgets 0.3M–50M",
+        "FineWeb-derived data",
+        "one training recipe"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 2, Appendix J",
+      "suggested_open_questions": [
+        "How should a fixed parameter budget be allocated between depth and width?",
+        "What functional properties of trained networks explain generalization?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In a tied ReLU toy autoencoder with sparse inputs, do test reconstruction loss and the input gradient-outer-product norm vary together across the full training-set-size sweep, including the double-descent peak?",
+      "answer": "Loss and the norm share a peak at the same sample size and follow an approximately affine relation (Pearson r about 0.98). The later decline does not by itself establish learned shared features, as a mean predictor reaches similar loss.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "tied ReLU autoencoder, 1000 inputs, 2-dim bottleneck",
+        "sparse features",
+        "22 training sizes"
+      ],
+      "evidence_anchor": "Section 3.1, Figure 1(a), Section 3.3",
+      "suggested_open_questions": [
+        "What explains double descent in superposition toy models?",
+        "How does superposition relate to generalization?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In Gaussian minimum-norm linear regression with noisy targets, do prediction risk and the input-gradient norm share a common fitted-noise amplification term and interpolation singularity?",
+      "answer": "Both contain the same inverse-singular-value noise term in expectation and diverge together near the interpolation threshold under nonzero noise. Without noise, when n < p, risk equals signal energy minus the norm.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "Gaussian design",
+        "minimum-norm interpolation",
+        "proportional asymptotics"
+      ],
+      "evidence_anchor": "Section 3.2, Proposition 1, Corollary 2, Figure 1(b), Appendix B",
+      "suggested_open_questions": [
+        "What explains double descent and the peak of test error at interpolation?",
+        "Why do gradient sensitivity and generalization error covary?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the loss-optimal depth of byte-level Transformers change with parameter budget from 0.3M to 50M parameters?",
+      "answer": "Validation-selected depth rises from six layers at 0.3M to 40 at 50M parameters, though not monotonically at small budgets. A fitted landscape gives preferred depth scaling roughly as budget to the power 0.46 under this training recipe, with width also growing more slowly.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "byte-level Transformers",
+        "FineWeb-derived data",
+        "0.3M–50M parameters",
+        "descriptive fit, one training recipe"
+      ],
+      "evidence_anchor": "Section 4.4, Appendix L",
+      "suggested_open_questions": [
+        "How should a fixed parameter budget be allocated between depth and width?",
+        "How do optimal model shapes scale with size?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does additional sequential computation (looped or weight-shared depth) that improves cross-entropy at fixed stored parameters also reduce the trained map's input-gradient norm, at matched exposure and inference compute?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Effective depth and looped Transformers"
+    },
+    {
+      "question": "Does an intervention that changes error amplification at fixed architecture, or changes architecture at matched compute, causally change which model shape generalizes best?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Scope of the evidence; Section 4.5"
+    },
+    {
+      "question": "Can the split between task-signal recovery and error amplification in a trained language model's input-gradient norm be identified directly?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, When does F track generalization"
+    },
+    {
+      "question": "Do the loss–gradient-norm association and the preferred-shape trend hold for larger models, other corpora and token-level models beyond 50M parameters?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Scope of the evidence"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Among Transformer language models of different depth-width shapes at fixed parameter budgets (0.3M–50M), do lower-loss shapes have a smaller input average-gradient-outer-product Frobenius norm?",
+      "status": "faithful"
+    },
+    {
+      "question": "In a tied ReLU toy autoencoder with sparse inputs, do test reconstruction loss and the input gradient-outer-product norm vary together across the full training-set-size sweep, including the double-descent peak?",
+      "status": "faithful"
+    },
+    {
+      "question": "In Gaussian minimum-norm linear regression with noisy targets, do prediction risk and the input-gradient norm share a common fitted-noise amplification term and interpolation singularity?",
+      "status": "corrected",
+      "original_answer": "Both contain the same inverse-singular-value noise term in expectation and diverge together at the interpolation threshold under nonzero noise. Without noise this positive relation is absent, and risk equals signal energy minus the norm in the underparameterized case.",
+      "reason": "The paper's noiseless relation R = S − F holds for n < p, which is the overparameterized regime, not the underparameterized one as the answer states."
+    },
+    {
+      "question": "How does the loss-optimal depth of byte-level Transformers change with parameter budget from 0.3M to 50M parameters?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "paper_doi": "arXiv:2602.05027",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders have been extensively studied for text and vision models but remain largely unexplored for audio and speech representation models, which need systematic interpretability methods.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders trained on Whisper and HuBERT encoder layers yield stable, non-redundant features that preserve reconstruction quality and encode speech, paralinguistic and environmental-sound concepts?",
+      "answer": "Yes. Over 50% of features matched across random seeds, reconstruction held up, and duplicates were low in final layers. Features captured phonemes, laughter, sighs and environmental sounds, though breathing and animal sounds were distributed. Features did not align between the two models.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Whisper-small",
+        "HuBERT-base",
+        "all encoder layers",
+        "batch top-k sparse autoencoders"
+      ],
+      "evidence_anchor": "Sections 4.2-4.6, Table 1, Figs. 1-6",
+      "suggested_open_questions": [
+        "What do audio and speech models represent internally?",
+        "How can sparse autoencoders be evaluated for reliability and interpretability across domains?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How well do sparse autoencoder features disentangle concepts such as a vowel, gender, accent or emotion, measured by how many features must be removed to erase a concept?",
+      "answer": "A small number of top-ranked features carries most task information, but fully erasing a concept needs many more. Removing about 19% of features almost erases the vowel 'A', while other vowels stay recognizable until over 27% are removed. Accent needs about 2000 features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Whisper and HuBERT sparse autoencoders",
+        "gender, noise, accent, emotion and vowel tasks"
+      ],
+      "evidence_anchor": "Sections 4.4-4.5, Figs. 3-4",
+      "suggested_open_questions": [
+        "How are concepts distributed across features in sparse autoencoders?",
+        "Can sparse autoencoders disentangle concepts for selective unlearning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can steering sparse autoencoder features in Whisper's last encoder layer reduce false speech detections (hallucinations) on non-speech audio without harming word error rate?",
+      "answer": "Yes. Steering the top 100 hallucination-related features at moderate strength cut the false positive rate from about 0.37 to 0.11 on average, with a negligible word error rate rise (5.1% to 5.5%). Strong steering severely harmed recognition.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Whisper-small",
+        "non-speech datasets FSD50k, Musan, WHAM",
+        "LibriSpeech test-clean"
+      ],
+      "evidence_anchor": "Section 4.7, Table 2",
+      "suggested_open_questions": [
+        "Can sparse autoencoder steering control model behavior in practice?",
+        "How can hallucinations in speech recognition models be reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features of Whisper and HuBERT correlate with human EEG responses recorded while listening to speech?",
+      "answer": "Some features showed statistically significant positive or negative correlations with EEG at the Pz electrode at lags of 0–500 ms, using linear temporal response models. Many of these features activate on particular vowels.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "19 participants listening to audiobooks",
+        "single electrode Pz",
+        "linear temporal response model"
+      ],
+      "evidence_anchor": "Section 4.8, Fig. 7, Appendix J",
+      "suggested_open_questions": [
+        "Do model representations align with human neural processing of speech?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can feature stability across sparse autoencoder training runs, layers and models be measured by the overlap of binary activation patterns on a dataset?",
+      "answer": "A distributional similarity metric based on intersection-over-union of binary activation patterns yields coverage and duplicate counts across seeds, layers and models, and was also applied to Gemma Scope sparse autoencoders for comparison.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Whisper",
+        "HuBERT",
+        "Gemma Scope comparison"
+      ],
+      "evidence_anchor": "Section 3.3.1, Table 1",
+      "suggested_open_questions": [
+        "How can the stability and quality of sparse autoencoder features be measured?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do sparse autoencoder features support other audio tasks such as speaker verification, speech enhancement and audio generation?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Do the findings hold for larger audio models and other models such as Wav2Vec 2.0 and WavLM?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Do sparse autoencoder features correlate with EEG at other electrodes or under non-linear response models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.8, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders trained on Whisper and HuBERT encoder layers yield stable, non-redundant features that preserve reconstruction quality and encode speech, paralinguistic and environmental-sound concepts?",
+      "status": "corrected",
+      "original_answer": "Yes. Features were over 50% consistent across random seeds, duplicates were few, and reconstruction held up. Features captured phonemes, laughter, whispering, sighs and environmental sounds, though some concepts (breathing, animal sounds) were distributed. Features did not align between the two models.",
+      "reason": "The 50% stability applies to same-layer seed comparisons, and the low-duplicate result is reported only for final layers."
+    },
+    {
+      "question": "How well do sparse autoencoder features disentangle concepts such as a vowel, gender, accent or emotion, measured by how many features must be removed to erase a concept?",
+      "status": "corrected",
+      "original_answer": "A small number of top-ranked features carries most task information, but fully erasing a concept needs hundreds to thousands of features (e.g. 19–27% to remove the vowel 'A'). This indicates redundant, distributed encoding, unlike text where tens suffice.",
+      "reason": "The 19–27% figures refer to different thresholds for the vowel 'A' (erasure versus preservation of other vowels), not a single erasure cost, and the answer omitted the accent figure."
+    },
+    {
+      "question": "Can steering sparse autoencoder features in Whisper's last encoder layer reduce false speech detections (hallucinations) on non-speech audio without harming word error rate?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder features of Whisper and HuBERT correlate with human EEG responses recorded while listening to speech?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can feature stability across sparse autoencoder training runs, layers and models be measured by the overlap of binary activation patterns on a dataset?",
+      "status": "faithful"
+    }
+  ]
+}

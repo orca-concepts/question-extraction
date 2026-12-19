@@ -1,0 +1,111 @@
+{
+  "paper_doi": "arXiv:2611.34637",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "High decoder cosine between matched SAE features from different seeds does not show that ablating them changes a vision encoder's output in the same way, so whether an ablation carries across seeds is untested.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does ablating a sparse autoencoder feature and ablating its matched feature from an SAE trained with another seed change a vision encoder's output similarly, compared with control pairs?",
+      "answer": "At an output error bound of 0.25, the matched ablation nearly reproduced the first for 12% to 70% of pairs across the DINOv2 and SigLIP settings. No pair passed into random-decoder SAEs, and at most one passed into surrogate SAEs.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv2 base and SigLIP base vision encoders",
+        "three settings of layer and SAE width",
+        "COCO images",
+        "5 SAE seeds per setting"
+      ],
+      "evidence_anchor": "Sec. 5.1, Tables 2 and 3, Fig. 1",
+      "suggested_open_questions": [
+        "Do SAE features reflect properties of the model rather than of a single training run?",
+        "How stable are SAE features across training seeds?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the output effect of ablating matched SAE features across seeds be predicted without running later encoder layers, from feature directions or from contributions at the edited layer?",
+      "answer": "A rule using decoder and encoder cosines misclassified 57 to 86 of 2,560 pairs per setting. A post hoc rule comparing feature contributions at the edited layer erred on 23 to 34, and the gain repeated on fresh images and a second feature sample. One error persisted on independent images.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv2 and SigLIP vision encoders",
+        "matched SAE feature pairs",
+        "COCO images"
+      ],
+      "evidence_anchor": "Sec. 5.2, Tables 3 and 4, Fig. 2, Sec. 6",
+      "suggested_open_questions": [
+        "How can the effects of feature interventions be predicted cheaply before running them?",
+        "How reliable are decoder-direction similarity measures for judging feature correspondence?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do SAE features whose ablation carries into all other seeds reconstruct more of a vision encoder layer's variance than random feature sets of equal size?",
+      "answer": "Usually yes: features that pass into all other seeds beat every equal-size random set on all five DINOv2 layer 6 and four SigLIP layer 11 SAEs, but on only one half-width DINOv2 layer 11 SAE. Against cosine-ranked features, results were mixed.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "DINOv2 and SigLIP vision encoders",
+        "128 sampled features per SAE",
+        "COCO scoring images"
+      ],
+      "evidence_anchor": "Sec. 5.3, Fig. 3",
+      "suggested_open_questions": [
+        "Which SAE features are consistently important for a model's computation across training runs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the share of matched SAE feature pairs whose ablation carries across seeds keep rising toward the output in DINOv2 layers beyond those tested?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 7 Conclusion"
+    },
+    {
+      "question": "Does the share of matched SAE feature pairs whose ablation carries across seeds rise similarly in vision encoders trained with other objectives?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 7 Conclusion"
+    },
+    {
+      "question": "Does a feature whose ablation carries across seeds keep its name or meaning in the other seed's SAE, when judged with denser annotations of object parts and textures?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5.3 and Sec. 7 Conclusion"
+    },
+    {
+      "question": "Which component of the layer error (decoder cosine, code cosine or code norm ratio) gives the layer-based rule its predictive advantage over the cosine rule?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5.2, discussion of Table 3"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does ablating a sparse autoencoder feature and ablating its matched feature from an SAE trained with another seed change a vision encoder's output similarly, compared with control pairs?",
+      "status": "corrected",
+      "original_answer": "In DINOv2 and SigLIP, the matched ablation nearly reproduced the first for 12% to 70% of matched pairs, depending on layer and width. No pair passed into random-decoder SAEs or permuted matches, and at most one passed into surrogate SAEs.",
+      "reason": "The 12% to 70% range holds only at the paper's 0.25 bound, since the shares move with that bound, and the answer omits this condition."
+    },
+    {
+      "question": "Can the output effect of ablating matched SAE features across seeds be predicted without running later encoder layers, from feature directions or from contributions at the edited layer?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do SAE features whose ablation carries into all other seeds reconstruct more of a vision encoder layer's variance than random feature sets of equal size?",
+      "status": "corrected",
+      "original_answer": "Usually yes: on all five SAEs at DINOv2 layer 6 and four at SigLIP layer 11, they beat every random set. At DINOv2 layer 11 at half width they did so on only one SAE. Compared with cosine-ranked features, results were mixed.",
+      "reason": "The answer drops the paper's subject, which is only the features that pass into all other seeds, not all features of each SAE."
+    }
+  ]
+}

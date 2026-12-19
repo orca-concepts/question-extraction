@@ -1,0 +1,114 @@
+{
+  "paper_doi": "arXiv:2510.18148",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpreting SAE features usually relies on subjective, time-consuming inspection of exemplars, so the paper seeks automatically extracted, rule-based descriptions of attention features in terms of input features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How well can skip-gram rules over input SAE features approximate the activations of attention-head output SAE features in GPT-2 small?",
+      "answer": "Skip-gram rules give a relatively good approximation that improves with more terms; gradient-based selection reaches higher recall with fewer terms. A majority of features may be described well with around 100 skip-gram rules, and approximation is worse in higher layers.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "attention head output SAE features",
+        "100 sampled features per head",
+        "OpenWebText"
+      ],
+      "evidence_anchor": "Sec. 4.1, Fig. 4, Fig. 5",
+      "suggested_open_questions": [
+        "How can SAE features be given faithful, automatically derived descriptions without relying on exemplar inspection?",
+        "How can attention layers be decomposed into interactions between SAE features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do attention output features in GPT-2 small encode absence rules, where a distractor input feature attracts attention and suppresses the output feature?",
+      "answer": "Yes, for many features: distractor keys exist for the majority of skip-gram features, even in the first layer, and prepending distractor tokens lowers activation. However, distractors appear in only a small share of examples.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "counterfactual test limited to first attention layer"
+      ],
+      "evidence_anchor": "Sec. 4.2, Fig. 6, Appendix A.4",
+      "suggested_open_questions": [
+        "What computational behaviors beyond simple pattern matching do attention features implement?",
+        "Why are exemplar-based feature explanations incomplete or misleading?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do attention output features in GPT-2 small implement counting rules, where activation depends on how many times a token appears?",
+      "answer": "A few counting features exist, even in the first layer; one example is a feature whose activation rises as a given word appears more often. The evidence is a qualitative example, not a systematic measurement.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 small",
+        "first-layer attention head example"
+      ],
+      "evidence_anchor": "Sec. 4.3, Fig. 7",
+      "suggested_open_questions": [
+        "What computational behaviors beyond simple pattern matching do attention features implement?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can attention features be described when they depend on the balance of several positive and negative query-key feature interactions, for example from positional features?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5, Feature interactions"
+    },
+    {
+      "question": "How best can attention features be characterized when the features important for the output-value circuit differ from those important for the key-query circuit?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5, Correlation between output-value and key-query circuits"
+    },
+    {
+      "question": "Do SAE variants such as transcoders, or feature decompositions optimized jointly with attention output features, give better units for describing attention rules?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5, Underlying feature decomposition"
+    },
+    {
+      "question": "How do single-head features combine into multi-head features, and how are features processed by feed-forward layers and composed across layers into larger computations?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5, Towards understanding the full model"
+    },
+    {
+      "question": "How can output features be given a formal token-level description, rather than relying on exemplar-based descriptions?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 3.2, Mapping input features to token patterns"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How well can skip-gram rules over input SAE features approximate the activations of attention-head output SAE features in GPT-2 small?",
+      "status": "corrected",
+      "original_answer": "Skip-gram rules give a reasonably good approximation that improves with more terms, and gradient-based term selection reaches higher recall with fewer terms. Approximation is worse and needs more terms in higher layers. Many features need around 100 rules.",
+      "reason": "The paper says a majority of features may be described well with around 100 rules, and the answer drops the 'described well' condition and turns it into an unqualified 'many features need'."
+    },
+    {
+      "question": "Do attention output features in GPT-2 small encode absence rules, where a distractor input feature attracts attention and suppresses the output feature?",
+      "status": "corrected",
+      "original_answer": "Yes. Distractor keys exist for most skip-gram features, even in the first layer. Examples containing a distractor have lower activations on average, and prepending distractor tokens to first-layer examples progressively suppresses the feature.",
+      "reason": "The paper reports that distractors appear in only a small share of examples (about 5–25%), and the answer omits this qualifier while overstating the prevalence."
+    },
+    {
+      "question": "Do attention output features in GPT-2 small implement counting rules, where activation depends on how many times a token appears?",
+      "status": "faithful"
+    }
+  ]
+}

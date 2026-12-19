@@ -1,0 +1,137 @@
+{
+  "paper_doi": "arXiv:2508.17540",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The mechanism by which features flow through the transformer residual stream remains understudied, even though sparse-dictionary methods locate features and patching methods find circuits.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can linear maps between residual stream states at different layers, evaluated through downstream SAE feature directions, distinguish linearly transported features from features synthesised by nonlinear computation?",
+      "answer": "Rank-constrained affine operators predict downstream SAE feature activations from upstream residuals, with many features reaching high R² at short leaps. Poor prediction suggests nonlinear synthesis, but linear combinations cannot be told apart from transport. Evidence is from a single LLM with same-token pairing.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "single decoder-only LLM with pretrained SAEs",
+        "same-token position pairing",
+        "residual stream"
+      ],
+      "evidence_anchor": "Sections 2 and 3, Figures 2 and 3",
+      "suggested_open_questions": [
+        "How do features propagate and get transformed through the residual stream across layers?",
+        "How can feature flow between layers be measured?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the extent of linear feature transport in the residual stream depend on source-target layer distance and on target layer depth?",
+      "answer": "Linear transport is strongest between nearby layers and declines with leap size and with deeper target layers. At very large leaps in deeper layers, predictability unexpectedly rises again after a minimum.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "single decoder-only LLM",
+        "SAE features",
+        "target layers 10 and 20 and all layer pairs"
+      ],
+      "evidence_anchor": "Section 3, Figures 2 and 3",
+      "suggested_open_questions": [
+        "How do features propagate and get transformed through the residual stream across layers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How large is the residual stream subspace that carries linear transport between layers, and how does it vary with layer distance?",
+      "answer": "A ceiling on linear predictability from canonical correlations gives a transport efficiency measure. For target layer 10, effective dimensionality of the linearly transported subspace falls from about 2198 at one-layer leaps to about 1453 and 1291 at leaps of seven and ten.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "single decoder-only LLM",
+        "target layer 10",
+        "same-token pairing"
+      ],
+      "evidence_anchor": "Section 2 (Transport efficiency), Appendix A, Section 3, Figure 4",
+      "suggested_open_questions": [
+        "What is the structure and dimensionality of the communication subspace in the residual stream?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does replacing downstream residual states with linearly predicted ones from upstream layers preserve language-modelling performance compared with zero ablation?",
+      "answer": "Patching in operator predictions raises perplexity only slightly, about 7% of the zero-ablation degradation at a ten-layer leap and below 1.2% for leaps under five. Applying it at all positions gives at most a 13.5% increase, at a ten-layer leap.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "single decoder-only LLM",
+        "five of 256 positions patched, and all positions",
+        "perplexity"
+      ],
+      "evidence_anchor": "Section 3, Figure 5",
+      "suggested_open_questions": [
+        "Can causal interventions validate linear feature transport between layers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why does linear predictability of downstream features increase again at very large layer leaps in deeper layers after reaching a minimum?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3, first results subsection"
+    },
+    {
+      "question": "Can attention-mediated cross-token routing of features be captured with richer position-pairing policies for linear transport operators?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 2 and Limitations"
+    },
+    {
+      "question": "Can feature-targeted editing at inference time be built from feature-specific linear transport between layers?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations and Conclusions"
+    },
+    {
+      "question": "Does linear feature transport hold across other model architectures and depths?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "How can transported features be distinguished from features arising as linear combinations of earlier-layer features?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can linear maps between residual stream states at different layers, evaluated through downstream SAE feature directions, distinguish linearly transported features from features synthesised by nonlinear computation?",
+      "status": "corrected",
+      "original_answer": "Fitted rank-constrained affine operators predict downstream SAE feature activations from upstream residuals, with many features reaching high R² at short leaps. Failure to predict is read as nonlinear synthesis, supported by causal patching. Evidence comes from a single LLM with same-token pairing.",
+      "reason": "The paper only suggests poor prediction indicates synthesis, notes linear combinations are not distinguished from transport, and reports no causal patching results to support the answer."
+    },
+    {
+      "question": "How does the extent of linear feature transport in the residual stream depend on source-target layer distance and on target layer depth?",
+      "status": "faithful"
+    },
+    {
+      "question": "How large is the residual stream subspace that carries linear transport between layers, and how does it vary with layer distance?",
+      "status": "corrected",
+      "original_answer": "A ceiling on linear predictability from canonical correlations gives a transport efficiency measure. Estimated effective dimensionality of the linearly transported subspace falls from about 2198 at one-layer leaps to about 1453 and 1291 at leaps of seven and ten.",
+      "reason": "The dimensionality estimates are reported only for target layer 10, a condition the answer omits."
+    },
+    {
+      "question": "Does replacing downstream residual states with linearly predicted ones from upstream layers preserve language-modelling performance compared with zero ablation?",
+      "status": "corrected",
+      "original_answer": "Patching in operator predictions raises perplexity only slightly, about 7% of the zero-ablation degradation at a ten-layer leap and below 1.2% for leaps under five. Applying it at all positions gives at most a 13.5% increase.",
+      "reason": "The 13.5% all-position figure is specific to k=10, which the answer leaves out."
+    }
+  ]
+}

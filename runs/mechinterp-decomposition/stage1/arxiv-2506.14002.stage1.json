@@ -1,0 +1,165 @@
+{
+  "paper_doi": "arXiv:2506.14002",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing sparse autoencoder training methods lack provable feature recovery guarantees and are sensitive to hyperparameters and random seeds, so the paper seeks a theoretically grounded, reliable way to recover monosemantic features from polysemantic LLM representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder trained with bias adaptation provably recover all ground-truth monosemantic features when data are sparse nonnegative mixtures of incoherent features with Gaussian feature vectors?",
+      "answer": "Yes, with high probability over the random features. With a sufficiently wide network, a suitable bias range and balanced feature occurrence, a simplified single-group algorithm aligns a neuron with each feature to within 1−o(1) in constant iterations. Synthetic experiments agree.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "synthetic Gaussian features",
+        "simplified one-group bias adaptation",
+        "smooth ReLU-like activation",
+        "small output scale"
+      ],
+      "evidence_anchor": "Section 6 (Theorem 6.1, 6.3 simulations), Section 7 proof overview",
+      "suggested_open_questions": [
+        "Can sparse autoencoder training provably recover the true features of a model?",
+        "What conditions make features learnable by sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are monosemantic features identifiable, up to permutation, scaling and feature splitting, when polysemantic vectors are sparse nonnegative combinations of incoherent features with low co-occurrence, including in superposition?",
+      "answer": "Yes. Under row-sparsity, non-degeneracy, low co-occurrence and incoherence, a minimal feature set exists that is approximately identifiable up to permutation, rescaling and refinement into split features. The result needs no probabilistic assumptions and allows an unknown number of features.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse nonnegative mixture model",
+        "superposition regime with more features than dimensions"
+      ],
+      "evidence_anchor": "Section 5 (Definitions 5.1-5.2, Theorem 5.3)",
+      "suggested_open_questions": [
+        "How can feature identifiability be formalized for superposition in neural networks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a sparse autoencoder trained with grouped bias adaptation match TopK and beat L1 on the reconstruction-sparsity trade-off for LLM activations, without tuning sparsity hyperparameters?",
+      "answer": "On Qwen2.5-1.5B MLP outputs, the grouped method matched post-activation TopK, beat L1, the single-group variant and pre-activation TopK. It was largely insensitive to group count and target frequencies given a high enough top target frequency and enough groups.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen2.5-1.5B",
+        "Pile Github and Wikipedia",
+        "layers 2, 13, 26",
+        "66k-neuron SAE"
+      ],
+      "evidence_anchor": "Section 4, Figures 3-4",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be trained effectively with less hyperparameter tuning?",
+        "What training methods give the best sparsity-reconstruction trade-off for sparse autoencoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are features learned by grouped bias adaptation sparse autoencoders more consistent across random seeds than those learned by TopK or L1 sparse autoencoders on an LLM?",
+      "answer": "On Qwen2.5-1.5B layer 26 with Github data, the grouped method was more consistent than TopK. L1 was more consistent in three of four settings, but the grouped method surpassed it for the top 0.05% of neurons by maximum activation.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen2.5-1.5B layer 26 MLP output",
+        "Pile Github",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 4, Figures 5-7",
+      "suggested_open_questions": [
+        "How consistent are sparse autoencoder features across training runs and how can consistency be improved?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do feature frequency, feature strength and network width affect which features a bias-adaptation sparse autoencoder learns, and does grouping help with imbalanced features?",
+      "answer": "In synthetic experiments, required width grew exponentially with the inverse squared cutoff level. Recovery needed a target frequency in a range set by feature frequency, and grouping tolerated imbalance in occurrence but gave no clear advantage for imbalance in strength.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic Gaussian-feature data",
+        "bias adaptation and grouped bias adaptation"
+      ],
+      "evidence_anchor": "Section 6.3, Figures 11, 14, 15",
+      "suggested_open_questions": [
+        "What determines whether sparse autoencoders learn rare versus frequent features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the feature-recovery dynamics analysis be extended beyond Gaussian feature vectors to general incoherent features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8, limitations and future work"
+    },
+    {
+      "question": "Can feature recovery be proved for a standard ReLU activation rather than a smooth ReLU-like one?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.1"
+    },
+    {
+      "question": "Can theory capture the benefit of neuron correlation, which lets sparse autoencoders recover all features with far fewer neurons than the analysis requires?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.1, limitations; Section 6.3.2"
+    },
+    {
+      "question": "Are there learnable regimes beyond those predicted by the theory, such as low superposition with dimension above the square root of the number of features?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.3.1"
+    },
+    {
+      "question": "Does intervening on learned sparse autoencoder features causally change LLM behavior?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8"
+    },
+    {
+      "question": "Can sparse autoencoder feature recovery be combined with circuit discovery techniques to illuminate the inner workings of large models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8"
+    },
+    {
+      "question": "Does the incoherence assumption on features hold in real-world LLM activations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder trained with bias adaptation provably recover all ground-truth monosemantic features when data are sparse nonnegative mixtures of incoherent features with Gaussian feature vectors?",
+      "status": "corrected",
+      "original_answer": "Yes. With a sufficiently wide network, a suitable bias range and balanced feature occurrence, the simplified single-group algorithm aligns a neuron with every feature within a constant number of iterations. Synthetic experiments agree with the theoretical conditions.",
+      "reason": "The paper's Theorem 6.1 holds with probability at least 1−n^{-4ε} and gives alignment of 1−o(1), not exact recovery, so the answer needs these hedges."
+    },
+    {
+      "question": "Are monosemantic features identifiable, up to permutation, scaling and feature splitting, when polysemantic vectors are sparse nonnegative combinations of incoherent features with low co-occurrence, including in superposition?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a sparse autoencoder trained with grouped bias adaptation match TopK and beat L1 on the reconstruction-sparsity trade-off for LLM activations, without tuning sparsity hyperparameters?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are features learned by grouped bias adaptation sparse autoencoders more consistent across random seeds than those learned by TopK or L1 sparse autoencoders on an LLM?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do feature frequency, feature strength and network width affect which features a bias-adaptation sparse autoencoder learns, and does grouping help with imbalanced features?",
+      "status": "faithful"
+    }
+  ]
+}

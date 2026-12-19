@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2506.10920",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper addresses how to find directions in LLM activation space that capture interpretable features in an unsupervised way, given that sparse autoencoders struggle in causal evaluations and are not tied to model computations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do features from semi-nonnegative matrix factorization of MLP activations steer LLM outputs toward a target concept better than sparse autoencoder features and difference-in-means directions?",
+      "answer": "In Llama-3.1-8B and Gemma-2-2B, factorization-derived features consistently outperformed sparse autoencoders across layers and often matched or exceeded supervised difference-in-means on steering. Fluency-adjusted steering was judged by an LLM; 100 features were tested.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.1-8B",
+        "Gemma-2-2B",
+        "100 features per layer",
+        "LLM-judged steering"
+      ],
+      "evidence_anchor": "Section 5, Figure 3",
+      "suggested_open_questions": [
+        "What are the right units of analysis in LLMs that causally explain their outputs?",
+        "How can interpretable feature directions be found without supervision?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can semi-nonnegative matrix factorization of MLP activations yield features, defined as sparse neuron combinations, that detect human-interpretable concepts as well as sparse autoencoders?",
+      "answer": "Most (over 75%) features had positive concept detection scores across layers in Llama-3.1-8B, Gemma-2-2B and GPT-2 Small. Scores were generally comparable to or above large public sparse autoencoders and better than matched-capacity ones.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Llama-3.1-8B",
+        "Gemma-2-2B",
+        "GPT-2 Small",
+        "MLP layers",
+        "LLM-generated concept labels"
+      ],
+      "evidence_anchor": "Section 4, Figure 2, Table 1",
+      "suggested_open_questions": [
+        "How can interpretable features be found in an unsupervised manner?",
+        "How can features be grounded in specific model components?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do LLM MLP layers build semantically related concepts hierarchically from shared and exclusive groups of neurons?",
+      "answer": "Recursive factorization merged fine-grained features, like individual weekdays, into broader ones, the inverse of SAE feature splitting. Amplifying a shared weekday neuron core promoted all weekday tokens in GPT-2 Large.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small and Large",
+        "weekday and time-unit concepts",
+        "MLP layers"
+      ],
+      "evidence_anchor": "Section 6, Figures 4-5, Table 2",
+      "suggested_open_questions": [
+        "How do neurons combine to form concept representations in LLMs?",
+        "What causes feature splitting in sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do finer-grained features emerge when factorizing MLP activations into thousands of features rather than fewer than 500?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does the factorization method scale effectively to thousands of features in LLM MLP layers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Would projected gradient descent with regularization improve factorization performance compared with multiplicative updates?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do features from semi-nonnegative matrix factorization of MLP activations steer LLM outputs toward a target concept better than sparse autoencoder features and difference-in-means directions?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can semi-nonnegative matrix factorization of MLP activations yield features, defined as sparse neuron combinations, that detect human-interpretable concepts as well as sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "Over 75% of features had positive concept detection scores across layers in Llama-3.1-8B, Gemma-2-2B and GPT-2 Small. Scores were comparable to or above large public sparse autoencoders and better than matched-capacity ones.",
+      "reason": "The paper says most features (>75%) were positive, and that SNMF 'generally' matches or exceeds the SAEs, so the answer overstates both results."
+    },
+    {
+      "question": "Do LLM MLP layers build semantically related concepts hierarchically from shared and exclusive groups of neurons?",
+      "status": "corrected",
+      "original_answer": "Recursive factorization merged fine-grained features, such as individual weekdays, into broader ones, the inverse of SAE feature splitting. Related weekday features shared core neurons; amplifying the core promoted all weekday tokens, while exclusive neurons promoted their own day and suppressed others (GPT-2).",
+      "reason": "The weekday intervention was run in GPT-2 Large, not GPT-2, and the answer's exclusive-neuron detail is dropped here to meet the length limit."
+    }
+  ]
+}

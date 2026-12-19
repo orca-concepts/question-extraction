@@ -1,0 +1,103 @@
+{
+  "paper_doi": "arXiv:2411.00786",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Dense retrieval embeddings are strong but black-box, lacking the interpretability and controllability that sparse bag-of-words retrieval offers.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders trained with a retrieval-oriented contrastive loss yield sparse latent features and reconstructions that keep the retrieval accuracy of dense text embeddings?",
+      "answer": "Yes, mostly. With 128 active features on MsMarco with the Bge model, reconstructed embeddings reach MRR 0.3455 and sparse features 0.3306, versus 0.3605 original. Adding the contrastive loss beats MSE-only training; performance is not fully recovered.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "dense retrieval",
+        "Bge and MiniCPM embeddings",
+        "MsMarco and BEIR"
+      ],
+      "evidence_anchor": "Section 4.1, Table 1, Figure 2",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be adapted to interpret embedding models rather than language model activations?",
+        "Can dense retrieval be made interpretable without losing accuracy?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse latent features of a dense text retrieval embedding model capture fine-grained, human-interpretable concepts?",
+      "answer": "Automated N2G explanations with GPT-4o-mini describe some features as conceptually meaningful, such as cost, time and law. Feature frequency follows a Zipf-like law that is less head-heavy than bag-of-words. The evidence is qualitative examples, not human evaluation.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Bge embeddings",
+        "MsMarco"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 3, Tables 2-3",
+      "suggested_open_questions": [
+        "What concepts do sparse features learned from embedding models represent?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can retrieval results be controlled by amplifying specific sparse latent features in query or document embeddings of a dense retriever?",
+      "answer": "Amplifying relevant features raised MRR and P@10 on manipulated documents and queries, though overly strong query amplification hurt performance. One example on a binary perspective query shifted retrieved documents toward that perspective.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Bge embeddings",
+        "MsMarco",
+        "reconstructed embeddings"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 4, Table 4",
+      "suggested_open_questions": [
+        "Can interpretable latent features be used to steer or control model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does sparse autoencoder-based interpretation and control of dense retrieval embeddings scale to larger embedding spaces?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Is the relationship between sparse latent features and retrieval outcomes causal rather than merely correlational?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "How can the sparse latent space be improved to fully recover the retrieval performance of the original dense embeddings?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders trained with a retrieval-oriented contrastive loss yield sparse latent features and reconstructions that keep the retrieval accuracy of dense text embeddings?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse latent features of a dense text retrieval embedding model capture fine-grained, human-interpretable concepts?",
+      "status": "corrected",
+      "original_answer": "Automated explanations with Neuron to Graph and GPT-4o-mini describe features as coherent concepts, such as cost, time and law. Feature frequency follows a Zipf-like distribution that is less head-heavy than bag-of-words. Evidence is qualitative examples.",
+      "reason": "The answer states the concepts as settled, but the paper supports only qualitative examples of conceptually meaningful features, with no human evaluation of interpretability."
+    },
+    {
+      "question": "Can retrieval results be controlled by amplifying specific sparse latent features in query or document embeddings of a dense retriever?",
+      "status": "corrected",
+      "original_answer": "Amplifying relevant features raised MRR and P@10 on manipulated queries and documents, though overly strong query amplification hurt performance. Case studies on two-perspective queries showed amplified features shifted retrieved documents toward that perspective.",
+      "reason": "The perspective result is a single illustrative example (Table 4), not a set of case studies, and the paper says the feature-retrieval link is correlational with no guarantee of desired behavior."
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "paper_doi": "arXiv:2606.06664",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Vision Transformer predictions can rely on spurious cues, and applying sparse autoencoder interpretability to vision models is hindered by poorly controlled concept coverage and subjective, non-scalable feature interpretation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training sparse autoencoders on a hierarchy-balanced image set and interpreting features with a visually grounded concept vocabulary improve concept coverage and interpretation accuracy over ImageNet or existing concept sets, in CLIP ViT-B/32?",
+      "answer": "A curated 64K-image set covering four abstraction levels gave about 20× higher coverage efficiency than ImageNet. Its 16K image-derived vocabulary raised interpretation accuracy by about 28–37% over existing concept sets, for CLIP-ViT-B-32 sparse autoencoders.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP-ViT-B-32",
+        "sparse autoencoders",
+        "natural images"
+      ],
+      "evidence_anchor": "Sec. 2.2 (Tables 1-3); Sec. 3.2 (Table 4)",
+      "suggested_open_questions": [
+        "How should training data and concept vocabularies be designed for sparse autoencoder interpretation of vision models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder features in vision transformers be automatically labeled with concepts via vision-language embeddings, at accuracy comparable to multimodal-LLM summarization of top-activating images?",
+      "answer": "Mapping features to concepts via CLIP embeddings gave similar accuracy to a multimodal LLM summarizer, with smaller spread and about 20× less runtime per layer, on CLIP-ViT-B-32. Accuracy was IoU-based on ImageNet-val, and the baseline's mean was slightly higher.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLIP-ViT-B-32",
+        "ImageNet validation images"
+      ],
+      "evidence_anchor": "Sec. 2.3; Sec. 3.2 (Table 5)",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features in vision models be interpreted automatically and at scale?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which sparse autoencoder architectures and settings best balance sparsity, reconstruction, orthogonality, dead features and monosemanticity on vision transformer representations?",
+      "answer": "All architectures showed similar sparsity trends. At expansion factor 8×, BatchTopK gave the best trade-off across metrics, and L0 of 128 was chosen to balance reconstruction and monosemanticity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP-ViT-B-32",
+        "residual stream CLS and image tokens"
+      ],
+      "evidence_anchor": "Sec. 3.1 (Fig. 4, Appendix G)",
+      "suggested_open_questions": [
+        "Which sparse autoencoder designs work best for vision models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can cross-layer causal concept circuits, built by ablating sparse autoencoder features, trace how a vision transformer composes concepts toward a prediction, and support localizing concepts and diagnosing failure modes?",
+      "answer": "Counterfactual ablation produced concept graphs showing a progression from primitives to objects. Concept localization improved on an attribution baseline by 3.7% on VOC2007, and failure analysis on ImageNet identified seven CLIP failure modes; evidence is mostly qualitative.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLIP-ViT-B-32",
+        "ImageNet validation",
+        "VOC2007"
+      ],
+      "evidence_anchor": "Sec. 2.3 (bottom-up tracing); Sec. 3.3 (Figs. 5-7, Table 6)",
+      "suggested_open_questions": [
+        "How can circuits in vision models be discovered and expressed in human-understandable concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does editing concept activations in sparse autoencoder representations of CLIP ViT-B/32 reduce reliance on spurious background cues and improve worst-group accuracy on WaterBirds?",
+      "answer": "Zeroing background concepts in worst-group samples raised worst-group accuracy from 50.3% to 98.5%, above six baselines; amplifying them cut it by 45 points. SAEs trained on the curated set beat ImageNet- or MSCOCO-trained ones.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "WaterBirds",
+        "CLIP-ViT-B-32",
+        "linear classifier on CLS token"
+      ],
+      "evidence_anchor": "Sec. 3.4 (Tables 7-8)",
+      "suggested_open_questions": [
+        "Can interpretability-derived concept interventions be used to steer models and mitigate spurious correlations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do concept reading and circuit tracing extend to other vision architectures, larger vision-language models and specialized image domains?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Conclusion, Limitations"
+    },
+    {
+      "question": "How can sparse autoencoder features be made to avoid feature absorption and compositional splitting of visual concepts across layers?",
+      "kind": "explicit",
+      "evidence_anchor": "Conclusion, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training sparse autoencoders on a hierarchy-balanced image set and interpreting features with a visually grounded concept vocabulary improve concept coverage and interpretation accuracy over ImageNet or existing concept sets, in CLIP ViT-B/32?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder features in vision transformers be automatically labeled with concepts via vision-language embeddings, at accuracy comparable to multimodal-LLM summarization of top-activating images?",
+      "status": "corrected",
+      "original_answer": "Mapping features to concepts through CLIP embeddings gave similar, more stable accuracy than a multimodal LLM summarizer baseline, with about 20× less runtime per layer, on CLIP-ViT-B-32.",
+      "reason": "The paper's accuracy comparison uses its own IoU grounding protocol on ImageNet-val, and the baseline's mean (0.438) is marginally above the method's (0.432), so the answer needs these conditions."
+    },
+    {
+      "question": "Which sparse autoencoder architectures and settings best balance sparsity, reconstruction, orthogonality, dead features and monosemanticity on vision transformer representations?",
+      "status": "corrected",
+      "original_answer": "Across five architectures, five expansion factors and five sparsity levels, all showed similar trends with sparsity. BatchTopK gave the best overall trade-off, with expansion factor 8× and L0 of 128 chosen.",
+      "reason": "The BatchTopK trade-off claim is made only for the 8× expansion benchmark, and the L0 of 128 was chosen for a specific balance, not as a general optimum."
+    },
+    {
+      "question": "Can cross-layer causal concept circuits, built by ablating sparse autoencoder features, trace how a vision transformer composes concepts toward a prediction, and support localizing concepts and diagnosing failure modes?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does editing concept activations in sparse autoencoder representations of CLIP ViT-B/32 reduce reliance on spurious background cues and improve worst-group accuracy on WaterBirds?",
+      "status": "corrected",
+      "original_answer": "Zeroing background concepts raised worst-group accuracy from 50.3% to 98.5% (+48.2 points), outperforming six steering baselines; amplifying them lowered it by 45 points. Sparse autoencoders trained on the curated image set beat those trained on ImageNet or MSCOCO.",
+      "reason": "The paper applies the ablation only to worst-group samples, and the answer omitted this condition."
+    }
+  ]
+}

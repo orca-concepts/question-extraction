@@ -1,0 +1,123 @@
+{
+  "paper_doi": "arXiv:2511.18024",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Recommender embeddings lack clear semantic meaning, and existing sparse autoencoder methods built for language models do not preserve the user-item interactions that drive recommendations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders trained on frozen two-tower recommender embeddings yield neurons aligned with interpretable concepts such as genre, popularity and era, in matrix factorization and neural collaborative filtering on movie and music data?",
+      "answer": "Yes. Unsupervised sparse autoencoders produced neurons with high semantic purity for genres, a popularity dimension and decade-specific styles in both recommenders on MovieLens 1M and Last.FM. Purity declines at larger top-K, and some concepts appear in only one model.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "matrix factorization",
+        "neural collaborative filtering",
+        "MovieLens 1M",
+        "Last.FM"
+      ],
+      "evidence_anchor": "Qualitative Analysis (Figures 2-3); Quantitative Analysis (Table 1)",
+      "suggested_open_questions": [
+        "How can the latent embedding spaces of recommender systems be made interpretable?",
+        "Can sparse autoencoders extract monosemantic features outside language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding a loss that backpropagates through a frozen recommender's scoring function improve fidelity of sparse autoencoder reconstructions to the original recommendations, and how does it trade off against monosemanticity?",
+      "answer": "Increasing the weight of the prediction-level loss improves rank agreement with the original recommender's top-30 lists, and omitting it gives poor fidelity. Gains taper at large weights while sparsity declines, and the monosemanticity score peaks at intermediate weights.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "MovieLens 1M",
+        "matrix factorization",
+        "neural collaborative filtering"
+      ],
+      "evidence_anchor": "Ablation and Fidelity Trade-Offs (Figure 4); Method, Loss Functions",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training preserve the behavior of the model being interpreted?",
+        "How can reconstruction fidelity be balanced against interpretability in sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can editing individual monosemantic neuron activations in recommender embeddings control recommendations post hoc, such as promoting an item to unrelated audiences or suppressing a genre, without retraining?",
+      "answer": "In illustrative cases, raising one neuron's activation in an artist's latent vector moved the artist into the top-30 lists of users with no prior affinity, and similar edits nudged or suppressed genre content. The paper describes these interventions as preliminary.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "matrix factorization",
+        "Last.FM",
+        "MovieLens 1M",
+        "case studies"
+      ],
+      "evidence_anchor": "Beyond Interpretability: Practical Use Cases (Figure 5)",
+      "suggested_open_questions": [
+        "Can interpretability findings be used to steer or control model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a Matryoshka sparse autoencoder with nested dictionaries produce a hierarchy of concepts in recommender embeddings?",
+      "answer": "On Last.FM, early neurons appeared to capture broad audiences and later ones narrower micro-genres and hybrid scenes, possibly reflecting audience scale as well as granularity. On MovieLens 1M the structure had limited impact; evidence is qualitative.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Last.FM",
+        "MovieLens 1M",
+        "four-level hierarchy"
+      ],
+      "evidence_anchor": "Hierarchical Structure with Matryoshka",
+      "suggested_open_questions": [
+        "Do hierarchical sparse autoencoders reveal structured concept granularity in learned representations?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can neuron-level interventions in recommender embeddings be developed into reliable, controllable personalization beyond preliminary examples?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    },
+    {
+      "question": "Can semantically grounded latent factors in recommender embeddings enable faithful explanation methods for recommender systems?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders trained on frozen two-tower recommender embeddings yield neurons aligned with interpretable concepts such as genre, popularity and era, in matrix factorization and neural collaborative filtering on movie and music data?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding a loss that backpropagates through a frozen recommender's scoring function improve fidelity of sparse autoencoder reconstructions to the original recommendations, and how does it trade off against monosemanticity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can editing individual monosemantic neuron activations in recommender embeddings control recommendations post hoc, such as promoting an item to unrelated audiences or suppressing a genre, without retraining?",
+      "status": "corrected",
+      "original_answer": "In illustrative cases, raising one neuron's activation in an artist's latent vector moved the artist into the top-30 lists of users with no prior affinity, and similar edits nudged or suppressed genre content. These examples are preliminary and not quantified.",
+      "reason": "The 'not quantified' claim overstates the case, since Figure 5 plots ranking against activation, and the paper's own hedge is that these are preliminary."
+    },
+    {
+      "question": "Does a Matryoshka sparse autoencoder with nested dictionaries produce a hierarchy of concepts in recommender embeddings?",
+      "status": "corrected",
+      "original_answer": "On Last.FM, early neurons captured broad audiences and later ones narrow micro-genres and hybrid scenes, reflecting audience scale as well as granularity. On MovieLens 1M the effect was limited; evidence is qualitative and described as not the core focus.",
+      "reason": "The paper presents the audience-scale link as something that may potentially be revealed and likely driven by the loss, not as an established finding, so the hedges need restoring."
+    }
+  ]
+}

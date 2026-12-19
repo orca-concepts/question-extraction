@@ -1,0 +1,92 @@
+{
+  "paper_doi": "arXiv:2512.10720",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpretations from sparse autoencoders and similar tools lack theoretical guarantees, so the paper seeks conditions under which interpretable latent concepts in generative models can be reliably identified and used for control.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Under what conditions are latent concepts in continuous hierarchical selection models, where higher-level concepts are effects of lower-level ones, component-wise identifiable under a sparsity (causal minimality) constraint?",
+      "answer": "Under informativeness, smooth density, sufficient variability and a sparse-connectivity condition, plus a parent-count sparsity constraint on the learned model, latent concepts at every level are identifiable component-wise up to permutation and invertible transformation, proven level by level from the top.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "hierarchical selection models",
+        "continuous latent variables",
+        "text-paired data"
+      ],
+      "evidence_anchor": "Section 4, Condition 4.2, Theorem 4.3 and proof sketch",
+      "suggested_open_questions": [
+        "Under what conditions can latent concepts in generative models be provably identified?",
+        "How can interpretability methods such as sparse autoencoders be given theoretical guarantees?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders trained on text-to-image diffusion features at different noise levels, combined with causal discovery, recover a hierarchical concept graph from coarse to fine concepts?",
+      "answer": "On Stable Diffusion 1.4, sparse autoencoders at high-noise timesteps captured more spatially global concepts and at low-noise timesteps more local details. Ablating top features at noisier steps changed images more, and denser or overly sparse settings gave less interpretable graphs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Stable Diffusion 1.4",
+        "timesteps 899, 500, 100",
+        "COCO prompts"
+      ],
+      "evidence_anchor": "Section 5.1, Figures 3 and 4, Table 2",
+      "suggested_open_questions": [
+        "How do diffusion models internally organize visual concepts across levels of abstraction?",
+        "How does sparsity level affect the interpretability of learned features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering concepts from a hierarchical concept graph at their matching diffusion timestep improve concept removal and image editing in text-to-image models compared with non-hierarchical sparse autoencoder steering?",
+      "answer": "The method gave the lowest nudity rates on most unlearning benchmarks while keeping COCO image quality, and had the best fidelity to input images in three editing tasks. It also enabled multi-level edits, which was shown qualitatively against non-hierarchical steering.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Stable Diffusion 1.4",
+        "nudity unlearning benchmarks",
+        "three editing tasks"
+      ],
+      "evidence_anchor": "Section 5.2, Tables 1 and 3, Figures 5 and 6",
+      "suggested_open_questions": [
+        "How can interpretable features be used to reliably steer or control generative models?",
+        "How can unwanted concepts be removed from text-to-image models without harming general quality?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do component-wise identifiability guarantees for hierarchical selection models extend to settings where the minimality and regularity assumptions are broadly misspecified?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Under what conditions are latent concepts in continuous hierarchical selection models, where higher-level concepts are effects of lower-level ones, component-wise identifiable under a sparsity (causal minimality) constraint?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoders trained on text-to-image diffusion features at different noise levels, combined with causal discovery, recover a hierarchical concept graph from coarse to fine concepts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does steering concepts from a hierarchical concept graph at their matching diffusion timestep improve concept removal and image editing in text-to-image models compared with non-hierarchical sparse autoencoder steering?",
+      "status": "faithful"
+    }
+  ]
+}

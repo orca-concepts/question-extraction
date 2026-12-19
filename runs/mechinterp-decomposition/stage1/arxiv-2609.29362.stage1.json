@@ -1,0 +1,112 @@
+{
+  "paper_doi": "arXiv:2609.29362",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether linguistic categories such as parts of speech correspond to localized, interpretable sparse autoencoder latents or are distributed across many latents.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are part-of-speech categories encoded by compact groups of sparse autoencoder latents rather than by single latents, in LLaMA-3-8B layer 30 activations on English text?",
+      "answer": "Part-of-speech distinctions are highly recoverable, but no one-to-one latent/category mapping exists. Categories rely on compact latent groups (a union of about 498 latents preserves multi-class accuracy) whose size varies, larger for open classes than closed classes.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "LLaMA-3-8B layer 30",
+        "one pre-trained SAE (32x expansion)",
+        "English GUM treebank",
+        "17 Universal PoS tags"
+      ],
+      "evidence_anchor": "Sections 5.1-5.2, Figures 2-5",
+      "suggested_open_questions": [
+        "Are linguistic categories represented by individual SAE latents or by distributed groups of features?",
+        "What kind of linguistic structure do SAE latents expose?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do part-of-speech latent groups found on training text stay active on held-out text and on controlled minimal sentences, and are they specific to their target category?",
+      "answer": "Groups stay active on unseen tokens (recall mostly at least 0.95) but are only partly category-specific, with substantial overlap between related categories. Controlled sentences show high recall but low precision, with activations roughly additive across added words.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "held-out GUM test split",
+        "small controlled noun/verb dataset",
+        "LLaMA-3-8B SAE"
+      ],
+      "evidence_anchor": "Section 5.3, Table 1, Figures 6-7; Section 5.5",
+      "suggested_open_questions": [
+        "How stable and category-specific are SAE latent representations of linguistic categories across datasets?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is part-of-speech recoverability from SAE activations explained by lexical memorisation, and how does an SAE probe compare with probes on raw residual stream activations?",
+      "answer": "A random-label control gets lower scores (0.54 accuracy vs 0.88), so lexical identity plays a minor role, though the confound is not negligible. SAE probes perform comparably to raw-activation probes with about eight times fewer features, and replacing selected latents with random ones sharply reduces accuracy.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaMA-3-8B layer 30",
+        "GUM treebank"
+      ],
+      "evidence_anchor": "Section 5.4, Tables 2-3",
+      "suggested_open_questions": [
+        "How do SAE-based probes compare with dense probes for recovering linguistic information?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the observed latent organization patterns of part-of-speech categories hold across other language models, layers, and sparse autoencoder variants?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Are the part-of-speech-predictive latents causally used by the language model for morpho-syntactic processing?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "How are finer-grained morphological features, dependency relations, semantic roles and discourse phenomena organized in sparse autoencoder latents?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations; Conclusion"
+    },
+    {
+      "question": "Does the latent organization of part-of-speech categories hold in typologically diverse languages?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Conclusion"
+    },
+    {
+      "question": "How do lexical ambiguity, word order, morphology and sentence complexity affect part-of-speech-related latent activations in broader controlled datasets?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are part-of-speech categories encoded by compact groups of sparse autoencoder latents rather than by single latents, in LLaMA-3-8B layer 30 activations on English text?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do part-of-speech latent groups found on training text stay active on held-out text and on controlled minimal sentences, and are they specific to their target category?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is part-of-speech recoverability from SAE activations explained by lexical memorisation, and how does an SAE probe compare with probes on raw residual stream activations?",
+      "status": "corrected",
+      "original_answer": "A random-label control gets much lower scores (0.54 accuracy vs 0.88), so lexical identity plays a minor role. SAE probes perform comparably to raw-activation probes with about eight times fewer features, and replacing selected latents with random ones sharply reduces accuracy.",
+      "reason": "The answer drops the paper's explicit hedge that the lexical confound is not negligible, even though the gap supports only a minor role for lexical identity."
+    }
+  ]
+}

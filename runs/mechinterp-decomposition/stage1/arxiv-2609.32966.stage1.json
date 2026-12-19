@@ -1,0 +1,106 @@
+{
+  "paper_doi": "arXiv:2609.32966",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "In reinforcement learning, the policy shapes the data a shared representation is fitted to, and the paper asks whether optimal representation fitting can stabilize a lower-return policy.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can globally optimal representation fitting on a policy's own data sustain a lower-return policy through feature superposition, in finite-action linear encoder–controller models?",
+      "answer": "Yes. In tied and untied linear two-step models, optimal codes can share rarely co-active features, reverse the action ranking and make the worse policy locally stable. This holds for some feature counts and dimensions (more features than dimensions), equal feature frequencies and small fitting or value errors.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "linear encoder–controller models",
+        "two-step task with tied or independent controller",
+        "finite-action model"
+      ],
+      "evidence_anchor": "Sections 2–4, Theorems 1–6",
+      "suggested_open_questions": [
+        "How do feature superposition and interference affect learned representations and control in reinforcement learning agents?",
+        "Under what conditions does representation learning on policy-collected data stabilize suboptimal policies?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do neural PPO agents with nonlinear encoders and learned controllers develop different interference patterns and return rankings depending on initial action preference or co-activation, at fixed capacity?",
+      "answer": "Yes. With rank-two encoders, low versus high initial action preference led neural PPO agents to opposite policies, interference patterns and mean return gaps. At rank 64, both starts favored the better action in every run.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "PPO",
+        "three-feature and equal-frequency synthetic tasks",
+        "rank-2 versus rank-64 projectors"
+      ],
+      "evidence_anchor": "Section 6.1, Figures 3–4",
+      "suggested_open_questions": [
+        "How do feature superposition and interference affect learned representations and control in reinforcement learning agents?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does giving agents more training weight or access to neglected states, or penalizing representation overlap, improve control at unchanged capacity in RL?",
+      "answer": "Often yes. A replay-weight condition guarantees the better action's ranking is preserved. Experiments showed reduced interference and better return in synthetic sequential control, MiniGrid and DMControl, and higher training scores with protected fitting weight in DreamerV3–Crafter, though not uniformly across methods. Gains do not isolate superposition as the cause.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "PPO sequential task",
+        "MiniGrid DoorKey",
+        "DMControl with TD-MPC2 and SAC",
+        "DreamerV3 on Crafter"
+      ],
+      "evidence_anchor": "Section 5 Corollary 7; Sections 6.2–6.3, Table 1, Figures 5–7",
+      "suggested_open_questions": [
+        "How can training data or representation fitting be adjusted to avoid self-reinforcing suboptimal behavior in RL?",
+        "How can representation interference be mitigated in reinforcement learning agents?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can harmful feature superposition be identified in learned reinforcement learning agents?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusion"
+    },
+    {
+      "question": "Can guarantees for replay and training-state interventions be extended to general multistep control?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusion"
+    },
+    {
+      "question": "Is superposition the cause of the control gains from interventions on public benchmarks?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can globally optimal representation fitting on a policy's own data sustain a lower-return policy through feature superposition, in finite-action linear encoder–controller models?",
+      "status": "corrected",
+      "original_answer": "Yes. In tied and untied linear two-step models, optimal codes can share rarely co-active features, reverse the action ranking and make the worse policy locally stable. This holds across dimensions, equal feature frequencies and small fitting or value errors.",
+      "reason": "The paper's dimension result (Theorem 3) holds only when the feature count exceeds the representation dimension and the dimension is at least two, not across all dimensions."
+    },
+    {
+      "question": "Do neural PPO agents with nonlinear encoders and learned controllers develop different interference patterns and return rankings depending on initial action preference or co-activation, at fixed capacity?",
+      "status": "corrected",
+      "original_answer": "Yes. With matched feature counts, different co-activation or initial preferences led rank-two agents to opposite policies, interference patterns and mean return gaps. At rank 64, all runs favored the better action.",
+      "reason": "The co-activation result comes from fitted tied codes rather than PPO agents, and the paper's neural PPO comparison varies initial preference at rank two, with rank 64 converging to the better action."
+    },
+    {
+      "question": "Does giving agents more training weight or access to neglected states, or penalizing representation overlap, improve control at unchanged capacity in RL?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "paper_doi": "arXiv:2612.00222",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Two published measures disagree on whether adversarial training reduces or increases superposition, and the paper tests whether differences in overall weight and activation scale explain the disagreement.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "In a toy model of superposition, is a weight penalty that shrinks weights as much as adversarial training equally robust to one-step attacks?",
+      "answer": "On the preregistered normalized vulnerability score, the matched weight-penalty model is at least as robust, so the weight measures' fall is a scale artifact by the rule. On absolute attacked error, adversarial training is slightly better; only a one-step attack was tested.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy model, 100 features in 20 hidden dimensions",
+        "one-step l2 gradient attack"
+      ],
+      "evidence_anchor": "The Toy Model section; Figure 3",
+      "suggested_open_questions": [
+        "Does adversarial training reduce superposition, and does reduced superposition explain robustness?",
+        "How does superposition relate to adversarial vulnerability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the rise of the effective feature count with adversarial training radius in CIFAR-10 ResNet-18s remain after rescaling activations to a common norm?",
+      "answer": "Yes. On twenty CIFAR-10 ResNet-18s, the rise remains under a global rescale, which cuts its slope by only 9.5%, so by the registered rule scale does not explain it. The count is best read as breadth of activity, not stored features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CIFAR-10 ResNet-18",
+        "deepest residual stage",
+        "l-infinity adversarial training, 5 models per radius"
+      ],
+      "evidence_anchor": "Adversarially Trained ResNets, 'The count' and 'Scale's share'; Figure 4",
+      "suggested_open_questions": [
+        "Does adversarial training change superposition in neural networks once scale is controlled?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the normalized TopK sparse autoencoder reconstruction error fall with adversarial training strength, in CIFAR-10 ResNet-18s and in released robust ImageNet ResNets?",
+      "answer": "On CIFAR-10 ResNet-18s it rises with training radius, opposite to the published fall, and 150-epoch refits keep this. On released ImageNet ResNet-18s it falls (preliminary, one model per radius); ResNet-50s show no trend.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Gorton and Lewis (2025) found the normalized TopK reconstruction error falls with adversarial training on ImageNet ResNets.",
+      "scope": [
+        "CIFAR-10 ResNet-18 (l-infinity)",
+        "released ImageNet ResNet-18 and ResNet-50 (l2)",
+        "deepest stage"
+      ],
+      "evidence_anchor": "Adversarially Trained ResNets, 'The TopK error' and 'ImageNet models'; Figure 5",
+      "suggested_open_questions": [
+        "Do published superposition measures agree across model sets, tasks, architectures and attacks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a global rescale of activations to a common mean norm, paired with a preregistered decision rule, test whether scale drives changes in activation-based superposition measures?",
+      "answer": "The paper builds such a control and rule, assigning each measure an outcome from its response with and without the rescale. It applies them to the effective count and TopK error, and recommends reporting activation measures both ways.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "activation-based superposition measures",
+        "CIFAR-10 ResNet-18s"
+      ],
+      "evidence_anchor": "Measures and the Scale Control section",
+      "suggested_open_questions": [
+        "How can superposition measures be compared fairly across models of different scale?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the effective feature count, computed from sparse autoencoder activity shares, track the number of stored features in a toy model of superposition?",
+      "answer": "No. It failed its registered validation as a count of stored features, with Spearman correlation 0.551 against a threshold of 0.9. It reads how widely activity spreads across units.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "toy model of superposition"
+      ],
+      "evidence_anchor": "Introduction contributions; appendix 'The effective count in the toy'; Discussion",
+      "suggested_open_questions": [
+        "Do existing measures validly quantify superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does interference between features in superposition cost adversarial robustness once weight size is held fixed?",
+      "kind": "explicit",
+      "evidence_anchor": "Discussion and Limitations"
+    },
+    {
+      "question": "Which differences between model sets (task, architecture or attack norm) cause superposition measures to respond differently to adversarial training?",
+      "kind": "explicit",
+      "evidence_anchor": "Introduction; Discussion and Limitations"
+    },
+    {
+      "question": "In ResNets, does a model that reaches adversarial-training activation norms without adversarial training, such as weight decay or noise augmentation, show the same superposition measure changes?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion and Limitations"
+    },
+    {
+      "question": "Does the toy model's robustness comparison between weight-penalty and adversarially trained arms hold under stronger attacks than one-step gradient attacks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "The Toy Model section"
+    }
+  ],
+  "verification": [
+    {
+      "question": "In a toy model of superposition, is a weight penalty that shrinks weights as much as adversarial training equally robust to one-step attacks?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the rise of the effective feature count with adversarial training radius in CIFAR-10 ResNet-18s remain after rescaling activations to a common norm?",
+      "status": "corrected",
+      "original_answer": "Yes. Across twenty models the rise remains under a global rescale, which reduces its slope by only 9.5%, so scale does not explain it. The count appears to read breadth of activity rather than stored features.",
+      "reason": "The paper's 'scale explanation fails' conclusion is a registered-rule result for these models, and the paper says scale's causal contribution is not bounded in general, so the answer needs that qualifier."
+    },
+    {
+      "question": "Does the normalized TopK sparse autoencoder reconstruction error fall with adversarial training strength, in CIFAR-10 ResNet-18s and in released robust ImageNet ResNets?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a global rescale of activations to a common mean norm, paired with a preregistered decision rule, test whether scale drives changes in activation-based superposition measures?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the effective feature count, computed from sparse autoencoder activity shares, track the number of stored features in a toy model of superposition?",
+      "status": "faithful"
+    }
+  ]
+}

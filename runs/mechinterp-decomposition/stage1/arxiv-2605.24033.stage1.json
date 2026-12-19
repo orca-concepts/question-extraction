@@ -1,0 +1,164 @@
+{
+  "paper_doi": "arXiv:2605.24033",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Circuits found by mechanistic interpretability are usually explained with examples and ablations rather than checked, so the paper aims to make circuit-level claims bounded and solver-checkable.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can task-localized transformer circuits be turned into solver-checkable claims of projected functional equivalence, task-relevant invariance, edge necessity and final-residual robustness over declared finite domains?",
+      "answer": "Yes, for a calibrated artifact rather than the unmodified model. Small circuits verify directly. At GPT-2 scale, a norm-free model with program attention heads and frozen non-program parameters verifies a three-edge quote circuit over 1,280 prompts.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "quote-closing and bracket-type tasks",
+        "8K-parameter small model",
+        "GPT-2-scale sparsemax/LeakyReLU model",
+        "1,280-prompt hash-pinned domain"
+      ],
+      "evidence_anchor": "Sections 4, 7.4, 7.5; Tables 2, 3, 4, 8",
+      "suggested_open_questions": [
+        "How can circuit explanations be formally verified rather than argued from examples and ablations?",
+        "How can interpretability claims about large models be made provable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can all LayerNorm layers be removed from a GPT-2-small-scale sparsemax/LeakyReLU language model after training with little OpenWebText loss increase?",
+      "answer": "Yes. Fine-tuning for 5,000 steps and folding out all 25 normalization instances raised OpenWebText loss by 0.0087 relative to the LayerNorm source. This was better than the from-scratch signed-L1 normalization replacement.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2-small scale",
+        "sparsemax attention with LeakyReLU MLP",
+        "OpenWebText and WikiText-103",
+        "single run"
+      ],
+      "evidence_anchor": "Section 5.1-5.2; Table 5",
+      "suggested_open_questions": [
+        "How can transformer architectures be modified to be more interpretable without large performance loss?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does sparse, discovery-based circuit extraction with zero ablation yield circuits that remain exact on fresh untouched inputs in a GPT-2-scale model, for quote closing and bracket type?",
+      "answer": "Not reliably. Sparse circuits were repeatedly near-exact but missed one or a few untouched prompts. Exact bracket-type extraction required all 144 heads, while the quote circuit still missed one prompt at 17 edges.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2-scale sparsemax/LeakyReLU model",
+        "two alphabet variants of an opener-detection/copy-type task",
+        "three preregistered protocols"
+      ],
+      "evidence_anchor": "Section 6; Table 6; Figure 4",
+      "suggested_open_questions": [
+        "How faithful and exact are circuits found by automated discovery methods?",
+        "How do models distribute the same algorithm across components?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does healing a model after replacing attention heads with symbolic programs create a new bypass, or does the bypass already exist as native redundancy, and can frozen-parameter calibration rule out new bypasses?",
+      "answer": "A native backup route already covered 1,256 of 1,280 quote prompts before any training. Healing only closed the remaining prompts, while calibration restricted to program-local parameters cannot create a new non-program bypass, by construction.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2-scale norm-free model",
+        "quote-closing circuit",
+        "also small 8K-parameter model with plain healing"
+      ],
+      "evidence_anchor": "Sections 4.3, 7.1-7.3; Figure 5; Table 7",
+      "suggested_open_questions": [
+        "How can redundant or backup mechanisms in circuits be identified and separated from trained bypasses?",
+        "How can interventions on circuits be made causally faithful?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a proposed symbolic program explaining a transformer circuit be tested with a solver through a small neural surrogate, without modifying the model?",
+      "answer": "Yes. For quote tracking the solver returned a counterexample refuting the restricted-template program, despite full agreement on the finite dataset. For bracket counting the compact program was certified over the bounded domain.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "circuits from weight-sparse transformers",
+        "quote tracking and bracket counting",
+        "restricted program template family",
+        "bounded abstract domain"
+      ],
+      "evidence_anchor": "Section 8; Table 9; Appendix G",
+      "suggested_open_questions": [
+        "How can hypothesized algorithmic explanations of circuits be made refutable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the same program-head and constrained-calibration recipe yield a verifiable circuit for bracket-type closing in a GPT-2-scale model?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 12; Section 11 item 3"
+    },
+    {
+      "question": "Can weight-sparse pretraining combined with program distillation yield exact verifiable circuits with less intervention?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 12"
+    },
+    {
+      "question": "Can a richer program language with scan, match and bounded-stack primitives explain more complex syntax tasks, with counterexamples guiding its expansion?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 12"
+    },
+    {
+      "question": "Can attention without bilinear query-key products, such as hard selection or Deep Sets-style aggregators, be used at the full-model level while remaining verifiable?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 12"
+    },
+    {
+      "question": "Does verified distillation with frozen-parameter calibration also work on ordinary softmax-pretrained models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 12"
+    },
+    {
+      "question": "Can fine-tuning relocate a diffuse mechanism into a declared symbolic module while preserving an explicit lesion identity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 12"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can task-localized transformer circuits be turned into solver-checkable claims of projected functional equivalence, task-relevant invariance, edge necessity and final-residual robustness over declared finite domains?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can all LayerNorm layers be removed from a GPT-2-small-scale sparsemax/LeakyReLU language model after training with little OpenWebText loss increase?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does sparse, discovery-based circuit extraction with zero ablation yield circuits that remain exact on fresh untouched inputs in a GPT-2-scale model, for quote closing and bracket type?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does healing a model after replacing attention heads with symbolic programs create a new bypass, or does the bypass already exist as native redundancy, and can frozen-parameter calibration rule out new bypasses?",
+      "status": "corrected",
+      "original_answer": "A native backup route already covered 1,256 of 1,280 quote prompts before any training. Healing only closed the remaining prompts, while calibration restricted to program-local parameters provably cannot add a bypass.",
+      "reason": "The paper's guarantee is specifically that calibration cannot create a new non-program bypass, and it is an identity by construction rather than a general proof of no bypass."
+    },
+    {
+      "question": "Can a proposed symbolic program explaining a transformer circuit be tested with a solver through a small neural surrogate, without modifying the model?",
+      "status": "faithful"
+    }
+  ]
+}

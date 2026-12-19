@@ -1,0 +1,122 @@
+{
+  "paper_doi": "arXiv:2611.05655",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Comparing sparse autoencoders needs a single method that links latent-level correspondence, whole-dictionary differences and uncertainty from finite evaluation data, which separate pairwise similarities or aggregate scores do not provide.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can one energy-weighted optimal-transport plan between two sparse autoencoder dictionaries give a dictionary-level discrepancy, per-latent cost decomposition and correspondence fractions, with valid confidence intervals?",
+      "answer": "Yes: the plan gives a total cost, exact per-latent decomposition and fractions. For activation or fixed decoder costs, conditional on trained SAEs, joint intervals and a bootstrap are asymptotically valid; coverage fell below nominal when rare documents had large influence.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "fixed trained SAEs",
+        "activation or fixed-decoder costs with activation-energy weights",
+        "document sampling"
+      ],
+      "evidence_anchor": "Sections 3, 4, 5.4; Theorems 1-2; Corollary 1",
+      "suggested_open_questions": [
+        "How can SAE latents and dictionaries be compared across runs in a principled way?",
+        "How should uncertainty in SAE comparison metrics be quantified?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How are decoder-direction, activation-pattern and first-order causal similarity between two SAE latents related, and can they disagree?",
+      "answer": "All three are cosines in Hilbert spaces. Decoder and activation similarity can vary independently even with exact reconstruction. With a constant Jacobian, linearized causal similarity factorizes into activation similarity times a Jacobian-induced decoder cosine, and is bounded by activation similarity.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "exact-reconstruction SAEs",
+        "first-order approximation of output change"
+      ],
+      "evidence_anchor": "Section 2; Lemma 1; Propositions 1-2",
+      "suggested_open_questions": [
+        "What does it mean for two SAE latents to represent the same feature?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In idealized models of feature splitting and absorption, how do optimal-transport fractions between SAE latents represent these phenomena?",
+      "answer": "In an idealized split, all of the source latent's mass goes to its child latents in proportion to their energy shares. In a proportional-amplitude absorption model, the unregularized optimal plan sends the absorbed fraction of the general latent's energy to the absorbing latent. Results are for restricted two-latent blocks.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "idealized models",
+        "restricted transport blocks"
+      ],
+      "evidence_anchor": "Section 3.3; Propositions 3-4; Appendix B",
+      "suggested_open_questions": [
+        "How should feature splitting and absorption be handled when matching SAE features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How much does activation-based transport cost between independently seeded SAEs change across topic contexts, and which latents and weight or cost components drive the change?",
+      "answer": "In TinyStories-1M, cost was modestly higher on family than animals, mostly from weight changes. Effects varied across models; with ten seeds at width 3072, difference intervals included zero in GPT-2, Pythia and TinyStories-33M. Groups of low-energy latents contributed substantially to cost.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "TinyStories-1M",
+        "GPT-2 small",
+        "Pythia-160M",
+        "TinyStories-33M",
+        "five seeds, widths 3072 and 6144 for larger models",
+        "two topics"
+      ],
+      "evidence_anchor": "Sections 5.1-5.3; Table 1; Figures 1-3",
+      "suggested_open_questions": [
+        "How reproducible are SAE features across training seeds?",
+        "How does the evaluation distribution affect SAE comparisons?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can statistical inference be done for transport costs based on causal (output-effect) similarity between SAE latents?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4 introduction"
+    },
+    {
+      "question": "Can feature-similarity be defined through agreement between natural-language explanations of SAE latents and incorporated into dictionary comparison?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 2, after Definition 1"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can one energy-weighted optimal-transport plan between two sparse autoencoder dictionaries give a dictionary-level discrepancy, per-latent cost decomposition and correspondence fractions, with valid confidence intervals?",
+      "status": "corrected",
+      "original_answer": "Yes. The plan yields a total cost, an exact per-latent decomposition and transported fractions. Asymptotic joint intervals and a document bootstrap are derived for fixed trained SAEs. Coverage was near nominal in synthetic tests but fell below it when rare documents had large influence.",
+      "reason": "The paper limits the inference to activation or fixed decoder costs conditional on the trained SAEs, excludes causal costs, and reports coverage as near nominal in synthetic tests but reduced for rare documents."
+    },
+    {
+      "question": "How are decoder-direction, activation-pattern and first-order causal similarity between two SAE latents related, and can they disagree?",
+      "status": "faithful"
+    },
+    {
+      "question": "In idealized models of feature splitting and absorption, how do optimal-transport fractions between SAE latents represent these phenomena?",
+      "status": "faithful"
+    },
+    {
+      "question": "How much does activation-based transport cost between independently seeded SAEs change across topic contexts, and which latents and weight or cost components drive the change?",
+      "status": "corrected",
+      "original_answer": "In TinyStories-1M, cost was modestly higher on family than animals documents, with weight changes contributing more than cost-matrix changes. The effect was not uniform across GPT-2, Pythia and TinyStories-33M, where components partly cancelled. Low-energy latents contributed substantially to cost.",
+      "reason": "The cancellation was reported for GPT-2 with five seeds at width 3072, and the ten-seed intervals include zero, so the answer's generalization to all models and its unhedged claim need restricting."
+    }
+  ]
+}

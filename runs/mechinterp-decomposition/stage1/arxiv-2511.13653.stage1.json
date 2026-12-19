@@ -1,0 +1,176 @@
+{
+  "paper_doi": "arXiv:2511.13653",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Finding human-understandable circuits in language models is hard because dense activations and weights are entangled, and existing sparse-basis approaches rely on abstractions that may not reflect true mechanisms.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does constraining most transformer weights to zero yield smaller, more interpretable task-specific circuits than dense transformers of comparable pretraining loss, on simple Python next-token tasks?",
+      "answer": "Pruned circuits in weight-sparse models were roughly 16-fold smaller than in dense models at the same loss. Circuits were also necessary and sufficient under mean ablation, and sparser weights traded capability for interpretability.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 style transformers pretrained on Python code",
+        "20 hand-crafted binary tasks",
+        "mean ablation"
+      ],
+      "evidence_anchor": "Section 3.1, Figures 2 and 3",
+      "suggested_open_questions": [
+        "How can neural networks be made or trained to be more mechanistically interpretable?",
+        "Can circuits be found at the finest granularity without lossy abstractions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does scaling model size at fixed nonzero parameter count affect the capability-interpretability trade-off of weight-sparse transformers?",
+      "answer": "Increasing width at fixed nonzero weights improved both capability and interpretability, shifting the frontier. Scaling beyond tens of millions of nonzero parameters while preserving interpretability remained a challenge.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "weight-sparse transformers",
+        "pretrained on Python code",
+        "up to tens of millions of nonzero parameters"
+      ],
+      "evidence_anchor": "Section 3.1, Figure 3",
+      "suggested_open_questions": [
+        "How does interpretability scale with model size and capability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do pruned circuits in weight-sparse transformers implement human-understandable algorithms that predict model behavior on unseen inputs?",
+      "answer": "Circuits on three tasks contained neurons matching concepts like quote type and list depth, though some were only partly interpretable. The bracket-counting circuit predicted context-dilution failures, which also appeared in similar dense models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "three tasks across two weight-sparse models",
+        "about one researcher-day per circuit"
+      ],
+      "evidence_anchor": "Section 3.2, Figures 4, 5, 6, 8",
+      "suggested_open_questions": [
+        "Can mechanistic understanding of circuits be validated by predicting model behavior?",
+        "Can model computations be fully reverse engineered into human-understandable algorithms?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a weight-sparse model coupled to a pretrained dense transformer through learned linear bridges serve as an interpretable stand-in to steer the dense model's behavior?",
+      "answer": "Preliminary results: perturbing sparse-model features and mapping them through bridges shifted the dense model's outputs in directions consistent with the intended edit on two tasks, steeply for quote type and less steeply for colon prediction.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "4-layer dense model with bridged sparse models",
+        "two tasks",
+        "preliminary"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 9",
+      "suggested_open_questions": [
+        "How can interpretable models be used to explain existing dense models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a structured pruning method with learned node masks find minimal task-specific circuits at neuron and residual-channel granularity in transformers?",
+      "answer": "A mask-learning method using a surrogate gradient through a step function, with mean ablation of deleted nodes, found compact circuits at a target task loss. It sometimes left negligible nodes needing manual removal.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "node-level pruning",
+        "target loss 0.15",
+        "sparse and dense models"
+      ],
+      "evidence_anchor": "Section 2.2, Appendix A.5",
+      "suggested_open_questions": [
+        "How can circuits be reliably discovered at fine granularity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse training and systems be made efficient enough to reduce the 100-1000x compute overhead of weight-sparse transformers relative to dense models?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5, Compute (in)efficiency"
+    },
+    {
+      "question": "Would scaling the width of weight-sparse models resolve remaining polysemantic features in circuits?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Polysemantic features"
+    },
+    {
+      "question": "Does a causal scrubbing variant confirm the faithfulness of circuits found with mean ablation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Defining faithfulness"
+    },
+    {
+      "question": "Can an interpretability metric be defined that captures human-understandability better than compact task-specific circuit size?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Defining interpretability"
+    },
+    {
+      "question": "Do inductive biases beyond weight sparsity, such as expert sparsity, help fully disentangle superposition?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Other interpretable inductive biases"
+    },
+    {
+      "question": "Can pruning edges directly, rather than nodes, give cleaner circuits without manual cleanup?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5, Better pruning"
+    },
+    {
+      "question": "Does the approach scale to more capable models and complex tasks, or do complex behaviors defy simple circuit descriptions?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Scaling beyond small models and simple tasks"
+    },
+    {
+      "question": "Do transformers learn universal circuit motifs shared between sparse and dense models across scales?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "Can sparse bridged models trained on narrow safety-relevant task distributions, such as deception or refusal, help explain frontier model behavior?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does constraining most transformer weights to zero yield smaller, more interpretable task-specific circuits than dense transformers of comparable pretraining loss, on simple Python next-token tasks?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does scaling model size at fixed nonzero parameter count affect the capability-interpretability trade-off of weight-sparse transformers?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do pruned circuits in weight-sparse transformers implement human-understandable algorithms that predict model behavior on unseen inputs?",
+      "status": "corrected",
+      "original_answer": "Manual analysis of three tasks found circuits with neurons and channels matching concepts such as quote type and list depth. The bracket-counting mechanism predicted adversarial distractor and context-dilution failures, which also transferred to dense models; some circuits were only partly interpretable.",
+      "reason": "The paper says only the context-dilution attack generalized to dense models, not the distractor attack, and the circuit predicted behavior on related inputs rather than all failures."
+    },
+    {
+      "question": "Can a weight-sparse model coupled to a pretrained dense transformer through learned linear bridges serve as an interpretable stand-in to steer the dense model's behavior?",
+      "status": "corrected",
+      "original_answer": "Preliminary results: perturbing sparse-model features and mapping them through bridges shifted the dense model's outputs as intended on two tasks, strongly for quote type and only partially for colon prediction.",
+      "reason": "The paper describes the outcomes as consistent with at least partial editing, not as fully achieving the intended behavior."
+    },
+    {
+      "question": "Can a structured pruning method with learned node masks find minimal task-specific circuits at neuron and residual-channel granularity in transformers?",
+      "status": "faithful"
+    }
+  ]
+}

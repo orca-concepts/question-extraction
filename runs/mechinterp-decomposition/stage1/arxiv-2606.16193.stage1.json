@@ -1,0 +1,103 @@
+{
+  "paper_doi": "arXiv:2606.16193",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing sparse autoencoders recover flat feature dictionaries and are poorly suited to learning explicit multi-level visual concept hierarchies in multimodal LLMs.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a cascaded sparse autoencoder, with a second SAE trained on the first SAE's decoder weights, yield more coherent hierarchical visual concepts in multimodal LLMs than other SAE baselines?",
+      "answer": "Across three MLLMs and four image datasets, the cascaded design scored highest on hierarchical coherence in every setting, and Matryoshka SAEs were usually the strongest baseline. A single ImageNet/Qwen3-VL ablation found joint training and learned level-2 SAEs beat stop-gradient, stacking and post-hoc clustering.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-VL-4B",
+        "Gemma-3-4B",
+        "LLaVA-1.5-13B",
+        "Color, ImageNet, iNaturalist, COCO"
+      ],
+      "evidence_anchor": "Sec. 5.2 Quantitative and Qualitative Results; Tables 1, 2, 4; Fig. 2",
+      "suggested_open_questions": [
+        "How can hierarchical concept structure be recovered from model activations with sparse autoencoders?",
+        "How can visual concepts in multimodal LLMs be interpreted?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do concept groups learned by a second-level sparse autoencoder support effective group-level steering of Qwen3-VL-4B outputs, relative to Matryoshka SAE groups and single features?",
+      "answer": "On 1,000 COCO evaluations, steering whole groups gave the highest insertion (about 71%) and suppression (about 40%) success under four LLM judges. It beat Matryoshka SAE groups, the best single feature, random concepts and no steering.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-VL-4B-Instruct",
+        "COCO",
+        "ten higher-level concepts",
+        "LLM-judge evaluation"
+      ],
+      "evidence_anchor": "Sec. 5.2 Concept Steering; Table 3; Fig. 3",
+      "suggested_open_questions": [
+        "How can learned features be used to steer or control multimodal model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why do stacked SAEs with a sparser bottleneck and Matryoshka SAEs with shared nested prefixes fall short at learning multi-level concepts?",
+      "answer": "Proofs show stacked SAEs with a sparser bottleneck cannot uniformly reconstruct sparse codes under a capacity condition. Matryoshka prefix reuse amplifies semantic errors from nuisance directions relative to a cascade that counts each error once, under an idealized linear model.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "idealized linear surrogate for Matryoshka analysis",
+        "sparse code space assumptions"
+      ],
+      "evidence_anchor": "Sec. 4.1, 4.2; Theorems 4.1, 4.2; Appendix B",
+      "suggested_open_questions": [
+        "What are the structural limits of SAE architectures for learning hierarchical features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can cascaded sparse autoencoders be extended to deeper concept hierarchies than two levels?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 6 Conclusion"
+    },
+    {
+      "question": "Does cascaded sparse autoencoder concept learning extend to additional modalities and language-side representations?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 6 Conclusion"
+    },
+    {
+      "question": "How much does the quality of the first-level sparse autoencoder limit the quality of the higher-level concepts learned on top of it?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 6 Conclusion; Appendix A limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a cascaded sparse autoencoder, with a second SAE trained on the first SAE's decoder weights, yield more coherent hierarchical visual concepts in multimodal LLMs than other SAE baselines?",
+      "status": "corrected",
+      "original_answer": "Across Qwen3-VL, Gemma-3 and LLaVA on four image datasets, the cascaded design scored highest on hierarchical coherence in every setting. Matryoshka SAEs were the strongest baseline. Ablations show joint training and learned level-2 SAEs beat stop-gradient variants, stacking and post-hoc clustering.",
+      "reason": "The answer drops the hedge 'usually' on the Matryoshka baseline and presents the ablations as general, though they were run only on ImageNet with Qwen3-VL."
+    },
+    {
+      "question": "Do concept groups learned by a second-level sparse autoencoder support effective group-level steering of Qwen3-VL-4B outputs, relative to Matryoshka SAE groups and single features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Why do stacked SAEs with a sparser bottleneck and Matryoshka SAEs with shared nested prefixes fall short at learning multi-level concepts?",
+      "status": "faithful"
+    }
+  ]
+}

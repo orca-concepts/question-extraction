@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2604.06495",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders trained with current objectives yield brittle latents that suffer feature absorption and poor out-of-distribution probe generalization, because the training objectives are under-specified.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does randomly replacing input tokens with a mask string during training reduce feature absorption in sparse autoencoders on LLM residual activations, across sparsity levels?",
+      "answer": "Masked training raised absorption scores for MatryoshkaBatchTopK SAEs on Pythia-160M and Gemma-2-2B, mainly at the sparsest settings (about 2.4 and 3.8 points at L0=20). The benefit shrinks at higher L0, and Gemma shows some declines.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "MatryoshkaBatchTopK SAE",
+        "Pythia-160M-deduped layer 8",
+        "Gemma-2-2B layer 12",
+        "L0 20-160",
+        "dictionary size 4096"
+      ],
+      "evidence_anchor": "Section 3 Results; Tables 1 and 2",
+      "suggested_open_questions": [
+        "How can feature absorption in sparse autoencoders be reduced?",
+        "How can SAE training objectives be improved to give more reliable features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does masked-token training improve out-of-distribution probing performance of sparse autoencoder latents relative to the unmasked baseline and to probes on raw LLM activations?",
+      "answer": "Masking improved mean OOD probe AUC over eight OOD datasets (about +1.5% for Pythia-160M, +2.4% for Gemma-2-2B at L0=20) and narrowed, but did not close, the gap to oracle probes on raw activations.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MatryoshkaBatchTopK SAE",
+        "L0=20",
+        "eight OOD datasets",
+        "Pythia-160M-deduped",
+        "Gemma-2-2B"
+      ],
+      "evidence_anchor": "Section 3 'Performance on Out-of-Distribution Data'; Figure 1",
+      "suggested_open_questions": [
+        "How well do SAE-based probes generalize out of distribution compared with probes on raw activations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does masked-token training change sparse autoencoder performance on reconstruction and downstream interpretability benchmarks (sparse probing, targeted probe perturbation, spurious correlation removal)?",
+      "answer": "Masking gave mostly modest gains or comparable results on sparse probing, probe perturbation and spurious correlation removal, with some declines at certain sparsity levels. Explained variance was slightly lower for Pythia at sparse settings and comparable for Gemma.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "MatryoshkaBatchTopK SAE",
+        "Pythia-160M-deduped",
+        "Gemma-2-2B",
+        "L0 20-160"
+      ],
+      "evidence_anchor": "Section 3 Results; Tables 1 and 2",
+      "suggested_open_questions": [
+        "How should sparse autoencoders be evaluated for interpretability and downstream utility?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the masking probability used in training affect absorption and reconstruction in sparse autoencoders?",
+      "answer": "On Pythia-160M at L0=20, higher masking probabilities (0.2, 0.3, 0.5) raised absorption scores but lowered explained variance, indicating a trade-off.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M-deduped layer 8",
+        "MatryoshkaBatchTopK SAE",
+        "L0=20",
+        "masking probability 0.0-0.5"
+      ],
+      "evidence_anchor": "Section 3 'Ablation on Masking Probability'; Table 3",
+      "suggested_open_questions": [
+        "What trade-offs exist between feature absorption and reconstruction fidelity in SAEs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does masked-token regularization of sparse autoencoders generalize to other LLMs with larger parameter counts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4 Discussion and Future Work"
+    },
+    {
+      "question": "Are other mask strings or replacement tokens more effective than an ellipsis for masked-token regularization of sparse autoencoders in some settings?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4 Discussion and Future Work"
+    },
+    {
+      "question": "What do automated interpretability analyses reveal about the features learned by sparse autoencoders trained with masked tokens?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4 Discussion and Future Work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does randomly replacing input tokens with a mask string during training reduce feature absorption in sparse autoencoders on LLM residual activations, across sparsity levels?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does masked-token training improve out-of-distribution probing performance of sparse autoencoder latents relative to the unmasked baseline and to probes on raw LLM activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does masked-token training change sparse autoencoder performance on reconstruction and downstream interpretability benchmarks (sparse probing, targeted probe perturbation, spurious correlation removal)?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the masking probability used in training affect absorption and reconstruction in sparse autoencoders?",
+      "status": "faithful"
+    }
+  ]
+}

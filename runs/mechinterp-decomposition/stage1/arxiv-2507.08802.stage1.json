@@ -1,0 +1,117 @@
+{
+  "paper_doi": "arXiv:2507.08802",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Causal abstraction analyses usually restrict alignment maps to linear functions, but the definition does not require this, so it is unclear whether causal abstraction remains informative when maps are arbitrarily powerful.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can any neural network be shown to be a distributed causal abstraction of any algorithm when alignment maps are unrestricted, under assumptions such as input-injectivity and output-surjectivity?",
+      "answer": "Yes. Under five stated assumptions (countable inputs, input-injective layers, output-surjective layers, matchable partial orderings, model solves the task), any algorithm can be shown to be an input-restricted distributed abstraction of the network, making unrestricted causal abstraction vacuous.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "unrestricted alignment maps",
+        "input-restricted distributed abstraction",
+        "countable input spaces"
+      ],
+      "evidence_anchor": "Section 4, Theorem 1 and proof in Appendix F",
+      "suggested_open_questions": [
+        "Is causal abstraction informative enough to serve as a foundation for mechanistic interpretability?",
+        "What constraints on alignment maps are needed for causal abstraction to be non-vacuous?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do more complex, non-linear alignment maps reach high interchange-intervention accuracy on randomly initialised or task-incapable networks, and do they erase layer-wise patterns found with linear maps?",
+      "answer": "Yes, for two of three algorithms: non-linear maps reach near-optimal accuracy across MLP layers, and over 80% on random MLPs with the most complex map. On indirect object identification, random Pythia models reach near-perfect accuracy.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "hierarchical equality task with 3-layer MLP",
+        "indirect object identification with Pythia 31M-410M",
+        "random initialisation and training checkpoints"
+      ],
+      "evidence_anchor": "Section 6, Figures 2-4; Appendix I",
+      "suggested_open_questions": [
+        "How can the complexity-accuracy trade-off of alignment maps be balanced in causal abstraction analyses?",
+        "Can causal abstraction analyses distinguish models that implement an algorithm from models that do not?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do non-linear alignment maps learned on indirect object identification generalise to held-out inputs with names not seen during training?",
+      "answer": "No. When training and test sets contain disjoint names, the learned alignment map fails to generalise, giving low interchange-intervention accuracy on the test set.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "indirect object identification",
+        "language models",
+        "disjoint train/test names"
+      ],
+      "evidence_anchor": "Section 7 'The Role of Generalisation', Appendix I.2.3",
+      "suggested_open_questions": [
+        "Can generalisation of learned alignment maps distinguish genuine mechanisms from memorised training patterns?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What factors explain why learned alignment maps generalise to unseen test data even though the existence proof relies on overfitting?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8, Limitations"
+    },
+    {
+      "question": "How do the input-injectivity and output-surjectivity assumptions fail in settings such as the softmax bottleneck, and what does this imply for the limits of the vacuity result?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8, Limitations"
+    },
+    {
+      "question": "How can causal abstraction analyses distinguish between the privileged bases, linear representation and non-linear representation hypotheses without assuming one of them?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, 'Investigating Representation Encoding in DNNs'"
+    },
+    {
+      "question": "How does the assumption about how information is encoded in a network relate to causal abstraction, and can new methodologies analyse information encoding?",
+      "kind": "future_work",
+      "evidence_anchor": "Abstract; Section 7"
+    },
+    {
+      "question": "Does the vacuity result extend to causal abstraction with cyclic or stochastic causal models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 2.1, footnote 2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can any neural network be shown to be a distributed causal abstraction of any algorithm when alignment maps are unrestricted, under assumptions such as input-injectivity and output-surjectivity?",
+      "status": "corrected",
+      "original_answer": "Yes. Under five stated assumptions (countable inputs, input-injective layers, output-surjective layers, matchable partial orderings, model solves the task), the paper proves any algorithm is an abstraction of the network, making unrestricted causal abstraction vacuous.",
+      "reason": "The paper's theorem gives input-restricted distributed abstraction under these assumptions, and the answer drops the 'input-restricted' qualifier."
+    },
+    {
+      "question": "Do more complex, non-linear alignment maps reach high interchange-intervention accuracy on randomly initialised or task-incapable networks, and do they erase layer-wise patterns found with linear maps?",
+      "status": "corrected",
+      "original_answer": "Yes. Non-linear maps give near-optimal accuracy at all MLP layers, over 80% on random MLPs, and near-perfect accuracy on random and task-failing Pythia models on indirect object identification. Needed map complexity falls with training; linear maps track task performance.",
+      "reason": "The answer omits that the identity-of-first-argument algorithm stays near 50%, that the 80% figure holds only for the most complex map, and that small fully trained Pythia models show slightly reduced alignment."
+    },
+    {
+      "question": "Do non-linear alignment maps learned on indirect object identification generalise to held-out inputs with names not seen during training?",
+      "status": "corrected",
+      "original_answer": "No. When training and test sets contain disjoint sets of names, the learned non-linear alignment map fails to generalise and gets low interchange-intervention accuracy on the test set.",
+      "reason": "Section 7 does not specify that the failing map is non-linear, so the answer's 'non-linear' qualifier is not supported at the anchor."
+    }
+  ]
+}

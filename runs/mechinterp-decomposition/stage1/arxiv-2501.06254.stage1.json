@@ -1,0 +1,96 @@
+{
+  "paper_doi": "arXiv:2501.06254",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoder metrics (reconstruction error and L0 sparsity) do not directly assess whether learned features are monosemantic and semantically meaningful, so a direct evaluation is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoder architecture choices that improve the MSE–L0 Pareto frontier (larger dictionary, TopK, JumpReLU) also improve extraction of distinct word-sense features in GPT-2 small?",
+      "answer": "Not consistently. Larger expand ratios improve accuracy until saturating around 64, but ReLU outperformed JumpReLU and TopK on F1 score, so MSE–L0 optimization does not necessarily improve monosemantic feature extraction.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "layer 4",
+        "Word-in-Context polysemous words",
+        "in-domain training data"
+      ],
+      "evidence_anchor": "Sections 6.2–6.3, Figures 3 (right) and 4",
+      "suggested_open_questions": [
+        "How should sparse autoencoders be evaluated for feature quality beyond reconstruction and sparsity?",
+        "Do improvements in reconstruction-sparsity trade-off translate to more interpretable features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a model-independent benchmark built from polysemous words in different contexts measure whether sparse autoencoder features separate word meanings?",
+      "answer": "A benchmark built on the Word-in-Context dataset uses a confusion matrix over maximally activated features in same-meaning and different-meaning contexts, yielding accuracy, precision, recall, F1 and specificity. Specificity can be inflated, as a random sparse autoencoder reaches its upper bound.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 small",
+        "single-token target words",
+        "1112 Word-in-Context samples"
+      ],
+      "evidence_anchor": "Section 4, Section 5 (logit lens), Section 6.1, Appendices D–E",
+      "suggested_open_questions": [
+        "How can we directly evaluate whether sparse autoencoder features are monosemantic?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which layers and transformer components (residual, MLP, attention) of GPT-2 small yield sparse autoencoder features that best distinguish different meanings of a polysemous word?",
+      "answer": "Specificity rises in deeper layers (from around layer 6) even as MSE and L0 worsen. Attention-output autoencoders show markedly higher specificity than residual and MLP ones, though lower F1.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "layers 1–12",
+        "attention component tested at layer 4"
+      ],
+      "evidence_anchor": "Section 7, Figures 5 and 6",
+      "suggested_open_questions": [
+        "Where and how do language models resolve word-sense ambiguity internally?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can similarity metrics that use the full distribution of sparse autoencoder feature activations, rather than only the maximum-activating feature, give a more robust evaluation of word-sense separation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8"
+    },
+    {
+      "question": "Does the maximally activating sparse autoencoder feature consistently reflect the intended word meaning across samples and other language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoder architecture choices that improve the MSE–L0 Pareto frontier (larger dictionary, TopK, JumpReLU) also improve extraction of distinct word-sense features in GPT-2 small?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a model-independent benchmark built from polysemous words in different contexts measure whether sparse autoencoder features separate word meanings?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which layers and transformer components (residual, MLP, attention) of GPT-2 small yield sparse autoencoder features that best distinguish different meanings of a polysemous word?",
+      "status": "faithful"
+    }
+  ]
+}

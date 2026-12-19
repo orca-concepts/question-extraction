@@ -1,0 +1,153 @@
+{
+  "paper_doi": "arXiv:2503.08764",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Protein language models predict structure well, but their nonlinear nature obscures how sequence representations inform structure prediction, and sparse autoencoders had not been scaled to a model capable of structure prediction.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders trained on ESM2-3B hidden layers preserve ESMFold structure prediction accuracy on CASP14 targets when reconstructing the representations?",
+      "answer": "Substituting the SAE reconstruction of layer 36 gave backbone RMSD of 3.2 Å versus 3.1 Å for ESMFold on 17 filtered CASP14 targets, while full ablation gave 15.1 Å. Roughly 8 to 32 active latents could reasonably recover performance.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "ESM2-3B",
+        "ESMFold",
+        "CASP14, 17 filtered targets",
+        "layer 36"
+      ],
+      "evidence_anchor": "Section 3.2, Fig. 2(b), Appendix F, Fig. 7",
+      "suggested_open_questions": [
+        "How do protein language models use sequence representations to predict structure?",
+        "How can sparse autoencoders be scaled to large models used for structure prediction?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do Matryoshka sparse autoencoders match TopK and L1 autoencoders in reconstruction quality (cross-entropy loss) when trained on ESM2-3B layer 18 across sparsity levels?",
+      "answer": "Matryoshka and TopK SAEs performed similarly and beat L1 regularization at higher sparsity, with cross-entropy loss increase approaching zero above about 100 active latents. At very low sparsity all three degraded similarly.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ESM2-3B layer 18",
+        "UniRef50 held-out sequences"
+      ],
+      "evidence_anchor": "Section 3.1, Fig. 2(a)",
+      "suggested_open_questions": [
+        "Which sparse autoencoder architectures best trade off sparsity and reconstruction fidelity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained on ESM2-3B capture more Swiss-Prot biological concepts and preserve contact prediction better than those trained on the much smaller ESM2-8M?",
+      "answer": "The 3B autoencoders recovered 233 of 476 concepts at F1 above 0.5 versus 72 to 95 for 8M, with architecture differences minimal. Contact prediction precision was also higher for 3B, with SAE reconstructions tracking the original model, tested on 50 proteins.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ESM2-3B vs ESM2-8M",
+        "Swiss-Prot concepts",
+        "contact prediction on 50 proteins"
+      ],
+      "evidence_anchor": "Section 4.1, 4.2, Table 1, Fig. 3, Fig. 6, Appendix G",
+      "suggested_open_questions": [
+        "How does subject model scale affect the interpretability of sparse autoencoder features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can steering a single sparse autoencoder feature at layer 36 of ESM2-3B change ESMFold's predicted solvent accessibility while the input sequence is held fixed?",
+      "answer": "In a single myoglobin case study, steering a hydrophobicity-correlated feature raised solvent accessible surface area by 31.5% with RMSD 2.76 Å, even with the correct sequence supplied. Random feature controls showed minimal effect.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "myoglobin (1MBN)",
+        "one feature",
+        "ESMFold"
+      ],
+      "evidence_anchor": "Section 5.1, Fig. 4, Appendix H, Tables 2-3",
+      "suggested_open_questions": [
+        "Can interpretable features be used to causally control protein structure predictions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does the structure prediction head of ESMFold use the sequence representations to produce structures?",
+      "kind": "future_work",
+      "evidence_anchor": "Appendix B"
+    },
+    {
+      "question": "How do combinations of sparse autoencoder features or cross-layer interactions affect ESMFold structure predictions?",
+      "kind": "future_work",
+      "evidence_anchor": "Appendix B"
+    },
+    {
+      "question": "Does sparse autoencoder performance on protein language models plateau as the subject model size increases beyond those tested?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Appendix B"
+    },
+    {
+      "question": "How do the number of groups and group sizes in Matryoshka sparse autoencoders affect results?",
+      "kind": "implementation",
+      "evidence_anchor": "Appendix B"
+    },
+    {
+      "question": "How sensitive are sparse autoencoder features to initialization and the training data sample for protein language models?",
+      "kind": "explicit",
+      "evidence_anchor": "Appendix B"
+    },
+    {
+      "question": "Can the hydrophobicity-related structural effects be achieved by steering smaller protein language models or using supervised linear probes?",
+      "kind": "explicit",
+      "evidence_anchor": "Appendix B"
+    },
+    {
+      "question": "How do sparse autoencoder sequence features relate to equivariant representations of geometric data in protein structure prediction?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Appendix C"
+    },
+    {
+      "question": "How does hierarchical feature learning in Matryoshka sparse autoencoders emerge theoretically, drawing on ordered autoencoding and information bottleneck methods?",
+      "kind": "future_work",
+      "evidence_anchor": "Appendix C"
+    },
+    {
+      "question": "How much information per token is required for protein structure prediction?",
+      "kind": "explicit",
+      "evidence_anchor": "Appendix F.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders trained on ESM2-3B hidden layers preserve ESMFold structure prediction accuracy on CASP14 targets when reconstructing the representations?",
+      "status": "corrected",
+      "original_answer": "Substituting the SAE reconstruction of layer 36 gave backbone RMSD of 3.2 Å versus 3.1 Å for ESMFold on 17 filtered CASP14 targets, while full ablation gave 15.1 Å. Roughly 8 to 32 active latents sufficed to recover performance.",
+      "reason": "The paper says the SAE performance is only comparable to ESMFold and that 8 to 32 latents 'reasonably' recover performance, so the answer should keep that hedge."
+    },
+    {
+      "question": "Do Matryoshka sparse autoencoders match TopK and L1 autoencoders in reconstruction quality (cross-entropy loss) when trained on ESM2-3B layer 18 across sparsity levels?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoders trained on ESM2-3B capture more Swiss-Prot biological concepts and preserve contact prediction better than those trained on the much smaller ESM2-8M?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can steering a single sparse autoencoder feature at layer 36 of ESM2-3B change ESMFold's predicted solvent accessibility while the input sequence is held fixed?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "paper_doi": "arXiv:2610.20680",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders are routinely trained on hundreds of millions to billions of activation tokens, but it is untested how much data they need for good functional behavior versus reproducible features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does one-to-one feature reproducibility of sparse autoencoders, measured against a 500M-token reference, keep improving as training activation data grows from 5M to 50M tokens?",
+      "answer": "Yes. For Gemma-2-2B BatchTopK, strictly matched features (cosine above 0.7 in both encoder and decoder) rose from about 2% at 5M tokens to 29% at 50M, with similar trends for ReLU SAEs and the other two models, while encoder-decoder counterpart agreement was already high at small budgets.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B, Qwen3-8B, Pythia-160M",
+        "BatchTopK and ReLU SAEs",
+        "5M-50M tokens vs 500M reference"
+      ],
+      "evidence_anchor": "Section 6, Table 2 and Table 25 (appendix)",
+      "suggested_open_questions": [
+        "Are features learned by sparse autoencoders reproducible and canonical?",
+        "How much training data do sparse autoencoders need?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How much activation data do sparse autoencoders need to match a 500M-token reference on reconstruction and downstream SAEBench evaluations, with randomly sampled activations?",
+      "answer": "With random sampling, reconstruction approaches the 500M reference at 25M–50M tokens, with 5M showing a modest gap. Sparse probing and targeted probe perturbation stay close in many settings, while other metrics vary non-monotonically with architecture, width and sparsity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "BatchTopK 16k and ReLU 65k latents",
+        "random sampling, 5M/25M/50M vs 500M tokens"
+      ],
+      "evidence_anchor": "Section 5, Figures 1-2, Appendix A",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training be made more compute- and data-efficient?",
+        "How should sparse autoencoders be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the choice of which activations are selected (random vs farthest-point sampling) change sparse autoencoder quality at matched training budgets?",
+      "answer": "Yes, in metric-dependent ways. Random sampling preserves the activation distribution and better preserves reconstruction and several intervention metrics, while farthest-point sampling shifts training toward high-norm activations and improved AutoInterp in 79% of matched comparisons.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "random vs farthest-point sampling",
+        "three LLMs, multiple SAE architectures",
+        "matched budgets"
+      ],
+      "evidence_anchor": "Section 5 'Does Data Selection Matter?', Figure 3, Table 1, Table 24",
+      "suggested_open_questions": [
+        "Can training data selection improve sparse autoencoder quality or efficiency?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Under what conditions does a sparse autoencoder trained on a random subsample of activations recover the same one-to-one feature system as one trained on the full data?",
+      "answer": "Asymptotically, it does when the population objective is shared, empirical risks converge, optimization is consistent, and features are identifiable up to permutation. Statistical consistency alone is insufficient, and encoder-decoder assignment agreement is weaker than strong cosine recovery at finite budgets.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "value-independent random subsampling",
+        "one-to-one permutation matching"
+      ],
+      "evidence_anchor": "Section 3, Theorem 1, Corollaries 1-2",
+      "suggested_open_questions": [
+        "Under what conditions are sparse autoencoder features identifiable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the data-requirement findings for sparse autoencoders hold on Qwen and Pythia models for RAVEL and unlearning evaluations, which the benchmark supports only for Gemma?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does one-to-one feature reproducibility of sparse autoencoders, measured against a 500M-token reference, keep improving as training activation data grows from 5M to 50M tokens?",
+      "status": "faithful"
+    },
+    {
+      "question": "How much activation data do sparse autoencoders need to match a 500M-token reference on reconstruction and downstream SAEBench evaluations, with randomly sampled activations?",
+      "status": "corrected",
+      "original_answer": "Reconstruction and several metrics (sparse probing, targeted probe perturbation) are close to the reference at 5M-50M tokens. Other metrics (AutoInterp, spurious correlation removal, RAVEL, unlearning) vary non-monotonically and depend on architecture, width and sparsity.",
+      "reason": "The answer drops the 5M reconstruction gap and the 'in many regimes' hedge, and omits that these results are for random sampling."
+    },
+    {
+      "question": "Does the choice of which activations are selected (random vs farthest-point sampling) change sparse autoencoder quality at matched training budgets?",
+      "status": "faithful"
+    },
+    {
+      "question": "Under what conditions does a sparse autoencoder trained on a random subsample of activations recover the same one-to-one feature system as one trained on the full data?",
+      "status": "faithful"
+    }
+  ]
+}

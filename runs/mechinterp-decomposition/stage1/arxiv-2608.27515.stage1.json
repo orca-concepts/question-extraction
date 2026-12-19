@@ -1,0 +1,164 @@
+{
+  "paper_doi": "arXiv:2608.27515",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders assume linear feature directions and so tile low-dimensional feature manifolds into fragments, and the paper asks how well block-sparse featurizers fix this and where they still fail.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do block-sparse featurizers still split a single manifold feature across multiple blocks on synthetic data with independently firing features, and is this sensitive to dictionary size or sparsity?",
+      "answer": "Yes. Some features split across blocks (usually two near-orthogonal blocks) even without correlated features; splitting persists at 128, 256 and 512 blocks, and worsens as top-k exceeds the true sparsity. Auxiliary loss and k-annealing ablations did not explain it.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic manifold dataset",
+        "128 features in 128 dimensions",
+        "top-k block-sparse featurizer"
+      ],
+      "evidence_anchor": "Sections 3.3-3.4, Figures 7-10",
+      "suggested_open_questions": [
+        "Why do sparse dictionary methods fragment or split features, and how can this be prevented?",
+        "Do block-sparse featurizers avoid classic SAE failure modes?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a block-sparse featurizer recover curved feature manifolds better than a parameter-matched SAE with post-hoc manifold grouping, on both independent and correlated synthetic data?",
+      "answer": "Yes, on toy data. Mean recovery R² across all features was 0.77 for the block-sparse featurizer in both settings, versus 0.36 for raw SAE atoms and 0.60–0.65 with post-hoc grouping on independent data, which dropped to 0.41–0.59 under correlation.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic manifold dataset",
+        "parameter-matched SAE baseline"
+      ],
+      "evidence_anchor": "Section 3.1, Table 1",
+      "suggested_open_questions": [
+        "How can features that lie on low-dimensional manifolds be recovered as single units?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the dictionaries learned by block-sparse featurizers stable across random seeds on synthetic manifold data, with and without correlated features?",
+      "answer": "Partly. Segments, spheres, helices and tori are recovered by one block in nearly all of 10 seeds, while other manifolds vary by seed, though each is recovered in at least one seed. Results were similar on correlated data.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "10 seeds",
+        "synthetic manifold dataset"
+      ],
+      "evidence_anchor": "Section 3.2, Figures 3-6",
+      "suggested_open_questions": [
+        "How can sparse dictionary learning be made stable across training runs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a top-k selection rule that skips blocks overlapping with already-selected blocks reduce manifold splitting in block-sparse featurizers on correlated synthetic data?",
+      "answer": "Yes. The proposed overlap-based dueling selection rule raised mean recovery R² and increased the fraction of well-recovered manifolds from 0.77 to 0.90 on the correlated dataset, substantially reducing splitting.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "correlated synthetic manifold dataset",
+        "top-k block-sparse featurizer"
+      ],
+      "evidence_anchor": "Section 4, Figures 11-12",
+      "suggested_open_questions": [
+        "How can feature splitting in sparse dictionary learning be reduced?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a block-sparse featurizer with mixed block dimensions learn to assign features to blocks of matching dimensionality?",
+      "answer": "No. Vanilla top-k, size-normalized top-k, a description-length penalty and JumpReLU with an L0 penalty all failed; the authors suggest features lock onto wrong-sized blocks early in training and cannot move later.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "synthetic manifold dataset",
+        "blocks of dimension 1, 2 and 3"
+      ],
+      "evidence_anchor": "Section 5",
+      "suggested_open_questions": [
+        "How can featurizers adapt the dimensionality of each feature to its true geometry?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can block-sparse crosscoders be built to find shared and model-specific features between two models without merging unrelated features into one block?",
+      "answer": "Naive block crosscoders merge model-specific features into one block; pre-partitioning blocks into shared and model-specific pools makes this much rarer, on toy data only. On DINO and CLIP, DINO blocks were recovered well, CLIP blocks poorly, possibly because CLIP's code is harder to recover.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic data",
+        "DINOv3 and CLIP layer 10 activations"
+      ],
+      "evidence_anchor": "Section 7, Table 2",
+      "suggested_open_questions": [
+        "How can crosscoders compare features between different models reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are CLIP's visual features a subset of DINO's features, or is CLIP's feature code simply harder to recover with a crosscoder?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.3"
+    },
+    {
+      "question": "Why do two blocks split one manifold feature into near-orthogonal components during training?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.4"
+    },
+    {
+      "question": "Can interventions that exclude overlapping blocks during selection let a mixed-dimension block featurizer learn the correct feature-to-block assignment?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do block-sparse featurizers still split a single manifold feature across multiple blocks on synthetic data with independently firing features, and is this sensitive to dictionary size or sparsity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a block-sparse featurizer recover curved feature manifolds better than a parameter-matched SAE with post-hoc manifold grouping, on both independent and correlated synthetic data?",
+      "status": "corrected",
+      "original_answer": "Yes. Mean recovery R² was 0.77 for the block-sparse featurizer in both settings, versus 0.36 for raw SAE atoms and 0.60-0.65 with post-hoc grouping on independent data. Post-hoc grouping dropped to 0.41-0.59 under correlation.",
+      "reason": "The table reports mean recovery over all features (segments and curved), not curved manifolds alone, and the paper calls post-hoc recovery 'quite decent' on independent data."
+    },
+    {
+      "question": "Are the dictionaries learned by block-sparse featurizers stable across random seeds on synthetic manifold data, with and without correlated features?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a top-k selection rule that skips blocks overlapping with already-selected blocks reduce manifold splitting in block-sparse featurizers on correlated synthetic data?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a block-sparse featurizer with mixed block dimensions learn to assign features to blocks of matching dimensionality?",
+      "status": "corrected",
+      "original_answer": "No. Vanilla top-k, size-normalized top-k, a description-length penalty and JumpReLU with an L0 penalty all failed, because features lock onto wrong-sized blocks early in training.",
+      "reason": "The lock-in explanation is the authors' tentative interpretation (\"We think\"), not an established cause for every variant, so it needs hedging."
+    },
+    {
+      "question": "Can block-sparse crosscoders be built to find shared and model-specific features between two models without merging unrelated features into one block?",
+      "status": "corrected",
+      "original_answer": "A naive block crosscoder merges model-specific features from different models into one block; pre-partitioning blocks into shared and model-specific pools mitigates this. On DINO and CLIP activations it recovered DINO blocks well but CLIP blocks poorly.",
+      "reason": "The paper says the pools only partly fix merging and show it on a toy dataset, and it leaves open whether CLIP's features are a subset of DINO's or its code is harder to recover."
+    }
+  ]
+}

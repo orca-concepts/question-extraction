@@ -1,0 +1,91 @@
+{
+  "paper_doi": "arXiv:2606.22994",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "There are no agreed-upon requirements or unified quantitative protocols for judging whether feature hierarchies learned by sparse autoencoders (explicit or implicit) are meaningful, so approaches cannot be rigorously compared.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How well do current sparse autoencoder approaches trained on visual encoder embeddings produce meaningful concept hierarchies, and does feature absorption compromise hierarchy quality?",
+      "answer": "Feature spaces support sensible but mostly shallow hierarchies with inconsistent co-activation. Hard and soft absorption persist; Matryoshka variants do better on co-activation metrics, and explicit hierarchy lacks semantic meaning. Trends are otherwise stable across encoders and graph ablations.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "TopK, Matryoshka, EWG, matching-pursuit and hierarchical SAEs",
+        "CLIP, DINOv2, Gemma-4 image encodings",
+        "CC3M"
+      ],
+      "evidence_anchor": "Sec. 4 (Tab. 1, Figs. 3-5), Sec. 5",
+      "suggested_open_questions": [
+        "How should hierarchical structure in SAE features be learned and evaluated?",
+        "How can feature absorption in sparse autoencoders be mitigated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the quality of unsupervised generalization/specialization concept hierarchies be evaluated with requirements and metrics that need no ground-truth hierarchy?",
+      "answer": "The paper proposes concept-, structure- and co-activation-level requirements with unsupervised metrics requiring no ground-truth hierarchy; concept-level interpretability relies only on an existing monosemanticity score. It applies these to several SAEs and checks structure metrics against ImageNet-1k.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "sparse autoencoders on visual data"
+      ],
+      "evidence_anchor": "Sec. 3.1-3.2, Sec. 5 Limitations (Tab. 16)",
+      "suggested_open_questions": [
+        "How can hierarchical concept structure in unsupervised concept discovery be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can a hierarchy graph be best extracted from sparse autoencoder latent representations?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5 Limitations, Sec. 6"
+    },
+    {
+      "question": "How much hierarchical structure should be explicitly enforced during sparse autoencoder training versus induced implicitly and recovered post-hoc?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5, Sec. 6"
+    },
+    {
+      "question": "Would relaxing sparsity constraints in sparse autoencoders yield consistent hierarchical activations and reduce both hard and soft absorption?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5"
+    },
+    {
+      "question": "Can the proposed hierarchy requirements and metrics serve as direct training constraints for hierarchical concept extractors?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 6"
+    },
+    {
+      "question": "Do the hierarchy evaluation protocol's findings hold for other modalities or concept extractors beyond sparse autoencoders?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How well do current sparse autoencoder approaches trained on visual encoder embeddings produce meaningful concept hierarchies, and does feature absorption compromise hierarchy quality?",
+      "status": "corrected",
+      "original_answer": "Feature spaces generally support sensible but mostly shallow hierarchies; co-activation behavior is inconsistent. Hard absorption and a soft form (stronger child activations suppressing active parents) persist, with Matryoshka variants doing best and explicit hierarchy lacking semantic meaning. Results are stable across CLIP, DINOv2 and Gemma-4 encoders and graph-construction ablations.",
+      "reason": "The paper says Matryoshka approaches do better on co-activation metrics overall, not that they do best across all measures, and the encoder stability is described as 'otherwise' stable, with exceptions such as DINOv2's smaller graphs and MP-SAE's differences."
+    },
+    {
+      "question": "Can the quality of unsupervised generalization/specialization concept hierarchies be evaluated with requirements and metrics that need no ground-truth hierarchy?",
+      "status": "corrected",
+      "original_answer": "The paper proposes concept-, structure- and co-activation-level requirements with matching unsupervised metrics (monosemanticity, abstractness, sibling similarity, activation implication, dominance, refinement frequency, conditional correlation). It applies them to several SAEs and checks structure metrics against the ImageNet-1k hierarchy.",
+      "reason": "The paper explicitly does not introduce a dedicated concept-level metric and uses the existing Monosemanticity Score instead, and the ImageNet-1k check covers only the structure-level metrics."
+    }
+  ]
+}

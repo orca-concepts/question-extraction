@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2603.04426",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing crosscoder and other model-diffing methods fail to recover the sparse, low-magnitude, causally relevant representation changes induced by narrow fine-tuning.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a crosscoder modified with a delta loss, split shared and non-shared latents, and contrastive paired activations recover latents causally responsible for narrow fine-tuning behaviors in 1B–9B language models?",
+      "answer": "Across 10 model organisms (synthetic false facts, taboo word, emergent misalignment, subliminal learning), top non-shared latents by relative decoder norm changed behavior under steering and matched max-activation content. Effects were weaker and less persistent for subliminal learning.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "10 model organisms",
+        "Gemma, LLaMA, Qwen 1B–9B",
+        "narrow fine-tuning"
+      ],
+      "evidence_anchor": "Sections 3, 4.3, 5 (5.1–5.4), Figures 1–4, 6",
+      "suggested_open_questions": [
+        "How can the internal changes caused by fine-tuning be identified and causally validated?",
+        "How can crosscoders be made sensitive to small, localized representation shifts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the modified crosscoder recover causally relevant fine-tuning latents for more narrowly fine-tuned model organisms than existing SAE-based diffing methods such as fixed-sparsity BatchTopK crosscoders and designated shared features?",
+      "answer": "Counting a method as successful only when its latents passed steering and max-activation validation, it covered all 10 organisms, versus 6 for designated shared features and 4 for each BatchTopK crosscoder (budgets 200 and 400). This suggests broader coverage under comparable training budgets.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "10 model organisms",
+        "SAE-based diffing baselines"
+      ],
+      "evidence_anchor": "Section 6.1, Figure 5, Section 7.1",
+      "suggested_open_questions": [
+        "How do crosscoder variants compare for recovering fine-tuning-induced features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a static sparse-latent crosscoder analysis match the Activation Difference Lens, an agent-based non-SAE method, in identifying fine-tuning objectives of narrowly fine-tuned models?",
+      "answer": "On an LLM-grader rubric, it scored comparably to the agent-based method on emergent misalignment and synthetic document fine-tuning, and both scored perfectly on taboo word guessing. The agent-based method scored higher on subliminal learning. Comparison used best reported scores from the prior work.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "four behavioral evaluation tasks",
+        "GPT-based grader",
+        "no interactive probing"
+      ],
+      "evidence_anchor": "Section 6.2, Figure 7",
+      "suggested_open_questions": [
+        "How do SAE-based and non-SAE model diffing methods compare in identifying fine-tuning objectives?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a bias-toward-differences crosscoder produce spurious fine-tuning-specific latents when applied to two identical, unfine-tuned copies of a model?",
+      "answer": "No. With two identical Llama 3.1 8B Instruct models, non-shared latents clustered tightly near 0.5 relative decoder norm with no right-tail separation, and none passed steering or max-activation validation.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "Llama 3.1 8B Instruct",
+        "identical model pair"
+      ],
+      "evidence_anchor": "Section 7.1, null test",
+      "suggested_open_questions": [
+        "How can false discoveries in model diffing be controlled?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a crosscoder modified with a delta loss, split shared and non-shared latents, and contrastive paired activations recover latents causally responsible for narrow fine-tuning behaviors in 1B–9B language models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the modified crosscoder recover causally relevant fine-tuning latents for more narrowly fine-tuned model organisms than existing SAE-based diffing methods such as fixed-sparsity BatchTopK crosscoders and designated shared features?",
+      "status": "corrected",
+      "original_answer": "It recovered validated latents for all 10 organisms, versus 6 for designated shared features and 4 for each BatchTopK crosscoder (sparsity budgets 200 and 400). This indicates broader coverage under comparable training budgets.",
+      "reason": "The paper's coverage counts depend on its definition of success, which requires causal validation via steering and max-activation analysis, and this condition was dropped."
+    },
+    {
+      "question": "Can a static sparse-latent crosscoder analysis match the Activation Difference Lens, an agent-based non-SAE method, in identifying fine-tuning objectives of narrowly fine-tuned models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a bias-toward-differences crosscoder produce spurious fine-tuning-specific latents when applied to two identical, unfine-tuned copies of a model?",
+      "status": "faithful"
+    }
+  ]
+}

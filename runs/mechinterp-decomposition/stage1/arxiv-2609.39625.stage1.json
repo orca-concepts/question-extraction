@@ -1,0 +1,89 @@
+{
+  "paper_doi": "arXiv:2609.39625",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Interpreting a sparse autoencoder feature in a diffusion transformer does not establish whether its decoder direction can control generation, and selecting the right direction for a fine-grained edit from a large dictionary currently needs per-feature text annotations or target-generation activations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a text query retrieve a single sparse autoencoder decoder direction in a diffusion transformer, via visual evidence from activating patches, that produces the requested regional edit in the target region?",
+      "answer": "Yes under per-case best-of-sweep strength selection: retrieved single directions always gave positive regional alignment gains and recovered up to 86% of the dense oracle's gain, which uses paired source and target activations. Locality was not consistently preserved.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "SANA-Sprint, Nitro-1-PixArt and SANA teacher",
+        "1,000-case fine-grained steering benchmark",
+        "single-feature masked intervention"
+      ],
+      "evidence_anchor": "Sec. 3, Sec. 4.3, Fig. 4a-b, Table 1",
+      "suggested_open_questions": [
+        "How can SAE features be selected for controlling generation without per-feature annotations?",
+        "How can SAE features in diffusion models be used for steering?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does retrieving a feature by contrasting a target text query with a generic reference query give larger regional steering gains than direct query retrieval in diffusion transformer SAEs?",
+      "answer": "Under per-case best-of-sweep selection, contrastive retrieval gave higher mean regional gains than direct retrieval for all 15 dictionaries in each model. Dictionary-averaged gains were larger on SANA (+40%, +44%) than Nitro (+11%); outside-region preservation was not consistently improved.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SANA-Sprint, Nitro-1-PixArt, SANA teacher",
+        "middle-layer dictionaries",
+        "best-of-sweep strength"
+      ],
+      "evidence_anchor": "Sec. 4.4, Fig. 4b, Table 1",
+      "suggested_open_questions": [
+        "Does semantic relevance of a retrieved SAE feature imply good intervention locality?",
+        "How should features be selected for steering?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does high reconstruction fidelity of a sparse autoencoder on diffusion transformer activations imply high dictionary utilization and visual-evidence coverage, and how do training choices affect these?",
+      "answer": "No: some SAEs with near-perfect explained variance had very low utilization and evidence coverage. Centering generally raised utilization, and centered TopK had the highest median coverage; centering improved steering mainly for L1 and JumpReLU.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "150 SAEs",
+        "SANA-Sprint and Nitro-1-PixArt",
+        "five layers",
+        "L1, TopK, JumpReLU"
+      ],
+      "evidence_anchor": "Sec. 4.2, Fig. 3, Sec. 4.4, Fig. 4c, Appendix B",
+      "suggested_open_questions": [
+        "How do SAE training choices affect feature quality and usability?",
+        "Is reconstruction fidelity a sufficient measure of SAE quality?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a text query retrieve a single sparse autoencoder decoder direction in a diffusion transformer, via visual evidence from activating patches, that produces the requested regional edit in the target region?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does retrieving a feature by contrasting a target text query with a generic reference query give larger regional steering gains than direct query retrieval in diffusion transformer SAEs?",
+      "status": "corrected",
+      "original_answer": "Contrastive retrieval gave higher mean regional gains for all 15 dictionaries in all three models, with larger gains on the SANA models (+40%, +44%) than Nitro (+11%). It did not consistently improve outside-region preservation.",
+      "reason": "The answer drops the per-case best-of-sweep selection condition and does not say the percentages are averages over dictionaries."
+    },
+    {
+      "question": "Does high reconstruction fidelity of a sparse autoencoder on diffusion transformer activations imply high dictionary utilization and visual-evidence coverage, and how do training choices affect these?",
+      "status": "faithful"
+    }
+  ]
+}

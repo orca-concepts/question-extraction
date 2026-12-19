@@ -1,0 +1,113 @@
+{
+  "paper_doi": "arXiv:2609.24370",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Diagnostic attention interpretability leaves open whether learned attention structure can guide concrete, verifiable model interventions such as compression, rather than only describing behavior.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can low-energy directions of the learned diagonal spectrum in SVD-inspired attention be removed from the query-key score pathway of small from-scratch ViTs on four image datasets without losing accuracy?",
+      "answer": "Removing directions to keep 90% of spectral energy pruned 24.5–53.7% of score directions, cut parameters 2.6–4.3% and MACs 2.8–5.4%. Paired accuracy changed by −0.03 to +0.05 points over three seeds, without fine-tuning.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "compact ViTs trained from scratch",
+        "FashionMNIST, CIFAR-10, CIFAR-100, Food-101",
+        "three seeds",
+        "no post-compression fine-tuning"
+      ],
+      "evidence_anchor": "Section 4, Tables 1–4, Appendix A.7 and A.9",
+      "suggested_open_questions": [
+        "Can interpretability diagnostics guide effective model editing and compression?",
+        "How can attention-score dimensions be pruned without loss of accuracy?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does removing small learned spectral coefficients give provable bounds on pre-softmax attention-score and attention-distribution changes, and does score sensitivity to perturbations depend on the spectrum's spectral norm?",
+      "answer": "Pruning bounds each pre-softmax score change by the largest removed coefficient over the square root of key dimension, and attention-row change follows under a uniform score-change bound. For fixed query/key perturbations, score sensitivity is bounded only in part by the spectral norm.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "SVD-inspired attention with row-normalized queries and keys"
+      ],
+      "evidence_anchor": "Section 3.2–3.6, Theorem 1, Propositions 1–2",
+      "suggested_open_questions": [
+        "What formal guarantees can be given for interventions on interpretable attention structure?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the magnitude of a learned attention-spectrum coefficient indicate how functionally important that score direction is, compared with random selection and standard query/key projection magnitude?",
+      "answer": "Removing the largest-energy directions hurt accuracy far more than removing the lowest-energy ones, which beat random removal. Projection magnitude was also meaningful, but spectral energy was not shown to be universally superior; single-seed ablation correlations were mixed, strong with logit change and near zero with accuracy change.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "compact ViTs",
+        "CIFAR-10 single-seed single-direction ablation",
+        "standard-attention baseline on three datasets"
+      ],
+      "evidence_anchor": "Section 4 Tables 1, 3, 5; Appendix A.8, A.10, A.12 Table 20",
+      "suggested_open_questions": [
+        "Do interpretable internal quantities faithfully indicate functional importance of model components?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can targeting effective rank during training, regularizing for perturbation robustness, or screening heads by spectral similarity serve as verified interventions in attention models with a learned spectrum?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Limitations; Section 3.4–3.7"
+    },
+    {
+      "question": "Does score-direction pruning guided by a learned attention spectrum hold up on larger architectures, pretrained backbones and language tasks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 Limitations"
+    },
+    {
+      "question": "How does spectrum-guided score-dimension pruning compare with specialized Transformer compression methods under matched compute or parameter budgets?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Limitations; Section 2.4"
+    },
+    {
+      "question": "Do activation-aware importance measures and gated score-direction baselines identify functionally important attention score directions better than learned spectral coefficient magnitude?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Limitations"
+    },
+    {
+      "question": "Do fused or hardware-aware implementations turn the score-pathway arithmetic savings into real latency reductions?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4 closing paragraphs; Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can low-energy directions of the learned diagonal spectrum in SVD-inspired attention be removed from the query-key score pathway of small from-scratch ViTs on four image datasets without losing accuracy?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does removing small learned spectral coefficients give provable bounds on pre-softmax attention-score and attention-distribution changes, and does score sensitivity to perturbations depend on the spectrum's spectral norm?",
+      "status": "corrected",
+      "original_answer": "Per-score perturbation under pruning is bounded by the largest removed coefficient divided by the square root of key dimension, and by a retained-energy term for energy retention. Attention-row change obeys the same bound; score sensitivity scales with the spectral norm.",
+      "reason": "The paper's spectral-norm result is conditional on fixed query/key perturbations and is only a partial control ('in part'), and the row-change bound depends on a uniform score-change assumption."
+    },
+    {
+      "question": "Does the magnitude of a learned attention-spectrum coefficient indicate how functionally important that score direction is, compared with random selection and standard query/key projection magnitude?",
+      "status": "corrected",
+      "original_answer": "Removing the largest-energy directions hurt accuracy far more than the lowest-energy ones, which beat random removal. Standard projection magnitude was also a meaningful signal, and spectral energy was not shown universally superior, with only moderate correlations with ablation effects.",
+      "reason": "The answer calls the correlations only moderate, but Table 20 shows a strong Spearman correlation with logit change and near-zero correlation with accuracy change, from a single seed."
+    }
+  ]
+}

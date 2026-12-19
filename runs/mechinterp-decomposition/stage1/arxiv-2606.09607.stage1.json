@@ -1,0 +1,138 @@
+{
+  "paper_doi": "arXiv:2606.09607",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Interpretability increasingly treats groups of components as the basic unit and finds them by clustering co-activation statistics, but it is unclear whether such a cheap signal identifies a causally load-bearing circuit.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does unsupervised co-activation clustering of attention-head focus statistics find head communities whose ablation damages behavior, in dense 1B-scale language models and on MoE models with route conditioning?",
+      "answer": "In Pythia 1B and OLMo 1B, on synthetic and natural text, discovered communities pass ablation closure against matched random controls. In OLMoE-1B-7B on natural text, route-conditional communities fail: ablation improves loss despite a +3σ statistical signal over a null.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia 1B",
+        "OLMo 1B",
+        "OLMoE-1B-7B",
+        "synthetic induction and natural text",
+        "attention-head ablation"
+      ],
+      "evidence_anchor": "Sections 4-6, Tables 1-6, Figures 2-3",
+      "suggested_open_questions": [
+        "How can circuits be discovered in neural networks without specifying the function in advance?",
+        "How can proposed interpretability components be validated causally?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Across training checkpoints of Pythia 1B, OLMo 1B and OLMoE, do attention-to-target selectivity and participation ratio of attention heads track whether the head set is load-bearing under ablation?",
+      "answer": "No. Beginning-of-sequence heads are load-bearing before their attention pattern forms (function without form), while Pythia 1B previous-token heads at one checkpoint show sharp selectivity and high participation ratio without ablation damage (form without function).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia 1B",
+        "OLMo 1B",
+        "OLMoE",
+        "intermediate training checkpoints",
+        "beginning-of-sequence and previous-token heads"
+      ],
+      "evidence_anchor": "Section 7, Table 7",
+      "suggested_open_questions": [
+        "How do circuits emerge during training?",
+        "Do cheap proxies such as attention patterns reliably indicate circuit function?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do cross-entropy loss, top-1 accuracy and target-token logit give consistent verdicts when judging ablation closure of discovered attention-head communities?",
+      "answer": "No. Loss z-scores can be inflated by collapsed control variance; on Pythia 1B natural text, loss is +1.95σ while target logit is −52.5σ, which the authors read as downstream redundancy. Target logit and accuracy gave more stable verdicts.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "five closure tests",
+        "Pythia 1B",
+        "OLMo 1B",
+        "OLMoE"
+      ],
+      "evidence_anchor": "Sections 4.3-4.4, 8.2, Table 4, Figure 1",
+      "suggested_open_questions": [
+        "What evaluation metrics reliably measure the causal importance of ablated components?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does co-activation-based circuit proposal followed by ablation validation hold on larger dense models, other dense architectures, or other input types such as code, math or non-English text?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8.3"
+    },
+    {
+      "question": "Do other mixture-of-experts models, such as Mixtral or DeepSeek-MoE, show the same failure of co-activation communities under ablation closure?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sections 8.3, 9.3"
+    },
+    {
+      "question": "Would other route-conditioning protocols (different cluster counts, similarity metrics or learned partitions) recover MoE attention-head communities that pass ablation closure?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9.4"
+    },
+    {
+      "question": "Does the dense-versus-MoE asymmetry hold under gentler interventions such as mean ablation, counterfactual ablation or activation patching?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 9.1"
+    },
+    {
+      "question": "Would a different affinity measure, such as mutual information instead of Ising couplings, yield head communities with different ablation closure outcomes?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8.3"
+    },
+    {
+      "question": "Does the closure failure in the MoE model show a phase-transition signature in routing entropy or expert specialization across training?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8.3"
+    },
+    {
+      "question": "Does function-before-form hold for head classes other than beginning-of-sequence heads, and is roughly 2B training tokens a meaningful threshold?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.2"
+    },
+    {
+      "question": "Why do Pythia 1B previous-token heads at an early checkpoint show high selectivity and participation ratio without function?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.2"
+    },
+    {
+      "question": "How do ablation metrics such as loss, accuracy and target logit correlate across many models and closure tests?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9.5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does unsupervised co-activation clustering of attention-head focus statistics find head communities whose ablation damages behavior, in dense 1B-scale language models and on MoE models with route conditioning?",
+      "status": "faithful"
+    },
+    {
+      "question": "Across training checkpoints of Pythia 1B, OLMo 1B and OLMoE, do attention-to-target selectivity and participation ratio of attention heads track whether the head set is load-bearing under ablation?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do cross-entropy loss, top-1 accuracy and target-token logit give consistent verdicts when judging ablation closure of discovered attention-head communities?",
+      "status": "corrected",
+      "original_answer": "No. Loss z-scores can be inflated by collapsed control variance or understated by downstream redundancy (Pythia 1B natural text: loss +1.95σ versus target logit −52.5σ), so target logit and accuracy gave more stable verdicts.",
+      "reason": "The paper does support that loss diverges from the other metrics, but it presents the redundancy explanation as its interpretation ('we read it as'), not as an established cause, so the answer needs that hedge."
+    }
+  ]
+}

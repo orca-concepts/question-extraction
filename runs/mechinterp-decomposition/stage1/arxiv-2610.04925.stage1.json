@@ -1,0 +1,137 @@
+{
+  "paper_doi": "arXiv:2610.04925",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Input-level attribution does not expose the internal features of time-series forecasting models, and standard sparse autoencoders do not model cross-variable structure or temporal continuity, so structured SAEs and a feature-level evaluation protocol are needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a structured sparse autoencoder with shared/private dictionaries, gated encoding and temporal continuity reconstruct frozen PatchTST hidden states and forecasts better than flat SAEs at matched per-token activity?",
+      "answer": "On PatchTST datasets ETTh1, ETTh2, ETTm1 and Weather, it had the lowest reconstruction and forecast-reconstruction error among five SAEs at comparable activity, and the lowest transition rate. On ETTh1 validation data, the fidelity advantage held only within the sampled overlapping activity range.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "frozen PatchTST",
+        "ETTh1, ETTh2, ETTm1, Weather",
+        "three seeds",
+        "about 256 active features per token"
+      ],
+      "evidence_anchor": "Section 4.2, Table 2, Figure 3",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be adapted to the structure of time-series models?",
+        "How can the internal features of forecasting models be interpreted?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the fidelity advantage of a structured sparse autoencoder transfer to other frozen forecasting backbones such as iTransformer and DLinear on ETTh1?",
+      "answer": "It held on iTransformer, where the structured model had the lowest reconstruction and forecast-reconstruction error. On DLinear the gated SAE was best, so the advantage does not transfer to every architecture.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "iTransformer",
+        "DLinear",
+        "ETTh1",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 4.2 cross-backbone diagnostic, Table 3",
+      "suggested_open_questions": [
+        "Do SAE interpretability methods generalize across model architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do structured sparse autoencoders also give better feature selectivity, physical-motif correlation and calibration than flat SAEs on PatchTST forecasting representations?",
+      "answer": "No uniform gain: results are dataset-dependent. L1 often had the lowest dead-feature ratio and calibration error, and TopK or JumpReLU led selectivity or physical correlation in some settings, so fidelity gains need separate semantic validation.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "frozen PatchTST",
+        "ETT datasets and Weather",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 4.2, Table 2, Limitations",
+      "suggested_open_questions": [
+        "Do reconstruction fidelity and temporal stability imply semantically meaningful SAE features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do shared/private routing, gated encoding and temporal continuity each affect fidelity, activity and transition rate in a sparse autoencoder on frozen PatchTST?",
+      "answer": "In the reported configurations, removing routing raised transition rate by 39–69% on the three ETT datasets. Removing gating cut activity and worsened reconstruction, so no matched-activity fidelity effect is isolated; the temporal term had a smaller anti-flicker effect.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "frozen PatchTST",
+        "ETTh1, ETTh2, ETTm1",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 4.3, Table 4",
+      "suggested_open_questions": [
+        "Which design choices make sparse autoencoders effective for time-series representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse features of time-series forecasters be audited with a multi-axis protocol covering fidelity, coherence, physical calibration, forecast intervention sensitivity, hidden-space controls and input-level baselines?",
+      "answer": "The paper defines such a six-axis protocol and an adapter toolkit covering 18 registered forecasting models, with axes enabled only when the backbone supports them. Smoke tests validate coverage and reproducibility, not scientific performance.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "time-series forecasting models",
+        "sparse autoencoder features"
+      ],
+      "evidence_anchor": "Section 3, Table 1",
+      "suggested_open_questions": [
+        "How should sparse autoencoder features be evaluated for interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How well does a structured sparse autoencoder design transfer to other forecasting architectures and higher-dimensional datasets under a fully matched evaluation?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a structured sparse autoencoder with shared/private dictionaries, gated encoding and temporal continuity reconstruct frozen PatchTST hidden states and forecasts better than flat SAEs at matched per-token activity?",
+      "status": "corrected",
+      "original_answer": "On ETTh1, ETTh2, ETTm1 and Weather, it had the lowest reconstruction error and forecast-reconstruction error among five SAEs at comparable activity (error reductions of 4.3–26.4% versus the next best), and the lowest transition rate on the PatchTST comparisons. The advantage held across a sparsity sweep on ETTh1 validation data.",
+      "reason": "The answer states the sweep result as holding across the sweep, but the paper reports it only for the sampled overlapping activity range on validation data."
+    },
+    {
+      "question": "Does the fidelity advantage of a structured sparse autoencoder transfer to other frozen forecasting backbones such as iTransformer and DLinear on ETTh1?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do structured sparse autoencoders also give better feature selectivity, physical-motif correlation and calibration than flat SAEs on PatchTST forecasting representations?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do shared/private routing, gated encoding and temporal continuity each affect fidelity, activity and transition rate in a sparse autoencoder on frozen PatchTST?",
+      "status": "corrected",
+      "original_answer": "Removing routing raised transition rate by 39–69%. Removing gating cut realized activity sharply and worsened reconstruction, so no matched-activity fidelity effect is isolated. The temporal term had a smaller anti-flicker effect; ablations do not separate mechanism from capacity.",
+      "reason": "The 39–69% transition-rate range comes from the three ETT datasets in the reported configurations, and the answer omits that scope."
+    },
+    {
+      "question": "Can sparse features of time-series forecasters be audited with a multi-axis protocol covering fidelity, coherence, physical calibration, forecast intervention sensitivity, hidden-space controls and input-level baselines?",
+      "status": "faithful"
+    }
+  ]
+}

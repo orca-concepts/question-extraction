@@ -1,0 +1,128 @@
+{
+  "paper_doi": "arXiv:2609.36455",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is not established how model width and data statistics determine which features are represented, with what representation vectors, and the resulting loss when the numbers of features and hidden dimensions are large.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does increasing hidden width drive a transition from partial to full feature representation in the toy model of superposition with many uniformly firing sparse features?",
+      "answer": "Yes. In trained toy models, small widths leave a subset of features with vanishing norms, while large widths represent all features. The represented fraction rises continuously to one at a critical width, and loss decay changes from slow to roughly inverse in width.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy model of superposition",
+        "uniform firing probabilities",
+        "10000 features, 50 mean active features"
+      ],
+      "evidence_anchor": "Sec. 3.1, Fig. 2-3, Eq. 6-12",
+      "suggested_open_questions": [
+        "How do model width and data statistics determine which features are represented in superposition?",
+        "How does superposition shape loss scaling with model size?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do the number of active features per input and the width set the critical width and loss scaling in the toy model of superposition with uniform feature frequencies?",
+      "answer": "In the limit 1 ≪ E̅ ≪ n, critical width grows roughly linearly with mean active features, up to a log factor. Below it, loss grows linearly with active features; above it, loss grows roughly quadratically (up to a log factor) and decays inversely with width.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy model of superposition",
+        "uniform firing probabilities",
+        "sparse inputs"
+      ],
+      "evidence_anchor": "Sec. 3.2, Fig. 4-5, Eq. 13-15",
+      "suggested_open_questions": [
+        "How does superposition shape loss scaling with model size?",
+        "How does input sparsity determine the capacity of superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does non-uniform (power-law) feature firing probability change the critical width and the loss in the toy model of superposition?",
+      "answer": "Yes. More uneven firing probabilities delay the transition to full representation and lower the loss, because more frequent features occupy more hidden dimensions. This holds for moderate non-uniformity; the perturbation analysis is quantitative only for weak non-uniformity.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "toy model of superposition",
+        "power-law firing probabilities",
+        "moderate exponents"
+      ],
+      "evidence_anchor": "Sec. 3.3, Fig. 6-7, Eq. 16-19",
+      "suggested_open_questions": [
+        "How do feature frequency statistics shape representation geometry in superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the representation behavior and loss of the toy model of superposition be predicted by an analytic approximation treating represented features as random projections with crosstalk noise?",
+      "answer": "Yes. An approximation with a represented group of equal-norm vectors and a discarded group, using Gaussian crosstalk noise, reproduces trained models' represented-feature count, loss and critical width. It slightly overestimates loss in full representation at finite size.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "toy model of superposition",
+        "mean-field Gaussian crosstalk approximation"
+      ],
+      "evidence_anchor": "Sec. 3.1, Eq. 6-12, Fig. 3",
+      "suggested_open_questions": [
+        "How can superposition be modeled theoretically in the large-feature limit?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do transitions from partial to full representation and the predicted loss scalings extend to other architectures and loss functions?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5 Discussion, limitations"
+    },
+    {
+      "question": "Can sparse autoencoders be used to test the predicted width and loss relations in large language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 Discussion"
+    },
+    {
+      "question": "Can the number of features and other statistics of natural language be measured indirectly from the critical width and loss scaling?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 Discussion"
+    },
+    {
+      "question": "How do correlations between features beyond exchangeable form, and strongly non-uniform firing probabilities, affect the transition from partial to full representation?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5 Discussion, limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does increasing hidden width drive a transition from partial to full feature representation in the toy model of superposition with many uniformly firing sparse features?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do the number of active features per input and the width set the critical width and loss scaling in the toy model of superposition with uniform feature frequencies?",
+      "status": "corrected",
+      "original_answer": "Critical width grows roughly linearly with mean active features, up to a logarithmic factor in features over active features. Below it loss grows linearly with active features; above it loss grows about quadratically and decays inversely with width.",
+      "reason": "The paper states the linear critical-width scaling and the quadratic loss growth only asymptotically (1 ≪ E̅ ≪ n), and the quadratic growth holds only up to a logarithmic correction."
+    },
+    {
+      "question": "Does non-uniform (power-law) feature firing probability change the critical width and the loss in the toy model of superposition?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the representation behavior and loss of the toy model of superposition be predicted by an analytic approximation treating represented features as random projections with crosstalk noise?",
+      "status": "faithful"
+    }
+  ]
+}

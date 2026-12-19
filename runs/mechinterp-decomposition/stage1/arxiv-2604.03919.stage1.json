@@ -1,0 +1,137 @@
+{
+  "paper_doi": "arXiv:2604.03919",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Video vision encoders lack interpretability tools, and it is unclear whether sparse autoencoders can decompose spatio-temporal video features while keeping concepts trackable across frames.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can contrastive objectives and Matryoshka grouping restore the temporal coherence that standard TopK sparse autoencoders lose on video features, and what do they cost in reconstruction?",
+      "answer": "Standard SAEs cut lag-1 autocorrelation by 36% versus raw DINOv2 features. Contrastive and Matryoshka variants recover coherence, with one exceeding raw (0.462 vs 0.435). Contrastive weight trades reconstruction for coherence smoothly; post-hoc smoothing fails to preserve discrimination.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv2 and VideoMAE backbones",
+        "Something-Something v2 and Kinetics-400",
+        "TopK SAEs, 8x expansion"
+      ],
+      "evidence_anchor": "Sections 4.2, 5.1, Table 2; Section 6 (soft sparsity ablation)",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be made temporally stable for video models?",
+        "How can interpretability methods handle spatio-temporal structure in vision models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are own-space monosemanticity scores comparable across different vision backbones, such as an image model versus a video model, when computed with sparse autoencoder features?",
+      "answer": "No. Own-space scores differ about 2.7x (VideoMAE ~0.97 vs DINOv2 ~0.32–0.37), but under a CLIP similarity space both reach ~0.68. The gap likely reflects backbone-specific similarity geometry, so comparisons hold only within one backbone.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv2 vs VideoMAE",
+        "Something-Something v2",
+        "CLIP ViT-B/32 as control similarity space"
+      ],
+      "evidence_anchor": "Section 4.1, Table 1",
+      "suggested_open_questions": [
+        "How can the interpretability of sparse autoencoder features be evaluated reliably across models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features from frozen video-model representations improve linear action classification and text-video retrieval over raw backbone features?",
+      "answer": "Yes on Something-Something v2: probe accuracy rises up to 3.9 points over raw DINOv2, and retrieval R@1 rises 2.8x (DINOv2) and 1.9x (VideoMAE) over raw features, though gains at matched 768 dimensions are small. On Kinetics-400, SAE features trail raw ones.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "DINOv2 and VideoMAE",
+        "Something-Something v2 action templates",
+        "frozen-feature linear probes and ridge projection to CLIP text space"
+      ],
+      "evidence_anchor": "Sections 5.1, 5.3, 5.4, Tables 2 and 4",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features preserve or improve task-relevant information in model representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does zeroing the most probe-important sparse autoencoder features reduce action classification accuracy more than zeroing random features, and does contrastive training concentrate this importance?",
+      "answer": "Yes for the temporal SAE: zeroing its top ten features drops accuracy 9.3 points, while random ones barely change it. Contrastive and Matryoshka training concentrate predictive weight more than standard SAEs, though raster spreads it wider.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv2",
+        "Something-Something v2",
+        "no probe retraining"
+      ],
+      "evidence_anchor": "Section 5.2, Table 3",
+      "suggested_open_questions": [
+        "Are sparse autoencoder features causally important for downstream model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can hybrid soft-hard sparsity or multiresolution decompositions achieve temporally coherent sparse autoencoder features without sacrificing reconstruction?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 (Conclusion); Section 6 (hard vs. soft sparsity)"
+    },
+    {
+      "question": "Would optical-flow correspondences as contrastive pairs improve sparse autoencoder temporal coherence on videos with camera motion?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 (Limitations)"
+    },
+    {
+      "question": "Do sparse autoencoder retrieval gains hold on naturalistic text-video benchmarks such as MSR-VTT and DiDeMo?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 (Limitations)"
+    },
+    {
+      "question": "Does varying TopK sparsity level or dictionary expansion factor shift the reconstruction–coherence frontier?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6 (Limitations)"
+    },
+    {
+      "question": "Can temporally coherent sparse autoencoders be extended to the visual subspaces of omni-modal assistants to provide stable steering handles?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 (Toward interpretable video-language assistants)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can contrastive objectives and Matryoshka grouping restore the temporal coherence that standard TopK sparse autoencoders lose on video features, and what do they cost in reconstruction?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are own-space monosemanticity scores comparable across different vision backbones, such as an image model versus a video model, when computed with sparse autoencoder features?",
+      "status": "corrected",
+      "original_answer": "No. Own-space scores differ about 2.7x (VideoMAE ~0.97 vs DINOv2 ~0.32–0.37), but with an independent CLIP similarity space both reach ~0.68 across all variants. The metric is a backbone-alignment artifact, valid only within one backbone.",
+      "reason": "The paper hedges the artifact claim: the gap 'suggests' substantial influence from native similarity geometry and the metric supports only within-backbone comparison, rather than establishing a definite artifact."
+    },
+    {
+      "question": "Do sparse autoencoder features from frozen video-model representations improve linear action classification and text-video retrieval over raw backbone features?",
+      "status": "corrected",
+      "original_answer": "Yes. Probe accuracy rises up to 3.9 points over raw DINOv2 on Something-Something v2, and retrieval R@1 improves 2.8x on DINOv2 and 1.9x on VideoMAE, also at matched dimensionality. On Kinetics-400, SAE features trail raw ones.",
+      "reason": "The 2.8x and 1.9x retrieval gains are against raw 768-dim features, not matched-dimension controls; at matched 768 dimensions the gains are only 4.6% to 5.4% and 13.4% to 15.2%."
+    },
+    {
+      "question": "Does zeroing the most probe-important sparse autoencoder features reduce action classification accuracy more than zeroing random features, and does contrastive training concentrate this importance?",
+      "status": "corrected",
+      "original_answer": "Yes. Zeroing the top ten features of the temporal contrastive SAE drops accuracy by 9.3 points, while random ablation changes almost nothing. Contrastive and Matryoshka training concentrate predictive signal in fewer identifiable features than standard SAEs.",
+      "reason": "The strongest concentration is shown only for the temporal variant, and the paper says raster and Separate+M spread importance over a larger subset, so 'fewer features' overgeneralizes."
+    }
+  ]
+}

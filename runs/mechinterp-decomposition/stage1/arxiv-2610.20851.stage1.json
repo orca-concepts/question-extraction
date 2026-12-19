@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2610.20851",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper aims to reconcile identifiability theory, which predicts mixed-selectivity (polysemantic) neurons, with the empirical finding of clean monosemantic neurons and the success of sparse autoencoders.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "When does supervised cross-entropy training recover latent variables up to a linear transformation, and how does the number of representation dimensions relative to the effective latent dimension matter?",
+      "answer": "With at least as many dimensions as the rank of the true label-latent map, every optimal encoder is linear in the latents (up to directions the readout ignores). With fewer dimensions, the optimum is generically nonlinear, supported by simulations showing a transition at the capacity threshold.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "supervised classification with log-linear labels",
+        "invertible nonlinear mixing",
+        "synthetic simulations"
+      ],
+      "evidence_anchor": "Sections 4.1-4.2 (Theorems 4.1, 4.2); Section 5.2, Figure 2",
+      "suggested_open_questions": [
+        "Under what conditions do neural networks learn linear, interpretable representations of the underlying latent variables?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do non-negative activations plus an energy constraint make each neuron encode a single latent variable when latents are sparse and exponentially distributed given the label, at exact capacity?",
+      "answer": "Proved that, among optimal encoders, those minimizing activation energy are scaled permutations of the latents, so each neuron encodes one latent, offering an account of grandmother cells. Simulations show axis alignment emerges only slowly, with a sparse non-negative latent model and ReLU output.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "generative setting (labels cause latents)",
+        "exact capacity",
+        "synthetic data"
+      ],
+      "evidence_anchor": "Section 4.3.1 (Theorem 4.3); Section 5.1, Figure 1; Section 6 ablations",
+      "suggested_open_questions": [
+        "Why do individual neurons in networks and brains sometimes become monosemantic, selective units?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can individual sparse latents be recovered from a learned encoder's activations by sparse dictionary learning, when labels depend on latents through a measurement matrix satisfying the spark condition?",
+      "answer": "Proved that the learned encoder has the same null space as the true measurement matrix, so sparse latents are uniquely recoverable by sparse decoding. Simulations show near-perfect supervised Lasso recovery. Unsupervised dictionary learning is good only at high sparsity, and dense linear decoding recovers only a fraction of the latent variance.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "discriminative setting (latents cause labels)",
+        "k-sparse latents",
+        "synthetic data"
+      ],
+      "evidence_anchor": "Section 4.3.2 (Theorem 4.4); Section 5.3, Figure 3",
+      "suggested_open_questions": [
+        "Why do sparse autoencoders recover interpretable features from neural network activations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are neurons with more selective, monosemantic responses more likely to have a matching counterpart in other vision models, language models, or macaque inferotemporal cortex?",
+      "answer": "A positive correlation between per-neuron monosemanticity and cross-system matching held for all vision-model pairs and more weakly for language models. In macaque inferotemporal cortex the correlations were positive but not statistically significant.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ImageNet vision models",
+        "GPT-2, Pythia-70m, TinyLlama",
+        "macaque inferotemporal cortex, two animals"
+      ],
+      "evidence_anchor": "Section 5.4, Figure 4",
+      "suggested_open_questions": [
+        "Do different neural systems trained on similar data converge on shared, interpretable units or features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does axis alignment of neurons degrade systematically when conditional entropy differs across classes?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Constant conditional entropy"
+    },
+    {
+      "question": "Does axis alignment of neurons hold when latents are signed (e.g., Laplace-distributed) rather than non-negative?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Non-negativity; Section 7"
+    },
+    {
+      "question": "Can identifiability results be extended to signed or manifold-valued latents without non-negativity, constant conditional entropy, or uniform class prior assumptions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Do real-world data actually arise from a sparse data generating process?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, DGP"
+    }
+  ],
+  "verification": [
+    {
+      "question": "When does supervised cross-entropy training recover latent variables up to a linear transformation, and how does the number of representation dimensions relative to the effective latent dimension matter?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do non-negative activations plus an energy constraint make each neuron encode a single latent variable when latents are sparse and exponentially distributed given the label, at exact capacity?",
+      "status": "corrected",
+      "original_answer": "Proved that optimal encoders are then scaled permutations of the latents, so each neuron encodes one latent, offering an account of grandmother cells. Simulations agree: axis alignment emerges (slowly) only with a sparse non-negative latent model and ReLU output, not with hyperspherical latents or linear outputs.",
+      "reason": "The theorem applies only to energy-minimizing minimizers among cross-entropy optima, and the paper reports that alignment converges only slowly."
+    },
+    {
+      "question": "Can individual sparse latents be recovered from a learned encoder's activations by sparse dictionary learning, when labels depend on latents through a measurement matrix satisfying the spark condition?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are neurons with more selective, monosemantic responses more likely to have a matching counterpart in other vision models, language models, or macaque inferotemporal cortex?",
+      "status": "faithful"
+    }
+  ]
+}

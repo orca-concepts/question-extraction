@@ -1,0 +1,62 @@
+{
+  "paper_doi": "arXiv:2603.10377",
+  "input_type": "abstract",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders can localize where concepts live in language models, but not how those concepts interact causally during multi-step reasoning.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do interventions guided by a learned causal graph over sparse autoencoder features produce larger downstream effects than ROME-style tracing, SAE-only ranking, or random interventions in GPT-2 Medium on reasoning tasks?",
+      "answer": "Yes on ARC-Challenge, StrategyQA and LogiQA with GPT-2 Medium (five seeds, 15 paired runs): the graph-guided method scored 5.65 on the causal fidelity metric versus 3.38 (ROME-style), 2.48 (SAE-only) and 1.03 (random), significant after Bonferroni correction.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Medium",
+        "ARC-Challenge, StrategyQA, LogiQA",
+        "five seeds"
+      ],
+      "evidence_anchor": "Abstract (main results); coarse, abstract only",
+      "suggested_open_questions": [
+        "How do interpretable features causally interact during multi-step reasoning in language models?",
+        "How can interpretability methods be validated by causal intervention effects?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a directed acyclic graph of causal dependencies between task-conditioned sparse autoencoder features be recovered with differentiable structure learning in a language model?",
+      "answer": "The paper presents a pipeline combining task-conditioned sparse autoencoders with differentiable structure learning (DAGMA-style) and a causal fidelity score for evaluation, yielding graphs that are sparse (5-6% edge density), domain-specific and stable across seeds.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 Medium",
+        "reasoning benchmarks"
+      ],
+      "evidence_anchor": "Abstract (method and graph properties); coarse, abstract only",
+      "suggested_open_questions": [
+        "How can causal structure among interpretable features be discovered automatically?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Do interventions guided by a learned causal graph over sparse autoencoder features produce larger downstream effects than ROME-style tracing, SAE-only ranking, or random interventions in GPT-2 Medium on reasoning tasks?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a directed acyclic graph of causal dependencies between task-conditioned sparse autoencoder features be recovered with differentiable structure learning in a language model?",
+      "status": "faithful"
+    }
+  ]
+}

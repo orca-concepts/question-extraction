@@ -1,0 +1,118 @@
+{
+  "paper_doi": "arXiv:2601.20028",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders trained on aligned multimodal embeddings tend to learn split dictionaries of unimodal features, creating a tradeoff between monosemanticity and modality alignment that limits their use in cross-modal tasks.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does combining group-sparse regularization on paired samples with cross-modal random masking make sparse autoencoders learn more multimodal, semantic dictionaries with fewer dead neurons on CLIP and CLAP embeddings?",
+      "answer": "Yes, in these settings. Compared with standard TopK SAEs, group-sparse variants, with masking giving the most multimodal activations, had fewer dead neurons, higher multimodal monosemanticity, and better zero-shot cross-modal performance on CLIP and CLAP.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16 image/text (CC3M)",
+        "LAION CLAP music/text (JamendoMaxCaps)",
+        "TopK SAE, sparsity 32, dictionary 16x embedding dimension"
+      ],
+      "evidence_anchor": "Sections 4-5.2, Figures 3-4, Tables 1-2",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be adapted to multimodal embedding spaces while preserving modality alignment?",
+        "How can interpretable features be extracted from multimodal models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the existence of a modality-split sparse dictionary for an aligned embedding space imply the existence of a non-split dictionary with better cross-modal alignment of sparse codes?",
+      "answer": "Yes, by proof, given aligned pairs and non-negative sparse codes in a split dictionary, a larger dictionary exists with (K+1)-sparse codes and positive inner products for paired codes. So split dictionaries are not solely a consequence of the linear representation hypothesis.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "paired unit-norm embeddings from two modalities",
+        "non-negative sparse codes"
+      ],
+      "evidence_anchor": "Section 4, Theorem 1, Appendix A.1",
+      "suggested_open_questions": [
+        "Is poor modality alignment in multimodal sparse autoencoders a limitation of the linear representation hypothesis or of the training objective?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the semanticity and multimodality of individual sparse autoencoder neurons be measured jointly with a cosine-similarity-weighted co-activation score across two modalities?",
+      "answer": "A paired-modality monosemanticity score was defined, using co-activation-weighted cosine similarities from a separate encoder. It is zero for fully split neurons, and it distinguished standard from group-sparse autoencoders and dense embeddings in the experiments.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "image/text and music/text validation sets",
+        "similarity from a separate multimodal encoder"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 4",
+      "suggested_open_questions": [
+        "How can the interpretability and semanticity of sparse autoencoder features be evaluated, including in multimodal settings?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do multimodal sparse autoencoder dictionaries improve concept naming for interpreting a linear probe on CLIP embeddings, such as identifying spurious features for blonde-hair classification on CelebA?",
+      "answer": "In a single case study, the masked group-sparse dictionary gave top concepts matching the blonde label and suggested a gender-related spurious correlation, while the standard sparse autoencoder identified relevant concepts much less successfully.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CelebA blonde-hair linear probe",
+        "CLIP ViT-B/16",
+        "single qualitative case study"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 5",
+      "suggested_open_questions": [
+        "Can sparse autoencoder dictionaries be used to interpret and control downstream classifiers and cross-modal tasks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does extending group-sparse regularization and cross-modal masking to more than two modalities improve multimodal sparse autoencoder dictionaries?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Conclusion"
+    },
+    {
+      "question": "Does applying group-sparse loss only to paired samples, while training other samples with reconstruction loss alone, improve multimodal dictionaries when a small amount of paired data is mixed with large unpaired data?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does combining group-sparse regularization on paired samples with cross-modal random masking make sparse autoencoders learn more multimodal, semantic dictionaries with fewer dead neurons on CLIP and CLAP embeddings?",
+      "status": "corrected",
+      "original_answer": "Yes. Compared with standard TopK sparse autoencoders, the group-sparse variants, especially with masking, had more neurons active for both modalities, fewer dead neurons, higher multimodal monosemanticity, and better zero-shot cross-modal performance, on CLIP image/text and CLAP music/text.",
+      "reason": "The paper's results are limited to these two embedding spaces, and 'especially with masking' does not hold for all zero-shot tasks, where the unmasked GSAE sometimes scores higher."
+    },
+    {
+      "question": "Does the existence of a modality-split sparse dictionary for an aligned embedding space imply the existence of a non-split dictionary with better cross-modal alignment of sparse codes?",
+      "status": "corrected",
+      "original_answer": "Yes, by proof: under alignment of paired embeddings and non-negative K-sparse decompositions in a split dictionary, a larger dictionary exists with (K+1)-sparse codes whose paired codes have strictly positive inner product. Split dictionaries are thus not forced by the linear representation hypothesis.",
+      "reason": "The paper says poor alignment is not exclusively due to the LRH but also to SAE implicit bias, and the proof's conditions (non-negative codes, aligned pairs) must be kept, not an unqualified claim that split dictionaries are not forced by the LRH."
+    },
+    {
+      "question": "Can the semanticity and multimodality of individual sparse autoencoder neurons be measured jointly with a cosine-similarity-weighted co-activation score across two modalities?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do multimodal sparse autoencoder dictionaries improve concept naming for interpreting a linear probe on CLIP embeddings, such as identifying spurious features for blonde-hair classification on CelebA?",
+      "status": "faithful"
+    }
+  ]
+}

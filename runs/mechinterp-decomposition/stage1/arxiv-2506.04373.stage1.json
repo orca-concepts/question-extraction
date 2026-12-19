@@ -1,0 +1,89 @@
+{
+  "paper_doi": "arXiv:2506.04373",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sentence embeddings are hard to interpret because token features are entangled and then merged by pooling, so the paper seeks to bridge token-level mechanistic interpretability with sentence-level analysis.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can supervised dictionary learning on token embeddings, combined with attribution through mean pooling, decompose sentence embeddings into interpretable components and show which linguistic features they retain?",
+      "answer": "On one sentence-embedding model, a supervised linear dictionary yields atoms that specialize in single syntactic categories. Attribution through mean pooling shows nouns, verbs and root, subject and object relations dominate the sentence embedding, while punctuation contributes little.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "sentence embedding models",
+        "mean pooling",
+        "Brown corpus sample",
+        "part-of-speech and dependency features",
+        "pooling analysis on one model"
+      ],
+      "evidence_anchor": "Sections 3, 4.2, 5.1, 5.2; Figures 5-10",
+      "suggested_open_questions": [
+        "How can sentence embeddings be decomposed into interpretable features?",
+        "How does pooling combine token-level features into sentence representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are part-of-speech and dependency information linearly decodable from token representations in sentence embedding models?",
+      "answer": "On MiniLM, linear POS probes reach up to 0.89 versus 0.94 for nonlinear probes, with a modest nonlinear lead for dependency labels. Shuffled and random baselines stay near chance, suggesting key syntax is largely linearly encoded.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "multilingual-e5-large",
+        "all-mpnet-base-v2",
+        "all-MiniLM-L6-v2",
+        "Brown corpus sample"
+      ],
+      "evidence_anchor": "Section 4.1; Figures 2-4",
+      "suggested_open_questions": [
+        "What linguistic information is encoded in sentence embedding token representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the decomposition approach hold on other sentence embedding models and architectures beyond the three tested?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations, item 1"
+    },
+    {
+      "question": "Does the approach scale to larger, domain-diverse, cross-lingual and multilingual corpora?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations, item 2"
+    },
+    {
+      "question": "How do max pooling or attention pooling re-weight sparse feature contributions compared with mean pooling in sentence embeddings?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations, item 3"
+    },
+    {
+      "question": "How does token position affect which high-information features are active, and how does pooling equalise or fail to equalise this asymmetry in sentence embeddings?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations, item 4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can supervised dictionary learning on token embeddings, combined with attribution through mean pooling, decompose sentence embeddings into interpretable components and show which linguistic features they retain?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are part-of-speech and dependency information linearly decodable from token representations in sentence embedding models?",
+      "status": "corrected",
+      "original_answer": "Linear probes reach accuracy close to nonlinear probes for part-of-speech (up to 0.89 vs 0.94), with a modest nonlinear advantage for dependency labels. Shuffled and random baselines stay near chance, suggesting syntax is largely linearly encoded in the three models tested.",
+      "reason": "The 0.89 vs 0.94 figures come only from all-MiniLM-L6-v2 (other models show similar but unquantified margins), and the paper hedges that syntax is 'largely' or 'suggests' linearly encoded."
+    }
+  ]
+}

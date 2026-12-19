@@ -1,0 +1,141 @@
+{
+  "paper_doi": "arXiv:2606.24716",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Existing evaluation of sparse autoencoders in vision relies on proxy metrics or qualitative inspection rather than measuring semantic correspondence between latents and human-understandable concepts.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does increasing dictionary size (overcompleteness) in sparse autoencoders trained on CLIP and DINOv2 image embeddings reduce alignment with human-annotated concepts under targeted attribute perturbations?",
+      "answer": "Matching scores generally rise with dictionary size, but perturbation alignment can peak early and decline at larger sizes, most clearly for TopK on CUB and for most variants on COCO. Moderate dictionary sizes give the best trade-off; Matryoshka and JumpReLU are less affected.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP and DINOv2 embeddings",
+        "CUB and COCO",
+        "JumpReLU, TopK, BatchTopK and Matryoshka SAEs",
+        "dictionary sizes 128–4096"
+      ],
+      "evidence_anchor": "Sec. 4.1–4.2, Figs. 5–7",
+      "suggested_open_questions": [
+        "How should the dictionary size of a sparse autoencoder be chosen to maximize interpretability?",
+        "How do sparse autoencoder design choices affect the interpretability of learned features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do metrics that compare sparse autoencoder latents with human-annotated concepts, and perturbation-based alignment, distinguish trained vision SAEs from untrained SAEs and random activations better than existing proxy metrics?",
+      "answer": "Coalition-based matching scores and the perturbation alignment score drop sharply for untrained and random SAEs, with the latter near zero. Monosemanticity scores show limited sensitivity, and the centered kernel nearest neighbor alignment is higher for the untrained SAE.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP embeddings",
+        "CUB and COCO"
+      ],
+      "evidence_anchor": "Sec. 4 Sanity Check Analysis, Fig. 4",
+      "suggested_open_questions": [
+        "How can the interpretability of sparse autoencoder features be evaluated reliably?",
+        "Which SAE evaluation metrics are valid and trustworthy?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a greedy many-to-one matching of sets of SAE latents to annotated attributes align better with human-annotated concepts than one-to-one latent matching in vision SAEs?",
+      "answer": "The coalition-based matching method outperforms one-to-one matching across all four SAE variants on CUB and COCO, with the F-0.5 variant generally best. On CUB, all variants stay well below a supervised linear-probe upper bound.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLIP embeddings",
+        "CUB and COCO",
+        "four SAE variants"
+      ],
+      "evidence_anchor": "Sec. 3.1, Sec. 4.1, Figs. 5–6 (top)",
+      "suggested_open_questions": [
+        "How can SAE latents be matched to human concepts despite feature splitting?",
+        "How can the interpretability of sparse autoencoder features be evaluated reliably?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can paired synthetic images differing in exactly one attribute or object be generated for naturalistic bird and multi-object scene images to enable intervention-style evaluation of vision SAEs?",
+      "answer": "Image-editing with a reference image, filtered by an attribute predictor and manual curation, yields paired bird images differing in one attribute and COCO pairs with one object removed. The two resulting benchmarks enable a targeted perturbation alignment score.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CUB bird attributes",
+        "COCO object removal"
+      ],
+      "evidence_anchor": "Sec. 3.3, Figs. 2–3, Appendix S3",
+      "suggested_open_questions": [
+        "How can counterfactual datasets for functional evaluation of vision interpretability methods be built?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does statistical latent-to-concept matching score predict perturbation alignment across vision SAE configurations?",
+      "answer": "On the synthetic bird benchmark, matching and perturbation alignment are positively correlated, strongest for the F-0.5 coalition matching. On the synthetic COCO benchmark correlations are near zero or negative, so high matching does not guarantee perturbation alignment.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CLIP-trained SAEs",
+        "synCUB and synCOCO"
+      ],
+      "evidence_anchor": "Sec. 4.2 Correlation analysis, Fig. 7",
+      "suggested_open_questions": [
+        "Does correlation with human concepts imply that SAE latents causally encode those concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can concept-alignment evaluation of sparse autoencoders be done with less dependence on manually curated attribute annotations?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 Conclusion"
+    },
+    {
+      "question": "Can matched latent sets be manipulated to steer the predictions of an attribute-trained classifier, serving as a test of targeted model intervention?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does increasing dictionary size (overcompleteness) in sparse autoencoders trained on CLIP and DINOv2 image embeddings reduce alignment with human-annotated concepts under targeted attribute perturbations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do metrics that compare sparse autoencoder latents with human-annotated concepts, and perturbation-based alignment, distinguish trained vision SAEs from untrained SAEs and random activations better than existing proxy metrics?",
+      "status": "corrected",
+      "original_answer": "Matching scores and the perturbation alignment score drop sharply for untrained and random conditions, with the latter near zero. Monosemanticity scores show limited sensitivity, and the centered kernel nearest neighbor alignment metric is higher for the untrained SAE.",
+      "reason": "The sharp drop is reported only for the paper's proposed matching variants, not for matching in general."
+    },
+    {
+      "question": "Does a greedy many-to-one matching of sets of SAE latents to annotated attributes align better with human-annotated concepts than one-to-one latent matching in vision SAEs?",
+      "status": "corrected",
+      "original_answer": "The coalition-based binary matching pursuit method outperforms one-to-one matching across all four SAE variants on CUB and COCO, with the precision-weighted F-0.5 variant generally best. All variants stay below a supervised linear-probe upper bound.",
+      "reason": "The paper states the linear-probe comparison only for CUB, not for COCO."
+    },
+    {
+      "question": "Can paired synthetic images differing in exactly one attribute or object be generated for naturalistic bird and multi-object scene images to enable intervention-style evaluation of vision SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does statistical latent-to-concept matching score predict perturbation alignment across vision SAE configurations?",
+      "status": "faithful"
+    }
+  ]
+}

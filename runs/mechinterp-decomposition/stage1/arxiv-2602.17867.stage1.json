@@ -1,0 +1,148 @@
+{
+  "paper_doi": "arXiv:2602.17867",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Feature visualization for LLM latents is underexplored because text is discrete and existing prompt optimizers are prone to local minima, while dataset search is costly for non-SAE directions and complex objectives.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does combining beam-search initialization with gradient-guided mutation find prompts that activate SAE latents more strongly than GCG, BEAST or EPO, in Gemma 2 2B residual stream SAEs?",
+      "answer": "Yes. On 486 latents across six layers, the hybrid method matched or beat all baselines at every layer and exceeded GCG on 70.4% of latents. GCG and BEAST failed on complementary latents, and EPO was weakest.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "16k-wide residual stream SAEs",
+        "layers 3-25",
+        "486 latents"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 3-5, Table 1",
+      "suggested_open_questions": [
+        "How can feature visualization be made to work for LLM latent directions?",
+        "How can optimization-based methods explain what SAE latents encode?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How reliable is GCG's gradient-based token estimate, and how sensitive is GCG to its initialization, when maximizing SAE latent activations in Gemma 2 2B?",
+      "answer": "The gradient estimate is noisy: improving tokens are spread nearly uniformly over its ranks, though top ranks hold disproportionate gains. GCG also varies strongly across runs from identical starts, and autoregressive initialization beat random in 62% of cases.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "50-latent balanced and hardness-weighted sets",
+        "GCG"
+      ],
+      "evidence_anchor": "Sections 4.3.1 and 4.3.2, Figures 6-11",
+      "suggested_open_questions": [
+        "Why do gradient-based discrete prompt optimizers fail on language model latents?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a fluency penalty help GCG-style prompt optimization escape local minima or yield more interpretable prompts when maximizing SAE latent activation in Gemma 2 2B?",
+      "answer": "No, at least for GCG: higher fluency penalty weights lowered activation on a set of harder latents, and a moderate penalty gave no significant gain in human-rated interpretability.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "Gemma 2 2B",
+        "hardness-weighted 50-latent set",
+        "penalty weights 0.3-9.0",
+        "GCG"
+      ],
+      "evidence_anchor": "Section 4.3.3, Figures 12 and 14-15",
+      "suggested_open_questions": [
+        "What role should fluency constraints play in feature visualization for LLMs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does higher latent activation in optimized prompts correspond to higher human-rated interpretability of the recovered feature pattern, for Gemma 2 2B SAE latents?",
+      "answer": "Yes, for GCG prompts activation correlated with human interpretability ratings (Pearson r about 0.65), though less clearly at low activations. Raters also scored the hybrid method's prompts significantly higher than GCG's.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "60 latents",
+        "three raters"
+      ],
+      "evidence_anchor": "Section 4.3.3, Figures 13-15",
+      "suggested_open_questions": [
+        "How can the quality of feature visualizations be evaluated reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can prompts be optimized to activate two SAE latents simultaneously in Gemma 2 2B using a combined objective?",
+      "answer": "Partly. Pairs of one local and one broad-context latent yielded interpretable prompts activating both, but pairs of mutually exclusive local latents were not always optimizable. Shown only in a brief demonstration on layer 25 latents.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma 2 2B",
+        "layer 25 residual stream latents",
+        "few latent pairs"
+      ],
+      "evidence_anchor": "Section 5, Table 2",
+      "suggested_open_questions": [
+        "How can feature visualization be extended to circuits and combinations of latents?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can prompt-based feature visualization be extended to visualize circuits or other complex objectives in language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, end; Section 6"
+    },
+    {
+      "question": "Does the hybrid prompt optimization approach hold up on larger models and on latents from other extraction methods besides residual stream SAEs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations and Future Work"
+    },
+    {
+      "question": "Would integrating feature visualization evaluation with automated interpretability pipelines that correlate with human judgment enable larger-scale evaluation?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations and Future Work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does combining beam-search initialization with gradient-guided mutation find prompts that activate SAE latents more strongly than GCG, BEAST or EPO, in Gemma 2 2B residual stream SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "How reliable is GCG's gradient-based token estimate, and how sensitive is GCG to its initialization, when maximizing SAE latent activations in Gemma 2 2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a fluency penalty help GCG-style prompt optimization escape local minima or yield more interpretable prompts when maximizing SAE latent activation in Gemma 2 2B?",
+      "status": "corrected",
+      "original_answer": "No. Higher fluency penalty weights lowered activations on the hardness-weighted latent set, and a moderate penalty gave no significant gain in human-rated interpretability.",
+      "reason": "The paper's penalty tests were run on GCG and the authors note they do not directly bear on the hybrid method's configuration, so the answer needs that scope."
+    },
+    {
+      "question": "Does higher latent activation in optimized prompts correspond to higher human-rated interpretability of the recovered feature pattern, for Gemma 2 2B SAE latents?",
+      "status": "corrected",
+      "original_answer": "Yes, activation correlated with human interpretability ratings for GCG prompts (Pearson r about 0.65), and high-activation prompts were mostly interpretable. Raters also scored the hybrid method's prompts significantly higher than GCG's, with moderate inter-rater agreement.",
+      "reason": "The paper reports Krippendorff's α = 0.65 without calling it moderate, and the correlation is shown for GCG alone and is weaker at lower activations."
+    },
+    {
+      "question": "Can prompts be optimized to activate two SAE latents simultaneously in Gemma 2 2B using a combined objective?",
+      "status": "faithful"
+    }
+  ]
+}

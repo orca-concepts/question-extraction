@@ -1,0 +1,111 @@
+{
+  "paper_doi": "arXiv:2503.17547",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "As sparse autoencoder dictionaries grow, sparsity pressure causes feature splitting, absorption and composition that leave high-level features missing or warped, so a single SAE cannot capture both general and specific features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training nested dictionaries with multiple reconstruction objectives (a Matryoshka sparse autoencoder) reduce feature absorption, splitting and composition compared to standard SAEs?",
+      "answer": "Yes. In a synthetic toy model, a TinyStories model example and Gemma-2-2B layer 12, nested training lowered absorption (0.05 vs 0.49 for BatchTopK at L0 of 40), required fewer latents per first letter, and lowered decoder cosine similarity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy tree-structured features",
+        "TinyStories 4-layer transformer",
+        "Gemma-2-2B residual stream layer 12",
+        "first-letter probes"
+      ],
+      "evidence_anchor": "Sections 4.1-4.3; Figures 2, 3, 4, 6, 8",
+      "suggested_open_questions": [
+        "How can SAE training avoid feature absorption, splitting and composition?",
+        "How can SAEs be scaled without losing high-level features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do Matryoshka sparse autoencoders outperform standard SAE architectures on sparse probing and targeted concept removal benchmarks on Gemma-2-2B?",
+      "answer": "Matryoshka SAEs scored markedly better on spurious correlation removal and targeted probe perturbation than all baselines. On sparse probing they were best at low sparsity and beat BatchTopK at all sparsity levels.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "SAE Bench",
+        "six baseline architectures"
+      ],
+      "evidence_anchor": "Section 4.3 Sparse Probing and Targeted Concept Removal; Figure 7",
+      "suggested_open_questions": [
+        "How do SAE architectures compare on downstream interpretability tasks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does nested-dictionary SAE training cost reconstruction fidelity or automated interpretability compared with standard SAEs on Gemma-2-2B?",
+      "answer": "Reconstruction is slightly worse (70% vs 72% variance explained at L0 of 40), though downstream cross-entropy loss is comparable at larger L0. Automated interpretability scores are comparable to BatchTopK and above many other baselines.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "L0 from 20 to 320",
+        "gpt4o-mini judge"
+      ],
+      "evidence_anchor": "Section 4.3 Reconstruction and Automated Interpretability; Figures 5, 9; Section 5",
+      "suggested_open_questions": [
+        "What is the trade-off between reconstruction and feature quality in SAEs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "As SAE dictionary size increases from 4k to 65k latents, do Matryoshka SAEs maintain downstream performance where other architectures degrade?",
+      "answer": "On almost all metrics, Matryoshka SAEs improved or stayed stable with dictionary size, whereas alternative architectures often degraded. Results are averaged over L0 of 40, 80 and 160 on Gemma-2-2B.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "dictionary sizes 4k, 16k, 65k"
+      ],
+      "evidence_anchor": "Section 4.3 Scaling SAEs; Figure 10",
+      "suggested_open_questions": [
+        "How does SAE quality change with dictionary size?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Are the latents of nested-dictionary sparse autoencoders more interpretable to humans, and more useful for practical manual interpretability tasks, than those of standard SAEs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training nested dictionaries with multiple reconstruction objectives (a Matryoshka sparse autoencoder) reduce feature absorption, splitting and composition compared to standard SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do Matryoshka sparse autoencoders outperform standard SAE architectures on sparse probing and targeted concept removal benchmarks on Gemma-2-2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does nested-dictionary SAE training cost reconstruction fidelity or automated interpretability compared with standard SAEs on Gemma-2-2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "As SAE dictionary size increases from 4k to 65k latents, do Matryoshka SAEs maintain downstream performance where other architectures degrade?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "paper_doi": "arXiv:2611.33252",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Polysemanticity is a primary obstacle to interpretable networks and measuring it remains an open problem, so the paper proposes a utility-based way to measure and reduce it in an inherently interpretable model without superposition.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does splitting polysemantic features of a trained sparse-binary-assignment interpretable image classifier into separate concepts yield tighter conformal prediction sets across datasets and architectures?",
+      "answer": "Yes, mostly: post-hoc splitting of features by clustering ReLU activation signs lowers conformal fuzziness and set size (e.g. 66% of set size at 88% coverage on ImageNet with ResNet-50). Likelihood is mostly unchanged but slightly worse for some architectures, and gains are weaker on Swin-Transformer.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "image classification",
+        "CUB-2011, Stanford Cars, CUBCars, FGVC-Aircraft, ImageNet-1K",
+        "ResNet, Inception-v3, Swin-Transformer"
+      ],
+      "evidence_anchor": "Section 6.3, Tables 2-4 and 6, Fig. 1(c), Fig. 10",
+      "suggested_open_questions": [
+        "How can polysemanticity be disentangled into monosemantic features while preserving predictive performance?",
+        "How can inherently interpretable models be made more interpretable at the feature level?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can polysemanticity be measured without human-concept labels by the gain in conformal prediction efficiency when features are split, and does it occur in a model without superposition?",
+      "answer": "Splitting features, including with a simple hierarchical clustering baseline, improves conformal efficiency, with a local minimum at about two concepts per feature in one example (CUBCars-trained ResNet-50). This indicates polysemanticity exists even without superposition, tested on a model with sparse binary class assignment.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "QPM",
+        "image classification",
+        "conformal prediction"
+      ],
+      "evidence_anchor": "Sections 4.3-4.4, Fig. 3, Fig. 4, Table 2",
+      "suggested_open_questions": [
+        "How can polysemanticity be measured?",
+        "Does polysemanticity occur without superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a feature-splitting method recover ground-truth concept separation when bird and car image classes are mixed into one dataset, and are the resulting concepts visually coherent?",
+      "answer": "On the mixed bird-and-car dataset, the method separated cross-dataset features into their source datasets with 100% accuracy across tested CNN architectures. Concepts were also more coherent under DINOv3 similarity than original features.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CUBCars",
+        "ResNet-50, ResNet-34, Inception-v3"
+      ],
+      "evidence_anchor": "Section 6.3, Table 4, Fig. 1(b), Fig. 6",
+      "suggested_open_questions": [
+        "How can disentanglement of polysemantic features be evaluated against ground truth?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do some features of an interpretable image classifier require more than one linear discriminant component to be split into concepts effectively?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.4, discussion of Fig. 13"
+    },
+    {
+      "question": "Can the utility-based evaluation be used to evaluate other techniques for disentangling polysemantic representations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does splitting polysemantic features of a trained sparse-binary-assignment interpretable image classifier into separate concepts yield tighter conformal prediction sets across datasets and architectures?",
+      "status": "corrected",
+      "original_answer": "Yes. Post-hoc splitting of each feature into concepts by clustering ReLU activation signs lowers conformal fuzziness and set size (e.g. 66% of set size at 88% coverage on ImageNet) without worsening likelihood. It is less effective on Swin-Transformer.",
+      "reason": "The answer overgeneralises: the 66% set-size result is for ImageNet with ResNet-50, and likelihood is only unchanged for some architectures (Inception-v3 NLL rises on CUB-2011)."
+    },
+    {
+      "question": "Can polysemanticity be measured without human-concept labels by the gain in conformal prediction efficiency when features are split, and does it occur in a model without superposition?",
+      "status": "corrected",
+      "original_answer": "Splitting features, including with a simple hierarchical clustering baseline, improves conformal efficiency with a local minimum at about two concepts per feature. This indicates polysemanticity exists even without superposition, tested on a model with sparse binary class assignment.",
+      "reason": "The local minimum is shown for a single configuration (CUBCars-trained ResNet-50, Fig. 3), not as a general result."
+    },
+    {
+      "question": "Does a feature-splitting method recover ground-truth concept separation when bird and car image classes are mixed into one dataset, and are the resulting concepts visually coherent?",
+      "status": "faithful"
+    }
+  ]
+}

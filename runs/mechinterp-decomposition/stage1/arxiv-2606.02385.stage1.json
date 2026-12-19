@@ -1,0 +1,139 @@
+{
+  "paper_doi": "arXiv:2606.02385",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether odd SAE behaviours reflect neural network structure or distortions imposed by the dictionary learning objective, so the paper derives optimality constraints to separate the two.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "What conditions must locally optimal sparse dictionary learning solutions satisfy, and do these explain hierarchical feature splitting and absorption in SAEs?",
+      "answer": "Optimal features must satisfy necessary convex-hull conditions on activity jointly with other features. Hierarchically related features are unstable unless perfectly aligned, and splitting or absorption into mutually exclusive features restores stability. Checked in toy two-feature dictionaries.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "vanilla dictionary learning with L1 penalty and nonnegative codes",
+        "necessary conditions only",
+        "toy data"
+      ],
+      "evidence_anchor": "Section 4, Figure 1",
+      "suggested_open_questions": [
+        "Which SAE phenomena are artifacts of the dictionary learning objective rather than properties of the network?",
+        "Why do SAEs exhibit feature splitting and absorption?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the optimality conditions hold for real SAEs on their training distribution, and do they increasingly fail on more distant layers or datasets?",
+      "answer": "A vanilla SAE on GPT2-small layer 8 (OpenWebText) showed no pairwise violations among 3700 active features. Violations rose for other layers and for French, German or code datasets, mostly hierarchical; English Wikipedia showed none.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT2-small residual stream",
+        "vanilla SAE",
+        "pairwise tests and sampled sets up to 100 features"
+      ],
+      "evidence_anchor": "Section 4 'Real SAEs', Figure 2",
+      "suggested_open_questions": [
+        "How can we diagnose when an SAE no longer fits the data it is applied to?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which features can an optimal sparse dictionary stably leave in its reconstruction residuals?",
+      "answer": "Features whose range is wide while each dictionary element is off can stay in residuals; hierarchical missing features cannot, and softer hierarchies fail in one direction. Real SAEs show residual violations, clearest for whitespace features on code datasets.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "vanilla dictionary learning",
+        "OpenWebText-trained SAE tested on other datasets"
+      ],
+      "evidence_anchor": "Section 5, Figure 3",
+      "suggested_open_questions": [
+        "What structure do SAEs systematically fail to capture?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why do SAEs trained with nonnegative activations learn dense antipodal feature pairs, and when does a single latent suffice?",
+      "answer": "For a scalar variable, the optimal vanilla SAE uses one neuron if the variable is at its minimum more than half the time, otherwise two antipodal neurons, in the small-regularisation limit. Simulations confirm this.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "one-dimensional and rank-1 data",
+        "vanilla SAE",
+        "small regularisation"
+      ],
+      "evidence_anchor": "Section 6, Figure 4",
+      "suggested_open_questions": [
+        "Why do SAEs learn dense latents?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Will feature splitting continue indefinitely as SAE dictionary width increases, and what determines the width of the narrowest globally optimal dictionary?",
+      "answer": "In the wide limit a globally optimal solution assigns one atom per ray of data from the optimal bias (the geometric median at zero regularisation), so splitting continues until each ray has a feature. A 2D cross example confirms this.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "wide convex limit of dictionary learning",
+        "toy 2D data"
+      ],
+      "evidence_anchor": "Section 3 convex reformulation; Section 7, Figure 5",
+      "suggested_open_questions": [
+        "How does SAE dictionary width determine the features found?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can similar optimality analysis applied to SAE encoder architectures link the choice of encoder to its representational assumptions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 Discussion"
+    },
+    {
+      "question": "Do the linear representation hypothesis and feature superposition accurately reflect how neural networks represent information?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8 Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "What conditions must locally optimal sparse dictionary learning solutions satisfy, and do these explain hierarchical feature splitting and absorption in SAEs?",
+      "status": "corrected",
+      "original_answer": "Optimal features must satisfy convex-hull conditions on activity jointly with other features, so hierarchically related features are unstable; splitting or absorption into mutually exclusive features restores stability. Verified in toy two-feature dictionaries.",
+      "reason": "The answer drops the paper's exception that hierarchical features are unstable unless they align completely, and it omits that the conditions are necessary rather than sufficient."
+    },
+    {
+      "question": "Do the optimality conditions hold for real SAEs on their training distribution, and do they increasingly fail on more distant layers or datasets?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which features can an optimal sparse dictionary stably leave in its reconstruction residuals?",
+      "status": "corrected",
+      "original_answer": "Features whose range is wide while each dictionary element is off can stay in residuals; hierarchical missing features cannot, and softer hierarchies fail in one direction. Real SAEs show residual violations mainly on code datasets, e.g. whitespace.",
+      "reason": "The paper says the clearest violations came from whitespace features in code, and also cites formatting and byte-level features in OWT, so 'mainly on code datasets' overgeneralises."
+    },
+    {
+      "question": "Why do SAEs trained with nonnegative activations learn dense antipodal feature pairs, and when does a single latent suffice?",
+      "status": "faithful"
+    },
+    {
+      "question": "Will feature splitting continue indefinitely as SAE dictionary width increases, and what determines the width of the narrowest globally optimal dictionary?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "paper_doi": "arXiv:2501.14926",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear how best to decompose neural network parameters into the individual mechanisms that make up their algorithms, since sparse dictionary learning on activations has significant shortcomings.",
+    "cites_seed_review": true
+  },
+  "questions": [
+    {
+      "question": "Can a parameter-space decomposition optimized for faithfulness, minimality and simplicity recover ground-truth mechanisms in toy networks with superposition, compressed computation, and cross-layer distributed representations?",
+      "answer": "The method recovered known mechanisms up to small errors in three toy settings. Superposition features were near-perfectly matched, and the single-layer model had one component per function, while the two-layer model showed more components covering two functions.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "toy models",
+        "superposition",
+        "compressed computation",
+        "cross-layer distributed representations",
+        "small residual MLPs"
+      ],
+      "evidence_anchor": "Section 3.1-3.3; Table 1; Figures 3, 6-8, 10",
+      "suggested_open_questions": [
+        "How can neural network parameters be decomposed into mechanistic components?",
+        "How can minimal circuits in superposition be identified?",
+        "How can representations spread across layers or other architectural components be decomposed without architecture-specific adaptation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a neural network feature be defined as a property of the input that activates a particular mechanism, avoiding the problems of existing feature definitions and feature splitting?",
+      "answer": "The authors argue that defining features as input properties that activate particular parameter components seems to avoid circularity, reliance on human interpretability, and feature splitting. This is a conceptual argument, not empirically tested.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "conceptual argument",
+        "comparison with sparse dictionary learning"
+      ],
+      "evidence_anchor": "Section 4.1 (conceptual foundation for features; feature splitting thought experiment)",
+      "suggested_open_questions": [
+        "What is a principled definition of a 'feature' in neural networks?",
+        "How can feature splitting in sparse dictionary learning be resolved?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can parameter decomposition be made computationally cheap enough, for example with low-rank or few-layer components, to apply to non-toy neural networks?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.2.1"
+    },
+    {
+      "question": "Can parameter decomposition be made robust to hyperparameter choices?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4.2.2"
+    },
+    {
+      "question": "Would integrated gradients or learned masks give more reliable component attributions than first-order gradient attributions in parameter decomposition?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4.2.3"
+    },
+    {
+      "question": "Which layer-invariant measure of component simplicity could replace matrix rank so that parameter decomposition does not privilege network layers?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.2.4"
+    },
+    {
+      "question": "Is computation in a toy network that computes more functions than it has neurons a distinct phenomenon from computation in superposition, and does it depend on input sparsity?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.2"
+    },
+    {
+      "question": "Can parameter decomposition identify multidimensional mechanisms and the multidimensional features that activate them?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.1"
+    },
+    {
+      "question": "Can parameter-space decomposition support mechanistic anomaly detection, targeted model editing or unlearning, and the study of memorizing versus generalizing models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.2.5"
+    },
+    {
+      "question": "Can mixture-of-experts architectures with many cross-layer experts be designed to be intrinsically decomposable and interpretable?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.2, Path 2 and footnote"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a parameter-space decomposition optimized for faithfulness, minimality and simplicity recover ground-truth mechanisms in toy networks with superposition, compressed computation, and cross-layer distributed representations?",
+      "status": "corrected",
+      "original_answer": "In three toy settings the method recovered components matching the known mechanisms: near-perfect directional match in the superposition model, one component per function in the 1- and 2-layer MLPs. It showed some shrinkage, components covering two functions, and heavy hyperparameter sensitivity.",
+      "reason": "The paper reports one component per input feature only for the single-layer model; the two-layer model had more imperfections, with more components representing two feature computations."
+    },
+    {
+      "question": "Can a neural network feature be defined as a property of the input that activates a particular mechanism, avoiding the problems of existing feature definitions and feature splitting?",
+      "status": "corrected",
+      "original_answer": "The authors argue that defining features through minimal, faithful, simple parameter components avoids circularity, reliance on human interpretability, and feature splitting, since added components cannot preserve the summed parameters. This is argued conceptually, with no empirical test.",
+      "reason": "The paper's claims are hedged ('seems to overcome', 'should'), and the answer drops that hedging while the conceptual-only status is correct."
+    }
+  ]
+}

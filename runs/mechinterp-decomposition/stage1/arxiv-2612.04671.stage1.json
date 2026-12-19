@@ -1,0 +1,87 @@
+{
+  "paper_doi": "arXiv:2612.04671",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Extracting biological traits requires extensive expert effort, and conventional sparse autoencoders learn inconsistent concepts and favor frequent or background patterns, so they poorly capture informative traits without predefined annotations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does using taxonomic labels as weak supervision during sparse autoencoder training increase the number of taxon-associated latents and taxa covered on iNaturalist 2021 animal images, especially long-tail taxa?",
+      "answer": "Yes. A taxonomy-guided activation function yielded about 2.0–2.2 times as many taxon latents and roughly 2.8 times as many families covered as TopK and BatchTopK, on standard and Matryoshka SAEs. Gains were largest for long-tail families, and doubling baseline dictionary size did not match it.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "DINOv3 ViT-L/16 layer 22 patch features",
+        "iNaturalist 2021 Animalia",
+        "standard and Matryoshka SAEs",
+        "three seeds"
+      ],
+      "evidence_anchor": "Sec. 4.2, Table 1, Fig. 3; Sec. 4.5 sparse probing; Sec. 4.6 visualization",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training be guided to learn domain-relevant concepts, including rare ones?",
+        "How can interpretability methods help discover biological traits at scale?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the gain from taxonomy-guided sparse autoencoder training come from the true taxonomic structure or merely from forcing arbitrary groups of images to share latents?",
+      "answer": "Both contribute: a shuffled taxonomy still beat both baselines (1.7 times the taxon latents), but it removed 55% of the gain in taxa covered and 67% of the gain in long-tail families covered, so the true taxonomy mainly determines which taxa get latents.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Matryoshka SAE",
+        "iNaturalist 2021 Animalia",
+        "two shuffled taxonomies"
+      ],
+      "evidence_anchor": "Sec. 4.3, Table 2",
+      "suggested_open_questions": [
+        "What role does label structure play in guided sparse autoencoder training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does taxonomy-guided sparse autoencoder training also yield more group-specific latents on a balanced non-biological hierarchy of ImageNet object classes?",
+      "answer": "Yes. On non-living BREEDS classes, the guided method found 1.7–1.9 times as many class latents as baselines and raised class coverage from 93–95% to 97.5%, suggesting applicability beyond biology.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Matryoshka SAE",
+        "non-living BREEDS subset of ImageNet",
+        "481 classes"
+      ],
+      "evidence_anchor": "Sec. 4.7, Table 4",
+      "suggested_open_questions": [
+        "Can hierarchical label knowledge guide sparse autoencoders in non-biological domains?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Does using taxonomic labels as weak supervision during sparse autoencoder training increase the number of taxon-associated latents and taxa covered on iNaturalist 2021 animal images, especially long-tail taxa?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the gain from taxonomy-guided sparse autoencoder training come from the true taxonomic structure or merely from forcing arbitrary groups of images to share latents?",
+      "status": "corrected",
+      "original_answer": "Both contribute. Training on a shuffled taxonomy still beat baselines (1.7 times the taxon latents), but removed 55% of the gain in taxa covered and 67% of the gain on long-tail families, so true taxonomy mostly determines which taxa get latents.",
+      "reason": "The paper's 55% and 67% figures refer to coverage (taxa covered and long-tail family coverage), and the conclusion that taxonomy mainly decides which taxa are covered is a hedged reading of the shuffle results, so the answer should say so."
+    },
+    {
+      "question": "Does taxonomy-guided sparse autoencoder training also yield more group-specific latents on a balanced non-biological hierarchy of ImageNet object classes?",
+      "status": "faithful"
+    }
+  ]
+}

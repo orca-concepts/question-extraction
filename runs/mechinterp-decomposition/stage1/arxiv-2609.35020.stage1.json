@@ -1,0 +1,117 @@
+{
+  "paper_doi": "arXiv:2609.35020",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpretability of vision sparse autoencoders is usually judged by proxies such as sparsity or dictionary coherence, and it is unclear whether these reflect alignment with human perception, so the paper tests this empirically.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do standard reference-free interpretability and reconstruction metrics for vision SAEs (sparsity, coherence, OOD score, connectivity, monosemanticity score) correlate with each other and with an autointerpretability score?",
+      "answer": "Mostly no: apart from a few pairs (sparsity with out-of-distribution score, sparsity with coherence, out-of-distribution score with coherence), correlations were moderate or low. Sparsity and coherence correlated strongly, in the direction opposite to what the linear representation hypothesis predicts, and monosemanticity and autointerpretability scores do not appear to correlate.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "vision SAEs on patch embeddings",
+        "Vanilla, TopK and matching pursuit SAEs",
+        "DINOv2, ViT, SigLIP",
+        "CUB, ImageNet100, Caltech101"
+      ],
+      "evidence_anchor": "Section 5 items 2-3, Table 1, Figure 4",
+      "suggested_open_questions": [
+        "How can the interpretability of SAE features be reliably evaluated?",
+        "Does the linear representation hypothesis hold for learned SAE dictionaries?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can an LLM-based autointerpretability score be adapted to vision SAEs via patch captions, and does it align with human judgments of concept quality?",
+      "answer": "A caption-based pipeline (patch captioning, LLM explainer and simulator) gave image-level scores positively correlated with human participants (r≈0.62, small sample, imprecise estimate). Shuffling captions gave much lower, even negative, scores, tested in one configuration only.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "vision SAEs on patch embeddings",
+        "small user study, 16 participants",
+        "LLaVA captions, Gemma LLMs"
+      ],
+      "evidence_anchor": "Section 4.1, Section 5 item 1, Figure 3, Table 2",
+      "suggested_open_questions": [
+        "How can the interpretability of vision SAE features be measured automatically in a way that matches human perception?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can small open-weight LLMs (2B–26B parameters) serve as explainer and simulator in an autointerpretability pipeline for vision SAEs with scores comparable to larger models?",
+      "answer": "Some models of about 4B parameters reached scores similar to models three to six times larger, while some lower-scale models struggled. Scores were comparable to those in prior text and protein studies using much larger LLMs, on one fixed configuration.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma 3 and Gemma 4 models",
+        "Vanilla SAE on DINO embeddings, CUB dataset",
+        "top 100 features"
+      ],
+      "evidence_anchor": "Section 5 item 4, Table 2",
+      "suggested_open_questions": [
+        "How can automated interpretability be made computationally cheaper?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can vision-language models analyze images directly, without patch captions, to explain and simulate SAE feature activations in an autointerpretability pipeline?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Vision AIS Limitations"
+    },
+    {
+      "question": "Would dynamic, irregular image segmentation combined with captioning give better autointerpretability scores for vision SAEs than a static grid?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Vision AIS Limitations"
+    },
+    {
+      "question": "To what extent is a low autointerpretability score attributable to poor SAE concept interpretability rather than captioner or LLM errors?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Vision AIS Limitations"
+    },
+    {
+      "question": "Does using a smaller LLM for explanation than for simulation improve the efficiency of the vision autointerpretability pipeline?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5 item 1"
+    },
+    {
+      "question": "More in-depth studies are needed on the efficiency and interpretability of SAEs beyond standard linear representation hypothesis assumptions.",
+      "kind": "vague",
+      "evidence_anchor": "Section 6 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do standard reference-free interpretability and reconstruction metrics for vision SAEs (sparsity, coherence, OOD score, connectivity, monosemanticity score) correlate with each other and with an autointerpretability score?",
+      "status": "corrected",
+      "original_answer": "Mostly no: apart from a few pairs (sparsity, out-of-distribution score, coherence), correlations were moderate or low. Sparsity and coherence correlated opposite to what the linear representation hypothesis predicts, and monosemanticity and autointerpretability scores were uncorrelated.",
+      "reason": "The answer states the monosemanticity-autointerpretability result as certain ('uncorrelated'), whereas the paper says they 'do not appear to correlate', and it omits that the sparsity-coherence correlation is strong."
+    },
+    {
+      "question": "Can an LLM-based autointerpretability score be adapted to vision SAEs via patch captions, and does it align with human judgments of concept quality?",
+      "status": "corrected",
+      "original_answer": "A caption-based pipeline (patch captioning, LLM explainer and simulator) gave scores correlating positively with human participants (r≈0.62, small sample, wide interval) and far above a shuffled-caption control. Limitations include lossy captioning and error propagation.",
+      "reason": "The shuffled-caption control was run only on Gemma4-12b in one fixed configuration, and the human correlation is described as imprecise, so these conditions need restoring."
+    },
+    {
+      "question": "Can small open-weight LLMs (2B–26B parameters) serve as explainer and simulator in an autointerpretability pipeline for vision SAEs with scores comparable to larger models?",
+      "status": "corrected",
+      "original_answer": "Some models of about 4B parameters reached scores similar to models three to six times larger, while the smallest models struggled. Scores were comparable to those in prior text and protein studies using much larger LLMs, on one fixed configuration.",
+      "reason": "The paper says only 'some lower scale Gemma versions' struggled, not that the smallest models in general did, so the answer overgeneralizes."
+    }
+  ]
+}

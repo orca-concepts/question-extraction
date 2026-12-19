@@ -1,0 +1,273 @@
+{
+  "paper_doi": "arXiv:2605.29358",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It was unknown whether dictionary learning with sparse autoencoders, shown on a one-layer transformer, scales to state-of-the-art production language models and can contribute to AI safety.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders trained on a production-scale language model's middle-layer residual stream extract interpretable, abstract features, and are these more interpretable than neurons?",
+      "answer": "On Claude 3 Sonnet, autoencoders with up to 34 million features yielded features specific at high activation, often multilingual and multimodal, and often responsive to abstract and concrete references. On random samples, these features beat MLP neurons on interpretability and specificity.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Claude 3 Sonnet",
+        "middle-layer residual stream",
+        "1M, 4M and 34M feature dictionaries"
+      ],
+      "evidence_anchor": "Sections 2.1-2.3, 3.3, 7.2",
+      "suggested_open_questions": [
+        "Do sparse autoencoders scale to frontier language models while yielding interpretable features?",
+        "How can neural network activations be decomposed into interpretable features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder training loss and the compute-optimal numbers of features and training steps follow power laws in compute, and can these guide hyperparameter choice?",
+      "answer": "Over the tested ranges, compute-optimal loss fell roughly as a power law in compute. Optimal features, training steps and learning rate also followed approximate power laws, and these were used to set the large runs; loss is only a proxy for interpretability.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "sparse autoencoders on Claude 3 Sonnet activations",
+        "tested compute range"
+      ],
+      "evidence_anchor": "Section 1.3",
+      "suggested_open_questions": [
+        "How should compute be allocated when training sparse autoencoders at scale?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does clamping individual sparse autoencoder feature activations in a large language model change its outputs in ways consistent with the features' interpretations?",
+      "answer": "Clamping features to high or low values changed outputs in interpretation-consistent ways, such as the model identifying as the Golden Gate Bridge, hallucinating errors in correct code, or acting as if asked to add. Some effects were prompt-sensitive.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Claude 3 Sonnet",
+        "Human/Assistant prompts",
+        "selected features"
+      ],
+      "evidence_anchor": "Sections 2.1.2, 2.2, 6.1-6.6",
+      "suggested_open_questions": [
+        "Can feature-level interventions causally validate interpretations and steer model behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder features in Claude 3 Sonnet represent safety-relevant concepts such as unsafe code, bias, sycophancy, deception, power-seeking and dangerous content?",
+      "answer": "Features were found for each of these concepts. Clamping them caused corresponding behaviors, such as writing backdoors, praising sycophantically, or revealing a 'forgotten' word. The paper does not show these features are useful for safety.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Claude 3 Sonnet",
+        "1M and 34M dictionaries",
+        "selected features found by targeted search"
+      ],
+      "evidence_anchor": "Section 6, Sections 6.1-6.6",
+      "suggested_open_questions": [
+        "Can interpretability identify features relevant to AI safety, such as deception?",
+        "Can features detect or mitigate deceptive model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How completely do sparse autoencoder dictionaries cover the concepts a language model represents, and how does a concept's training-data frequency relate to having a dedicated feature?",
+      "answer": "Coverage rose with dictionary size but stayed incomplete; only about 60% of London boroughs had features in the 34M dictionary. Feature presence was closely tied to training-data frequency, with a threshold slightly below the inverse of the alive-feature count.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Claude 3 Sonnet",
+        "elements, cities, animals, foods",
+        "1M, 4M, 34M dictionaries"
+      ],
+      "evidence_anchor": "Section 3.2",
+      "suggested_open_questions": [
+        "How many features are needed to fully capture a model's representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does cosine similarity between sparse autoencoder feature vectors reflect conceptual relatedness, and do features split or appear as dictionary size grows?",
+      "answer": "Nearby feature directions generally covered related concepts, with clusters in the neighborhoods examined. Features in smaller dictionaries split into finer features in larger ones, and some concepts appeared only in larger dictionaries.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Claude 3 Sonnet",
+        "a few example neighborhoods",
+        "1M, 4M, 34M dictionaries"
+      ],
+      "evidence_anchor": "Section 3.1",
+      "suggested_open_questions": [
+        "How is the space of learned features organized geometrically?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can attribution and ablation over sparse autoencoder features identify intermediate computation steps behind a language model's multi-step completions?",
+      "answer": "On the examples shown, top-attributed features matched intermediate steps such as the Kobe Bryant, California and capital features, and attribution agreed better with ablation than activation did. The main example was cherry-picked; for some other prompts, features mostly reflected model input or output.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Claude 3 Sonnet",
+        "middle layer",
+        "a few prompts"
+      ],
+      "evidence_anchor": "Section 4",
+      "suggested_open_questions": [
+        "Can features be used to analyze circuits and intermediate computation in language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are sparse autoencoder features more interpretable and more effective for steering than linear probe or contrastive directions built from a few examples?",
+      "answer": "In a few case studies, difference-of-activations probe directions could not be interpreted from their activating examples, and mostly did not steer behavior as expected. In the few-shot regime they may be less interpretable and effective than features, but this is not rigorously established.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Claude 3 Sonnet",
+        "few-shot probes from the same examples used to find features",
+        "a few case studies"
+      ],
+      "evidence_anchor": "Section 6.7 and appendix",
+      "suggested_open_questions": [
+        "How do dictionary learning features compare with other methods for finding meaningful directions?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Which features activate when a large language model is jailbroken, and which features must be active or inactive for it to give advice on chemical, biological, radiological or nuclear weapons?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.1"
+    },
+    {
+      "question": "Which features activate when a model is trained as a sleeper agent, and how do they relate to linear probe directions that predict its harmful behavior?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.1"
+    },
+    {
+      "question": "Can a model's feature basis be used to detect when fine-tuning increases the likelihood of undesirable behaviors?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.1"
+    },
+    {
+      "question": "Are the safety-relevant features found genuinely useful for ensuring or evaluating model safety?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 introduction"
+    },
+    {
+      "question": "How can the sensitivity of a feature, meaning how reliably it fires on text matching its interpretation, be measured in a scalable and rigorous way?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 2.1.1"
+    },
+    {
+      "question": "How can sparse autoencoders be evaluated against a principled ground truth for interpretability rather than a reconstruction and sparsity proxy?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.3, Inability to Evaluate"
+    },
+    {
+      "question": "How can dictionary learning handle features smeared across layers (cross-layer superposition)?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.3, Cross-Layer Superposition"
+    },
+    {
+      "question": "How can sparse autoencoders be made far cheaper or more data-efficient so that rare features can be learned across all layers of a large model?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.3, Getting All the Features and Compute"
+    },
+    {
+      "question": "How can shrinkage of feature activations from the L1 penalty be fixed without making features less interpretable?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.3, Shrinkage"
+    },
+    {
+      "question": "How can attention superposition and weight-superposition interference be addressed for understanding circuits?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.3, Other major barriers"
+    },
+    {
+      "question": "How can the very large number of features and circuits be explored at scale?",
+      "kind": "explicit",
+      "evidence_anchor": "Sections 3 and 7.3, Scaling Interpretability"
+    },
+    {
+      "question": "Do autoencoders trained on earlier or later residual stream layers reveal intermediate steps of computations that the middle layer does not?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4.2"
+    },
+    {
+      "question": "Does more abstract feature content tend to span more programming languages than basic syntax features do?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 3.3.3"
+    },
+    {
+      "question": "Is feature learning dependent on concept frequency in the model's training data rather than in the autoencoder's training data?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.2"
+    },
+    {
+      "question": "Do higher-dimensional feature manifolds in superposition better describe model representations than a purely linear feature picture?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.3, Limited Scientific Understanding"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders trained on a production-scale language model's middle-layer residual stream extract interpretable, abstract features, and are these more interpretable than neurons?",
+      "status": "corrected",
+      "original_answer": "On Claude 3 Sonnet, autoencoders with up to 34 million features gave features that are specific at high activation, multilingual, multimodal despite text-only training, and cover abstract and concrete references. They were more interpretable and specific than MLP neurons.",
+      "reason": "The answer drops the hedges 'often' and 'random sample', and the neuron comparison was made on 100 random features versus 100 random neurons."
+    },
+    {
+      "question": "Do sparse autoencoder training loss and the compute-optimal numbers of features and training steps follow power laws in compute, and can these guide hyperparameter choice?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does clamping individual sparse autoencoder feature activations in a large language model change its outputs in ways consistent with the features' interpretations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder features in Claude 3 Sonnet represent safety-relevant concepts such as unsafe code, bias, sycophancy, deception, power-seeking and dangerous content?",
+      "status": "faithful"
+    },
+    {
+      "question": "How completely do sparse autoencoder dictionaries cover the concepts a language model represents, and how does a concept's training-data frequency relate to having a dedicated feature?",
+      "status": "corrected",
+      "original_answer": "Coverage rose with dictionary size but stayed incomplete; only about 60% of London boroughs had features in the 34M dictionary. Having a feature tracked concept frequency, with a threshold about the inverse of the number of alive features.",
+      "reason": "The paper says the threshold is 'slightly lower than' the inverse of the alive-feature count, not 'about' equal to it, and the frequency link is measured by a proxy and its causal source is unclear."
+    },
+    {
+      "question": "Does cosine similarity between sparse autoencoder feature vectors reflect conceptual relatedness, and do features split or appear as dictionary size grows?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can attribution and ablation over sparse autoencoder features identify intermediate computation steps behind a language model's multi-step completions?",
+      "status": "corrected",
+      "original_answer": "On the examples shown, top-attributed features matched intermediate steps such as the Kobe Bryant, California and capital features. Attribution agreed better with ablation than raw activation did. The main example was cherry-picked, and other prompts showed mostly input or output features.",
+      "reason": "The paper says only 'for some other prompts' the features reflected output or input, not that this was the general pattern."
+    },
+    {
+      "question": "Are sparse autoencoder features more interpretable and more effective for steering than linear probe or contrastive directions built from a few examples?",
+      "status": "corrected",
+      "original_answer": "In a few case studies, difference-of-activations probe directions could not be interpreted from their activating examples. They mostly failed to steer behavior as expected, even where feature steering worked. This is not a rigorous benchmark.",
+      "reason": "The paper frames the comparison as tentative in the few-shot regime and says it remains to be seen whether the advantage matters in practice."
+    }
+  ]
+}

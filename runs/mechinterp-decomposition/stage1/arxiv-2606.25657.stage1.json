@@ -1,0 +1,142 @@
+{
+  "paper_doi": "arXiv:2606.25657",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders applied to vision-language models yield representations that are hard to use as controllable cross-modal steering directions, and where and how vision-language alignment arises internally is poorly understood.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a sparse autoencoder with a cross-modal alignment constraint yield text-side feature directions that steer generation from image tokens in vision-language models, compared with unaligned sparse autoencoders and heuristic baselines?",
+      "answer": "Under the paper's protocol (similarity gain above 0.2), alignment-constrained SAE directions reached 74% steering success at layer 13 of LLaVA-7B, versus 0% for a standard SAE, 4.1% without alignment, 39.4% for activation addition, 22.1% for prompting and 2.9% for random noise.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-v1.6-Mistral-7B",
+        "layer 13",
+        "MS-COCO images",
+        "additive steering"
+      ],
+      "evidence_anchor": "Section 5.2, Table 1 Part 4, Table 2",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features in multimodal models be used for controllable steering?",
+        "How can cross-modal features be aligned and interpreted in vision-language models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do additive steering and suppression with sparse-autoencoder features vary across layer depth in LLaVA-v1.6-Mistral-7B?",
+      "answer": "Additive steering success rose from 40% at layer 7 to a peak of 79.8% at layer 25, then fell to 15.2% at layer 30. Suppression scores showed no significant differences across layers after Bonferroni correction.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-v1.6-Mistral-7B",
+        "layers 7, 13, 25, 30",
+        "MS-COCO images"
+      ],
+      "evidence_anchor": "Section 5.1, Figure 2, Table 1 Part 1, Appendix Table 5",
+      "suggested_open_questions": [
+        "Where in vision-language models does cross-modal alignment emerge and become causally steerable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the best layer for linear probing of image-caption matching also give the best steering success in a vision-language model?",
+      "answer": "In LLaVA-7B, layer 13 was probe-optimal but not the most steerable; layer 25 gave the highest steering success, so probe accuracy was not a sufficient predictor of steering effectiveness.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "LLaVA-v1.6-Mistral-7B",
+        "four probed layers"
+      ],
+      "evidence_anchor": "Section 6, Table 1 Part 1",
+      "suggested_open_questions": [
+        "Do probing results reliably predict causal intervention effectiveness in neural networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse-autoencoder steering effects with cross-modal alignment transfer to other vision-language architectures, including a mixture-of-experts model?",
+      "answer": "At one probe-optimal layer each, steering succeeded on 77.9% of samples in Qwen3-VL-30B (mixture-of-experts) and 66.7% in Llama3-LLaVA-8B. This shows at least one effective layer per architecture, not the optimum, and coverage is limited.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen3-VL-30B",
+        "Llama3-LLaVA-8B",
+        "one layer each"
+      ],
+      "evidence_anchor": "Section 5.3, Table 1 Parts 2-3",
+      "suggested_open_questions": [
+        "Do interpretability findings on vision-language models generalize across architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can token-level alignment and attention-guided interventions give finer spatial control than globally pooled features when steering vision-language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations: Granularity and Spatial Control"
+    },
+    {
+      "question": "Can manifold-preserving or norm-controlled interventions restore steerability near the output layers of vision-language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.1, Diminishing Steerability at the Output Boundary"
+    },
+    {
+      "question": "Can sparse-autoencoder steering of vision-language models be used to detect and inhibit multimodal hallucinations and unsafe concepts?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations: Scope and Applications"
+    },
+    {
+      "question": "How do steering effects behave across layers when interventions span multiple layers, and how stable are features across domains?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations: Scope and Applications"
+    },
+    {
+      "question": "Would larger dictionaries or TopK sparse autoencoder variants improve feature purity without post-hoc clustering?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations: Feature Aggregation vs. Monosemanticity"
+    },
+    {
+      "question": "Would broader model coverage show that the layer-localized steering pattern generalizes beyond the three tested vision-language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.3, Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a sparse autoencoder with a cross-modal alignment constraint yield text-side feature directions that steer generation from image tokens in vision-language models, compared with unaligned sparse autoencoders and heuristic baselines?",
+      "status": "corrected",
+      "original_answer": "Alignment-constrained sparse autoencoder directions reached 74% steering success at layer 13 of LLaVA-7B, versus 0% for a standard vision-language SAE, 4.1% without alignment loss, 39.4% for activation addition, 22.1% for prompting and 2.9% for random noise.",
+      "reason": "The numbers match Table 1 and Section 5.2, but 'success' is a protocol-specific threshold (Δsim > 0.2) that the answer omits."
+    },
+    {
+      "question": "How do additive steering and suppression with sparse-autoencoder features vary across layer depth in LLaVA-v1.6-Mistral-7B?",
+      "status": "corrected",
+      "original_answer": "Additive steering success rose from 40% at layer 7 to a peak of 79.8% at layer 25, then fell to 15.2% at layer 30. Suppression scores stayed in a narrow range across layers with no significant differences.",
+      "reason": "The paper's null result for suppression holds only after Bonferroni correction, which the answer drops."
+    },
+    {
+      "question": "Does the best layer for linear probing of image-caption matching also give the best steering success in a vision-language model?",
+      "status": "corrected",
+      "original_answer": "In LLaVA-7B the probe-optimal layer (13) was not the most steerable; layer 25 gave the highest steering success, so probe accuracy alone did not predict steering effectiveness.",
+      "reason": "The paper says probe accuracy is 'not a sufficient predictor', which is weaker than the answer's 'did not predict', and the answer's 'image-caption matching' probe task is not specified in the paper."
+    },
+    {
+      "question": "Do sparse-autoencoder steering effects with cross-modal alignment transfer to other vision-language architectures, including a mixture-of-experts model?",
+      "status": "faithful"
+    }
+  ]
+}

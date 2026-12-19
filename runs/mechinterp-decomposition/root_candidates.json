@@ -1,0 +1,38 @@
+{
+  "groups": [
+    {
+      "question": "What network-level quantity explains or predicts test loss across model sizes, shapes and data regimes, including double descent, and why does it track generalization?",
+      "ideal": "A simple measurable property of a trained model that provably and empirically tracks its test loss across architectures, sizes and training-set regimes, with a clear mechanism linking the two.",
+      "member_ids": [
+        "c1301",
+        "c1302",
+        "c1303"
+      ],
+      "rationale": "All three test whether the input average-gradient-outer-product (input-gradient) norm moves together with test loss or risk in transformers, a toy autoencoder and linear regression."
+    },
+    {
+      "question": "How well can language models generate and recognize the cognitive frames, such as moral and political worldviews, that underlie human text?",
+      "ideal": "Language models reliably produce texts that evoke specified cognitive frames and identify the frames implicit in texts, matching human judgment across frames, genres and models.",
+      "member_ids": [
+        "c1177",
+        "c1178"
+      ],
+      "rationale": "Both ask whether LLMs can generate or detect socio-political cognitive frames, namely strict father and nurturing parent."
+    },
+    {
+      "question": "How should depth, sparsity, recurrence and other structural resources be allocated within a model to get the best performance for a fixed parameter or compute budget?",
+      "ideal": "Principled, empirically validated rules that say how to distribute layers, width, sparsity and recurrence across a model of a given budget to minimize loss or maximize task accuracy.",
+      "member_ids": [
+        "c1304",
+        "c1640",
+        "c1664"
+      ],
+      "rationale": "Each asks how an architectural or structural choice (optimal depth, layer-wise sparsity schedule, recurrence versus hierarchy) affects performance at a fixed budget."
+    }
+  ],
+  "ungrouped": [
+    "c1016",
+    "c1453"
+  ],
+  "generated_on": "2026-12-18"
+}

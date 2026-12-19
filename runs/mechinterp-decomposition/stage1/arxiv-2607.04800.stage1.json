@@ -1,0 +1,98 @@
+{
+  "paper_doi": "arXiv:2607.04800",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Computation in superposition is poorly understood, and there are few toy models of it arising through training rather than hand design, so the authors elicit and reverse-engineer one in the compressed-computation setup.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training a one-hidden-layer ReLU network (50 neurons, 100 sparse inputs, no residual connection) with a fourth-power error loss instead of squared error elicit computation in superposition?",
+      "answer": "Yes, apparently. Under fourth-power loss, and for any exponent above 2 tested, the network learns all 100 features about equally well and far beats non-superposition baselines. Squared-error loss yields the naive solution of half the features learned perfectly and half ignored.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "single-hidden-layer ReLU network",
+        "50 neurons, 100 sparse features",
+        "elementwise ReLU task",
+        "loss exponents 2 to 8"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 2",
+      "suggested_open_questions": [
+        "How can computation in superposition be elicited in toy models through training?",
+        "Does computation in superposition occur in trained neural networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What mechanism does a ReLU network trained for compressed computation use to compute more features than it has neurons, and how well do a few scalars plus hand-designed codes reproduce it?",
+      "answer": "The network gives each feature a sparse, near-biregular binary codeword and decodes with a near-pseudoinverse of the encoder. Three scalars on the trained codewords reach about 1.13 times its loss; an overlap-minimized biregular design reaches about 1.12 times.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "fourth-power-loss trained network",
+        "50 neurons, 100 features",
+        "axis-aligned inputs"
+      ],
+      "evidence_anchor": "Sections 4.2-4.3, Figures 3-7, Table 1",
+      "suggested_open_questions": [
+        "How can trained networks that compute in superposition be reverse-engineered?",
+        "What circuit structures implement computation in superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What do the individual non-uniform per-entry encoder values in a binary-code superposition network encode beyond load balancing across neurons?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Is the specific binary support learned by a network trained for computation in superposition special, compared with designed biregular codes?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Does computation in superposition still arise, and can it still be reverse-engineered, in deeper networks with several layers and bottlenecks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does computation in superposition arise for more realistic kinds of computation than the elementwise ReLU?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Do error-correction layers like those proposed for random sparse binary code constructions appear in deeper trained networks computing in superposition?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "How well do parameter-decomposition interpretability methods recover the ground-truth solution of a network that computes in superposition?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training a one-hidden-layer ReLU network (50 neurons, 100 sparse inputs, no residual connection) with a fourth-power error loss instead of squared error elicit computation in superposition?",
+      "status": "faithful"
+    },
+    {
+      "question": "What mechanism does a ReLU network trained for compressed computation use to compute more features than it has neurons, and how well do a few scalars plus hand-designed codes reproduce it?",
+      "status": "corrected",
+      "original_answer": "The network gives each feature a sparse, near-biregular binary codeword over neurons and decodes with a near-pseudoinverse of the encoder. Three scalars on the trained codewords recover performance within about 1.13 times the loss. Hand-designed overlap-minimized codes reach about 1.12 times, though per-entry encoder values and decoder details remain partly unexplained.",
+      "reason": "The 1.12 result holds only for a biregular code of length 5 with overlap-minimizing swaps, not for hand-designed codes in general, and the answer drops that condition."
+    }
+  ]
+}

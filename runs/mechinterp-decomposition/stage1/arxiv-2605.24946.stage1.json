@@ -1,0 +1,122 @@
+{
+  "paper_doi": "arXiv:2605.24946",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder interpretability has not carried over to vision because visual features are hard to label, and training or fine-tuning vision or multimodal SAEs is costly, so the paper asks whether language SAEs can be reused to interpret visual concepts.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a text-trained sparse autoencoder of a frozen LLM be reused to interpret visual tokens in a LLaVA-style model by adding an SAE reconstruction loss to the projector training?",
+      "answer": "Yes. Adding the text-SAE reconstruction loss to projector training gave immediate low reconstruction error and sparsity, and roughly tripled the LLM-verified matching rate on average (e.g. DINOv2 with Gemma-2-2B). It also reached high matching rates on LLaMA-3.1-8B and held on 500 out-of-distribution images. Benchmark performance varied by backbone and encoder.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-style vision-language models",
+        "Gemma-2-2B/9B and LLaMA-3.1-8B",
+        "CLIP, DINOv2, I-JEPA encoders"
+      ],
+      "evidence_anchor": "Sections 3.1, 4.1, 4.3, 4.4; Figures 3, 4; Appendices B, C, K",
+      "suggested_open_questions": [
+        "How can interpretability tools from language models be transferred to multimodal models?",
+        "How can visual features be given reliable human-interpretable labels without training new SAEs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do visual tokens in vision-language models naturally align with a text SAE's sparse feature space only in deeper layers, and does this delayed alignment hold across LLM architectures?",
+      "answer": "Without SAE constraints, Gemma models replicate delayed alignment, with visual tokens aligning only in late layers. LLaMA-3.1-8B never converges and keeps a low matching rate throughout, so delayed alignment is not universal across architectures.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Venhoff et al. (2025) found that visual features naturally align with language features in deeper LLM layers, treated as a general phenomenon.",
+      "scope": [
+        "unconstrained projector training",
+        "Gemma-2-2B/9B and LLaMA-3.1-8B"
+      ],
+      "evidence_anchor": "Section 4.3, Section 4.4; Figures 4, 13, 16, 8",
+      "suggested_open_questions": [
+        "How do visual representations come to align with language representations inside multimodal models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How well do different vision encoders (CLIP, I-JEPA, DINOv2) preserve patch-level spatial localization of concepts read out through a language SAE in a vision-language model?",
+      "answer": "On Gemma-2-2B, DINOv2 localized concepts most accurately, followed by I-JEPA and then CLIP, which was far lower. DINOv2 significantly outperformed CLIP across the other LLM backbones, while CLIP's accuracy improved with larger LLMs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "COCO image subset",
+        "Gemma-2-2B/9B and LLaMA-3.1-8B backbones"
+      ],
+      "evidence_anchor": "Section 4.2, Table 1, Figure 2, Appendix I",
+      "suggested_open_questions": [
+        "How does the choice of vision encoder affect interpretability of multimodal models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering localized visual tokens with text-SAE concept directions enable object removal and replacement in vision-language models better than vision-only SAE steering baselines?",
+      "answer": "On 100 COCO images with Gemma-2-2B, steering with the DINOv2-based aligned model scored higher than the best vision-only baselines, by about 35% on removal and 47% on replacement. Steering failed without the SAE constraint and was unreliable with CLIP or I-JEPA.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "100 COCO validation images",
+        "LLM-judge scoring",
+        "Gemma-2-2B (other backbones in appendix)"
+      ],
+      "evidence_anchor": "Section 5.2, Table 2, Appendices J, L",
+      "suggested_open_questions": [
+        "How can model behavior be controlled through steering of internal representations in multimodal models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can feature circuit analysis trace the causal effect of visual inputs through an LLM's internal computation using text-aligned SAE features of visual tokens?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Future Work"
+    },
+    {
+      "question": "Can hallucination in vision-language models be detected by identifying when visual tokens trigger ungrounded textual SAE latents?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Future Work"
+    },
+    {
+      "question": "Would adding self-supervised localized losses to contrastive vision encoders such as CLIP improve their spatial precision for localized interpretability and steering?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Future Work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a text-trained sparse autoencoder of a frozen LLM be reused to interpret visual tokens in a LLaVA-style model by adding an SAE reconstruction loss to the projector training?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do visual tokens in vision-language models naturally align with a text SAE's sparse feature space only in deeper layers, and does this delayed alignment hold across LLM architectures?",
+      "status": "faithful"
+    },
+    {
+      "question": "How well do different vision encoders (CLIP, I-JEPA, DINOv2) preserve patch-level spatial localization of concepts read out through a language SAE in a vision-language model?",
+      "status": "corrected",
+      "original_answer": "On Gemma-2-2B, DINOv2 localized concepts most accurately, followed by I-JEPA and then CLIP, which was far lower. DINOv2 stayed best across other LLM backbones, while CLIP improved modestly with larger LLMs.",
+      "reason": "The paper compares DINOv2 only against CLIP across other backbones, not against I-JEPA, and describes CLIP's gain as modest for LLaMA but more noticeable for Gemma-9B."
+    },
+    {
+      "question": "Does steering localized visual tokens with text-SAE concept directions enable object removal and replacement in vision-language models better than vision-only SAE steering baselines?",
+      "status": "faithful"
+    }
+  ]
+}

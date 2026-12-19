@@ -1,0 +1,147 @@
+{
+  "paper_doi": "arXiv:2507.00269",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders reconstruct activations well yet still show polysemanticity and pathological behavioral errors, which suggests linear superposition misses computational structure such as feature integration.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding a jointly trained nonlinear feature-integration component to a TopK sparse autoencoder reduce reconstruction error and KL divergence errors in OpenLLaMA-3B layer-16 activations?",
+      "answer": "On one model and layer, joint training gave 41.3% lower reconstruction error and 51.6% lower KL divergence error than the plain SAE. This beat sequential training (about 23% and 30%). Most of the gain came from the linear part.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "OpenLLaMA-3B layer 16",
+        "WikiText-103",
+        "50k-feature TopK SAE",
+        "single model"
+      ],
+      "evidence_anchor": "Results: Joint Training Architecture Performance; KL Divergence Error Analysis; Sequential Architecture KL Divergence Analysis",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be improved to eliminate pathological reconstruction errors?",
+        "What computation do sparse autoencoders fail to capture?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does joint training of a sparse autoencoder with an integration module produce distinct feature populations, as measured by squared norm and contribution to integration versus direct reconstruction?",
+      "answer": "Joint training gave a bimodal squared-norm distribution (split at 0.2). Lower-norm features contributed a larger share to integration components (82.8% vs 71.3%), and higher-norm features more to the residual. A standard SAE was unimodal.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "OpenLLaMA-3B layer 16",
+        "joint architecture vs standard SAE"
+      ],
+      "evidence_anchor": "Results: Feature Orthogonality and Emergent Specialization; Figures 4-6",
+      "suggested_open_questions": [
+        "Do neural networks encode feature identity and feature interactions in separable ways?",
+        "How are features organized within sparse autoencoder dictionaries?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features from a secondary sparse autoencoder on the nonlinear integration pathway produce nonlinear interaction effects on output logits when clamped, in a 2×2 formality by emotion design?",
+      "answer": "Clamping one integration feature produced a significant formality×emotion interaction on logits, while a non-sensitive feature and linear-only clamping showed none. Evidence rests on one feature, with limited controls. The features were not interpretable by maximum-activation analysis.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "OpenLLaMA-3B",
+        "2×2 stimulus design",
+        "sequential architecture",
+        "one feature highlighted"
+      ],
+      "evidence_anchor": "Results: Feature Specificity in Integration Space; Intervention Validation and Behavioral Effects; Figure 3",
+      "suggested_open_questions": [
+        "Do language models compute nonlinear combinations of features that linear sparse coding misses?",
+        "How can functionally important but uninterpretable features be validated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How much of the reconstruction and KL divergence improvement from an added feature-integration module comes from its nonlinear versus linear components, relative to their parameter share?",
+      "answer": "In joint training, the nonlinear component, about 3% of parameters, alone gave 16.5% of the total improvement. Linear and nonlinear gains were sub-additive, with the linear part dominant, potentially suggesting most feature computation is lower order.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "OpenLLaMA-3B layer 16",
+        "joint and sequential architectures"
+      ],
+      "evidence_anchor": "Results: Component analysis; KL Divergence Error Analysis; Discussion",
+      "suggested_open_questions": [
+        "Is feature computation in language models mostly linear or nonlinear?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do integration patterns found in one model represent universal computational primitives across different models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations and Future Work"
+    },
+    {
+      "question": "How do integration patterns evolve during training, and do they crystallize into identity features?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations and Future Work; Relation to Existing Work"
+    },
+    {
+      "question": "How does feature integration change across layers as activations are processed?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations and Future Work"
+    },
+    {
+      "question": "Does the linear/nonlinear integration split hold in larger models, or is it an artifact of limited scale?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations and Future Work"
+    },
+    {
+      "question": "What interpretability methods can identify the meaning of integration features, given that maximum-activation analysis fails?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations and Future Work: Integration interpretability"
+    },
+    {
+      "question": "Can other efficient architectures capture nonlinear feature integrations without conflating 2-way, 3-way and higher-order combinations?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations and Future Work"
+    },
+    {
+      "question": "Can integration-capturing sparse autoencoder training scale to models with millions of features?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations and Future Work: scale constraints"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding a jointly trained nonlinear feature-integration component to a TopK sparse autoencoder reduce reconstruction error and KL divergence errors in OpenLLaMA-3B layer-16 activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does joint training of a sparse autoencoder with an integration module produce distinct feature populations, as measured by squared norm and contribution to integration versus direct reconstruction?",
+      "status": "corrected",
+      "original_answer": "Joint training gave a bimodal squared-norm distribution. Low-norm features fed mainly the integration pathways, while higher-norm features contributed more directly to the residual. Squared norm correlated strongly negatively with integration contribution. A standard SAE showed a unimodal distribution.",
+      "reason": "The answer overstates the separation as \"mainly\" integration versus residual; the paper reports modest percentage differences and a correlation computed while ignoring the bimodal split."
+    },
+    {
+      "question": "Do features from a secondary sparse autoencoder on the nonlinear integration pathway produce nonlinear interaction effects on output logits when clamped, in a 2×2 formality by emotion design?",
+      "status": "faithful"
+    },
+    {
+      "question": "How much of the reconstruction and KL divergence improvement from an added feature-integration module comes from its nonlinear versus linear components, relative to their parameter share?",
+      "status": "corrected",
+      "original_answer": "In joint training, the nonlinear component, about 3% of parameters, alone gave 16.5% of the improvement. Linear and nonlinear gains were sub-additive, with the linear part dominant, suggesting most integration is lower order.",
+      "reason": "The paper hedges the lower-order conclusion with \"potentially,\" which the answer drops."
+    }
+  ]
+}

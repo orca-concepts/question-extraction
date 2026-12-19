@@ -1,0 +1,149 @@
+{
+  "paper_doi": "arXiv:2606.09653",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Concept alignment across models and modalities is poorly defined, since existing methods optimize different objectives under the same terminology, which obscures what is actually aligned.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do commonly assumed equivalences between concept alignment objectives (translation, concept consistency, cycle consistency, distributional matching) hold in sparse autoencoders trained on vision embeddings?",
+      "answer": "No. Optimizing translation or concept consistency does not reliably yield the other, cycle consistency is not a faithful surrogate for alignment, and purely distributional objectives do not reliably recover instance-wise alignment. Both instance-wise properties must be regularized explicitly.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "sparse autoencoders",
+        "vision embeddings (ViT, DINOv2, SigLIP)",
+        "ImageNet"
+      ],
+      "evidence_anchor": "Section 4.2, Table 1; Section 3.1 propositions; Appendix K",
+      "suggested_open_questions": [
+        "Which objectives actually produce aligned concepts across models and modalities?",
+        "How should concept alignment between different models be defined and measured?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can concept extraction quality, translation quality and concept consistency be measured separately with an intervention-based benchmark, and does its alignment score agree with human judgments of concept match?",
+      "answer": "A benchmark extending SAEBench separates the three quantities. In a human study, annotators picked the correct matching concept more often for high-alignment-score atoms than for low-score or unregularized atoms (odds ratios 1.50 and 2.75).",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "sparse autoencoders",
+        "vision encoders",
+        "human study"
+      ],
+      "evidence_anchor": "Section 4.1.1 Metrics and Human Validation; Appendices B, C, D",
+      "suggested_open_questions": [
+        "How can concept alignment between models be evaluated reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How little paired data suffices to anchor distributional alignment objectives so that sparse autoencoders recover instance-level concept alignment?",
+      "answer": "With about 1 in 100 matched pairs, mixed training recovered strong instance-wise alignment, matching or exceeding full pairing while preserving extraction quality. At 1 in 1000 performance declined but remained substantial.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "vision embeddings",
+        "sparse autoencoders",
+        "scarce paired supervision"
+      ],
+      "evidence_anchor": "Section 4.3, Table 1 lines (f)-(j), Figure 5",
+      "suggested_open_questions": [
+        "Can concept alignment be achieved with little or no paired data?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a sparse autoencoder combining standard regularization terms match crosscoders and universal sparse autoencoders on their own alignment metrics, and support cross-modal zero-shot transfer?",
+      "answer": "A sparse autoencoder jointly enforcing translation, concept consistency and distributional terms, anchored with about 1% paired data, matched or exceeded both baselines on their target metrics. Crosscoder standalone codes performed much worse, and it matched a prior projector's zero-shot ImageNet accuracy in a vision-text setting.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "vision encoders",
+        "DINOv2 and text encoder transfer",
+        "ImageNet zero-shot"
+      ],
+      "evidence_anchor": "Section 4.4 Table 2; Section 4.5 Figure 6",
+      "suggested_open_questions": [
+        "How can concept-aligned dictionaries be trained across models and modalities?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In linear encoder-decoder models, what solutions do reconstruction, translation, concept consistency, distributional and cycle objectives yield, and how do they relate?",
+      "answer": "Reconstruction alone gives PCA per domain. Translation and concept consistency both give canonical correlation analysis encoders. Distributional alignment only matches covariances, and cycle consistency yields independent PCA solutions.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "linear encoders and decoders"
+      ],
+      "evidence_anchor": "Section 3.2 Linear Models; Appendix E lemmas",
+      "suggested_open_questions": [
+        "What guarantees do different alignment objectives provide theoretically?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can idiosyncratic or domain-specific concepts, beyond shared structure, be modeled explicitly in concept alignment?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 Discussion, limitations"
+    },
+    {
+      "question": "Do the findings on concept alignment extend to larger-scale and more heterogeneous architectures and datasets?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 Discussion, limitations"
+    },
+    {
+      "question": "How sensitive is multi-term regularized alignment training to hyperparameter choices?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5 Discussion, limitations"
+    },
+    {
+      "question": "Do extracted concepts and extraction quality in real embeddings match ground-truth concepts?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 Discussion, limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do commonly assumed equivalences between concept alignment objectives (translation, concept consistency, cycle consistency, distributional matching) hold in sparse autoencoders trained on vision embeddings?",
+      "status": "corrected",
+      "original_answer": "No. Optimizing translation or concept consistency improves only that property, cycle consistency is not a faithful surrogate, and purely distributional objectives fail to recover instance-wise alignment. Both instance-wise properties must be regularized explicitly.",
+      "reason": "The paper says neither property reliably recovers the other, not that each improves only itself, and the failures are hedged as unreliable rather than absolute."
+    },
+    {
+      "question": "Can concept extraction quality, translation quality and concept consistency be measured separately with an intervention-based benchmark, and does its alignment score agree with human judgments of concept match?",
+      "status": "faithful"
+    },
+    {
+      "question": "How little paired data suffices to anchor distributional alignment objectives so that sparse autoencoders recover instance-level concept alignment?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a sparse autoencoder combining standard regularization terms match crosscoders and universal sparse autoencoders on their own alignment metrics, and support cross-modal zero-shot transfer?",
+      "status": "corrected",
+      "original_answer": "A sparse autoencoder jointly enforcing translation, concept consistency and distributional terms matched or exceeded both baselines on their target metrics. Crosscoder standalone codes performed much worse, and it matched a prior projector's zero-shot ImageNet accuracy in a vision-text setting.",
+      "reason": "The answer omits that the model relies on scarce paired anchoring (about 1% of data), which the paper states is a condition of its results."
+    },
+    {
+      "question": "In linear encoder-decoder models, what solutions do reconstruction, translation, concept consistency, distributional and cycle objectives yield, and how do they relate?",
+      "status": "faithful"
+    }
+  ]
+}

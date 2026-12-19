@@ -1,0 +1,106 @@
+{
+  "paper_doi": "arXiv:2608.20117",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Deep learning models for extreme Earth events lack interpretability, and sparse autoencoders are hard to apply to weather and climate data because of its location-dependent patterns and complex multi-modal inputs.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can rule-based surrogate models faithfully and scientifically consistently interpret sparse autoencoder features of deep models trained on extreme Earth event data (fires, tropical cyclones, atmospheric rivers)?",
+      "answer": "For the ClimaX model, rule-set surrogates on location-aware SAE features reach about 93% (fires) and 85% (cyclones/rivers) accuracy, beating neuron and prototype rules. For fire features, most rules match known wildfire drivers, with few contradictory conditions.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ClimaX",
+        "SeasFire fire forecasting",
+        "ClimateNet cyclone and river detection",
+        "rule sets learned with Skope-Rules"
+      ],
+      "evidence_anchor": "Rule-based Feature Interpretations: faithfulness, scientific semantics, Figure 4a, Table 2, Figure 6",
+      "suggested_open_questions": [
+        "How can SAE features be interpreted automatically when inputs are not images or text?",
+        "How can interpretability methods for Earth science models be made faithful and scientifically grounded?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does modulating transformer activations by geographic location before a TopK sparse autoencoder improve reconstruction and reduce dead features on weather and climate extreme-event models?",
+      "answer": "Location-based modulation generally improved reconstruction, including worst-latitude-band reconstruction, and reduced dead features in almost all setups, with the largest drops for ClimaX on fires and ViT on cyclones/rivers. Event-class reconstruction was slightly worse for ViT on fires.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ClimaX and ViT",
+        "SeasFire and ClimateNet",
+        "k=4, dictionary size 4096"
+      ],
+      "evidence_anchor": "SAE Performance Analysis: GeoTopK Performance, Table 1",
+      "suggested_open_questions": [
+        "How can SAE training be adapted to domain-specific or spatially structured data?",
+        "How can dead features in sparse autoencoders be reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can rule-set similarity between sparse autoencoder features identify feature absorption in models trained on extreme Earth event data?",
+      "answer": "Grouping features by similarity of their rules and measuring co-occurrence detected absorbed features; the absorption score rose with rule accuracy for fires, and for cyclones/rivers followed a different trend at higher complexity.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ClimaX",
+        "SeasFire and ClimateNet",
+        "location-aware sparse autoencoder features"
+      ],
+      "evidence_anchor": "Rule-based Feature Interpretations: Feature Absorption, Figure 4b",
+      "suggested_open_questions": [
+        "How can feature absorption in sparse autoencoders be detected and mitigated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How robust are rule-based interpretations of sparse autoencoder features, and can constrained SAE training or knowledge-grounded surrogate models improve their robustness?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    },
+    {
+      "question": "Can richer surrogate model architectures better capture spatiotemporal context when interpreting sparse autoencoder features of weather and climate models?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    },
+    {
+      "question": "Does location-aware sparse autoencoder interpretation generalize to other Earth system applications such as species distribution modeling or air quality forecasting?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can rule-based surrogate models faithfully and scientifically consistently interpret sparse autoencoder features of deep models trained on extreme Earth event data (fires, tropical cyclones, atmospheric rivers)?",
+      "status": "corrected",
+      "original_answer": "Rule-set surrogates trained on location-aware SAE features reproduce feature activations with about 93% (fires) and 85% (cyclones/rivers) accuracy, beating rules on model neurons and prototypes. For fire-specific features, most rules match known wildfire drivers, with few contradictory conditions.",
+      "reason": "The 93% and 85% faithfulness figures are reported only for the ClimaX model, which the answer omits; the answer also needs that restriction to be accurate."
+    },
+    {
+      "question": "Does modulating transformer activations by geographic location before a TopK sparse autoencoder improve reconstruction and reduce dead features on weather and climate extreme-event models?",
+      "status": "corrected",
+      "original_answer": "Location-based modulation generally improved reconstruction, including worst-latitude-band reconstruction, and sharply cut dead features for ClimaX and ViT on fire and cyclone/river data. Event-class reconstruction was slightly worse for ViT on fires.",
+      "reason": "Table 1 shows dead-feature reductions are not uniformly sharp (e.g., ClimaX on ClimateNet drops only from 0.513 to 0.391), and the paper qualifies its gains as holding in almost all setups."
+    },
+    {
+      "question": "Can rule-set similarity between sparse autoencoder features identify feature absorption in models trained on extreme Earth event data?",
+      "status": "faithful"
+    }
+  ]
+}

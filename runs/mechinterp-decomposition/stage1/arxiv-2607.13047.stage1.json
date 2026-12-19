@@ -1,0 +1,111 @@
+{
+  "paper_doi": "arXiv:2607.13047",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Scaling full-model parameter decomposition to large language models requires vast compute and is costly and risky, so a cheaper way to recover weight-space mechanisms for inputs of interest is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can parameter decomposition restricted to a chosen subset of inputs, using a catch-all full-rank component for non-target data, recover faithful, reproducible mechanisms at much lower compute than full-data decomposition?",
+      "answer": "On a toy model it recovers ground-truth mechanisms faster with fewer subcomponents. A 4-block CSS-targeted run used about 7% of full decomposition's FLOPs and matched its reconstruction; seed consistency was shown only for a numpy/pandas target.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "toy model of compressed computation",
+        "4-block transformer trained on The Pile",
+        "12-block transformer",
+        "targeted inputs from single prompts to CSS code"
+      ],
+      "evidence_anchor": "Sections 2, 3.1-3.3; Figures 1-2",
+      "suggested_open_questions": [
+        "How can parameter decomposition be scaled to large language models?",
+        "How can interpretability methods be made cheaper while remaining faithful to the model's computation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can mechanisms found by targeted parameter decomposition be used to ablate or rewire memorized sequences in a 12-block Pile transformer without side effects on other inputs?",
+      "answer": "Yes. Ablating prompt-specific subcomponents erased the numpy/pandas completions with little change elsewhere (KL well below 0.01), and swapping output directions of two component pairs exchanged the completions, with side effects small on most Pile tokens (KL below 0.1). Naive decomposition without non-target data had heavy side effects. Only easy, token-specific memorized sequences were tested.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "12-block transformer trained on The Pile",
+        "memorized import numpy as / import pandas as completions",
+        "two hand-selected component pairs for swapping"
+      ],
+      "evidence_anchor": "Section 3.4; Figure 4",
+      "suggested_open_questions": [
+        "How can weight-space mechanistic understanding be used for targeted model editing and unlearning?",
+        "Can interpretability-derived edits change model behavior with minimal side effects?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do CSS-specific subcomponents recovered from a 4-block transformer, when ablated, degrade CSS prediction while leaving other languages unchanged, and does a model built from them alone predict CSS only?",
+      "answer": "A model with only the CSS-targeted subcomponents behaves like the original on CSS (KL about 0.6) but collapses on other languages (KL at least 2). Ablating shortlisted CSS-specific subcomponents degraded CSS output while leaving other languages largely unchanged.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "4-block transformer trained on The Pile",
+        "CSS code with comments stripped",
+        "evaluation on The Stack languages and WikiText"
+      ],
+      "evidence_anchor": "Section 3.3; Figures 2-3",
+      "suggested_open_questions": [
+        "How can circuits for a specific subtask be isolated from language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does tPD capture all relevant mechanisms when a task is implemented by several redundant mechanisms, or are some lost because inactive ones are absorbed into the catch-all component?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4 Discussion; Appendix E"
+    },
+    {
+      "question": "How do CSS-specific subcomponents encode CSS-context awareness beyond recognizing surface patterns?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.3"
+    },
+    {
+      "question": "Can editing world knowledge out of large language models be done with targeted parameter decomposition, and what target data and edit design would it need?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4 Discussion"
+    },
+    {
+      "question": "Does targeted parameter decomposition scale to models larger than GPT-2-small size without unforeseen challenges?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4 Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can parameter decomposition restricted to a chosen subset of inputs, using a catch-all full-rank component for non-target data, recover faithful, reproducible mechanisms at much lower compute than full-data decomposition?",
+      "status": "corrected",
+      "original_answer": "Yes, on a toy model it recovers the ground-truth mechanisms faster and with far fewer subcomponents. On a 4-block transformer, a CSS-targeted run used about 7% of the FLOPs of full decomposition, matched its reconstruction accuracy, and gave similar decompositions across seeds.",
+      "reason": "The answer attributes cross-seed similarity to the CSS run, but the paper checked seed consistency only on the numpy/pandas task."
+    },
+    {
+      "question": "Can mechanisms found by targeted parameter decomposition be used to ablate or rewire memorized sequences in a 12-block Pile transformer without side effects on other inputs?",
+      "status": "corrected",
+      "original_answer": "Yes. Ablating prompt-specific subcomponents erased the numpy/pandas completions with little change elsewhere (KL below 0.01), and swapping output directions of two component pairs exchanged the completions with small side effects. Naive decomposition without non-target data had heavy side effects. Only easy, token-specific memorized sequences were tested.",
+      "reason": "The paper's rewiring result holds only for most tokens and for two swapped pairs, and the answer's 'small side effects' drops that qualifier."
+    },
+    {
+      "question": "Do CSS-specific subcomponents recovered from a 4-block transformer, when ablated, degrade CSS prediction while leaving other languages unchanged, and does a model built from them alone predict CSS only?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "paper_doi": "arXiv:2602.06218",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The geometry of the shared embedding space of vision–language models, including how cross-modal alignment is organized and why the modality gap exists, remains poorly understood.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "In dual-encoder vision–language models, do sparse bimodal dictionary atoms carry the cross-modal alignment signal while unimodal atoms carry only modality-specific information and explain the modality gap?",
+      "answer": "With an energy-consistency-regularized sparse autoencoder, alignment is almost entirely carried by bimodal atoms. Unimodal atoms encode modality-specific information, with a few high-energy ones acting as biases that explain the modality gap. Standard sparse autoencoders show a less clear split.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "dual-encoder VLMs",
+        "CLIP, OpenCLIP, SigLIP, SigLIP2",
+        "sparse autoencoders trained on 1M LAION embeddings"
+      ],
+      "evidence_anchor": "Section 4.1 and Table 1; Section 4.2 and Figure 2",
+      "suggested_open_questions": [
+        "How are modalities organized and aligned in the shared embedding space of vision–language models?",
+        "What causes the modality gap in multimodal embeddings?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does an alignment penalty enforcing equal average activation energy across modalities improve sparse autoencoder recovery of shared atoms on synthetic data with known ground truth, without hallucinating them?",
+      "answer": "Reconstruction stayed high (R² ≥ 0.99). When shared atoms were identical across modalities, the aligned autoencoder recovered the dictionary much better than the standard one; when they were not, both performed equally.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic data mimicking CLIP-like similarity statistics",
+        "sparse codes with 20 active atoms"
+      ],
+      "evidence_anchor": "Section 4 Sanity check; Appendix C",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be made to recover identifiable, consistent concepts across modalities?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does removing unimodal sparse-autoencoder atoms close the modality gap in vision–language embeddings without harming retrieval or zero-shot performance, compared with mean-shift baselines?",
+      "answer": "Filtering out unimodal atoms nearly eliminated the modality gap, measured by out-of-distribution-style distance histograms, while preserving retrieval and zero-shot performance. Mean-shift baselines matched means but left the distributions separated and degraded performance.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Earlier gap-closing interventions (mean shifting by Liang et al., 2022; projecting out canonical directions by Schrodi et al., 2025) decreased cross-modal performance and left the distributional gap open.",
+      "scope": [
+        "CLIP-style dual encoders",
+        "reconstructions from sparse autoencoders"
+      ],
+      "evidence_anchor": "Section 5 Closing the modality gap; Figures 3 and 4; Appendix L",
+      "suggested_open_questions": [
+        "How can the modality gap in vision–language embeddings be closed without losing performance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does restricting embedding vector arithmetic to bimodal atoms keep edited queries in-distribution and preserve retrieval in composed image retrieval with vision–language models?",
+      "answer": "Restricting the text-difference vector to bimodal atoms gave queries with lower out-of-distribution scores across six models, versus classical arithmetic that drifts out of distribution. Retrieval on FashionIQ was not degraded.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "FashionIQ benchmark",
+        "six dual-encoder VLMs"
+      ],
+      "evidence_anchor": "Section 5 Semantic vector arithmetic; Figure 6; Table 2; Appendix H",
+      "suggested_open_questions": [
+        "How can interpretable latent structure be used for reliable control of multimodal embeddings?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does removing modality-specific information from embeddings preserve ranking of cross-modal similarities when visual and textual information are orthogonal?",
+      "answer": "Proved that if visual and textual information are orthogonal, removing the modality-specific component preserves ranking, even when modality information is non-trivial and not a mere bias.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "embeddings decomposed into modality-specific and cross-modal subspaces"
+      ],
+      "evidence_anchor": "Section 5 Proposition 1; Appendix K",
+      "suggested_open_questions": [
+        "What conditions allow modality information to be removed from embeddings without hurting retrieval?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can the weight of the energy-consistency penalty in sparse autoencoders be calibrated in a principled way, for example by coupling it to a performance or stability criterion?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6 Conclusion, limitations"
+    },
+    {
+      "question": "Do the same structural invariants and cross-modal alignment properties hold in vision–language models with cross-attention or generative training objectives?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Conclusion, limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "In dual-encoder vision–language models, do sparse bimodal dictionary atoms carry the cross-modal alignment signal while unimodal atoms carry only modality-specific information and explain the modality gap?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does an alignment penalty enforcing equal average activation energy across modalities improve sparse autoencoder recovery of shared atoms on synthetic data with known ground truth, without hallucinating them?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does removing unimodal sparse-autoencoder atoms close the modality gap in vision–language embeddings without harming retrieval or zero-shot performance, compared with mean-shift baselines?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does restricting embedding vector arithmetic to bimodal atoms keep edited queries in-distribution and preserve retrieval in composed image retrieval with vision–language models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does removing modality-specific information from embeddings preserve ranking of cross-modal similarities when visual and textual information are orthogonal?",
+      "status": "corrected",
+      "original_answer": "Proved that if the modality-specific and cross-modal subspaces are orthogonal, removing the modality-specific component preserves ranking. This holds even when modality information is not a constant bias.",
+      "reason": "The paper's condition is orthogonality between visual and textual information, not between modality-specific and cross-modal subspaces, and the result is stated under realistic orthogonality assumptions."
+    }
+  ]
+}

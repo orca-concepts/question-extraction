@@ -1,0 +1,100 @@
+{
+  "paper_doi": "arXiv:2611.25165",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "In standard sparse autoencoders a single sparse code must serve both reconstruction fidelity and interpretability, which are not guaranteed to align and create a trade-off.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding a decorrelated, non-sparse residual branch to a sparse autoencoder improve both reconstruction fidelity and feature interpretability on vision and language model activations?",
+      "answer": "Across SAE variants, encoders, and datasets, the dual-branch design improved reconstruction and monosemanticity; gains persisted at parameter-matched capacity and across dictionary sizes, though MonoScore was higher in only 35 of 36 pairs.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP, SigLIP2, ViT-L/16 on ImageNet-1K and OpenImagesV7",
+        "Pythia layer 12 on OpenWebText and GitHub code",
+        "six SAE variants"
+      ],
+      "evidence_anchor": "Sec. 5.1, 5.2 (capacity analysis), 5.4, 5.5, Table 1, Table 2, Fig. 5, Fig. 11",
+      "suggested_open_questions": [
+        "Can sparse autoencoders improve reconstruction without sacrificing interpretability?",
+        "How can SAE training objectives be redesigned to yield more interpretable features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a decorrelation loss with two-stage training make the sparse branch capture class semantics and the residual branch capture non-semantic information in a dual-branch sparse autoencoder?",
+      "answer": "The sparse branch output retained class information and formed separated clusters, while the residual output was much less class-predictive. Removing the decorrelation loss degraded performance, joint training beat a frozen-SAE residual baseline on interpretability, and moderate warm-up balanced reconstruction and monosemanticity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ImageNet-1K and OpenImagesV7",
+        "CLIP, SigLIP2, ViT-L/16 features"
+      ],
+      "evidence_anchor": "Sec. 3, Sec. 4.3 (Fig. 4), Sec. 5.2 residual analysis (Fig. 8), Sec. 5.3 (Fig. 9, 10)",
+      "suggested_open_questions": [
+        "How much of SAE-learned information is semantic versus non-semantic, and can the two be separated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do more interpretable sparse autoencoder features improve downstream topic modeling, hypothesis generation and language model steering?",
+      "answer": "On image features, the dual-branch design gave more diverse topics in 89 of 90 configurations and more significant hypotheses in 17 of 18. Language model steering with a positive-sentiment latent gave a clearer positive shift in one qualitative example.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "image embeddings from ImageNet-1K and OpenImagesV7",
+        "Pythia layer 12 steering qualitative example"
+      ],
+      "evidence_anchor": "Sec. 5.6, Fig. 12b, 13, 14, Table 11",
+      "suggested_open_questions": [
+        "Do SAEs provide practical benefits on downstream tasks compared with baselines?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a dual-branch sparse autoencoder remain effective on end-to-end trained models and multimodal reasoning models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 6 Conclusion"
+    },
+    {
+      "question": "Can adaptive schedules that balance sparse and residual learning improve dual-branch sparse autoencoders?",
+      "kind": "implementation",
+      "evidence_anchor": "Sec. 6 Conclusion"
+    },
+    {
+      "question": "Does separating sparse semantic structure from residual information work on other modalities?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 6 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding a decorrelated, non-sparse residual branch to a sparse autoencoder improve both reconstruction fidelity and feature interpretability on vision and language model activations?",
+      "status": "corrected",
+      "original_answer": "Across six SAE variants, three vision encoders, two image datasets and Pythia activations on two text corpora, the dual-branch design improved reconstruction and monosemanticity score over standard SAEs, with gains persisting at parameter-matched capacity and across dictionary sizes.",
+      "reason": "The paper reports higher MonoScore at every dictionary size only in 35 of 36 supplementary pairs, and the parameter-matched check is vision-only, so the answer overgeneralizes without these qualifiers."
+    },
+    {
+      "question": "Does a decorrelation loss with two-stage training make the sparse branch capture class semantics and the residual branch capture non-semantic information in a dual-branch sparse autoencoder?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do more interpretable sparse autoencoder features improve downstream topic modeling, hypothesis generation and language model steering?",
+      "status": "faithful"
+    }
+  ]
+}

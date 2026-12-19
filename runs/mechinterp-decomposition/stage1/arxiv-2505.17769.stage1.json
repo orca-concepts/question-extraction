@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2505.17769",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders are expensive to train and cannot be directly compared across models, so a cheaper, scalable decomposition of LLM activations that also supports cross-model comparison is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a dictionary of sampled activations with matching pursuit decompose LLM residual-stream activations as well as sparse autoencoders, at a small fraction of the training cost?",
+      "answer": "Matching-pursuit dictionaries trained on about 1.2 million tokens generally beat ReLU SAEs but trail top-k SAEs on Pythia models, and are substantially worse on Gemma 2 2B. They train roughly 100x faster than SAEs, which need hundreds of millions of tokens.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia models",
+        "Gemma 2 2B",
+        "residual stream",
+        "Pile subset"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 7(a); Section 5.1 training time comparison",
+      "suggested_open_questions": [
+        "How can the computational cost of training sparse dictionary decompositions of LLM activations be reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse dictionary decompositions that find interpretable, monosemantic features be trained on 70B and 405B parameter LLMs on a single consumer GPU?",
+      "answer": "Dictionaries were trained on Llama 3.1 70B and 405B using about one million activations on a consumer GPU. Qualitative inspection of a few hand-picked latents on the 70B model showed interpretable features, though atom labels can mislead.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Llama 3.1 70B",
+        "Llama 3.1 405B",
+        "case study",
+        "cherry-picked latents"
+      ],
+      "evidence_anchor": "Section 4.2, Appendix A.3.1-A.3.2",
+      "suggested_open_questions": [
+        "How can interpretability methods be scaled to frontier-size language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the Jaccard overlap of activation-sampled dictionaries measure representation similarity between models better than CKA, SVCCA and relative representations on a layer-matching benchmark?",
+      "answer": "On layer matching across five instances each of GPT-2 small and medium, the dictionary-overlap measure scored 0.88 and 0.89, above relative representations (0.87, 0.78), CKA, and SVCCA. It also distinguished GPT-2 small from medium when dictionaries were pooled over layers.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "GPT-2 medium",
+        "random-initialisation instances",
+        "layer matching"
+      ],
+      "evidence_anchor": "Section 5.1, Table 1, Figure 2; Section 5.2, Figure 11",
+      "suggested_open_questions": [
+        "How can representations of different neural networks be compared reliably?",
+        "How can differences between models be identified cheaply?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse dictionary decomposition based on sampled activations be used to identify behavioral differences between base and fine-tuned LLMs, such as increased scheming or sycophancy?",
+      "kind": "future_work",
+      "evidence_anchor": "Introduction; Section 5.2; Section 6 Discussion"
+    },
+    {
+      "question": "Does the order in which training data is presented affect the quality of sampled-activation dictionaries for auto-regressive LLMs?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6 Discussion"
+    },
+    {
+      "question": "Can sampled-activation dictionaries be applied usefully where training SAEs is prohibitively expensive, such as on many checkpoints during model training?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a dictionary of sampled activations with matching pursuit decompose LLM residual-stream activations as well as sparse autoencoders, at a small fraction of the training cost?",
+      "status": "corrected",
+      "original_answer": "Matching-pursuit dictionaries trained on about 1.2 million tokens beat ReLU SAEs but trail top-k SAEs on Pythia models, and are substantially worse on Gemma 2 2B. They train roughly 100x faster than SAEs, which need hundreds of millions of tokens.",
+      "reason": "The paper says ITDAs 'generally' beat ReLU SAEs on Pythia, and the answer drops that hedge."
+    },
+    {
+      "question": "Can sparse dictionary decompositions that find interpretable, monosemantic features be trained on 70B and 405B parameter LLMs on a single consumer GPU?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the Jaccard overlap of activation-sampled dictionaries measure representation similarity between models better than CKA, SVCCA and relative representations on a layer-matching benchmark?",
+      "status": "faithful"
+    }
+  ]
+}

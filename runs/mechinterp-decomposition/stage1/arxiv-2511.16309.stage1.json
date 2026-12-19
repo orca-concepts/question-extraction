@@ -1,0 +1,120 @@
+{
+  "paper_doi": "arXiv:2511.16309",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The role and practical value of sparse autoencoders are debated (steering failures, inferiority to linear probes), so the paper asks how SAEs should be understood and how their strengths can best be used.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the sparse autoencoder training objective be derived as a maximum a posteriori estimator under a continuous, LDA-inspired topic model of embeddings?",
+      "answer": "Yes, under stated assumptions (many small contributions, concentrated topic directions, independent topics), the L1-penalty SAE objective arises as a MAP estimator. Fixed-sparsity variants such as TopK admit an analogous derivation. This implies features are thematic components, not steerable directions.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "L1-penalty and TopK SAEs",
+        "embedding spaces",
+        "assumptions of small contributions, concentrated directions, independent topics"
+      ],
+      "evidence_anchor": "Section 3.2–3.3, Figure 3, Appendix A",
+      "suggested_open_questions": [
+        "What do SAE features represent, and how should SAEs be interpreted?",
+        "Are SAE features steerable monosemantic directions or thematic components?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a topic model built from a pretrained SAE, with word-distribution interpretation and feature merging, yield more coherent and diverse topics than neural topic model baselines on text and image datasets?",
+      "answer": "On five text and three image datasets, it gave higher coherence than eight neural topic model baselines at all tested topic counts (50–500). Diversity was second-best on text and weaker than some baselines on images.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "five text datasets",
+        "three image datasets (captions from a vision-language model)",
+        "50–500 topics",
+        "LLM-judged coherence",
+        "word-mover-distance diversity"
+      ],
+      "evidence_anchor": "Sections 4, 5.1, 5.2; Tables 2 and 3",
+      "suggested_open_questions": [
+        "How can topic models be built across modalities from embedding spaces?",
+        "How can topics be discovered in large datasets without retraining for each topic count?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can topic models built from sparse autoencoders reveal differences in thematic composition among large image datasets such as ImageNet, CC3M, CC12M and YFCC-15M?",
+      "answer": "Yes. ImageNet contains more animals and plants and fewer humans than the web-sourced datasets, CC12M has more text and typography, and YFCC has more urban scenes. The differences are interpretable and plausibly reflect how each dataset was constructed.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ImageNet, CC3M, CC12M, YFCC-15M",
+        "over 30 million images",
+        "100 merged topics"
+      ],
+      "evidence_anchor": "Section 6.1, Figure 4",
+      "suggested_open_questions": [
+        "How can the content composition of large-scale vision datasets be audited?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can topic models from sparse autoencoders trace changes in themes across artistic periods in Japanese woodblock prints?",
+      "answer": "Yes. Using captions of 177,897 prints, topic proportions shift over eras: domestic scenes peak in the late 18th century, nature and architecture rise in the 20th century, and traditional attire declines. This is a qualitative demonstration.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Japanese woodblock prints",
+        "177,897 images",
+        "seven eras",
+        "caption-based text embeddings"
+      ],
+      "evidence_anchor": "Section 6.2, Figure 5",
+      "suggested_open_questions": [
+        "How can computational methods analyze thematic change in cultural and art collections?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can hierarchical sparse autoencoders, which relax feature independence, be formally connected to hierarchical topic models with a corresponding inference procedure?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, extensions paragraph"
+    },
+    {
+      "question": "Can sparse autoencoder feature interpretation be improved to focus on topic-relevant words and thereby increase topic diversity on image datasets?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5.2 results; Section 7 limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the sparse autoencoder training objective be derived as a maximum a posteriori estimator under a continuous, LDA-inspired topic model of embeddings?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a topic model built from a pretrained SAE, with word-distribution interpretation and feature merging, yield more coherent and diverse topics than neural topic model baselines on text and image datasets?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can topic models built from sparse autoencoders reveal differences in thematic composition among large image datasets such as ImageNet, CC3M, CC12M and YFCC-15M?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can topic models from sparse autoencoders trace changes in themes across artistic periods in Japanese woodblock prints?",
+      "status": "faithful"
+    }
+  ]
+}

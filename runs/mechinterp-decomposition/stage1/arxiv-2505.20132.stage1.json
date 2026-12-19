@@ -1,0 +1,138 @@
+{
+  "paper_doi": "arXiv:2505.20132",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Tensorized neural networks are underused despite promising compression results, and the paper argues they deserve attention as an architecture class with distinctive scaling behavior and structural tools for interpretability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Is a single tensor network layer, such as a matrix product operator, mathematically equivalent to a sparse, structured deep linear network of fully connected layers?",
+      "answer": "Argued by construction: a tensor network layer can be written as a stack of sparse linear layers, where bond indices become layer dimensions. Several equivalent stacks exist for one layer, via tensor reordering or gauge transformations.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "matrix product operator layers",
+        "extends to tree, ring and MERA-like layers"
+      ],
+      "evidence_anchor": "Sec. 3(2), Fig. 3",
+      "suggested_open_questions": [
+        "What inductive biases do tensorized layers impose on neural networks?",
+        "How can the internal structure of neural network layers be made interpretable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a small CNN with a Tucker-decomposed convolution and a matrix product operator classifier keep accuracy on MNIST while using far fewer parameters than the dense CNN?",
+      "answer": "Yes, in a small MNIST experiment: about 70% fewer parameters (19,002 vs 63,050) with test accuracy 0.9779 vs 0.9822 after five epochs. The dense model converged faster. Single small-scale comparison.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MNIST",
+        "small CNN",
+        "Tucker convolution and two-core matrix product operator layer"
+      ],
+      "evidence_anchor": "Sec. 3(3), Fig. 5",
+      "suggested_open_questions": [
+        "How much can neural networks be compressed without losing performance?",
+        "How can tensorization be combined with other compression methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the bond-index features inside a matrix product operator layer trained on MNIST show class selectivity or polysemanticity, and do they differ from a matched-width dense layer?",
+      "answer": "On MNIST, bond features were often class-selective (best-tail purity 0.83) but mostly polysemantic at moderate thresholds. Under that purity metric, a matched-width dense layer was comparable or slightly more selective, so this pattern is not specific to the tensorized layer.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "MNIST",
+        "two-core matrix product operator layer, bond dimension 32",
+        "five seeds"
+      ],
+      "evidence_anchor": "Sec. 3(7), Experiments 1-2, Figs. 6-9, Tables 1-3",
+      "suggested_open_questions": [
+        "Do tensorized architectures offer interpretability advantages over dense networks?",
+        "How can polysemantic internal features be analyzed in neural networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is the inductive bias of tensorized neural networks broadly useful across tasks, or limited to specific tasks?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 4(5), open question 1"
+    },
+    {
+      "question": "Can optimal tensor network decompositions be inferred directly from the structure of the data and task, and do real-world modalities such as text, images and audio support efficient decompositions?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 4(5), open question 2"
+    },
+    {
+      "question": "What is the best way to combine tensorization with quantization or pruning, including the order of operations and how to quantize or prune tensor network layers?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 4(5), open question 3"
+    },
+    {
+      "question": "How can the execution of tensorized neural networks be optimized for modern hardware at production scale?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 4(5), open question 4"
+    },
+    {
+      "question": "How should nonlinear activation and normalization layers be designed so that activations can stay in tensor network form without becoming unstable or inefficient?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 3(9)"
+    },
+    {
+      "question": "Do the shared features across bond dimensions track visual primitives such as shared curves or strokes between digits?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 3(7), Experiment 2 results"
+    },
+    {
+      "question": "Do the structural interpretability features of tensorized layers yield more informative, stable or causally meaningful explanations in larger models, non-classification tasks and richer notions of feature interpretability?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 3(7), dense control discussion"
+    },
+    {
+      "question": "Do the compression, bond-feature selectivity and polysemanticity observations hold for larger models and more complex data such as language or vision transformers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Conclusions"
+    },
+    {
+      "question": "How do tensor network properties of weights, activations and data correlate with overall model performance?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 3(7), information-theoretic interpretability"
+    },
+    {
+      "question": "How does the geometry of a tensor network relate to the structure of the data it models?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 3(8)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Is a single tensor network layer, such as a matrix product operator, mathematically equivalent to a sparse, structured deep linear network of fully connected layers?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a small CNN with a Tucker-decomposed convolution and a matrix product operator classifier keep accuracy on MNIST while using far fewer parameters than the dense CNN?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do the bond-index features inside a matrix product operator layer trained on MNIST show class selectivity or polysemanticity, and do they differ from a matched-width dense layer?",
+      "status": "corrected",
+      "original_answer": "Bond features were often highly class-selective (mean best-tail purity 0.83) but mostly polysemantic at moderate thresholds. A dense control of matched width showed equal or higher selectivity, so the pattern is not specific to the tensorized layer.",
+      "reason": "The answer drops the paper's scope: the dense-control comparison holds only for the best-tail purity metric on MNIST, and the polysemanticity finding is threshold-dependent."
+    }
+  ]
+}

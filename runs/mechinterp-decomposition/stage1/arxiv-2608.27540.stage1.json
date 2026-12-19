@@ -1,0 +1,87 @@
+{
+  "paper_doi": "arXiv:2608.27540",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper aims to give a theoretical underpinning, via frame theory and compressed sensing, to superposition (distributed-representation-like behavior) observed in artificial neural networks and toy models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "When does a dictionary with more features than neurons let a ReLU of the Gram matrix times a sparse binary vector, plus a bias, recover the vector's support for every vector up to a given sparsity?",
+      "answer": "Support recovery for all vectors of sparsity k holds exactly when a computable row-wise condition on the Gram matrix is met. It is bounded within a factor of two by a diagonal-dominance sparsity level. Gaussian matrices attain sparsity of order sqrt(d/log n), and real equiangular tight frames with n>d+1 have an exact threshold set by coherence.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "worst-case support model",
+        "sparse binary vectors",
+        "Gaussian i.i.d. dictionaries",
+        "real equiangular tight frames with n>d+1"
+      ],
+      "evidence_anchor": "Sections 4-6: Lemma 4, Proposition 6, Theorems 8, 9 and 16",
+      "suggested_open_questions": [
+        "What conditions on a dictionary and bias permit feature recovery in superposition?",
+        "How many sparse features can a network represent in superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Under what conditions does a nearly tight, low-coherence dictionary recover the support of a random sparse binary vector with high probability using a ReLU of the Gram matrix plus a bias?",
+      "answer": "With independent Bernoulli entries, support recovery holds with high probability when the sparsity probability is bounded by coherence and spectral norm terms. For unit-norm tight frames with coherence well below 1/log n, expected sparsity can be well below d/log n.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "random support model",
+        "independent Bernoulli entries",
+        "nearly tight low-coherence dictionaries"
+      ],
+      "evidence_anchor": "Section 3: Theorem 1 and Remark 2",
+      "suggested_open_questions": [
+        "What conditions on a dictionary and bias permit feature recovery in superposition?",
+        "Do average-case and worst-case sparsity limits differ for superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How are the signs of off-diagonal Gram matrix entries distributed across rows in a real equiangular tight frame with more vectors than dimension plus one?",
+      "answer": "At most one row of the Gram matrix has a strongly imbalanced split between positive and negative off-diagonal entries, so sign patterns are otherwise relatively balanced. The proof uses the correspondence with strongly regular graphs.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "real equiangular tight frames",
+        "n > d+1"
+      ],
+      "evidence_anchor": "Section 6: Proposition 13, Remark 14, Corollary 15",
+      "suggested_open_questions": [
+        "What structural properties do equiangular tight frames have?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "When does a dictionary with more features than neurons let a ReLU of the Gram matrix times a sparse binary vector, plus a bias, recover the vector's support for every vector up to a given sparsity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Under what conditions does a nearly tight, low-coherence dictionary recover the support of a random sparse binary vector with high probability using a ReLU of the Gram matrix plus a bias?",
+      "status": "corrected",
+      "original_answer": "With independent Bernoulli entries, support recovery (and a sup-norm approximation bound for unit-norm columns) holds with high probability if the sparsity probability is bounded by terms in coherence and spectral norm. For unit-norm tight, low-coherence dictionaries this allows expected sparsity well below d/log n.",
+      "reason": "The answer omits Remark 2's requirement that coherence be much smaller than 1/log n (and that the frame be tight) for the d/log n sparsity scale to hold."
+    },
+    {
+      "question": "How are the signs of off-diagonal Gram matrix entries distributed across rows in a real equiangular tight frame with more vectors than dimension plus one?",
+      "status": "faithful"
+    }
+  ]
+}

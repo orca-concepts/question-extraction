@@ -1,0 +1,100 @@
+{
+  "paper_doi": "arXiv:2605.05223",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The geometric foundations of compositional steering with sparse autoencoder features, and why simultaneously activating multiple features causes collapse, lack a rigorous characterization beyond the Linear Representation Hypothesis.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Is there a critical density of simultaneously active features in an overcomplete random spherical dictionary beyond which composing features by vector addition inevitably produces spurious activations?",
+      "answer": "Using conic integral geometry and Gordon's escape theorem, the paper derives an asymptotic threshold where the statistical dimensions of the signal cone and polar ghost cone saturate the ambient dimension, with a scaling law for critical density. The derivation is under a random spherical dictionary assumption with heuristic steps.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "random spherical overcomplete dictionary",
+        "asymptotic regime with fixed aspect ratio"
+      ],
+      "evidence_anchor": "Section 4.1-4.4, Theorem 11, Proposition 9",
+      "suggested_open_questions": [
+        "What limits the number of features that can be composed or steered simultaneously in SAE dictionaries?",
+        "How does superposition geometry bound compositional steering?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does ReLU rectification turn correlation-induced variance fluctuations in feature interference into a systematic positive drift that accumulates under composition?",
+      "answer": "Under a Gaussian interference model with high bias, rectified expected interference is strictly increased by alignment fluctuations between feature sets (by convexity and Jensen's inequality), giving a drift that accumulates with the number of active features. This is argued analytically, with a heuristic link to cone widening.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "Gaussian interference model",
+        "high-bias regime",
+        "random spherical dictionary"
+      ],
+      "evidence_anchor": "Section 3.2-3.4, Theorems 5-6, Corollary 10, Figure 1",
+      "suggested_open_questions": [
+        "How do nonlinearities amplify interference between superposed features?",
+        "What mechanisms cause interference between features in SAE steering?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do structured semantic features from CLEVR images (extracted from Qwen-VL) show an earlier compositional collapse threshold than the random-dictionary prediction?",
+      "answer": "In steering experiments averaged over 50 trials, spurious energy stays small below a critical density then rises sharply; the empirical threshold on CLEVR features is lower than the isotropic theoretical prediction, attributed to positive semantic correlations.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLEVR",
+        "features from Qwen-VL",
+        "synthetic random-dictionary comparison"
+      ],
+      "evidence_anchor": "Section 4.5, Figures 3-4, Appendix E",
+      "suggested_open_questions": [
+        "How do correlated or hierarchical feature structures affect the scalability of feature steering?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do multilayer perceptron blocks act as error-correcting operators that reset accumulated interference between features across layers in transformers?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.2 (stated as a hypothesis)"
+    },
+    {
+      "question": "Does the geometric limit on simultaneously active features explain why chain-of-thought reasoning is needed for tasks requiring many concepts at once?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.3"
+    },
+    {
+      "question": "Which mechanisms for composing features explicitly manage interference beyond naive linear superposition?",
+      "kind": "future_work",
+      "evidence_anchor": "Abstract (motivation for composition mechanisms)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Is there a critical density of simultaneously active features in an overcomplete random spherical dictionary beyond which composing features by vector addition inevitably produces spurious activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does ReLU rectification turn correlation-induced variance fluctuations in feature interference into a systematic positive drift that accumulates under composition?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do structured semantic features from CLEVR images (extracted from Qwen-VL) show an earlier compositional collapse threshold than the random-dictionary prediction?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "paper_doi": "arXiv:2611.03420",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Clinical time-series deep learning models are opaque, and post-hoc attribution methods give per-cell scores without temporal structure, cross-variable structure, or reusable clinical concepts.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder with learned temporal windows and sparse variable composition give more faithful explanations than attribution baselines for frozen clinical time-series models on MIMIC-III and MIMIC-IV?",
+      "answer": "Yes for four of five backbones, where it achieved the highest faithfulness (area over the perturbation curve) under neighborhood-based perturbation. Its advantage shrank on STraTS, and clinical plausibility against severity scores was competitive rather than uniformly best.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "MIMIC-III",
+        "MIMIC-IV",
+        "five backbone architectures",
+        "mortality, readmission and length-of-stay tasks"
+      ],
+      "evidence_anchor": "Section 5.1, Table 2",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be adapted to interpret non-language models such as clinical time-series models?",
+        "How can explanations of clinical prediction models be made faithful and clinically meaningful?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a sparse autoencoder dictionary trained on a frozen clinical time-series model yield clinically coherent, reproducible concepts that transfer from MIMIC-III to MIMIC-IV?",
+      "answer": "Clinicians rated sampled labels 4.07–4.40 on a 5-point scale; concepts reproduced across retraining, and ablating important ones hurt predictions more than random removal. For one backbone on mortality, faithfulness and plausibility largely held on MIMIC-IV.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Discrete transformer backbone for transfer",
+        "four clinicians",
+        "30 sampled labels"
+      ],
+      "evidence_anchor": "Section 5.2, Table 3, Appendix G",
+      "suggested_open_questions": [
+        "Do features learned by sparse autoencoders correspond to meaningful, stable concepts?",
+        "Do sparse autoencoder features generalize across datasets?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do natural-language explanations built from sparse autoencoder concept labels outperform explanations built from per-cell attributions, as judged by an LLM and clinicians?",
+      "answer": "Concept-based explanations won on concept-level reasoning and actionability against all baselines per the LLM judge, and against integrated gradients per clinicians, with faithfulness near-tied. Removing the cross-patient concept labels largely erased that advantage.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "LLM verbalizer",
+        "50 comparisons per baseline",
+        "four clinicians on the Integrated Gradients comparison"
+      ],
+      "evidence_anchor": "Section 5.3, Table 4, Appendix M",
+      "suggested_open_questions": [
+        "How can interpretability outputs be made useful to clinicians?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which design components of a temporal-window sparse autoencoder (variable routing, temporal windows, number of windows, decoupled selector) drive faithfulness and concept readability?",
+      "answer": "Sparse variable routing is critical for faithfulness (removing it costs 58–75% of the metric). Temporal windows and channel organization mainly preserve readability, a single window per concept hurts, and applying the selector to raw hidden states collapses.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ablations on MIMIC-III and MIMIC-IV"
+      ],
+      "evidence_anchor": "Section 5.4, Appendix J",
+      "suggested_open_questions": [
+        "What architectural choices make sparse autoencoders produce structured, interpretable features for structured data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse autoencoders for clinical time series be adapted to variable-length sequences or observation windows longer than 48 hours?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Can sparse autoencoders with per-variable routing be adapted to backbones that use multiple tokens per event?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Limitations"
+    },
+    {
+      "question": "Do concept-based inputs constrain an LLM verbalizer to reflect model reasoning more faithfully than attribution inputs?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder with learned temporal windows and sparse variable composition give more faithful explanations than attribution baselines for frozen clinical time-series models on MIMIC-III and MIMIC-IV?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a sparse autoencoder dictionary trained on a frozen clinical time-series model yield clinically coherent, reproducible concepts that transfer from MIMIC-III to MIMIC-IV?",
+      "status": "corrected",
+      "original_answer": "Four clinicians rated sampled concept labels 4.07–4.40 on a 5-point scale. Concepts were reproducible across retraining runs, ablating important concepts degraded predictions more than random removal, and faithfulness and plausibility held when transferring to MIMIC-IV.",
+      "reason": "The paper's transfer result is shown only for the Discrete backbone on the mortality task, with a slight AOPC drop (.149 to .130), so the transfer claim needs that condition."
+    },
+    {
+      "question": "Do natural-language explanations built from sparse autoencoder concept labels outperform explanations built from per-cell attributions, as judged by an LLM and clinicians?",
+      "status": "corrected",
+      "original_answer": "Concept-based explanations won on concept-level reasoning and actionability in both LLM-judge and clinician comparisons, with faithfulness near-tied. Removing the cross-patient concept labels erased much of the advantage.",
+      "reason": "The clinician comparison was run only against IG, and the paper says the label ablation leaves TI-SAE's concepts no longer clearly beating per-cell attribution, so the answer overgeneralizes the clinician result and overstates the ablation."
+    },
+    {
+      "question": "Which design components of a temporal-window sparse autoencoder (variable routing, temporal windows, number of windows, decoupled selector) drive faithfulness and concept readability?",
+      "status": "faithful"
+    }
+  ]
+}

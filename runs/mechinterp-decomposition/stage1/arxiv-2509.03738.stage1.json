@@ -1,0 +1,121 @@
+{
+  "paper_doi": "arXiv:2509.03738",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoders encode only concept presence as scalar activations in fixed-resolution Euclidean spaces, so they cannot capture how and where concepts are expressed across a structured input domain.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders with functional (Fourier neural operator) concept parameterization and joint concept and domain sparsity learn more structured, stable and efficient concepts on image data than MLP or CNN sparse autoencoders?",
+      "answer": "On CIFAR-10 and ImageNet, with TopK, BatchTopK and Matryoshka variants, the operator-based autoencoder learned localized concepts whose structural characteristics stayed stable across sparsity levels, used fewer concepts, and reached higher R² at smaller dictionary size.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "image data: MNIST, CIFAR, ImageNet",
+        "TopK, BatchTopK, Matryoshka sparse autoencoders",
+        "compared with MLP and CNN sparse autoencoders"
+      ],
+      "evidence_anchor": "Section 4 (Figures 2, 4-6, 13-25, 29); Section 5 ablations (Figure 33)",
+      "suggested_open_questions": [
+        "How can sparse autoencoder architectures capture richer concept structure than the linear representation hypothesis allows?",
+        "How can learned concepts be made stable and non-redundant across sparsity levels?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a sparse autoencoder with functional parameterization generalize across input resolutions and remain robust to high-frequency perturbations, unlike MLP sparse autoencoders?",
+      "answer": "A Fourier-operator sparse autoencoder trained at 28×28 kept reconstructing accurately at higher resolutions, while standard sparse autoencoders' error rose sharply. It also degraded much less under added high-frequency noise; recovery held up to 4× decimation before aliasing hurt.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "image data",
+        "trained at 28×28 resolution",
+        "additive high-frequency noise"
+      ],
+      "evidence_anchor": "Section 4, discretization paragraph (Figures 30-32, Table 4)",
+      "suggested_open_questions": [
+        "How can interpretability methods generalize across input resolutions and discretizations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding a linear lifting to a higher-dimensional space before a sparse autoencoder speed dictionary recovery and improve concept learning?",
+      "answer": "Theory shows lifting acts as a preconditioner of the gradient dynamics, and under tied orthogonal lifting the lifted model reduces to the unlifted one. Empirically it accelerated dictionary recovery on synthetic data and reduced reconstruction error on real data across Fourier modes.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "Fourier neural operator, MLP and CNN sparse autoencoders",
+        "synthetic sparse convolutional data and real images"
+      ],
+      "evidence_anchor": "Section 3 (Proposition 3.1, Appendix B); Section 4 (Figures 3b, 10, 12)",
+      "suggested_open_questions": [
+        "How can sparse autoencoder training and dictionary recovery be made faster and more reliable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a Fourier-operator sparse autoencoder recover ground-truth concepts under a known sparse convolutional generative model, including smooth concepts from poor initialization, better than a convolutional sparse autoencoder?",
+      "answer": "Dictionary recovery error converged to zero, and the Fourier-operator model outperformed the convolutional sparse autoencoder at recovering smooth concepts as initial cosine similarity worsened. It also beat the MLP version at recovering frequency-sparse concepts in noisy synthetic time series.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "synthetic convolutional generative model",
+        "synthetic noisy time series with single-frequency concepts"
+      ],
+      "evidence_anchor": "Section 4 (Figure 3a, 3c); Section 5 (Table 6); Section 3 identifiability (Table 2)",
+      "suggested_open_questions": [
+        "Can sparse autoencoders provably recover ground-truth concepts from data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is there a self-contained identifiability theorem for sparse concept recovery in the continuous operator setting?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3, Identifiability paragraph"
+    },
+    {
+      "question": "Can Fourier-operator sparse autoencoders extract high-level semantic concepts when applied to deep internal representations of neural networks?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Concept Visualization and Utilization; Conclusion"
+    },
+    {
+      "question": "Can operator-based sparse autoencoders be applied to interpret large neural operator models and in scientific machine learning?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders with functional (Fourier neural operator) concept parameterization and joint concept and domain sparsity learn more structured, stable and efficient concepts on image data than MLP or CNN sparse autoencoders?",
+      "status": "corrected",
+      "original_answer": "On MNIST, CIFAR and ImageNet, with TopK, BatchTopK and Matryoshka variants, the operator-based autoencoder learned localized concepts with structure stable across sparsity levels, used fewer concepts, and reached higher reconstruction R² at smaller dictionary size. It also kept concepts stable as a digit translated across frames and showed a broader range of concept correlations.",
+      "reason": "The sparsity-stability results are shown mainly on CIFAR-10, and the paper says only that structural characteristics remain stable, not that concepts stay identical."
+    },
+    {
+      "question": "Can a sparse autoencoder with functional parameterization generalize across input resolutions and remain robust to high-frequency perturbations, unlike MLP sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding a linear lifting to a higher-dimensional space before a sparse autoencoder speed dictionary recovery and improve concept learning?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a Fourier-operator sparse autoencoder recover ground-truth concepts under a known sparse convolutional generative model, including smooth concepts from poor initialization, better than a convolutional sparse autoencoder?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "paper_doi": "arXiv:2507.06265",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders produce a separate concept space for each model, so concepts cannot be compared directly across architectures and modalities, which makes cross-model interpretability hard.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a single sparse autoencoder with shared TopK index selection and cross-reconstruction learn a latent space whose dimensions align in concept across vision and text encoders (DINO, CLIP) on Open Images?",
+      "answer": "Yes. Shared TopK plus cross-reconstruction gave mean Jaccard concept alignment of 0.80, versus 0.26 for per-stream TopK and 0.22 for a prior universal sparse autoencoder. It also left no partially active latents and gave higher label purity. Both components contributed.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "DINO, CLIP-image and CLIP-text features",
+        "Open Images",
+        "8,192 latents"
+      ],
+      "evidence_anchor": "Sections 4.1-4.3, Tables 1-3, Figure 3",
+      "suggested_open_questions": [
+        "How can concepts be compared across different models and modalities in a shared interpretable space?",
+        "Do different models converge on similar representations of the same concepts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do shared TopK sparsity and cross-reconstruction affect reconstruction fidelity, and how do latent count and sparsity level change it, relative to per-stream TopK and a prior universal sparse autoencoder?",
+      "answer": "In the three-stream setup, shared TopK gave positive cross-stream R² (0.41–0.56), while per-stream TopK and the prior method were negative or near zero into DINO. Its cross-reconstruction gains were typically 2–3 times its self-reconstruction cost.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "three streams: DINO, CLIP-image, CLIP-text",
+        "Open Images",
+        "latents 2048–16384, k 16–256"
+      ],
+      "evidence_anchor": "Section 4.4, Table 4; Section 5, Figures 6-8",
+      "suggested_open_questions": [
+        "What is the fidelity cost of enforcing interpretability constraints in sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can individual latents of a cross-model sparse autoencoder linearly recover labeled Open Images concepts, compared with ablated variants and a prior universal sparse autoencoder?",
+      "answer": "Best single-latent probe losses were below chance for all variants. The shared-index model beat the prior method on all three streams, but it was no better than, and often worse than, variants without cross-reconstruction.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "432 binary Open Images tasks",
+        "DINO, CLIP-image, CLIP-text"
+      ],
+      "evidence_anchor": "Section 4.5, Table 5",
+      "suggested_open_questions": [
+        "How can the monosemanticity of sparse autoencoder latents be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can aligned sparse latents serve as targets for gradient-based attribution to give text-guided weakly supervised segmentation in vision-only models on MS COCO?",
+      "answer": "Yes, partly. Shared-index latents gave 0.143 mIoU with a DINO backbone, near the CLIP similarity baseline's 0.157, and beat per-stream TopK and the prior method. They remain well below the specialized detector baseline.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "MS COCO validation",
+        "DINO and CLIP backbones",
+        "model trained on Open Images"
+      ],
+      "evidence_anchor": "Section 4.6, Table 6, Figures 4-5",
+      "suggested_open_questions": [
+        "How can interpretable concept representations be used for downstream tasks such as localization?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Would shallow nonlinear encoders and decoders, such as two-layer MLPs, improve cross-model sparse autoencoders compared with affine mappings?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.2"
+    },
+    {
+      "question": "What causes the asymmetry in cross-reconstruction, where DINO-to-CLIP transfer is stronger than CLIP-to-DINO?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a single sparse autoencoder with shared TopK index selection and cross-reconstruction learn a latent space whose dimensions align in concept across vision and text encoders (DINO, CLIP) on Open Images?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do shared TopK sparsity and cross-reconstruction affect reconstruction fidelity, and how do latent count and sparsity level change it, relative to per-stream TopK and a prior universal sparse autoencoder?",
+      "status": "corrected",
+      "original_answer": "Shared TopK gave positive cross-stream R² (0.41–0.56) and balanced self-reconstruction. Per-stream TopK and the prior method were negative or near zero into DINO. Shared TopK costs some self-reconstruction but gains 2–3 times more in cross-reconstruction.",
+      "reason": "The 2–3× ratio comes from the Global-vs-Local sweep over latent counts and sparsity levels, and the R² values hold only for the three-stream setup, so both conditions need restoring."
+    },
+    {
+      "question": "Can individual latents of a cross-model sparse autoencoder linearly recover labeled Open Images concepts, compared with ablated variants and a prior universal sparse autoencoder?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can aligned sparse latents serve as targets for gradient-based attribution to give text-guided weakly supervised segmentation in vision-only models on MS COCO?",
+      "status": "faithful"
+    }
+  ]
+}

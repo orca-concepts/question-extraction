@@ -1,0 +1,87 @@
+{
+  "paper_doi": "arXiv:2607.08605",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Vanilla sparse autoencoders on vision-language models learn features whose visual activations are fragmented and polysemantic, lacking spatial and semantic coherence across modalities.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding structured sparsity regularization over attention- and proximity-based patch groups improve visual concept alignment of Top-K sparse autoencoders in a vision-language model without hurting reconstruction?",
+      "answer": "On Qwen2.5-VL-7B-Instruct (layers 5–20), mean IoU with patch-cluster concept regions rose (e.g. 0.516 to 0.594 at layer 15), with explained variance above 0.99 and fewer active features (180–215 versus 256). Ablations show exclusive sparsity raises alignment but lowers within-group consistency, which group sparsity partly restores.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen2.5-VL-7B-Instruct",
+        "Top-K SAE",
+        "residual stream layers 5, 10, 15, 20",
+        "visual tokens"
+      ],
+      "evidence_anchor": "Sections 6.1, 6.5, 6.8; Figures 1, 5, 8; Table 2",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be improved to yield monosemantic, interpretable features?",
+        "How can structural priors make sparse autoencoder features in vision-language models more coherent?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does imposing structured sparsity only on visual tokens improve language-side monosemanticity and cross-modal consistency of shared features in a multimodal sparse autoencoder?",
+      "answer": "In Qwen2.5-VL-7B-Instruct, the structured regularizer raised language-side monosemanticity and vision-language consistency rate for multimodal features at every layer (consistency gain up to 4.3% at layer 5), though multimodal feature share fell at all layers. The authors describe this as an emergent effect through shared features, not direct regularization of language tokens.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen2.5-VL-7B-Instruct",
+        "shared vision-language SAE dictionary",
+        "layers 5–20"
+      ],
+      "evidence_anchor": "Section 6.2; Table 1",
+      "suggested_open_questions": [
+        "How do multimodal models represent concepts shared across vision and language?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is hierarchical interpretation (VLM describes each masked reference, then an LLM summarizes) more reliable than direct VLM summarization for labeling vision-language sparse autoencoder features?",
+      "answer": "The two-stage pipeline had a much higher identification rate than direct summarization with a similarly sized VLM across layers (e.g. 98.8% versus 66.4% at layer 5), with the gap mainly on masked visual references.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Qwen3-VL and Qwen3 models",
+        "masked image and text references",
+        "layers 5–20"
+      ],
+      "evidence_anchor": "Sections 5.1, 6.6; Figure 9",
+      "suggested_open_questions": [
+        "How can automated interpretation of sparse autoencoder features be made reliable?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Does adding structured sparsity regularization over attention- and proximity-based patch groups improve visual concept alignment of Top-K sparse autoencoders in a vision-language model without hurting reconstruction?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does imposing structured sparsity only on visual tokens improve language-side monosemanticity and cross-modal consistency of shared features in a multimodal sparse autoencoder?",
+      "status": "corrected",
+      "original_answer": "In Qwen2.5-VL-7B-Instruct, the structured regularizer raised language-side monosemanticity and vision-language consistency rate for multimodal features across layers (consistency gain up to 4.3% at layer 5), though multimodal feature share fell at several layers.",
+      "reason": "The paper reports that the multimodal feature share fell at all four layers, not several, and it explicitly qualifies the language-side gain as emergent rather than directly regularized."
+    },
+    {
+      "question": "Is hierarchical interpretation (VLM describes each masked reference, then an LLM summarizes) more reliable than direct VLM summarization for labeling vision-language sparse autoencoder features?",
+      "status": "faithful"
+    }
+  ]
+}

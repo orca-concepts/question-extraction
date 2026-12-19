@@ -1,0 +1,96 @@
+{
+  "paper_doi": "arXiv:2602.02726",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing clustering-based latent concept discovery in LLM hidden states trades off semantic coherence (hierarchical clustering) against scalability (K-Means), so a scalable method that preserves concept quality is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can vector quantization on frozen LLM hidden states discover latent concepts that are as faithful as clustering-based concepts while scaling better in memory and runtime?",
+      "answer": "A vector-quantization concept learner kept memory nearly constant (about 2.5 GB at 500k tokens) and runtime close to K-Means on ERASER with Qwen, while hierarchical clustering failed beyond 200k tokens. Faithfulness was competitive, with the largest confidence change in 6 of 9 RoBERTa, Qwen and LLaMA cases.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "BERT, RoBERTa, Llama-2-7B-chat, Qwen2.5-3B",
+        "AG News, Jigsaw Toxicity, ERASER Movie Reviews",
+        "last-layer task-decision representations"
+      ],
+      "evidence_anchor": "Sections 3, 5.1 (Figure 3), 5.2 (Table 1), Figure 1",
+      "suggested_open_questions": [
+        "How can concepts in LLM representations be discovered at scale without losing semantic quality?",
+        "How can internal representations of LLMs be interpreted in terms of high-level concepts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do LLM judges rate vector-quantized latent concepts as better aligned with a classifier's output than concepts from hierarchical clustering or K-Means?",
+      "answer": "Judged by three LLMs with majority voting, the vector-quantization concepts had the lowest average rank in 8 of 12 dataset-model settings; hierarchical clustering won 3 and K-Means 1. Inter-judge agreement was moderate to strong, weaker for Llama on AG News.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "50 samples per setting, 12 dataset-model settings",
+        "Claude Haiku, Gemini Flash, DeepSeek judges"
+      ],
+      "evidence_anchor": "Section 5.3, Table 2",
+      "suggested_open_questions": [
+        "How can the quality of discovered concepts be evaluated reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do concepts from vector quantization compare with top-1 sparse autoencoder features in faithfulness, inventory size and activation rate on a Qwen model's task-decision representation?",
+      "answer": "On Qwen, vector-quantized concepts gave larger confidence changes, used fewer concepts and activated on a larger fraction of test examples than top-1 sparse autoencoder features, which were numerous but rarely active.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen model",
+        "AG News, Jigsaw, ERASER",
+        "pretrained sparse autoencoders, last layer"
+      ],
+      "evidence_anchor": "Section 5.5, Table 3",
+      "suggested_open_questions": [
+        "How do concept-level explanations relate to sparse autoencoder features for interpreting LLMs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can latent concept-based explanation be extended to analyze intermediate behavior during token-by-token generation in generative language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "How do codebook size, commitment weight and dead-code recovery settings affect concept granularity and reconstruction quality?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can vector quantization on frozen LLM hidden states discover latent concepts that are as faithful as clustering-based concepts while scaling better in memory and runtime?",
+      "status": "corrected",
+      "original_answer": "A vector-quantization concept learner kept memory nearly constant (about 2.5 GB at 500k tokens) and runtime close to K-Means, while hierarchical clustering failed beyond 200k tokens. It was competitive in faithfulness, with clearest gains on decoder-only models (largest confidence change in 6 of 9 cases).",
+      "reason": "The scalability results come from a single setting (ERASER movie with Qwen), which the answer omits, and the faithfulness result covers only the 9 RoBERTa, Qwen and LLaMA cases, not all 12 settings."
+    },
+    {
+      "question": "Do LLM judges rate vector-quantized latent concepts as better aligned with a classifier's output than concepts from hierarchical clustering or K-Means?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do concepts from vector quantization compare with top-1 sparse autoencoder features in faithfulness, inventory size and activation rate on a Qwen model's task-decision representation?",
+      "status": "faithful"
+    }
+  ]
+}

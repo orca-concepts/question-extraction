@@ -1,0 +1,182 @@
+{
+  "paper_doi": "arXiv:2601.06478",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The paper asks whether implicit expectation–maximization theory can prescribe a working model from first principles, rather than only explain existing models after the fact.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a theory of implicit expectation–maximization in log-sum-exp objectives prescribe a working decoder-free single-layer encoder whose predicted behaviors appear when trained on MNIST?",
+      "answer": "On MNIST, the encoder built to the theory's specification (log-sum-exp loss plus variance and decorrelation penalties) worked, and all five predictions held. This is a single small setting; the paper acknowledges that scale and other data are untested.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "single linear layer with ReLU, 64 components",
+        "MNIST",
+        "unsupervised"
+      ],
+      "evidence_anchor": "Sections 3.5, 4.1-4.6, 5.1",
+      "suggested_open_questions": [
+        "Can interpretability theory prescribe model designs rather than only explain them post hoc?",
+        "Can sparse autoencoders be derived from first principles?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the gradient of a log-sum-exp loss with respect to each component output numerically equal that component's softmax responsibility?",
+      "answer": "Yes. On random activations (64 samples, 128 components), gradients and responsibilities agreed to floating-point precision (maximum absolute error about 4e-8, correlation 1.0), consistent with the exact algebraic identity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "random activations",
+        "no training involved"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 1",
+      "suggested_open_questions": [
+        "Does gradient descent on log-sum-exp objectives perform implicit expectation–maximization?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are variance and decorrelation penalties needed to stop an encoder trained with a log-sum-exp objective from collapsing into dead or redundant components?",
+      "answer": "On MNIST with 64 components, the log-sum-exp loss alone killed all components. Adding a variance penalty removed dead units but left heavy redundancy, and adding decorrelation cut redundancy about 64-fold.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MNIST",
+        "64 components",
+        "three seeds per configuration"
+      ],
+      "evidence_anchor": "Section 4.2, Tables 4-5",
+      "suggested_open_questions": [
+        "What regularization prevents representation collapse in unsupervised mixture-style objectives?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a decoder-free encoder trained with log-sum-exp and InfoMax terms match a standard sparse autoencoder on MNIST in linear-probe accuracy, sparsity and feature interpretability?",
+      "answer": "On MNIST, it reached 93.4% probe accuracy versus 90.3% for an untuned autoencoder, with 27% versus 50% active features and half the parameters. The paper calls these limited trials that prevent strong claims, and its reconstruction error was worse.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "MNIST",
+        "64 hidden units",
+        "five seeds",
+        "one standard sparse autoencoder baseline with L1 weight 0.01"
+      ],
+      "evidence_anchor": "Sections 4.3-4.4, Table 7, Figure 2",
+      "suggested_open_questions": [
+        "Are decoders necessary for learning interpretable sparse features?",
+        "How do decoder-free feature learners compare with sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do optimizer choice (SGD versus Adam) and learning rate affect final loss and feature quality when training an encoder with a log-sum-exp plus InfoMax objective on MNIST?",
+      "answer": "SGD probe accuracy stayed within about 92-94% across a 1000-fold learning-rate range. Adam reached much lower loss yet gave comparable accuracy, so lower loss did not mean better features. The explanation offered is speculative.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MNIST",
+        "64 components",
+        "learning rates 1e-4 to 1e-1",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 4.5, Table 8, Figure 3",
+      "suggested_open_questions": [
+        "Why do some objectives make adaptive optimizers unnecessary?",
+        "What is the relationship between loss and feature quality in unsupervised objectives?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can closed-form M-step updates be derived for the linear case, and would explicit expectation–maximization converge faster, without a learning rate, and with guarantees?",
+      "kind": "explicit",
+      "evidence_anchor": "Sections 5.6, 5.7 (Explicit EM)"
+    },
+    {
+      "question": "What are the directions in parameter space that reduce the log-sum-exp loss without improving feature quality?",
+      "kind": "explicit",
+      "evidence_anchor": "Sections 4.5, 5.5"
+    },
+    {
+      "question": "Does learning-rate invariance in this model arise from responsibility-weighted gradient structure, or do the two merely co-occur?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.5"
+    },
+    {
+      "question": "Do decoder-free mixture-style encoders learn interpretable features on large language model activations?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.6 (LLM activations untested)"
+    },
+    {
+      "question": "Does the approach hold for deeper architectures, larger datasets, and hundreds of components?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.6 (Scale)"
+    },
+    {
+      "question": "Does the log-sum-exp loss serve as an anomaly score that outperforms reconstruction error?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.7 (Anomaly detection)"
+    },
+    {
+      "question": "Would variance and decorrelation penalties across attention heads reduce head redundancy and collapse?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.7 (Attention)"
+    },
+    {
+      "question": "Do pretrained vision models already contain mixture structure that can be revealed by computing responsibilities over their activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.7 (Interpretability)"
+    },
+    {
+      "question": "How does the choice of activation function change the character of learned mixture components?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.7 (Activation geometry)"
+    },
+    {
+      "question": "Does the effect of different hyperparameter settings narrow or widen the performance gap to a standard sparse autoencoder?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5.6 (Hyperparameters not tuned)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a theory of implicit expectation–maximization in log-sum-exp objectives prescribe a working decoder-free single-layer encoder whose predicted behaviors appear when trained on MNIST?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the gradient of a log-sum-exp loss with respect to each component output numerically equal that component's softmax responsibility?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are variance and decorrelation penalties needed to stop an encoder trained with a log-sum-exp objective from collapsing into dead or redundant components?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a decoder-free encoder trained with log-sum-exp and InfoMax terms match a standard sparse autoencoder on MNIST in linear-probe accuracy, sparsity and feature interpretability?",
+      "status": "corrected",
+      "original_answer": "It reached 93.4% probe accuracy versus 90.3% for the autoencoder, with 27% versus 50% active features, half the parameters and clear digit-prototype encoder weights. Reconstruction error was worse, and both baselines were untuned.",
+      "reason": "The answer omits the paper's explicit hedge that limited trials prevent strong claims and that both baselines are untuned on MNIST only."
+    },
+    {
+      "question": "How do optimizer choice (SGD versus Adam) and learning rate affect final loss and feature quality when training an encoder with a log-sum-exp plus InfoMax objective on MNIST?",
+      "status": "faithful"
+    }
+  ]
+}

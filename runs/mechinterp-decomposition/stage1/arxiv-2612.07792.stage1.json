@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2612.07792",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Flat top-k sparse autoencoders list active atoms as unordered indices, although visual concepts are carried by neighbourhoods of correlated atoms, so the dictionary needs a topology that makes neighbourhoods the unit of interpretation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a training-time-only Haar-wavelet proximity loss on sibling atoms, annealed to zero, organise a top-k SAE dictionary into a fixed binary tree with semantic locality at negligible reconstruction cost?",
+      "answer": "Yes, on ImageNet ViT-S/16 CLS features, reconstruction matches the flat baseline within 0.001 FVU. Sibling atoms are correlated and semantically closer in CLIP space than random pairs. Structure appears on six backbones. Schedule direction and starting weight matter.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "top-k sparse autoencoder",
+        "ImageNet vision backbones",
+        "CLS token",
+        "8192 atoms, k=32"
+      ],
+      "evidence_anchor": "Secs. 4.1-4.4, 4.6; Tables 1; Figs. 1, 3",
+      "suggested_open_questions": [
+        "How can SAE dictionaries be given hierarchical or neighbourhood structure without changing the architecture?",
+        "How can feature splitting and absorption in SAEs be addressed?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do co-active SAE atoms within a dictionary subtree jointly carry class evidence more than individual atoms or random atom groups, in a vision SAE trained on ViT features?",
+      "answer": "Ablating a dominant subtree harms classification up to six times more than random atoms, though any coherent co-active cluster shows this. Same-class images share subtrees far more than leaves. Coarse subtrees beat random groups only at 16–64 features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ViT-S/16 CLS features",
+        "ImageNet-1k",
+        "frozen linear classifier"
+      ],
+      "evidence_anchor": "Sec. 4.5; Fig. 4",
+      "suggested_open_questions": [
+        "Is the neighbourhood of atoms, rather than the individual atom, the right unit of interpretation in SAEs?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training with the Haar loss add semantic alignment of atom neighbourhoods beyond post-hoc reordering of a flat SAE into correlation clusters?",
+      "answer": "Yes for semantic alignment: the trained model has significantly higher CLIP-space lift than a clustered flat SAE on ViT-S/16, with a similar gap on ViT-B/16. Ablation selectivity and coarse stability are matched or beaten by the clustered flat SAE.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ViT-S/16 and ViT-B/16",
+        "five seeds",
+        "paired comparison"
+      ],
+      "evidence_anchor": "Sec. 4.7",
+      "suggested_open_questions": [
+        "Do SAE feature neighbourhoods reflect learned structure or merely correlation clustering?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a training-time tree regulariser induce useful tree structure in language-model SAEs or on patch-level tokens?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5, Limitations"
+    },
+    {
+      "question": "Can a multi-scale tree address over SAE dictionary atoms be turned into a tool for model steering and circuit analysis?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5, Limitations"
+    },
+    {
+      "question": "Do tree-organised SAE dictionaries show parent-child generalisation rather than only local semantic similarity?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a training-time-only Haar-wavelet proximity loss on sibling atoms, annealed to zero, organise a top-k SAE dictionary into a fixed binary tree with semantic locality at negligible reconstruction cost?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do co-active SAE atoms within a dictionary subtree jointly carry class evidence more than individual atoms or random atom groups, in a vision SAE trained on ViT features?",
+      "status": "corrected",
+      "original_answer": "Ablating a dominant active subtree harms classification up to six times more than random atoms, and same-class images agree far more on subtrees than leaves. Coarse subtree features beat random groups, but not at 256 features.",
+      "reason": "The answer omits that the ablation selectivity is shared by any coherent cluster, and that the coarse-subtree advantage holds only at 16 and 64 features, not at 256 or 1024."
+    },
+    {
+      "question": "Does training with the Haar loss add semantic alignment of atom neighbourhoods beyond post-hoc reordering of a flat SAE into correlation clusters?",
+      "status": "corrected",
+      "original_answer": "Yes for semantic alignment: the trained model has a significantly higher CLIP-space lift than a clustered flat SAE, also on ViT-B/16. Ablation selectivity and coarse stability are matched or beaten by the clustered flat SAE.",
+      "reason": "The paper reports significance with confidence intervals only for ViT-S/16, while the ViT-B/16 gap is given as a point difference without a test."
+    }
+  ]
+}

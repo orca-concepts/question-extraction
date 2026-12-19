@@ -1,0 +1,143 @@
+{
+  "paper_doi": "arXiv:2607.20652",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Training models that are interpretable by construction has been impractical because per-layer over-complete sparse bottlenecks are too costly in memory and compute, and post-hoc SAEs may not recover features the model actually uses.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a GPT-2-scale transformer with a per-layer, parameter-free sparse bottleneck before each MLP be trained at manageable extra cost while matching dense transformers on language-modelling capability?",
+      "answer": "Models at 200M and 1.3B generally matched or beat loss-matched dense baselines on perplexity, HellaSwag and LAMBADA, though one auxiliary-loss variant trailed on LAMBADA. They needed about 6.7–9.4× more training tokens and 1.2–2.1× more wall-clock per token, far cheaper than flat TopK bottlenecks.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2-style transformers, 203M and 1.3B parameters",
+        "20B tokens of FineWeb-Edu",
+        "bottleneck on MLP inputs only"
+      ],
+      "evidence_anchor": "Sections 2, 3.1, 3.1.1; Tables 1–3",
+      "suggested_open_questions": [
+        "How can models be trained to be interpretable by design at scale and at acceptable cost?",
+        "How can superposition be handled in model architecture rather than post hoc?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do features from a built-in sparse bottleneck give stronger fine-grained causal control over circuit outputs than post-hoc SAE features in small language models?",
+      "answer": "On three circuits (indirect object identification, gendered pronouns, greater-than), editing bottleneck features flipped completions with fewer edits than post-hoc SAEs. The gap was smaller for the attention-centric indirect object circuit.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "most influential MLP layer per circuit",
+        "greedy feature-edit protocol",
+        "dense baseline with post-hoc SAE as comparison"
+      ],
+      "evidence_anchor": "Section 3.2; Figure 2; Appendix C",
+      "suggested_open_questions": [
+        "Do SAE features correspond to the features a model actually uses in computation?",
+        "How can the faithfulness of interpretability methods be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering with features from a built-in sparse bottleneck give a better concept-injection versus fluency trade-off than steering with post-hoc SAE features in language models?",
+      "answer": "The bottleneck model reached a higher peak concept score (about 0.23 versus about 0.18 for the dense baseline). Its fluency degraded more gradually as steering strength increased, judged by an LLM.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "small GPT-2-scale model",
+        "LLM-judged concept score and fluency"
+      ],
+      "evidence_anchor": "Section 3.3; Figure 3; Appendix D",
+      "suggested_open_questions": [
+        "How can feature-based activation steering be made effective without degrading fluency?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do built-in sparse bottleneck features match post-hoc TopK and Matryoshka SAEs on SAEBench sparse probing, feature absorption and auto-interpretability at layer 12?",
+      "answer": "The bottleneck features beat both SAE types on sparse probing and showed almost no feature absorption, but trailed on auto-interpretability. Other SAEBench metrics (SCR, TPP) were weaker, though they are unreliable below 2B parameters.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "layer 12 of a small GPT-2-scale model",
+        "compared against SAEs trained on dense baseline"
+      ],
+      "evidence_anchor": "Section 3.4; Table 4",
+      "suggested_open_questions": [
+        "How do interpretable-by-design features compare with post-hoc SAE features on standard benchmarks?",
+        "How can feature absorption in sparse dictionaries be reduced?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse bottleneck features from a pretrained small transformer retrieve poisoned training documents as well as post-hoc SAE features or raw activations?",
+      "answer": "Triggered queries retrieved poisoned documents above background-query rates for all three signals, though absolute precision stayed low. The 20B-token model generally improved on its 10B-token checkpoint and was broadly competitive with SAE features, especially in later layers.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "12-layer 2-level small model",
+        "100 poisoned and 12,800 clean documents",
+        "trigger–target pair fine-tuning"
+      ],
+      "evidence_anchor": "Section 3.5; Figure 4; Appendix B",
+      "suggested_open_questions": [
+        "Can interpretability tools trace model behaviors back to responsible training data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How can the remaining capability and efficiency gap between interpretable-by-design models and dense transformers be closed?",
+      "kind": "vague",
+      "evidence_anchor": "Section 4, Conclusion"
+    },
+    {
+      "question": "Would alternative parallelism strategies allow wide TopK bottleneck baselines to be trained at the largest scale without running out of memory?",
+      "kind": "implementation",
+      "evidence_anchor": "Table 3 footnote"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a GPT-2-scale transformer with a per-layer, parameter-free sparse bottleneck before each MLP be trained at manageable extra cost while matching dense transformers on language-modelling capability?",
+      "status": "corrected",
+      "original_answer": "Models at 200M and 1.3B parameters matched or beat loss-matched dense baselines on perplexity, HellaSwag and LAMBADA. They needed about 6.7–9.4× more training tokens and 1.2–2.1× more wall-clock per token, far cheaper than flat TopK bottlenecks.",
+      "reason": "The paper's text says the models match or outperform on all metrics, but Table 1 shows the auxiliary-loss Large variant trailing the dense baseline on LAMBADA, so the answer needs the 'generally' hedge and that exception."
+    },
+    {
+      "question": "Do features from a built-in sparse bottleneck give stronger fine-grained causal control over circuit outputs than post-hoc SAE features in small language models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does steering with features from a built-in sparse bottleneck give a better concept-injection versus fluency trade-off than steering with post-hoc SAE features in language models?",
+      "status": "corrected",
+      "original_answer": "The bottleneck model reached a higher peak concept score (about 0.23 versus 0.18 for the dense baseline with post-hoc features). Its fluency degraded more gradually as steering strength increased, judged by an LLM.",
+      "reason": "The paper does not say the dense baseline used post-hoc SAE features for steering, so that qualifier is unsupported and should be removed."
+    },
+    {
+      "question": "Do built-in sparse bottleneck features match post-hoc TopK and Matryoshka SAEs on SAEBench sparse probing, feature absorption and auto-interpretability at layer 12?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse bottleneck features from a pretrained small transformer retrieve poisoned training documents as well as post-hoc SAE features or raw activations?",
+      "status": "corrected",
+      "original_answer": "Triggered queries retrieved poisoned documents above background-query rates for all three signals, though absolute precision stayed low. The 20B-token model beat its 10B-token checkpoint and was broadly competitive with SAE features, especially in later layers.",
+      "reason": "The paper says the 20B-token model 'generally improves' over the 10B-token one, not that it beat it uniformly, so the answer overstates the result."
+    }
+  ]
+}

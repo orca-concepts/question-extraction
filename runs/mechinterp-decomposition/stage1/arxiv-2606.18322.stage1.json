@@ -1,0 +1,99 @@
+{
+  "paper_doi": "arXiv:2606.18322",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Latent-space defenses assume that clamping identified harmful SAE features reliably prevents the behavior, but it is unclear whether such feature interventions actually eliminate the behavior or only block one visible route to it.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a behavior suppressed by clamping sparse autoencoder features be recovered by residual-stream perturbations that keep the clamped features near their defended values?",
+      "answer": "Yes. Across probe-ablation, unlearning, indirect-object and refusal settings, constrained residual perturbations recovered most suppressed behavior with low defended-feature drift, e.g. 74.9% in probe ablation, 90/91 in unlearning, all 37 in indirect-object, and 23/24 in refusal steering.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "SAE feature clamping/ablation",
+        "white-box threat model",
+        "valid flips only",
+        "Gemma/GPT-2 Small settings: TPP, WMDP-Bio, IOI, AdvBench/HarmBench refusal"
+      ],
+      "evidence_anchor": "Sections 5.1-5.3, Section 6 (Figures 2-5), Appendices D and I",
+      "suggested_open_questions": [
+        "Do SAE feature interventions provide complete behavioral control for safety?",
+        "How robust are latent-space defenses to adversarial recovery of suppressed behavior?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Through which component is suppressed refusal behavior recovered after refusal-feature clamping: clamped features, other SAE latents, or the SAE reconstruction residual?",
+      "answer": "Replaying only the SAE reconstruction residual nearly matches full recovery, while clamped-feature and non-clamped-feature replays largely fail. Removing the top non-clamped features preserves most recoveries, so recovery is primarily carried by the SAE-unexplained residual.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "refusal steering with cross-layer clamps",
+        "strict-valid AdvBench prompts"
+      ],
+      "evidence_anchor": "Section 6 'Attributing the recovery path', Figure 6, Appendix J",
+      "suggested_open_questions": [
+        "What information does SAE reconstruction error carry about model behavior?",
+        "Do SAE features capture the full computation relevant to a behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can behavior recovery be constrained to avoid reactivating clamped SAE features using encoder-orthogonal projection or cross-layer feature-map Jacobian projection?",
+      "answer": "Yes. Encoder-orthogonal projection lowered feature reactivation and drift with modest recovery loss in single-layer settings. Jacobian projection kept defended refusal-feature drift much lower than soft-suffix baselines and reduced it relative to unconstrained recovery, without sacrificing recovery.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "single-layer and cross-layer SAE clamps",
+        "projected gradient descent"
+      ],
+      "evidence_anchor": "Section 4; Sections 5.1-5.3 and 6 comparisons (Figures 2-5)",
+      "suggested_open_questions": [
+        "How can the completeness of feature-level interventions be diagnosed?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can interventions trained explicitly against post-clamp recovery objectives, or defenses that monitor residual channels or use multi-layer constraints, eliminate recoverable routes to a suppressed behavior?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 'What stronger defenses would need'"
+    },
+    {
+      "question": "Does enlarging the clamped SAE feature set prevent recovery through SAE-unexplained residual directions without causing capability loss or over-refusal?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7 'What stronger defenses would need'"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a behavior suppressed by clamping sparse autoencoder features be recovered by residual-stream perturbations that keep the clamped features near their defended values?",
+      "status": "faithful"
+    },
+    {
+      "question": "Through which component is suppressed refusal behavior recovered after refusal-feature clamping: clamped features, other SAE latents, or the SAE reconstruction residual?",
+      "status": "corrected",
+      "original_answer": "Replaying only the SAE reconstruction residual nearly matches full recovery, while clamped-feature and non-clamped-feature replays largely fail. Removing the top non-clamped features preserves most recoveries, so recovery is carried by the SAE-unexplained residual.",
+      "reason": "The paper calls the residual the dominant or primary carrier, not the sole one, so the answer needs the 'primarily' hedge."
+    },
+    {
+      "question": "Can behavior recovery be constrained to avoid reactivating clamped SAE features using encoder-orthogonal projection or cross-layer feature-map Jacobian projection?",
+      "status": "corrected",
+      "original_answer": "Yes. Encoder-orthogonal projection cut feature reactivation and drift with modest recovery loss in single-layer settings, and Jacobian projection kept defended refusal-feature drift much lower than soft-suffix baselines and unconstrained residual recovery.",
+      "reason": "The paper reports only a reduction in drift relative to unconstrained recovery, not a 'much lower' one, and the 'much lower' comparison holds only against soft-suffix baselines."
+    }
+  ]
+}

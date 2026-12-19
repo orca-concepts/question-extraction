@@ -1,0 +1,120 @@
+{
+  "paper_doi": "arXiv:2609.10299",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper addresses the open problem of characterizing when recovery of a known synthetic feature dictionary by a sparse autoencoder gives way to merging of nested features as nesting, sparsity penalty and dictionary size vary.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do ReLU L1-penalized sparse autoencoders trained on synthetic data with 256 nested-support features in 64 dimensions fully recover the true dictionary or merge nested features?",
+      "answer": "Neither occurred in 200 full-batch fits across ten grid cells, nor in 3,300 minibatch fits over the full grid. Training instead reached a reproducible dense, poorly aligned solution, unchanged by doubling training length at one cell or switching to minibatch Adam.",
+      "central": true,
+      "answer_type": "null",
+      "scope": [
+        "synthetic nested-feature generator",
+        "64 ambient dimensions, 256 true features",
+        "vanilla ReLU plus L1 sparse autoencoder",
+        "dictionary sizes 128, 256, 512"
+      ],
+      "evidence_anchor": "Section 5 and Table 1; Section 6 (Probes A and B, companion grid, Figures 4-5)",
+      "suggested_open_questions": [
+        "When do sparse autoencoders recover true features versus absorb or merge hierarchically related ones?",
+        "Do trained sparse autoencoders reach the minimizers that theory predicts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do nesting fraction, L1 sparsity penalty and dictionary size affect alignment of learned atoms with true features in sparse autoencoders trained on synthetic nested-support data?",
+      "answer": "Doubling dictionary size (256 to 512) gave the largest gain, in one comparison at γ=0.5, λ=10⁻³. Alignment peaked at an intermediate penalty and fell at the largest. Nesting had little effect, though it is confounded with child rarity.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "synthetic nested-feature generator",
+        "ten of 165 grid cells under the full protocol",
+        "minibatch companion grid covering all cells"
+      ],
+      "evidence_anchor": "Section 5 (penalty, nesting and dictionary-size subsections, Figures 2-3); Section 6 companion grid, Figure 4",
+      "suggested_open_questions": [
+        "Which hyperparameters and data properties govern how well sparse autoencoders recover ground-truth features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does near-perfect reconstruction by a trained sparse autoencoder on synthetic sparse data indicate that it has recovered the true features?",
+      "answer": "No. In the tested regime reconstruction error was near zero while learned atoms stayed far from true features (median best cosine about 0.5-0.7) and codes were roughly 10-28 times denser than the ground truth.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic data with known dictionary",
+        "vanilla ReLU plus L1 sparse autoencoder",
+        "ten measured grid cells"
+      ],
+      "evidence_anchor": "Section 5, 'The diffuse phase' and Table 1; Section 7 'Practical reading'",
+      "suggested_open_questions": [
+        "How can we evaluate whether sparse autoencoders have found true features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is the gap between theoretical merging by global minimizers and the absence of merging in trained sparse autoencoders due to amortization, many-feature data, finite samples or the optimization path?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, 'Trained SAEs versus minimizers'"
+    },
+    {
+      "question": "Can the qualitative feature-absorption findings in toy-model studies be reconciled with quantitative recovery measurements under strict alignment thresholds?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 2, 'Where this paper sits'"
+    },
+    {
+      "question": "Do hierarchy-aware sparse autoencoder architectures raise the low fraction of recovered true features on synthetic nested-feature data?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, 'Practical reading'; Section 8"
+    },
+    {
+      "question": "Does the effect of nesting on feature recovery persist when child-feature frequency is held constant while parent-child dependence varies?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3 (generator note); Section 8"
+    },
+    {
+      "question": "Does the poorly aligned dense solution persist across additional dictionary and data draws, other sparse autoencoder variants, and global minimizers of the objective?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8, summary paragraph"
+    },
+    {
+      "question": "What outcomes occur in the 155 grid cells not measured under the specified full-batch protocol?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 1; Section 8"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do ReLU L1-penalized sparse autoencoders trained on synthetic data with 256 nested-support features in 64 dimensions fully recover the true dictionary or merge nested features?",
+      "status": "corrected",
+      "original_answer": "Neither occurred in 200 full-batch fits across ten grid cells, nor in 3,300 minibatch fits over the full grid. Training instead reached a reproducible dense, poorly aligned solution, unchanged by doubling training length or switching to minibatch Adam.",
+      "reason": "The paper's doubling-budget test (Probe A) was run at only one selected cell and only shows barely-moved metrics, so the answer should restrict the 'unchanged' claim to that cell."
+    },
+    {
+      "question": "How do nesting fraction, L1 sparsity penalty and dictionary size affect alignment of learned atoms with true features in sparse autoencoders trained on synthetic nested-support data?",
+      "status": "corrected",
+      "original_answer": "Dictionary size (256 to 512) had the largest effect on alignment. Alignment peaked at an intermediate penalty and fell at the largest. Nesting fraction had almost no effect, though nesting also lowers child-feature frequency, so the two are confounded.",
+      "reason": "The dictionary-size and penalty results come from a single cell or slice, and the answer omits the paper's mild decline in alignment at γ≥0.8 and its confounding caveat was kept only in part."
+    },
+    {
+      "question": "Does near-perfect reconstruction by a trained sparse autoencoder on synthetic sparse data indicate that it has recovered the true features?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "paper_doi": "arXiv:2604.06005",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpreting information encoded in language model weights is hard because MLP neurons are polysemantic, and a right unit of analysis is needed that does not depend on data.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can polysemantic MLP neuron weights be disentangled in a data-free way into components that faithfully reflect the neuron's input and output behavior in Llama-3.1-8B-Instruct and Gemma-2-2B-it?",
+      "answer": "Rotating neuron weights to maximize vocabulary-space kurtosis gives channels that predict neuron activations and concept promotion better than weight decompositions using residual-stream sparse autoencoders. Ablating a channel selectively removes its activations or concepts; this holds across two layers per model.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Llama-3.1-8B-Instruct",
+        "Gemma-2-2B-it",
+        "gated MLP neurons",
+        "100 sampled neurons per layer"
+      ],
+      "evidence_anchor": "Sections 4, 5.2-5.4, Tables 1-2, Figure 3",
+      "suggested_open_questions": [
+        "How can neural network weights be decomposed into interpretable units without relying on data?",
+        "What is the right unit of analysis for interpreting language models?",
+        "How can polysemanticity in neurons be resolved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do MLP neurons that encode a single coherent concept have higher kurtosis in their vocabulary projection than random neurons in the same layers?",
+      "answer": "Previously identified concept-encoding neurons in Llama-2-7B and OLMo-7B have clearly higher vocabulary kurtosis than random neurons from the same layers, with the median at the 90th to 95th percentile. Vocabulary kurtosis also rises sharply early in pretraining of OLMo-2-1124-7B.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-2-7B",
+        "OLMo-7B",
+        "OLMo-2-1124-7B pretraining checkpoints"
+      ],
+      "evidence_anchor": "Section 3, Figure 2, Appendix B",
+      "suggested_open_questions": [
+        "What statistical signatures distinguish monosemantic from polysemantic directions in model weights?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do neuron descriptions built by aggregating weight-derived channel descriptions explain neuron activations better than descriptions from top-activating inputs in Llama-3.1-8B-Instruct?",
+      "answer": "Aggregated channel descriptions won head-to-head LLM-judged comparisons against two activation-based baselines in nearly all setups, with 2-3x higher win rates. Margins were largest on moderate activations and on a different data distribution; on top Pile activations one baseline was nearly tied.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.1-8B-Instruct",
+        "150 neurons across layers 12, 18 and 22",
+        "LLM judge"
+      ],
+      "evidence_anchor": "Section 6, Figure 4",
+      "suggested_open_questions": [
+        "How can neurons be described automatically in natural language more accurately?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can weight-space channel decompositions of neurons enable more accurate, fine-grained circuit discovery in language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8"
+    },
+    {
+      "question": "How can interactions between network components be studied using fine-grained neuron weight decompositions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can polysemantic MLP neuron weights be disentangled in a data-free way into components that faithfully reflect the neuron's input and output behavior in Llama-3.1-8B-Instruct and Gemma-2-2B-it?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do MLP neurons that encode a single coherent concept have higher kurtosis in their vocabulary projection than random neurons in the same layers?",
+      "status": "corrected",
+      "original_answer": "Previously identified concept-encoding neurons in Llama-2-7B and OLMo-7B have clearly higher vocabulary kurtosis than random neurons, with the median at the 90th to 95th percentile. Vocabulary kurtosis also rises early in pretraining of OLMo-2-7B.",
+      "reason": "The answer names the wrong pretraining model; the paper tracked OLMo-2-1124-7B, not OLMo-2-7B."
+    },
+    {
+      "question": "Do neuron descriptions built by aggregating weight-derived channel descriptions explain neuron activations better than descriptions from top-activating inputs in Llama-3.1-8B-Instruct?",
+      "status": "faithful"
+    }
+  ]
+}

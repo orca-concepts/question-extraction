@@ -1,0 +1,192 @@
+{
+  "paper_doi": "arXiv:2605.01192",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Closeness to the rank–trace cross-talk floor is read as evidence that trained overcomplete codes are efficiently arranged for linear readout, but it has not been compared against a matched baseline or tied to a cause.",
+    "cites_seed_review": true
+  },
+  "questions": [
+    {
+      "question": "Is closeness to the rank–trace cross-talk floor under pseudoinverse readout evidence of learned structure in an overcomplete code, or do unstructured random codes of the same shape also attain it?",
+      "answer": "Random Gaussian codes of matched shape attain the floor (ratio 1.0000–1.0005). Proved: the pseudoinverse ratio is exactly a harmonic dispersion of leverage across features, equal to one only when leverage is equalised. Even duplicated features can sit exactly on the floor.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "overcomplete codes",
+        "gain-calibrated pseudoinverse readout",
+        "i.i.d. Gaussian matched controls"
+      ],
+      "evidence_anchor": "Abstract; Sections 1.1, 3 (Propositions 5 and 8), 5.1",
+      "suggested_open_questions": [
+        "How should the geometry of superposition codes be measured and interpreted?",
+        "What theoretical insight can be gained from computation performed natively in superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do released sparse-autoencoder decoders carry more linear cross-talk than shape-matched random codes, and does the excess depend on the trained model's content rather than the autoencoder fitting procedure?",
+      "answer": "All 40 decoders exceed their matched random control (ratio 1.0055–1.2018) and reach guaranteed affine failure 4–40 sparsity levels earlier. Autoencoders trained identically on a randomly initialised model return to the floor in all 10 layers. Layer matters more than width; one model pair only.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "40 released decoder matrices",
+        "five model families",
+        "decoder geometry only, no activations"
+      ],
+      "evidence_anchor": "Section 5 (5.2–5.4), Table 2",
+      "suggested_open_questions": [
+        "What does the geometry of sparse autoencoder dictionaries reveal about the features a model represents?",
+        "How well do sparse autoencoder dictionaries support linear readout of features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the training loss determine whether a small network's code supports an affine recovery interface in a compressed-computation toy task, and how does the benefit of training scale with width?",
+      "answer": "In a toy task up to width 400, squared-error training collapses the worst-case frontier to 1 (cross-talk ratio 18.6–32.3), while fourth-power loss keeps the ratio near 1.0002 with a frontier up to 10.5. Training's advantage over an untrained code narrows across the widths tested.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "400 small trained networks",
+        "width 50–400",
+        "one toy task family",
+        "feature loads 2× and 4×"
+      ],
+      "evidence_anchor": "Section 6.1–6.2, Figures 1 and 3, Table 4",
+      "suggested_open_questions": [
+        "Which training conditions lead networks to compute in superposition?",
+        "How does the benefit of training for superposition codes scale with width?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In a small network trained for sparse feature computation, does training the code or training the readout account for the gain in affine recovery frontier over an untrained code?",
+      "answer": "Training only the readout on a frozen random code leaves the frontier at the untrained level; training both raises it at every width. The frozen readout gets nearly twice the cross-talk optimum yet beats it on task loss, so the two objectives conflict only when the code is frozen.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "widths 50, 100, 200",
+        "10 seeds per arm",
+        "one toy task"
+      ],
+      "evidence_anchor": "Section 6.1, three-arm comparison, Figure 2",
+      "suggested_open_questions": [
+        "What do networks learn when trained to represent features in superposition?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a trained network's thresholded nonlinear readout outperform a validation-tuned affine probe of its own representation in recovering sparse feature supports?",
+      "answer": "Under fourth-power loss the network leads a tuned affine probe by 0.35 to 2.00 levels at widths 100 to 400 (zero at width 50), and the probe leads on an untrained code by 1 to 2.6 levels. The probe class contains the network's own decoder, so the gap is a measured search failure.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "toy networks at widths 50–400",
+        "post-ReLU state",
+        "paired within seed"
+      ],
+      "evidence_anchor": "Sections 6.1 and 6.3, Tables 3 and 4",
+      "suggested_open_questions": [
+        "Do nonlinear decoders recover features that linear readouts cannot in superposition networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the largest sparsity at which a given feature is affinely separable from a code be computed exactly with a single linear programme per feature?",
+      "answer": "For Boolean sparse states with a minimum active amplitude, one linear programme per feature gives the exact largest affinely separable sparsity, as a worst case over supports. Exact computation covered every feature at width 400; a leverage-based subset shortcut proved unreliable.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Boolean sparse states",
+        "affine decoders",
+        "widths up to 400"
+      ],
+      "evidence_anchor": "Section 4 (Theorem 12, Algorithm 1, Propositions 17–20); Section 6.1 exact frontier",
+      "suggested_open_questions": [
+        "How can the per-feature recoverability limits of a learned feature dictionary be certified?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the trained code's slowing frontier advantage over an untrained code reflect a real ceiling or the fixed optimisation budget of 50,000 steps at every width?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.1 (margin over untrained code); Section 8 item 16"
+    },
+    {
+      "question": "Why does supervised probe selection miss the network's own readout: is the optimiser and grid too coarse, or is the surrogate objective misaligned with exact support recovery?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.3, The question this leaves open"
+    },
+    {
+      "question": "Does a released sparse-autoencoder dictionary's earlier affine failure boundary change what an interpretability pipeline recovers, such as reconstruction, attribution or steering?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 9, consequence discussion"
+    },
+    {
+      "question": "Does the excess leverage dispersion of released dictionaries persist when dead latents are excluded using matched activation data?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 gauge paragraph; Section 8 item 14"
+    },
+    {
+      "question": "Is the measured trained-versus-random-initialisation difference in decoder leverage dispersion reproduced in other model pairs beyond one small language model?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.3"
+    },
+    {
+      "question": "Does the exact collision frontier remain computable at a fifth, larger width, and does the trained-code margin hold there?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8 items 11 and 16"
+    },
+    {
+      "question": "How much does the ReLU cost on trained codes at larger widths, measured on the frontier with a larger sampling budget?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 8 item 13"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Is closeness to the rank–trace cross-talk floor under pseudoinverse readout evidence of learned structure in an overcomplete code, or do unstructured random codes of the same shape also attain it?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do released sparse-autoencoder decoders carry more linear cross-talk than shape-matched random codes, and does the excess depend on the trained model's content rather than the autoencoder fitting procedure?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the training loss determine whether a small network's code supports an affine recovery interface in a compressed-computation toy task, and how does the benefit of training scale with width?",
+      "status": "corrected",
+      "original_answer": "Squared-error training gives a cross-talk ratio of 18.6–32.3 and a collapsed frontier of 1, while fourth-power loss stays near 1.0002 with a frontier up to 10.5. A frontier prediction registered in advance (10.79) was close to the measured 10.51. The advantage over an untrained code stops growing by width 400.",
+      "reason": "The answer omits that the frontier is a worst-case statistic in a single toy task, and it says the advantage 'stops growing' when the paper reports a narrowing margin that cannot be shown to hold beyond the measured range."
+    },
+    {
+      "question": "In a small network trained for sparse feature computation, does training the code or training the readout account for the gain in affine recovery frontier over an untrained code?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a trained network's thresholded nonlinear readout outperform a validation-tuned affine probe of its own representation in recovering sparse feature supports?",
+      "status": "corrected",
+      "original_answer": "The network leads by 0.35 to 2.00 sparsity levels under fourth-power loss, ties under squared loss (joint failure), and trails an untrained code by 1–2.6. The probe class contains the network's own decoder, so the gap reflects a measured search failure, not nonlinear expressiveness.",
+      "reason": "The answer gives the network's lead as 0.35–2.00 at all widths, although it is zero at width 50, and it wrongly says the network trails an untrained code, when the probe is the one that leads there."
+    },
+    {
+      "question": "Can the largest sparsity at which a given feature is affinely separable from a code be computed exactly with a single linear programme per feature?",
+      "status": "corrected",
+      "original_answer": "Yes. A collision-frontier value from one linear programme per feature decides affine separability exactly, with an auditable finite certificate on failure and a dimensional ceiling. Exact computation covered all features at widths up to 400, and a leverage-based subset shortcut proved unreliable.",
+      "reason": "The answer omits that exactness holds only for Boolean states with a minimum amplitude and as a worst-case bound, and it does not mention the cost limits the paper states for larger widths."
+    }
+  ]
+}

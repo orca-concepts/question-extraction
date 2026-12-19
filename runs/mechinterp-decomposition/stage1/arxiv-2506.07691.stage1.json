@@ -1,0 +1,95 @@
+{
+  "paper_doi": "arXiv:2506.07691",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing SAE training inherits block training from LLM pre-training, which introduces gradient noise and misaligns with instruct model data, degrading reconstruction and feature interpretability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training sparse autoencoders on each instruction-tuning instance separately, instead of concatenated fixed-length blocks, improve reconstruction fidelity and feature interpretability for instruct LLMs?",
+      "answer": "Yes. Across Llama and Qwen instruct models, per-instance training gave lower reconstruction error in most configurations, delta loss closer to zero, and more high-quality features (21.1% vs 7.0% and 10.2% on Llama-3.2-3B-Instruct). A matched 2048-token check on one Llama-3.1-8B setting kept its advantage.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "instruct LLMs",
+        "Llama-3.1/3.2 and Qwen-2.5",
+        "residual stream SAEs",
+        "ReLU and JumpReLU SAEs"
+      ],
+      "evidence_anchor": "Sections 5.2, 5.4, 6; Figures 5-6; Table 2",
+      "suggested_open_questions": [
+        "How should sparse autoencoders be trained to give faithful, interpretable features for instruct models?",
+        "How can sparse autoencoder training and evaluation be improved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does concatenating unrelated documents into blocks (attention contamination) lower the gradient signal-to-noise ratio of sparse autoencoder training on instruct model activations?",
+      "answer": "Under an orthogonal-noise assumption, the paper proves contamination adds gradient variance and lowers signal-to-noise ratio. Empirically, per-instance training roughly doubled it on Llama-3.1-8B (0.50 vs 0.26), and prepending random unrelated text reduced it further.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "instruct LLMs",
+        "early SAE training steps",
+        "Llama-3.1-8B and Qwen2.5-7B"
+      ],
+      "evidence_anchor": "Section 3.1, Theorem 3.4; Sections 5.3, 5.5; Tables 1, 17",
+      "suggested_open_questions": [
+        "What training-data and optimization choices affect the quality of sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does amplifying sparse autoencoder latents tied to special tokens change generation quality in instruct LLMs?",
+      "answer": "Moderate amplification of special-token features improved engagement and relevance, while strong amplification caused repetitive, degraded outputs, an inverted-U pattern. Evidence comes from 1,010 instructions with a JumpReLU SAE.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "special-token features",
+        "JumpReLU SAE",
+        "1,010 instruction instances"
+      ],
+      "evidence_anchor": "Section 7; Appendix M.4",
+      "suggested_open_questions": [
+        "Can SAE features be used to steer model behavior reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse autoencoder latents be used for dynamic, task-specific optimization of model generation?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, final sentence"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training sparse autoencoders on each instruction-tuning instance separately, instead of concatenated fixed-length blocks, improve reconstruction fidelity and feature interpretability for instruct LLMs?",
+      "status": "corrected",
+      "original_answer": "Yes. Across Llama and Qwen instruct models, per-instance sequential training gave lower reconstruction error, delta loss near zero, lower KL divergence and more high-quality features (21.1% vs 7.0% and 10.2% on Llama-3.2-3B-Instruct), including at matched 2048-token context.",
+      "reason": "The paper hedges the reconstruction gains as holding across most configurations, and the matched 2048-token control was run on only one Llama-3.1-8B setting, not generally."
+    },
+    {
+      "question": "Does concatenating unrelated documents into blocks (attention contamination) lower the gradient signal-to-noise ratio of sparse autoencoder training on instruct model activations?",
+      "status": "corrected",
+      "original_answer": "Under an orthogonal-noise assumption, the paper proves contamination adds gradient variance and lowers signal-to-noise ratio. Empirically, per-instance training roughly doubled it (0.50 vs 0.26), and prepending random unrelated text reduced it again.",
+      "reason": "The 0.50 vs 0.26 doubling is reported only for Llama-3.1-8B, so the answer should say so."
+    },
+    {
+      "question": "Does amplifying sparse autoencoder latents tied to special tokens change generation quality in instruct LLMs?",
+      "status": "faithful"
+    }
+  ]
+}

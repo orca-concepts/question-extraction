@@ -1,0 +1,121 @@
+{
+  "paper_doi": "arXiv:2511.09432",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders can be unidentifiable and overlook data symmetries such as rotations common in scientific domains, so it is unclear how interpretability methods should account for symmetries and what benefit that gives.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders built to learn symmetry-invariant latents plus a separate linear transformation give more useful features for downstream probing than standard sparse autoencoders on rotation-symmetric image data?",
+      "answer": "Yes. On synthetic shapes, galaxy images and blood cell images, with several base models, equivariant sparse autoencoders gave the most accurate probes under C4 and D4 symmetries across sparsity budgets. The best invariance loss varied by dataset.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "rotation (C4) and flip (D4) symmetries",
+        "CNN, MLP and transformer base models",
+        "synthetic shapes, galaxy and blood cell images"
+      ],
+      "evidence_anchor": "Sections 5.2-5.4, Figures 3 and 5",
+      "suggested_open_questions": [
+        "How should interpretability methods account for data symmetries?",
+        "How can sparse autoencoder features be evaluated for usefulness?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders recover ground-truth features that appear in several orientations, in a toy model, better when they encode the symmetry than standard sparse autoencoders?",
+      "answer": "In a toy model with orientation-varying features, equivariant sparse autoencoders gave better feature recovery and detection than baselines as feature count and interference rose, despite worse reconstruction. The authors suggest standard ones learn reconstruction-helping features unaligned with ground truth.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy model with known features",
+        "16 dimensions, 8 to 32 features",
+        "orbit sizes 4 to 32"
+      ],
+      "evidence_anchor": "Section 5.1, Figure 2, Appendix D",
+      "suggested_open_questions": [
+        "Why are sparse autoencoders unidentifiable?",
+        "How do sparse autoencoders behave under superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is sparse autoencoder reconstruction error a reliable indicator of how useful the learned features are for downstream probing on symmetric image data?",
+      "answer": "Not reliably. On ViT, galaxy and blood cell data, equivariant SAEs often had worse reconstruction yet better probing, and reconstruction and probing ranked inversely across loss variants on galaxy data.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy model and image datasets with C4/D4 symmetries"
+      ],
+      "evidence_anchor": "Sections 5.1-5.4, Figures 4 and 6",
+      "suggested_open_questions": [
+        "How should sparse autoencoder interpretability be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a single learned linear transformation explain how neural network activations change when inputs are rotated or flipped (C4/D4 groups)?",
+      "answer": "Largely yes. A learned linear map explained over 97% of activation variance on shapes models, about 94-95% on galaxy and 88-89% on blood cell models, beating the identity baseline, with the largest gain where activations were less invariant.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CNN, MLP, ViT, ZooBot and DinoBloom models",
+        "C4 and D4 input transformations"
+      ],
+      "evidence_anchor": "Table 1, Sections 5.2-5.4",
+      "suggested_open_questions": [
+        "How do network activations transform under input symmetries?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do symmetry-aware sparse autoencoders extend to larger or continuous symmetry groups?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Conclusion"
+    },
+    {
+      "question": "Can a learned activation-space transformation be used to label sparse autoencoder features in a symmetry-aware way?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusion"
+    },
+    {
+      "question": "How do symmetry-aware sparse autoencoder features interact across layers, for example when analyzed with circuit tracing?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders built to learn symmetry-invariant latents plus a separate linear transformation give more useful features for downstream probing than standard sparse autoencoders on rotation-symmetric image data?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoders recover ground-truth features that appear in several orientations, in a toy model, better when they encode the symmetry than standard sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is sparse autoencoder reconstruction error a reliable indicator of how useful the learned features are for downstream probing on symmetric image data?",
+      "status": "corrected",
+      "original_answer": "No. Equivariant sparse autoencoders often had worse reconstruction than vanilla ones (e.g. on ViT, galaxy and blood cell data) yet better probing, and among the three loss variants probing and reconstruction ranked inversely on galaxy data.",
+      "reason": "The answer's flat 'No' overstates the paper, which shows reconstruction can be misleading under symmetries, not that it is never a reliable indicator; equivariant SAEs reconstructed better on MLP and CNN models."
+    },
+    {
+      "question": "Can a single learned linear transformation explain how neural network activations change when inputs are rotated or flipped (C4/D4 groups)?",
+      "status": "faithful"
+    }
+  ]
+}

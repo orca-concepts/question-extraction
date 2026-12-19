@@ -1,0 +1,106 @@
+{
+  "paper_doi": "arXiv:2509.22994",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is hypothesized that replacing a sparse autoencoder's deterministic Top-K selection with a sampled Gaussian posterior (a variational sparse autoencoder) would give direct control over feature generality and a more robust dictionary, and the paper tests whether this holds.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does sampling noise added before Top-K selection in a variational sparse autoencoder preserve reconstruction quality and a stable selected feature set, in a small one-layer language model?",
+      "answer": "No. Noise scrambles which features Top-K selects (Jaccard 0.075–0.29 against chance 0.067), and reconstruction falls sharply. Removing the KL term recovers only 3.9% of the lost reconstruction; reconstruction rises with selection stability across noise scales for per-token and batch Top-K.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GELU-1L language model",
+        "layer 0 residual stream",
+        "dictionary size 2048, k=256",
+        "13 seeds per arm"
+      ],
+      "evidence_anchor": "Sections 5.1–5.3, Figures 6–7, Table 2",
+      "suggested_open_questions": [
+        "How does stochasticity in sparse autoencoders interact with discrete feature selection?",
+        "How can sparse autoencoders be made to yield more robust feature dictionaries?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is a variational sparse autoencoder with fixed unit variance equivalent to a Top-K sparse autoencoder with an L2 activation penalty, and which implementation details account for observed differences?",
+      "answer": "Algebraically and numerically equivalent at float32 precision. Five implementation details (warmup, bias form, decoder scale, gradient projection, initial weights) account for the differences; once matched, no significant difference is detected, though this is not a formal equivalence test.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GELU-1L language model",
+        "fixed variance",
+        "13 seeds per arm, permutation tests"
+      ],
+      "evidence_anchor": "Sections 3–4, Figure 5, Table 1",
+      "suggested_open_questions": [
+        "How much do undocumented implementation details affect sparse autoencoder training outcomes?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "With noise added before a learned-threshold JumpReLU gate, does noise change achieved sparsity, and does reconstruction track selection stability at matched sparsity?",
+      "answer": "Noise undershoots the L0 target of 256 at the two highest noise scales and overshoots it by 30% at σ≈0.22. At matched sparsity, reconstruction does not track selection stability (r = −0.55 over seven in-band points).",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "JumpReLU sparse autoencoder",
+        "GELU-1L language model",
+        "L0 target 256",
+        "exploratory grid"
+      ],
+      "evidence_anchor": "Section 5.4, Figure 8, Table 2",
+      "suggested_open_questions": [
+        "How do different sparsity mechanisms in sparse autoencoders respond to training noise?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the findings about noise and Top-K selection hold for larger language models, other layers, other dictionary sizes and other sparsity levels?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, limitations"
+    },
+    {
+      "question": "Would placing the noise in the selection decision itself, as in relaxed discrete-choice methods or perturbed optimisers, yield a workable stochastic sparse autoencoder?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, discussion"
+    },
+    {
+      "question": "Would a prior with mass at zero, such as a spike-and-slab prior, enable a workable variational sparse autoencoder?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does sampling noise added before Top-K selection in a variational sparse autoencoder preserve reconstruction quality and a stable selected feature set, in a small one-layer language model?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is a variational sparse autoencoder with fixed unit variance equivalent to a Top-K sparse autoencoder with an L2 activation penalty, and which implementation details account for observed differences?",
+      "status": "corrected",
+      "original_answer": "Equivalent algebraically and numerically within float32 precision. Differences between the two implementations decompose entirely into five implementation details (warmup, bias form, decoder initial scale, gradient projection, initial weight distribution); once matched, no measurable difference remains.",
+      "reason": "The paper says no detectable difference remains, which is a failure to detect a difference rather than a formal equivalence test, and the answer drops that hedge."
+    },
+    {
+      "question": "With noise added before a learned-threshold JumpReLU gate, does noise change achieved sparsity, and does reconstruction track selection stability at matched sparsity?",
+      "status": "corrected",
+      "original_answer": "Noise shifts achieved L0, undershooting the target at high noise and overshooting at low noise. At matched sparsity, reconstruction does not track selection stability (r = −0.55 over seven in-band points), so the positive correlation across the full grid comes from L0 changes.",
+      "reason": "The answer wrongly says noise overshoots at low noise, whereas the paper reports the overshoot at σ≈0.22 and near-target L0 at the lowest noise scales; the r = −0.55 result is restricted to the seven in-band points."
+    }
+  ]
+}

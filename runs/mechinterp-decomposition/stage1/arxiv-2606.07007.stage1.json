@@ -1,0 +1,181 @@
+{
+  "paper_doi": "arXiv:2606.07007",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder interpretability lacks a principled definition of concept and of concept learning, so it is unclear when neurons or neuron groups can represent human concepts.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Under what geometric conditions can a concept, defined as a set of data points, be exactly separated or approximated by one or several ReLU sparse autoencoder neurons, and how does width limit this?",
+      "answer": "One neuron separates a concept iff its convex hull avoids the closure of the non-concept hull; finite units need only avoid the non-concept closure. Approximation needs convexity up to measure-zero differences; width bounds the concept count combinatorially.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "ReLU sparse autoencoders",
+        "concepts as sets of points",
+        "existence results, not training"
+      ],
+      "evidence_anchor": "Sections 3.3, 4.1-4.3; Theorems 4.2-4.8, Proposition 4.7",
+      "suggested_open_questions": [
+        "What can sparse autoencoder neurons and neuron groups represent in principle?",
+        "How should concepts and concept learning be formally defined for interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do data geometry, sparsity (L0) and dictionary width affect how many neurons must be combined to align a trained sparse autoencoder with a concept, for ReLU and Top-K architectures?",
+      "answer": "Intersecting several neurons often raises F1 over one neuron. The number needed rises with L0. For ReLU, at comparable L0 wider SAEs need fewer neurons; for Top-K it depends on L0 more than width.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic 2D clusters",
+        "Imagenette DINOv3 embeddings",
+        "Yelp sentence embeddings",
+        "ReLU and Top-K sparse autoencoders"
+      ],
+      "evidence_anchor": "Sections 5.2-5.3; Figures 2-4",
+      "suggested_open_questions": [
+        "How do sparse autoencoder hyperparameters affect concept alignment and interpretability?",
+        "When do single neurons suffice to represent a concept?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can held-out concepts absent from sparse autoencoder training data be detected by combinations of learned features, and does excluding unseen negatives preserve detection of seen concepts?",
+      "answer": "Learned features exclude most unseen negatives, but stronger exclusion can degrade detection of seen concepts. A held-out concept stays partially detectable through combinations of previously learned features. Full analysis is in the appendix.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Imagenette with one class held out",
+        "ReLU and Top-K sparse autoencoders"
+      ],
+      "evidence_anchor": "Section 5.4; Figure 5; Appendix A.10",
+      "suggested_open_questions": [
+        "Do sparse autoencoders support novel concept discovery and out-of-distribution generalization?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are concept learning (aligning a neuron unit to a human concept) and neuron interpretation (labelling a neuron by a concept) formally and empirically distinct, and can concept lattices organize their relation?",
+      "answer": "Formal concept analysis gives a Galois connection organizing concept-neuron relations, and the two directions can disagree. On overlapping synthetic concepts, overlap with another concept predicts lower F1 and neuron misinterpretation, mostly for parent concepts.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "formal concept analysis",
+        "overlapping synthetic concepts",
+        "ReLU and Top-K sparse autoencoders"
+      ],
+      "evidence_anchor": "Section 4.4 (Theorem 4.9); Section 5.5; Figure 6",
+      "suggested_open_questions": [
+        "How do polysemanticity and many-to-many neuron-concept relations arise in sparse autoencoders?",
+        "How reliable is interpreting individual sparse autoencoder neurons?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder activation regions in an LLM (Gemma-2-2B, first-letter token task) preserve the order, meets and round trips of human-defined concept hierarchies?",
+      "answer": "Only weakly: few letters' nodes match the letter, and under 1% of nested concept pairs keep nesting in their nodes. Meets and round trips largely fail. Specific upper neurons often reflect hypernyms, so sparse autoencoders reorganize rather than copy the human hierarchy.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "36 SAEBench sparse autoencoders of Gemma-2-2B",
+        "first-letter token task",
+        "lexical concepts"
+      ],
+      "evidence_anchor": "Section 5.6; Figure 7(a,c-f); Appendix A.11",
+      "suggested_open_questions": [
+        "Do sparse autoencoder features align with human-defined concepts and hierarchies?",
+        "Can sparse autoencoders discover model-induced concepts beyond human vocabulary?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is feature absorption in sparse autoencoders a child neuron absorbing its parent, or an overlap of model concepts, and how does it vary with sparsity in Gemma-2-2B first-letter SAEs?",
+      "answer": "In one Top-K Gemma-2-2B case study, absorbing neurons were almost always incomparable with the parent, so absorption can be overlap rather than hierarchy. As L0 rises, a parent-child pair moves from absorption to nesting to polysemanticity.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Chanin et al. (2026), who frame absorption as a child neuron absorbing its parent concept.",
+      "scope": [
+        "Gemma-2-2B",
+        "SAEBench sparse autoencoders",
+        "first-letter task",
+        "Top-K case study"
+      ],
+      "evidence_anchor": "Section 5.6, Feature absorption paragraph; Figure 7b; Appendix A.11.5",
+      "suggested_open_questions": [
+        "What causes feature absorption and feature splitting in sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the geometric concept-learning results extend to sparse autoencoder architectures other than ReLU, such as Top-K and other relative-activation designs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Discussion"
+    },
+    {
+      "question": "How do training dynamics affect whether sparse autoencoders learn the neurons required to represent concepts?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4 introduction; Section 6 Discussion"
+    },
+    {
+      "question": "Would sparse autoencoders with lattice- or graph-structured organization represent human concept hierarchies better than flat dictionaries?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.6; Section 6 Discussion"
+    },
+    {
+      "question": "Does the analysis of concept learning and neuron interpretation hold for tasks beyond a lexical first-letter task in language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Under what geometric conditions can a concept, defined as a set of data points, be exactly separated or approximated by one or several ReLU sparse autoencoder neurons, and how does width limit this?",
+      "status": "corrected",
+      "original_answer": "Separation by one neuron holds iff convex hulls of concept and non-concept points are disjoint (closure of the hull for non-concept). Finite units need only the concept's hull to avoid the closure of the non-concept region. Approximation requires near-convexity, and capacity grows combinatorially with width.",
+      "reason": "Approximation is stated as an exact convexity-up-to-null-sets condition, not 'near-convexity', and the capacity result is an upper bound that does not guarantee distinct regions."
+    },
+    {
+      "question": "How do data geometry, sparsity (L0) and dictionary width affect how many neurons must be combined to align a trained sparse autoencoder with a concept, for ReLU and Top-K architectures?",
+      "status": "corrected",
+      "original_answer": "On synthetic data, Imagenette image embeddings and Yelp text embeddings, intersecting several neurons often raises F1 over a single neuron. The number needed rises with L0 and falls with width for ReLU. For Top-K it depends on L0 but not on width.",
+      "reason": "The width effect for ReLU holds only at comparable L0, and the Top-K width finding is a weaker statistical pattern rather than an absolute independence."
+    },
+    {
+      "question": "Can held-out concepts absent from sparse autoencoder training data be detected by combinations of learned features, and does excluding unseen negatives preserve detection of seen concepts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are concept learning (aligning a neuron unit to a human concept) and neuron interpretation (labelling a neuron by a concept) formally and empirically distinct, and can concept lattices organize their relation?",
+      "status": "corrected",
+      "original_answer": "Formal concept analysis gives a Galois connection showing the two directions need not agree. On overlapping synthetic concepts, hierarchy emerges from geometry, and overlap with another concept predicts both lower F1 and neuron misinterpretation, mostly for parent concepts.",
+      "reason": "The Galois connection organizes the relation but does not itself show disagreement; the disagreement is illustrated by the example and the empirical analysis."
+    },
+    {
+      "question": "Do sparse autoencoder activation regions in an LLM (Gemma-2-2B, first-letter token task) preserve the order, meets and round trips of human-defined concept hierarchies?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is feature absorption in sparse autoencoders a child neuron absorbing its parent, or an overlap of model concepts, and how does it vary with sparsity in Gemma-2-2B first-letter SAEs?",
+      "status": "corrected",
+      "original_answer": "Absorbing neurons are almost always incomparable with the parent in the lattice, often words or stems, so absorption can be an overlap rather than a hierarchy. With rising L0 a parent-child pair moves from absorption to nesting to polysemanticity.",
+      "reason": "The lattice-incomparability figure comes from a single Top-K case study (4k, L0=40), not a general result across SAEs."
+    }
+  ]
+}

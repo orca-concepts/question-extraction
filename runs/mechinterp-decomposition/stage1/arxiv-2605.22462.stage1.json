@@ -1,0 +1,191 @@
+{
+  "paper_doi": "arXiv:2605.22462",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The field lacks a disciplined account of how interpretability techniques (patching, sparse autoencoders, natural-language explanations) compose into a methodology that supports causal claims about model representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a staged pipeline of probe design, feature extraction, causal validation, robustness testing and deployment evaluation be run end-to-end on GPT-2 small's indirect object identification task?",
+      "answer": "Yes. All five stages ran on CPU in about twenty minutes. They produced circuit-level, feature-level, robustness and deployment findings that no single stage gave alone, including a partial-causality picture of the features.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 small",
+        "indirect object identification task",
+        "residual stream at layer 9"
+      ],
+      "evidence_anchor": "Sections 3, 5-12, 13.4, 15",
+      "suggested_open_questions": [
+        "How can interpretability techniques be combined into a workflow that supports causal claims about model internals?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does activation patching on GPT-2 small recover the previously reported indirect object identification circuit of name-mover, S-inhibition and backup heads?",
+      "answer": "Yes. Layer 9 head 9 alone recovers the clean-to-corrupt logit gap (+1.02), layer 9 head 6 and layer 10 head 0 contribute positively, and layer 10 head 7 shows negative recovery as a backup head, matching prior work.",
+      "central": false,
+      "answer_type": "replication",
+      "scope": [
+        "GPT-2 small",
+        "indirect object identification",
+        "30 minimal pairs"
+      ],
+      "evidence_anchor": "Section 6, Figures 1-2, Finding 1",
+      "suggested_open_questions": [
+        "Can circuits be reliably localized in language models with activation patching?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are name-selective sparse autoencoder features at layer 9 of GPT-2 small causally necessary for indirect object identification, as tested by single and cumulative ablation?",
+      "answer": "Partly. Each feature's ablation lowers the logit difference by about 0.7 on its preferred name's prompts. Ablating fifteen features together still leaves 98% of prompts correct, so features are contributory but not necessary.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 small",
+        "layer 9 END position",
+        "1024-feature sparse autoencoder"
+      ],
+      "evidence_anchor": "Sections 7-8, Figure 4, cumulative ablation table, Finding 3",
+      "suggested_open_questions": [
+        "Do selective SAE features reflect causal computation in the model?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a sparse autoencoder feature's selectivity ratio predict the size of its causal effect under ablation, among the top name-selective features in GPT-2 small?",
+      "answer": "No. Across ten features, selectivity ratio is negatively correlated with ablation effect (Pearson r about -0.56); the most extremely selective features had the smallest causal effects. Small sample and one task.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ten name-selective features",
+        "GPT-2 small",
+        "paraphrased indirect object prompts"
+      ],
+      "evidence_anchor": "Section 10, Table 1, Figure 6, Finding 5",
+      "suggested_open_questions": [
+        "Which properties of SAE features predict their causal importance?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What fraction of residual-stream activation variance at layer 9 of GPT-2 small is explained by the sparse autoencoder features interpreted as encoding indirect object names?",
+      "answer": "The fifteen name-selective features explain about 31% of activation variance, versus 99.7% for the full autoencoder. The interpreted subset covers a clear minority of what the activation encodes.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "layer 9 END position",
+        "500 held-out prompts"
+      ],
+      "evidence_anchor": "Section 9, Figure 5, Finding 4",
+      "suggested_open_questions": [
+        "How complete are SAE-based interpretations of activations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the causal effects of selective sparse autoencoder features and of the indirect object circuit as robust to distribution shift as the features' firing patterns?",
+      "answer": "Not for features under reformulation: ablation effects fell about 50% while firing held up. Ablation stayed robust to content-word shifts, and held-out names engaged different features. The circuit transferred under all shifts.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "out-of-distribution content words",
+        "held-out names",
+        "reformulated prompt frame"
+      ],
+      "evidence_anchor": "Section 11, Figure 7, Finding 6",
+      "suggested_open_questions": [
+        "How robust are interpretability findings to distribution shift?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which monitor configuration and threshold minimizes expected cost when sparse autoencoder features are used as error monitors, under assumed costs and error rates, with and without a heuristic monitor?",
+      "answer": "Under assumed costs ($50 per false negative, $0.42 per false positive, 2% error rate), the sparse-autoencoder-only monitor at threshold 15 is optimal, saving 99.1% versus no monitor. The best composition depends on cost ratio and error rate; costs are assumed, not measured.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "simulated customer-service scenario",
+        "GPT-2 small indirect object errors",
+        "stated cost assumptions"
+      ],
+      "evidence_anchor": "Section 12, Table 2, Figures 8-9, Finding 7",
+      "suggested_open_questions": [
+        "How should interpretability-based monitors be evaluated and deployed in AI governance settings?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the intermediate causal regime, with partial causality and non-monotonic selectivity-causality links, hold in larger or differently trained language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 14, The model is small"
+    },
+    {
+      "question": "Does the intermediate causal regime generalize to more naturalistic computations such as open-ended generation, multi-hop reasoning or instruction following?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 14, The task is small"
+    },
+    {
+      "question": "Would a larger, longer-trained sparse autoencoder identify features with stronger or different causal properties?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 14, The SAE is small"
+    },
+    {
+      "question": "How would the cost-optimal monitor threshold and configuration change when evaluated with operator-measured costs and error rates on a real production system?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 14, deployment evaluation limitation"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a staged pipeline of probe design, feature extraction, causal validation, robustness testing and deployment evaluation be run end-to-end on GPT-2 small's indirect object identification task?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does activation patching on GPT-2 small recover the previously reported indirect object identification circuit of name-mover, S-inhibition and backup heads?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are name-selective sparse autoencoder features at layer 9 of GPT-2 small causally necessary for indirect object identification, as tested by single and cumulative ablation?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a sparse autoencoder feature's selectivity ratio predict the size of its causal effect under ablation, among the top name-selective features in GPT-2 small?",
+      "status": "faithful"
+    },
+    {
+      "question": "What fraction of residual-stream activation variance at layer 9 of GPT-2 small is explained by the sparse autoencoder features interpreted as encoding indirect object names?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are the causal effects of selective sparse autoencoder features and of the indirect object circuit as robust to distribution shift as the features' firing patterns?",
+      "status": "corrected",
+      "original_answer": "No for features. The circuit transfers under all three shifts (e.g. layer 9 head 9 recovery +0.96 under reformulation). Feature firing holds up, but ablation effects fall about 50% under prompt reformulation, and held-out names engage different features.",
+      "reason": "The paper reports the causal-effect drop only under prompt reformulation, states ablation was robust on average to content-word shifts, and does not support a blanket 'No' for all shifts."
+    },
+    {
+      "question": "Which monitor configuration and threshold minimizes expected cost when sparse autoencoder features are used as error monitors, under assumed costs and error rates, with and without a heuristic monitor?",
+      "status": "faithful"
+    }
+  ]
+}

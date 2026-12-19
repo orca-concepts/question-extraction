@@ -1,0 +1,103 @@
+{
+  "paper_doi": "arXiv:2608.13538",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Explaining sparse autoencoder features relies on externally observed model behavior, which yields superficial explanations and is computationally inefficient at scale.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a language model be fine-tuned to generate natural-language explanations of unseen sparse autoencoder features from injected decoder directions alone, without activation examples?",
+      "answer": "Yes. Verbalizers fine-tuned on filtered feature–explanation pairs agree with reference explanations on unseen features across Gemma 3 models (1B, 4B, 27B) and layers. The best configuration reached 52–80% agreement depending on test set; agreement is a proxy, not proof of correctness.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Gemma 3 1B/4B/27B",
+        "Gemma Scope 2 SAEs, width 262k",
+        "agreement with filtered Neuronpedia references"
+      ],
+      "evidence_anchor": "Section 4.2, Table 1; Section 4.3.2 (supervision scaling, prompt and injection ablations, Tables 4-5)",
+      "suggested_open_questions": [
+        "How can SAE features be explained automatically and scalably without relying on top-activating examples?",
+        "How can the quality of SAE feature explanations be improved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a feature verbalizer trained on one sparse autoencoder dictionary transfer to an unseen dictionary on the same layer, and to SAE features of a different LLM via a lightweight linear adapter?",
+      "answer": "Yes. The 27B verbalizer reached substantial agreement on an unseen width-65k SAE without extra training. Through a linear adapter it explained 1B-model features better than the native verbalizer, but did not improve on the native 4B verbalizer.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma Scope 2 width-65k vs 262k SAEs",
+        "adapters from Gemma 3 1B and 4B into 27B"
+      ],
+      "evidence_anchor": "Section 4.3.1, Tables 2-3",
+      "suggested_open_questions": [
+        "Do SAE features and their interpretations transfer across dictionaries and models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does a trained verbalizer respond when two sparse autoencoder decoder directions are injected together, or when a direction's sign is reversed?",
+      "answer": "Joint injection of two directions yields explanations combining both meanings or their relation. Sign-reversed injection yields explanations semantically related to the standard ones, with related features shifting correspondingly. Evidence consists of selected qualitative cases.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "27B layer-16 verbalizer",
+        "selected qualitative examples"
+      ],
+      "evidence_anchor": "Section 4.3.3, Tables 7-8, Appendix Table 15",
+      "suggested_open_questions": [
+        "How are meanings composed and signed in SAE feature directions?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does direct verbalization of decoder directions generalize to other LLM families, other SAE architectures, and other representation spaces beyond Gemma models and Gemma Scope 2 SAEs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations, LLM and SAE Coverage"
+    },
+    {
+      "question": "Can the absolute correctness of generated SAE feature explanations be established systematically, beyond agreement with reference explanations inferred from activation examples?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations, Explanation Validation"
+    },
+    {
+      "question": "Can feature–explanation supervision for training verbalizers be built more cheaply, for example through agentic or top-down methods?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations, Supervision Construction"
+    },
+    {
+      "question": "How much do verbalization results vary across random seeds?",
+      "kind": "implementation",
+      "evidence_anchor": "Limitations, Run Variability"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a language model be fine-tuned to generate natural-language explanations of unseen sparse autoencoder features from injected decoder directions alone, without activation examples?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a feature verbalizer trained on one sparse autoencoder dictionary transfer to an unseen dictionary on the same layer, and to SAE features of a different LLM via a lightweight linear adapter?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does a trained verbalizer respond when two sparse autoencoder decoder directions are injected together, or when a direction's sign is reversed?",
+      "status": "faithful"
+    }
+  ]
+}

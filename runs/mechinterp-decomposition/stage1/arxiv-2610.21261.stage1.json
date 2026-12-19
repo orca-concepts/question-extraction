@@ -1,0 +1,127 @@
+{
+  "paper_doi": "arXiv:2610.21261",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing SAE evaluations do not tell us when independently characterized features can be composed into faithful joint explanations or interventions, so the paper measures how well individual feature effects predict joint behavioral impact.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do learned SAE coordinates support a lower-order description of joint feature effects on language model behavior than random sum-preserving rotations of the same activation subspace?",
+      "answer": "Yes. In all 18 model and behavior settings, learned SAE coordinates had lower median first-order additivity residuals than matched rotations. Gap size varied, and the result holds under this subset-retention intervention.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-3 4B, Mistral-7B, Llama-3.1 8B",
+        "six behaviors",
+        "top-16 SAE features per prompt"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 3; Section 4.1, Figure 2",
+      "suggested_open_questions": [
+        "How reliably do individual SAE feature effects predict their joint effect on model behavior?",
+        "How should SAE quality be evaluated beyond reconstruction and sparsity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding pairwise interaction terms improve prediction and ranking of held-out SAE feature combinations over first-order additive models in language models?",
+      "answer": "Yes. Pairwise models improved held-out rank fidelity in all 18 settings and beat the median parameter-matched third-order control in all 18. Selection regret fell on average. In Llama-3.1 8B MMLU-Pro steering, rank fidelity rose from 0.5874 to 0.7790.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "three models, six behaviors",
+        "published steering features in Llama-3.1 8B on MMLU-Pro"
+      ],
+      "evidence_anchor": "Section 4.4, Figure 5; Section 4.6, Table 1",
+      "suggested_open_questions": [
+        "How should interactions between SAE features be modeled for explanation and steering?",
+        "Can combinations of SAE features be selected to steer model behavior reliably?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the behavioral non-additivity of combined SAE feature contributions be quantified with a residual measure that is provably tied to feature interactions and to errors in ordering feature combinations?",
+      "answer": "Under independent subset sampling, the residual beyond a given order equals the normalized energy of higher-order interactions and upper-bounds behavior-weighted ordering error of the best approximation. It is zero for affine downstream continuation. The estimated residual was negatively correlated with rank fidelity in 17 of 18 settings.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "independent Bernoulli subset sampling",
+        "empirical calibration in three models"
+      ],
+      "evidence_anchor": "Section 3.2-3.4, Theorems 1-2, Corollary 1; Section 4.3, Figure 4",
+      "suggested_open_questions": [
+        "How can behavioral compositionality of SAE features be measured?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the degree of SAE feature compositionality differ across behaviors, layers and model pipelines?",
+      "answer": "First-order residuals were positive in all 57 settings, and simple copying and subject-verb agreement had lower residuals than CounterFact in all three main models. Residuals usually fell from earlier to later layers, partly shared with random rotations.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "57 model, layer and behavior settings",
+        "seven SAE pipelines"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 2; Section 4.5, Figure 6, Table 13",
+      "suggested_open_questions": [
+        "How do SAE feature properties vary across layers and tasks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does SAE reconstruction quality track how well combined feature effects explain downstream behavior across matched SAEs at a fixed site?",
+      "answer": "Not in this comparison. Across six SAEs on Gemma-3 1B, the additivity residual correlated positively with sign error and selection regret, while reconstruction error was near zero or negative, so the two capture different variation.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "six SAEs at one Gemma-3 1B site",
+        "three behaviors"
+      ],
+      "evidence_anchor": "Section 4.7, Table 2, Appendix Figure 8",
+      "suggested_open_questions": [
+        "What metrics capture SAE quality beyond reconstruction fidelity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Do learned SAE coordinates support a lower-order description of joint feature effects on language model behavior than random sum-preserving rotations of the same activation subspace?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding pairwise interaction terms improve prediction and ranking of held-out SAE feature combinations over first-order additive models in language models?",
+      "status": "corrected",
+      "original_answer": "Yes. Pairwise models improved held-out rank fidelity, ordering error, selection regret and sign error in all 18 settings, and beat parameter-matched random third-order controls. In steering of Llama-3.1 8B on MMLU-Pro, rank fidelity rose from 0.5874 to 0.7790.",
+      "reason": "The paper reports selection regret only as an average decrease, not an improvement in all 18 settings, and the third-order control comparison is against the median matched model."
+    },
+    {
+      "question": "Can the behavioral non-additivity of combined SAE feature contributions be quantified with a residual measure that is provably tied to feature interactions and to errors in ordering feature combinations?",
+      "status": "corrected",
+      "original_answer": "Under independent subset sampling, the residual beyond a given order equals the normalized energy of higher-order interactions and upper-bounds behavior-weighted ordering error of the best approximation. It is zero for affine downstream continuation. Estimated residual correlated with lower rank fidelity.",
+      "reason": "The paper reports the residual-fidelity link as a descriptive correlation that is negative in 17 of 18 settings, not as a general correlation."
+    },
+    {
+      "question": "Does the degree of SAE feature compositionality differ across behaviors, layers and model pipelines?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does SAE reconstruction quality track how well combined feature effects explain downstream behavior across matched SAEs at a fixed site?",
+      "status": "faithful"
+    }
+  ]
+}

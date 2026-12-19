@@ -1,0 +1,132 @@
+{
+  "paper_doi": "arXiv:2410.22366",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Text-to-image diffusion models are black boxes whose internals are poorly understood, and sparse autoencoder analyses that work for language models have not been applied to them.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders trained on transformer block updates of a few-step text-to-image diffusion model (SDXL Turbo) learn interpretable features that causally influence image generation?",
+      "answer": "Yes. Sparse autoencoders trained on one-step SDXL Turbo block updates yield features that can be switched on or off to change images. Feature transfer roughly matches neuron baselines with far fewer features, but neurons win on object changes and no method works well on pose changes.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "SDXL Turbo",
+        "cross-attention transformer blocks in the U-net",
+        "image editing by feature transfer"
+      ],
+      "evidence_anchor": "Sections 3 and 4.1, Figure 1, Figure 5",
+      "suggested_open_questions": [
+        "Can sparse autoencoders be applied to interpret and control text-to-image diffusion models?",
+        "How can the internal mechanisms of generative image models be made interpretable?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoders trained on one-step SDXL Turbo generalize without retraining to its four-step setting, the multi-step SDXL base model, and Flux-schnell?",
+      "answer": "Largely yes. Explained variance stays high across denoising steps for SDXL Turbo's four-step setting and SDXL, and features overlap strongly across timesteps. Intervention effects on SDXL and Flux-schnell are mainly qualitative examples.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SDXL Turbo 4-step",
+        "SDXL base multi-step",
+        "Flux-schnell",
+        "100 random images"
+      ],
+      "evidence_anchor": "Section 3 generalization study, Figure 3, Figure 1, Appendices C and E",
+      "suggested_open_questions": [
+        "Can interpretability tools trained on distilled models transfer to other models?",
+        "Do sparse autoencoder features generalize across denoising steps and model variants?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do different transformer blocks in SDXL Turbo's denoising U-net specialize in distinct roles in image generation, such as composition, detail and style?",
+      "answer": "Yes, partly. Features from the up.0.1 block matter most for color, material, background and style edits, and up.0.0 for other edits. Mid.0 and down.2.1 are rarely selected in the edit benchmark, though down.2.1 strongly affects composition qualitatively.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "SDXL Turbo",
+        "four cross-attention transformer blocks",
+        "nine edit categories"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 6, Appendices G, H and I",
+      "suggested_open_questions": [
+        "How do different layers of text-to-image diffusion models divide up the generation process?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can image editing by turning feature sets on and off during generation be benchmarked using paired prompts, segmentation masks and image-similarity metrics?",
+      "answer": "Yes. A benchmark built from nine edit categories of an existing editing dataset, with grounded segmentation masks, measures feature sensitivity, specificity and causality via perceptual distance and CLIP similarity. Pose changes remain hard for all tested methods.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "nine edit categories",
+        "manually filtered examples",
+        "SDXL Turbo and Flux-schnell"
+      ],
+      "evidence_anchor": "Section 4.1, Figures 4 and 5, Appendix F",
+      "suggested_open_questions": [
+        "How can the causal effect of internal features in image generation models be evaluated quantitatively?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse autoencoder techniques be applied successfully to larger and more complex text-to-image diffusion models with alternative architectures?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 conclusion and discussion"
+    },
+    {
+      "question": "Can techniques that capture connections between components and across denoising steps, such as circuits or crosscoders, help interpret larger multi-step diffusion models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 future directions"
+    },
+    {
+      "question": "Do sparse autoencoder features requiring combinations of multiple transformer blocks exist in diffusion models, and can global, compositional features be identified and controlled?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 limitations"
+    },
+    {
+      "question": "Do sparse autoencoders trained on SDXL transfer to fine-tuned adaptations of SDXL, and Flux sparse autoencoders to Flux adaptations?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders trained on transformer block updates of a few-step text-to-image diffusion model (SDXL Turbo) learn interpretable features that causally influence image generation?",
+      "status": "corrected",
+      "original_answer": "Yes. Sparse autoencoders trained on one-step SDXL Turbo block updates yield features that can be turned on or off to change generated images. Feature transfer matches neuron baselines with orders of magnitude fewer features, except for pose changes.",
+      "reason": "The paper says neurons dominate for change-object edits and that no method works well on pose changes, so the answer's single pose exception drops the object-change condition."
+    },
+    {
+      "question": "Do sparse autoencoders trained on one-step SDXL Turbo generalize without retraining to its four-step setting, the multi-step SDXL base model, and Flux-schnell?",
+      "status": "corrected",
+      "original_answer": "Largely yes. Explained variance stays high across denoising steps for SDXL Turbo and SDXL, and features overlap strongly across timesteps. Interventions work on SDXL, and a one-step SAE trained on Flux-schnell also steers it; evidence is mostly qualitative.",
+      "reason": "The explained-variance and overlap results are quantitative, so saying the evidence is mostly qualitative misstates the paper; only the intervention evidence is largely qualitative."
+    },
+    {
+      "question": "Do different transformer blocks in SDXL Turbo's denoising U-net specialize in distinct roles in image generation, such as composition, detail and style?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can image editing by turning feature sets on and off during generation be benchmarked using paired prompts, segmentation masks and image-similarity metrics?",
+      "status": "faithful"
+    }
+  ]
+}

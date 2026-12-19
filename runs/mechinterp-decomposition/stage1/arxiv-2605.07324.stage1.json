@@ -1,0 +1,123 @@
+{
+  "paper_doi": "arXiv:2605.07324",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Detecting backdoors (sleeper agents) in fine-tuned language models through mechanistic interpretability remains an open challenge, and it is unclear which sparse autoencoder architecture best isolates backdoor-related features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders trained on base-versus-fine-tuned activation differences isolate a year-triggered SQL injection backdoor better than L1-trained crosscoders in a small fine-tuned language model?",
+      "answer": "Yes, in most conditions. Differential SAEs reached a score of about 0.40, with precision 1.0 and zero false positive rate at layer 18, while crosscoders scored near zero, except 0.235 at layer 26 in full-rank.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "SmolLM2-360M",
+        "SQL injection backdoor triggered by year",
+        "LoRA and full-rank fine-tuning",
+        "L1-penalized crosscoders"
+      ],
+      "evidence_anchor": "Sections IV-C to IV-G, Tables II–VII",
+      "suggested_open_questions": [
+        "How can interpretability tools detect backdoors or hidden behaviors in fine-tuned models?",
+        "Which SAE architectures best isolate fine-tuning-induced features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the quality of a single sparse-autoencoder feature at isolating backdoor-triggered activations be quantified with a metric combining precision, recall and false positive rate?",
+      "answer": "The paper defines a score as the F1 of precision and recall times one minus false positive rate, with bootstrap confidence intervals, and applies it to rank features. It notes the 95th-percentile threshold and 20% trigger prevalence mechanically shape the values.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "single-feature evaluation",
+        "95th-percentile activation threshold"
+      ],
+      "evidence_anchor": "Section III-F; Section IV-D",
+      "suggested_open_questions": [
+        "How should interpretability methods for detecting backdoors be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do backdoors in fine-tuned language models manifest as directional activation shifts rather than sparse feature activations?",
+      "answer": "The paper offers this as one explanation for why difference-based autoencoders outperform joint ones. The evidence is indirect and consistent with, not a test of, the hypothesis.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "SmolLM2-360M",
+        "SQL injection backdoor"
+      ],
+      "evidence_anchor": "Section V-A; Sections IV-H, IV-I",
+      "suggested_open_questions": [
+        "How are backdoors and fine-tuning changes represented in model activations?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does difference-based sparse autoencoder backdoor detection remain effective in larger language models (7B parameters and above)?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sections V-F1, VI-A"
+    },
+    {
+      "question": "Does difference-based sparse autoencoder detection work for other backdoor types, such as sentiment manipulation, topic-triggered or multi-step triggers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section V-F2, VI-A"
+    },
+    {
+      "question": "Can backdoors be designed to evade detection by sparse autoencoders trained on activation differences?",
+      "kind": "future_work",
+      "evidence_anchor": "Section V-F3, VI-A"
+    },
+    {
+      "question": "Does combining multiple sparse autoencoder features improve recall of backdoor-triggered activations?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections V-E3, VI-A"
+    },
+    {
+      "question": "Does the performance gap between difference-based sparse autoencoders and crosscoders narrow when crosscoders use BatchTopK sparsity instead of L1?",
+      "kind": "future_work",
+      "evidence_anchor": "Section V-A4, VI-A"
+    },
+    {
+      "question": "Can backdoor features found in activation differences be used to surgically remove the backdoor?",
+      "kind": "future_work",
+      "evidence_anchor": "Section VI-A"
+    },
+    {
+      "question": "What is the geometry of backdoor representations in activation space?",
+      "kind": "future_work",
+      "evidence_anchor": "Section VI-A"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders trained on base-versus-fine-tuned activation differences isolate a year-triggered SQL injection backdoor better than L1-trained crosscoders in a small fine-tuned language model?",
+      "status": "corrected",
+      "original_answer": "Yes. Differential SAEs reached a backdoor isolation score of about 0.40 with precision 1.0 and zero false positive rate, while crosscoders scored near zero. This held for LoRA and full-rank fine-tuning, layers 14–26 and two dictionary sizes, except crosscoders reached 0.235 at layer 26 in full-rank.",
+      "reason": "Precision 1.0 and zero false positive rate are reported only at layer 18 (Table III), and the abstract qualifies the Diff-SAE result as holding across most conditions."
+    },
+    {
+      "question": "Can the quality of a single sparse-autoencoder feature at isolating backdoor-triggered activations be quantified with a metric combining precision, recall and false positive rate?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do backdoors in fine-tuned language models manifest as directional activation shifts rather than sparse feature activations?",
+      "status": "corrected",
+      "original_answer": "The paper argues this to explain why difference-based autoencoders outperform joint ones, citing the small variance ratio of activation differences and redundant best features. The evidence is indirect and consistent with, not a test of, the hypothesis.",
+      "reason": "The paper does not cite the variance ratio or feature redundancy as support for the directional-shift claim; it presents the claim as one explanation, consistent with its results."
+    }
+  ]
+}

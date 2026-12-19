@@ -1,0 +1,125 @@
+{
+  "paper_doi": "arXiv:2509.22015",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Standard sparse autoencoders only support passive feature discovery, making it hard to actively test and manipulate whether a vision model represents human-defined concepts.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a sparse autoencoder for vision models be augmented with supervised concept tokens and unsupervised free tokens that give localized, disentangled representations of user-defined concepts?",
+      "answer": "A two-part design with concept tokens trained on existence and segmentation masks, plus standard free tokens, yields better-localized concept reconstructions than a concept-embedding baseline on ResNet-18 shallow layers. Free tokens still capture interpretable residual features, shown by manual inspection.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "ResNet-18",
+        "CelebA facial concepts",
+        "shallow layers only"
+      ],
+      "evidence_anchor": "Sections 3, 4.3; Table 1; Figures 5-6",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be made to test user-specified concepts rather than only passively discover features?",
+        "How can concept-based interfaces be built for intermediate representations of vision models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the entropy of concept scores from a concept-aligned sparse autoencoder distinguish mispredicted and FGSM adversarial images from clean ones in ViT and ResNet-18 on CelebA and ImageNet?",
+      "answer": "Entropy is generally higher for incorrect and adversarial predictions, though not in every layer, especially on ImageNet. A threshold on entropy from selected layers (ViT layer 4, ResNet-18 layer 9) detects FGSM adversarial images with higher AUC than six baselines.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ViT-B/32",
+        "ResNet-18",
+        "CelebA",
+        "ImageNet",
+        "FGSM"
+      ],
+      "evidence_anchor": "Section 4.4; Tables 2-3",
+      "suggested_open_questions": [
+        "Can interpretability features be used to detect adversarial inputs and explain model failures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can editing concept scores and feeding the reconstructed features back into the vision model correct its misclassifications on CelebA gender classification?",
+      "answer": "On CelebA gender misclassifications, raising or lowering concept scores such as beard and adam's apple, then reinserting reconstructed features, corrected some errors. Deeper ViT layers were more effective; shallow and deep ResNet layers both worked.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ViT-B/32",
+        "ResNet-18",
+        "CelebA gender classification"
+      ],
+      "evidence_anchor": "Section 4.5; Figure 7",
+      "suggested_open_questions": [
+        "Can SAE-based causal interventions on human-defined concepts steer or repair model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the shift in concept-score distributions under FGSM adversarial attack identify which layers of a vision model are most vulnerable, as measured by gains from layer-wise adversarial finetuning?",
+      "answer": "Layers with larger Jensen-Shannon distance between clean and adversarial concept scores generally gained more robustness from finetuning, though the pattern is not strict across all layers. Tested on ViT and ResNet-18 with CelebA and ImageNet.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ViT-B/32",
+        "ResNet-18",
+        "CelebA",
+        "ImageNet",
+        "FGSM",
+        "two-epoch layer-wise finetuning"
+      ],
+      "evidence_anchor": "Section 4.6; Table 4",
+      "suggested_open_questions": [
+        "Can interpretability tools localize where models are vulnerable to adversarial perturbations?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can supervised concept tokens in sparse autoencoders be extended to abstract, textural or globally distributed concepts for which spatial segmentation masks are hard to obtain?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 Limitations"
+    },
+    {
+      "question": "How does noise in concept labels from vision-language and segmentation models affect the accuracy of concept-aligned sparse autoencoder interpretations?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 5 Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a sparse autoencoder for vision models be augmented with supervised concept tokens and unsupervised free tokens that give localized, disentangled representations of user-defined concepts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the entropy of concept scores from a concept-aligned sparse autoencoder distinguish mispredicted and FGSM adversarial images from clean ones in ViT and ResNet-18 on CelebA and ImageNet?",
+      "status": "corrected",
+      "original_answer": "Entropy is generally higher for incorrect and adversarial predictions, though not in every layer, especially on ImageNet. A threshold on this entropy detects FGSM adversarial images with higher AUC than the six baselines tested.",
+      "reason": "The answer omits that the detection results use only two specific layers (ViT layer 4 and ResNet-18 layer 9), not entropy from any layer."
+    },
+    {
+      "question": "Can editing concept scores and feeding the reconstructed features back into the vision model correct its misclassifications on CelebA gender classification?",
+      "status": "corrected",
+      "original_answer": "Raising or lowering scores of concepts like beard and adam's apple, then re-inserting the reconstructed features, corrected mispredictions. Interventions were more effective in deeper ViT layers, while both shallow and deep ResNet layers worked.",
+      "reason": "The paper shows this correction for selected male and female misclassifications with qualitative examples, not for mispredictions in general."
+    },
+    {
+      "question": "Can the shift in concept-score distributions under FGSM adversarial attack identify which layers of a vision model are most vulnerable, as measured by gains from layer-wise adversarial finetuning?",
+      "status": "faithful"
+    }
+  ]
+}

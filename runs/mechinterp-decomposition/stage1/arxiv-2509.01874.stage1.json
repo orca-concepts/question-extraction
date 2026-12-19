@@ -1,0 +1,68 @@
+{
+  "paper_doi": "arXiv:2509.01874",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Bilinear MLPs allow weight-based interpretability but lag behind state-of-the-art gated linear units in performance and data efficiency, so an activation function is needed that keeps interpretable weight structure without those drawbacks.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a gated linear unit with a signed, shrunk quadratic activation match the performance and data efficiency of GELU, ReLU and SwiGLU gated units on image classification and small-scale language modeling?",
+      "answer": "On MNIST and Fashion-MNIST, the proposed activation converges faster than ReLU and bilinear layers and ends close to GELU and SwiGLU. On MNIST GELU reached lower final loss; on Tiny Stories the new activation was slightly best.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "MNIST",
+        "Fashion-MNIST",
+        "Tiny Stories",
+        "4-layer Transformer",
+        "shallow MLPs"
+      ],
+      "evidence_anchor": "Section 4.2, Table 1, Figure 3",
+      "suggested_open_questions": [
+        "Can interpretable-by-design architectures match the performance of standard architectures?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a gated linear unit with a signed, shrunk quadratic activation retain the weight-spectrum eigenvector features that bilinear MLPs yield on MNIST and Fashion-MNIST?",
+      "answer": "Top eigenvectors can be seen to correspond to distinct classes on MNIST and Fashion-MNIST. Their cosine similarity to bilinear MLP eigenvectors is relatively high, never below 0.5 and 0.95 for the most important ones, averaged over 5 runs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "MNIST",
+        "Fashion-MNIST",
+        "shallow feed-forward network"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 2",
+      "suggested_open_questions": [
+        "How can features be extracted directly from model weights rather than activations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a gated linear unit with a signed, shrunk quadratic activation match the performance and data efficiency of GELU, ReLU and SwiGLU gated units on image classification and small-scale language modeling?",
+      "status": "corrected",
+      "original_answer": "On MNIST, Fashion-MNIST and Tiny Stories, the proposed activation converges faster than ReLU and bilinear layers and ends close to GELU and SwiGLU. On MNIST GELU reached lower final loss; on Tiny Stories the new activation was slightly best.",
+      "reason": "The paper reports faster convergence than ReLU and bilinear models only for MNIST and FMNIST; on Tiny Stories the 25% loss is worse than ReLU's, so the faster-convergence claim does not extend to that dataset."
+    },
+    {
+      "question": "Does a gated linear unit with a signed, shrunk quadratic activation retain the weight-spectrum eigenvector features that bilinear MLPs yield on MNIST and Fashion-MNIST?",
+      "status": "corrected",
+      "original_answer": "Top eigenvectors of the output interaction matrices visually correspond to individual classes. They have high cosine similarity to bilinear MLP eigenvectors (never below 0.5, about 0.95 for the most important ones), averaged over 5 runs.",
+      "reason": "The paper hedges the class correspondence as visual ('can be seen to') and the similarity as 'relatively high', and gives the 0.95 figure without 'about'; the answer drops these hedges."
+    }
+  ]
+}

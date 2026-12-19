@@ -1,0 +1,163 @@
+{
+  "paper_doi": "arXiv:2609.06862",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The theory of superposition asks how wide a layer must be for features to be read back and by which decoder, while in trained networks the features are unknown and must be estimated by recovery methods whose evidence supports claims of differing strength.",
+    "cites_seed_review": true
+  },
+  "questions": [
+    {
+      "question": "What strength of claim about a feature (presence, access, identification, substitution, causal use, mechanistic faithfulness) do probes, sparse autoencoders, transcoders and parameter decomposition each support?",
+      "answer": "Probes support claims near the low end (presence, accessibility). Dictionaries and replacement methods support identification or substitution only with extra controls. Causal and mechanistic claims need interventions and behavioral measurement, which the reviewed results rarely supply.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "literature synthesis",
+        "four families of feature recovery methods",
+        "language models mainly"
+      ],
+      "evidence_anchor": "Sections 2.5, 7.6 (Table 6), 8, 9, 10",
+      "suggested_open_questions": [
+        "How can we validate that recovered features reflect a network's actual computation?",
+        "What evaluations reliably measure the quality of sparse dictionary learning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the width needed to read back sparse superposed features depend on the class of decoder (single linear map, pointwise nonlinearity, sparse optimization)?",
+      "answer": "Uniform linear recovery of k-sparse inputs needs width nearly quadratic in k, up to logarithmic factors; sparse optimization needs width about linear in k under suitable encoder conditions. In a two-feature example, a ReLU decoder beats every linear one when features are sparse.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "sparse feature vectors",
+        "toy and compressed-sensing models",
+        "bounds taken from prior work"
+      ],
+      "evidence_anchor": "Example 2.4; Sections 3.2-3.3, 4.3-4.4 (Table 3)",
+      "suggested_open_questions": [
+        "How many features can a layer of given width represent and recover?",
+        "What width suffices for a linear map followed by a pointwise nonlinearity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can superposition be defined on overlapping feature directions plus a recovery criterion, separating it from coordinate-dependent polysemanticity, and measured with a count of recoverable features per dimension?",
+      "answer": "A definition requiring nonorthogonal directions and single-decoder recoverability excludes rotated orthogonal codes, and a packing degree and a benefit measure quantify it. The two capacity statistics from earlier toy-model work are shown to be identical.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "additive feature model",
+        "definitions and worked two-feature example"
+      ],
+      "evidence_anchor": "Sections 2.2-2.6, 3.4; Figure 2; Definitions 2.1, 2.5, 2.6",
+      "suggested_open_questions": [
+        "How should superposition be defined and measured in trained networks?",
+        "Is there a test certifying from activations that a layer holds more features than dimensions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which previously stated open problems about superposition and dictionary learning have been answered, partly answered or left open by later work?",
+      "answer": "Of fifty assessed questions, feasibility of large dictionaries and a closed-form toy optimum are answered. Several questions about recovering the model's own features are answered negatively in analyzed settings. Most capacity, training and scaling questions remain partly answered or open.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "questions from the original toy-model report and a 2025 open-problems agenda",
+        "assessment against later literature"
+      ],
+      "evidence_anchor": "Section 11.1, Table 12",
+      "suggested_open_questions": [
+        "What remains unresolved about superposition in trained networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Which observation model across layers (joint access versus sequential transformation) determines feature capacity, and what capacity bound follows for features distributed across layers?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 11.2"
+    },
+    {
+      "question": "What width is required for a linear map followed by a pointwise nonlinearity to recover sparse features, under matched inputs and error criteria?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 11.2"
+    },
+    {
+      "question": "Does gradient training produce computation in superposition, and can convergence to such circuits be guaranteed for a given architecture and objective?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 11.2"
+    },
+    {
+      "question": "Which objects beyond individual directions (subspaces, manifolds, hierarchies) are identifiable from passively sampled activations, and under what assumptions?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 11.2"
+    },
+    {
+      "question": "What capacity can be defined for causally relevant features, counted by an intervention test rather than recovery of values?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 11.2"
+    },
+    {
+      "question": "Can a trained network with an independently justified feature inventory be built to test dictionary recovery against known features while controlling for surface-form cues?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 11.3"
+    },
+    {
+      "question": "Can the number of recoverable features per dimension be measured in an intermediate layer of a trained network for a stated feature list, tolerance and decoder class?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 11.3"
+    },
+    {
+      "question": "How faithful are cross-layer transcoder replacement models and attribution graphs, relative to random replacements, in predicting interventions?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 11.3"
+    },
+    {
+      "question": "Do dictionaries that recover more activation variance also preserve more of the component of an activation responsible for tested behavior?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 11.3"
+    },
+    {
+      "question": "How do feature recovery and intervention transfer to other architectures such as selective state-space language models and graph networks?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 11.3"
+    },
+    {
+      "question": "Can superposition be reduced at fixed capacity while improving adversarial robustness and preserving task performance?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 10.5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "What strength of claim about a feature (presence, access, identification, substitution, causal use, mechanistic faithfulness) do probes, sparse autoencoders, transcoders and parameter decomposition each support?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the width needed to read back sparse superposed features depend on the class of decoder (single linear map, pointwise nonlinearity, sparse optimization)?",
+      "status": "corrected",
+      "original_answer": "Reviewed bounds show a single linear map needs width nearly quadratic in the number of active features, sparse optimization needs roughly linear width, and a ReLU decoder can beat any linear decoder in a two-feature example. Apparent conflicts reflect different decoder, input-law and error choices.",
+      "reason": "The answer drops the paper's conditions: the quadratic bound is for uniform error with log factors, the linear rate needs restricted-isometry-type encoder conditions, and the ReLU advantage is shown only in the two-feature example."
+    },
+    {
+      "question": "Can superposition be defined on overlapping feature directions plus a recovery criterion, separating it from coordinate-dependent polysemanticity, and measured with a count of recoverable features per dimension?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which previously stated open problems about superposition and dictionary learning have been answered, partly answered or left open by later work?",
+      "status": "faithful"
+    }
+  ]
+}

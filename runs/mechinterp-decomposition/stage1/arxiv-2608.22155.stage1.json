@@ -1,0 +1,94 @@
+{
+  "paper_doi": "arXiv:2608.22155",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Prior work showed that adversarial training reduces superposition but gave no mechanistic account of why, leaving open how adversarial vulnerability relates to the number of features a model represents.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adversarial training reduce superposition in toy autoencoder models by making them represent fewer features than standard training, across moderate-to-high sparsity levels?",
+      "answer": "In toy models within the tested sparsity range, adversarial training lowered superposition and dropped more features than standard training. Dropped features usually had higher mean interference than retained ones; in some cases, retained features lay closer to −1.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy ReLU reconstruction models",
+        "100 features in 20 dimensions",
+        "sparsity 0.78–0.90",
+        "ℓ2 one-step attack"
+      ],
+      "evidence_anchor": "Sections 4.1–4.3, Figures 1–2",
+      "suggested_open_questions": [
+        "Why does adversarial training reduce superposition?",
+        "How does adversarial robustness relate to feature representation in neural networks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "When robust and non-robust features are assigned in advance in synthetic data, do adversarially trained toy models drop exactly the non-robust features?",
+      "answer": "On synthetic data with known robust and non-robust partitions, the adversarially trained model dropped exactly the non-robust set at every sparsity level tested, even where the standard model dropped none. This holds for one amplitude setting in a toy approximation of the taxonomy.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic data with 70 non-robust features out of 100",
+        "toy reconstruction models",
+        "sparsity 0.78–0.90",
+        "single amplitude ratio"
+      ],
+      "evidence_anchor": "Section 5.1–5.2, Figures 3–4",
+      "suggested_open_questions": [
+        "Do adversarially trained models discard non-robust features, and how are such features represented internally?",
+        "What are the origins of adversarial examples?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why do adversarially trained models preserve the interference geometry of their remaining features, keeping interference values largely intact?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Discussion"
+    },
+    {
+      "question": "Why does adversarial training preferentially align features in opposite directions, enabling antipodal superposition?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Discussion"
+    },
+    {
+      "question": "Does the dropping of non-robust features explain reduced superposition in real-world adversarially trained models, as examined with sparse autoencoders?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Discussion"
+    },
+    {
+      "question": "Does superposition reduction in adversarially trained real models translate into meaningfully improved interpretability?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Discussion"
+    },
+    {
+      "question": "Can the trade-off between robust and non-robust features be used to reduce polysemanticity in a controlled way without losing critical representations?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adversarial training reduce superposition in toy autoencoder models by making them represent fewer features than standard training, across moderate-to-high sparsity levels?",
+      "status": "corrected",
+      "original_answer": "In toy models, adversarially trained models showed lower superposition and representational power and dropped more features than standard ones at every sparsity level tested. Dropped features had higher mean interference than retained ones, which clustered near antipodal (−1) interference.",
+      "reason": "The paper says dropped features either had higher interference or, when both groups were negative, the adversarial model kept those nearest −1, so the answer overstates the interference finding as a general cluster result."
+    },
+    {
+      "question": "When robust and non-robust features are assigned in advance in synthetic data, do adversarially trained toy models drop exactly the non-robust features?",
+      "status": "faithful"
+    }
+  ]
+}

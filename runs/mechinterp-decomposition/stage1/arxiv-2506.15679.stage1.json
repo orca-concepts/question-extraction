@@ -1,0 +1,137 @@
+{
+  "paper_doi": "arXiv:2506.15679",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether densely activating SAE latents are training artifacts or reflect genuine dense signals in the language model residual stream.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are densely activating sparse autoencoder latents training artifacts, or do they reflect an intrinsic dense subspace of the language model residual stream?",
+      "answer": "Retraining SAEs after ablating the dense-latent subspace yields far fewer dense latents than controls, and longer training does not remove them. This indicates dense latents track an intrinsic residual-stream subspace; the ablation result also held on GPT-2 and LLaMA 3.2.",
+      "central": true,
+      "answer_type": "dispute",
+      "disputes": "Rajamanoharan et al. (2025) treat dense latents as an undesired training phenomenon and propose a frequency-based regularizer to suppress them.",
+      "scope": [
+        "Gemma 2 2B layer 25",
+        "two dictionary sizes",
+        "replicated on GPT-2 and LLaMA 3.2"
+      ],
+      "evidence_anchor": "Section 3.1, Figure 1a, Appendix A.2 and A.6",
+      "suggested_open_questions": [
+        "Are dense SAE latents artifacts or meaningful model features?",
+        "How should SAEs handle features that are inherently dense?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do dense sparse autoencoder latents form antipodal pairs in their encoder and decoder weights, and does allowing negative activations remove this?",
+      "answer": "Most dense latents, especially those above 0.3 density, pair with latents having nearly opposite encoder and decoder vectors, and this antipodality correlates with density. An SAE allowing negative activations eliminated these pairs in one comparison against a same-seed TopK SAE.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B",
+        "GPT-2",
+        "JumpReLU and TopK SAEs"
+      ],
+      "evidence_anchor": "Section 3.2, Figures 1b-c and 2, Appendix A.1",
+      "suggested_open_questions": [
+        "What geometric structure do SAE latents have, and how does the SAE architecture shape it?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What functional roles do dense SAE latents play in Gemma 2 2B, such as position tracking, context binding, entropy regulation, next-token letter promotion, part-of-speech, and principal-component reconstruction?",
+      "answer": "Dense latents include position-tracking, context-binding (steering helps for some mid-layer pairs), entropy-regulating nullspace, next-token initial-letter, and meaningful-word latents. First-PC latents fit none of these classes, and under half of dense latents are explained.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma Scope JumpReLU SAEs on Gemma 2 2B",
+        "residual stream"
+      ],
+      "evidence_anchor": "Sections 4.1-4.6, Figures 3-8, 21, Tables 1-2",
+      "suggested_open_questions": [
+        "What do dense SAE latents represent and compute in language models?",
+        "How does the model regulate output entropy through the residual stream?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do the number and subspace of dense SAE latents change across layers of Gemma 2 2B?",
+      "answer": "The dense-latent fraction is stable across middle layers and rises in the last two layers. Dense subspaces (density above 0.2) form early, middle and late layer clusters, shifting from structural toward output-oriented features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 2B residual stream SAEs",
+        "all layers"
+      ],
+      "evidence_anchor": "Section 4.7, Figure 9, Appendix A.3",
+      "suggested_open_questions": [
+        "How do dense features and representations evolve across layers of a language model?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can dense SAE latents that are noisy aggregations of sparse features be distinguished from latents representing true dense model features?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "What do the remaining, unexplained dense SAE latents (more than half) represent in language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Limitations"
+    },
+    {
+      "question": "Can feature-extraction methods be designed that find features that are not necessarily sparse, such as SAEs allocating capacity to dense subspaces?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6, Discussion"
+    },
+    {
+      "question": "What circuits involve the dense context-binding subspaces, and are globally monosemantic directions a valid assumption?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.2"
+    },
+    {
+      "question": "Do the findings on dense latents hold across more models, SAE architectures and sparsity levels?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are densely activating sparse autoencoder latents training artifacts, or do they reflect an intrinsic dense subspace of the language model residual stream?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do dense sparse autoencoder latents form antipodal pairs in their encoder and decoder weights, and does allowing negative activations remove this?",
+      "status": "corrected",
+      "original_answer": "Dense latents tend to pair with latents having nearly opposite encoder and decoder vectors, with antipodality strongly correlated with density, across JumpReLU and TopK SAEs, GPT-2 and Gemma. An SAE permitting negative activations eliminates the antipodal dense latents.",
+      "reason": "The paper reports this pattern for the majority of dense latents, strongest above 0.3 density, and the AbsoluteTopK result comes from a single same-seed comparison, not a general elimination."
+    },
+    {
+      "question": "What functional roles do dense SAE latents play in Gemma 2 2B, such as position tracking, context binding, entropy regulation, next-token letter promotion, part-of-speech, and principal-component reconstruction?",
+      "status": "corrected",
+      "original_answer": "Dense latents fall into several classes: position tracking, context-dependent concept binding (steering shifts completions), unembedding-nullspace latents regulating output entropy via RMSNorm, next-token initial-letter latents, meaningful-word latents, and one pair reconstructing the first principal component. Under half of dense latents are explained.",
+      "reason": "The answer lists first-PC reconstruction as a functional class, but the paper says PC-aligned latents are not interpretable and fall into none of its classes, and steering success is limited to some pairs."
+    },
+    {
+      "question": "How do the number and subspace of dense SAE latents change across layers of Gemma 2 2B?",
+      "status": "corrected",
+      "original_answer": "The dense-latent fraction is stable in middle layers and rises in the last two layers. Dense subspaces cluster into early, middle and late layer groups, shifting from structural to semantic to output-oriented features.",
+      "reason": "The subspace clustering was reported for latents above a 0.2 density threshold, and the answer omits this condition."
+    }
+  ]
+}

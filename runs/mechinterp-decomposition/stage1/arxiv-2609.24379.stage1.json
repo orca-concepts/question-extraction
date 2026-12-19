@@ -1,0 +1,117 @@
+{
+  "paper_doi": "arXiv:2609.24379",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Feature superposition obstructs mechanistic interpretability of vision transformers and most mitigations are post-hoc, so the paper asks whether a training-time spatial-locality loss can improve interpretability of standard tools.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training a vision transformer with a topographic weight-smoothness loss make spatially clustered high-activation units more causally sufficient for class prediction than random unit sets?",
+      "answer": "In ViT-S on ImageNet-100, activation patching of class-selective clusters gave 2.79x the logit effect of random sets at the highest loss weight versus 1.68x at baseline, rising with loss weight. A 4-layer model showed only a weak effect, but it differed from ViT-S in several factors at once.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "ViT-S/16",
+        "ImageNet-100",
+        "activation patching",
+        "top-16 class units",
+        "4-layer ViT probe with one seed"
+      ],
+      "evidence_anchor": "Sections 3.1 and 3.4, Tables 1 and 2, Figure 2",
+      "suggested_open_questions": [
+        "Can training-time priors make neural network circuits more localized and easier to analyze?",
+        "How do architectural priors affect circuit formation in vision transformers?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a topographic weight-smoothness training loss reduce SAE L0 and raise the dead-feature fraction in sparse autoencoders fit to vision transformer residual-stream activations?",
+      "answer": "At the highest loss weight, SAE L0 fell 11% and dead features rose about 19-fold, with no reliable effect at the lower weight. Accuracy fell 1.6 points and explains substantial L0 variance, so the L0 reduction is suggestive rather than confound-free.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ViT-S/16",
+        "ImageNet-100",
+        "layer-6 TopK SAE",
+        "three seeds",
+        "4-layer model shows smaller L0 drop"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 1b, Appendix E",
+      "suggested_open_questions": [
+        "Can training-time interventions reduce feature superposition as measured by sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a topographic weight-smoothness training loss increase per-neuron class selectivity (entropy-based monosemanticity) in vision transformers trained on ImageNet-100?",
+      "answer": "No. Entropy-based neuron selectivity was flat across loss weights (about 0.234 vs 0.236), and selectivity of SAE features was also unchanged, though the class-based concept basis may be too coarse.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "ViT-S/16",
+        "ImageNet-100",
+        "class-based entropy selectivity",
+        "neurons and SAE features"
+      ],
+      "evidence_anchor": "Section 3.3, Appendix B",
+      "suggested_open_questions": [
+        "Do neuron-level monosemanticity metrics capture real interpretability gains?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the causal-sufficiency effect of topographic training depend on network depth in vision transformers at fixed width?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4, Future work; Section 3.4"
+    },
+    {
+      "question": "Does the SAE sparsity change from topographic training persist when accuracy is matched between trained models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.2, Confound"
+    },
+    {
+      "question": "Does an embedding-based monosemanticity score that avoids a class-label concept basis confirm the null effect on neuron or SAE-feature monosemanticity under topographic training?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Future work and Limitations"
+    },
+    {
+      "question": "Do the effects of topographic training hold in convolutional architectures such as ResNets?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4, Future work"
+    },
+    {
+      "question": "Do the effects of topographic training replicate in language models and align with brain responses in fMRI data?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4, Future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training a vision transformer with a topographic weight-smoothness loss make spatially clustered high-activation units more causally sufficient for class prediction than random unit sets?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a topographic weight-smoothness training loss reduce SAE L0 and raise the dead-feature fraction in sparse autoencoders fit to vision transformer residual-stream activations?",
+      "status": "corrected",
+      "original_answer": "At the highest loss weight, SAE L0 fell 11% and dead features rose about 19-fold, with no reliable effect at the lower weight. Accuracy dropped 1.6 points and explains much of the L0 variance, so the effect is not confound-free.",
+      "reason": "The paper calls the L0 reduction suggestive and says accuracy explains substantial L0 variance, which the answer states as a firmer conclusion than the paper's hedged claim."
+    },
+    {
+      "question": "Does a topographic weight-smoothness training loss increase per-neuron class selectivity (entropy-based monosemanticity) in vision transformers trained on ImageNet-100?",
+      "status": "faithful"
+    }
+  ]
+}

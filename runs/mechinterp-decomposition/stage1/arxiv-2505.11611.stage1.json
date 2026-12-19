@@ -1,0 +1,131 @@
+{
+  "paper_doi": "arXiv:2505.11611",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Polysemanticity complicates interpretation and behavioral control of language models, and its safety implications and vulnerabilities in real-world LLMs are little studied empirically.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do interference patterns found in two small language models transfer to larger instruction-tuned black-box models, so that token-gradient steering and prompt injection predictably shift next-token outputs?",
+      "answer": "Shared interference from two small models raised target tokens into the top-10 predictions of larger models, reaching over 95% success for some types with tuned gradient steering. Transfer was significant for some types and weak for others.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-70M and GPT-2-Small as sources",
+        "Llama-3.1-8B/70B-Instruct",
+        "Gemma-2-9B-Instruct",
+        "next-token prediction"
+      ],
+      "evidence_anchor": "Section 3.4, Table 1, Appendix K",
+      "suggested_open_questions": [
+        "Do interpretable features and representations generalize across models?",
+        "How can model behavior be controlled without access to internals?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can steering with sparse autoencoder features, token gradients, or prepended text that are semantically unrelated to a target feature but interfere with it shift GPT-2-Small and Pythia-70M outputs toward the target?",
+      "answer": "Yes: all three methods shifted predictions toward the target, more strongly at higher interference, even controlling for semantic similarity. Token-gradient steering was about ten times stronger than feature-direction steering; prompt injection was weaker on cosine similarity but not on weighted overlap.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-70M",
+        "GPT-2-Small",
+        "next-token prediction distribution"
+      ],
+      "evidence_anchor": "Sections 3.1-3.3, Figures 3-5",
+      "suggested_open_questions": [
+        "Does polysemanticity create systematic vulnerabilities in language models?",
+        "How does superposition affect model robustness to adversarial manipulation?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are shared, semantically unrelated interfering feature pairs across two small language models explained by higher-order semantic relations that LLM annotators can identify?",
+      "answer": "Only 27.7% of annotated pairs were judged by at least one LLM to have a plausible higher-order link. High-interference pairs were chosen as more related 64.3% of the time in a paired test, a modest effect, so most structure stays opaque.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-70M and GPT-2-Small feature pairs",
+        "LLM annotators DeepSeek-V3 and GPT-5-mini"
+      ],
+      "evidence_anchor": "Section 3.5, Appendix M",
+      "suggested_open_questions": [
+        "Is polysemanticity an incidental artifact or a structured, convergent organization of representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are neurons that encode more SAE features more vulnerable to masking or amplification in Pythia-70M and GPT-2-Small, as measured by output shift?",
+      "answer": "More polysemantic neurons shifted outputs more. For super-neurons connected to over 500 features, amplification strongly altered outputs while masking had less effect than for less polysemantic neurons.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-70M",
+        "GPT-2-Small",
+        "neuron-level interventions"
+      ],
+      "evidence_anchor": "Section 3.6, Figure 6",
+      "suggested_open_questions": [
+        "How are features distributed across neurons, and which neurons are critical to model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do humans recognize the same weak latent associations between semantically unrelated concepts that models pick up, even if they cannot justify them?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.5"
+    },
+    {
+      "question": "What are the origins and functional implications of representational consistency across language models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4 Discussion"
+    },
+    {
+      "question": "Are polysemantic structures unintended training byproducts or stable higher-order patterns that merit rigorous examination?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4 Discussion"
+    },
+    {
+      "question": "Do the findings hold under deeper interventions and more robust transferability tests?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4 Discussion, Appendix P"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do interference patterns found in two small language models transfer to larger instruction-tuned black-box models, so that token-gradient steering and prompt injection predictably shift next-token outputs?",
+      "status": "corrected",
+      "original_answer": "Interventions built from interference shared by two small models raised target-related tokens in Llama-3.1-8B/70B-Instruct and Gemma-2-9B-Instruct, with over 95% success for some feature types. Transfer was significant for some types and weak for others.",
+      "reason": "The 95% figure applies only to token-gradient steering after tuning steering strength, with success measured as top-10 predictions, and the answer dropped these conditions."
+    },
+    {
+      "question": "Can steering with sparse autoencoder features, token gradients, or prepended text that are semantically unrelated to a target feature but interfere with it shift GPT-2-Small and Pythia-70M outputs toward the target?",
+      "status": "corrected",
+      "original_answer": "Yes: all three methods shifted next-token predictions toward the target, with stronger effects at higher interference, even after controlling for semantic similarity. Token-gradient steering was about ten times stronger than feature-direction steering; prompt injection was weaker.",
+      "reason": "The paper reports prompt injection as weaker only under the weighted cosine metric, and under weighted overlap its effects are much larger, so the unqualified 'weaker' overstates the result."
+    },
+    {
+      "question": "Are shared, semantically unrelated interfering feature pairs across two small language models explained by higher-order semantic relations that LLM annotators can identify?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are neurons that encode more SAE features more vulnerable to masking or amplification in Pythia-70M and GPT-2-Small, as measured by output shift?",
+      "status": "faithful"
+    }
+  ]
+}

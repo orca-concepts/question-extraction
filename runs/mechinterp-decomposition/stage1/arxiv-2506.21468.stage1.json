@@ -1,0 +1,120 @@
+{
+  "paper_doi": "arXiv:2506.21468",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Post-hoc sparse autoencoders are unreliable for interpretation because feature absence may reflect SAE failure rather than the model, and features are unstable across seeds and checkpoints, so the authors build interpretability into the language model itself.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a transformer language model with TopK activation in most layers be pretrained with language modeling and zero-shot task performance comparable to a dense model of the same size?",
+      "answer": "TopK models raised validation perplexity modestly (11.76 to 14.96 at width 1024, 24 layers), with mixed zero-shot results: some tasks on par or better, but ARC-Easy and HellaSwag dropped noticeably. Wider models narrowed the perplexity gap.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-style decoder models",
+        "hidden size 1024 and 2048, 8-24 layers",
+        "20B tokens of FineWeb-Edu",
+        "k=64"
+      ],
+      "evidence_anchor": "Section 2.3, Table 1; Section 2.1 (annealing)",
+      "suggested_open_questions": [
+        "Can interpretability be built into language model architectures without sacrificing performance?",
+        "How can sparse, interpretable representations be obtained without post-hoc training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual neurons in TopK-activated language layers show greater token and semantic selectivity than neurons in dense baseline models of the same size?",
+      "answer": "In 24-layer models, TopK layers had markedly lower token entropy (about 6-7 vs 8-9.5) and lower semantic entropy (3.0-3.7 vs 4.3-4.4) than the baseline, with some neurons responding to narrow, semantically coherent token sets.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "24-layer models, hidden size 1024 and 2048",
+        "TopK k=64",
+        "pretrained on FineWeb-Edu"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 3",
+      "suggested_open_questions": [
+        "How can neurons in language models be made more interpretable and monosemantic?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can amplifying a single neuron in a TopK language model steer generated text toward the concept that neuron is associated with?",
+      "answer": "Adding a constant offset to one low-semantic-entropy neuron shifted story completions toward concepts such as work, numbers, history and science, in a qualitative demonstration with a single prompt and manually assigned neuron labels.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "TopK LM, 24 layers",
+        "prompt 'Once upon a time'",
+        "hand-selected neurons"
+      ],
+      "evidence_anchor": "Section 4, Table 2",
+      "suggested_open_questions": [
+        "Can model behavior be controlled through interventions on interpretable units?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the formation of concept-specialized neurons be tracked across training checkpoints and layers by following a fixed hidden dimension in a TopK language model?",
+      "answer": "The lower range of neuron token and semantic entropy in TopK layers decreased over training, and one 'work' neuron was first confined to lower layers, then spread to nearly all layers. This is one example case, not a systematic analysis.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "24-layer TopK LM",
+        "single neuron case study"
+      ],
+      "evidence_anchor": "Section 5, Figures 4 and 5",
+      "suggested_open_questions": [
+        "How do features and concepts emerge during training of language models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can interpretable labels for neurons in a sparsely activated language model be assigned automatically rather than manually?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4"
+    },
+    {
+      "question": "Do more sophisticated sparsity annealing schedules than linear decay improve training of TopK-activated language models?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 2.1, annealed TopK smoothing"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a transformer language model with TopK activation in most layers be pretrained with language modeling and zero-shot task performance comparable to a dense model of the same size?",
+      "status": "corrected",
+      "original_answer": "TopK models raised perplexity modestly (e.g., 11.76 to 14.96 validation at 1024 width, 24 layers) with mixed zero-shot results: some tasks on par or better, but ARC-Easy and HellaSwag fell noticeably. Wider models narrowed the gap, and annealing sparsity during training helped convergence.",
+      "reason": "The answer says wider models narrowed the gap in general, but the paper's narrowing applies to perplexity; the 2048-width ARC-Easy and HellaSwag accuracy gaps remain large in Table 1."
+    },
+    {
+      "question": "Do individual neurons in TopK-activated language layers show greater token and semantic selectivity than neurons in dense baseline models of the same size?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can amplifying a single neuron in a TopK language model steer generated text toward the concept that neuron is associated with?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the formation of concept-specialized neurons be tracked across training checkpoints and layers by following a fixed hidden dimension in a TopK language model?",
+      "status": "corrected",
+      "original_answer": "Neuron entropy in TopK layers decreased over training, and one neuron selective for 'work' was first confined to lower layers, then spread to nearly all layers. This is one example case, not a systematic analysis.",
+      "reason": "The paper reports a decrease in the lower range of entropy in TopK layers, not in neuron entropy overall, so the answer drops that qualifier."
+    }
+  ]
+}

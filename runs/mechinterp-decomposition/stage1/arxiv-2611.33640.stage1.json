@@ -1,0 +1,108 @@
+{
+  "paper_doi": "arXiv:2611.33640",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing sparse feature objectives do not explicitly train the sparse code at one layer to predict the next layer's sparse code, which makes it hard to trace how features are transformed or preserved across layers.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training each layer's sparse features to predict the next layer's sparse features, via backward sequential training, yield stronger adjacent-layer feature correspondence than other sparse-feature methods in language models?",
+      "answer": "Across eight language models, the method had the highest top-5 coupling concentration and lowest column-wise effective rank, significantly better than all seven baselines. A dense-objective control and a shared-encoder baseline stayed far below. These metrics partly overlap with the training objective.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "eight LLMs (GPT-2, Pythia, Gemma-2-2B, Llama-3.2-1B)",
+        "OpenWebText training",
+        "five seeds"
+      ],
+      "evidence_anchor": "Section 4.1, Table 1, Appendices B and G",
+      "suggested_open_questions": [
+        "How can features be tracked across layers in language models?",
+        "How can sparse features learned at different layers be linked into consistent circuits?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does steering sentiment and truthfulness through sparse features trained with next-layer sparse prediction work better than other sparse-feature methods at a matched output-distribution shift?",
+      "answer": "At a matched output-KL budget, the method gave the largest steering gains in 15 of 16 model-task settings, significantly better than every baseline in 12. The exception was sentiment on Pythia-160M, where e2e-SAE was slightly stronger. Tested only on sentiment and truthfulness.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "sentiment (SST-2) and truthfulness (TruthfulQA)",
+        "eight LLMs",
+        "matched output-KL budget"
+      ],
+      "evidence_anchor": "Section 4.2, Table 2",
+      "suggested_open_questions": [
+        "How can sparse features be used to steer model behavior effectively?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse features trained with next-layer sparse prediction preserve model output distributions and concentrate causal importance in high-activation features better than other sparse-feature methods?",
+      "answer": "Averaged over eight models, the method had lower output KL (0.048 vs 0.052) and higher causal importance (0.216 vs 0.185) than e2e-SAE, the closest baseline. e2e-SAE was better on two model-metric pairs; other baselines were weaker.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "eight LLMs",
+        "OpenWebText 10K-token evaluation",
+        "ablation of top-active features"
+      ],
+      "evidence_anchor": "Section 4.3, Table 3, Appendix G",
+      "suggested_open_questions": [
+        "How faithfully do sparse features preserve model computation?",
+        "Do high-activation sparse features carry causally important information?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can dynamic-sparsity objectives, such as adaptive per-layer feature budgets, be adapted to sparse-code prediction across layers?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does the smallest model have too little capacity for adjacent-layer sparse-code prediction, explaining why e2e-SAE does better on Pythia-160M?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.2"
+    },
+    {
+      "question": "Do human judgments or complete causal traces confirm that cross-layer sparse feature correspondences are interpretable?",
+      "kind": "future_work",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does sparse-feature steering remain robust under adversarial prompts, long-form generation, distribution shift, or other languages and attributes?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training each layer's sparse features to predict the next layer's sparse features, via backward sequential training, yield stronger adjacent-layer feature correspondence than other sparse-feature methods in language models?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does steering sentiment and truthfulness through sparse features trained with next-layer sparse prediction work better than other sparse-feature methods at a matched output-distribution shift?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse features trained with next-layer sparse prediction preserve model output distributions and concentrate causal importance in high-activation features better than other sparse-feature methods?",
+      "status": "corrected",
+      "original_answer": "Averaged over eight models, the method had lower output KL (0.048 vs 0.052) and higher ablation-based causal importance (0.216 vs 0.185) than e2e-SAE. e2e-SAE was better on two model-metric pairs.",
+      "reason": "The answer compares only to e2e-SAE, but the question asks about other sparse-feature methods, and the paper says reconstruction-only baselines are weaker on both measures."
+    }
+  ]
+}

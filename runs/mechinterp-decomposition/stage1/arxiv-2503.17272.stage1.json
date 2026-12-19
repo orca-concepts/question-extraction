@@ -1,0 +1,139 @@
+{
+  "paper_doi": "arXiv:2503.17272",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "End-to-end sparse autoencoder training improves reconstruction fidelity but is too computationally expensive for widespread adoption, so a cheaper way to reach the same cross-entropy gains is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a short KL divergence plus MSE fine-tuning at the end of MSE-based SAE training match full end-to-end SAE training on cross-entropy loss increase at lower compute?",
+      "answer": "Fine-tuning on the final 25M tokens reduced the cross-entropy loss gap by 20–50% and matched or exceeded full end-to-end training at most sparsity levels (Gemma-2-2B, Pythia-160M), at about half the wall-clock time. It was worse at the highest sparsity tested (K=20).",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Pythia-160M",
+        "ReLU and TopK SAEs",
+        "25M-token fine-tune"
+      ],
+      "evidence_anchor": "Section 4.1, Figures 1-2",
+      "suggested_open_questions": [
+        "How can SAEs be trained efficiently while minimizing reconstruction-induced loss in the model?",
+        "How can SAE training objectives be better aligned with downstream faithfulness of reconstructions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the cross-entropy gains from KL fine-tuning, LoRA adapters and linear adapters on MSE-trained SAEs additive, or do they reflect a shared correctable error?",
+      "answer": "Each method alone reduced cross-entropy loss, but combining them gave minimal extra gain, suggesting a shared, easily correctable error. Post-SAE linear or MLP adapters captured about 60% of the fine-tuning gain, and KL fine-tuning slightly beat full-model LoRA adapters for TopK SAEs.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "65K-width SAEs"
+      ],
+      "evidence_anchor": "Section 4.1, Figure 3, Appendices C-D",
+      "suggested_open_questions": [
+        "What error sources in MSE-trained SAEs cause the cross-entropy loss gap?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can hyperparameters and sparsity penalties be transferred from MSE-only SAE training to a KL+MSE phase by dynamically scaling the KL term to the MSE loss?",
+      "answer": "Rescaling the KL term each batch by the ratio of MSE to KL loss removed the need to tune a separate balancing hyperparameter, with no observed degradation in final loss. A simple dynamic sparsity penalty adjustment kept L0 consistent for ReLU SAEs.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ReLU and TopK SAEs",
+        "Gemma-2-2B",
+        "Pythia-160M"
+      ],
+      "evidence_anchor": "Section 3.2, Appendices B and E",
+      "suggested_open_questions": [
+        "How can multi-term SAE training losses be balanced robustly across models and layers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does KL+MSE fine-tuning of pretrained SAEs improve supervised downstream interpretability metrics on SAEBench for ReLU and TopK SAEs?",
+      "answer": "Results were mixed and depended on architecture and metric. ReLU SAEs improved notably on sparse probing and RAVEL but declined on spurious correlation removal; TopK SAEs changed less consistently. End-to-end SAEs scored lower on several metrics despite similar cross-entropy.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B",
+        "16K and 65K width SAEs",
+        "15M-token fine-tune"
+      ],
+      "evidence_anchor": "Section 4.2, Figure 4, Appendix G",
+      "suggested_open_questions": [
+        "Does better reconstruction fidelity translate into more useful or interpretable SAE features?",
+        "How should SAE quality be evaluated for downstream interpretability tasks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a larger batch size mitigate the degraded spurious correlation removal and targeted probe perturbation scores seen in end-to-end SAE training without activation shuffling?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.2"
+    },
+    {
+      "question": "Do end-to-end trained SAEs learn representations more faithful to a model's internal computation even though they score lower on current automated interpretability metrics?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does lower reconstruction error from KL fine-tuning improve the fidelity of circuit analysis or replacement models built from SAEs?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Why do ReLU and TopK SAEs respond differently to KL fine-tuning on supervised interpretability metrics?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Would additional training data or learning rate tuning fix the incomplete convergence of KL fine-tuning at high sparsity?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4.1"
+    },
+    {
+      "question": "Future research should clarify the relationship between SAE training objectives and interpretability outcomes.",
+      "kind": "vague",
+      "evidence_anchor": "Section 7"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a short KL divergence plus MSE fine-tuning at the end of MSE-based SAE training match full end-to-end SAE training on cross-entropy loss increase at lower compute?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are the cross-entropy gains from KL fine-tuning, LoRA adapters and linear adapters on MSE-trained SAEs additive, or do they reflect a shared correctable error?",
+      "status": "corrected",
+      "original_answer": "Each method alone reduced cross-entropy loss, but combining them gave minimal extra gain, and low-rank adapters captured about 60% of fine-tuning's benefit. This suggests a common, easily correctable error in MSE-trained SAEs. KL fine-tuning beat LoRA adapters on the language model.",
+      "reason": "The 60% figure refers to post-SAE linear or MLP adapters, not LoRA, and the LoRA comparison held only under the TopK conditions where the sparsity concern does not apply."
+    },
+    {
+      "question": "Can hyperparameters and sparsity penalties be transferred from MSE-only SAE training to a KL+MSE phase by dynamically scaling the KL term to the MSE loss?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does KL+MSE fine-tuning of pretrained SAEs improve supervised downstream interpretability metrics on SAEBench for ReLU and TopK SAEs?",
+      "status": "faithful"
+    }
+  ]
+}

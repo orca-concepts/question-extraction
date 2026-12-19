@@ -1,0 +1,147 @@
+{
+  "paper_doi": "arXiv:2610.30474",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "SAE evaluation metrics are ad hoc because no explicit objective says what the learned feature set should be for, and uniform aggregation of per-feature metrics hides failures among the features that dominate model computation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Are the most dominant features of sparse autoencoders trained on language model activations less monosemantic than less dominant features?",
+      "answer": "Yes, on average: top-quartile features had lower per-SAE mean perfect-ranking accuracy (61.8% vs 64.1%), significant overall. However, only 65.2% of individual SAEs showed the deficit, and it was not significant for Gated or JumpReLU SAEs.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "600+ SAEs, 7 families",
+        "GPT-2 Small, Pythia and other public LLM SAEs",
+        "LLM-judged auto-interpretability",
+        "synthetic SAEs with known concepts"
+      ],
+      "evidence_anchor": "Section 4.1; Table 2; Figure 3; Appendices J.3, J.4, J.6, J.7, J.10",
+      "suggested_open_questions": [
+        "Do SAE features faithfully capture the most computationally important structure in model representations?",
+        "How should the quality of SAE features be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the most dominant features in sparse autoencoders more redundant, in terms of decoder direction similarity, than less dominant features?",
+      "answer": "Yes. Top-dominance-quartile features had a median 1.64× redundancy enrichment at decoder cosine 0.7, above the null in 71.5% of SAEs. Redundant top-quartile pairs had less similar encoders, and one case study showed similar downstream writes.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "600+ SAEs across architectures",
+        "decoder cosine thresholds 0.6–0.9",
+        "case study on a TopK SAE trained on Pythia-160M"
+      ],
+      "evidence_anchor": "Section 4.2; Figure 4; Appendices F.4, J.9, J.11",
+      "suggested_open_questions": [
+        "Do SAEs learn duplicated features that distort attribution and circuit analysis?",
+        "What failure modes do SAE training objectives allow?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the objective of an SAE feature set be formalized as forming an atomic interpretable unit basis, from which a necessary set of evaluation criteria follows?",
+      "answer": "The paper argues that attribution needs concepts to map injectively to units. From this it derives five necessary criteria: non-redundancy, completeness, monosemanticity, no dead units and per-input sparsity. These are necessary but not sufficient for causal use.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "dictionary-based decompositions of LLM activations"
+      ],
+      "evidence_anchor": "Sections 2 and 3; Table 1",
+      "suggested_open_questions": [
+        "What objective should SAE evaluation metrics collectively serve?",
+        "How should SAE quality be evaluated beyond monosemanticity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can feature monosemanticity be evaluated more reliably by sampling features across dominance levels and validating explanations with activation-balanced contrastive ranking?",
+      "answer": "On 80 synthetic features, in tests of high-versus-middle activation reversals that preserve binary firing, this approach ranked the correct explanation higher for all 80, versus 67 for discretized magnitude and at most 22 for binary-style scoring.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "LLM-based auto-interpretability",
+        "80 synthetic features in the controlled test"
+      ],
+      "evidence_anchor": "Section 3.2; Appendix J.1",
+      "suggested_open_questions": [
+        "How can feature interpretability be measured reliably at scale?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is higher sparsity (lower L0) in sparse autoencoders associated with higher concentration of activation in a few dominant features?",
+      "answer": "Yes, as a correlation. Higher sparsity correlated with higher dominance across all evaluated SAE families; in GPT-2 Small SAEs, 17 of 18 width-architecture combinations showed a positive correlation. Causal explanation was left open.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "evaluated SAE families",
+        "GPT-2 Small SAEs for the detailed breakdown"
+      ],
+      "evidence_anchor": "Section 3.1; Figure 2; Appendix G",
+      "suggested_open_questions": [
+        "How does the sparsity constraint shape the features SAEs learn?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does increasing sparsity constraints in SAE training decompose features into finer-grained atomic units, or mainly reduce sparsity loss by suppressing non-dominant features and concentrating computation in fewer dominant ones?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.1"
+    },
+    {
+      "question": "Can new SAE training objectives or architectures reduce polysemanticity and redundancy among high-dominance features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5; abstract"
+    },
+    {
+      "question": "Do SAE features satisfying the necessary criteria for an atomic interpretable unit basis also support causal use, given how downstream layers recruit them under a given context, intervention and outcome?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Are the most dominant features of sparse autoencoders trained on language model activations less monosemantic than less dominant features?",
+      "status": "corrected",
+      "original_answer": "Yes, on average. In over 600 SAEs, the top dominance quartile had lower perfect-ranking accuracy (61.8% vs 64.1%), significant overall and in 5 of 7 architectures. The deficit persisted across robustness checks and on synthetic SAEs with known concepts.",
+      "reason": "The answer omits that the deficit appears in only 65.2% of individual SAEs and is not significant for Gated or JumpReLU, which the paper states as a qualification."
+    },
+    {
+      "question": "Are the most dominant features in sparse autoencoders more redundant, in terms of decoder direction similarity, than less dominant features?",
+      "status": "corrected",
+      "original_answer": "Yes. Top-dominance-quartile features had a median 1.64× enrichment in redundant decoder pairs (cosine threshold 0.7), with 71.5% of SAEs above the null. Redundant pairs often had dissimilar encoders, and a case study showed functionally similar writes (feature sharding).",
+      "reason": "The answer says redundant pairs 'often' had dissimilar encoders, which the paper does not quantify, and presents the sharding case as a general showing rather than a single example."
+    },
+    {
+      "question": "Can the objective of an SAE feature set be formalized as forming an atomic interpretable unit basis, from which a necessary set of evaluation criteria follows?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can feature monosemanticity be evaluated more reliably by sampling features across dominance levels and validating explanations with activation-balanced contrastive ranking?",
+      "status": "corrected",
+      "original_answer": "In a controlled test of reversed explanations on 80 synthetic features, this approach ranked the correct explanation higher for all 80, versus 67 for discretized magnitude prediction and at most 22 for binary-style scoring.",
+      "reason": "The answer drops the paper's condition that the test used high-versus-middle activation reversals preserving binary firing support."
+    },
+    {
+      "question": "Is higher sparsity (lower L0) in sparse autoencoders associated with higher concentration of activation in a few dominant features?",
+      "status": "faithful"
+    }
+  ]
+}

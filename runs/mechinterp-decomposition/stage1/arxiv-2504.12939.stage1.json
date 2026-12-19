@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2504.12939",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Polysemantic channels that encode distinct concepts make CNN components hard to interpret, which impedes mechanistic interpretability and tools such as feature visualization.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a polysemantic channel in a pretrained CNN be split into separate channels that each respond to one concept, by restructuring weights without changing the network's output?",
+      "answer": "On the penultimate layer of an ImageNet ResNet-50, the weight-restructuring algorithm yields channels that mimic the original activation for one class and are near-inactive for the other, with a near-zero residual channel. Evidence is a case study plus aggregate activation ratios.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "ResNet-50",
+        "ImageNet",
+        "penultimate layer",
+        "two-concept channels"
+      ],
+      "evidence_anchor": "Sec. 3.2; Sec. 4 qualitative and quantitative analysis, Fig. 3, Table 1",
+      "suggested_open_questions": [
+        "How can polysemantic neurons or channels be disentangled into monosemantic units?",
+        "How can network components be made more interpretable for mechanistic analysis?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can channels that encode different concepts for different classes be identified in a CNN by comparing the previous layer's relevance patterns between classes?",
+      "answer": "Channels relevant to multiple classes are flagged as polysemantic when the cosine similarity of their average relevance vectors in the preceding layer falls below a threshold. This flagged an example channel (digital clock versus cauliflower) in a ResNet-50.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ResNet-50",
+        "ImageNet",
+        "penultimate layer",
+        "class-label-based definition"
+      ],
+      "evidence_anchor": "Sec. 3.1; Sec. 4 qualitative analysis",
+      "suggested_open_questions": [
+        "How can polysemantic channels in neural networks be detected?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does disentangling a polysemantic CNN channel make feature visualization by optimization show individual concepts more clearly?",
+      "answer": "For one ResNet-50 channel, optimized visualizations of the disentangled channels show the digital clock and cauliflower concepts more isolated than the original, though faint cauliflower patterns remain in one. The evidence is a single qualitative example.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ResNet-50",
+        "single example channel",
+        "MACO feature visualization"
+      ],
+      "evidence_anchor": "Fig. 1; Sec. 4 qualitative analysis",
+      "suggested_open_questions": [
+        "How does polysemanticity affect the reliability of feature visualizations?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can disentanglement of polysemantic channels be extended to more than two concepts per channel, for example by recursive application?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 Conclusion & Limitations"
+    },
+    {
+      "question": "How do the hyperparameters of channel disentanglement affect results, and can they be set automatically?",
+      "kind": "implementation",
+      "evidence_anchor": "Sec. 5 Conclusion & Limitations"
+    },
+    {
+      "question": "Does class-label-based disentanglement of polysemantic channels work better in later layers with more semantically meaningful concepts?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5 Conclusion & Limitations"
+    },
+    {
+      "question": "Can other forms of polysemanticity, beyond those distinguished by class-dependent preceding-layer relevance, be disentangled?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5 Conclusion & Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a polysemantic channel in a pretrained CNN be split into separate channels that each respond to one concept, by restructuring weights without changing the network's output?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can channels that encode different concepts for different classes be identified in a CNN by comparing the previous layer's relevance patterns between classes?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does disentangling a polysemantic CNN channel make feature visualization by optimization show individual concepts more clearly?",
+      "status": "faithful"
+    }
+  ]
+}

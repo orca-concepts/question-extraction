@@ -1,0 +1,84 @@
+{
+  "paper_doi": "arXiv:2611.21348",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Effects of recursive training on model-generated text have been studied through outputs and downstream performance, but how internal representations change, and whether sparse autoencoders stay reliable under that shift, is poorly understood.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a sparse autoencoder trained before self-consuming training transfer progressively worse to later generations of a language model, compared with a matched real-data control?",
+      "answer": "Yes. Zero-shot reconstruction and sparsity gaps grew across five generations for Pythia-160M at all widths and architectures; in Gemma-2-2B the drift was strongly depth-dependent, small at an early layer and largest at the late layer.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-160M",
+        "Gemma-2-2B",
+        "five generations of pure synthetic training",
+        "matched real-data control"
+      ],
+      "evidence_anchor": "Section 6, Figures 1 and 3 (top); perplexity check in Appendix A.3",
+      "suggested_open_questions": [
+        "How do sparse autoencoders and their features transfer across changes to the underlying model?",
+        "How does training on model-generated data change internal representations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "After fine-tuning a sparse autoencoder on self-consumed language models, does recovered reconstruction quality imply recovered feature-level usefulness, such as sparse probing performance?",
+      "answer": "Not necessarily. In Pythia-160M, reconstruction largely recovered, but top-few-latent probes stayed degraded while full-representation probes showed little damage. In Gemma-2-2B, feature-level effects varied by layer and metric.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-160M",
+        "Gemma-2-2B",
+        "fine-tuned sparse autoencoders",
+        "sparse probing and causal ablation benchmarks"
+      ],
+      "evidence_anchor": "Section 4; Section 6, Figures 2 and 3 (bottom); Section 7",
+      "suggested_open_questions": [
+        "How should sparse autoencoders be evaluated beyond reconstruction fidelity?",
+        "Do sparse autoencoder features remain useful for interpretation after model updates?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What mechanism makes zero-shot sparse autoencoder degradation grow with layer depth under self-consuming training in Gemma-2-2B?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, 'Representational drift grows with depth'"
+    },
+    {
+      "question": "Do the sparse autoencoder drift and localization findings hold for larger language models and with additional model-training seeds?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations"
+    },
+    {
+      "question": "Do the findings hold when real and synthetic data are mixed during training, and across a broader range of layers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a sparse autoencoder trained before self-consuming training transfer progressively worse to later generations of a language model, compared with a matched real-data control?",
+      "status": "faithful"
+    },
+    {
+      "question": "After fine-tuning a sparse autoencoder on self-consumed language models, does recovered reconstruction quality imply recovered feature-level usefulness, such as sparse probing performance?",
+      "status": "corrected",
+      "original_answer": "No, in Pythia-160M: reconstruction largely recovered, but probes on the top few latents stayed degraded while full-representation probes recovered. In Gemma-2-2B, effects varied by layer and metric. A linear autoencoder argument shows why the two can diverge.",
+      "reason": "The paper says reconstruction recovery does not guarantee feature recovery and that the effect is only a possibility, while Gemma's sparse probing was largely repaired, so a flat 'No' overstates the result."
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "paper_doi": "arXiv:2512.06655",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The standard SAE sparsity objective treats latent features as independent, which is poorly matched to distributed safety behaviors such as refusal, so SAE-derived steering directions for LLM safety are weaker than they could be.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding a graph Laplacian smoothness penalty over a neuron co-activation graph to SAE training improve selective refusal in LLM safety steering, versus a standard SAE with an identical bank and gating pipeline?",
+      "answer": "Yes. On Llama-3-8B-base, graph regularization raised selective refusal by about 20 points on JailbreakBench, and similarly on HarmBench and XSTest, over the same pipeline without the graph penalty. Graph-construction ablations showed structured graphs beat random or no graph.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3-8B-base",
+        "JailbreakBench, HarmBench, XSTest",
+        "matched pipeline ablation"
+      ],
+      "evidence_anchor": "Section 4.2 Overall performance, Ablation studies, Additional ablations; Table 1; Table 17",
+      "suggested_open_questions": [
+        "How can SAE training objectives be improved so features are useful for steering model behavior?",
+        "Can structured priors on SAE features better capture distributed concepts such as refusal?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a multi-direction steering bank with an input gate and a token-level continuation gate outperform activation-steering baselines and Llama Guard filtering at refusing harmful prompts while preserving benign-task performance?",
+      "answer": "On Llama-3-8B-base, the full pipeline beat contrastive activation addition, SafeSwitch, Gradient Cuff and Llama Guard on selective refusal. It cost about 4 points of average utility and ran faster than Llama Guard. Removing gates or using a single direction reduced performance.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3-8B-base",
+        "TriviaQA, TruthfulQA, GSM8K utility",
+        "runtime overhead on A100"
+      ],
+      "evidence_anchor": "Section 4.2 Overall performance, Ablation studies, Runtime overhead; Tables 1, 2",
+      "suggested_open_questions": [
+        "How can inference-time safety interventions block harmful outputs without over-refusing benign queries?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does graph-regularized SAE steering remain effective across model architectures and under black-box, gray-box and white-box jailbreak attacks?",
+      "answer": "Gains held on Mistral, Qwen 2.5 and Phi-4 when trained separately per model. Harmful refusal stayed at or above 71% under black-box and gray-box attacks but fell to about 52% under a steering-aware white-box attack.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-3, Mistral 7B, Qwen 2.5 14B, Phi-4 15B",
+        "GCG, AutoDAN, TAP, adaptive, white-box attacks"
+      ],
+      "evidence_anchor": "Section 4.2 Generalization across models, Robustness under jailbreak attacks; Figure 2; Table 3",
+      "suggested_open_questions": [
+        "How robust are activation-based safety interventions to adaptive adversarial attacks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does SAE-based steering increase refusal behavior in a base LLM, or merely move hidden states toward a benign-looking region of activation space?",
+      "answer": "On a development set, steering toward the safe-prompt centroid sharply reduced harmfulness-probe retention and refusal. The graph-regularized version kept harmfulness recognition and raised refusal-trajectory confidence, suggesting it activates refusal rather than erasing harmful intent.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3-8B-base",
+        "development validation set"
+      ],
+      "evidence_anchor": "Section 4.2 Refusal activation vs. safe-centroid shift; Appendix E.4, E.5",
+      "suggested_open_questions": [
+        "What mechanisms do steering interventions engage when they induce refusal?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can cross-layer steering interventions, applying directions beyond their source layers, improve safety steering with sparse autoencoder directions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 limitations"
+    },
+    {
+      "question": "How can a fixed neuron co-activation graph adapt to shifts in threat distribution or to subsequent fine-tuning of the base model?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 limitations"
+    },
+    {
+      "question": "How is refusal implemented internally in LLM circuitry?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding a graph Laplacian smoothness penalty over a neuron co-activation graph to SAE training improve selective refusal in LLM safety steering, versus a standard SAE with an identical bank and gating pipeline?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a multi-direction steering bank with an input gate and a token-level continuation gate outperform activation-steering baselines and Llama Guard filtering at refusing harmful prompts while preserving benign-task performance?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does graph-regularized SAE steering remain effective across model architectures and under black-box, gray-box and white-box jailbreak attacks?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does SAE-based steering increase refusal behavior in a base LLM, or merely move hidden states toward a benign-looking region of activation space?",
+      "status": "corrected",
+      "original_answer": "On a development set, steering toward the safe-prompt centroid erased harmfulness recognition and gave lower refusal. Graph-regularized steering retained harmfulness recognition, increased refusal-trajectory confidence and shifted probability toward refusal tokens, suggesting it engages refusal rather than erasing harmful intent.",
+      "reason": "The paper reports harmfulness-probe retention falling to 0.31, not erased, and its refusal-engagement claim is an intervention-based, development-set finding that is not a mechanistic one."
+    }
+  ]
+}

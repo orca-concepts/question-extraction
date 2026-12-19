@@ -1,0 +1,122 @@
+{
+  "paper_doi": "arXiv:2505.11836",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Research on sparse autoencoders for mechanistic interpretability is largely empirical and recent doubts have been raised about their utility, so the paper seeks a theoretical understanding of SAEs through spline theory.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "How do sparse autoencoders with ReLU, JumpReLU or TopK activations relate to k-means clustering and to the optimal piecewise affine autoencoder built from k-means-like clustering plus local PCA?",
+      "answer": "These sparse autoencoders are piecewise affine splines that generalise k-means autoencoders. They are provably less accurate than the optimal piecewise affine autoencoder (k-means-like clustering plus local PCA), trading accuracy for shared, interpretable codes. A toy 2D TopK experiment agreed with this.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "ReLU, JumpReLU and TopK sparse autoencoders",
+        "squared-error reconstruction loss",
+        "toy 2D data with 3 clusters"
+      ],
+      "evidence_anchor": "Sections 2.2-2.4, Theorem 2.6, Note 2.5, Figure 2",
+      "suggested_open_questions": [
+        "What theoretical framework explains what sparse autoencoders learn and how they relate to classical methods?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What is the geometry of the input-space regions on which a TopK sparse autoencoder is piecewise affine?",
+      "answer": "Up to measure-zero boundaries, the regions of a TopK sparse autoencoder are the cells of a K-th order power diagram with (d choose K) cells, with explicit translations between encoder parameters and centroids and weights. Not every power diagram with that many cells arises this way.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "TopK sparse autoencoders"
+      ],
+      "evidence_anchor": "Section 2.2, Theorem 2.3, Note 2.2, Appendix B",
+      "suggested_open_questions": [
+        "How can the geometry of sparse autoencoders be characterised and used to design or constrain them?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training sparse autoencoders by alternating SGD encoder updates with closed-form least-squares decoder updates beat standard SGD in low-data settings, on MNIST and Gemma-2-2B activations?",
+      "answer": "On MNIST the alternating method outperformed SGD in test loss, especially with 1-25% of the data. On Gemma-2-2B layer-12 activations it won with ReLU, with about 15% sparser codes, but was unstable or worse with TopK, even for large K.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "MNIST",
+        "Gemma-2-2B layer 12 activations",
+        "ReLU and TopK activations",
+        "low-data regimes"
+      ],
+      "evidence_anchor": "Section 3.2, Figures 3-4, Appendix E",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be trained more sample-efficiently and with sparser codes?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a proximal alternating minimisation scheme for sparse autoencoders, with exactly solved decoder updates, converge to a critical point of the loss?",
+      "answer": "Under stated assumptions, the exact proximal alternating scheme monotonically decreases the loss and converges to a critical point if the iterates are bounded. The practical SGD-based variant only approximates the encoder step, so the guarantee does not strictly apply.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "proximal alternating method with exact encoder step",
+        "sparse autoencoder losses with weight decay"
+      ],
+      "evidence_anchor": "Section 3.1, Theorem 3.1, Note 3.2, Appendix C",
+      "suggested_open_questions": [
+        "What convergence guarantees can be given for sparse autoencoder training algorithms?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the spline-geometry characterisation of sparse autoencoders be extended beyond TopK activations, and can geometric constraints be incorporated into training or architecture design?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, limitations paragraph"
+    },
+    {
+      "question": "What is the optimal piecewise affine autoencoder when decoding vectors must be shared across regions, and what follows in the superposition hypothesis setting?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Note 2.7"
+    },
+    {
+      "question": "Can the SGD encoder step of the proximal alternating training method be incorporated into its convergence theory, and what are its pros and cons?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4, Note 3.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "How do sparse autoencoders with ReLU, JumpReLU or TopK activations relate to k-means clustering and to the optimal piecewise affine autoencoder built from k-means-like clustering plus local PCA?",
+      "status": "faithful"
+    },
+    {
+      "question": "What is the geometry of the input-space regions on which a TopK sparse autoencoder is piecewise affine?",
+      "status": "corrected",
+      "original_answer": "The regions of a TopK sparse autoencoder form exactly a K-th order power diagram, with explicit translations between encoder parameters and diagram centroids and weights. Not every power diagram with the right number of cells arises this way.",
+      "reason": "The answer omits that the regions are only defined up to measure-zero boundaries, where the pieces do not partition the space, and that the cell count is (d choose K)."
+    },
+    {
+      "question": "Does training sparse autoencoders by alternating SGD encoder updates with closed-form least-squares decoder updates beat standard SGD in low-data settings, on MNIST and Gemma-2-2B activations?",
+      "status": "corrected",
+      "original_answer": "On MNIST the alternating method outperformed SGD in test loss, especially with 1-25% of the data. On Gemma-2-2B layer-12 activations it won with ReLU, with about 15% sparser codes, but was unstable or worse with TopK unless K was large.",
+      "reason": "The paper reports that TopK PAM-SGD still underperformed SGD even for large K (K=320 and 640), so 'unless K was large' misstates the result."
+    },
+    {
+      "question": "Does a proximal alternating minimisation scheme for sparse autoencoders, with exactly solved decoder updates, converge to a critical point of the loss?",
+      "status": "faithful"
+    }
+  ]
+}

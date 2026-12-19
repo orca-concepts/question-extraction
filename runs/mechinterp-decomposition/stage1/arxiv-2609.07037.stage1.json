@@ -1,0 +1,105 @@
+{
+  "paper_doi": "arXiv:2609.07037",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Conventional steering vectors such as difference-in-means entangle multiple concepts in one direction, causing unpredictable side effects, so the paper seeks to disentangle them into semantically consistent, selectively manipulable components.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders trained on paired activation differences decompose a difference-in-means steering vector into more semantically consistent, mutually distinguishable directions in instruction-tuned LLMs?",
+      "answer": "Across two datasets, two models and two layers, filtered basis vectors were generally more semantically consistent than the difference-in-means vector and had distinguishable steering effects. One exception was Qwen2.5-7B layer 13 on safety data, where the difference-in-means vector scored higher on average.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "PubMedQA and PKU-SafeRLHF",
+        "Qwen2.5-7B-Instruct and Llama3.1-8B-Instruct",
+        "two layer depths"
+      ],
+      "evidence_anchor": "Section 5.2, Tables 1-4, Figures 2-4, Appendix D",
+      "suggested_open_questions": [
+        "How can composite steering directions be decomposed into disentangled, interpretable concept directions?",
+        "Can sparse autoencoders be used to improve steering vector control?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does removing rejection-related basis directions from an unsafe difference-in-means steering vector increase compliance with harmful requests in LLMs?",
+      "answer": "Unsafe difference-in-means steering left StrongREJECT scores at or below unsteered levels in three of four settings. Removing the rejection direction raised scores in earlier layers and modestly in Qwen's later layer, but not Llama's.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "StrongREJECT benchmark",
+        "Qwen2.5-7B-Instruct and Llama3.1-8B-Instruct",
+        "two layers each"
+      ],
+      "evidence_anchor": "Section 6, Tables 5-6",
+      "suggested_open_questions": [
+        "Can disentangled steering vectors enable targeted behavioral control?",
+        "How do safety and refusal behaviors arise in LLM representations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does a sparse autoencoder compare with singular value decomposition for extracting semantically consistent basis directions from steering vectors?",
+      "answer": "Both gave comparable concept-consistency scores, but the extracted concepts differed. Only the sparse autoencoder yielded more fine-grained concepts as latent dimension grew, and its rejection-direction ablation suggests larger StrongREJECT gains than SVD's at 16 dimensions.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "16 latent dimensions in main comparison",
+        "PubMedQA and PKU-SafeRLHF",
+        "Qwen2.5-7B and Llama3.1-8B"
+      ],
+      "evidence_anchor": "Section 7, Tables 7-10, Appendix C",
+      "suggested_open_questions": [
+        "Which decomposition methods best recover interpretable features from activation differences?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What latent dimensionality is needed for basis vectors to cover the full range of concepts in a dataset, and is full coverage attainable?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8, Limitations"
+    },
+    {
+      "question": "Can adding extracted rejection directions to a model's activations increase refusal of harmful requests?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9, Broader Impact Statement"
+    },
+    {
+      "question": "Do human-annotated ground truth and inter-judge agreement validate LLM-judge interpretations of steering basis vectors?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 8, Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders trained on paired activation differences decompose a difference-in-means steering vector into more semantically consistent, mutually distinguishable directions in instruction-tuned LLMs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does removing rejection-related basis directions from an unsafe difference-in-means steering vector increase compliance with harmful requests in LLMs?",
+      "status": "corrected",
+      "original_answer": "Unsafe difference-in-means steering mostly did not raise StrongREJECT scores above unsteered models. Removing the rejection direction raised scores in the earlier layers of both models, with a negligible change at one later layer.",
+      "reason": "The answer omits that Qwen2.5-7B layer 20 also rose modestly with the 95% CI excluding zero, so the change at later layers was not just one negligible case."
+    },
+    {
+      "question": "How does a sparse autoencoder compare with singular value decomposition for extracting semantically consistent basis directions from steering vectors?",
+      "status": "corrected",
+      "original_answer": "Both gave comparable concept-consistency scores, but the extracted concepts differed. Only the sparse autoencoder yielded more fine-grained concepts as latent dimension grew, and its rejection-direction ablation increased StrongREJECT scores more than singular value decomposition.",
+      "reason": "The paper says the ablation results only suggest a larger gain and that the comparison holds specifically for the 16-dimensional setting, so the answer should carry that hedge and scope."
+    }
+  ]
+}

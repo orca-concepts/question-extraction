@@ -1,0 +1,149 @@
+{
+  "paper_doi": "arXiv:2610.24908",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Language models can treat semantically distinct inputs as interchangeable in their representations, creating blind spots that standard SAE objectives do not target, which matters in safety-critical settings such as clinical text.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adding a differentiable Gini-based perturbation-imbalance penalty to sparse autoencoder training lift weak perturbation responses and reduce response imbalance in GPT-2, Gemma 2 and Qwen 2.5?",
+      "answer": "Yes, in these tests. Across three seeds and all three models, lower-tail relative and absolute code responses rose in every family and Gini imbalance fell, with no material general-text reconstruction cost. The relative lower-tail effect stayed positive under template and family resampling.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "Gemma 2 2B",
+        "Qwen 2.5 3B",
+        "SAE width 4096",
+        "sixteen synthetic perturbation families"
+      ],
+      "evidence_anchor": "§5.1–5.3, Tables 2–4, Figure 1",
+      "suggested_open_questions": [
+        "How can sparse autoencoder feature bases be trained to represent safety-relevant input distinctions?",
+        "How can representational blind spots in language models be detected and reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do standard L1, JumpReLU and minimum description length sparse autoencoder objectives reduce perturbation-response imbalance in GPT-2, Gemma 2 and Qwen 2.5?",
+      "answer": "No. Across three seeds, JumpReLU and MDL stayed close to the standard SAE: relative lower-tail response and Gini imbalance moved by under 0.001, unlike the Gini-regularised SAE.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "GPT-2 small",
+        "Gemma 2 2B",
+        "Qwen 2.5 3B",
+        "six perturbation families"
+      ],
+      "evidence_anchor": "§5.5, Table 6, Figure 2",
+      "suggested_open_questions": [
+        "What do standard SAE training objectives fail to capture about learned feature quality?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the representation-level lift from Gini-regularised sparse autoencoders transfer to downstream probes, null-calibrated separation, clinical radiology minimal pairs and unseen perturbation families?",
+      "answer": "Partly. Lower-tail lift appeared on radiology pairs and held-out family kinds. Null-calibrated separation was positive under fixed-family intervals for Gemma 2 and Qwen 2.5, but GPT-2 was uncertain. Probability-margin transfer was task-specific, with a cost on Gemma 2 laterality and a drop at ceiling on Qwen negation.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2",
+        "Gemma 2",
+        "Qwen 2.5",
+        "OpenI chest radiography minimal pairs",
+        "held-out families",
+        "frozen checkpoints"
+      ],
+      "evidence_anchor": "§5.4, Table 5, Discussion (Scope and negative results), Appendices F, G",
+      "suggested_open_questions": [
+        "Do interpretability-based interventions improve downstream task behavior?",
+        "How can representational blind spots be validated on downstream tasks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a single sparse autoencoder feature basis jointly equalize response profiles across many perturbation families, including unseen medical-domain families, without lowering sensitivity?",
+      "answer": "Yes, in these tests. Joint regularisation on six and then sixteen families brought mean imbalance near zero on GPT-2 and Qwen 2.5, medical families included, and mean sensitivity mostly rose rather than being suppressed.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 small",
+        "Qwen 2.5 3B",
+        "six general and ten medical synthetic perturbation families"
+      ],
+      "evidence_anchor": "§5.8, §5.9, §5.11, Tables 7–8",
+      "suggested_open_questions": [
+        "Can one feature basis serve many safety-relevant perturbation types at once?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can representational blind spots in sparse autoencoder codes be formally defined and measured with a hierarchy of perturbation-response quantities derived from symmetry matching?",
+      "answer": "The paper defines a hierarchy from exact sampled zero-response sets through margin sets and lower-tail magnitudes to Gini imbalance, and shows Gini is scale-invariant. It therefore needs lower-tail measures alongside it.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "continuous sparse autoencoder codes",
+        "finite sampled perturbation pairs"
+      ],
+      "evidence_anchor": "§2, Table 1, Appendices A–B",
+      "suggested_open_questions": [
+        "How can representational blind spots be defined and measured in learned feature spaces?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can weak or blind perturbation directions in sparse autoencoder representations be discovered and audited automatically, without a hand-specified perturbation family?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion (Scope and negative results)"
+    },
+    {
+      "question": "How does the regularisation effect depend on regularisation strength, sparse autoencoder width and model scale, and what orientation cost arises for broader perturbation taxonomies?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion (Scope and negative results)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adding a differentiable Gini-based perturbation-imbalance penalty to sparse autoencoder training lift weak perturbation responses and reduce response imbalance in GPT-2, Gemma 2 and Qwen 2.5?",
+      "status": "corrected",
+      "original_answer": "Yes. Across three seeds and all three models, lower-tail relative and absolute code responses rose and Gini imbalance fell in every perturbation family, with no material general-text reconstruction cost. Effects held under template and family resampling controls.",
+      "reason": "The resampling checks cover only the lower-tail effects (Table 4 says the relative effect stays positive), not the Gini reduction, and the per-family Gini decrease is not explicitly reported."
+    },
+    {
+      "question": "Do standard L1, JumpReLU and minimum description length sparse autoencoder objectives reduce perturbation-response imbalance in GPT-2, Gemma 2 and Qwen 2.5?",
+      "status": "corrected",
+      "original_answer": "No. Under the same protocol and three seeds, JumpReLU and minimum description length objectives stayed close to the standard SAE on lower-tail response and imbalance, moving them by under 0.001, unlike the Gini-regularised SAE.",
+      "reason": "The under-0.001 movement holds for relative lower-tail response and Gini imbalance only; absolute code displacement moved by up to about 0.18 under JumpReLU and MDL, so the answer overgeneralises."
+    },
+    {
+      "question": "Does the representation-level lift from Gini-regularised sparse autoencoders transfer to downstream probes, null-calibrated separation, clinical radiology minimal pairs and unseen perturbation families?",
+      "status": "corrected",
+      "original_answer": "Partly. Lower-tail lift appeared on radiology pairs and held-out family kinds, and separation improved for Gemma 2 and Qwen 2.5 but not GPT-2. Probe gains appeared only where the standard code had headroom, with none or slight harm at ceiling.",
+      "reason": "The answer omits the Gemma 2 laterality cost and the Qwen ceiling drop from 1.00 to 0.81, describing the harm as only slight, and it overstates the separation result rather than hedging it as uncertain for GPT-2."
+    },
+    {
+      "question": "Can a single sparse autoencoder feature basis jointly equalize response profiles across many perturbation families, including unseen medical-domain families, without lowering sensitivity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can representational blind spots in sparse autoencoder codes be formally defined and measured with a hierarchy of perturbation-response quantities derived from symmetry matching?",
+      "status": "faithful"
+    }
+  ]
+}

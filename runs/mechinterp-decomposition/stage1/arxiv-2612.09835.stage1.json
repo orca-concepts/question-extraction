@@ -1,0 +1,142 @@
+{
+  "paper_doi": "arXiv:2612.09835",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders require costly train-then-label pipelines with anonymous latents, so the paper asks whether a zero-training, natively named lexical coordinate system built from word replacements can replace them as the basis for mechanistic interpretability.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a zero-training dictionary of word-replacement directions reconstruct hidden states and next-token predictions in GPT-2 Small, Gemma-2-2B and Llama-3.1-8B as well as or better than public sparse autoencoders?",
+      "answer": "Yes, mostly. The dictionary won 581/600 comparisons against 20 Gemma Scope and Llama Scope checkpoints, using far fewer tokens, and beat residual SAEs on 71/72 GPT-2 disambiguation panels. SAEs edged ahead on some natural reconstruction metrics, and early Llama layer 2 trailed.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "Gemma-2-2B",
+        "Llama-3.1-8B",
+        "WikiText reconstruction and language-modeling fidelity"
+      ],
+      "evidence_anchor": "Section 3.2, Tables 3-7, Figures 3-4",
+      "suggested_open_questions": [
+        "Can sparse dictionary decompositions of model activations be built without gradient training?",
+        "How do SAE alternatives compare to SAEs on reconstruction and language-modeling fidelity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do dictionary columns built from same-position real-word replacement carry genuine word-specific information rather than merely spanning a generic subspace, in GPT-2, Gemma-2-2B and Llama-3.1-8B?",
+      "answer": "Partly: real-token replacement avoids rank-1 collapse, and word identity passed relabeled-rebuild controls. A blind judge's localization was within about 2 pp (point estimate, intervals spanning zero) only when the word was absent from both contexts.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small layer 1",
+        "Gemma-2-2B",
+        "Llama-3.1-8B",
+        "polysemous word panels"
+      ],
+      "evidence_anchor": "Section 3.1, Table 2, Figure 2",
+      "suggested_open_questions": [
+        "How can features be given reliable interpretations without post-hoc LLM labeling?",
+        "What ingredients make counterfactual-replacement dictionaries word-grounded?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do dictionary directions from word replacements causally steer model decisions, and does choosing the linear backbone's reference layer change what they explain, in Gemma-2-2B and Llama-3.1-8B?",
+      "answer": "Yes. With 512 word slots, full-code swaps reproduced 78.7%-82.3% of true-residual sense flips at over 99.6% precision, and switching reference layers moved syntax flips between backbone and code. On diffuse sentiment, code recovered only 27-37% of flips.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 24",
+        "Llama-3.1-8B layer 30",
+        "GPT-2 Small",
+        "syntax, sentiment and polysemy tasks"
+      ],
+      "evidence_anchor": "Section 3.3, Tables 8-10, Figures 5-6",
+      "suggested_open_questions": [
+        "How can interpretable features be validated causally by interventions on model behavior?",
+        "How can linear and nonlinear contributions to hidden states be separated in feature decompositions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do word-anchored lexical dictionaries and trained SAE decoders differ in how concentrated their causal contributions are across features, under matched backbone, width and sparse solver?",
+      "answer": "Yes. Under the same backbone and solver, SAE decoders concentrate cross-word sense-flipping into fewer shared features and gave more matched-solver deletion and leave-one-word-out flips. Word-anchored columns spread contributions but beat deployed native SAEs on equal-length deletions.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 L11",
+        "Gemma-2-2B layer 24",
+        "Llama-3.1-8B layer 30",
+        "six-word polysemy"
+      ],
+      "evidence_anchor": "Section 3.3 item 3, Table 11, Figure 5(c)",
+      "suggested_open_questions": [
+        "Do SAE features compress cross-concept structure differently from other dictionary bases?",
+        "How does the choice of encoder and solver affect measured SAE feature quality?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do high-frequency words at early layers of Llama-3.1-8B carry non-lexical or subword-context variation beyond single-word replacement shifts, explaining the natural reconstruction gap to Llama Scope?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.2 item 4 and Section 5 limitation 1"
+    },
+    {
+      "question": "Can multi-position and cross-layer circuits, such as dual-entity attribute binding and multi-hop reasoning, be analyzed using per-layer named lexical coordinates?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 limitation 3 and future directions"
+    },
+    {
+      "question": "Can counterfactual replacement dictionaries be extended to multi-token words, multilingual vocabularies, code tokens and visual patches in multimodal Transformers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 future directions"
+    },
+    {
+      "question": "Does combining frozen word-anchored columns with a small learned bank of cross-word features, or distilling the sparse pursuit into a fast encoder, bridge word-anchored transparency and compact cross-word steering?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 future directions"
+    },
+    {
+      "question": "Can alignment-free model diffing between base and instruction-tuned checkpoints be done using named lexical coordinates?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5 future directions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a zero-training dictionary of word-replacement directions reconstruct hidden states and next-token predictions in GPT-2 Small, Gemma-2-2B and Llama-3.1-8B as well as or better than public sparse autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do dictionary columns built from same-position real-word replacement carry genuine word-specific information rather than merely spanning a generic subspace, in GPT-2, Gemma-2-2B and Llama-3.1-8B?",
+      "status": "corrected",
+      "original_answer": "Yes. Real-token replacement avoids the rank-1 collapse of zero ablation, and combining self and context roles is needed. Word identity beat relabeled rebuilds, and a blind judge with one bare word localized contexts within about 2 pp of Neuronpedia SAE descriptions when the word was absent from both contexts.",
+      "reason": "The answer states the judge result as a clear yes, but the paper reports only a point-estimate gap with CIs spanning zero, and the overall 8× localization was lower than SAE descriptions."
+    },
+    {
+      "question": "Do dictionary directions from word replacements causally steer model decisions, and does choosing the linear backbone's reference layer change what they explain, in Gemma-2-2B and Llama-3.1-8B?",
+      "status": "corrected",
+      "original_answer": "Yes. Full-code swaps reproduced 78.7%-82.3% of true-residual flips at over 99.6% precision on word-sense tasks, and gradients identified top deletion drivers at 93-95%. Switching the reference layer moved syntax flips between backbone and code; code recovered only 27-37% on diffuse sentiment flips.",
+      "reason": "The 78.7%-82.3% recall and precision figures hold only for full-code swaps at S=512 on six-word polysemy, a budget condition the answer drops."
+    },
+    {
+      "question": "Do word-anchored lexical dictionaries and trained SAE decoders differ in how concentrated their causal contributions are across features, under matched backbone, width and sparse solver?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2501.18838",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Mechanistic interpretability aims to rewrite deep networks in a more human-understandable form while preserving behavior, and the paper tests how far simple natural language explanations of sparse latents can do this.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can natural language explanations of sparse transcoder or SAE latents be used to simulate latent activations while preserving a language model's loss, compared with zero ablation?",
+      "answer": "No. With an LLM simulator and quantile normalization, loss increase is statistically similar to zeroing the MLP output and does not beat it. Using the empirical target distribution reportedly beats zeroing, but the paper could not confirm this at larger scale.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia 160M layer 6 MLP transcoder",
+        "residual stream sparse autoencoder",
+        "Llama 3 8B Instruct simulator",
+        "cross-entropy loss on Pile prompts"
+      ],
+      "evidence_anchor": "Abstract; Section 4 and Figure 3; Section 5",
+      "suggested_open_questions": [
+        "Can neural networks be rewritten in human-understandable form while preserving behavior?",
+        "How faithful are natural language explanations of sparse features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Why do natural language explanations of transcoder latents fail to support faithful activation simulation: is it low specificity or low sensitivity of the explanations?",
+      "answer": "Explanations have about 80% specificity, far below what is needed given 32768 latents with 32 active, causing many false positives. Quantile normalization raises specificity but sharply lowers sensitivity. Detection and fuzzing scores track both.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia 160M transcoder with 32768 latents",
+        "Llama 3 8B Instruct simulator"
+      ],
+      "evidence_anchor": "Section 4.1; Figure 4; Figure A4",
+      "suggested_open_questions": [
+        "What makes automated explanations of sparse features accurate and specific?",
+        "How should the quality of feature explanations be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the loss increase from partially rewriting a language model with explanation-based simulation serve as a faithfulness evaluation of latent explanations?",
+      "answer": "The paper proposes and implements this evaluation by substituting simulated activations for a chosen fraction of latents, selected by top interpretability score or at random, and measuring cross-entropy loss. Top-scoring latents do better than random ones, which are worse than zeroing.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Pythia 160M",
+        "transcoder and residual SAE latents"
+      ],
+      "evidence_anchor": "Sections 2 and 3; Figure 3; Section 5",
+      "suggested_open_questions": [
+        "How can the faithfulness of feature explanations be measured rigorously?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can techniques such as contrast pairs of highly similar features make natural language explanations of latents more specific and sensitive?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Do bias-corrected quantile estimators reduce the sample size needed to calibrate simulated activations?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 2.1"
+    },
+    {
+      "question": "What role does a linear skip connection play in a sparse transcoder's approximation quality and interpretability?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 2"
+    },
+    {
+      "question": "Would calibrating on 100 thousand prompts instead of 10 thousand make the normalized distribution match the empirical one and improve loss?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4; Appendix B"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can natural language explanations of sparse transcoder or SAE latents be used to simulate latent activations while preserving a language model's loss, compared with zero ablation?",
+      "status": "corrected",
+      "original_answer": "No. With an LLM simulator and quantile normalization, the loss increase in Pythia 160M is statistically similar to zero ablation of the MLP output, and no better. Results for a residual stream sparse autoencoder are similar. Without normalization the results are much worse.",
+      "reason": "The answer drops the paper's hedge that beating zero ablation was reported only for the empirical target distribution and was not established for the normalizer actually used."
+    },
+    {
+      "question": "Why do natural language explanations of transcoder latents fail to support faithful activation simulation: is it low specificity or low sensitivity of the explanations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the loss increase from partially rewriting a language model with explanation-based simulation serve as a faithfulness evaluation of latent explanations?",
+      "status": "faithful"
+    }
+  ]
+}

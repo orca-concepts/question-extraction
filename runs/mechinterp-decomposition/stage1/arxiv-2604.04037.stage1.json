@@ -1,0 +1,128 @@
+{
+  "paper_doi": "arXiv:2604.04037",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Student performance in knowledge distillation saturates at a loss floor that persists across training methods, and the paper asks whether this floor has a geometric origin in the student's limited width for representing the teacher's features.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the distillation loss floor of a narrow student language model be predicted from the teacher's sparse-autoencoder feature statistics and the student's hidden width, with a width-independent baseline?",
+      "answer": "On Pythia-410M, a superposition-capacity width bound plus a width-independent baseline fits floors across five student widths (R²=0.993 with affine calibration). The baseline is measured from the width-1024 run, and only the slope is fitted, to the other four widths; a purely proportional model fails.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-410M",
+        "five student widths 128-1024",
+        "KL distillation, 30,000 steps",
+        "same depth as teacher"
+      ],
+      "evidence_anchor": "Section 6 (Tables 3-5, Figure 7); Section 3 (Theorem 1)",
+      "suggested_open_questions": [
+        "What sets the lower limit on performance when distilling large models into smaller students?",
+        "How does superposition constrain model compression?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a capacity-aware minimum-width formula based on feature sparsity predict loss floors of student autoencoders in Elhage-style toy models of superposition?",
+      "answer": "Across 48 toy configurations varying feature count, sparsity and teacher width, the sparsity-aware formula tracks floors (Pearson r about 0.93) and the critical width. A naive one-feature-per-dimension formula fails, and the formula overestimates absolute floor values.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "single-layer ReLU toy autoencoder",
+        "Zipf feature importances",
+        "sparsity 0.80-0.99"
+      ],
+      "evidence_anchor": "Section 4 (Figures 2-3, Appendix B)",
+      "suggested_open_questions": [
+        "How does superposition constrain model compression?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How many features, what sparsity and what importance distribution do sparse autoencoders measure in Pythia-410M residual-stream activations, and is the model itself in superposition?",
+      "answer": "At layers 8, 12 and 16, sparse autoencoders (32x expansion) find about 29,000-31,000 live features at sparsity about 0.992. The implied critical width of roughly 1,065-1,186 exceeds the 1,024 hidden size, and importance follows a heavy-tailed power law.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Pythia-410M",
+        "residual stream layers 8, 12, 16",
+        "single SAE expansion factor",
+        "300M tokens from The Pile"
+      ],
+      "evidence_anchor": "Section 5 (Table 1, Figures 4-5)",
+      "suggested_open_questions": [
+        "How many features do language models represent in superposition?",
+        "How can feature structure of language models be measured with sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do coarse semantic concepts remain linearly decodable in the hidden states of heavily compressed distilled students of Pythia-410M?",
+      "answer": "Six coarse binary concepts stay linearly decodable at width 128 (about 81x compression), with a mean absolute accuracy change of 1.27 points and none near chance. This suggests the loss floor comes from aggregate loss of fine-grained features, not lost capabilities; this is not tested at the individual-feature level.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-410M students at widths 128, 768, 1024",
+        "layer 12",
+        "six binary concepts",
+        "logistic regression probes"
+      ],
+      "evidence_anchor": "Section 7 (Table 6, Figure 8)",
+      "suggested_open_questions": [
+        "What information is lost when compressing language models?",
+        "How does superposition constrain model compression?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do individual sparse-autoencoder features of a teacher language model drop out of distilled students in order of importance, as the width-bound theory predicts?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 discussion; Limitations (4)"
+    },
+    {
+      "question": "Can the minimum-width bound be proven for multi-layer networks, rather than only validated empirically?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations (2)"
+    },
+    {
+      "question": "Does the width-based floor prediction hold when compressing depth as well as width, or when using other sparse autoencoder expansion factors?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations (3)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the distillation loss floor of a narrow student language model be predicted from the teacher's sparse-autoencoder feature statistics and the student's hidden width, with a width-independent baseline?",
+      "status": "corrected",
+      "original_answer": "On Pythia-410M, a width-based bound from superposition capacity plus a width-independent baseline fits floors across five student widths (R²=0.993 with affine calibration). A purely proportional model fails. Only five points were fitted, so the evidence is limited.",
+      "reason": "The paper fits only one free parameter, C, to four points, while B is taken from the width-1024 control rather than fitted, so 'only five points were fitted' is inaccurate."
+    },
+    {
+      "question": "Does a capacity-aware minimum-width formula based on feature sparsity predict loss floors of student autoencoders in Elhage-style toy models of superposition?",
+      "status": "faithful"
+    },
+    {
+      "question": "How many features, what sparsity and what importance distribution do sparse autoencoders measure in Pythia-410M residual-stream activations, and is the model itself in superposition?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do coarse semantic concepts remain linearly decodable in the hidden states of heavily compressed distilled students of Pythia-410M?",
+      "status": "faithful"
+    }
+  ]
+}

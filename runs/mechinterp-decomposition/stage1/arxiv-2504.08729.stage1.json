@@ -1,0 +1,101 @@
+{
+  "paper_doi": "arXiv:2504.08729",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Vision models' internal mechanisms remain poorly understood, and sparse autoencoder interpretability, which has advanced for language models, is underexplored for vision transformers.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does suppressing sparse autoencoder features in CLIP ViT-B/32 improve zero-shot performance on spurious-correlation and typographic-attack tasks, and in which layers is it most effective?",
+      "answer": "Targeted SAE suppression improved worst-group accuracy on CelebA at every layer and on Waterbirds at many layers, best in CelebA layers 7-8. It beat state of the art on one typographic-attack benchmark, was competitive on two, and was best when combined with Defense-Prefix.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/32",
+        "CelebA",
+        "Waterbirds",
+        "typographic attacks",
+        "zero-shot classification"
+      ],
+      "evidence_anchor": "Section 7, Table 1, Table 2",
+      "suggested_open_questions": [
+        "How can interpretability tools be used to control model behavior and improve robustness?",
+        "Can sparse autoencoder features disentangle spurious correlations in vision models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do the sparsity levels (L0) of sparse autoencoders trained on CLIP ViT-B/32 differ between spatial and CLS tokens, across layers, and relative to a language model's autoencoders?",
+      "answer": "Spatial tokens have high L0 (roughly 300-700), highest at the image center, about 3-14 times that of GPT-2 autoencoders. The CLS token is sparser early, becoming richer around layers 6-7.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/32",
+        "residual stream SAEs",
+        "GPT-2 comparison"
+      ],
+      "evidence_anchor": "Section 5, Figure 4",
+      "suggested_open_questions": [
+        "How do vision and language model representations differ in their sparse structure?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the steerability of individual SAE features, compared to base-model neurons, be quantified by their effect on CLIP's zero-shot output distribution, and how common are steerable features?",
+      "answer": "A proposed steerability metric shows roughly 10-15% of features in deeper layers are steerable. SAE features gave over 10 times the concept coverage of neurons at layer 11, in a sampled subset with a 5,000-word vocabulary.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLIP ViT-B/32",
+        "layer 11 analysis",
+        "5,000-concept vocabulary",
+        "sampled features"
+      ],
+      "evidence_anchor": "Section 6, Figures 5-7",
+      "suggested_open_questions": [
+        "How can the steerability of interpretable features be measured?",
+        "Do SAE features offer better model control than neurons?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can a feature's steering effect be characterized by the semantic relatedness of the concepts it promotes, rather than only the number of concepts?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.1.2, Appendix 11.2"
+    },
+    {
+      "question": "Would a larger concept vocabulary reveal the semantic directions of CLIP SAE features that currently appear to have diffuse or no steering effect?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.2.1"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does suppressing sparse autoencoder features in CLIP ViT-B/32 improve zero-shot performance on spurious-correlation and typographic-attack tasks, and in which layers is it most effective?",
+      "status": "corrected",
+      "original_answer": "Zeroing targeted SAE features improved worst-group accuracy on CelebA and Waterbirds over base-model neuron ablation, best in middle layers for CelebA, and gave state-of-the-art typographic-attack defense on one benchmark, competitive on two, and best when combined with Defense-Prefix.",
+      "reason": "The answer omits that the Waterbirds gains held only for many layers and that its best layer (2) differed from CelebA's, and the 'improved on CelebA and Waterbirds' wording drops that qualification."
+    },
+    {
+      "question": "How do the sparsity levels (L0) of sparse autoencoders trained on CLIP ViT-B/32 differ between spatial and CLS tokens, across layers, and relative to a language model's autoencoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the steerability of individual SAE features, compared to base-model neurons, be quantified by their effect on CLIP's zero-shot output distribution, and how common are steerable features?",
+      "status": "faithful"
+    }
+  ]
+}

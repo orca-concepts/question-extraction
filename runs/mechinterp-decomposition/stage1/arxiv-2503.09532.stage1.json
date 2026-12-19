@@ -1,0 +1,183 @@
+{
+  "paper_doi": "arXiv:2503.09532",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoder progress is mostly judged with unsupervised proxy metrics of unclear practical relevance, so a more comprehensive evaluation of sparse autoencoder quality is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoder rankings on the sparsity-fidelity tradeoff predict performance on downstream and feature-disentanglement metrics across architectures, in Gemma-2-2B and Pythia-160M?",
+      "answer": "No. Matryoshka SAEs rank middling on sparsity-fidelity yet often lead on absorption, spurious correlation removal, RAVEL and sparse probing, especially at L0 of 40-200. Rankings differ across metrics and L0 regimes.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "Pythia-160M",
+        "seven SAE architectures",
+        "L0 20-1000"
+      ],
+      "evidence_anchor": "Section 4.1, Figures 2 and 20",
+      "suggested_open_questions": [
+        "How should sparse autoencoders be evaluated for interpretability?",
+        "Which SAE architectures work best for interpretability?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a single standardized suite of eight metrics measure sparse autoencoder quality on concept detection, interpretability, reconstruction and feature disentanglement, including two new zero-ablation disentanglement metrics?",
+      "answer": "The authors designed a standardized suite of eight metrics, including two new zero-ablation disentanglement metrics, targeting deterministic evaluations under one to two hours per SAE. Metrics are noisy and cannot be meaningfully combined into one score.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "sparse autoencoders",
+        "language models"
+      ],
+      "evidence_anchor": "Section 3, Sections 3.1-3.4",
+      "suggested_open_questions": [
+        "How can sparse autoencoder quality be measured with practically relevant metrics?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does increasing dictionary size from 4k to 65k latents affect sparse autoencoder performance on interpretability, reconstruction and feature disentanglement metrics across architectures?",
+      "answer": "Reconstruction and automated interpretability generally improve with width, but absorption and spurious correlation removal worsen for most architectures. Matryoshka alone holds or improves on disentanglement; inverse scaling persists for non-hierarchical architectures when controlling for intervention size.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "widths 4k, 16k, 65k",
+        "fixed training tokens"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 3, 6, 7",
+      "suggested_open_questions": [
+        "How do sparse autoencoder properties scale with dictionary size?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which L0 sparsity level is best for sparse autoencoders across different evaluation tasks, in Gemma-2-2B?",
+      "answer": "No single L0 is optimal: lower L0 often helps human interpretability, higher L0 helps reconstruction, RAVEL, targeted probe perturbation and absorption, and moderate L0 of 50-150 gives a reasonable compromise across metrics.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "65k width",
+        "L0 20-1000"
+      ],
+      "evidence_anchor": "Sections 4.3 and 4.6, Figure 20",
+      "suggested_open_questions": [
+        "How should sparsity be chosen when training sparse autoencoders?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How much of final sparse autoencoder metric performance is reached over the course of training, for 16k-width TopK and ReLU SAEs?",
+      "answer": "Many metrics reach most of their final performance by about 50M of 500M training tokens, though slow improvement continues. Small quantitative gains may hide qualitative ones.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "16k width",
+        "TopK and ReLU SAEs",
+        "checkpoints up to 500M tokens"
+      ],
+      "evidence_anchor": "Section 4.4, Figure 8",
+      "suggested_open_questions": [
+        "How do sparse autoencoders evolve during training?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do sparse autoencoder evaluation results using supervised-concept metrics transfer between Pythia-160M and Gemma-2-2B?",
+      "answer": "Reconstruction trends are consistent, but supervised-concept metrics (spurious correlation removal, targeted probe perturbation, sparse probing, absorption) differ. The hierarchical-architecture advantage on spurious correlation removal seen in Gemma-2-2B does not appear in Pythia-160M.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-160M layer 8",
+        "Gemma-2-2B layer 12"
+      ],
+      "evidence_anchor": "Section 4.5, Appendix J",
+      "suggested_open_questions": [
+        "Do sparse autoencoder evaluation findings generalize across model scales?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can unlearning evaluations for sparse autoencoders be made meaningful using larger models or unlearning datasets better matched to model capabilities?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.6"
+    },
+    {
+      "question": "Do sparse autoencoder evaluation patterns generalize across a broader range of language model scales, architectures and layers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5 and Section 6"
+    },
+    {
+      "question": "How can metrics capturing qualitative aspects of sparse autoencoder interpretability be developed?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "What is the relationship between sparse autoencoder training dynamics and downstream performance?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Do sparse autoencoder evaluation metrics such as sparse probing apply to vision or biology models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "How scale-dependent are sparse autoencoder evaluation metrics that rely on supervised concepts?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoder rankings on the sparsity-fidelity tradeoff predict performance on downstream and feature-disentanglement metrics across architectures, in Gemma-2-2B and Pythia-160M?",
+      "status": "corrected",
+      "original_answer": "No. Matryoshka SAEs are middling on sparsity-fidelity yet best on absorption, spurious correlation removal, RAVEL and sparse probing; ReLU is worst on most metrics but best at 1-sparse probing at high L0. Rankings differ across metrics and L0 regimes.",
+      "reason": "The paper says Matryoshka's disentanglement and concept-detection lead is especially strong in the L0 range of 40-200 and that it is often not superior above L0 200, and the ReLU claims are overgeneralized."
+    },
+    {
+      "question": "Can a single standardized suite of eight metrics measure sparse autoencoder quality on concept detection, interpretability, reconstruction and feature disentanglement, including two new zero-ablation disentanglement metrics?",
+      "status": "corrected",
+      "original_answer": "The authors built and ran an automated, deterministic suite covering eight metrics, including new spurious correlation removal and targeted probe perturbation measures, over 200+ SAEs, each evaluated within one to two hours. Metrics are noisy and cannot be meaningfully merged into one score.",
+      "reason": "Determinism and one-to-two-hour runtime are stated in the paper as design requirements rather than verified outcomes, and the over-200-SAE suite is only to be open-sourced after peer review."
+    },
+    {
+      "question": "How does increasing dictionary size from 4k to 65k latents affect sparse autoencoder performance on interpretability, reconstruction and feature disentanglement metrics across architectures?",
+      "status": "corrected",
+      "original_answer": "Reconstruction and automated interpretability generally improve with width, but absorption and spurious correlation removal worsen for most architectures. Matryoshka SAEs alone hold or improve on disentanglement; the inverse scaling persists when controlling for intervention size.",
+      "reason": "The paper's control for intervention size shows persistent degradation only for non-hierarchical architectures, not for all architectures."
+    },
+    {
+      "question": "Which L0 sparsity level is best for sparse autoencoders across different evaluation tasks, in Gemma-2-2B?",
+      "status": "faithful"
+    },
+    {
+      "question": "How much of final sparse autoencoder metric performance is reached over the course of training, for 16k-width TopK and ReLU SAEs?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do sparse autoencoder evaluation results using supervised-concept metrics transfer between Pythia-160M and Gemma-2-2B?",
+      "status": "faithful"
+    }
+  ]
+}

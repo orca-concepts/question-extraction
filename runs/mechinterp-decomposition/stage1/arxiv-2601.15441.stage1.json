@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2601.15441",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Unsupervised sparse autoencoders on diffusion model activations fail to align sparse features with human-understandable concepts, limiting reliable semantic interpretation and control of generated images.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can supervised alignment of sparse autoencoder latents on frozen diffusion U-Net bottleneck activations yield concept-specific directions that steer images with fewer unintended changes than existing editing methods?",
+      "answer": "A linear mapping from sparse latents to concept directions, applied to the top-ranked latent, gave the highest editing precision across five CelebA-HQ attributes versus five baselines, with lower perceptual distortion and generally better identity preservation. Qualitative edits also worked on dog and church images.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "diffusion models",
+        "frozen U-Net bottleneck activations",
+        "CelebA-HQ, AFHQ, LSUN-Church",
+        "facial and object attributes"
+      ],
+      "evidence_anchor": "Sections 5.2-5.3, Figure 3, Table 1",
+      "suggested_open_questions": [
+        "How can internal features of diffusion models be mapped to human-interpretable concepts?",
+        "How can sparse autoencoder features be validated through causal intervention?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do a few top-ranked sparse latent dimensions in a diffusion U-Net sparse autoencoder carry enough information to linearly classify human-defined facial attributes on CelebA-HQ?",
+      "answer": "A single top-ranked latent gave 0.655 to 0.757 SVM accuracy against a 50% chance level, and 16 latents gave 0.818 to 0.993. Accuracy rose with more latents, and big nose had the lowest accuracy at 16 latents.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CelebA-HQ",
+        "five facial attributes",
+        "linear SVM probes"
+      ],
+      "evidence_anchor": "Section 5.5, Table 3",
+      "suggested_open_questions": [
+        "How can sparse autoencoder features be validated as capturing human-defined concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the ratio of target-attribute change to non-target attribute change jointly quantify concept specificity and side effects of latent interventions in diffusion models?",
+      "answer": "The paper defines a ratio metric of average target-attribute change over average non-target change, computed from classifier logits. It is used to compare methods and to show that editing more latent dimensions lowers precision, but its reliability is not validated separately.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "facial attribute editing",
+        "classifier-based evaluation"
+      ],
+      "evidence_anchor": "Section 4.4, Table 1, Section 5.6, Figure 4",
+      "suggested_open_questions": [
+        "How can the specificity of concept interventions in generative models be measured?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do sparse autoencoder expansion ratio affect reconstruction quality and sparsity of diffusion U-Net bottleneck activations on CelebA-HQ?",
+      "answer": "Increasing the expansion ratio from 16 to 512 lowered reconstruction error from 9.27e-2 to 0.56e-2, raised cosine similarity from 0.965 to 0.998, and reduced the fraction of active dimensions. All settings gave low error with strong sparsity.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CelebA-HQ",
+        "bottleneck activations",
+        "timesteps 999 to 500"
+      ],
+      "evidence_anchor": "Section 5.4, Table 2",
+      "suggested_open_questions": [
+        "How faithfully can sparse autoencoders reconstruct diffusion model activations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can supervised alignment of sparse autoencoder latents on frozen diffusion U-Net bottleneck activations yield concept-specific directions that steer images with fewer unintended changes than existing editing methods?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do a few top-ranked sparse latent dimensions in a diffusion U-Net sparse autoencoder carry enough information to linearly classify human-defined facial attributes on CelebA-HQ?",
+      "status": "corrected",
+      "original_answer": "A single top-ranked latent gave 0.66-0.76 accuracy against a 50% chance level, and 16 latents gave 0.82-0.99, with the lowest for big nose. Accuracy rose steadily with more latents.",
+      "reason": "The answer's top-1 range is loosely rounded, and it implies big nose was lowest at top-1, when Young (0.655) was lowest there; the lowest-for-big-nose point holds only at 16 latents."
+    },
+    {
+      "question": "Can the ratio of target-attribute change to non-target attribute change jointly quantify concept specificity and side effects of latent interventions in diffusion models?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do sparse autoencoder expansion ratio affect reconstruction quality and sparsity of diffusion U-Net bottleneck activations on CelebA-HQ?",
+      "status": "faithful"
+    }
+  ]
+}

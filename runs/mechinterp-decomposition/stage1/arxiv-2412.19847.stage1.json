@@ -1,0 +1,144 @@
+{
+  "paper_doi": "arXiv:2412.19847",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Disentangled representations are usually vectors whose individual coordinates correspond to generative factors, so finding the coordinate for a desired factor is hard in high dimensions; the paper instead represents each factor as a full-dimension hypervector.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can hyperdimensional-computing representations, where each generative factor is a full-dimension hypervector, be learned from images with weak supervision to edit object properties in synthetic datasets?",
+      "answer": "Yes. An encoder with attention over fixed random hypervectors, trained only on reconstruction from image pairs differing in one factor, supports factor swapping on dSprites and CLEVR. Coordinate swaps in CLEVR reconstruct poorly; dSprites orientation is distorted.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "dSprites",
+        "CLEVR single object",
+        "weakly supervised",
+        "hypervector dimension 1024"
+      ],
+      "evidence_anchor": "Section 4 RQ1-RQ2, Figures 6-9, Table 3",
+      "suggested_open_questions": [
+        "How can disentangled representations be learned without distributional assumptions or extra loss constraints?",
+        "How can learned representations be made controllable and interpretable for editing?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a disentangled hypervector model combined with slot-based object discovery modify a single object in multi-object CLEVR scenes?",
+      "answer": "Yes, qualitatively: combined with Slot Attention it modifies one object and reconstructs the scene. Enlarged restored slot masks can cover other objects when coordinates change.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLEVR scenes with up to five objects"
+      ],
+      "evidence_anchor": "Section 3.3, Section 4 RQ3, Figure 10",
+      "suggested_open_questions": [
+        "How can object-centric scene representations be edited in a controlled and interpretable way?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can disentanglement be measured with classifier-based metrics on reconstructed images so that localist and distributed latent representations can be compared?",
+      "answer": "On CLEVR single-object, the hypervector model had lower (better) compactness than BetaVAE and FactorVAE, but slightly higher (worse) modularity values than both.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CLEVR single object",
+        "BetaVAE and FactorVAE baselines",
+        "3 seeds"
+      ],
+      "evidence_anchor": "Section 3.4, Section 3.8, Table 3, Section 4 RQ9, Tables 5-6",
+      "suggested_open_questions": [
+        "How can disentanglement be evaluated across different latent representation types?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do random seed-vector initialization and hypervector dimension affect reconstruction quality and disentanglement in a weakly supervised hypervector model on dSprites?",
+      "answer": "Different random initializations (5 seeds, dimension 1024) gave stable reconstruction. Larger dimension generally improved metrics, with only small changes above 512, so the paper used 1024.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "dSprites",
+        "dimensions 16 to 2048"
+      ],
+      "evidence_anchor": "Section 4 RQ4-RQ5, Table 4",
+      "suggested_open_questions": [
+        "How robust are hyperdimensional-computing-based representations to design choices?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a weakly supervised hypervector model with fixed random seed vectors generalize to real-world face images such as CelebA?",
+      "answer": "Only preliminary, qualitative proof-of-concept reconstructions on CelebA with seven attributes (four grouped, three original) are shown, using the same architecture as for single-object CLEVR; no quantitative evaluation is given.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CelebA",
+        "7 grouped attributes",
+        "qualitative only"
+      ],
+      "evidence_anchor": "Section 4 RQ7, Figure 12",
+      "suggested_open_questions": [
+        "Can disentangled representation methods scale to real-world images?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can disentangled hypervector representations be learned from unlabeled real-world data, with the factors to exchange selected by a learned or similarity-based criterion?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 Discussion"
+    },
+    {
+      "question": "How should the number and level of generative factors be chosen for realistic data when it is not known in advance?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5 Limitations"
+    },
+    {
+      "question": "Would a stronger classifier improve measurement accuracy for spatial generative factors with many values?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 4 RQ9"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can hyperdimensional-computing representations, where each generative factor is a full-dimension hypervector, be learned from images with weak supervision to edit object properties in synthetic datasets?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a disentangled hypervector model combined with slot-based object discovery modify a single object in multi-object CLEVR scenes?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can disentanglement be measured with classifier-based metrics on reconstructed images so that localist and distributed latent representations can be compared?",
+      "status": "corrected",
+      "original_answer": "The paper proposes two metrics, modularity and compactness, computed from classifier prediction changes on reconstructions after altering one latent unit. On CLEVR single-object, the hypervector model had better compactness than BetaVAE and FactorVAE and comparable modularity.",
+      "reason": "Table 3 shows ArSyD's modularity (1.10) is worse than BetaVAE (0.99) and FactorVAE (0.96), so 'comparable' misstates the result."
+    },
+    {
+      "question": "How do random seed-vector initialization and hypervector dimension affect reconstruction quality and disentanglement in a weakly supervised hypervector model on dSprites?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a weakly supervised hypervector model with fixed random seed vectors generalize to real-world face images such as CelebA?",
+      "status": "corrected",
+      "original_answer": "Only preliminary, qualitative proof-of-concept reconstructions on CelebA with seven grouped attributes are shown, using the same architecture as for single-object CLEVR; no quantitative evaluation is given.",
+      "reason": "The paper's seven CelebA features are four grouped attributes plus three used as is, not seven grouped attributes."
+    }
+  ]
+}

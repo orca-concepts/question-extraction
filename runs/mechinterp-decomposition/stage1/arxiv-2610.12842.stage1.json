@@ -1,0 +1,117 @@
+{
+  "paper_doi": "arXiv:2610.12842",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Networks lacking unit-level selectivity are widely assumed to lack modular organization, but this conflates single-neuron specialization with functional modularity, which may exist at the level of subspaces.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do neural networks that lack unit-level modularity still contain functionally independent linear subspaces, shown by double dissociation or selective separation, in RNNs, vision models and language models?",
+      "answer": "Often, yes. In tested models, learned orthogonal and invertible decompositions recover double dissociations in tanh multitask RNNs lacking unit-level modularity, and separate content from style and syntax from semantics, while permutations largely fail.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "multitask cognitive RNNs (softplus and tanh)",
+        "pretrained vision models",
+        "pretrained language models",
+        "two-function decompositions"
+      ],
+      "evidence_anchor": "Sections 3.1-3.3; Figures 2-7; Tables 1-2",
+      "suggested_open_questions": [
+        "At what level of description is functional modularity present in neural networks?",
+        "Can computations be causally isolated in networks with mixed-selectivity neurons?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a unified framework with nested permutation, orthogonal and invertible linear transformations, trained with task or contrastive objectives, learn decompositions that are validated by selective ablation?",
+      "answer": "Yes. The framework trains each transformation family with task-sufficiency objectives for RNNs and contrastive minimal-pair objectives for pretrained models. It evaluates the results by ablation or retrieval, with a diagnostic hierarchy of separability.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "RNN task-sufficiency objective",
+        "contrastive minimal-pair objective for vision and language models"
+      ],
+      "evidence_anchor": "Section 2; Section 3.1",
+      "suggested_open_questions": [
+        "How can functional subspaces in neural representations be identified and causally tested?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do content-style subspaces from vision models and syntax-semantics subspaces from language models differ in how well they predict human visual and language cortex fMRI responses?",
+      "answer": "Style subspaces predict early visual areas better, and content subspaces predict higher visual areas better. In language cortex, semantic subspaces outperform syntactic ones, and the original undecomposed representation predicts best.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Natural Scenes Dataset fMRI",
+        "Pereira language fMRI data",
+        "visual and language cortex"
+      ],
+      "evidence_anchor": "Section 3.4; Figure 8",
+      "suggested_open_questions": [
+        "Which components of model representations drive alignment with brain activity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How do subspace modularity at the unit, orthogonal and linear levels relate to robustness, generalization and learning dynamics?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "How do subspace structure and dimensionality evolve across training and across layers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "Does the modularity hierarchy extend to multi-way decompositions beyond two functions?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "What information does the residual subspace retain, and how is it organized functionally?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4, Discussion"
+    },
+    {
+      "question": "Does projecting out the content subspace in a vision model selectively impair object recognition while preserving texture judgments?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, limitations"
+    },
+    {
+      "question": "Can subspace decomposition show whether convergence across models trained on different objectives and modalities is driven by specific functional components?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4, Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do neural networks that lack unit-level modularity still contain functionally independent linear subspaces, shown by double dissociation or selective separation, in RNNs, vision models and language models?",
+      "status": "corrected",
+      "original_answer": "Yes. Learned orthogonal and invertible linear decompositions recover double dissociations in tanh multitask RNNs where unit-level analysis finds none. They also separate content from style in vision models and syntax from semantics in language models, while permutations do not.",
+      "reason": "The abstract says such networks 'often' show subspace-level modularity, and the evidence covers only tested models, so the unqualified 'Yes' drops that hedge."
+    },
+    {
+      "question": "Can a unified framework with nested permutation, orthogonal and invertible linear transformations, trained with task or contrastive objectives, learn decompositions that are validated by selective ablation?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do content-style subspaces from vision models and syntax-semantics subspaces from language models differ in how well they predict human visual and language cortex fMRI responses?",
+      "status": "faithful"
+    }
+  ]
+}

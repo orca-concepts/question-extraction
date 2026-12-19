@@ -1,0 +1,81 @@
+{
+  "paper_doi": "arXiv:2609.35890",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "It is unclear whether representational and attributional simplicity (SAE decomposability, concentrated attribution) actually predicts a smaller or more tractable causal circuit, which matters for whether robustness can make models easier to audit and reverse-engineer.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does adversarial training reduce the number of edges needed for a faithful IOI circuit in GPT-2 Small, compared with matched standard continual training, and does this depend on the faithfulness threshold?",
+      "answer": "Regime-dependent: standard leads or ties below 85% faithfulness, but robust needs far fewer edges at 90% and 95% (about 4x and 8x for the primary pair). This held across qualified robust models in the sweep and a second corpus.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "indirect object identification",
+        "embedding-space PGD adversarial training",
+        "edge attribution patching with integrated gradients"
+      ],
+      "evidence_anchor": "Sections 3.4, 3.5; Tables 4, 5; Figure 3",
+      "suggested_open_questions": [
+        "Does representational simplicity predict causal circuit simplicity?",
+        "How does training affect the size and tractability of circuits?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adversarial training make GPT-2 Small residual-stream activations more decomposable by sparse autoencoders and reduce the number of SAE features engaged in task attribution?",
+      "answer": "Yes, in part: on the primary pair, the robust model's SAE had about 2.65% lower reconstruction error, and IOI attribution engaged 26% fewer candidate features. A covariance-spectrum decay measure that needs no SAE also rose with adversarial strength across the sweep.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "residual stream entering block 8",
+        "BatchTopK SAEs, three seeds",
+        "IOI and Greater-Than tasks"
+      ],
+      "evidence_anchor": "Sections 3.2, 3.3, 3.5; Tables 2, 3; Figures 2, 4",
+      "suggested_open_questions": [
+        "How does adversarial training change learned representations and superposition?",
+        "Does representational simplicity predict causal circuit simplicity?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the relationship between adversarial training and circuit size hold for other attack types, tasks, architectures and model scales?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4 Conclusion"
+    },
+    {
+      "question": "Can robustness improve model auditing and change how interpretability-oriented training is prioritized?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does adversarial training reduce the number of edges needed for a faithful IOI circuit in GPT-2 Small, compared with matched standard continual training, and does this depend on the faithfulness threshold?",
+      "status": "corrected",
+      "original_answer": "Regime-dependent: below 85% faithfulness the standard model leads or ties, but the robust model needs substantially fewer edges at 90% and 95% (about 4x and 8x fewer). This held for all qualified robust models in a seven-model strength sweep and on a second corpus.",
+      "reason": "The 4x and 8x magnitudes are reported only for the primary pair, while the sweep and second corpus show a range of about 2 to 8x."
+    },
+    {
+      "question": "Does adversarial training make GPT-2 Small residual-stream activations more decomposable by sparse autoencoders and reduce the number of SAE features engaged in task attribution?",
+      "status": "corrected",
+      "original_answer": "Yes: at equal dictionary size and sparsity, the robust model's SAE had about 2.65% lower reconstruction error and 26% fewer active IOI features. A covariance-spectrum decay measure that does not use SAEs also rose with adversarial strength across the sweep.",
+      "reason": "The 2.65% and 26% figures come from the primary pair and IOI respectively, and the GT attribution counts are not an independent comparison, so the answer needs these scope conditions."
+    }
+  ]
+}

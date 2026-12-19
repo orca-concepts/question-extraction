@@ -1,0 +1,174 @@
+{
+  "paper_doi": "arXiv:2605.08740",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The relationship between sparse autoencoder width and the causal influence of its features on model output has not been systematically characterised, despite the assumption that wider dictionaries proportionally expand the causally relevant feature set.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "As sparse autoencoder width increases from 16k to about 1M features, does the number of causally influential features grow in proportion to the number of firing features (Gemma-2-2B, layer 12)?",
+      "answer": "No. Firing features grow 15.6x but causally active features only 4.35x over a 64x width increase. A saturating fit gives about 1,990 causal dimensions (0.77–0.86 of model width), with a very wide confidence interval. The sub-linear growth holds across TopK, JumpReLU and standard SAEs.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12",
+        "GemmaScope SAEs, 7 widths",
+        "200 Pile-10k prompts",
+        "attribution patching"
+      ],
+      "evidence_anchor": "Sections 5.1, 5.4, 6.1; Figures 1, 2, 4(a); Appendix J",
+      "suggested_open_questions": [
+        "How many causally relevant features does a transformer layer contain, and how well do SAEs cover them?",
+        "How does SAE width affect the usefulness of features for interpretability?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the effective rank of a layer's expected output-Jacobian outer product (causal dimensionality) be defined, bounded, and estimated with an SAE width sweep paired with attribution patching?",
+      "answer": "The paper proves an upper bound of min(model width, vocabulary size). Under three stated assumptions, the sweep consistently estimates a spectral count that lower-bounds causal dimensionality. Attribution patching correlates 0.84 with exact patching globally, and above 0.95 in the top 5% of features.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-2-2B",
+        "first-order attribution patching proxy"
+      ],
+      "evidence_anchor": "Section 3 (Propositions 3.3, 3.7, Table 1); Section 4 Validation; Appendix A",
+      "suggested_open_questions": [
+        "How can the causal capacity of a transformer layer be measured?",
+        "How faithful is attribution patching to exact activation patching?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the distribution of attribution-patching scores for SAE features change with model size (Gemma-2-2B vs 9B) or with layer depth?",
+      "answer": "Score distributions have matching shape across 2B and 9B at one SAE width (cross-model threshold exchange differs 2.4%). Counts are fixed by percentile calibration, but the absolute threshold for the top 2% falls 20x from layer 1 to layer 23.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-2B layers 1–23",
+        "Gemma-2-9B layer 20",
+        "single 16k SAE width",
+        "sequence length 512"
+      ],
+      "evidence_anchor": "Sections 5.2, 5.3; Figure 3",
+      "suggested_open_questions": [
+        "How does causal structure in transformers scale with model size and depth?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the attribution-patching causal feature count of an SAE reflect decoder directions, or the encoder's activation patterns?",
+      "answer": "The count reflects activation patterns routed through the decoder, not causal directions. Replacing the trained encoder with a random one inflates it 9.27x. In a toy model, recall of ground-truth causal directions is zero, and causal features show no special decoder geometry.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B layer 12, 16k SAE",
+        "toy model with 50 causal features in 64 dimensions"
+      ],
+      "evidence_anchor": "Sections 6.2, 6.3, 6.4; Figures 4(b), 5",
+      "suggested_open_questions": [
+        "What do SAE encoders and decoders each contribute to the features they expose?",
+        "Do SAE features correspond to causally meaningful directions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do the top attribution-patching features of a sparse autoencoder recover a known task-specific circuit, such as the subject-verb agreement feature set of an earlier circuit study (Pythia-70m, layer 4)?",
+      "answer": "On the matching task distribution, the top 1%, 2% and 5% of features recover 43%, 77% and 98% of the 56 circuit features. On generic text recall collapses to 0.04. This suggests a shared core plus a task-specific halo.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Pythia-70m layer 4 SAE",
+        "subject-verb agreement circuit with 56 features"
+      ],
+      "evidence_anchor": "Remark 3.9; Section 6.5; Discussion",
+      "suggested_open_questions": [
+        "How do task-specific circuits relate to population-level causal features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does an SAE's activation sparsity predict its number of causally influential features across SAE architectures?",
+      "answer": "Largely no. Across 20 SAEs of four architectures, the global rank correlation is 0.24, failing the preregistered threshold. Three architectures correlate negatively; TopK is positive, which the paper attributes to its top-k rule.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "20 SAEs",
+        "4 architectures"
+      ],
+      "evidence_anchor": "Section 6.6; Appendix G",
+      "suggested_open_questions": [
+        "How do SAE design choices such as sparsity and architecture affect feature quality?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a full width sweep of a 9B-parameter model give the same asymptotic causal dimensionality as the 2B model?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.2; Limitations"
+    },
+    {
+      "question": "Is the dip in causal feature count at intermediate SAE width caused by feature splitting, as measured by decoder-direction cosine similarity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.5 (U-shape)"
+    },
+    {
+      "question": "Does the causal feature count saturate at SAE widths beyond 1M, around 2.6M features?",
+      "kind": "implementation",
+      "evidence_anchor": "Discussion (Implications for SAE training); Limitations"
+    },
+    {
+      "question": "Does the gap between representational and causal feature counts hold for LLaMA-class models with residual-stream SAEs of width 4096?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "As sparse autoencoder width increases from 16k to about 1M features, does the number of causally influential features grow in proportion to the number of firing features (Gemma-2-2B, layer 12)?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the effective rank of a layer's expected output-Jacobian outer product (causal dimensionality) be defined, bounded, and estimated with an SAE width sweep paired with attribution patching?",
+      "status": "corrected",
+      "original_answer": "The paper proves an upper bound of min(model width, vocabulary size) and argues the sweep is a consistent estimator of a spectral count that lower-bounds causal dimensionality. Attribution patching agrees with exact patching at correlation 0.84 globally and above 0.95 among top features.",
+      "reason": "The consistency result depends on three stated assumptions, the lower bound is tied to heavy-tailed spectra, and the 0.95 correlation applies only to the top 5%."
+    },
+    {
+      "question": "Does the distribution of attribution-patching scores for SAE features change with model size (Gemma-2-2B vs 9B) or with layer depth?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the attribution-patching causal feature count of an SAE reflect decoder directions, or the encoder's activation patterns?",
+      "status": "corrected",
+      "original_answer": "The count reflects activation patterns routed through the decoder, not recovery of causal directions. Replacing the trained encoder with a random one inflates the count 9.27x. Synthetic recall of ground-truth causal directions is zero, and causal features show no special decoder geometry.",
+      "reason": "The zero synthetic recall comes from a toy model with 500 features, not from the real SAE experiments."
+    },
+    {
+      "question": "Do the top attribution-patching features of a sparse autoencoder recover a known task-specific circuit, such as the subject-verb agreement feature set of an earlier circuit study (Pythia-70m, layer 4)?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does an SAE's activation sparsity predict its number of causally influential features across SAE architectures?",
+      "status": "corrected",
+      "original_answer": "Largely no. Across 20 SAEs of four architectures the global rank correlation is only 0.24, failing the preregistered threshold. Three architectures show negative correlations and TopK alone is positive, probably because its top-k rule ties activation rate to count.",
+      "reason": "The paper states the TopK exception as a structural consequence of its top-k rule rather than as a tentative guess."
+    }
+  ]
+}

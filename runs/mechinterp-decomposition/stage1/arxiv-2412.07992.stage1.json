@@ -1,0 +1,126 @@
+{
+  "paper_doi": "arXiv:2412.07992",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Interpretable language models are limited to small text classification tasks, so there is a need for inherently interpretable LLMs that scale to large benchmarks and to text generation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a pretrained language model be converted into an inherently interpretable concept bottleneck text classifier that matches black-box accuracy on large datasets (SST2, Yelp Polarity, AGnews, DBpedia)?",
+      "answer": "Yes. With automatically generated concepts, embedding-based concept scoring and automatic correction of concept labels, classifiers on RoBERTa and GPT2 backbones reach accuracy close to or matching fine-tuned black-box models, outperform LLM-labeled baselines, and cost roughly the same training time.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "text classification",
+        "RoBERTa and GPT2 backbones",
+        "SST2, Yelp Polarity, AGnews, DBpedia"
+      ],
+      "evidence_anchor": "Section 3.1, Section 3.2 Accuracy and Efficiency, Tables 2 and 8",
+      "suggested_open_questions": [
+        "How can inherently interpretable language models be built without losing accuracy?",
+        "How can concept bottleneck models be scaled to large NLP benchmarks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do human raters judge neurons and prediction explanations of concept bottleneck text classifiers as more faithful than those of LLM-labeled concept bottleneck baselines?",
+      "answer": "In Amazon Mechanical Turk studies, workers rated neuron-concept agreement higher and preferred the explanations of the proposed models over the baselines, with a reported ~1.5x higher average faithfulness rating.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "text classification",
+        "Amazon Mechanical Turk human evaluation",
+        "compared with LLM-labeled concept bottleneck baselines"
+      ],
+      "evidence_anchor": "Section 3.2 Faithfulness, Tables 3 and 4",
+      "suggested_open_questions": [
+        "How can the faithfulness of interpretable model explanations be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can removing a concept neuron from a concept bottleneck text classifier unlearn a concept and shift its predictions in a way consistent with that concept?",
+      "answer": "In a Yelp case study, deactivating the 'overpriced' concept flipped 2,726 test predictions from negative to positive, and about 79% of those samples were judged by an entailment model to contain 'overpriced'. This is a single-concept demonstration.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Yelp Polarity",
+        "single concept case study"
+      ],
+      "evidence_anchor": "Section 3.3, Figure 2",
+      "suggested_open_questions": [
+        "How can interpretable concept units be used to intervene on and edit model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can an autoregressive LLM be trained with interpretable concept neurons that detect concepts, allow steering of generated text and keep generation quality, on SST2, Yelp, AGnews and DBpedia with Llama3-8B?",
+      "answer": "Yes. Concept detection accuracy is within about 1% of fine-tuned Llama3-8B, steering reaches 0.76–0.95 success, and perplexity is similar to the black-box model. Adversarial training that removes concept information from the unsupervised neurons substantially raises steerability.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "text generation",
+        "Llama3-8B backbone",
+        "datasets subsampled to 100k samples"
+      ],
+      "evidence_anchor": "Section 4.1, Section 4.2, Table 5, Figure 4",
+      "suggested_open_questions": [
+        "How can inherently interpretable generative language models be built?",
+        "How can concept-level steering of LLM generation be achieved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a concept bottleneck chatbot built on Llama3-8B detect toxic user queries and let users steer responses to be benign or toxic?",
+      "answer": "A fine-tuned chatbot with four interpretable neurons reached 0.9996 toxicity detection accuracy on its test set and 0.9137 steerability score, so users can steer responses via neuron intervention.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "chatbot",
+        "Llama3-8B",
+        "ToxicDPOqa and toxic-chat data"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 5",
+      "suggested_open_questions": [
+        "How can interpretability be used to detect harmful inputs and make LLM outputs safer?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a pretrained language model be converted into an inherently interpretable concept bottleneck text classifier that matches black-box accuracy on large datasets (SST2, Yelp Polarity, AGnews, DBpedia)?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do human raters judge neurons and prediction explanations of concept bottleneck text classifiers as more faithful than those of LLM-labeled concept bottleneck baselines?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can removing a concept neuron from a concept bottleneck text classifier unlearn a concept and shift its predictions in a way consistent with that concept?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can an autoregressive LLM be trained with interpretable concept neurons that detect concepts, allow steering of generated text and keep generation quality, on SST2, Yelp, AGnews and DBpedia with Llama3-8B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a concept bottleneck chatbot built on Llama3-8B detect toxic user queries and let users steer responses to be benign or toxic?",
+      "status": "faithful"
+    }
+  ]
+}

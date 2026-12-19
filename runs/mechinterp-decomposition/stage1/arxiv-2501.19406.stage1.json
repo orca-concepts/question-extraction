@@ -1,0 +1,158 @@
+{
+  "paper_doi": "arXiv:2501.19406",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Inserting sparse autoencoder reconstructions into a language model substantially raises cross entropy loss, and existing gradient-based fixes are expensive and still leave a large loss gap.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does low-rank adaptation of a language model around a frozen, pretrained sparse autoencoder reduce the cross entropy loss gap when the autoencoder is inserted, across widths, sparsities, model sizes and layers?",
+      "answer": "Yes. Finetuning only later layers closed at least 30% of the gap on Gemma Scope autoencoders, sometimes up to 55%. Gains were largest for larger models and lower sparsity, possibly from higher starting gaps. Adapting only the next layer recovered about 88% of the gain.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma Scope JumpReLU SAEs",
+        "Gemma-2 2B/9B/27B",
+        "15M training tokens",
+        "residual stream SAEs"
+      ],
+      "evidence_anchor": "Section 4.1, Figures 3-4; Sections 6.1 and 6.3, Figures 8-9",
+      "suggested_open_questions": [
+        "How can the loss increase from inserting sparse autoencoders into language models be reduced?",
+        "Can models be optimized to be more interpretable after training?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does low-rank adapting a language model around a TopK sparse autoencoder reach a given downstream cross entropy loss faster than training end-to-end sparse autoencoders, on Gemma-2-2B and Llama-3.2-1B?",
+      "answer": "Yes, mostly. It reached equal loss 3–20x faster on Gemma-2-2B and 2–10x faster on Llama-3.2-1B, with far fewer backward passes. End-to-end autoencoders reached a lower final loss on Llama-3.2-1B, though not on Gemma-2-2B.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "layer 12",
+        "TopK SAEs with k=64",
+        "Gemma-2-2B",
+        "Llama-3.2-1B"
+      ],
+      "evidence_anchor": "Section 4.2, Figures 1 and 5, Tables 1-2",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be trained more compute-efficiently while preserving model performance?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can low-rank adaptation reduce the compound cross entropy loss when many sparse autoencoders are inserted into a language model at once, as needed for circuit analysis?",
+      "answer": "Yes. On Llama-3.1-8B with Llama Scope autoencoders, adaptation substantially reduced compound loss; for 7 autoencoders it fell from 7.83 to 2.78 nats, and for 3 from 3.55 to 2.45 nats. Circuit faithfulness was not tested.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Llama-3.1-8B",
+        "Llama Scope TopK SAEs",
+        "1 to 15 SAEs inserted simultaneously"
+      ],
+      "evidence_anchor": "Section 4.3, Figure 6",
+      "suggested_open_questions": [
+        "How can sparse autoencoders be composed across layers to support faithful circuit analysis?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does low-rank adapting a language model around a sparse autoencoder improve the autoencoder's performance on downstream benchmarks, including SAEBench metrics and activation steering?",
+      "answer": "Mostly yes. On Gemma-2-2B, the adapted model improved targeted probe perturbation, spurious correlation removal and sparse probing, with near-equal automated interpretability and absorption. Steering of four latents improved on positive examples without clear harm on negatives.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B TopK SAE",
+        "rank 64 adapter",
+        "four steering latents"
+      ],
+      "evidence_anchor": "Sections 5.1-5.2, Table 3, Table 4, Figure 7",
+      "suggested_open_questions": [
+        "How should the quality of sparse autoencoders be evaluated on downstream tasks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adapting a language model to its sparse autoencoder harm general language capabilities or push internal activations off the original model's distribution?",
+      "answer": "No general harm found: without an SAE, adapted Gemma-2 2B, 9B and 27B models often matched or beat the originals on MMLU, HellaSwag and TruthfulQA. With the SAE inserted, they sometimes stayed below the original.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2 2B/9B/27B",
+        "MMLU, HellaSwag, TruthfulQA",
+        "500k-token activation analysis"
+      ],
+      "evidence_anchor": "Section 5.3, Table 5; Section 6.2",
+      "suggested_open_questions": [
+        "Can interpretability-motivated modifications preserve the original model's behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does adapting a language model around sparse autoencoders help discover more faithful circuits for model behaviors?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7.1 Limitations"
+    },
+    {
+      "question": "Would tuning the learning rate let end-to-end sparse autoencoders train faster than the rates used here?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7.1 Limitations"
+    },
+    {
+      "question": "Would training the adapters on more tokens further reduce the loss gap on the larger-scale Gemma Scope experiments?",
+      "kind": "implementation",
+      "evidence_anchor": "Sections 4.1 and 7.1"
+    },
+    {
+      "question": "How do end-to-end sparse autoencoders compare with adapted models once both have trained to full convergence?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7.1 Limitations"
+    },
+    {
+      "question": "More work is needed on the larger space of possible language model modifications for interpretability.",
+      "kind": "vague",
+      "evidence_anchor": "Section 7 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does low-rank adaptation of a language model around a frozen, pretrained sparse autoencoder reduce the cross entropy loss gap when the autoencoder is inserted, across widths, sparsities, model sizes and layers?",
+      "status": "corrected",
+      "original_answer": "Yes. On Gemma Scope autoencoders, finetuning only layers after the autoencoder closed 30–55% of the loss gap. Gains were larger for larger models and lower sparsity, and higher rank helped. Adapting only the next layer recovered about 88% of the gain.",
+      "reason": "The paper says the gap closed by at least 30% and sometimes up to 55%, and it hedges that the size and sparsity trends may simply reflect higher starting gaps."
+    },
+    {
+      "question": "Does low-rank adapting a language model around a TopK sparse autoencoder reach a given downstream cross entropy loss faster than training end-to-end sparse autoencoders, on Gemma-2-2B and Llama-3.2-1B?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can low-rank adaptation reduce the compound cross entropy loss when many sparse autoencoders are inserted into a language model at once, as needed for circuit analysis?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does low-rank adapting a language model around a sparse autoencoder improve the autoencoder's performance on downstream benchmarks, including SAEBench metrics and activation steering?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adapting a language model to its sparse autoencoder harm general language capabilities or push internal activations off the original model's distribution?",
+      "status": "corrected",
+      "original_answer": "No harm found. Across Gemma-2 2B, 9B and 27B, adapted models matched or often exceeded the originals on MMLU, HellaSwag and TruthfulQA. Post-autoencoder activations moved slightly closer to the original model's.",
+      "reason": "The 'matched or exceeded' comparison holds for the adapted model without an SAE, while with the SAE inserted Table 5 shows adapted models sometimes trail the original (e.g., Gemma-2-9B MMLU 65.7 vs 70.0)."
+    }
+  ]
+}

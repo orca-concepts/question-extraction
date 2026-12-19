@@ -1,0 +1,170 @@
+{
+  "paper_doi": "arXiv:2610.23801",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders learn dictionaries that vary across training runs, limiting the reliability and reproducibility of interpretability analyses of foundation model activations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does replacing the learned encoder with per-sample sparse coding, plus coefficient refitting and co-active similarity regularization, improve cross-seed dictionary and coefficient consistency of sparse dictionaries on foundation-model activations?",
+      "answer": "Across four vision and language backbones, three dictionary sizes and three sparsity levels, the method improved dictionary and coefficient consistency by 17.6% and 35.9% over the average of six SAE baselines, with high usable-atom fractions and comparable sparse-probing performance. Ablations show both refitting and similarity regularization are needed for stability.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16",
+        "DINOv2",
+        "GPT-2 Small",
+        "Pythia-160M",
+        "4x-16x dictionary widths",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 5.2 Main results, Fig. 3, Table 8; Section 5.3 Table 2; Section 5.4 Table 3",
+      "suggested_open_questions": [
+        "How can sparse dictionary learning be made reproducible across training runs?",
+        "Do SAE features reflect model internals rather than training artifacts?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Under what dictionary sizes and atom-frequency imbalance do SAE variants recover ground-truth dictionaries and coefficients from synthetic sparse data, and does per-sample sparse coding improve recovery?",
+      "answer": "Existing SAE variants recover well for small dictionaries and near-uniform atom selection but degrade sharply with larger dictionaries and long-tailed selection. Per-sample sparse coding dictionary learning achieved near-perfect recovery across all 16 synthetic settings.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic Gaussian dictionaries",
+        "768-dimensional activations",
+        "dictionary widths 3072-12288",
+        "Zipf-imbalanced atom selection"
+      ],
+      "evidence_anchor": "Section 4.2, Fig. 2B, Appendix E Tables 11-14",
+      "suggested_open_questions": [
+        "When do SAEs fail to recover known ground-truth features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does re-optimizing coefficients per sample under a fixed trained SAE dictionary improve coefficient recovery and reconstruction over the encoder's single-pass coefficients in synthetic data?",
+      "answer": "Re-optimization improved coefficient recovery and reconstruction when dictionary recovery was high, showing the encoder leaves recoverable error. Gains were limited when the dictionary itself was poorly recovered.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "synthetic data",
+        "ReLU and TopK SAEs",
+        "uniform atom selection"
+      ],
+      "evidence_anchor": "Section 4.2 amortization gap, Table 1",
+      "suggested_open_questions": [
+        "How much does amortized encoder inference limit SAE quality?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does cross-seed consistency of learned dictionaries and coefficients correlate with ground-truth recovery in synthetic sparse coding data?",
+      "answer": "Across synthetic sweeps, decoder consistency correlated strongly with dictionary recovery (Pearson 0.90) and coefficient consistency with coefficient recovery (Pearson 0.99). This supports consistency as a proxy where ground truth is unavailable, though it does not establish recovery.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic data",
+        "multiple SAE methods"
+      ],
+      "evidence_anchor": "Section 4.2, Fig. 2C",
+      "suggested_open_questions": [
+        "How can SAE feature quality be evaluated without ground truth?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do larger sparse dictionaries learned by per-sample sparse coding capture finer-grained concepts than standard SAEs in vision and language model activations?",
+      "answer": "On CLIP, about 9K atoms were cross-seed consistent versus 4K for a ReLU SAE. In case studies, larger ConSDL dictionaries split broad concepts into finer ones, while ReLU and TopK largely retained the original broad concepts.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "CLIP ViT-B/16",
+        "Pythia-160M",
+        "case studies and four-backbone statistics"
+      ],
+      "evidence_anchor": "Section 6.1, Figs. 5, 6, 10-15",
+      "suggested_open_questions": [
+        "How do learned concepts change with dictionary size in SAEs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are cluster sizes and cluster centroids of SAE dictionary atoms reproducible across independent training runs on CLIP ViT-B/16 activations?",
+      "answer": "At 16× expansion with ℓ0≈128 on CLIP ViT-B/16, sparse-coding dictionaries reproduced cluster sizes (rank correlation 0.95 versus 0.22 for Matryoshka) and had the highest mean centroid agreement across granularities.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-B/16",
+        "16x expansion",
+        "L0 about 128"
+      ],
+      "evidence_anchor": "Section 6.2, Fig. 7",
+      "suggested_open_questions": [
+        "How can sparse dictionary learning be made reproducible across training runs?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do cross-seed consistency gains from per-sample sparse coding extend to models with billions of parameters or substantially larger dictionaries?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7 Discussion and Limitations; Section 8 Conclusion"
+    },
+    {
+      "question": "Can more efficient sparse solvers reduce the training cost of per-sample sparse coding for dictionary learning?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7 Discussion and Limitations"
+    },
+    {
+      "question": "Can consistent dictionary learning be extended beyond linear feature representations to concepts with nonlinear or manifold-like structure?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 and Section 8 Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does replacing the learned encoder with per-sample sparse coding, plus coefficient refitting and co-active similarity regularization, improve cross-seed dictionary and coefficient consistency of sparse dictionaries on foundation-model activations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Under what dictionary sizes and atom-frequency imbalance do SAE variants recover ground-truth dictionaries and coefficients from synthetic sparse data, and does per-sample sparse coding improve recovery?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does re-optimizing coefficients per sample under a fixed trained SAE dictionary improve coefficient recovery and reconstruction over the encoder's single-pass coefficients in synthetic data?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does cross-seed consistency of learned dictionaries and coefficients correlate with ground-truth recovery in synthetic sparse coding data?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do larger sparse dictionaries learned by per-sample sparse coding capture finer-grained concepts than standard SAEs in vision and language model activations?",
+      "status": "corrected",
+      "original_answer": "On CLIP, about 9K atoms were cross-seed consistent versus 4K for a ReLU SAE, and broad baseline atoms matched multiple more specific atoms in case studies. Larger dictionaries split broad concepts into finer ones, unlike ReLU and TopK, which retained broad concepts.",
+      "reason": "The paper's contrast with ReLU and TopK is drawn from case studies and is hedged with 'largely', which the answer drops."
+    },
+    {
+      "question": "Are cluster sizes and cluster centroids of SAE dictionary atoms reproducible across independent training runs on CLIP ViT-B/16 activations?",
+      "status": "corrected",
+      "original_answer": "Sparse-coding dictionaries reproduced cluster sizes (rank correlation 0.95 versus 0.22 for Matryoshka) and had the highest centroid agreement at every granularity. The gap widened at finer granularities.",
+      "reason": "The 0.95 versus 0.22 cluster-size correlation applies only to the 16×, ℓ0≈128 setting, and the centroid result is a mean over nine CLIP settings, so the answer overgeneralizes."
+    }
+  ]
+}

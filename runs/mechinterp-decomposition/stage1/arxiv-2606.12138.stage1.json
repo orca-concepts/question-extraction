@@ -1,0 +1,130 @@
+{
+  "paper_doi": "arXiv:2606.12138",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "SAE features differ across random seeds, and it is unclear whether a non-reappearing feature reflects a missing direction or a different basis for the same region of activation space.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do SAE features that rarely reappear across random seeds differ from reproducible features in functional impact on reconstruction and next-token loss, and in activation statistics and automatic explanations?",
+      "answer": "Stable features carry most reconstruction and prediction signal. Unstable features have weak marginal impact under frequency-matched masking, activate less often, and are dominated by low-frequency surface-form triggers in activation statistics and automatic explanations. Tested on GPT-2 layer 7 TopK SAEs.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs",
+        "GPT-2 residual stream layer 7",
+        "dictionary size 16384"
+      ],
+      "evidence_anchor": "Section 5.1, 5.2, Figures 2-3, Appendix E",
+      "suggested_open_questions": [
+        "Are SAE features reproducible and meaningful units of analysis across training runs?",
+        "How should unreliable SAE features be identified and handled?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do SAE features that are individually non-reproducible across seeds nonetheless span reproducible lower-rank subspaces of decoder space?",
+      "answer": "Unstable features occupy lower effective-rank decoder subspaces, and one seed's top singular subspace approximates other seeds'. In a synthetic low-rank model, low-rank features are only partly recovered at the subspace level and are non-identifiable as individual latents across seeds.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TopK SAEs on GPT-2 layer 7",
+        "synthetic low-rank dictionary"
+      ],
+      "evidence_anchor": "Section 6.1-6.3, Figures 5-6, Appendix F",
+      "suggested_open_questions": [
+        "Why do SAEs learn different features across seeds?",
+        "Can identifiable individual features be recovered within shared subspaces?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can an SAE built from a pool of unique high-reappearance-probability features from several seeds be more seed-stable without losing explained variance?",
+      "answer": "Constructing dictionaries from the most probable pooled cross-seed features and briefly tuning them recovers near-baseline explained variance, with fewer unstable features and competitive SAEBench results. This was shown only for this pooling construction.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 layer 7",
+        "TopK SAEs",
+        "dictionary size 16384"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 4, Appendix C",
+      "suggested_open_questions": [
+        "How can SAE training be made more stable across seeds?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the share of stable and unstable SAE features vary with base model, layer, dictionary size, SAE architecture, training length, and trained versus random transformers?",
+      "answer": "Every tested setting shows both a large stable and a non-trivial unstable subset. In the main TopK setting, more training reduces instability but leaves a non-zero plateau. With a random-weights GPT-2, the stable fraction collapses while detection scores stay high.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2, Gemma-2, Pythia",
+        "TopK, BatchTopK, Vanilla, HierarchicalTopK, JumpReLU SAEs"
+      ],
+      "evidence_anchor": "Section 7, Table 1, Figures 7-8, Appendix G",
+      "suggested_open_questions": [
+        "What training choices influence SAE feature reproducibility?",
+        "How can SAE evaluation detect non-meaningful features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Which model components give rise to the reproducible low-rank subspaces that contain unstable SAE features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 Conclusion"
+    },
+    {
+      "question": "How can identifiable individual features be recovered within reproducible low-rank subspaces of SAE decoder space?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8 Conclusion"
+    },
+    {
+      "question": "Can a single SAE training objective achieve high cross-seed stability without a reconstruction cost?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "Does basis ambiguity within low-rank subspaces explain every unstable feature in real language-model SAEs?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do SAE features that rarely reappear across random seeds differ from reproducible features in functional impact on reconstruction and next-token loss, and in activation statistics and automatic explanations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do SAE features that are individually non-reproducible across seeds nonetheless span reproducible lower-rank subspaces of decoder space?",
+      "status": "corrected",
+      "original_answer": "Unstable features occupy lower effective-rank decoder subspaces than stable ones, and the top singular subspace from one seed approximates that of other seeds. A synthetic low-rank dictionary reproduces this: subspace recovered, individual latents non-identifiable across seeds.",
+      "reason": "The answer overstates the synthetic result: the paper says low-rank atoms are only partially recovered, and that the mechanism is evidence for, not proof of, the behavior in real SAEs."
+    },
+    {
+      "question": "Can an SAE built from a pool of unique high-reappearance-probability features from several seeds be more seed-stable without losing explained variance?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the share of stable and unstable SAE features vary with base model, layer, dictionary size, SAE architecture, training length, and trained versus random transformers?",
+      "status": "corrected",
+      "original_answer": "Every setting shows both a large stable and a non-trivial unstable subset, which more training does not remove. Instability varies with architecture and sparsity, and with a random-weights GPT-2 the stable fraction collapses even though detection scores stay high.",
+      "reason": "The paper shows that more training does not remove instability only for the main TopK setting (Figure 7), not for every setting."
+    }
+  ]
+}

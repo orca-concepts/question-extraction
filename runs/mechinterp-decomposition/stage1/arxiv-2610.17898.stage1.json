@@ -1,0 +1,98 @@
+{
+  "paper_doi": "arXiv:2610.17898",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "SAE feature interpretation is largely correlational, and the faithfulness of attribution methods to actual causal effects of SAE features has not been systematically evaluated.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do feature rankings from SHAP, Integrated Gradients, Gradient×Input and probe weights for SAE features agree with causal effects of ablation and steering on GPT-2 Small sentiment classification?",
+      "answer": "Most faithfulness correlations did not survive multiple-comparison correction. In the MLP arm, methods agreeing strongly with each other (Spearman 0.42–0.80) agreed poorly with causal effects, so inter-method agreement is not evidence of causal faithfulness.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "layer-7 SAE with 32,768 features",
+        "SST-2 sentiment",
+        "linear and MLP probes"
+      ],
+      "evidence_anchor": "Sections 4.2, 4.3, Table 2, Figure 1, Section 5",
+      "suggested_open_questions": [
+        "Are attribution methods for SAE features faithful to causal effects?",
+        "How can SAE feature importance be validated causally rather than correlationally?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do local per-example SHAP attributions of SAE features rank causal ablation effects better than global averaged attributions, after controlling for feature activity?",
+      "answer": "Local attribution kept a directional advantage over global in both probe arms under active-only and continuous activity controls. Its importance advantage disappeared under control and reversed in the MLP arm, so importance and directional faithfulness are separable.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "SST-2",
+        "100 sentences",
+        "ablation",
+        "linear and MLP probes"
+      ],
+      "evidence_anchor": "Section 4.4, Figure 2, Table 3",
+      "suggested_open_questions": [
+        "Does averaging attributions across examples degrade faithfulness of feature attribution?",
+        "Are importance and directional faithfulness separable properties of attribution methods?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can attribution methods locate SAE features responsible for sentiment change in minimal-pair edits with known ground truth, for both word insertion and word deletion?",
+      "answer": "Attribution recovered features changed by inserted sentiment clauses well above chance (AUROC 0.792) but near chance for deleted sentiment words (AUROC about 0.52). Attribution appears to detect a feature's presence more reliably than its absence.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "SST-2 minimal pairs",
+        "100 pairs",
+        "layer-7 SAE"
+      ],
+      "evidence_anchor": "Section 4.5, Table 4, Section 5",
+      "suggested_open_questions": [
+        "How can attribution methods for SAE features be validated against known ground truth?",
+        "Is attribution faithfulness asymmetric between adding and removing feature influence?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the directional advantage of local over global attribution of SAE features generalize beyond sentiment classification and this specific SAE?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.2 Future Directions; Section 5"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do feature rankings from SHAP, Integrated Gradients, Gradient×Input and probe weights for SAE features agree with causal effects of ablation and steering on GPT-2 Small sentiment classification?",
+      "status": "corrected",
+      "original_answer": "Most faithfulness correlations did not survive multiple-comparison correction. Methods that agreed strongly with each other (Spearman 0.42–0.80) agreed poorly with causal effects, so inter-method agreement is not evidence of causal faithfulness; importance was detected more often than direction.",
+      "reason": "The 0.42–0.80 agreement range is reported only for the MLP arm, and the answer drops that condition; the importance-versus-direction point is also omitted for length."
+    },
+    {
+      "question": "Do local per-example SHAP attributions of SAE features rank causal ablation effects better than global averaged attributions, after controlling for feature activity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can attribution methods locate SAE features responsible for sentiment change in minimal-pair edits with known ground truth, for both word insertion and word deletion?",
+      "status": "faithful"
+    }
+  ]
+}

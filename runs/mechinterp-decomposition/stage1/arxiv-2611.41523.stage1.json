@@ -1,0 +1,132 @@
+{
+  "paper_doi": "arXiv:2611.41523",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Internal representations of driving world models are opaque, and dictionary-based interpretability lacks standardized object and relational references and spatially coherent concept extraction for visual driving scenes.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does a spatially coupled block-sparse dictionary with residual refinement improve activation reconstruction fidelity over sparse autoencoders and block-sparse baselines on driving world model activations?",
+      "answer": "Across three frozen driving world models and nine interfaces, spatialBSF gives the highest mean activation reconstruction on both training sets. It does not lead on spatial or temporal fidelity on the full dataset.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "three frozen driving world models",
+        "NAVSIM",
+        "nine layer interfaces",
+        "64 selected units per token"
+      ],
+      "evidence_anchor": "Sec. 4.2, Table 2; Sec. 5 ablation (Table 5); Appendix G, J",
+      "suggested_open_questions": [
+        "How can sparse dictionary learning be improved to capture spatially structured features in vision models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a scene-graph reference benchmark be built to evaluate whether dictionary units in driving world models localise objects and support relation and state readouts?",
+      "answer": "The authors annotated 300 front-camera scenes with a graph of typed entities and relations, supporting an eleven-task evaluation of localisation, relations and states across dictionary tools, models and layers. The references are mostly automatically generated, with only selected graphs human-reviewed.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "300 annotated scenes",
+        "50 drives, four cities",
+        "front camera"
+      ],
+      "evidence_anchor": "Sec. 3.2; Appendices C, D; Tables 3, 10",
+      "suggested_open_questions": [
+        "How can interpretability features be evaluated against standardised semantic references in driving models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does activation reconstruction fidelity predict semantic agreement of dictionary units with driving scene concepts, and how does semantic agreement vary across tools, layers and readouts?",
+      "answer": "Fidelity and semantic agreement diverge; Matryoshka TopK reconstructs worse than the signed SAE but scores higher semantically. Block dictionaries have higher mean car-localisation scores than SAEs at every sampled layer in DriveWAM and SimWAM.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "DriveWAM, SimWAM, DriveLaW",
+        "three layers each",
+        "two training regimes"
+      ],
+      "evidence_anchor": "Sec. 4.2, Tables 2-3; Appendix H, Table 18",
+      "suggested_open_questions": [
+        "Does reconstruction quality of sparse dictionaries reflect the quality of the concepts they recover?",
+        "How does semantic accessibility vary with depth in driving world models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can interventions on dictionary blocks shortlisted by scene-graph localisation scores prevent simulated at-fault collisions in a driving world model?",
+      "answer": "In two selected SimWAM fitting scenes, adding a direction within a car-associated block and removing a road-associated block each removed at-fault collisions across three seeds. Recipes were tuned by exploratory search on those scenes; across 16 cases, only 11 consistently removed contact.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "SimWAM",
+        "two fitting scenes in main text",
+        "16 simulated crash cases in appendix",
+        "NAVSIM simulation"
+      ],
+      "evidence_anchor": "Sec. 6, Fig. 5; Appendix K, Table 25",
+      "suggested_open_questions": [
+        "Can interpretability features be used to causally steer or correct model behaviour in driving systems?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do dictionary-based interpretability findings extend to spatiotemporal representations in driving world models?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 7 Conclusion"
+    },
+    {
+      "question": "Do interventions on dictionary blocks have causal specificity and generalise to unseen driving scenarios?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 7 Conclusion"
+    },
+    {
+      "question": "Do dictionary results hold across all layers of driving world models, beyond the three sampled?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 7 Conclusion"
+    },
+    {
+      "question": "Does mixed-rank block selection allow features of different ranks to coexist usefully in driving world model activations?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5, Fixed and Mixed Rank"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does a spatially coupled block-sparse dictionary with residual refinement improve activation reconstruction fidelity over sparse autoencoders and block-sparse baselines on driving world model activations?",
+      "status": "corrected",
+      "original_answer": "Across three frozen driving world models and nine layer interfaces, the spatial block-sparse method gives the highest mean activation reconstruction when trained on the full dataset. It does not lead on spatial or temporal fidelity, and results are mixed on the small training set.",
+      "reason": "The answer wrongly limits the activation lead to the full dataset and says results are mixed on the small set, though Table 2 shows spatialBSF leads activation on both, and it omits the margins are small."
+    },
+    {
+      "question": "Can a scene-graph reference benchmark be built to evaluate whether dictionary units in driving world models localise objects and support relation and state readouts?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does activation reconstruction fidelity predict semantic agreement of dictionary units with driving scene concepts, and how does semantic agreement vary across tools, layers and readouts?",
+      "status": "corrected",
+      "original_answer": "Fidelity and semantic agreement diverge; for example Matryoshka TopK reconstructs worse than the signed SAE but scores higher semantically. Rankings vary with training data and readout, and block dictionaries localise cars better than SAEs at every sampled layer.",
+      "reason": "The paper's car-localisation claim is a mean over layers and applies only to DriveWAM and SimWAM, which the answer drops."
+    },
+    {
+      "question": "Can interventions on dictionary blocks shortlisted by scene-graph localisation scores prevent simulated at-fault collisions in a driving world model?",
+      "status": "faithful"
+    }
+  ]
+}

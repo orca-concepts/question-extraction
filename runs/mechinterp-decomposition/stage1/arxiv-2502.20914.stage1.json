@@ -1,0 +1,107 @@
+{
+  "paper_doi": "arXiv:2502.20914",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Mechanistic interpretability tacitly assumes a unique explanation exists for a fixed behavior, and the paper tests whether its own validity criteria actually guarantee uniqueness (identifiability).",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do the validity criteria of mechanistic interpretability (circuit error, mapping consistency, causal alignment) yield a unique explanation of a small MLP's learned Boolean function?",
+      "answer": "No. Exhaustive enumeration found many perfect circuits, many consistent interpretations per circuit, several perfectly aligned algorithms, and many equally aligned subspaces per algorithm. Non-identifiability appeared at every stage of both strategies.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "small MLPs",
+        "Boolean logic gates",
+        "where-then-what and what-then-where strategies"
+      ],
+      "evidence_anchor": "Section 3 (XOR example, Figure 2); Section 4.1",
+      "suggested_open_questions": [
+        "Are mechanistic explanations of neural network behavior unique?",
+        "What criteria should validate mechanistic explanations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How does the number of valid explanations found in small MLPs vary with network width, number of simultaneously trained tasks, and training conditions?",
+      "answer": "Counts grew with width (median circuit interpretations rose from 38 to 910,000). Interpretation counts fell with more tasks up to four, after which the change was not statistically significant. Training effects were mixed and alone are unlikely to remove the problem.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "MLPs with 2 to 5 hidden units per layer",
+        "1 to 6 parallel logic-gate tasks"
+      ],
+      "evidence_anchor": "Sections 4.1.1, 4.1.2, 4.2; Figure 3",
+      "suggested_open_questions": [
+        "How do model size and training setup affect the multiplicity of mechanistic explanations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the multiplicity of valid circuits persist in a larger MLP trained on a subset of MNIST (digits 0 and 1)?",
+      "answer": "It appears so. Circuit search on a sub-network of a larger MLP found 3,209 valid circuits; if its first half has valid circuits, the full network has at least that many.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "MLP on binarized MNIST digits 0 and 1",
+        "circuit search only"
+      ],
+      "evidence_anchor": "Section 4.3",
+      "suggested_open_questions": [
+        "Does non-identifiability of mechanistic explanations persist at realistic model scale?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Is a unique mechanistic explanation of a neural network's behavior necessary, or do predictive and manipulability standards suffice?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.1"
+    },
+    {
+      "question": "Do stricter criteria based on causal abstraction, such as faithfulness accounting for excluded components, restore uniqueness of mechanistic explanations?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5.2; Section 5.5"
+    },
+    {
+      "question": "Is identifiability of mechanistic explanations achievable at all, given computational hardness and underdetermination?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5.3"
+    },
+    {
+      "question": "Why would non-identifiability of explanations disappear at the scale of large language models, if it does?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5.4"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do the validity criteria of mechanistic interpretability (circuit error, mapping consistency, causal alignment) yield a unique explanation of a small MLP's learned Boolean function?",
+      "status": "faithful"
+    },
+    {
+      "question": "How does the number of valid explanations found in small MLPs vary with network width, number of simultaneously trained tasks, and training conditions?",
+      "status": "corrected",
+      "original_answer": "Explanation counts grew sharply with width, and fell with more parallel tasks up to about four, after which the change was not significant. Noise and loss cutoff effects were partial, so training alone is unlikely to remove the problem.",
+      "reason": "The answer omits that the task-count decrease was only borderline significant (p = 0.05) and that the noise and training effects were mixed rather than simply partial."
+    },
+    {
+      "question": "Does the multiplicity of valid circuits persist in a larger MLP trained on a subset of MNIST (digits 0 and 1)?",
+      "status": "corrected",
+      "original_answer": "Yes, partially. Circuit search on a small sub-network of a larger MLP found 3,209 valid circuits, implying at least that many in the full network if valid circuits exist in its first half.",
+      "reason": "The paper does not describe the answer as 'partially', and the implied full-network count depends on the conditional that the first half contains valid circuits, which the answer states only loosely."
+    }
+  ]
+}

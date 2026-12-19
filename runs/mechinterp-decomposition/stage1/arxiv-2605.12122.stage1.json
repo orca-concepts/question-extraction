@@ -1,0 +1,103 @@
+{
+  "paper_doi": "arXiv:2605.12122",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders trained only for sparse reconstruction let semantically related concepts share latent features, so ablating target features interferes with retained concepts in diffusion unlearning.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training a sparse autoencoder with concept-aware contrastive learning and a nonlinear encoder improve concept unlearning in text-to-image diffusion models, especially joint style–object unlearning, versus prior methods?",
+      "answer": "On UnlearnCanvas, the method gives the best average results on style, object and joint style–object unlearning against eleven baselines, including sparse-autoencoder-based ones. Joint unlearning average rises from 65.72% to 94.52%. Results are on one benchmark.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "UnlearnCanvas",
+        "Stable Diffusion v1.5 fine-tuned",
+        "style, object and joint style–object unlearning"
+      ],
+      "evidence_anchor": "Section 5.1, Table 1, Figure 1",
+      "suggested_open_questions": [
+        "How can concept unlearning in diffusion models remove targets without harming related concepts?",
+        "How can sparse autoencoders be made more useful for model control?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does contrastive training reduce shared latent features between semantically related concepts in sparse autoencoders trained on diffusion activations, and do both the contrastive loss and the nonlinear encoder contribute?",
+      "answer": "Compared with a vanilla sparse autoencoder, the full method gives clearer concept clusters, zero overlap among selected features, and strong probing with one or two latents. Removing either the contrastive loss or the nonlinear encoder leaves clusters only partly separated.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "UnlearnCanvas",
+        "sparse autoencoder latent space",
+        "object concepts for probing and ablation"
+      ],
+      "evidence_anchor": "Figure 2, Figure 4, Figure 5, Table 3, Section 5.2",
+      "suggested_open_questions": [
+        "Do sparse autoencoders learn disentangled concept-specific features?",
+        "How can feature entanglement in sparse autoencoders be reduced?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a concept-separated sparse autoencoder unlearn fine-grained gendered nudity concepts, unseen styles, and sequentially removed objects better than a standard sparse autoencoder?",
+      "answer": "It achieves gender-specific nudity unlearning on the I2P benchmark while retaining the opposite gender, improves unlearning on styles unseen in training, and avoids the retention collapse in sequential removal of five objects. Full results are in the appendix.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "I2P nudity prompts",
+        "half-style training split",
+        "sequential removal of five objects"
+      ],
+      "evidence_anchor": "Section 5.2 (nudity, generalization and sequential unlearning paragraphs); Appendices B.5, B.7, B.8",
+      "suggested_open_questions": [
+        "Does sparse-autoencoder-based unlearning generalize to safety-critical and unseen concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can concept-separated sparse autoencoders be trained without group-level concept supervision?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion, Limitations and Future Directions"
+    },
+    {
+      "question": "Can improved sparse autoencoder designs such as Matryoshka variants reduce feature splitting and absorption that incompletely capture target concepts in diffusion unlearning?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion, Limitations and Future Directions"
+    },
+    {
+      "question": "Does concept-separated sparse autoencoder unlearning extend to video generation models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Conclusion, Limitations and Future Directions"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training a sparse autoencoder with concept-aware contrastive learning and a nonlinear encoder improve concept unlearning in text-to-image diffusion models, especially joint style–object unlearning, versus prior methods?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does contrastive training reduce shared latent features between semantically related concepts in sparse autoencoders trained on diffusion activations, and do both the contrastive loss and the nonlinear encoder contribute?",
+      "status": "corrected",
+      "original_answer": "Contrastive training gives clearer concept clusters, zero overlap among selected features, lower decoder similarity, and concentrates concept information into one or two latents in sparse probing. Ablation shows both components are needed for the best separation.",
+      "reason": "The overlap, similarity and probing results compare the full SAEParate model with a vanilla SAE, so they do not isolate the contrastive loss, and the ablation shows only partial separation without either component rather than a clear need for both."
+    },
+    {
+      "question": "Does a concept-separated sparse autoencoder unlearn fine-grained gendered nudity concepts, unseen styles, and sequentially removed objects better than a standard sparse autoencoder?",
+      "status": "faithful"
+    }
+  ]
+}

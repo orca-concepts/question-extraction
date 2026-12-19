@@ -1,0 +1,108 @@
+{
+  "paper_doi": "arXiv:2502.04878",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether sparse autoencoders can identify a canonical set of units of analysis (unique, complete and atomic features) in language models, and the effect of dictionary size on learned latents has not been systematically studied.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoders trained at larger dictionary sizes converge on a canonical, complete and atomic set of features in language model activations?",
+      "answer": "Results suggest not: smaller SAEs appear incomplete, as larger SAEs add novel latents, and larger latents often compose smaller-SAE latents. The authors remain uncertain, and only moderate sizes in two LLMs were tested.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small layer 8 residual stream",
+        "Gemma 2 2B Gemma Scope SAEs",
+        "dictionary sizes 768 to 98,304"
+      ],
+      "evidence_anchor": "Sections 4.2, 5, 5.2 and 6 (Conclusion); Figures 4-6",
+      "suggested_open_questions": [
+        "Do sparse autoencoders find canonical units of analysis for neural networks?",
+        "How does SAE dictionary size affect the features that are learned?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can latents from SAEs of different dictionary sizes be compared by swapping or adding latents between them based on decoder cosine similarity, while tracking reconstruction error?",
+      "answer": "Yes. A heuristic threshold on maximum decoder cosine similarity separates novel latents, which on average improve reconstruction when added, from reconstruction latents, which can replace similar smaller-SAE latents.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 Small layer 8 SAEs",
+        "Gemma Scope SAEs"
+      ],
+      "evidence_anchor": "Section 4.1-4.2; Figures 3-5, Appendix Figure 13",
+      "suggested_open_questions": [
+        "How can latents learned by SAEs of different sizes be compared?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the decoder directions of a sparse autoencoder be decomposed into interpretable, monosemantic components by training a second sparse autoencoder on them?",
+      "answer": "Yes, to a degree. A second SAE trained on a GPT-2 SAE's decoder directions explains about 55% of their variance, and an LLM picked the correct latent explanation from five options 73% of the time. Its latents resemble those of similar-sized SAEs.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 Small SAE with 49,152 latents",
+        "automated interpretability with GPT-4o-mini"
+      ],
+      "evidence_anchor": "Section 5, 5.1, 5.2; Table 1; Figure 6",
+      "suggested_open_questions": [
+        "How can SAE latents be decomposed to reveal compositional structure?",
+        "Are SAE latents atomic features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do canonical units of analysis exist for language models, and which alternative approaches could identify them?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 1 and Section 6"
+    },
+    {
+      "question": "Which SAE dictionary size is best suited to a given interpretability task, such as probing, unlearning or steering?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6 (Conclusion)"
+    },
+    {
+      "question": "Do the findings on incompleteness and non-atomicity of SAE latents hold for other language models and for very large SAEs?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6 (Conclusion)"
+    },
+    {
+      "question": "How can the latents learned by SAEs be reliably associated with interpretable concepts?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6 (Conclusion)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoders trained at larger dictionary sizes converge on a canonical, complete and atomic set of features in language model activations?",
+      "status": "corrected",
+      "original_answer": "No. Smaller SAEs are incomplete, since larger SAEs add novel latents that improve reconstruction, and larger SAE latents are often compositions of smaller-SAE latents. This held for GPT-2 Small and Gemma 2 2B at moderate sizes, with no very large SAEs tested.",
+      "reason": "The paper says it is uncertain whether canonical units exist and only suggests larger SAEs are unlikely to yield them, and its testing covered moderate sizes, with meta-SAE decompositions done only on GPT-2 Small."
+    },
+    {
+      "question": "Can latents from SAEs of different dictionary sizes be compared by swapping or adding latents between them based on decoder cosine similarity, while tracking reconstruction error?",
+      "status": "corrected",
+      "original_answer": "Yes. Thresholding maximum decoder cosine similarity separates novel latents, which improve reconstruction when added to a smaller SAE, from reconstruction latents, which can replace similar smaller-SAE latents. This allows interpolating between SAEs of different sizes.",
+      "reason": "The paper presents the cosine threshold as an exploratory heuristic and reports reconstruction gains only on average, so the answer should not state the separation as certain."
+    },
+    {
+      "question": "Can the decoder directions of a sparse autoencoder be decomposed into interpretable, monosemantic components by training a second sparse autoencoder on them?",
+      "status": "faithful"
+    }
+  ]
+}

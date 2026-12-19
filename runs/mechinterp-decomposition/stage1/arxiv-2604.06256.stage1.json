@@ -1,0 +1,153 @@
+{
+  "paper_doi": "arXiv:2604.06256",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The nature of the dominant directions in training dynamics near grokking remains unclear: whether they are localized circuits, interpretable features, or something else, such as functional modes over the input domain.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do leading directions of weight updates, perturbing the model's input-output function, show low-dimensional structure in symmetry-adapted Fourier bases in transformers trained on modular arithmetic (mod 97)?",
+      "answer": "For addition and multiplication (via discrete log), leading directions concentrate on a single Fourier mode, though concentration is moderate (peak about 0.40 for addition, 0.32 for multiplication). Subtraction spans several modes without clear separation from bulk directions; x²+y² shows no single-basis structure.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "2-layer transformer",
+        "modular arithmetic mod 97",
+        "addition, multiplication, subtraction, x²+y²",
+        "three seeds"
+      ],
+      "evidence_anchor": "Sections 6.2-6.5, Tables 2, 3, 5; Figure 1",
+      "suggested_open_questions": [
+        "What functional structure do learned computations have, and how can it be identified from training dynamics?",
+        "How do Fourier-like circuits arise during training in grokking?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a spectral edge in sliding-window weight-update Gram matrices reliably distinguish grokking from non-grokking training runs in small transformers on modular arithmetic?",
+      "answer": "A decline in the gap between the second and third eigenvalues appeared in all 12 grokking runs (15-110x) and in almost no control runs (under 2x). Gram matrix, displacement PCA and weight-matrix SVD analyses gave consistent temporal signatures.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "2-layer transformer",
+        "modular arithmetic mod 97",
+        "six operations, weight decay 1.0 vs 0",
+        "three seeds"
+      ],
+      "evidence_anchor": "Section 4, Table 1",
+      "suggested_open_questions": [
+        "Can training dynamics geometry predict or explain the grokking transition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can head attribution, activation-space rank analysis, or sparse autoencoder features capture the leading weight-update directions of grokking transformers on modular arithmetic?",
+      "answer": "No. Head purity is near the uniform baseline, activation perturbations are high-rank (effective rank about 40 of 128), and sparse autoencoder feature overlap is at or below that of random directions, so the structure is not localized in parameters or features.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "2-layer transformer",
+        "modular arithmetic mod 97",
+        "TopK sparse autoencoder on post-grok residual stream"
+      ],
+      "evidence_anchor": "Section 5",
+      "suggested_open_questions": [
+        "What are the limitations of standard mechanistic interpretability tools for distributed, parameter-space objects?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does multitask training with a shared trunk make the leading update directions of the x²+y² head more aligned with addition's Fourier modes than single-task training does?",
+      "answer": "In a tri-task model (addition, multiplication, x²+y²), additive Fourier concentration at the addition frequency rose from 0.09 to 0.20 and the peak frequency matched addition's. Composition synergy also rose, from 0.024 to 0.043, though from small values.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "shared-trunk transformer",
+        "modular arithmetic mod 97",
+        "x²+y² task"
+      ],
+      "evidence_anchor": "Section 6.6, Table 4",
+      "suggested_open_questions": [
+        "Do neural networks reuse functional primitives across tasks?",
+        "How do models implement compositional computation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do above-edge update directions behave as coherent effective weights while below-edge directions carry interference, in grokked transformers on modular arithmetic?",
+      "answer": "Post-grok, above-edge directions are activated by coherent, non-overlapping input subsets and, in multitask models, are highly shared across tasks (about 0.8-0.9). Below-edge directions are diffuse, correlated and more task-specific.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "transformers on modular arithmetic",
+        "single-task and multitask models"
+      ],
+      "evidence_anchor": "Section 7, Appendix A",
+      "suggested_open_questions": [
+        "How much of apparent weight structure is interference rather than computation?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the spectral edge of a language model's training trajectory align with an interpretable functional basis, even when the basis is not known in advance?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8.3, Section 10"
+    },
+    {
+      "question": "Which subcircuit donates which functional mode when x²+y² is trained jointly with only addition, only multiplication, or both?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8.3, Section 10"
+    },
+    {
+      "question": "Can the number of Fourier modes selected at the spectral edge be predicted from properties of the target function?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 3.3"
+    },
+    {
+      "question": "Does spectral edge structure persist in deeper models or different task families?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8.3"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do leading directions of weight updates, perturbing the model's input-output function, show low-dimensional structure in symmetry-adapted Fourier bases in transformers trained on modular arithmetic (mod 97)?",
+      "status": "corrected",
+      "original_answer": "For addition and multiplication (via discrete log), leading directions concentrate on a single Fourier mode, though concentration is moderate (peak about 0.40). Subtraction spans several modes without clear separation from bulk directions; x²+y² shows no single-basis structure.",
+      "reason": "The 0.40 peak applies only to addition; the discrete-log multiplication peak reported is 0.32, so the shared figure misattributes the value."
+    },
+    {
+      "question": "Does a spectral edge in sliding-window weight-update Gram matrices reliably distinguish grokking from non-grokking training runs in small transformers on modular arithmetic?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can head attribution, activation-space rank analysis, or sparse autoencoder features capture the leading weight-update directions of grokking transformers on modular arithmetic?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does multitask training with a shared trunk make the leading update directions of the x²+y² head more aligned with addition's Fourier modes than single-task training does?",
+      "status": "corrected",
+      "original_answer": "In a tri-task model (addition, multiplication, x²+y²), additive Fourier concentration at the addition frequency rose from 0.09 to 0.20 and the peak frequency matched addition's. Composition synergy also rose, though from small values, in one seed.",
+      "reason": "The paper reports the synergy increase as a single comparison in Table 4 and never says it holds in only one seed, so the 'in one seed' qualifier is unsupported."
+    },
+    {
+      "question": "Do above-edge update directions behave as coherent effective weights while below-edge directions carry interference, in grokked transformers on modular arithmetic?",
+      "status": "faithful"
+    }
+  ]
+}

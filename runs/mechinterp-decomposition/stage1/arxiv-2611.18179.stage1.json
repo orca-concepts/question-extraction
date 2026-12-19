@@ -1,0 +1,123 @@
+{
+  "paper_doi": "arXiv:2611.18179",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Dense embeddings used for medical retrieval are opaque and fine-tuning them on one medical dataset risks losing transfer to new corpora, so the paper seeks interpretable, transferable retrieval representations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse autoencoder features learned on a medical retrieval corpus yield interpretable concepts whose descriptions predict activations on unseen medical corpora?",
+      "answer": "Descriptions built on one corpus predict neuron activation above chance on five unseen medical corpora for all three embedders, though less well than in-domain. Concept-level descriptions beat raw snippets, and sparse features beat dense baselines. A small expert check agreed.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "medical retrieval",
+        "BGE, MedEmbed and Gemini embeddings",
+        "trained on CURE, tested on five out-of-domain corpora"
+      ],
+      "evidence_anchor": "Section 6.1-6.2, Human Expert Evaluation, interpretability tables",
+      "suggested_open_questions": [
+        "Are sparse autoencoder features interpretable and do their meanings generalize beyond the training distribution?",
+        "How can the behavior of dense retrieval embeddings be explained?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoders trained with a reconstruction plus contrastive relevance objective on medical text embeddings preserve retrieval performance in-domain?",
+      "answer": "In-domain on CURE, sparse codes beat the original embeddings at all tested sparsity levels, and codes with 128 or 256 active features reach at least 94% of the dense contrastive model's performance. The contrastive term accounts for most of the gain.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CURE benchmark",
+        "three embedding models",
+        "varying sparsity and latent size"
+      ],
+      "evidence_anchor": "Section 3, Section 5.1, retrieval performance table",
+      "suggested_open_questions": [
+        "How can interpretability be added to retrieval embeddings without sacrificing retrieval quality?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does sparsity reduce the out-of-domain retrieval degradation caused by fine-tuning on a medical corpus, compared with dense representations?",
+      "answer": "On corpora most distant from the training one, sparse codes with up to 256 active features match or beat dense models, which gain mainly in-domain. Closer corpora favor denser codes, and fine-tuned models often still underperform original embeddings out-of-domain.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "trained on CURE",
+        "five out-of-domain medical corpora",
+        "three embedders"
+      ],
+      "evidence_anchor": "Section 5.2, retrieval performance table, grid over sparsity and latent size",
+      "suggested_open_questions": [
+        "How does capacity or sparsity affect generalization of fine-tuned embeddings under distribution shift?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder neuron activations explain why a medical passage is ranked above or below another for a query, including retrieval errors?",
+      "answer": "In two case studies, four neurons account for 35% to 77% of the cosine score and reveal which concepts, such as a missing population concept, favored a wrong passage. Similar explanations appear out-of-domain; the evidence is qualitative.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "CURE test queries",
+        "examples from two out-of-domain corpora",
+        "BGE-based sparse autoencoder"
+      ],
+      "evidence_anchor": "Section 6.3, qualitative retrieval examples",
+      "suggested_open_questions": [
+        "How can interpretability tools be used to diagnose model errors in retrieval?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the interpretability findings hold in a larger human study with more clinicians annotating feature descriptions?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Limitations"
+    },
+    {
+      "question": "How can the calibration of probabilities predicted by language models for neuron activation be improved?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.2"
+    },
+    {
+      "question": "How much do biases or calibration errors of language models used as evaluators affect automated interpretability scores?",
+      "kind": "explicit",
+      "evidence_anchor": "Limitations"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse autoencoder features learned on a medical retrieval corpus yield interpretable concepts whose descriptions predict activations on unseen medical corpora?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoders trained with a reconstruction plus contrastive relevance objective on medical text embeddings preserve retrieval performance in-domain?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does sparsity reduce the out-of-domain retrieval degradation caused by fine-tuning on a medical corpus, compared with dense representations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can sparse autoencoder neuron activations explain why a medical passage is ranked above or below another for a query, including retrieval errors?",
+      "status": "corrected",
+      "original_answer": "Case studies show that a few neurons account for most of the cosine score and reveal which concepts favored a wrong passage, such as a missing population concept. Similar explanations appear on out-of-domain corpora. Evidence is qualitative examples.",
+      "reason": "The paper reports that the four neurons make up 77% and 76% of the cosine score in one example and 53% and 35% in the other, so 'most' overstates the share for the retinoid case."
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "paper_doi": "arXiv:2506.20790",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Reverse engineering neural networks requires decomposing them into simpler mechanisms, but the only linear parameter decomposition method (attribution-based) is too costly and hyperparameter-sensitive to scale.",
+    "cites_seed_review": true
+  },
+  "questions": [
+    {
+      "question": "Can a linear parameter decomposition trained with stochastic masks and a learned causal importance function recover ground-truth mechanisms in toy networks more robustly than attribution-based parameter decomposition?",
+      "answer": "Largely yes: on several toy models, SPD seems to recover known mechanisms up to a small error, with less hyperparameter tuning than APD. Results varied across random seeds in the multi-layer models.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "toy models with known ground-truth mechanisms",
+        "up to three-layer residual MLPs",
+        "no clustering of subcomponents needed"
+      ],
+      "evidence_anchor": "Sections 2, 3.1, 3.3, 3.4; Table 1; Figures 1, 6-13",
+      "suggested_open_questions": [
+        "How can neural networks be decomposed into mechanisms in parameter space in a scalable way?",
+        "How can decomposition methods be scaled to larger models?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does linear parameter decomposition avoid feature splitting when a toy superposition model has a hidden identity (linear) layer?",
+      "answer": "Yes: the identity matrix was decomposed into exactly as many rank-one subcomponents as its rank, and the embedding matrix into one per input feature, with no further splitting. The earlier attribution-based method failed on this model.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy model of superposition with inserted identity matrix",
+        "5 features in 2 dimensions and 40 features in 10 dimensions"
+      ],
+      "evidence_anchor": "Section 3.2; Figures 2-4; Table 1",
+      "suggested_open_questions": [
+        "How can feature splitting in network decomposition be resolved?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the MLP output matrix of the toy model of compressed computation implemented as one component per input feature, or as a single component spanning the whole matrix?",
+      "answer": "The output matrix's 50 subcomponents appear to form a single rank-50 component, while the input matrix splits into one per input feature. The authors believe the earlier APD per-feature output finding came from a poorly chosen top-k value.",
+      "central": false,
+      "answer_type": "dispute",
+      "disputes": "Braun et al. (2025) attribution-based decomposition reported roughly one output-matrix component per input feature in the compressed computation model.",
+      "scope": [
+        "toy residual MLP with 100 input features and 50 neurons"
+      ],
+      "evidence_anchor": "Section 3.3; Figures 6-8",
+      "suggested_open_questions": [
+        "How do neural networks compute more functions than they have neurons (computation in superposition)?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can this decomposition method be scaled to much larger models, such as language models, and what changes in training stability does that require?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sections 1 and 5"
+    },
+    {
+      "question": "How can rank-one subcomponents be clustered algorithmically into full parameter components when ground-truth mechanisms are unknown?",
+      "kind": "explicit",
+      "evidence_anchor": "Sections 1, 2.1 and 5"
+    },
+    {
+      "question": "Does learning causal importance independently per subcomponent yield the shortest description of a network's function, or are importance functions using information from other layers needed?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Can loss functions be designed that privilege mechanisms confined to single layers less in parameter decomposition?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "Can biases be decomposed along with weights in linear parameter decomposition?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 2, footnote 1"
+    },
+    {
+      "question": "Can parameter decomposition be used to investigate mechanisms of memorization and their relation to parameter storage capacity?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5"
+    },
+    {
+      "question": "What causes the sensitivity to random seeds, and the systematic skew in neuron contributions, in the multi-layer toy models?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 3.4; Figure 10"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a linear parameter decomposition trained with stochastic masks and a learned causal importance function recover ground-truth mechanisms in toy networks more robustly than attribution-based parameter decomposition?",
+      "status": "corrected",
+      "original_answer": "Yes, on toy models of superposition, compressed computation and cross-layer representations (up to three layers), it recovered the known mechanisms with less hyperparameter tuning and near-zero shrinkage. It also succeeded on models the earlier method could not decompose. Results varied somewhat across random seeds in the multi-layer models.",
+      "reason": "The answer drops the paper's hedges ('seems to', 'up to a small error') and presents the less-tuning and near-zero-shrinkage results as certain, while the paper reports them for specific models and notes seed sensitivity."
+    },
+    {
+      "question": "Does linear parameter decomposition avoid feature splitting when a toy superposition model has a hidden identity (linear) layer?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the MLP output matrix of the toy model of compressed computation implemented as one component per input feature, or as a single component spanning the whole matrix?",
+      "status": "corrected",
+      "original_answer": "The decomposition found a single rank-50 component covering the whole output matrix, while the input matrix splits into one component per input feature. The paper attributes the earlier per-feature finding to a poorly chosen top-k value.",
+      "reason": "The paper's attribution of the APD result to top-k is stated as the authors' belief, not an established fact, and the answer omits that hedge."
+    }
+  ]
+}

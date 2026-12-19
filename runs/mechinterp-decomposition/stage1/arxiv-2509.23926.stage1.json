@@ -1,0 +1,151 @@
+{
+  "paper_doi": "arXiv:2509.23926",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The latent mechanism by which deep vision networks encode and decode concept information along directions is not directly accessible, and recovering it would help understand, debug and improve models.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can an unsupervised method learn paired encoding and decoding directions for interpretable concepts of influence in deep vision network latent spaces, outperforming PCA, NMF and the natural basis?",
+      "answer": "Yes, in most cases: it recovers ground-truth pairs on synthetic data and often gives higher coverage, precision and diversity than PCA, NMF and the natural basis on five CNNs. Influence is mostly somewhat lower, and interpretability is somewhat negatively correlated with it.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "synthetic data",
+        "ResNet18, ResNet50, EfficientNet, Inception-v3, VGG16",
+        "last convolutional layer",
+        "Broden concept dataset"
+      ],
+      "evidence_anchor": "Sections 5, 6.2-6.5, Tables 2-8",
+      "suggested_open_questions": [
+        "How can concept directions be recovered from neural networks without supervision?",
+        "How can latent concepts be identified and validated in vision networks?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which design components (sparsity and activity losses, filter-signal orthogonality, uncertainty region alignment variants) improve interpretability and influence of learned concept directions in CNNs?",
+      "answer": "Non-orthogonal directions with sparsity losses improve segmentation diversity, and uncertainty region alignment improves precision and concept variety. The constrained variant increases encoding-direction influence in two of three networks, and filter-signal orthogonality improves encoding-direction accuracy.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ResNet18",
+        "EfficientNet",
+        "ResNet50",
+        "synthetic data"
+      ],
+      "evidence_anchor": "Sections 5.3, 6.6, Tables 9-11",
+      "suggested_open_questions": [
+        "How can network weights be used to guide concept discovery toward influential concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are encoding directions estimated by subsampled signal vectors faithful to the direction along which features move when the concept is amplified by activation maximization?",
+      "answer": "Yes: about 90% of signal vectors have cosine similarity above 0.7 with the direction features move during activation maximization, in ResNet18 and EfficientNet. Without positive-sample subsampling, agreement is clearly worse.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ResNet18 on Places365",
+        "EfficientNet on ImageNet"
+      ],
+      "evidence_anchor": "Section 6.2, Figures 11-13",
+      "suggested_open_questions": [
+        "How can the faithfulness of learned concept directions be evaluated without ground truth?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do unsupervised learned concept directions compare with supervised concept detectors and supervised encoding-direction estimates in interpretability and influence in ResNet18?",
+      "answer": "Unsupervised detectors reach precision comparable to supervised ones but much lower recall. Supervised pattern-based concept vectors are less influential on predictions than learned signal vectors, consistent with interpretability being anti-correlated with influence.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "ResNet18 on Places365",
+        "512 directions"
+      ],
+      "evidence_anchor": "Section 6.7, Table 12",
+      "suggested_open_questions": [
+        "What is the relationship between concept interpretability and influence on model predictions?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can learned encoding-decoding direction pairs support global, local spatial and counterfactual explanations and correct a confounded model without retraining?",
+      "answer": "In demonstrations they gave global concept influence diagrams, per-patch concept contribution maps, and plausible counterfactual edits. In a toy chess-piece model, suppressing a watermark concept raised accuracy on watermarked images by 31 points without retraining.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "ResNet18",
+        "ResNet50",
+        "toy chess pieces CNN with watermark confound"
+      ],
+      "evidence_anchor": "Sections 4.2, 6.8-6.11, Tables 13-14",
+      "suggested_open_questions": [
+        "How can discovered concept directions be used to explain and correct model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How do directional-clustering concept directions compare with sparse autoencoders using overcomplete dictionaries larger than the embedding dimension?",
+      "kind": "future_work",
+      "evidence_anchor": "Sections 7.1, 8"
+    },
+    {
+      "question": "Do learned concept direction pairs transfer to Vision Transformers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 8"
+    },
+    {
+      "question": "Can concept direction learning be adapted to class-conditional analysis using class-specific image subsets?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8"
+    },
+    {
+      "question": "Can further hyperparameter tuning improve clustering quality, interpretability or influence of the learned directions?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 8"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can an unsupervised method learn paired encoding and decoding directions for interpretable concepts of influence in deep vision network latent spaces, outperforming PCA, NMF and the natural basis?",
+      "status": "corrected",
+      "original_answer": "Yes: on synthetic data the method recovers ground-truth direction pairs, and on five CNNs it gives higher coverage, precision and diversity than PCA, NMF and the natural basis. Influence scores are mostly slightly lower, and interpretability appears anti-correlated with influence.",
+      "reason": "The paper's advantages are mostly, not uniformly, shown across networks, and the influence and anti-correlation claims are hedged as 'mostly' and 'in most cases' with some networks (e.g., EfficientNet, ResNet50) not fitting the pattern."
+    },
+    {
+      "question": "Which design components (sparsity and activity losses, filter-signal orthogonality, uncertainty region alignment variants) improve interpretability and influence of learned concept directions in CNNs?",
+      "status": "corrected",
+      "original_answer": "Non-orthogonal directions with the added sparsity losses improve segmentation diversity. Uncertainty region alignment improves precision and concept variety, and the constrained variant substantially increases the influence of learned encoding directions. Orthogonality between filters and signal vectors improves encoding-direction accuracy.",
+      "reason": "The influence gain from the constrained variant holds only in two of three cases and the paper calls it statistically significant only in that sense, so the unqualified claim overstates the result."
+    },
+    {
+      "question": "Are encoding directions estimated by subsampled signal vectors faithful to the direction along which features move when the concept is amplified by activation maximization?",
+      "status": "faithful"
+    },
+    {
+      "question": "How do unsupervised learned concept directions compare with supervised concept detectors and supervised encoding-direction estimates in interpretability and influence in ResNet18?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can learned encoding-decoding direction pairs support global, local spatial and counterfactual explanations and correct a confounded model without retraining?",
+      "status": "faithful"
+    }
+  ]
+}

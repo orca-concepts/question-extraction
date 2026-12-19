@@ -1,0 +1,115 @@
+{
+  "paper_doi": "arXiv:2611.17856",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Automated LLM-based interpretation of model features is self-referential and lacks ground truth, so interpretability failures are hard to validate or attribute to the feature extractor versus the explanation-generating LLM.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a staged visual analytics workflow, using agreement among independent LLM explanations and scores plus active-learning label propagation, let experts diagnose and attribute failures across all 16,384 SAE features of one model layer?",
+      "answer": "In case studies, three interpretability experts each completed the three-stage diagnosis of all 16,384 features of one Gemma-2-9b layer-31 SAE in about two hours, and identified the predominant failure source. Evidence is qualitative, from three experts.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "sparse autoencoder features",
+        "Gemma-2-9b layer 31",
+        "16,384 features",
+        "three expert users"
+      ],
+      "evidence_anchor": "Section 2 (system design); Section 3 case study, Sections 3.1, 3.3, 3.4",
+      "suggested_open_questions": [
+        "How can human oversight be integrated into automated interpretability pipelines at scale?",
+        "How can failures of feature explanations be attributed to their source?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does expert human labeling with classifier propagation recover SAE feature interpretability failures better than applying automated interpretability score thresholds alone?",
+      "answer": "Single experts (0.37–0.41 macro-F1) only marginally beat the score-only baseline (0.36), though they recovered far more Noisy Activation failures. A three-expert group reached 0.62 against a reference set the author adjudicated, not independent ground truth.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-9b layer 31 SAE",
+        "233-feature reference set",
+        "three experts"
+      ],
+      "evidence_anchor": "Section 3.2, Table 4",
+      "suggested_open_questions": [
+        "How reliable are automated interpretability metrics for validating feature explanations?",
+        "How can human judgments be scaled efficiently with active learning?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "In a 16,384-feature SAE on Gemma-2-9b layer 31, are interpretability failures mainly driven by the SAE decomposition or by the explanation-generating LLMs?",
+      "answer": "All three experts found noisy activation, an SAE-driven failure, to be the dominant failure category. Incoherent splitting was rare, and 45–51% of features were judged well explained; experts diverged mainly on missed-syntax versus missed-context explainer failures.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-2-9b layer 31",
+        "16,384-feature SAE",
+        "three explainer LLMs",
+        "three experts' propagated labels"
+      ],
+      "evidence_anchor": "Section 3.1, Table 3; Section 4",
+      "suggested_open_questions": [
+        "What are the main failure modes of SAE features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does the diagnostic workflow remain usable and effective for users with less interpretability experience than the experts tested?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4.2, Threats to External Validity"
+    },
+    {
+      "question": "How do diagnoses of SAE feature failures change under different explainer LLMs, interpretability metrics, screening thresholds and classifiers?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 4.2, Threats to External Validity"
+    },
+    {
+      "question": "Would decomposing the failure-attribution decision into a hierarchy of binary choices reduce expert burden and improve label quality?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3.4, Suggestions for Improvement"
+    },
+    {
+      "question": "Does maintaining a shared codebook of anchor features per diagnostic category make propagated labels more consistent?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 4.1, Lessons Learned"
+    },
+    {
+      "question": "Should polysemantic or output-based SAE features, and feature hedging, be treated as distinct failure categories in a diagnostic taxonomy?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.2, Scope of Diagnostic Framework"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a staged visual analytics workflow, using agreement among independent LLM explanations and scores plus active-learning label propagation, let experts diagnose and attribute failures across all 16,384 SAE features of one model layer?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does expert human labeling with classifier propagation recover SAE feature interpretability failures better than applying automated interpretability score thresholds alone?",
+      "status": "corrected",
+      "original_answer": "Single experts (0.37–0.41 macro-F1) barely beat the score-only baseline (0.36) but recovered far more noisy-activation failures; manual labels alone scored 0.60–0.65 and propagated labels 0.23–0.29. Aggregating three experts reached 0.62, against a reference set built by an author with LLM assistance.",
+      "reason": "The answer omits that the reference set reflects the author's interpretation rather than ground truth, and that single experts barely beat the baseline."
+    },
+    {
+      "question": "In a 16,384-feature SAE on Gemma-2-9b layer 31, are interpretability failures mainly driven by the SAE decomposition or by the explanation-generating LLMs?",
+      "status": "faithful"
+    }
+  ]
+}

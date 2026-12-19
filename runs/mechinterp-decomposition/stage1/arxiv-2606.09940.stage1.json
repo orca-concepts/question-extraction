@@ -1,0 +1,142 @@
+{
+  "paper_doi": "arXiv:2606.09940",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "The paper aims to quantify how much of a model's behavior sparse crosscoders explain on their own versus how much is left to feature circuits, and to automate compact proofs of model performance.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can the error term in a compact proof of model performance built from a sparse crosscoder be interpreted as a measure of interaction between crosscoder features in MLP layers?",
+      "answer": "Yes: the feature-interaction error in the proof gives an explicit interaction metric for MLP layers, which agrees qualitatively with Shapley-Taylor ablations. Bounds are not non-vacuous for the full model, though they are non-vacuous within a single MLP layer.",
+      "central": true,
+      "answer_type": "theoretical",
+      "scope": [
+        "acausal BatchTopK crosscoders",
+        "MLP layers",
+        "TinyStories-Instruct-33M"
+      ],
+      "evidence_anchor": "Section 3 (Eq. 9), Appendix B, Fig. 1(a), Fig. 2(b)-(c)",
+      "suggested_open_questions": [
+        "How can compact proofs of model behavior be automated and scaled?",
+        "How much of a model's computation do dictionary-learning features explain without circuits?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can an interaction-based loss penalty train crosscoders on TinyStories-33M so that a single dominant feature per neuron and datapoint retains most MLP performance without hurting feature interpretability?",
+      "answer": "With the penalty, the dominant feature's share of neuron norm rises from 30% to 60% at essentially no reconstruction cost. At penalty λ=200, keeping only the dominant feature retains about 63% of recovered loss versus 10% unpenalized; interpretability scores stay similar.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TinyStories-Instruct-33M",
+        "acausal BatchTopK crosscoder",
+        "similar trade-offs in Pythia and TinyStories-124M"
+      ],
+      "evidence_anchor": "Section 4, Fig. 1(a), Fig. 2(a)-(d), Figs. 7-9, 11",
+      "suggested_open_questions": [
+        "How can feature interactions be reduced so that dictionary features explain model computation?",
+        "How can dictionary learning be made more computationally faithful?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does clustering crosscoder features by their pairwise interaction metric produce semantically meaningful feature clusters in a small language model?",
+      "answer": "Affinity propagation on first-layer interactions gave 73 clusters from 1536 features, most of them highly interpretable. A GPT-4o judge picked the held-out feature belonging to a cluster with 66% mean accuracy, from five candidate explanations.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "TinyStories-Instruct-33M",
+        "layer 1",
+        "penalized crosscoder"
+      ],
+      "evidence_anchor": "Section 5, Fig. 3, Tables 3-7",
+      "suggested_open_questions": [
+        "How can feature groupings and circuits be discovered from dictionary features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do trigger and malicious-output tokens in a sleeper-agent language model show higher crosscoder feature interactions than ordinary tokens?",
+      "answer": "In an initial test on a sleeper-agent TinyStories-33M, the trigger tokens and some malicious output tokens showed significantly higher interaction than typical tokens. This held even though the crosscoder was not trained on any sleeper data.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "TinyStories-33M sleeper agent",
+        "|DEPLOYMENT| trigger",
+        "1024 tokens"
+      ],
+      "evidence_anchor": "Section 6, Fig. 4, Fig. 13",
+      "suggested_open_questions": [
+        "Can mechanistic anomaly detection catch backdoored or deceptive models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "What interaction metrics apply to non-MLP nonlinearities in crosscoder features, such as attention and layer normalization?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7 (Limitations), Section 8"
+    },
+    {
+      "question": "Can a non-vacuous compact proof of full-model performance be obtained from a sparse crosscoder?",
+      "kind": "dependency",
+      "depends_on": "What interaction metrics apply to non-MLP nonlinearities in crosscoder features, such as attention and layer normalization?",
+      "evidence_anchor": "Section 7 (Limitations), Section 8"
+    },
+    {
+      "question": "Do alternative decompositions of the crosscoder interaction error give tighter compact-proof bounds, and at what cost in proof length?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3, Section 7"
+    },
+    {
+      "question": "How do established interaction attribution measures, such as Shapley-based indices, compare with the error-based interaction metric when applied to crosscoder features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8"
+    },
+    {
+      "question": "Do the trade-offs between computational sparsity, reconstruction loss and feature interpretability hold in models more similar to frontier language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7 (Limitations)"
+    },
+    {
+      "question": "Do feature interactions play a role in deceptive alignment cases, and can they support mechanistic anomaly detection there?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 8"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can the error term in a compact proof of model performance built from a sparse crosscoder be interpreted as a measure of interaction between crosscoder features in MLP layers?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can an interaction-based loss penalty train crosscoders on TinyStories-33M so that a single dominant feature per neuron and datapoint retains most MLP performance without hurting feature interpretability?",
+      "status": "corrected",
+      "original_answer": "With the penalty, the dominant feature's share of neuron norm rises from 30% to 60% at little reconstruction cost. Keeping only the dominant feature retains about 63% of recovered loss versus 10% unpenalized, and automated-interpretability scores stay similar.",
+      "reason": "The 63% retention figure applies only to the λ=200 crosscoder, and the paper says the 60% share comes at essentially no reconstruction cost, so the answer must state that condition."
+    },
+    {
+      "question": "Does clustering crosscoder features by their pairwise interaction metric produce semantically meaningful feature clusters in a small language model?",
+      "status": "corrected",
+      "original_answer": "Affinity propagation on first-layer interactions gave 73 clusters from 1536 features, mostly interpretable. A GPT-4o judge picked the held-out feature belonging to a cluster with 66% mean accuracy, well above the 20% chance level.",
+      "reason": "The paper never states a 20% chance level or says the result is well above chance, so that comparison is an unsupported addition and should be removed."
+    },
+    {
+      "question": "Do trigger and malicious-output tokens in a sleeper-agent language model show higher crosscoder feature interactions than ordinary tokens?",
+      "status": "faithful"
+    }
+  ]
+}

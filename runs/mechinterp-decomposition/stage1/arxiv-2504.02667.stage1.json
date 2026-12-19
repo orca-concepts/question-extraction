@@ -1,0 +1,115 @@
+{
+  "paper_doi": "arXiv:2504.02667",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Mechanistic interpretability often relies on post-hoc approximations and cherry-picked examples, so the paper seeks intrinsically interpretable deep networks whose weights can be rigorously decomposed while retaining competitive accuracy.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can deep networks built from compositional multilinear (tensor-network) layers with a cloning operator match the accuracy of standard ReLU networks on image classification?",
+      "answer": "On SVHN, the compositional multilinear networks came within about 2 percentage points of a ReLU baseline at depths one to four, so near-parity but not equality. A linear model reached only 23%.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "SVHN",
+        "grayscale images",
+        "1-4 layers",
+        "small models"
+      ],
+      "evidence_anchor": "Appendix B, Table 2; Section 4",
+      "suggested_open_questions": [
+        "Can interpretable-by-design architectures match the accuracy of standard deep networks?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a trained multilayer bilinear tensor-network classifier be diagonalised and truncated with a bounded error to reveal low-rank structure and enable compression, compared with plain SVD?",
+      "answer": "The proposed orthogonalise-diagonalise-truncate algorithm exposes very low effective bond dimensions where SVD finds none. On a 3-layer SVHN model, about 70% of dimensions can be removed with no accuracy loss, and about 90% with a small drop.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "3-layer SVHN model",
+        "tree tensor networks"
+      ],
+      "evidence_anchor": "Section 3; Section 4, Figure 2; Appendix E, Table 3, Figures 7-9; Appendix F",
+      "suggested_open_questions": [
+        "How can neural network weights be decomposed into compact, structured components?",
+        "How can interpretability-based structure be used for model compression?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do weights of a diagonalised multilayer bilinear network on SVHN contain human-interpretable features, such as edge detectors and prototypical digits, usable to explain predictions?",
+      "answer": "Atoms show coherent spatial patterns, such as edge detectors and proto-digits, and the middle interaction matrices are sparse and dominated by constant terms. Projected top eigenvectors give recognisable digit prototypes that were used to explain one example prediction.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "3-layer SVHN model",
+        "qualitative analysis",
+        "selected examples"
+      ],
+      "evidence_anchor": "Section 4, Figures 3-4; Appendices C-D, Figures 5-6",
+      "suggested_open_questions": [
+        "Can weight-based analysis yield faithful, non-cherry-picked mechanistic explanations of model behaviour?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the approach of diagonalising compositional multilinear networks be extended to modern architectures and larger models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Ongoing work"
+    },
+    {
+      "question": "Will deeper models involve more complex multilayer interactions that are harder to interpret comprehensively with this approach?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 5, Ongoing work"
+    },
+    {
+      "question": "Can the dataset be included in the weight decomposition to capture input statistics or integrate metadata?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Ongoing work"
+    },
+    {
+      "question": "Can tensor-network-based interpretable models be extended to probabilistic generative modelling?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Ongoing work"
+    },
+    {
+      "question": "Can the loss incurred by truncation be bounded?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 3, Truncation"
+    },
+    {
+      "question": "Why does the loss dip after truncating about 90% of dimensions in the decomposed SVHN model?",
+      "kind": "explicit",
+      "evidence_anchor": "Appendix E, Loss"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can deep networks built from compositional multilinear (tensor-network) layers with a cloning operator match the accuracy of standard ReLU networks on image classification?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a trained multilayer bilinear tensor-network classifier be diagonalised and truncated with a bounded error to reveal low-rank structure and enable compression, compared with plain SVD?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do weights of a diagonalised multilayer bilinear network on SVHN contain human-interpretable features, such as edge detectors and prototypical digits, usable to explain predictions?",
+      "status": "faithful"
+    }
+  ]
+}
