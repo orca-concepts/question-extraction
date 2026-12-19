@@ -130,9 +130,14 @@ are meant to be used anywhere. See <https://orcaconcepts.org>.
 `qx export orca <run>` writes `runs/<run>/orca-import.json` in the
 [`orca-import/1`](../orca-public/docs/IMPORT_FORMAT.md) format, built from
 `graph.json`, `papers.json` and the stage 1 records: every active node becomes a
-question (tagged by origin and gap type), every answer on an active closed node
-becomes an answer (tagged by answer type, central question and answer check), and
-the five tag groups ship with it. An owner imports the file through a curated
-Orca community's **Import** button. The whole file is validated against the format
-before anything is written; an over-long question is shortened with a warning, and
-any other violation stops the export with a clear list.
+question and every answer on an active closed node becomes an answer. Tags are
+**exceptions, not defaults** (SPEC.md "Exporting to Orca"): answered questions
+carry no kind tag and `direct` answers no answer-type tag; there is no answer-check
+group (verification is run bookkeeping); and each tag group declares only the
+values at least one item carries, so filters offer no empty choices. A replication
+or dispute whose named earlier work is not already answered on the same question
+has that work appended to its comment (`Repeats: …` / `Conflicts with: …`). An
+owner imports the file through a curated Orca community's **Import** button. The
+whole file is validated against the format before anything is written; an
+over-long question is shortened with a warning, and any other violation stops the
+export with a clear list.

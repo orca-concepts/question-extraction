@@ -76,6 +76,13 @@
               "required": ["disputes"],
               "description": "A `dispute` answer must name the conflicting earlier result."
             }
+          },
+          {
+            "if": { "properties": { "answer_type": { "const": "replication" } } },
+            "then": {
+              "required": ["replicates"],
+              "description": "A `replication` answer must name the earlier study it repeats."
+            }
           }
         ],
         "properties": {
@@ -106,6 +113,10 @@
           "disputes": {
             "type": "string",
             "description": "For a `dispute` answer only: the earlier result the paper names as conflicting."
+          },
+          "replicates": {
+            "type": "string",
+            "description": "For a `replication` answer only: the earlier study the paper names as the one it repeats."
           },
           "scope": {
             "type": "array",

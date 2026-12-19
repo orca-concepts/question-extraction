@@ -122,10 +122,9 @@ function buildNoteContext(graph, goal, prevNote, marked, notes) {
           const aspectNames = (childNote.aspects || []).map((a) => a.aspect).join('; ');
           if (aspectNames) lines.push(`      child goal's aspects: ${aspectNames}`);
           const seenRev = (prevNote && prevNote.child_goal_revisions && prevNote.child_goal_revisions[k.id]) || 0;
-          // The surprises since the parent last refreshed are the tail of the
-          // child's cumulative list, of length surprise_load.
-          const load = childNote.surprise_load || 0;
-          const since = load ? (childNote.surprises || []).slice(-load) : [];
+          // The surprises since the parent last refreshed (new aspects and
+          // conflicts; new routes are recorded but are not surprises, SPEC v0.10).
+          const since = surprisesSinceRestructure(childNote);
           if (childNote.revision !== seenRev && since.length) {
             lines.push('      child goal recent surprises:');
             for (const s of since) lines.push(`        - ${s.outcome} on ${s.aspect}: ${s.reason}`);
@@ -176,10 +175,28 @@ export function noteSummary(note) {
   return parts.join('\n');
 }
 
-const SURPRISE_OUTCOMES = new Set(['new_route', 'new_aspect', 'conflict']);
+// Every non-expected, non-unchecked outcome is recorded in the note's surprises
+// list. But only `new_aspect` and `conflict` *count* as surprise — toward the
+// surprise load, in marking a parent for refresh, in restructure ordering and in
+// the report (SPEC.md v0.10 "Prediction and surprise"). `new_route` is recorded
+// and adds its route to the note, but almost every paper brings a new route, so
+// counting routes would flag most of the field.
+const RECORDED_OUTCOMES = new Set(['new_route', 'new_aspect', 'conflict']);
+const COUNTED_SURPRISES = new Set(['new_aspect', 'conflict']);
 const emptyCounts = () => ({ expected: 0, new_route: 0, new_aspect: 0, conflict: 0, unchecked: 0 });
 const aspectNameSet = (note) => new Set(((note && note.aspects) || []).map((a) => a.aspect));
 const setsEqual = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
+
+// The counted surprises (new aspects and conflicts) since a goal was last
+// restructured: the tail of the note's cumulative list of counted surprises, of
+// length `surprise_load`. New routes in the list are skipped (SPEC.md v0.10).
+export function surprisesSinceRestructure(note) {
+  if (!note) return [];
+  const load = note.surprise_load || 0;
+  if (!load) return [];
+  const counted = (note.surprises || []).filter((s) => COUNTED_SURPRISES.has(s.outcome));
+  return counted.slice(-load);
+}
 
 // Build the stored note for one goal from the model's response and the previous
 // note: fold in the checks (counting outcomes, recording surprises), bump the
@@ -198,7 +215,9 @@ function buildStoredNote(graph, goal, prevNote, marked, record, now, notes, logg
 
   const counts = { ...emptyCounts(), ...(prevNote && prevNote.check_counts) };
   const surprises = [...((prevNote && prevNote.surprises) || [])];
-  let recordedSurprise = false;
+  // Counted surprises (new aspects and conflicts) recorded this refresh. A new
+  // route is recorded in the list and its count, but does not count as surprise.
+  let countedThisRefresh = 0;
   for (const childId of marked.keys()) {
     const check = returned.get(childId);
     if (!check) {
@@ -210,9 +229,9 @@ function buildStoredNote(graph, goal, prevNote, marked, record, now, notes, logg
       counts.expected += 1;
       continue;
     }
-    if (SURPRISE_OUTCOMES.has(check.outcome)) {
+    if (RECORDED_OUTCOMES.has(check.outcome)) {
       counts[check.outcome] += 1;
-      recordedSurprise = true;
+      if (COUNTED_SURPRISES.has(check.outcome)) countedThisRefresh += 1;
       const child = getNode(graph, childId);
       surprises.push({
         child: childId,
@@ -225,7 +244,9 @@ function buildStoredNote(graph, goal, prevNote, marked, record, now, notes, logg
     }
   }
 
-  const surpriseLoad = ((prevNote && prevNote.surprise_load) || 0) + (recordedSurprise ? surprises.length - ((prevNote && prevNote.surprises) || []).length : 0);
+  // Surprise flows up only for counted surprises (SPEC.md v0.10 "Surprise flows up").
+  const recordedSurprise = countedThisRefresh > 0;
+  const surpriseLoad = ((prevNote && prevNote.surprise_load) || 0) + countedThisRefresh;
   const aspectsChanged = Boolean(prevNote) && !setsEqual(aspectNameSet(prevNote), aspectNameSet(record));
   const currentChildIds = childIdsOf(graph, goal.id);
 

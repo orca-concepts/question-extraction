@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.3
+prompt_version: 0.4
 stage: notes
 framework: Closed Question Extraction Framework
 ---
@@ -32,15 +32,21 @@ write:
 
 | `outcome` | The child… |
 | --- | --- |
-| `expected` | addresses an aspect the previous note already lists, by a route consistent with it |
-| `new_route` | addresses an aspect the previous note lists, by a route not yet tried under it |
-| `new_aspect` | addresses a side of the goal the previous note does not list |
-| `conflict` | gives an answer that conflicts with an existing child's answer on the same aspect |
+| `outcome` | The child… | Is it a surprise? |
+| --- | --- | --- |
+| `expected` | addresses an aspect the previous note already lists, by a route consistent with it | no |
+| `new_route` | addresses an aspect the previous note lists, by a route not yet tried under it | **no** — recorded, and its route added to the aspect, but not a surprise |
+| `new_aspect` | addresses a side of the goal the previous note does not list | **yes** |
+| `conflict` | gives an answer that conflicts with an existing child's answer on the same aspect | **yes** |
 
-The last three are **surprises**. Give each check a `child` (its id), an
-`outcome`, the `aspect` it concerns (a short name), and a one-sentence `reason`
-on what was or was not expected. Check **only** the marked children: do not check
-a child that is not marked, and do not leave a marked child out.
+Only **`new_aspect`** and **`conflict`** are surprises. Classify `new_route` just
+as carefully — and add the route it brings to the right aspect's `routes` — but it
+is **not** a surprise: almost every new paper brings a method not tried before, so
+treating new routes as surprise would flag most of the field. Give each check a
+`child` (its id), an `outcome`, the `aspect` it concerns (a short name), and a
+one-sentence `reason` on what was or was not expected. Check **only** the marked
+children: do not check a child that is not marked, and do not leave a marked child
+out.
 
 Only **closed children** and **changed child goals** are ever marked. **Gap
 questions are not checked** — a gap states what an author or the tool *expects* is

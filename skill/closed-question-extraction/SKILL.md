@@ -29,7 +29,9 @@ question, not the finding.
 - **Answer type:** how the paper bears on a closed question — one of `direct`,
   `partial`, `null`, `method`, `replication`, `dispute`, `theoretical`. Use
   `dispute` only when the paper names the earlier result it conflicts with (put it
-  in `disputes`); otherwise a contrary result is `direct`, `partial` or `null`.
+  in `disputes`), and `replication` only when it names the earlier study it repeats
+  (put it in `replicates`); otherwise a contrary or repeated result is `direct`,
+  `partial` or `null`.
 - **Evidence anchor:** a pointer (section, figure or table) where the evidence
   can be checked — never a copied passage.
 
@@ -58,7 +60,8 @@ others, or a restated background fact.
    "under what conditions" forms; leave "why"/"how" to the open-question level.
 4. For each question record: `question`, `answer` (one or two plain sentences),
    `central` (`true` for exactly one question, listed first; `false` otherwise),
-   `answer_type`, `disputes` (only for a `dispute` answer), optional `scope` tags,
+   `answer_type`, `disputes` (only for a `dispute` answer), `replicates` (only for
+   a `replication` answer), optional `scope` tags,
    `evidence_anchor`, optional `suggested_open_questions` (at most three),
    `confidence` (`low`/`medium`/`high`), and `review_status` = `proposed`.
 5. Record the paper's own framing: exactly one **central** question (the abstract's

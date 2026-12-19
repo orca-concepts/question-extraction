@@ -19,19 +19,42 @@ import {
 import { reviewProposals } from './review.js';
 import { notesRun, notesConfig } from './notes.js';
 import { splitRun, splitDuringPlace } from './split.js';
+import { resolveNamedWork } from './named-work.js';
 import { QxError } from './errors.js';
 
 // Present a paper's questions with refs (C0.. for closed, S0.. for stated open).
 // The central question is marked, since placement treats it (and the paper's
-// stated motivation) as strong evidence for where it belongs.
-function buildPaperQuestions(stage1) {
+// stated motivation) as strong evidence for where it belongs. For a replication
+// or dispute whose named earlier work is in the corpus, the named paper's own
+// closed questions are offered first as `same_as` candidates, so both answers
+// collect on one question (SPEC.md v0.10 "Building a graph" step 4.1).
+function buildPaperQuestions(stage1, { graph, papers, paperId: namingPaperId } = {}) {
+  const namedWorkCandidates = (q) => {
+    const named = q.answer_type === 'replication' ? q.replicates : q.answer_type === 'dispute' ? q.disputes : null;
+    if (!named || !graph || !papers) return '';
+    // Never resolve to the paper being placed (a paper cannot be the earlier work
+    // it names), so it is never offered its own questions as `same_as` candidates.
+    const paperId = resolveNamedWork(named, papers, namingPaperId);
+    if (!paperId) return '';
+    const gp = (graph.papers || []).find((p) => p.id === paperId);
+    if (!gp) return '';
+    const qs = (gp.closed_question_ids || [])
+      .map((id) => getNode(graph, id))
+      .filter((n) => n && n.status === 'active' && n.kind === 'closed');
+    if (!qs.length) return '';
+    return (
+      `\n    the named work (${named}) is in the corpus as ${paperId}; its closed questions, offered first for \`same_as\`:\n` +
+      qs.map((n) => `      - (${n.id}) ${n.question}`).join('\n')
+    );
+  };
   const lines = [];
   (stage1.questions || []).forEach((q, i) => {
     lines.push(
       `C${i} [closed, ${q.answer_type}${q.central ? ', central' : ''}] ${q.question}\n` +
         `    answer: ${q.answer}\n` +
         `    scope: ${(q.scope || []).join('; ')}\n` +
-        `    evidence: ${q.evidence_anchor}`
+        `    evidence: ${q.evidence_anchor}` +
+        namedWorkCandidates(q)
     );
   });
   (stage1.stated_open_questions || []).forEach((s, i) => {
@@ -69,13 +92,13 @@ function answerOf(paperId, q) {
 // Apply one paper's placement decisions to the graph (mutates it). Makes the
 // place call and the self-review call; throws BudgetReachedError if a budget is
 // hit (the caller discards the partial graph for this paper).
-async function placePaper(graph, { paper, stage1, config, placeProvider, judgeProvider, usagePath, notes, fetchImpl, callModelImpl, now, logger }) {
+async function placePaper(graph, { paper, stage1, config, placeProvider, judgeProvider, usagePath, notes, papers, fetchImpl, callModelImpl, now, logger }) {
   const { text: template } = loadPromptByName('place');
   const prompt = fillPlaceholders(template, {
     GRAPH_OUTLINE: buildGraphOutline(graph),
     PAPER_ID: paper.id,
     STATED_MOTIVATION: buildStatedMotivation(stage1),
-    PAPER_QUESTIONS: buildPaperQuestions(stage1)
+    PAPER_QUESTIONS: buildPaperQuestions(stage1, { graph, papers, paperId: paper.id })
   });
   const runModel = createRunModel({
     usagePath,
@@ -149,6 +172,36 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     gapProposals.push({ ref: `G${i}`, question: s.question, parentId: d.target_id, kind: 'gap', relation: d.relation, statedIndex: i });
   });
 
+  // Pre-pass over closed questions the model wants to file beneath a question a
+  // paper raised (decision `answer_raised`; SPEC.md v0.10 step 4.2). Each becomes
+  // a `match` proposal, judged for fit and grounding exactly as the match step is.
+  // The target must be an active raised (stated_in_paper) open node.
+  const monthFor = (paperId) => {
+    const p = (papers || []).find((x) => x.id === paperId);
+    return p && p.published ? String(p.published).slice(0, 7) : 'date unknown';
+  };
+  const answerMonth = paper.published ? String(paper.published).slice(0, 7) : 'date unknown';
+  const raisedProposals = []; // { ref, kind:'match', question, parentId, relation, match, closedIndex }
+  closedQs.forEach((q, i) => {
+    const d = byRef.get(`C${i}`);
+    if (!d || d.decision !== 'answer_raised' || !d.target_id) return;
+    const target = getNode(graph, d.target_id);
+    if (!target || target.kind !== 'open' || target.status !== 'active' || target.origin !== 'stated_in_paper') return;
+    const raisedPaperId = (target.sources && target.sources[0] && target.sources[0].source_id) || null;
+    raisedProposals.push({
+      ref: `A${i}`,
+      kind: 'match',
+      question: target.question,
+      parentId: target.id,
+      relation: d.relation,
+      raisedPaperId,
+      raisedPaper: raisedPaperId,
+      raisedDate: raisedPaperId ? monthFor(raisedPaperId) : 'date unknown',
+      match: { id: `C${i}`, question: q.question, answer: q.answer, paper: paper.id, date: answerMonth, relation: d.relation },
+      closedIndex: i
+    });
+  });
+
   // One self-review pass over this paper's goal and gap proposals. Each goal
   // proposal carries the new goal's relation to its parent (`relation`) and its
   // member closed questions with their own relations, so the reviewer can judge
@@ -171,7 +224,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     graph,
     config,
     providerConfig: judgeProvider,
-    proposals: [...goalProposals, ...gapProposals],
+    proposals: [...goalProposals, ...gapProposals, ...raisedProposals],
     usagePath,
     fetchImpl,
     callModelImpl,
@@ -179,6 +232,20 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     notes
   });
   const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
+
+  // Resolve each answer_raised decision: accepted → file beneath the raised
+  // question with its relation; rejected → fall back to the raised question's
+  // parent goal (where it would otherwise have gone).
+  const raisedPlacement = new Map(); // closed index -> { raisedId, relation } | { fallbackParent }
+  for (const rp of raisedProposals) {
+    const v = verdictByRef.get(rp.ref);
+    if (v && v.verdict === 'accept') {
+      raisedPlacement.set(rp.closedIndex, { raisedId: rp.parentId, relation: rp.relation });
+    } else {
+      const raised = getNode(graph, rp.parentId);
+      raisedPlacement.set(rp.closedIndex, { fallbackParent: (raised && raised.parent_ids[0]) || null });
+    }
+  }
 
   // Apply goal groups: an accepted group creates one node and takes all its
   // members; a rejected group is recorded once, and its members fall back to the
@@ -252,6 +319,46 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     }
 
     if (d.decision === 'place_under') {
+      const target = getNode(graph, d.target_id);
+      if (target && target.kind === 'open') {
+        closedIds.push(
+          addClosed(
+            graph,
+            { question: q.question, parentIds: [d.target_id], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
+            { step: 'place', reason: d.reason || `Placed under ${d.target_id}.` }
+          )
+        );
+        return;
+      }
+    }
+
+    if (d.decision === 'answer_raised') {
+      const placement = raisedPlacement.get(i);
+      if (placement && placement.raisedId) {
+        closedIds.push(
+          addClosed(
+            graph,
+            { question: q.question, parentIds: [placement.raisedId], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: placement.relation || d.relation },
+            { step: 'place', reason: d.reason || `Answers raised question ${placement.raisedId}.` }
+          )
+        );
+        return;
+      }
+      if (placement && placement.fallbackParent) {
+        const parent = getNode(graph, placement.fallbackParent);
+        if (parent && parent.kind === 'open') {
+          closedIds.push(
+            addClosed(
+              graph,
+              { question: q.question, parentIds: [placement.fallbackParent], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
+              { step: 'place', reason: `Raised-question placement rejected; placed under ${placement.fallbackParent}.` }
+            )
+          );
+          return;
+        }
+      }
+      // No valid raised question was built (target was not a raised question): if
+      // the target is an open node, file it there directly.
       const target = getNode(graph, d.target_id);
       if (target && target.kind === 'open') {
         closedIds.push(
@@ -418,6 +525,7 @@ export async function placeRun({
         judgeProvider,
         usagePath,
         notes,
+        papers: state.papers,
         fetchImpl,
         callModelImpl,
         now,

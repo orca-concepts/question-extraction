@@ -264,5 +264,5 @@ test('the self-review prompt shows a match block (raised question and candidate)
 
 test('the match and review prompts declare their versions', () => {
   assert.equal(loadPromptByName('match').version, '0.1');
-  assert.equal(loadPromptByName('review').version, '0.7');
+  assert.equal(loadPromptByName('review').version, '0.8');
 });

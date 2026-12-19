@@ -288,9 +288,15 @@ export function depthOf(graph, node) {
 // An indented-tree outline of the graph for the place prompt (and Phase C
 // reuse). Each line is `id · kind · child count · question`; children are
 // indented under their parent, and a node with several parents appears under
-// each; gap questions are marked `[gap]`; closed questions show their answer
-// types. Unplaced nodes are listed separately at the end.
+// each; gap questions are marked `[gap]`; a question a paper raised
+// (`stated_in_paper`) is marked `[raised by <paper>, <month>]`, so placement can
+// file an answer beneath it (SPEC.md v0.10, "Building a graph" step 4.2); closed
+// questions show their answer types. Unplaced nodes are listed separately.
 export function buildGraphOutline(graph) {
+  const monthOf = (pid) => {
+    const p = pid ? (graph.papers || []).find((x) => x.id === pid) : null;
+    return p && p.published ? String(p.published).slice(0, 7) : '?';
+  };
   const outlineLine = (node) => {
     const count = childrenOf(graph, node.id).length;
     const childCount = `${count} ${count === 1 ? 'child' : 'children'}`;
@@ -298,8 +304,14 @@ export function buildGraphOutline(graph) {
       const types = (node.answers || []).map((a) => a.answer_type).join(', ');
       return `${node.id} · closed · ${childCount} · ${node.question}${types ? ` [answers: ${types}]` : ''}`;
     }
-    const gap = isGap(graph, node) ? ' [gap]' : '';
-    return `${node.id} · open · ${childCount} · ${node.question}${gap}`;
+    let marker = '';
+    if (node.origin === 'stated_in_paper') {
+      const pid = node.sources && node.sources[0] && node.sources[0].source_id;
+      marker = ` [raised by ${pid || '?'}, ${monthOf(pid)}]`;
+    } else if (isGap(graph, node)) {
+      marker = ' [gap]';
+    }
+    return `${node.id} · open · ${childCount} · ${node.question}${marker}`;
   };
 
   const lines = [];

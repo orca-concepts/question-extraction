@@ -244,7 +244,11 @@ export function mockModel({ onCall, failPlaceFor = [] } = {}) {
       return { text: JSON.stringify({ reviews }), usage };
     }
     if (prompt.includes('# Place')) {
-      const id = prompt.includes('arxiv-2501.00010') ? 'arxiv-2501.00010' : 'arxiv-2501.00020';
+      // Read the paper being placed from its "Paper id:" marker, not from any
+      // occurrence of the id (the graph outline now names the paper that raised a
+      // question, which would otherwise leak paper 1's id into paper 2's prompt).
+      const m = prompt.match(/Paper id:\s*\*\*([^*]+)\*\*/);
+      const id = m ? m[1].trim() : prompt.includes('arxiv-2501.00010') ? 'arxiv-2501.00010' : 'arxiv-2501.00020';
       if (failSet.has(id)) return { text: 'this is not valid JSON {{{', usage };
       const body = id === 'arxiv-2501.00010' ? PLACE_P1 : PLACE_P2;
       return { text: JSON.stringify(body), usage };

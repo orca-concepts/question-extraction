@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.5
+prompt_version: 0.6
 stage: place
 framework: Closed Question Extraction Framework
 ---
@@ -44,11 +44,21 @@ For each **closed question**, in this order:
    instead to file this paper as a separate sibling under the existing node's
    parent. (This is how replications and disputes collect on one node, while
    genuinely different-scope results stay separate.)
-2. **Otherwise place it under the most specific open question it fits.** Decision
+2. **Does it answer a question a paper raised?** The graph marks some open
+   questions `[raised by <paper>, <date>]` — these are questions a paper posed as
+   still open. If this closed question **answers one of them, fully or in part**,
+   and that raised question sits within the goal this closed question would join,
+   file it **beneath the raised question**. Decision `answer_raised` with the
+   raised question's `target_id` and a one-sentence `relation`: the partial answer
+   this closed question gives to **what the raised question asked**. Only do this
+   when the answer genuinely bears on the raised question (part-of, not kind-of — a
+   shared topic is not an answer); a separate reviewer judges fit and grounding. If
+   no raised question is answered, go on.
+3. **Otherwise place it under the most specific open question it fits.** Decision
    `place_under` with that open question's id. It fits when answering the closed
    question advances that open question's goal (the **Fit** test — part-of, not
    kind-of), which you state in `relation`.
-3. **If no open question fits,** propose a new open question under the most
+4. **If no open question fits,** propose a new open question under the most
    specific ancestor that does fit. Decision `propose_open` with the new
    `question`, its `parent_id` (an existing open node), a one-sentence `rationale`,
    an `ideal` (one sentence on what fully achieving the proposed goal would look
@@ -60,7 +70,7 @@ For each **closed question**, in this order:
    tests). It must also pass the **Breadth** test (below). A separate reviewer will
    judge it, and sees both the `parent_relation` and each member question's
    `relation`.
-4. **If nothing fits and no good parent can be proposed,** decision `unplaced`
+5. **If nothing fits and no good parent can be proposed,** decision `unplaced`
    with a one-sentence `reason`.
 
 For each **stated open question** (a gap the paper names): place it as a gap
@@ -99,8 +109,10 @@ An indented tree from the roots down. Each line is `id · kind · child count ·
 question`, and children are indented under their parent, so you can see which
 open question sits under which and pick the **most specific** one that fits. A
 node with several parents appears under each. Gap questions are marked `[gap]`;
-closed questions show their answer types. Questions held as unplaced are listed
-separately at the end — do not treat them as parents.
+questions a paper raised are marked `[raised by <paper>, <month>]` — you may file
+an answer beneath one with `answer_raised`; closed questions show their answer
+types. Questions held as unplaced are listed separately at the end — do not treat
+them as parents.
 
 """
 {{GRAPH_OUTLINE}}
@@ -146,6 +158,7 @@ fences. Give exactly one decision per `ref` above.
 ```
 
 Fields by decision: `same_as` → `target_id` (a closed id) and `scope_comparison`;
-`place_under` → `target_id` (an open id) and `relation`; `propose_open` →
+`place_under` → `target_id` (an open id) and `relation`; `answer_raised` →
+`target_id` (a `[raised by …]` open id) and `relation`; `propose_open` →
 `question`, `parent_id`, `rationale`, `ideal`, `parent_relation` and `relation`;
 `unplaced` → `reason`; `skip` → `reason`.

@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.7
+prompt_version: 0.8
 stage: review
 framework: Closed Question Extraction Framework
 ---
@@ -20,10 +20,11 @@ its `proposal kind`:
 - a **merge_closed** — folding several same-paper closed siblings into one closed
   question (restructure), because they serve one goal (the divergence test);
 - a **move** — refiling a question under a goal it fits better (restructure);
-- a **match** — moving a closed question beneath an open question a paper **raised**,
-  because the closed question **answers** it (matching); shown as the raised
-  question, the paper that raised it and its date, and the candidate's question,
-  answer, paper and date;
+- a **match** — placing a closed question beneath an open question a paper
+  **raised**, because the closed question **answers** it (from placement filing a
+  new answer beneath a raised question, or from the later matching sweep); shown as
+  the raised question, the paper that raised it and its date, and the candidate's
+  question, answer, paper and date;
 - a **same_as** — attaching a paper to an existing closed question as the same
   question; shown with a scope comparison to judge.
 

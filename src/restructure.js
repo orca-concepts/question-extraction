@@ -18,7 +18,7 @@ import {
   recordRejection
 } from './graph.js';
 import { reviewProposals } from './review.js';
-import { noteSummary, notesConfig } from './notes.js';
+import { noteSummary, notesConfig, surprisesSinceRestructure } from './notes.js';
 import { QxError } from './errors.js';
 
 function feedbackBlock(text) {
@@ -32,8 +32,9 @@ const overLong = (q) => String(q || '').length > MAX_QUESTION_CHARS;
 
 // The goals whose accumulated surprise has reached the threshold, highest first,
 // each with its load and the surprises since it was last restructured (SPEC.md
-// "Prediction and surprise > Surprise directs restructuring"). Those surprises are
-// the tail of the note's cumulative list, of length surprise_load.
+// "Prediction and surprise > Surprise directs restructuring"). The surprise load
+// counts only new aspects and conflicts (SPEC.md v0.10), and the surprises shown
+// are those counted surprises since the goal was last restructured.
 function surpriseBlock(graph, notes, threshold) {
   const goals = graph.nodes.filter(
     (n) => n.status === 'active' && n.kind === 'open' && !isGap(graph, n) && notes[n.id] && (notes[n.id].surprise_load || 0) >= threshold
@@ -45,7 +46,7 @@ function surpriseBlock(graph, notes, threshold) {
     const note = notes[g.id];
     const load = note.surprise_load || 0;
     lines.push(`${g.id} (surprise load ${load}): ${g.question}`);
-    const since = load ? (note.surprises || []).slice(-load) : [];
+    const since = surprisesSinceRestructure(note);
     for (const s of since) {
       lines.push(`  - ${s.outcome} on "${s.aspect}" (child ${s.child}): ${s.reason}`);
     }

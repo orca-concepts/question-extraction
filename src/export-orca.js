@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { rootDir } from './paths.js';
 import { readGraph, readPapers, readStage1, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
+import { resolveNamedWork } from './named-work.js';
 import { QxError } from './errors.js';
 
 // qx export orca <run>: write runs/<run>/orca-import.json in the orca-import/1
@@ -52,17 +53,6 @@ export const TAG_GROUPS = [
     multi: false,
     show_on_cards: true,
     values: [{ key: 'yes', label: 'Central question of the paper' }]
-  },
-  {
-    key: 'answer_check',
-    name: 'Answer check',
-    applies_to: 'answer',
-    multi: false,
-    show_on_cards: false,
-    values: [
-      { key: 'faithful', label: 'Checked against the paper' },
-      { key: 'corrected', label: 'Corrected by the answer check' }
-    ]
   },
   {
     key: 'gap_type',
@@ -148,17 +138,6 @@ function matchStage1Question(stage1, answer) {
   return null;
 }
 
-// The answer-check status of a stage 1 question, from the verification pass.
-function answerCheckOf(stage1, question) {
-  if (!stage1 || !Array.isArray(stage1.verification) || !question) return null;
-  const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ');
-  const entry = stage1.verification.find((v) => norm(v.question) === norm(question.question));
-  if (!entry) return null;
-  if (entry.status === 'faithful') return 'faithful';
-  if (entry.status === 'corrected') return 'corrected';
-  return null; // "removed" questions are dropped from the record, never placed.
-}
-
 // Build the orca-import/1 object from the graph, papers.json and a stage-1 reader.
 // `getStage1(paperId)` returns a stage 1 record or null. Returns { data, warnings,
 // counts }; over-long questions are shortened here and each noted in `warnings`.
@@ -190,9 +169,14 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
       warnings.push(`question ${node.id} was ${text.length} characters; shortened to "${shortened}".`);
       text = shortened;
     }
+    // No kind tag on answered (closed) questions — the common case; their papers
+    // already show they are answered (SPEC.md v0.10 "Exporting to Orca").
     const kind = kindValue(node);
-    kindCounts[kind] = (kindCounts[kind] || 0) + 1;
-    const tags = { kind: [kind] };
+    const tags = {};
+    if (kind !== 'answered') {
+      tags.kind = [kind];
+      kindCounts[kind] = (kindCounts[kind] || 0) + 1;
+    }
     if (node.gap_type) tags.gap_type = [node.gap_type];
     const q = { id: node.id, text, parent, tags };
 
@@ -224,10 +208,46 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
       const stage1 = getStage1(answer.paper_id);
       const s1q = matchStage1Question(stage1, answer);
 
-      const tags = { answer_type: [answer.answer_type] };
+      // A replication or dispute whose named earlier work is not answered on this
+      // same question gets that work appended to the comment, so the label always
+      // points at something (SPEC.md "Exporting to Orca").
+      const type = answer.answer_type;
+      const named = s1q && (type === 'replication' ? s1q.replicates : type === 'dispute' ? s1q.disputes : null);
+      let comment = answer.answer;
+      // Whether a replication/dispute label stands alone: it has no named earlier
+      // work to append and no earlier paper's answer on this same question to point
+      // at. Then the label is dropped (below), so it never stands alone.
+      let labelStandsAlone = false;
+      if (type === 'replication' || type === 'dispute') {
+        // Resolve the named work, excluding this answer's own paper — a paper is
+        // never the earlier work it names — so it resolves only to a *different*
+        // corpus paper (then a node with only this one answer still needs the work
+        // appended, since nothing else on the question is the named work).
+        const namedPaperId = named ? resolveNamedWork(named, papers, answer.paper_id) : null;
+        const onSameQuestion = namedPaperId && (node.answers || []).some((a2) => a2.paper_id === namedPaperId);
+        if (named && !onSameQuestion) {
+          const verb = type === 'replication' ? 'Repeats' : 'Conflicts with';
+          const work = String(named).trim().replace(/\.+$/, '');
+          comment = `${comment} ${verb}: ${work}.`.trim();
+        }
+        const publishedOf = (pid) => {
+          const m = metaById.get(pid) || {};
+          return m.published || m.published_on || '';
+        };
+        const thisDate = publishedOf(answer.paper_id);
+        const hasEarlierAnswer = (node.answers || []).some(
+          (a2) => a2 !== answer && publishedOf(a2.paper_id) && thisDate && publishedOf(a2.paper_id) < thisDate
+        );
+        labelStandsAlone = !named && !hasEarlierAnswer;
+      }
+
+      // No answer-type tag on direct answers — the common case (SPEC.md). Whether
+      // verification corrected the answer is run bookkeeping, not a reader tag, so
+      // there is no answer_check group. A replication/dispute label that would
+      // stand alone is dropped too.
+      const tags = {};
+      if (type && type !== 'direct' && !labelStandsAlone) tags.answer_type = [type];
       if (s1q && s1q.central) tags.central = ['yes'];
-      const check = answerCheckOf(stage1, s1q);
-      if (check) tags.answer_check = [check];
 
       const entry = {
         id,
@@ -235,13 +255,34 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
         url: meta.link || meta.url || '',
         title: meta.title || '',
         published_on: meta.published || meta.published_on || '',
-        comment: answer.answer,
+        comment,
         tags
       };
       const publisher = publisherFor(meta);
       if (publisher) entry.publisher = publisher;
       answers.push(entry);
     }
+  }
+
+  // Only values in use (SPEC.md v0.10 "Exporting to Orca"): each tag group
+  // declares only the values at least one item carries, and a group no item uses
+  // is dropped, so filters offer no empty choices.
+  const usedByGroup = new Map();
+  const noteUsed = (tags) => {
+    for (const [gk, vals] of Object.entries(tags || {})) {
+      if (!usedByGroup.has(gk)) usedByGroup.set(gk, new Set());
+      for (const v of vals) usedByGroup.get(gk).add(v);
+    }
+  };
+  for (const q of questions) noteUsed(q.tags);
+  for (const a of answers) noteUsed(a.tags);
+  const tagGroups = [];
+  for (const g of TAG_GROUPS) {
+    const used = usedByGroup.get(g.key);
+    if (!used || used.size === 0) continue;
+    const values = g.values.filter((v) => used.has(v.key));
+    if (!values.length) continue;
+    tagGroups.push({ ...g, values });
   }
 
   const data = {
@@ -252,7 +293,7 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
       version,
       generated_on: generatedOn
     },
-    tag_groups: TAG_GROUPS,
+    tag_groups: tagGroups,
     questions,
     answers
   };

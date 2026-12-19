@@ -2,6 +2,7 @@ import { readConfig, readPapers, readGraph, readStage1, readNotes, readRootCandi
 import { writeFileAtomic } from './atomic.js';
 import { summarizeUsage } from './usage.js';
 import { childrenOf, isGap, depthOf } from './graph.js';
+import { surprisesSinceRestructure } from './notes.js';
 import { QxError } from './errors.js';
 
 // The set of paper ids among a goal's closed descendants, at any depth. Used for
@@ -152,12 +153,15 @@ export function computeReport(dir) {
     questions: overLongList
   };
 
-  // Single-paper goals (SPEC.md "Metrics > Single-paper goals"; F7): among active
-  // goals with at least one closed descendant, those whose closed descendants all
-  // come from one paper. Reported as a share of goals with a closed descendant.
+  // Single-paper goals (SPEC.md "Metrics > Single-paper goals"; v0.10): among
+  // active goals with at least one closed descendant, those whose closed
+  // descendants all come from one paper. Only genuine goals count — open
+  // questions raised in a paper (`stated_in_paper`) and generated questions are
+  // excluded, since they are not goals the tool chose to divide a field by.
   const singlePaperGoalsList = [];
   let goalsWithClosed = 0;
-  for (const g of goals) {
+  const realGoals = goals.filter((g) => g.origin !== 'stated_in_paper' && g.origin !== 'generated');
+  for (const g of realGoals) {
     const papers = closedDescendantPaperIds(graph, g.id);
     if (papers.size === 0) continue;
     goalsWithClosed += 1;
@@ -241,8 +245,9 @@ export function computeReport(dir) {
   };
 
   // Surprise (SPEC.md "Metrics > Surprise"): outcome shares summed over every
-  // goal's cumulative check counts, and the goals with the most accumulated
-  // surprise. Notes are kept in a separate file, keyed by node id.
+  // goal's cumulative check counts (including new routes, for the shares), and
+  // the goals with the most accumulated surprise (new aspects and conflicts only,
+  // SPEC.md v0.10). Notes are kept in a separate file, keyed by node id.
   const notes = readNotes(dir);
   const surpriseCounts = { expected: 0, new_route: 0, new_aspect: 0, conflict: 0, unchecked: 0 };
   for (const id of Object.keys(notes)) {
@@ -257,7 +262,7 @@ export function computeReport(dir) {
     .map((g) => {
       const note = notes[g.id];
       const load = note.surprise_load || 0;
-      return { id: g.id, question: g.question, surprise_load: load, surprises: (note.surprises || []).slice(-load) };
+      return { id: g.id, question: g.question, surprise_load: load, surprises: surprisesSinceRestructure(note) };
     })
     .sort((a, b) => b.surprise_load - a.surprise_load || a.id.localeCompare(b.id))
     .slice(0, 10);

@@ -16,8 +16,21 @@ test('buildGraphOutline renders an indented three-level tree', () => {
   assert.ok(
     lines.some((l) => /^ {4}- c1 · closed · 0 children · Do sparse autoencoders recover.*\[answers: direct\]$/.test(l))
   );
-  // The gap is marked.
-  assert.ok(lines.some((l) => /^ {4}- o4 · open · 0 children · Do sparse autoencoders scale.*\[gap\]$/.test(l)));
+  // A question a paper raised is marked with the raising paper and month, so
+  // placement can file an answer beneath it (SPEC v0.10 step 4.2).
+  assert.ok(
+    lines.some((l) => /^ {4}- o4 · open · 0 children · Do sparse autoencoders scale.*\[raised by arxiv-2501\.00010, .*\]$/.test(l))
+  );
+});
+
+test('buildGraphOutline marks a generated gap (not a raised question) with [gap]', () => {
+  const g = buildThreeLevelGraph();
+  // Turn o4 into a generated gap: it should show [gap], not a raised marker.
+  const o4 = g.nodes.find((n) => n.id === 'o4');
+  o4.origin = 'generated';
+  o4.gap_type = 'missing_aspect';
+  const outline = buildGraphOutline(g);
+  assert.ok(outline.split('\n').some((l) => /^ {4}- o4 · open · 0 children · Do sparse autoencoders scale.*\[gap\]$/.test(l)));
 });
 
 test('buildGraphOutline shows a multi-parent node under each parent', () => {

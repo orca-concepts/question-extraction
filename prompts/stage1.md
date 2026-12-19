@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.7
+prompt_version: 0.8
 stage: 1
 framework: Closed Question Extraction Framework
 ---
@@ -39,14 +39,21 @@ even when they disagree, so disputes become visible instead of hidden.
 | `partial` | answers for part of the scope, or with stated limits | Does X increase Y in population Z? (only one subgroup tested) |
 | `null` | finds no effect, or finds the expected effect absent | Does X increase Y in population Z? (no effect found) |
 | `method` | shows that something can be measured, built or done | Can Y be measured reliably with method M? |
-| `replication` | repeats an earlier test of the same question | Does X increase Y in population Z? (repeating an earlier study) |
-| `dispute` | reports a result that conflicts with earlier answers | Does X increase Y in population Z? (contrary to earlier work) |
+| `replication` | repeats an earlier test of the same question, which it names | Does X increase Y in population Z? (repeating an earlier study) |
+| `dispute` | reports a result that conflicts with earlier answers, which it names | Does X increase Y in population Z? (contrary to earlier work) |
 | `theoretical` | answers by argument, proof or model rather than data | Is account A consistent with observation O? |
 
 Use `dispute` **only when the paper itself names the earlier result it conflicts
 with**; then put that earlier result in `disputes`. A result that merely goes
 against general expectation, with no named earlier result, is `direct`, `partial`
 or `null`, not `dispute`.
+
+Use `replication` **only when the paper itself names the earlier study it
+repeats**; then put that earlier study in `replicates` (the author, title or
+identifier the paper gives). A test that resembles earlier work without naming a
+specific study is `direct`, `partial` or `null`, not `replication`. Naming the
+work lets the graph file both answers on one question when the named study is also
+in the corpus.
 
 ## Granularity: how many questions
 
@@ -236,6 +243,8 @@ For each closed question, provide:
   `dispute`, `theoretical`.
 - `disputes` — **only for `dispute`:** the earlier result the paper names as
   conflicting. Omit it for every other answer type.
+- `replicates` — **only for `replication`:** the earlier study the paper names as
+  the one it repeats. Omit it for every other answer type.
 - `scope` — *(optional)* population, organism, setting or conditions, as separate
   tags in a list.
 - `evidence_anchor` — the section, figure or table where the evidence sits (a
@@ -287,6 +296,7 @@ fences. It must contain exactly these fields:
       "central": true,
       "answer_type": "direct",
       "disputes": "<only for answer_type dispute; otherwise omit>",
+      "replicates": "<only for answer_type replication; otherwise omit>",
       "scope": ["..."],
       "evidence_anchor": "...",
       "suggested_open_questions": ["..."],

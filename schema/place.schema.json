@@ -16,7 +16,7 @@
           "ref": { "type": "string" },
           "decision": {
             "type": "string",
-            "enum": ["same_as", "place_under", "propose_open", "unplaced", "skip"]
+            "enum": ["same_as", "place_under", "answer_raised", "propose_open", "unplaced", "skip"]
           },
           "target_id": { "type": "string" },
           "question": { "type": "string" },
@@ -24,7 +24,7 @@
           "rationale": { "type": "string" },
           "relation": {
             "type": "string",
-            "description": "For place_under and propose_open: one sentence on the partial answer this question gives to its parent's goal (part-of, not kind-of)."
+            "description": "For place_under, answer_raised and propose_open: one sentence on the partial answer this question gives to its parent (or to the raised question it answers; part-of, not kind-of)."
           },
           "parent_relation": {
             "type": "string",

@@ -897,6 +897,77 @@ graph operation and makes no model or network call.
   and a default) and checks each section's counts, plus that the two files are
   written. Full suite: 302 pass.
 
+## Phase N: SPEC v0.10 (fixes from the first full run's retro)
+
+Source of truth: SPEC.md v0.10. The changes come from `qx retro` on
+mechinterp-decomposition: new routes were 44% of all checks and dominated the
+surprise load; placement filed only 5 of 212 answers beneath the raised questions
+they answered (matching moved the other 207); replications and disputes sat alone
+rather than with the work they name; and the export's tags were mostly defaults.
+Implement N1 to N5 only.
+
+### N1. Surprise counts only new aspects and conflicts
+- `notes.js`: `new_route` is still classified and recorded in the note's
+  `surprises` list (and its route added to the aspect), but only `new_aspect` and
+  `conflict` count — toward `surprise_load`, toward flagging a parent for refresh
+  (`recordedSurprise`), and nowhere else. A new exported helper
+  `surprisesSinceRestructure(note)` returns the counted surprises (new aspects and
+  conflicts) since the last restructure, used by the restructure surprise block
+  and the report's "most accumulated surprise" list (both already select goals by
+  `surprise_load`, so they ignore new routes automatically).
+- `prompts/notes.md` → `0.4`: the check table marks `new_route` as "not a
+  surprise" and says to add its route to the aspect anyway.
+
+### N2. Raised questions are placement targets (`prompts/place.md` → 0.6)
+- Investigation: before this change, `buildGraphOutline` marked a raised
+  (`stated_in_paper`) question only as `[gap]` — identical to a generated gap —
+  and the place prompt's order never mentioned filing an answer beneath one, so a
+  raised question read as a dead-end gap, not a target. That is why placement put
+  only 5 of 212 answers there.
+- `buildGraphOutline` now marks each raised question `[raised by <paper>,
+  <month>]` (one short marker). `prompts/place.md` gains step 4.2 and a new
+  `answer_raised` decision (`schema/place.schema.json`); `place.js` turns each
+  `answer_raised` into a `match`-kind self-review proposal (fit and grounding,
+  exactly as the match step), files the closed question beneath the raised
+  question with its `relation` on accept, and falls back to the raised question's
+  parent goal on reject. `prompts/review.md` → `0.8` notes that `match` proposals
+  now also come from placement. The match step is unchanged and already skips a
+  closed question already beneath the raised question (its candidate rule excludes
+  the raised question's own subtree).
+
+### N3. Replications and disputes name their earlier work
+- `schema/stage1.schema.json`: a new `questions[].replicates`, required for
+  `replication` answers exactly as `disputes` is for `dispute`. `prompts/stage1.md`
+  → `0.8` and the skill describe it.
+- `place.js`: for a replication or dispute whose named work resolves to a corpus
+  paper (`src/named-work.js` — by arXiv id, DOI, or a close title match against
+  `papers.json`), that paper's own closed questions are offered first in the place
+  prompt as `same_as` candidates, so both answers collect on one question.
+
+### N4. Export tags are exceptions, not defaults (`src/export-orca.js`)
+- No `kind` tag on answered (closed) questions; no `answer_type` tag on `direct`
+  answers; the `answer_check` group is removed (verification is run bookkeeping).
+  Each tag group now declares only the values at least one item carries, and a
+  group no item uses is dropped. A `replication` or `dispute` answer whose named
+  work is not answered on the same question has `" Repeats: <work>."` or
+  `" Conflicts with: <work>."` appended to its comment (the name from the stage 1
+  record).
+
+### N5. Single-paper goals counts only goals
+- `report.js`: the single-paper-goals metric counts only goals — open questions
+  other than raised (`stated_in_paper`) and generated questions.
+
+**Tests.** `tests/phase-n.test.js` covers: the surprise load and parent-refresh
+ignoring `new_route` (and a lone new route changing neither); a closed question
+placed beneath a raised question passing self-review, gaining its relation, and
+then being skipped by match; `resolveNamedWork` by id and title; a replication
+naming a corpus paper offered that paper's question first; `replicates` required
+in stage 1 validation; the export omitting default and bookkeeping tags and unused
+values and appending the named work (and not appending when it is already on the
+same question); and the single-paper metric excluding raised and generated
+questions. Prompt-version assertions across the suite are updated (stage1 0.8,
+place 0.6, review 0.8, notes 0.4). Full suite: 312 pass.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

@@ -102,21 +102,26 @@ test('tag mapping for every origin and answer type', () => {
   assert.equal(kindOf('o3'), 'goal'); // generated placement goal (no gap_type)
   assert.equal(kindOf('o4'), 'goal'); // split intermediate (origin restructure)
   // the stated-in-paper gap and the generated gap:
-  const paperOpen = data.questions.find((x) => x.tags.kind[0] === 'paper_open');
-  const aiOpen = data.questions.find((x) => x.tags.kind[0] === 'ai_open');
+  const paperOpen = data.questions.find((x) => (x.tags.kind || [])[0] === 'paper_open');
+  const aiOpen = data.questions.find((x) => (x.tags.kind || [])[0] === 'ai_open');
   assert.ok(paperOpen && aiOpen);
   assert.deepEqual(aiOpen.tags.gap_type, ['missing_aspect']);
   assert.equal(paperOpen.tags.gap_type, undefined);
-  // answer types carried through.
-  const types = new Set(data.answers.flatMap((a) => a.tags.answer_type));
-  for (const t of ['direct', 'partial', 'null', 'theoretical', 'method']) assert.ok(types.has(t), `answer_type ${t}`);
+  // Answered (closed) questions carry no kind tag (SPEC v0.10).
+  const c1q = q('c1');
+  assert.equal(c1q.tags.kind, undefined);
+  // Non-direct answer types are carried through; direct answers carry no
+  // answer_type tag (SPEC v0.10).
+  const types = new Set(data.answers.flatMap((a) => a.tags.answer_type || []));
+  for (const t of ['partial', 'null', 'theoretical', 'method']) assert.ok(types.has(t), `answer_type ${t}`);
+  assert.equal(types.has('direct'), false, 'direct answers are not tagged');
   // unplaced node excluded.
   assert.equal(q('c999'), undefined);
 });
 
 test('raised_by names the raising paper on a stated question', () => {
   const { data } = built();
-  const paperOpen = data.questions.find((x) => x.tags.kind[0] === 'paper_open');
+  const paperOpen = data.questions.find((x) => (x.tags.kind || [])[0] === 'paper_open');
   assert.deepEqual(paperOpen.raised_by, ['https://arxiv.org/abs/2409.14507']);
   // non-stated questions carry no raised_by.
   assert.equal(data.questions.find((x) => x.id === 'o1').raised_by, undefined);
@@ -129,18 +134,16 @@ test('first parent is used, with a warning naming the others', () => {
   assert.ok(warnings.some((w) => w.includes(multi.id) && w.includes('o3')), 'warning names the dropped parent');
 });
 
-test('central and answer-check tags from the stage 1 record', () => {
+test('central tag from the stage 1 record; no answer_check group (SPEC v0.10)', () => {
   const { data } = built();
   const central = data.answers.find((a) => a.id === 'c1:arxiv-aa');
   assert.deepEqual(central.tags.central, ['yes']);
-  assert.deepEqual(central.tags.answer_check, ['faithful']);
+  // The answer_check group is gone — verification is run bookkeeping, not a reader tag.
+  assert.equal(central.tags.answer_check, undefined);
+  assert.equal(data.tag_groups.some((g) => g.key === 'answer_check'), false);
   const corrected = data.answers.find((a) => a.id === 'c2:arxiv-aa');
   assert.equal(corrected.tags.central, undefined); // not central
-  assert.deepEqual(corrected.tags.answer_check, ['corrected']);
-  // a paper with no stage 1 record gets neither tag.
-  const noStage = data.answers.find((a) => a.id === 'c3:arxiv-bb');
-  assert.equal(noStage.tags.central, undefined);
-  assert.equal(noStage.tags.answer_check, undefined);
+  assert.equal(corrected.tags.answer_check, undefined);
 });
 
 test('publisher is the venue, else arXiv, else omitted', () => {

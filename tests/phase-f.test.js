@@ -273,11 +273,11 @@ test('F7: the single-paper-goals metric counts goals whose answered content is f
 // --- F7: prompt versions --------------------------------------------------
 
 test('F7: Phase F prompt versions are bumped (and later phases on top)', () => {
-  assert.equal(loadPromptByName('stage1').version, '0.7');
-  assert.equal(loadPromptByName('place').version, '0.5');
+  assert.equal(loadPromptByName('stage1').version, '0.8');
+  assert.equal(loadPromptByName('place').version, '0.6');
   assert.equal(loadPromptByName('restructure').version, '0.5');
-  assert.equal(loadPromptByName('review').version, '0.7');
-  assert.equal(loadPromptByName('notes').version, '0.3');
+  assert.equal(loadPromptByName('review').version, '0.8');
+  assert.equal(loadPromptByName('notes').version, '0.4');
   assert.equal(loadPromptByName('gaps').version, '0.6');
   assert.equal(loadPromptByName('verify').version, '0.3');
 });
