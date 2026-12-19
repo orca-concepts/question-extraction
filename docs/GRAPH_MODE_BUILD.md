@@ -857,6 +857,46 @@ unchanged by this phase.
   build and each failing case), and that a validation failure stops the export
   without writing a file. Full suite: 294 pass.
 
+## Phase M: retrospective (`qx retro <run>`)
+
+A read-only look back over a finished run that measures how well the extractor's
+placement and prediction decisions held up as later papers arrived, so the
+extractor can be tuned. SPEC.md is unchanged by this phase; the step adds no
+graph operation and makes no model or network call.
+
+- *Command.* `qx retro <run>` (`src/retro.js`) writes `runs/<run>/retro.md` (plain
+  sentences plus tables) and `runs/<run>/retro.json` (the same numbers), reading
+  `graph.json`, `notes.json`, `papers.json`, the stage 1 records, `usage.jsonl`
+  and `orca-import.json` if present. It writes nothing else.
+- *Placement order.* Papers were placed in publication order, node ids (`c#`,
+  `o#`) rise in creation order, and `graph.history` is in order; those facts let
+  it tell, for any node, which papers were placed before it was created. One limit
+  is stated in the report: a `move` history entry (the match step) does not record
+  a node's previous parent, so a matched closed question's pre-match placement
+  cannot be recovered exactly — only that it lay within the raised question's
+  parent-goal subtree (the match candidate rule).
+- *Sections.* (1) Surprise calibration: outcome shares from the notes'
+  `check_counts`, by half-year of the paper behind each recorded surprise, and for
+  the 15 goals with the most checks; whether each `new_aspect`/`new_route` surprise
+  later gained children from another paper; the surprise load if only `new_aspect`
+  and `conflict` counted. (2) Placement and raised questions: closed questions
+  under raised (`stated_in_paper`) questions placed there by placement versus moved
+  by match, and whether the raised question predated the answering question's
+  creation. (3) Take-up of raised questions, joined to their stage 1 kind, by kind,
+  depth, papers under the parent goal and raising half-year, plus a six-month
+  take-up rate and the join failures. (4) Goal growth for placement goals and split
+  intermediates (papers at creation versus end, growth after creation, single-paper
+  goals by creation path) and the seed-review goals. (5) Shared questions by answer
+  type, and every replication and dispute answer with whether an earlier answer and
+  a named earlier work exist. (6) Tag audit from `orca-import.json` (counts, shares,
+  unused values, >40% defaults). (7) Cost by step and placement cost per paper over
+  placement order.
+- *Tests.* `tests/retro.test.js` builds one small run by hand (a match-moved
+  answer, a split intermediate created after placement, a replication with and
+  without an earlier answer, a dispute that names earlier work, an unused tag value
+  and a default) and checks each section's counts, plus that the two files are
+  written. Full suite: 302 pass.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

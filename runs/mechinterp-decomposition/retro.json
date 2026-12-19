@@ -1,0 +1,3215 @@
+{
+  "run": {
+    "name": "mechinterp-decomposition",
+    "field": "Mechanistic interpretability",
+    "seed_review": {
+      "id": "arXiv:2501.16496",
+      "title": "Open Problems in Mechanistic Interpretability",
+      "url": "https://arxiv.org/abs/2501.16496",
+      "section": "2.1.2 Reverse engineering step 1: Neural network decomposition"
+    },
+    "window": {
+      "from": "2025-01-01",
+      "to": "2026-12-31"
+    },
+    "shape": {
+      "fan_out_min": 3,
+      "fan_out_max": 10,
+      "max_depth": 6
+    },
+    "framework_version": "0.3.0"
+  },
+  "config_name": "mechinterp-decomposition",
+  "generated_from": {
+    "nodes": 3024,
+    "history": 4153,
+    "placed_papers": 561,
+    "notes": 376
+  },
+  "sections": {
+    "surprise_calibration": {
+      "overall": {
+        "expected": 723,
+        "new_route": 1268,
+        "new_aspect": 832,
+        "conflict": 56,
+        "unchecked": 0
+      },
+      "overall_total": 2879,
+      "shares": {
+        "expected": 0.25112886418895447,
+        "new_route": 0.44043070510593957,
+        "new_aspect": 0.2889892323723515,
+        "conflict": 0.019451198332754428,
+        "unchecked": 0
+      },
+      "by_half_year": {
+        "2025-H1": {
+          "new_route": 286,
+          "new_aspect": 303,
+          "conflict": 20
+        },
+        "2025-H2": {
+          "new_route": 198,
+          "new_aspect": 119,
+          "conflict": 4
+        },
+        "2026-H1": {
+          "new_route": 385,
+          "new_aspect": 195,
+          "conflict": 11
+        },
+        "2026-H2": {
+          "new_route": 338,
+          "new_aspect": 157,
+          "conflict": 12
+        },
+        "2024-H2": {
+          "new_route": 61,
+          "new_aspect": 58,
+          "conflict": 9
+        }
+      },
+      "top_goals_by_checks": [
+        {
+          "id": "o4",
+          "question": "How can sparse dictionary learning be made into a faithful, scalable and conceptually sound method for decomposing network activations into interpretable latents?",
+          "total": 326,
+          "counts": {
+            "expected": 57,
+            "new_route": 116,
+            "new_aspect": 139,
+            "conflict": 14,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o27",
+          "question": "How can the interpretability and monosemanticity of sparse dictionary latents be directly and reliably evaluated, beyond reconstruction error and sparsity?",
+          "total": 255,
+          "counts": {
+            "expected": 86,
+            "new_route": 112,
+            "new_aspect": 56,
+            "conflict": 1,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o33",
+          "question": "How well do sparse dictionary latents support downstream uses such as steering and concept detection, compared with simpler non-decomposition baselines like prompting, finetuning and linear probes?",
+          "total": 205,
+          "counts": {
+            "expected": 48,
+            "new_route": 112,
+            "new_aspect": 40,
+            "conflict": 5,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o23",
+          "question": "To what extent do sparse dictionary learning methods developed for language models carry over to other model families, such as image generation models, and still give interpretable, causally meaningful latents?",
+          "total": 170,
+          "counts": {
+            "expected": 35,
+            "new_route": 74,
+            "new_aspect": 60,
+            "conflict": 1,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o1",
+          "question": "How can a neural network be decomposed into parts that carve it at its joints, so that each part can be studied in isolation to explain how the network generalizes?",
+          "total": 164,
+          "counts": {
+            "expected": 21,
+            "new_route": 38,
+            "new_aspect": 97,
+            "conflict": 8,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o15",
+          "question": "Is the superposition hypothesis fundamentally valid, and how do networks compute natively on features in superposition?",
+          "total": 148,
+          "counts": {
+            "expected": 38,
+            "new_route": 62,
+            "new_aspect": 45,
+            "conflict": 3,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o8",
+          "question": "What optimization target, if not sparsity, best yields interpretable decompositions without failures such as feature splitting, absorption and composition?",
+          "total": 140,
+          "counts": {
+            "expected": 49,
+            "new_route": 76,
+            "new_aspect": 12,
+            "conflict": 3,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o45",
+          "question": "How can the concepts learned by sparse dictionary methods be compared or shared across different models, to find which concepts are universal and which are specific to one model?",
+          "total": 130,
+          "counts": {
+            "expected": 42,
+            "new_route": 53,
+            "new_aspect": 32,
+            "conflict": 3,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o10",
+          "question": "How can sparse dictionary learning be extended to representations distributed across attention heads, layers and other architectural components?",
+          "total": 111,
+          "counts": {
+            "expected": 35,
+            "new_route": 58,
+            "new_aspect": 15,
+            "conflict": 3,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o5",
+          "question": "How can the reconstruction error of sparse dictionaries be reduced so that the learned latents faithfully account for the model's computation?",
+          "total": 108,
+          "counts": {
+            "expected": 34,
+            "new_route": 61,
+            "new_aspect": 12,
+            "conflict": 1,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o11",
+          "question": "How can decomposition identify the network's mechanisms themselves, implemented in its parameters, rather than only the activations those mechanisms take as inputs and outputs?",
+          "total": 96,
+          "counts": {
+            "expected": 26,
+            "new_route": 54,
+            "new_aspect": 14,
+            "conflict": 2,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o32",
+          "question": "How can sparse dictionary learning be made to recover a stable, reproducible set of latents that does not depend on arbitrary training choices such as random initialization?",
+          "total": 96,
+          "counts": {
+            "expected": 24,
+            "new_route": 52,
+            "new_aspect": 16,
+            "conflict": 4,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o9",
+          "question": "How can decomposition methods capture the geometric relationships among features rather than treating them as an unstructured bag of directions?",
+          "total": 95,
+          "counts": {
+            "expected": 26,
+            "new_route": 41,
+            "new_aspect": 28,
+            "conflict": 0,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o2",
+          "question": "To what extent can a network's architectural components, such as neurons, attention heads or layers, serve as the units of decomposition?",
+          "total": 89,
+          "counts": {
+            "expected": 23,
+            "new_route": 54,
+            "new_aspect": 10,
+            "conflict": 2,
+            "unchecked": 0
+          }
+        },
+        {
+          "id": "o7",
+          "question": "To what extent does the linear representation hypothesis that SDL assumes hold in nonlinear networks, and how should decomposition handle concepts that are not linearly represented?",
+          "total": 86,
+          "counts": {
+            "expected": 25,
+            "new_route": 47,
+            "new_aspect": 13,
+            "conflict": 1,
+            "unchecked": 0
+          }
+        }
+      ],
+      "new_aspect_follow_up": {
+        "real": 532,
+        "stayed": 297,
+        "aspect_not_found_in_note": 3
+      },
+      "new_route_follow_up": {
+        "real": 1235,
+        "stayed": 33,
+        "aspect_not_found_in_note": 0
+      },
+      "surprise_load_all": 2156,
+      "surprise_load_new_aspect_and_conflict_only": 888
+    },
+    "placement_and_raised": {
+      "raised_questions": 395,
+      "closed_under_raised": 212,
+      "placement_placed": 5,
+      "match_moved": 207,
+      "moved_raised_already_present": 205,
+      "moved_raised_not_yet_present": 2,
+      "moved_within_parent_goal_subtree": 207,
+      "placement_detail_note": "For match-moved answers the exact pre-match placement (same goal as the raised question, a sibling goal, or elsewhere) cannot be reconstructed: a `move` history entry does not store the previous parent. By the match candidate rule every moved answer came from within the raised question’s parent-goal subtree."
+    },
+    "raised_take_up": {
+      "raised_questions": 395,
+      "taken_up": 110,
+      "by_kind": {
+        "future_work": {
+          "total": 241,
+          "taken_up": 69,
+          "rate": 0.2863070539419087
+        },
+        "explicit": {
+          "total": 150,
+          "taken_up": 40,
+          "rate": 0.26666666666666666
+        },
+        "dependency": {
+          "total": 4,
+          "taken_up": 1,
+          "rate": 0.25
+        }
+      },
+      "by_depth": {
+        "depth 4": {
+          "total": 184,
+          "taken_up": 43,
+          "rate": 0.23369565217391305
+        },
+        "depth 5": {
+          "total": 174,
+          "taken_up": 60,
+          "rate": 0.3448275862068966
+        },
+        "depth 3": {
+          "total": 32,
+          "taken_up": 7,
+          "rate": 0.21875
+        },
+        "depth 2": {
+          "total": 1,
+          "taken_up": 0,
+          "rate": 0
+        },
+        "depth 6": {
+          "total": 4,
+          "taken_up": 0,
+          "rate": 0
+        }
+      },
+      "by_parent_papers": {
+        "11+": {
+          "total": 192,
+          "taken_up": 51,
+          "rate": 0.265625
+        },
+        "3–5": {
+          "total": 86,
+          "taken_up": 22,
+          "rate": 0.2558139534883721
+        },
+        "6–10": {
+          "total": 76,
+          "taken_up": 28,
+          "rate": 0.3684210526315789
+        },
+        "1–2": {
+          "total": 41,
+          "taken_up": 9,
+          "rate": 0.21951219512195122
+        }
+      },
+      "by_half_year": {
+        "2024-H2": {
+          "total": 5,
+          "taken_up": 2,
+          "rate": 0.4
+        },
+        "2025-H1": {
+          "total": 117,
+          "taken_up": 47,
+          "rate": 0.4017094017094017
+        },
+        "2025-H2": {
+          "total": 69,
+          "taken_up": 27,
+          "rate": 0.391304347826087
+        },
+        "2026-H1": {
+          "total": 121,
+          "taken_up": 28,
+          "rate": 0.23140495867768596
+        },
+        "2026-H2": {
+          "total": 83,
+          "taken_up": 6,
+          "rate": 0.07228915662650602
+        }
+      },
+      "within_six_months": {
+        "old_enough": 312,
+        "taken_up_within_6mo": 54,
+        "rate": 0.17307692307692307,
+        "reference_month": "2026-12"
+      },
+      "join_failures": []
+    },
+    "goal_growth": {
+      "placement": {
+        "count": 30,
+        "median_papers_at_creation": 1,
+        "median_papers_at_end": 4.5,
+        "grew_after_creation": 25,
+        "single_paper_at_end": 4
+      },
+      "split": {
+        "count": 216,
+        "median_papers_at_creation": 4,
+        "median_papers_at_end": 4,
+        "grew_after_creation": 0,
+        "single_paper_at_end": 0
+      },
+      "seed_review": {
+        "count": 20,
+        "median_papers_at_end": 36,
+        "grew_after_creation": 20,
+        "single_paper_at_end": 0,
+        "goals": [
+          {
+            "id": "o1",
+            "question": "How can a neural network be decomposed into parts that carve it at its joints, so that each part can be studied in isolation to explain how the network generalizes?",
+            "papers_at_end": 560
+          },
+          {
+            "id": "o2",
+            "question": "To what extent can a network's architectural components, such as neurons, attention heads or layers, serve as the units of decomposition?",
+            "papers_at_end": 46
+          },
+          {
+            "id": "o3",
+            "question": "How well can unsupervised dimensionality reduction of hidden activations recover the basic units of neural network computation?",
+            "papers_at_end": 14
+          },
+          {
+            "id": "o4",
+            "question": "How can sparse dictionary learning be made into a faithful, scalable and conceptually sound method for decomposing network activations into interpretable latents?",
+            "papers_at_end": 459
+          },
+          {
+            "id": "o5",
+            "question": "How can the reconstruction error of sparse dictionaries be reduced so that the learned latents faithfully account for the model's computation?",
+            "papers_at_end": 67
+          },
+          {
+            "id": "o6",
+            "question": "How can sparse dictionary learning be made affordable to apply across all layers of large models?",
+            "papers_at_end": 25
+          },
+          {
+            "id": "o7",
+            "question": "To what extent does the linear representation hypothesis that SDL assumes hold in nonlinear networks, and how should decomposition handle concepts that are not linearly represented?",
+            "papers_at_end": 34
+          },
+          {
+            "id": "o8",
+            "question": "What optimization target, if not sparsity, best yields interpretable decompositions without failures such as feature splitting, absorption and composition?",
+            "papers_at_end": 68
+          },
+          {
+            "id": "o9",
+            "question": "How can decomposition methods capture the geometric relationships among features rather than treating them as an unstructured bag of directions?",
+            "papers_at_end": 43
+          },
+          {
+            "id": "o10",
+            "question": "How can sparse dictionary learning be extended to representations distributed across attention heads, layers and other architectural components?",
+            "papers_at_end": 48
+          },
+          {
+            "id": "o11",
+            "question": "How can decomposition identify the network's mechanisms themselves, implemented in its parameters, rather than only the activations those mechanisms take as inputs and outputs?",
+            "papers_at_end": 29
+          },
+          {
+            "id": "o12",
+            "question": "Why do sparse dictionaries often lack latents for concepts needed in downstream uses, and how can decompositions be made less dependent on their training data?",
+            "papers_at_end": 24
+          },
+          {
+            "id": "o13",
+            "question": "What theoretical foundations are needed to define what the correct atomic units of a neural network decomposition are?",
+            "papers_at_end": 72
+          },
+          {
+            "id": "o14",
+            "question": "What is a feature, and how can it be given a satisfying formal definition?",
+            "papers_at_end": 7
+          },
+          {
+            "id": "o15",
+            "question": "Is the superposition hypothesis fundamentally valid, and how do networks compute natively on features in superposition?",
+            "papers_at_end": 52
+          },
+          {
+            "id": "o16",
+            "question": "How can formal theories of causality and of neural network generalization be connected to interpretability to yield canonical units for decomposition?",
+            "papers_at_end": 11
+          },
+          {
+            "id": "o17",
+            "question": "How can models be trained so that their internal mechanisms are intrinsically easy to decompose while remaining competitively performant?",
+            "papers_at_end": 38
+          },
+          {
+            "id": "o18",
+            "question": "How can activations be constrained during training, through discrete codes, sparse activation functions or sparse components, to prevent superposition without hurting performance?",
+            "papers_at_end": 22
+          },
+          {
+            "id": "o19",
+            "question": "How can weight sparsity and modularity be induced during training or finetuning so that network mechanisms become separable?",
+            "papers_at_end": 7
+          },
+          {
+            "id": "o20",
+            "question": "How can architectures be designed to be mathematically analyzable, for example by removing or replacing nonlinearities that complicate circuit analysis?",
+            "papers_at_end": 6
+          }
+        ]
+      },
+      "single_paper_at_end_by_path": {
+        "seed_review": 0,
+        "placement": 4,
+        "split": 0
+      },
+      "goals": [
+        {
+          "id": "o23",
+          "path": "placement",
+          "question": "To what extent do sparse dictionary learning methods developed for language models carry over to other model families, such as image generation models, and still give interpretable, causally meaningful latents?",
+          "papers_at_creation": 1,
+          "papers_at_end": 79,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o27",
+          "path": "placement",
+          "question": "How can the interpretability and monosemanticity of sparse dictionary latents be directly and reliably evaluated, beyond reconstruction error and sparsity?",
+          "papers_at_creation": 1,
+          "papers_at_end": 140,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o32",
+          "path": "placement",
+          "question": "How can sparse dictionary learning be made to recover a stable, reproducible set of latents that does not depend on arbitrary training choices such as random initialization?",
+          "papers_at_creation": 1,
+          "papers_at_end": 42,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o33",
+          "path": "placement",
+          "question": "How well do sparse dictionary latents support downstream uses such as steering and concept detection, compared with simpler non-decomposition baselines like prompting, finetuning and linear probes?",
+          "papers_at_creation": 1,
+          "papers_at_end": 133,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o45",
+          "path": "placement",
+          "question": "How can the concepts learned by sparse dictionary methods be compared or shared across different models, to find which concepts are universal and which are specific to one model?",
+          "papers_at_creation": 1,
+          "papers_at_end": 45,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o47",
+          "path": "placement",
+          "question": "How can a network's feature dictionary be recovered from similarity judgments by humans or LLMs, rather than from activation reconstruction alone?",
+          "papers_at_creation": 1,
+          "papers_at_end": 1,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o84",
+          "path": "placement",
+          "question": "How can interpretability decomposition and localization methods be compared fairly through standardized benchmarks, so we can tell which ones give real improvements?",
+          "papers_at_creation": 1,
+          "papers_at_end": 13,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o106",
+          "path": "placement",
+          "question": "How can the token positions, layers and subspaces where a model represents a concept be found automatically, rather than by brute-force search over candidate locations?",
+          "papers_at_creation": 1,
+          "papers_at_end": 5,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o107",
+          "path": "placement",
+          "question": "How can the subset of model components responsible for a behavior (a circuit) be found quickly and accurately, without slow or approximate activation patching?",
+          "papers_at_creation": 1,
+          "papers_at_end": 20,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o110",
+          "path": "placement",
+          "question": "How can the SAE latents that causally influence a model's output be identified, rather than selected by their activation on the input?",
+          "papers_at_creation": 1,
+          "papers_at_end": 20,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o114",
+          "path": "placement",
+          "question": "How can an explanation method be sanity-checked for self-consistency and stability, without ground-truth explanations, so that unreliable explainers are identified?",
+          "papers_at_creation": 1,
+          "papers_at_end": 2,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o115",
+          "path": "placement",
+          "question": "How robust are the concepts represented by sparse dictionary latents to small changes in the input, whether adversarial or natural?",
+          "papers_at_creation": 1,
+          "papers_at_end": 8,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o123",
+          "path": "placement",
+          "question": "How do the features a network represents emerge over the course of training and across model scale?",
+          "papers_at_creation": 1,
+          "papers_at_end": 24,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o145",
+          "path": "placement",
+          "question": "To what extent does a network's activation space contain genuinely dense, non-sparse signals that sparse dictionary learning must accommodate?",
+          "papers_at_creation": 1,
+          "papers_at_end": 4,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o165",
+          "path": "placement",
+          "question": "How should the sparsity level (L0) of a sparse dictionary be chosen so that its latents recover the network's true features rather than mixtures of them?",
+          "papers_at_creation": 1,
+          "papers_at_end": 2,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o167",
+          "path": "placement",
+          "question": "How does the geometry of a model's activations, such as their effective dimensionality, affect how well sparse dictionary learning trains, for example how many latents end up unused (dead)?",
+          "papers_at_creation": 1,
+          "papers_at_end": 8,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o175",
+          "path": "placement",
+          "question": "How can sparse dictionary learning represent where and how a concept is expressed across a structured input domain, rather than only whether it is present?",
+          "papers_at_creation": 1,
+          "papers_at_end": 6,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o218",
+          "path": "placement",
+          "question": "How can the deviation between a network and an extracted or edited surrogate be bounded with explicit, machine-checkable guarantees?",
+          "papers_at_creation": 1,
+          "papers_at_end": 7,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o225",
+          "path": "placement",
+          "question": "How can the amount of superposition in a trained network layer be measured when ground-truth features are unknown?",
+          "papers_at_creation": 1,
+          "papers_at_end": 4,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o228",
+          "path": "placement",
+          "question": "How independently do the concepts represented by sparse dictionary latents behave, so that intervening on one concept leaves other concepts unchanged?",
+          "papers_at_creation": 1,
+          "papers_at_end": 10,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o258",
+          "path": "placement",
+          "question": "How can inputs that strongly activate a latent or direction be synthesized by optimization, rather than found by searching datasets, to reveal what the latent represents?",
+          "papers_at_creation": 1,
+          "papers_at_end": 3,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o263",
+          "path": "placement",
+          "question": "At what input granularity (token, sentence, reasoning step) should sparse dictionary latents be defined so they capture the network's real units of computation rather than only single-token activations?",
+          "papers_at_creation": 1,
+          "papers_at_end": 4,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o267",
+          "path": "placement",
+          "question": "How can groups of hidden units be identified and decomposed by their causal contribution to the network's output, rather than by their activations alone?",
+          "papers_at_creation": 1,
+          "papers_at_end": 2,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o302",
+          "path": "placement",
+          "question": "How can the quality of a mechanistic explanation of a neural network be formally defined so that it is measurable, comparable across methods and optimisable?",
+          "papers_at_creation": 1,
+          "papers_at_end": 4,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o349",
+          "path": "placement",
+          "question": "How can the quality of feature hierarchies learned or recovered by decomposition methods be evaluated without a ground-truth hierarchy?",
+          "papers_at_creation": 1,
+          "papers_at_end": 1,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o358",
+          "path": "placement",
+          "question": "How stable and reproducible are automated interpretability scores of SAE features under changes to the evaluation pipeline, so that scores can be compared across studies?",
+          "papers_at_creation": 1,
+          "papers_at_end": 1,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o365",
+          "path": "placement",
+          "question": "How can sparse autoencoder training objectives control which linearly decodable information is preserved, beyond what reconstruction error and sparsity alone determine?",
+          "papers_at_creation": 1,
+          "papers_at_end": 2,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o371",
+          "path": "placement",
+          "question": "How sensitive are ablation-based causal evaluations of sparse dictionary latents to measurement-protocol choices, so that scores can be compared fairly across dictionaries?",
+          "papers_at_creation": 1,
+          "papers_at_end": 2,
+          "any_paper_after_creation": true
+        },
+        {
+          "id": "o409",
+          "path": "placement",
+          "question": "How can sparse dictionary latents be used to trace a model's predictions back to the training examples that shaped them, and to the concepts within those examples?",
+          "papers_at_creation": 1,
+          "papers_at_end": 1,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o427",
+          "path": "placement",
+          "question": "How can seed-stable sparse dictionary latents be identified from a single training run, without training and comparing many seeds?",
+          "papers_at_creation": 1,
+          "papers_at_end": 0,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o446",
+          "path": "split",
+          "question": "How can the causal influence of individual SAE latents on a model's output be scored cheaply, without running a separate intervention for every latent?",
+          "papers_at_creation": 8,
+          "papers_at_end": 8,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o447",
+          "path": "split",
+          "question": "How can ablation be used to validate that latents identified as causally influential actually change a model's outputs or task performance?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o448",
+          "path": "split",
+          "question": "How can steering be used to validate that causally selected latents give more effective control of model behaviour than latents selected by activation?",
+          "papers_at_creation": 8,
+          "papers_at_end": 8,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o449",
+          "path": "split",
+          "question": "Why does selecting SAE latents by their activation on the input fail to find the latents that causally drive a model's output?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o450",
+          "path": "split",
+          "question": "What limits the reliability of attribution-based scores as measures of a latent's causal effect on model output?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o451",
+          "path": "split",
+          "question": "How selectively does intervening on a single latent or steering direction change its target concept, without shifting other concepts or behaviors?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o452",
+          "path": "split",
+          "question": "What training or regularization approaches make dictionary latents more independent, so that one concept can be changed or removed while others are retained?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o453",
+          "path": "split",
+          "question": "How do the effects of intervening on several concepts or features at once combine, and how close do they stay to additive?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o454",
+          "path": "split",
+          "question": "How can the validity of existing sparse dictionary evaluation metrics be established, using null models, random baselines and ground-truth checks to show they track what they are meant to measure?",
+          "papers_at_creation": 22,
+          "papers_at_end": 22,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o455",
+          "path": "split",
+          "question": "How reliable and affordable are automated and human evaluations of latent explanations, and how sensitive are their results to the choices made in the evaluation pipeline?",
+          "papers_at_creation": 10,
+          "papers_at_end": 10,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o456",
+          "path": "split",
+          "question": "How can the monosemanticity or interpretability of individual latents be scored directly, without relying on written explanations, and how well do such scores agree with human judgment?",
+          "papers_at_creation": 17,
+          "papers_at_end": 17,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o457",
+          "path": "split",
+          "question": "How can synthetic testbeds with known features or known circuits be built to test whether dictionary learning recovers true features, without arbitrary assumptions?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o458",
+          "path": "split",
+          "question": "How faithfully do natural-language explanations of latents capture what the latents do, and how can this faithfulness be measured and improved?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o459",
+          "path": "split",
+          "question": "How can evaluations determine whether an explanation identifies a particular latent rather than describing many similar latents equally well?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o460",
+          "path": "split",
+          "question": "How do standardized evaluation suites behave across dictionary size, sparsity, architecture, layer and model, and how scale-dependent are their rankings?",
+          "papers_at_creation": 8,
+          "papers_at_end": 8,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o461",
+          "path": "split",
+          "question": "Do interpretability scores of latents predict their usefulness for downstream uses such as steering, concept deletion and probing, and which metrics best track that utility?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o462",
+          "path": "split",
+          "question": "How consistent are latents and their explanations across surface forms such as languages, scripts and wordings, and how can evaluation separate meaning from surface form?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o463",
+          "path": "split",
+          "question": "How well does steering with sparse dictionary latents control model outputs compared with prompting, finetuning and other representation-based steering baselines?",
+          "papers_at_creation": 10,
+          "papers_at_end": 10,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o464",
+          "path": "split",
+          "question": "How well do sparse dictionary latents detect concepts and support probing compared with supervised linear probes and other non-decomposition baselines?",
+          "papers_at_creation": 10,
+          "papers_at_end": 10,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o465",
+          "path": "split",
+          "question": "How robust are sparse dictionary latents for detection and prediction under distribution shift, across languages and domains, and for out-of-distribution generalization?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o466",
+          "path": "split",
+          "question": "How do dictionary design choices such as architecture, training objective, dictionary size and ensembling affect how useful latents are for downstream tasks?",
+          "papers_at_creation": 10,
+          "papers_at_end": 10,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o467",
+          "path": "split",
+          "question": "How well do sparse dictionary latents support concept erasure, unlearning and spurious-correlation removal compared with neuron-level and other non-decomposition methods?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o468",
+          "path": "split",
+          "question": "How well can latents from vision-language and vision models detect model errors and recover from them, compared with other failure-prediction baselines?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o469",
+          "path": "split",
+          "question": "How well do latents shared across vision and language detect and reduce hallucination in multimodal models compared with other mitigation and labeling methods?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o470",
+          "path": "split",
+          "question": "How well do sparse dictionary latents predict clinical outcomes and measurements compared with dense representations?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o471",
+          "path": "split",
+          "question": "How well do sparse dictionary methods transfer to image generation models, giving interpretable latents that can causally steer, edit or erase content in generated images?",
+          "papers_at_creation": 12,
+          "papers_at_end": 12,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o472",
+          "path": "split",
+          "question": "How can the causal effect of interventions on sparse latents in image models be measured in a way that is comparable across latents, models and studies?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o473",
+          "path": "split",
+          "question": "How do sparse dictionary methods carry over to dense text retrieval and sentence embeddings, preserving retrieval quality while giving interpretable, controllable latents?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o474",
+          "path": "split",
+          "question": "How do sparse dictionary methods carry over to recommender-system embeddings, giving latents aligned with interpretable item and user concepts?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o475",
+          "path": "split",
+          "question": "How do sparse dictionary methods carry over to speech and speaker embeddings, including small clinical speech datasets, and what do their latents capture?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o476",
+          "path": "split",
+          "question": "How do sparse dictionary methods carry over to audio foundation models, giving disentangled, causally meaningful latents for speech, music and other sounds?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o477",
+          "path": "split",
+          "question": "How can latents learned from models of speech, brain imaging and clinical data be validated against clinical or biological measures rather than only against model behaviour?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o478",
+          "path": "split",
+          "question": "How well do sparse dictionary methods carry over to vision transformers, giving interpretable, independent and causally editable latents for classification and segmentation?",
+          "papers_at_creation": 10,
+          "papers_at_end": 10,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o479",
+          "path": "split",
+          "question": "How do sparse dictionary methods carry over to medical and scientific imaging models, recovering domain concepts that experts recognise?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o480",
+          "path": "split",
+          "question": "How do sparse dictionary methods carry over to multimodal and vision-language models, giving latents that reconstruct activations and support circuit analysis, steering and interpretation?",
+          "papers_at_creation": 9,
+          "papers_at_end": 9,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o481",
+          "path": "split",
+          "question": "How can sparse dictionary methods recover features shared across modalities, rather than separate vision and text features, in vision-language and audio-text models?",
+          "papers_at_creation": 9,
+          "papers_at_end": 9,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o482",
+          "path": "split",
+          "question": "How do sparse dictionary methods carry over to protein and antibody language models, giving latents that match biological concepts and support causal steering?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o483",
+          "path": "split",
+          "question": "How do sparse dictionary methods carry over to time-series forecasting and clinical time-series models, giving faithful, readable latents?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o484",
+          "path": "split",
+          "question": "How do sparse dictionary methods carry over to weather and climate models, giving latents that correspond to physical events and causally affect forecasts?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o485",
+          "path": "split",
+          "question": "What empirical evidence shows that real networks store features as sparse, nearly orthogonal directions in superposition, rather than the pattern being an artifact of the analysis method?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o486",
+          "path": "split",
+          "question": "How many near-orthogonal directions can real language models' representation spaces support, and what determines how much deviation from orthogonality they tolerate?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o487",
+          "path": "split",
+          "question": "Under what conditions can decomposition methods such as sparse coding and sparse autoencoders provably recover a network's true features from superposed activations?",
+          "papers_at_creation": 9,
+          "papers_at_end": 9,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o488",
+          "path": "split",
+          "question": "How many neurons or dimensions does it take to read out superposed features linearly or with other decoders, and does linear representation guarantee that readout?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o489",
+          "path": "split",
+          "question": "Do trained toy models genuinely compute in superposition, and what mechanisms do they use instead?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o490",
+          "path": "split",
+          "question": "How does loss scale with model dimension under strong versus weak superposition, and what controls the transition between the regimes?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o491",
+          "path": "split",
+          "question": "Does superposition causally contribute to adversarial vulnerability, and can superposition be manipulated to test this?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o492",
+          "path": "split",
+          "question": "How do correlated, hierarchical or nested features lead sparsity-based decompositions to split, absorb or hedge features, and how does this change with dictionary width and sparsity level?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o493",
+          "path": "split",
+          "question": "What theoretical analysis can show when a reconstruction-plus-regularizer objective recovers true features and when it favors splitting, absorption or collapse?",
+          "papers_at_creation": 8,
+          "papers_at_end": 8,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o494",
+          "path": "split",
+          "question": "How does the loss landscape of a feature-decomposition objective, including its local minima, determine which features training actually finds?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o495",
+          "path": "split",
+          "question": "How can the temporal and contextual structure of activations be used as a constraint or inductive bias for decomposing them into interpretable latents?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o496",
+          "path": "split",
+          "question": "How can a shared, interpretable concept space be learned jointly across several models or modalities, and how well does it reconstruct each model, scale to more models, and extend to new ones?",
+          "papers_at_creation": 9,
+          "papers_at_end": 9,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o497",
+          "path": "split",
+          "question": "How universal are learned concepts across models of different scale, family, modality and layer type, and how should universality be decided?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o498",
+          "path": "split",
+          "question": "How can concepts that exist in only one model be found and characterized, whether the difference comes from architecture, training, fine-tuning or adaptation?",
+          "papers_at_creation": 10,
+          "papers_at_end": 10,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o499",
+          "path": "split",
+          "question": "How can we verify that concepts flagged as model-specific are truly specific, rather than artifacts of the dictionary method, training choices or shifted activations of existing concepts?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o500",
+          "path": "split",
+          "question": "How do the internal concepts of a model differ from those of its base or fine-tuned counterpart, and what behavioral changes do these differences explain?",
+          "papers_at_creation": 8,
+          "papers_at_end": 8,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o501",
+          "path": "split",
+          "question": "How do a model's concepts change under adaptation, post-training or compression, and which are preserved, newly added or suppressed?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o502",
+          "path": "split",
+          "question": "Which similarity measures between dictionaries, features or concept structures reliably quantify how much two models share, and how sensitive are conclusions to the measure?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o503",
+          "path": "split",
+          "question": "How well do feature-level structures, such as features, probes and steering vectors, transfer across models of different size, architecture, training or layer?",
+          "papers_at_creation": 9,
+          "papers_at_end": 9,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o504",
+          "path": "split",
+          "question": "How much of the computational structure built from concepts (circuits and their wiring) do different models share, and how does this depend on training recipe or model family?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o505",
+          "path": "split",
+          "question": "Does comparing networks through sparse dictionary latents rather than raw neurons give a more reliable measure of shared representation, and why?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o506",
+          "path": "split",
+          "question": "How can sparse dictionary learning decompose representations that are distributed across attention heads into interpretable units and rules that describe how attention computes?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o507",
+          "path": "split",
+          "question": "How can sparse dictionary learning capture representations that unfold across denoising timesteps and network blocks in diffusion models?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o508",
+          "path": "split",
+          "question": "How can sparse dictionary learning handle representations spread across the experts of mixture-of-experts models?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o509",
+          "path": "split",
+          "question": "Why, and over how many layers, do features persist or remain linearly trackable across depth in a transformer?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o510",
+          "path": "split",
+          "question": "How can causal dependencies between features at successive layers be identified and tested, rather than inferred from weights alone?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o511",
+          "path": "split",
+          "question": "How should the faithfulness of sparse-dictionary reconstructions be measured, so that low added loss is not mistaken for faithful reproduction of the model's computation?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o512",
+          "path": "split",
+          "question": "What makes up the part of model activations that sparse dictionaries fail to reconstruct, and how can it be accounted for in analysis of the model's computation?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o513",
+          "path": "split",
+          "question": "How can a model be adapted around a fixed sparse dictionary so that inserting the dictionary closes the loss gap without harming the model's capabilities?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o514",
+          "path": "split",
+          "question": "How can training objectives that target the model's downstream behaviour, rather than activation reconstruction alone, make learned latents account for its computation?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o515",
+          "path": "split",
+          "question": "How can reconstruction error be lowered without the extra capacity producing latents that are less interpretable or that memorise individual datapoints?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o516",
+          "path": "split",
+          "question": "Does lower reconstruction error in sparse dictionaries translate into more faithful circuit-level accounts of the model's computation?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o517",
+          "path": "split",
+          "question": "How do the format and domain of training data affect the reconstruction error of sparse dictionaries?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o518",
+          "path": "split",
+          "question": "How can a network's features and mechanisms be read directly from its trained weights, without running a dataset through the model or relying on post hoc activation analysis?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o519",
+          "path": "split",
+          "question": "How can we establish that the components a decomposition finds reflect real mechanisms the network learned, rather than artefacts of the method?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o520",
+          "path": "split",
+          "question": "How do parameter-space decompositions differ from activation-side decompositions in what they capture of a network's mechanisms?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o521",
+          "path": "split",
+          "question": "Under what conditions does training or architecture make features linearly represented in activations, and when does it not?",
+          "papers_at_creation": 9,
+          "papers_at_end": 9,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o522",
+          "path": "split",
+          "question": "How much empirical evidence shows that concepts and latent factors are linearly decodable or additive in the activations of trained networks, and where does it fall short?",
+          "papers_at_creation": 8,
+          "papers_at_end": 8,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o523",
+          "path": "split",
+          "question": "Which concepts are represented nonlinearly, for example as circles, curves or multi-dimensional manifolds, and how can they be discovered?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o524",
+          "path": "split",
+          "question": "How can causal interventions and steering make use of nonlinear manifolds and subspaces, and how well do they work?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o525",
+          "path": "split",
+          "question": "How can dictionary learning use subspace or block units instead of single directions for multi-dimensional features?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o526",
+          "path": "split",
+          "question": "How can failures of sparse dictionary learning caused by nonlinear representation be detected and measured?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o527",
+          "path": "split",
+          "question": "To what extent do linear directions and sparse dictionaries transfer across modalities?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o528",
+          "path": "split",
+          "question": "How much do the latents learned by sparse dictionary learning differ across random initializations, and under what conditions do independently trained runs converge on the same latents?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o529",
+          "path": "split",
+          "question": "How do dictionary size and capacity determine whether sparse dictionary learning yields a consistent, canonical set of latents?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o530",
+          "path": "split",
+          "question": "How do the choice, amount and ordering of training data affect the stability of the latents that sparse dictionary learning recovers?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o531",
+          "path": "split",
+          "question": "How can the similarity of latents from different training runs be measured validly, so that reported stability reflects real agreement?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o532",
+          "path": "split",
+          "question": "Under what theoretical conditions can sparse dictionary learning identify a unique, stable set of latents?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o533",
+          "path": "split",
+          "question": "Which architectural and training changes make learned dictionaries more stable across runs without sacrificing reconstruction?",
+          "papers_at_creation": 9,
+          "papers_at_end": 9,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o534",
+          "path": "split",
+          "question": "Why does a stabilizing change reduce seed dependence, and what mechanisms produce instability in the first place?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o535",
+          "path": "split",
+          "question": "At what level, such as individual latents, subspaces or clusters, are latents reproducible across runs, and how should equivalence be defined?",
+          "papers_at_creation": 9,
+          "papers_at_end": 9,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o536",
+          "path": "split",
+          "question": "How reproducible are the causal and functional effects of latents across training runs?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o537",
+          "path": "split",
+          "question": "How can numerical, platform and data-level determinism be controlled so that training pipelines reproduce the same latents?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o538",
+          "path": "split",
+          "question": "How can the local neighbourhood geometry between features, such as relational structure and relatedness between nearby features, be recovered from a decomposition?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o539",
+          "path": "split",
+          "question": "What is the overall shape of the feature space, and how does its global geometry differ across layers and from the underlying activations?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o540",
+          "path": "split",
+          "question": "How can features be grouped into coherent modules or clusters using similarity or interaction measures that reflect how the network uses them?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o541",
+          "path": "split",
+          "question": "How can features be grouped by their co-occurrence structure, and do such groupings recover organisation present in the data?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o542",
+          "path": "split",
+          "question": "How can the geometric relations between features and concepts be visualised so that density, angular and magnitude structure, and local and global topology are all visible?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o543",
+          "path": "split",
+          "question": "How can the relations between features in different modalities be characterised geometrically, and what do they say about shared versus modality-specific content?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o544",
+          "path": "split",
+          "question": "How can interference and overlap among co-active features be measured and explained?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o545",
+          "path": "split",
+          "question": "How can manifold and subspace structure in concept representations be characterised and treated as a basic unit of decomposition?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o546",
+          "path": "split",
+          "question": "How can the compositional structure of features, in terms of shared atomic components, be made explicit in a decomposition?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o547",
+          "path": "split",
+          "question": "What determines the geometry of feature spaces, including spectral regularities and the influence of architecture, training and data?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o548",
+          "path": "split",
+          "question": "How can hierarchical parent-child organisation among features be learned and validated in a decomposition?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o549",
+          "path": "split",
+          "question": "How can activation functions that enforce sparsity in hidden units be used during training to make individual units interpretable while keeping model performance?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o550",
+          "path": "split",
+          "question": "How do capacity hyperparameters such as layer width, sparsity level and latent dimension determine the interpretability and performance of activation-constrained models?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o551",
+          "path": "split",
+          "question": "How do features built into a model through a sparse bottleneck compare with features recovered by post-hoc sparse autoencoders in interpretability, causal control and steering?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o552",
+          "path": "split",
+          "question": "How can regularization terms added to the training loss reduce superposition and improve neuron monosemanticity without lowering task accuracy?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o553",
+          "path": "split",
+          "question": "How can built-in interpretable units be used to remove, edit or steer model knowledge and behaviour with little collateral damage?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o554",
+          "path": "split",
+          "question": "How can we verify that an activation constraint truly yields faithful, individually interpretable units rather than letting superposition persist?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o555",
+          "path": "split",
+          "question": "How can the compute needed to train sparse dictionaries over many layers be reduced while keeping reconstruction and downstream fidelity close to standard training?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o556",
+          "path": "split",
+          "question": "How much activation data do sparse dictionaries need, and how should it be selected, to reach a given quality?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o557",
+          "path": "split",
+          "question": "How can the memory and storage cost of caching or producing training activations be reduced without degrading the learned dictionaries?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o558",
+          "path": "split",
+          "question": "How can a single training run yield dictionaries across many sizes and sparsity budgets, so that covering multiple operating points does not need separate runs?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o559",
+          "path": "split",
+          "question": "How can the training cost needed for a target reconstruction quality be predicted from dictionary size, sparsity, data and compute?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o560",
+          "path": "split",
+          "question": "How can the training objective, optimizer or weak supervision of a sparse dictionary be changed so that rare, long-tail or low-energy concepts get dedicated latents?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o561",
+          "path": "split",
+          "question": "How does the choice of training-data distribution for a sparse dictionary determine which concepts receive latents, which spurious latents appear, and whether unseen concepts can still be represented?",
+          "papers_at_creation": 8,
+          "papers_at_end": 8,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o562",
+          "path": "split",
+          "question": "How do changes to the model itself, such as pruning or retraining on its own outputs, degrade a fixed sparse dictionary, and where and why does the degradation occur?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o563",
+          "path": "split",
+          "question": "Under what conditions can latent concepts and the causal relations among them be identified from a network's representations, so that they count as well-defined, canonical units?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o564",
+          "path": "split",
+          "question": "How can a theory of generalization identify which learned features or units a network relies on to perform well on and off the training distribution?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o565",
+          "path": "split",
+          "question": "How can alignment maps be constrained so that causal abstraction tests discriminate between candidate mediators instead of succeeding on almost any network?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o566",
+          "path": "split",
+          "question": "How can weight sparsity be induced when training networks from scratch, and what does it do to capability, circuit size and the cost of reaching a given level of performance?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o567",
+          "path": "split",
+          "question": "How can finetuning, pruning or merging of existing pretrained models make their weights sparser or more modular, so that behaviors concentrate in compact, separable components?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o568",
+          "path": "split",
+          "question": "How well do the concepts represented by sparse dictionary latents persist under natural, meaning-preserving changes to the input, such as synonym substitution, added modifiers or paraphrase?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o569",
+          "path": "split",
+          "question": "How can the units recovered by decomposition methods such as sparse autoencoders be explained and evaluated against a notion of feature, including when they split, absorb or fail to align with concepts?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o570",
+          "path": "split",
+          "question": "How can sparse dictionary training be adapted to the geometry of model activations, such as active subspaces, dominant directions, outliers and manifold structure, to reduce dead latents and improve feature quality?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o571",
+          "path": "split",
+          "question": "How can nonlinear components of a network, such as activations and normalization layers, be replaced or removed so that its computation becomes tractable to analyze?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o572",
+          "path": "split",
+          "question": "How much performance and efficiency is lost when architectures are restricted to analyzable forms, and how can that cost be reduced or avoided?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o573",
+          "path": "split",
+          "question": "To what extent do individual neurons and channels respond to a single feature rather than a mixture, and what makes some units more entangled or polysemantic than others?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o574",
+          "path": "split",
+          "question": "How well do learned replacement units, such as sparse-autoencoder or transcoder features, compare with neurons in interpretability, monosemanticity, faithfulness and causal influence?",
+          "papers_at_creation": 10,
+          "papers_at_end": 10,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o575",
+          "path": "split",
+          "question": "How can entangled or polysemantic units be split into finer, more single-concept units, and does the split improve interpretability or downstream behaviour?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o576",
+          "path": "split",
+          "question": "How faithfully do learned replacement units reflect the computation of the original module they approximate, and how closely are they aligned with the module's own neuron basis?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o577",
+          "path": "split",
+          "question": "What explains why neuron-aligned structure arises in some networks, including the roles of activation-function symmetry, sparsity, non-negativity and energy constraints?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o578",
+          "path": "split",
+          "question": "To what extent do individual attention heads implement a single identifiable function, and how far do heads overlap, back each other up or combine several functions?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o579",
+          "path": "split",
+          "question": "To what extent is computation localized to particular layers or blocks rather than spread across depth, and do layers specialize in distinct roles?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o580",
+          "path": "split",
+          "question": "To what extent do individual experts in mixture-of-experts models act as coherent, interpretable units, and what do they specialize in?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o581",
+          "path": "split",
+          "question": "How do parallel branches, streams and recurrent modules specialize in the functions they carry, and is that specialization consistent across layers and tasks?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o582",
+          "path": "split",
+          "question": "How does the scale of a language model affect which interpretable features it represents, when they become active, and how abstract or token-bound they are?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o583",
+          "path": "split",
+          "question": "What determines when, and in what order, features form during training: data statistics, optimisation dynamics, learning rates, regularisation, or the capacity to represent features in superposition?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o584",
+          "path": "split",
+          "question": "How does the form of internal features change during training, for example from token-specific to abstract, from language-specific to shared, from diffuse to structured, or from unstable to settled?",
+          "papers_at_creation": 7,
+          "papers_at_end": 7,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o585",
+          "path": "split",
+          "question": "How does the formation of internal features relate to the emergence of downstream capabilities and generalization during training?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o586",
+          "path": "split",
+          "question": "How is the low-dimensional geometry of training trajectories in parameter space related to the way features and generalization emerge?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o587",
+          "path": "split",
+          "question": "How can the emergence of structure and functional reorganisation during training be detected in real time, without labels or task-specific evaluation?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o588",
+          "path": "split",
+          "question": "What mathematical principles determine what sparse autoencoders compute, whether their training converges, and which design assumptions limit what feature structure they can recover?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o589",
+          "path": "split",
+          "question": "How well can sparse dictionary latents recover the true variables or units of computation in networks whose underlying mechanism is known?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o590",
+          "path": "split",
+          "question": "How can components be scored exactly and without training, at fine granularity such as heads, neurons and token positions, so that circuits are found from a single pass over the model?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o591",
+          "path": "split",
+          "question": "How faithful to the full model, and how compact, are the circuits returned by fast circuit-discovery methods, compared with random circuits and established baselines?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o592",
+          "path": "split",
+          "question": "How well do circuit-discovery methods developed for text language models carry over to other model types, such as protein, multimodal and vision models?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o593",
+          "path": "split",
+          "question": "How can groups of attention heads that work together be proposed without supervision, and how reliably do they correspond to real circuits?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o594",
+          "path": "split",
+          "question": "How well do fast gradient-based and sampling-based estimates of component effects predict the true effects of patching or removing those components?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o595",
+          "path": "split",
+          "question": "How can methods that localize model behavior to circuits or to causal variables be compared on shared benchmarks with common tasks, models, counterfactual inputs and metrics, so their rankings are comparable?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o596",
+          "path": "split",
+          "question": "How well can unsupervised decompositions of activations recover known ground-truth hidden variables or feature groups, and which kinds of variables are hardest to recover?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o597",
+          "path": "split",
+          "question": "To what extent do components found without supervision correspond to the actual units of computation, such as circuit variables, rather than to directions of high variance?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o598",
+          "path": "split",
+          "question": "How do unsupervised linear and clustering decompositions compare with sparse autoencoders in construction cost, reconstruction fidelity and the information they preserve?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o599",
+          "path": "split",
+          "question": "How can the interpretability of vision foundation models be improved, through training objectives or by understanding what makes some architectures more interpretable, without reducing downstream capability?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o600",
+          "path": "split",
+          "question": "How tight can certified bounds on the deviation between a network and its extracted or substituted surrogate be made, so that they are non-vacuous for real language models?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o601",
+          "path": "split",
+          "question": "How can claims that a circuit, or an edited version of it, captures a network's behaviour be checked with explicit guarantees against the original model?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o602",
+          "path": "split",
+          "question": "How can synthesizing inputs that strongly activate a feature be extended from language models to the internal features of vision and image-generation models, so that it gives interpretable, checkable images?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o603",
+          "path": "split",
+          "question": "How well do decomposition latents support concept-based explanation and debugging of model predictions compared with other concept-extraction and attribution methods?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o604",
+          "path": "split",
+          "question": "How well do sparse dictionary latents localize known causal variables in a model's representations compared with neuron-basis and other featurizations?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o605",
+          "path": "split",
+          "question": "How can sparse dictionary latents be used in model training, data curation, evaluation and monitoring workflows, and how do they compare with simpler alternatives?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o606",
+          "path": "split",
+          "question": "To what extent do the interpretability or probing quality of dictionary latents predict how useful they are for downstream tasks such as steering and topic modelling?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o607",
+          "path": "split",
+          "question": "How can benchmarks measure whether sparse dictionary latents separate, detect and steer distinct concepts, including word senses and other known concepts?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o608",
+          "path": "split",
+          "question": "How can the quality of automatically generated latent descriptions be assessed along several complementary dimensions, across modalities?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o609",
+          "path": "split",
+          "question": "How can the geometry of a learned dictionary, and its alignment with the input activations, indicate the quality of its latents?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o610",
+          "path": "split",
+          "question": "How can latents be evaluated in specialised data domains against external annotations or reference labels, with control for leakage and annotation mismatch?",
+          "papers_at_creation": 12,
+          "papers_at_end": 12,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o611",
+          "path": "split",
+          "question": "How faithfully do activation-based interpretations of latents reflect the causal regions and effects behind them, and how can non-local or misleading latents be identified?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o612",
+          "path": "split",
+          "question": "How can the task-relevant latents of a dictionary be validated statistically and causally, rather than by correlation with the task?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o613",
+          "path": "split",
+          "question": "How can human-defined concept references, such as annotated attributes or concept bottleneck models, be used to evaluate whether vision dictionary latents recover human concepts?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o614",
+          "path": "split",
+          "question": "Why is sparsity an inadequate proxy for interpretability, and how do its failures show up in real sparse decompositions and in tests of their latents' causal effects?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o615",
+          "path": "split",
+          "question": "How can nested or hierarchical training objectives be designed so that dictionaries capture features at several granularities without splitting, hedging or absorbing them?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o616",
+          "path": "split",
+          "question": "How can supervision from concept labels, annotations or ontologies in the training objective make dictionary latents align with intended concepts and resist splitting?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o617",
+          "path": "split",
+          "question": "How can structural signals about how features relate (co-activation, learned feature graphs, decomposability) be turned into training objectives that reduce splitting and absorption?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o618",
+          "path": "split",
+          "question": "Which objectives that do not rely on a sparsity penalty (probabilistic, information-theoretic, binary or unmixing-based) can extract interpretable features from network activations?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o619",
+          "path": "split",
+          "question": "How do changes to the sparsity-enforcing mechanism (selection rule, penalty form or encoder score) affect interpretability, dead latents and probing performance?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o620",
+          "path": "split",
+          "question": "How do networks compute natively on features held in superposition, and what limits the accuracy of that computation?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o621",
+          "path": "split",
+          "question": "How many features can a network of a given width represent, and what limits feature count under sparsity and tolerated interference?",
+          "papers_at_creation": 8,
+          "papers_at_end": 8,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o622",
+          "path": "split",
+          "question": "How does superposition arise and behave in mixture-of-experts architectures compared with dense networks?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o623",
+          "path": "split",
+          "question": "How can we tell whether latents learned across several layers genuinely depend on more than one layer, and whether this matters for their interpretability?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o624",
+          "path": "split",
+          "question": "How can decompositions of representations distributed across components be turned into causal, testable descriptions of mechanisms, such as circuits, attribution graphs and steering?",
+          "papers_at_creation": 11,
+          "papers_at_end": 11,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o625",
+          "path": "split",
+          "question": "How can a decomposition of a network's parameters into simple, sparsely used components recover its true mechanisms, including multidimensional and redundant ones?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o626",
+          "path": "split",
+          "question": "How much do concepts learned by sparse dictionary methods overlap across languages within multilingual models, and does geometric overlap imply that the shared concepts are functionally interchangeable?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o627",
+          "path": "split",
+          "question": "How can the architecture or training objective of a sparse decomposition build in structural relations among features, such as interactions, symmetry or tree-ordered neighbourhoods, instead of treating features as independent directions?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o628",
+          "path": "split",
+          "question": "Do latents made stable across runs keep their quality, in alignment with network units, structure and concept distinctness, and in downstream interpretability benchmark performance?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o629",
+          "path": "split",
+          "question": "How can sparse dictionary decomposition be run on frontier-scale language models using only limited hardware, while still yielding interpretable latents?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o630",
+          "path": "split",
+          "question": "How vulnerable are the concepts represented by sparse dictionary latents, and the behavior controlled through them, to deliberately crafted perturbations of the input or of the activations?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o631",
+          "path": "split",
+          "question": "How can sparse dictionary learning give concepts a structured, spatially localized and compact form, so that each latent captures a coherent region of the input rather than scattered positions?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o632",
+          "path": "split",
+          "question": "How can we tell whether the components produced by sparsifying or modularizing a network, such as weights, neurons, adapters and circuits, correspond to distinct, interpretable mechanisms?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o633",
+          "path": "split",
+          "question": "What evidence shows that sparse dictionary latents defined over coarser units (reasoning steps, chunks, turns) carry information that token-level latents miss, across prediction, persistence, explanation and steering?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o634",
+          "path": "split",
+          "question": "How do the geometry and statistics of a model's activations, such as effective dimensionality and feature frequency, shape the outcome of dictionary training, including dead latents?",
+          "papers_at_creation": 8,
+          "papers_at_end": 8,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o635",
+          "path": "split",
+          "question": "How do choices about how components are ablated during circuit discovery affect whether the circuits found are faithful to the model and remain exact on inputs not used in discovery?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o636",
+          "path": "split",
+          "question": "To what extent can individual attention heads, and the groups of heads they form, serve as interpretable units of a transformer's computation?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o637",
+          "path": "split",
+          "question": "Can circuits and feature analyses be carried out directly in a model's neuron basis, rather than in a learned basis, while staying sparse, faithful and interpretable?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o638",
+          "path": "split",
+          "question": "When and how do learned non-architectural units, such as sparse features, subspaces or split neurons, improve on architectural units, and how can they be validated?",
+          "papers_at_creation": 15,
+          "papers_at_end": 15,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o639",
+          "path": "split",
+          "question": "At what points during pretraining do a language model's internal features and components first appear, persist, or fade, and how can these timings be read from training checkpoints?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o640",
+          "path": "split",
+          "question": "How do unsupervised linear and clustering decompositions compare with sparse dictionary learning at detecting, steering and explaining human-interpretable concepts in vision, language and multimodal models?",
+          "papers_at_creation": 5,
+          "papers_at_end": 5,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o641",
+          "path": "split",
+          "question": "How can a latent that encodes several distinct concepts be characterized, and what kinds of concepts do latents encode?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o642",
+          "path": "split",
+          "question": "How can explanations of latents be generated so they capture discourse-level and long-range meaning rather than local token patterns, and what biases arise in the process?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o643",
+          "path": "split",
+          "question": "How does the interpretability of latents from sparse dictionaries compare with that of other decompositions and units of the network, and how can such comparisons be made fair?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o644",
+          "path": "split",
+          "question": "How can the collective, set-level structure of latents, including category boundaries and compositionality, be evaluated beyond individual-latent metrics?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o645",
+          "path": "split",
+          "question": "How can the interpretability of learned latents, and failure modes such as feature splitting, absorption and hedging, be measured reliably across dictionary widths, sparsity levels, layers and architectures?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o646",
+          "path": "split",
+          "question": "What determines how superposed features are arranged geometrically in a representation, and how does this arrangement relate to how they can be read out?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o647",
+          "path": "split",
+          "question": "How does interference between non-orthogonally stored features affect model editing and the errors a model makes when recalling stored facts?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o648",
+          "path": "split",
+          "question": "How can computation between features, including interactions across nonlinearities, be traced as sparse, tractable structure in a network's weights rather than inferred from activations alone?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o649",
+          "path": "split",
+          "question": "Under what conditions do singular directions and other parameter-linked components align with a network's real features, including when features outnumber dimensions or interfere through superposition?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o650",
+          "path": "split",
+          "question": "How do the objectives used to align concepts across models or modalities (translation, consistency, distributional, post hoc alignment) behave, and what can each recover or cost in reconstruction?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o651",
+          "path": "split",
+          "question": "How much of the interpretability and feature quality of standard sparse dictionaries is retained when the cost of training or storing them is reduced?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o652",
+          "path": "split",
+          "question": "How far do current validity criteria for mechanistic explanations single out a unique explanation of a network's behaviour, rather than admitting many equally valid ones?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o653",
+          "path": "split",
+          "question": "How well do new circuit-discovery methods recover circuits that are already known, and how closely do they agree with established circuit finders at lower cost?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o654",
+          "path": "split",
+          "question": "How much do discovered circuits vary across prompt templates, languages, related classes and repeated runs, and what must a circuit finder capture to reflect this variation?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o655",
+          "path": "split",
+          "question": "At which input token positions and layers does a model carry a concept, and how can these be found automatically?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o656",
+          "path": "split",
+          "question": "How can the low-dimensional subspaces that mediate a concept be identified, and do they correspond to distinct mediators?",
+          "papers_at_creation": 3,
+          "papers_at_end": 3,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o657",
+          "path": "split",
+          "question": "How can a single sparse dictionary be trained over activations from several layers so that its latents stay faithful, interpretable and useful for downstream tasks?",
+          "papers_at_creation": 4,
+          "papers_at_end": 4,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o658",
+          "path": "split",
+          "question": "How can features learned separately at different layers be matched or linked so that their correspondence across depth is accurate and usable?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o659",
+          "path": "split",
+          "question": "How can models with constrained activations be trained to match the capability and efficiency of unconstrained models of comparable size, across different kinds of constraint and different tasks?",
+          "papers_at_creation": 6,
+          "papers_at_end": 6,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o660",
+          "path": "split",
+          "question": "How can independently trained models be compared directly through their weights, in a way that respects parameter symmetries, to tell whether they are functionally equivalent and where they differ?",
+          "papers_at_creation": 2,
+          "papers_at_end": 2,
+          "any_paper_after_creation": false
+        },
+        {
+          "id": "o661",
+          "path": "split",
+          "question": "How do unsupervised linear and clustering decompositions of activations compare with sparse dictionary learning in the structure they recover, the quality of their directions and the cost of building them?",
+          "papers_at_creation": 8,
+          "papers_at_end": 8,
+          "any_paper_after_creation": false
+        }
+      ]
+    },
+    "shared_questions": {
+      "shared_questions": 6,
+      "by_answer_type": {
+        "theoretical": {
+          "answers": 2,
+          "shared_questions": 1
+        },
+        "direct": {
+          "answers": 8,
+          "shared_questions": 5
+        },
+        "partial": {
+          "answers": 1,
+          "shared_questions": 1
+        },
+        "method": {
+          "answers": 1,
+          "shared_questions": 1
+        }
+      },
+      "replication": {
+        "total": 10,
+        "with_earlier_answer": 0,
+        "without_earlier_answer": 10,
+        "names_earlier_work": 0,
+        "note": "The stage 1 schema has no field for the earlier work a replication repeats; only disputes record one."
+      },
+      "dispute": {
+        "total": 34,
+        "with_earlier_answer": 0,
+        "without_earlier_answer": 34,
+        "names_earlier_work": 34
+      },
+      "answers": [
+        {
+          "node_id": "c35",
+          "paper_id": "arxiv-2501.16615",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c61",
+          "paper_id": "arxiv-2502.16994",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c84",
+          "paper_id": "arxiv-2502.11367",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c109",
+          "paper_id": "arxiv-2502.16681",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c188",
+          "paper_id": "arxiv-2504.02922",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c345",
+          "paper_id": "arxiv-2505.20063",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c349",
+          "paper_id": "arxiv-2505.20254",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c418",
+          "paper_id": "arxiv-2506.15679",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c445",
+          "paper_id": "arxiv-2506.20790",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c618",
+          "paper_id": "arxiv-2510.00404",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c681",
+          "paper_id": "arxiv-2510.23671",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c812",
+          "paper_id": "arxiv-2601.03047",
+          "answer_type": "replication",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": false,
+          "names_field_available": false
+        },
+        {
+          "node_id": "c846",
+          "paper_id": "arxiv-2601.20075",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c857",
+          "paper_id": "arxiv-2601.22594",
+          "answer_type": "replication",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": false,
+          "names_field_available": false
+        },
+        {
+          "node_id": "c899",
+          "paper_id": "arxiv-2602.06218",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c991",
+          "paper_id": "arxiv-2603.05805",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1013",
+          "paper_id": "arxiv-2603.20381",
+          "answer_type": "replication",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": false,
+          "names_field_available": false
+        },
+        {
+          "node_id": "c1020",
+          "paper_id": "arxiv-2603.21014",
+          "answer_type": "replication",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": false,
+          "names_field_available": false
+        },
+        {
+          "node_id": "c1039",
+          "paper_id": "arxiv-2604.02178",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1159",
+          "paper_id": "arxiv-2605.07922",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1174",
+          "paper_id": "arxiv-2605.09224",
+          "answer_type": "replication",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": false,
+          "names_field_available": false
+        },
+        {
+          "node_id": "c1207",
+          "paper_id": "arxiv-2605.12426",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1208",
+          "paper_id": "arxiv-2605.12671",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1218",
+          "paper_id": "arxiv-2605.14694",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1249",
+          "paper_id": "arxiv-2605.22462",
+          "answer_type": "replication",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": false,
+          "names_field_available": false
+        },
+        {
+          "node_id": "c1282",
+          "paper_id": "arxiv-2605.24946",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1317",
+          "paper_id": "arxiv-2605.31183",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1319",
+          "paper_id": "arxiv-2605.31183",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1338",
+          "paper_id": "arxiv-2606.02061",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1350",
+          "paper_id": "arxiv-2606.02765",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1373",
+          "paper_id": "arxiv-2606.07007",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1392",
+          "paper_id": "arxiv-2606.11722",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1415",
+          "paper_id": "arxiv-2606.14673",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1530",
+          "paper_id": "arxiv-2607.12166",
+          "answer_type": "replication",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": false,
+          "names_field_available": false
+        },
+        {
+          "node_id": "c1531",
+          "paper_id": "arxiv-2607.12166",
+          "answer_type": "replication",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": false,
+          "names_field_available": false
+        },
+        {
+          "node_id": "c1565",
+          "paper_id": "arxiv-2607.27404",
+          "answer_type": "replication",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": false,
+          "names_field_available": false
+        },
+        {
+          "node_id": "c1603",
+          "paper_id": "arxiv-2608.13337",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1674",
+          "paper_id": "arxiv-2411.03993",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1716",
+          "paper_id": "arxiv-2609.15533",
+          "answer_type": "replication",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": false,
+          "names_field_available": false
+        },
+        {
+          "node_id": "c1765",
+          "paper_id": "arxiv-2609.35210",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1908",
+          "paper_id": "arxiv-2610.24521",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c1988",
+          "paper_id": "arxiv-2611.08487",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c2050",
+          "paper_id": "arxiv-2611.39151",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        },
+        {
+          "node_id": "c2065",
+          "paper_id": "arxiv-2612.00222",
+          "answer_type": "dispute",
+          "earlier_answer_on_same_question": false,
+          "names_earlier_work": true,
+          "names_field_available": true
+        }
+      ]
+    },
+    "tag_audit": {
+      "present": true,
+      "questions": 3014,
+      "answers": 2099,
+      "groups": [
+        {
+          "key": "kind",
+          "applies_to": "question",
+          "applicable_items": 3014,
+          "items_carrying": 3014,
+          "values": [
+            {
+              "key": "answered",
+              "count": 2093,
+              "share_of_applicable": 0.6944260119442601,
+              "unused": false,
+              "default_like": true
+            },
+            {
+              "key": "goal",
+              "count": 246,
+              "share_of_applicable": 0.08161911081619111,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "review_goal",
+              "count": 20,
+              "share_of_applicable": 0.006635700066357001,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "paper_open",
+              "count": 395,
+              "share_of_applicable": 0.13105507631055077,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "ai_open",
+              "count": 260,
+              "share_of_applicable": 0.08626410086264101,
+              "unused": false,
+              "default_like": false
+            }
+          ],
+          "unused_values": [],
+          "default_values": [
+            "answered"
+          ]
+        },
+        {
+          "key": "answer_type",
+          "applies_to": "answer",
+          "applicable_items": 2099,
+          "items_carrying": 2099,
+          "values": [
+            {
+              "key": "direct",
+              "count": 1052,
+              "share_of_applicable": 0.5011910433539781,
+              "unused": false,
+              "default_like": true
+            },
+            {
+              "key": "partial",
+              "count": 392,
+              "share_of_applicable": 0.1867555979037637,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "null",
+              "count": 39,
+              "share_of_applicable": 0.018580276322058123,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "method",
+              "count": 400,
+              "share_of_applicable": 0.19056693663649357,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "replication",
+              "count": 10,
+              "share_of_applicable": 0.004764173415912339,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "dispute",
+              "count": 34,
+              "share_of_applicable": 0.016198189614101955,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "theoretical",
+              "count": 172,
+              "share_of_applicable": 0.08194378275369224,
+              "unused": false,
+              "default_like": false
+            }
+          ],
+          "unused_values": [],
+          "default_values": [
+            "direct"
+          ]
+        },
+        {
+          "key": "central",
+          "applies_to": "answer",
+          "applicable_items": 2099,
+          "items_carrying": 560,
+          "values": [
+            {
+              "key": "yes",
+              "count": 560,
+              "share_of_applicable": 0.266793711291091,
+              "unused": false,
+              "default_like": false
+            }
+          ],
+          "unused_values": [],
+          "default_values": []
+        },
+        {
+          "key": "answer_check",
+          "applies_to": "answer",
+          "applicable_items": 2099,
+          "items_carrying": 2099,
+          "values": [
+            {
+              "key": "faithful",
+              "count": 1235,
+              "share_of_applicable": 0.5883754168651739,
+              "unused": false,
+              "default_like": true
+            },
+            {
+              "key": "corrected",
+              "count": 864,
+              "share_of_applicable": 0.4116245831348261,
+              "unused": false,
+              "default_like": true
+            }
+          ],
+          "unused_values": [],
+          "default_values": [
+            "faithful",
+            "corrected"
+          ]
+        },
+        {
+          "key": "gap_type",
+          "applies_to": "question",
+          "applicable_items": 3014,
+          "items_carrying": 260,
+          "values": [
+            {
+              "key": "missing_aspect",
+              "count": 97,
+              "share_of_applicable": 0.032183145321831454,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "untried_route",
+              "count": 9,
+              "share_of_applicable": 0.0029860650298606504,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "missing_comparison",
+              "count": 92,
+              "share_of_applicable": 0.030524220305242204,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "unresolved_dispute",
+              "count": 17,
+              "share_of_applicable": 0.00564034505640345,
+              "unused": false,
+              "default_like": false
+            },
+            {
+              "key": "unmet_dependency",
+              "count": 0,
+              "share_of_applicable": 0,
+              "unused": true,
+              "default_like": false
+            },
+            {
+              "key": "shared_assumption",
+              "count": 45,
+              "share_of_applicable": 0.014930325149303252,
+              "unused": false,
+              "default_like": false
+            }
+          ],
+          "unused_values": [
+            "unmet_dependency"
+          ],
+          "default_values": []
+        }
+      ]
+    },
+    "cost": {
+      "total": 357.19674489999966,
+      "by_step": {
+        "screen": {
+          "calls": 4101,
+          "cost": 10.816561799999972
+        },
+        "extract": {
+          "calls": 634,
+          "cost": 41.384812
+        },
+        "seed": {
+          "calls": 8,
+          "cost": 1.6445000000000003
+        },
+        "place": {
+          "calls": 638,
+          "cost": 126.76504399999996
+        },
+        "review": {
+          "calls": 1507,
+          "cost": 84.080232
+        },
+        "source": {
+          "calls": 7,
+          "cost": 0.011684000000000002
+        },
+        "restructure": {
+          "calls": 3,
+          "cost": 0.45737199999999995
+        },
+        "gaps": {
+          "calls": 358,
+          "cost": 8.339484000000004
+        },
+        "verify": {
+          "calls": 590,
+          "cost": 1.812829100000001
+        },
+        "notes": {
+          "calls": 1104,
+          "cost": 69.67970400000004
+        },
+        "match": {
+          "calls": 388,
+          "cost": 6.155061999999999
+        },
+        "split": {
+          "calls": 176,
+          "cost": 6.032181999999998
+        },
+        "roots": {
+          "calls": 1,
+          "cost": 0.017278
+        }
+      },
+      "place_series_length": 561,
+      "place_windows": [
+        {
+          "window": "1/10",
+          "papers": "1–56",
+          "avg_place_cost": 0.0742492142857143,
+          "from_month": "2024-09",
+          "to_month": "2025-04"
+        },
+        {
+          "window": "2/10",
+          "papers": "57–112",
+          "avg_place_cost": 0.08702560714285719,
+          "from_month": "2025-04",
+          "to_month": "2025-06"
+        },
+        {
+          "window": "3/10",
+          "papers": "113–168",
+          "avg_place_cost": 0.13053560714285714,
+          "from_month": "2025-06",
+          "to_month": "2025-09"
+        },
+        {
+          "window": "4/10",
+          "papers": "169–224",
+          "avg_place_cost": 0.16708942857142853,
+          "from_month": "2025-09",
+          "to_month": "2025-12"
+        },
+        {
+          "window": "5/10",
+          "papers": "225–280",
+          "avg_place_cost": 0.19646100000000002,
+          "from_month": "2025-12",
+          "to_month": "2026-03"
+        },
+        {
+          "window": "6/10",
+          "papers": "281–336",
+          "avg_place_cost": 0.2507982142857143,
+          "from_month": "2026-03",
+          "to_month": "2026-05"
+        },
+        {
+          "window": "7/10",
+          "papers": "337–392",
+          "avg_place_cost": 0.2792861428571428,
+          "from_month": "2026-05",
+          "to_month": "2026-06"
+        },
+        {
+          "window": "8/10",
+          "papers": "393–448",
+          "avg_place_cost": 0.3261690714285715,
+          "from_month": "2026-06",
+          "to_month": "2026-08"
+        },
+        {
+          "window": "9/10",
+          "papers": "449–504",
+          "avg_place_cost": 0.3519108928571429,
+          "from_month": "2026-09",
+          "to_month": "2026-10"
+        },
+        {
+          "window": "10/10",
+          "papers": "505–561",
+          "avg_place_cost": 0.3924867719298246,
+          "from_month": "2026-10",
+          "to_month": "2026-12"
+        }
+      ],
+      "first_paper_place_cost": 0.149344,
+      "last_paper_place_cost": 0.41245000000000004
+    }
+  }
+}

@@ -22,6 +22,7 @@ import { runAll } from './run-all.js';
 import { paperSummary } from './paper-summary.js';
 import { exportOrca } from './export-orca.js';
 import { writeReport } from './report.js';
+import { writeRetro } from './retro.js';
 import { reportCost } from './cost.js';
 
 const USAGE = `qx — closed question extraction
@@ -51,6 +52,7 @@ Run mode (corpus in runs/<name>/):
   qx gaps <run>                  generate gap questions and self-review them
   qx roots <run>                 propose candidate root questions for unplaced questions
   qx report <run>                write report.md and report.json
+  qx retro <run>                 look back over a finished run; write retro.md and retro.json
   qx paper-summary <run> <paper-id> [--all]   plain-text summary for an author email (--all writes one file per paper)
   qx run <run> [--until <step>] [--steps a,b,c]   run every step in order, resuming and stopping at budgets
   qx export orca <run>           write runs/<run>/orca-import.json in the orca-import/1 format
@@ -267,6 +269,13 @@ async function main(argv) {
     const name = positionals[0];
     if (!name) throw new QxError('report needs a <run> name.');
     writeReport({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'retro') {
+    const name = positionals[0];
+    if (!name) throw new QxError('retro needs a <run> name.');
+    writeRetro({ dir: runDirFor(name) });
     return 0;
   }
 

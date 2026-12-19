@@ -82,7 +82,17 @@ node src/cli.js extract-run myrun      # extract every fetched, unprocessed pape
 
 node src/cli.js cost myrun             # recorded cost totals by step and model
 node src/cli.js export orca myrun      # write runs/myrun/orca-import.json for Orca
+node src/cli.js retro myrun            # look back over a finished run (retro.md, retro.json)
 ```
+
+`qx retro <run>` is a read-only look back over a finished run: it measures how
+well the extractor's decisions held up as later papers arrived (surprise
+calibration, which raised questions were taken up, how goals grew, shared
+questions, a tag audit and how placement cost grew with the graph), so the
+extractor can be tuned. It makes no model or network calls, reads `graph.json`,
+`notes.json`, `papers.json`, the stage 1 records, `usage.jsonl` and
+`orca-import.json` if present, and writes only `runs/<run>/retro.md` and
+`runs/<run>/retro.json`.
 
 The run stops cleanly before any model call once its recorded cost reaches the
 **`max_cost_usd`** budget in `config.json`, leaving every state file consistent;
