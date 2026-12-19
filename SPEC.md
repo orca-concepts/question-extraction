@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.9. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.10. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -107,9 +107,9 @@ Each run reports these, so that successive runs can be compared.
 | Stated open questions | Empirical | Per paper: stated open questions by kind, and the share that are vague (see "Stated open questions") |
 | Verification | Faithfulness | Share of extracted answers verified as faithful, corrected, or removed |
 | Gap types | Gap exposure | Accepted gap questions by type |
-| Surprise | Interest | Share of checked children by outcome (expected, new route, new aspect, conflict), and the goals with the most accumulated surprise |
+| Surprise | Interest | Share of checked children by outcome (expected, new route, new aspect, conflict), and the goals with the most accumulated surprise (new aspects and conflicts) |
 | Top-level surprise | Interest | Unplaced closed questions, grouped, with the candidate root questions proposed for them |
-| Single-paper goals | Interest | Share of open questions whose closed descendants all come from one paper |
+| Single-paper goals | Interest | Share of goals (open questions other than raised and generated questions) whose closed descendants all come from one paper |
 | Raised and answered | Interest | Raised questions matched to later answers, the papers involved, and the months between raising and answering |
 | Splits | Gap exposure | Intermediate questions created by splitting, rejected splits with reasons, and goals still over `fan_out_max` after splitting |
 
@@ -123,11 +123,11 @@ A question qualifies as a closed question for a paper when the paper presents it
 | `partial` | answers for part of the scope, or with stated limits | Does X increase Y in population Z? (only one subgroup tested) |
 | `null` | finds no effect, or finds the expected effect absent | Does X increase Y in population Z? (no effect found) |
 | `method` | shows that something can be measured, built or done | Can Y be measured reliably with method M? |
-| `replication` | repeats an earlier test of the same question | Does X increase Y in population Z? (repeating an earlier study) |
+| `replication` | repeats an earlier test of the same question, which it names | Does X increase Y in population Z? (repeating an earlier study) |
 | `dispute` | reports a result that conflicts with earlier answers | Does X increase Y in population Z? (contrary to earlier work) |
 | `theoretical` | answers by argument, proof or model rather than data | Is account A consistent with observation O? |
 
-An answer is labeled `dispute` only when the paper itself names the earlier result it conflicts with; a result that goes against general expectation, without a named earlier result, is `direct`, `partial` or `null`. The conflicting work is recorded with the answer.
+An answer is labeled `dispute` only when the paper itself names the earlier result it conflicts with, and `replication` only when it names the earlier study it repeats; a result that goes against general expectation, or a test that resembles earlier work without naming it, is `direct`, `partial` or `null`. The named work is recorded with the answer (`disputes` or `replicates`). When that work is in the corpus, placement offers the answer to the named work's own closed question first, so both answers sit on one question (see "Building a graph", step 4). When it is not, the export shows the named work with the answer, so the label never stands alone (see "Exporting to Orca").
 
 The question text stays the same across answer types; the type and the answer carry the difference. This lets two papers attach to the same closed question even when they disagree, which is how disputes become visible instead of hidden.
 
@@ -255,17 +255,18 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as 
 2. **Collect.** Gather the corpus: papers matching the run's scope and time window, screened for relevance from title and abstract, with full text where available.
 3. **Extract and verify.** For each paper, extract closed questions and stated open questions, mark the central question and the stated motivation, then run the verification pass (see "The paper's own framing").
 4. **Place.** For each closed question, in this order:
-   1. If the graph already holds the same closed question, add the paper as another answer to it. "Same" requires the same meaning and compatible scope: if the papers tested different model families, scales or settings in a way the question's wording would hide, the questions stay separate siblings.
-   2. Otherwise, place it under the most specific open question it fits.
-   3. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain, meaningfulness and breadth tests in self-review. If the proposal is rejected, place the closed question directly under that ancestor.
-   4. If no ancestor fits at all, hold the closed question as unplaced.
+   1. If the graph already holds the same closed question, add the paper as another answer to it. "Same" requires the same meaning and compatible scope: if the papers tested different model families, scales or settings in a way the question's wording would hide, the questions stay separate siblings. A `replication` or `dispute` whose named work is in the corpus is checked against that work's closed questions first.
+   2. Otherwise, if it answers, fully or in part, an open question a paper raised earlier within the goal it would join, place it beneath that raised question, with a `relation` stating the partial answer it gives. Placement is shown the raised questions in the candidate goal's subtree, with the raising paper and its date, for this purpose; self-review checks fit and grounding as in matching.
+   3. Otherwise, place it under the most specific open question it fits.
+   4. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain, meaningfulness and breadth tests in self-review. If the proposal is rejected, place the closed question directly under that ancestor.
+   5. If no ancestor fits at all, hold the closed question as unplaced.
    When several of a paper's questions would need the same new open question, it is proposed once and all of them go under it if it is accepted.
    Stated open questions are placed the same way, as gap questions, if they pass self-review (see "Stated open questions").
    Every placement records its `relation` (see "Goals as categories").
    Goal notes are refreshed every `refresh_every_papers` papers during placement (step 5), so each batch of papers is placed and checked against a current expectation.
 5. **Update goal notes and check predictions.** Refresh the notes of goals whose children changed, classify each new child against the previous note, and pass surprise upward (see "Prediction and surprise").
 6. **Source.** For open questions below `fan_out_min` with no stated gaps, search outside the corpus for papers that answer questions under that goal, within the run's time window and sourcing budget. Found papers go through steps 2 to 5.
-7. **Match raised questions to later answers.** For each open question a paper raised, find closed questions from later papers in the same goal that answer it, and move them beneath it (see "Matching raised questions to later answers").
+7. **Match raised questions to later answers.** For each open question a paper raised, find closed questions from later papers in the same goal that answer it and that placement did not already put beneath it, and move them there (see "Matching raised questions to later answers").
 8. **Split over-full goals.** For each open question with more than `fan_out_max` children, propose intermediate questions along the aspects in its goal note (see "Splitting over-full goals"), deepest and fullest first, repeating until no goal is over-full or no proposal passes. During placement this also runs after each periodic notes refresh.
 9. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Goals whose accumulated surprise has reached `surprise_threshold` are examined first, because their structure is most likely out of date. Closed questions from one paper that sit together are merged into one question when they serve one goal, or left where they are; they never get an intermediate question of their own (the breadth test). Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
 10. **Generate gaps.** For each open question with at least three closed questions beneath it (at any depth) from at least two papers, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent (default 1).
@@ -324,13 +325,13 @@ A goal's note is an expectation: its ideal and aspects say what the goal's child
 | `new_aspect` | addresses a side of the goal the note does not list |
 | `conflict` | gives an answer that conflicts with an existing child's answer on the same aspect |
 
-The last three are surprises. Each is recorded in the note with the child, the aspect, the papers behind it and one sentence on what was not expected. A goal's first note checks nothing: it is the expectation that later children are checked against. Seeded goals take their first note from the review, so the review's own account of each goal is the graph's first expectation. A goal created during placement takes its first note at the next refresh, and the children that led to its creation are not checked.
+`new_aspect` and `conflict` are surprises. Each is recorded in the note with the child, the aspect, the papers behind it and one sentence on what was not expected. `new_route` is recorded the same way and adds the route to the note, but it is not a surprise: almost every new paper brings a method not tried before, so counting routes flags most of the field. In the first full run, new routes were 44% of all checks; counting them gave a surprise load of 2,156 across goals, against 888 for new aspects and conflicts alone, and 64% of the new aspects flagged later drew another paper. A goal's first note checks nothing: it is the expectation that later children are checked against. Seeded goals take their first note from the review, so the review's own account of each goal is the graph's first expectation. A goal created during placement takes its first note at the next refresh, and the children that led to its creation are not checked.
 
 **Timing.** Notes are refreshed during placement every `refresh_every_papers` papers (default 25), and after each later step that changes children. Papers arrive in publication order, so each batch is checked against what the field had shown before it.
 
-**Surprise flows up.** When a goal's refresh records a surprise or changes its list of aspects, its parent's note is marked for refresh. Refreshes run deepest goals first, so a parent sees its child goals' new aspects in the same pass, and classifies a changed child goal the same way it classifies a new child.
+**Surprise flows up.** When a goal's refresh records a surprise (a new aspect or a conflict) or changes its list of aspects, its parent's note is marked for refresh. Refreshes run deepest goals first, so a parent sees its child goals' new aspects in the same pass, and classifies a changed child goal the same way it classifies a new child.
 
-**Surprise directs restructuring.** Each note counts its surprises since the goal was last restructured. Goals at or above `surprise_threshold` (default 3) are listed first for the restructure step, which asks whether the goal's grouping still fits what its children show: a new aspect that several children share may deserve an intermediate goal, and repeated conflicts may mark a dispute worth a gap question. Every proposed change still passes the decision tests and self-review; surprise decides where to look, not what to change. A restructure that changes a goal's children resets its count.
+**Surprise directs restructuring.** Each note counts its surprises (new aspects and conflicts) since the goal was last restructured. Goals at or above `surprise_threshold` (default 3) are listed first for the restructure step, which asks whether the goal's grouping still fits what its children show: a new aspect that several children share may deserve an intermediate goal, and repeated conflicts may mark a dispute worth a gap question. Every proposed change still passes the decision tests and self-review; surprise decides where to look, not what to change. A restructure that changes a goal's children resets its count.
 
 **Surprise at the top.** A closed question that fits no root is a surprise for the seed review's division of the field. The report groups unplaced questions by the goal they appear to share and proposes a candidate root question for each group of two or more, with an ideal and its member questions. Candidates are never added to the graph automatically; a person decides.
 
@@ -344,9 +345,9 @@ The longer-term aim, once graphs are in use and receive feedback from their comm
 
 ## Matching raised questions to later answers
 
-Placement files each new paper under the goal it serves, so a question one paper raised and the later paper that answers it can end up side by side under a broad goal instead of one beneath the other. The first full run placed 395 raised questions, and only 3 had a later paper beneath them. Matching makes the graph show that a question raised in one paper was taken up by another.
+Placement now checks a goal's raised questions before filing a new closed question (step 4.2). Matching remains as a sweep for what placement missed, and as the only route for graphs built before that check. In the first full run, built before it, placement put 5 of the 212 answers that sit under raised questions there itself, and matching moved the other 207; for 205 of those, the raised question was already in the graph when the answering paper was placed. Matching makes the graph show that a question raised in one paper was taken up by another.
 
-**Candidates.** For each active open question raised by a paper (origin `stated_in_paper`), the candidates are the active closed questions in the subtree of its parent goal whose earliest answer is from a different paper, published in the same month as the raising paper or later. When there are more than 40, the 40 sharing the most content words with the raised question are shown.
+**Candidates.** For each active open question raised by a paper (origin `stated_in_paper`), the candidates are the active closed questions in the subtree of its parent goal, not already beneath it, whose earliest answer is from a different paper, published in the same month as the raising paper or later. When there are more than 40, the 40 sharing the most content words with the raised question are shown.
 
 **Proposal.** One call per raised question sees the question, the paper that raised it and its date, and the candidates (id, question, answer, paper and date). It returns the candidates that answer it, fully or in part, each with a one-sentence `relation`: the partial answer it gives the raised question. A candidate that merely shares the topic does not answer it (part-of, not kind-of). Returning none is expected for most raised questions.
 
@@ -372,6 +373,22 @@ Children that fit no proposed intermediate stay directly under the goal. Stated 
 **Checks.** Membership rules (size, papers, overlap, ids that are real children) are checked in code before review. Self-review judges each intermediate with the decision tests (fit, breadth, gap gain, meaningfulness, writing) in one batched call per goal, and each accepted intermediate is applied as a group-under-new-question move: closed questions keep their answers, and nothing is deleted.
 
 **Afterwards.** The split goal and its new intermediates get fresh notes (the intermediates' first notes come from the aspect they were built from), and the split goal's surprise count resets.
+
+## Exporting to Orca
+
+`qx export orca <run>` writes the graph in Orca's `orca-import/1` format: every active node as a question under its first parent, every paper's answer as an answer on its closed question (link, title, date, the answer as its comment, and the venue), and tags that let readers filter. Raised questions carry `raised_by`, the link of the paper that raised them.
+
+Tags are for readers, so they follow three rules:
+
+- **Tag exceptions, not defaults.** A value that most items would carry says nothing. Answered questions carry no kind tag (their papers show it), and `direct` answers carry no answer-type tag. Kinds are tagged for goals, the review's goals, raised questions and generated questions; answer types for every other type.
+- **No process bookkeeping.** Whether verification corrected an answer stays in the run's records; the answer shown is already the verified one.
+- **Only values in use.** A tag group declares only the values that at least one item carries, so filters offer no empty choices.
+
+A `replication` or `dispute` answer whose named work is not on the same question has that work appended to its comment ("Repeats: …" or "Conflicts with: …"), so the label always points at something.
+
+## Looking back at a run
+
+Papers are placed in publication order and every decision is logged, so a finished run can be checked against what the field went on to do. `qx retro <run>` reports, with no model calls: how the prediction check's outcomes split and whether flagged new aspects later drew other papers; how many answers under raised questions placement put there itself; which raised questions were taken up, by kind, depth and age; whether goals the tool created gained papers after creation; whether replications and disputes sit with the work they name; how each tag is used; and how placement cost grew with the graph. Changes to the rules are made from these numbers and checked by the next run's retro.
 
 ## Inputs and corpus
 
@@ -426,6 +443,7 @@ Each paper produces one record holding the paper's identifier, its closed questi
 | `questions[].central` | Question | Yes | `true` for exactly one question: the paper's central contribution, listed first |
 | `questions[].answer_type` | Question | Yes | `direct`, `partial`, `null`, `method`, `replication`, `dispute`, `theoretical` |
 | `questions[].disputes` | Question | Only for `dispute` | The earlier result the paper names as conflicting |
+| `questions[].replicates` | Question | Only for `replication` | The earlier study the paper names as the one it repeats |
 | `questions[].scope` | Question | No | Population, organism, model family, setting or conditions, as separate tags |
 | `questions[].evidence_anchor` | Question | Yes | Section, figure or table where the evidence sits |
 | `questions[].suggested_open_questions` | Question | No | Up to three candidate parent questions |
@@ -560,7 +578,7 @@ The framework ships as its own public repository, separate from the Orca app, wi
 | Skill | `skill/` | Yes, in AI assistants that support Agent Skills |
 | Evaluation | `evaluation/` | Yes |
 | Run outputs | `runs/<name>/` (graph, report, settings; not the paper cache) | Yes |
-| Orca import | Not yet built | Needs the graph schema |
+| Orca export | Built | `qx export orca` writes the `orca-import/1` format (see "Exporting to Orca") |
 
 **Licensing**
 
