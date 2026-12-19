@@ -81,6 +81,7 @@ node src/cli.js corpus fetch myrun     # fetch full text (HTML, then PDF, then a
 node src/cli.js extract-run myrun      # extract every fetched, unprocessed paper
 
 node src/cli.js cost myrun             # recorded cost totals by step and model
+node src/cli.js export orca myrun      # write runs/myrun/orca-import.json for Orca
 ```
 
 The run stops cleanly before any model call once its recorded cost reaches the
@@ -115,3 +116,13 @@ data terms; a locally run model avoids the question.
 
 Orca is the reference consumer of this framework, but the spec, schema and prompts
 are meant to be used anywhere. See <https://orcaconcepts.org>.
+
+`qx export orca <run>` writes `runs/<run>/orca-import.json` in the
+[`orca-import/1`](../orca-public/docs/IMPORT_FORMAT.md) format, built from
+`graph.json`, `papers.json` and the stage 1 records: every active node becomes a
+question (tagged by origin and gap type), every answer on an active closed node
+becomes an answer (tagged by answer type, central question and answer check), and
+the five tag groups ship with it. An owner imports the file through a curated
+Orca community's **Import** button. The whole file is validated against the format
+before anything is written; an over-long question is shortened with a warning, and
+any other violation stops the export with a clear list.

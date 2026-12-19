@@ -20,6 +20,7 @@ import { rootsRun } from './roots.js';
 import { sourceRun } from './source.js';
 import { runAll } from './run-all.js';
 import { paperSummary } from './paper-summary.js';
+import { exportOrca } from './export-orca.js';
 import { writeReport } from './report.js';
 import { reportCost } from './cost.js';
 
@@ -52,6 +53,7 @@ Run mode (corpus in runs/<name>/):
   qx report <run>                write report.md and report.json
   qx paper-summary <run> <paper-id> [--all]   plain-text summary for an author email (--all writes one file per paper)
   qx run <run> [--until <step>] [--steps a,b,c]   run every step in order, resuming and stopping at budgets
+  qx export orca <run>           write runs/<run>/orca-import.json in the orca-import/1 format
   qx cost <run> [--project]      recorded cost totals by step and model (--project estimates remaining)
 
 Provider (not needed for --dry-run or validate) is read from the environment:
@@ -249,6 +251,15 @@ async function main(argv) {
     const paperId = positionals[1];
     if (!all && !paperId) throw new QxError('paper-summary needs a <paper-id> (or --all).');
     paperSummary({ dir: runDirFor(name), paperId, all });
+    return 0;
+  }
+
+  if (command === 'export') {
+    const sub = positionals[0];
+    const name = positionals[1];
+    if (sub !== 'orca') throw new QxError(`Unknown export target: "${sub || ''}" (expected "orca").`);
+    if (!name) throw new QxError('export orca needs a <run> name.');
+    exportOrca({ dir: runDirFor(name) });
     return 0;
   }
 

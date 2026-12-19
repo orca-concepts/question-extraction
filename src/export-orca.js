@@ -1,0 +1,411 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { rootDir } from './paths.js';
+import { readGraph, readPapers, readStage1, runPaths } from './runs.js';
+import { writeJsonAtomic } from './atomic.js';
+import { QxError } from './errors.js';
+
+// qx export orca <run>: write runs/<run>/orca-import.json in the orca-import/1
+// format (orca-public/docs/IMPORT_FORMAT.md), built from graph.json, papers.json
+// and the stage 1 records. Read-only on the graph; the Orca app imports the file.
+
+const FORMAT = 'orca-import/1';
+const MAX_TEXT = 255; // Orca stores a question in at most 255 characters.
+
+// The tag groups shipped with every export (IMPORT_FORMAT "tag_groups"). Keys and
+// value keys are stable; Orca keeps owner-edited names on re-import.
+export const TAG_GROUPS = [
+  {
+    key: 'kind',
+    name: 'Kind',
+    applies_to: 'question',
+    multi: false,
+    show_on_cards: true,
+    values: [
+      { key: 'answered', label: 'Answered question' },
+      { key: 'goal', label: 'Goal' },
+      { key: 'review_goal', label: 'Goal from the review' },
+      { key: 'paper_open', label: 'Open question from a paper' },
+      { key: 'ai_open', label: 'AI-written open question' }
+    ]
+  },
+  {
+    key: 'answer_type',
+    name: 'Answer type',
+    applies_to: 'answer',
+    multi: false,
+    show_on_cards: true,
+    values: [
+      { key: 'direct', label: 'Direct' },
+      { key: 'partial', label: 'Partial' },
+      { key: 'null', label: 'No effect found' },
+      { key: 'method', label: 'Method' },
+      { key: 'replication', label: 'Replication' },
+      { key: 'dispute', label: 'Dispute' },
+      { key: 'theoretical', label: 'Theoretical' }
+    ]
+  },
+  {
+    key: 'central',
+    name: 'Central question',
+    applies_to: 'answer',
+    multi: false,
+    show_on_cards: true,
+    values: [{ key: 'yes', label: 'Central question of the paper' }]
+  },
+  {
+    key: 'answer_check',
+    name: 'Answer check',
+    applies_to: 'answer',
+    multi: false,
+    show_on_cards: false,
+    values: [
+      { key: 'faithful', label: 'Checked against the paper' },
+      { key: 'corrected', label: 'Corrected by the answer check' }
+    ]
+  },
+  {
+    key: 'gap_type',
+    name: 'Gap type',
+    applies_to: 'question',
+    multi: false,
+    show_on_cards: true,
+    values: [
+      { key: 'missing_aspect', label: 'Missing aspect' },
+      { key: 'untried_route', label: 'Untried route' },
+      { key: 'missing_comparison', label: 'Missing comparison' },
+      { key: 'unresolved_dispute', label: 'Unresolved dispute' },
+      { key: 'unmet_dependency', label: 'Unmet dependency' },
+      { key: 'shared_assumption', label: 'Shared untested assumption' }
+    ]
+  }
+];
+
+// SPEC.md's version (the "Version X.Y." line near the top). Used for source.version.
+export function specVersion() {
+  const text = readFileSync(join(rootDir, 'SPEC.md'), 'utf8');
+  const m = text.match(/Version\s+([\d]+(?:\.[\d]+)*)/);
+  if (!m) throw new QxError('Could not read the version from SPEC.md.');
+  return m[1];
+}
+
+// Today's date in local time as YYYY-MM-DD.
+export function localDate(now = new Date()) {
+  const y = now.getFullYear();
+  const mo = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${mo}-${d}`;
+}
+
+// The `kind` tag value for a node (IMPORT_FORMAT: the question's origin). Closed
+// nodes are "answered"; a generated gap (any open node with a gap_type) is
+// "ai_open"; otherwise the origin decides.
+export function kindValue(node) {
+  if (node.kind === 'closed') return 'answered';
+  if (node.gap_type) return 'ai_open';
+  if (node.origin === 'seed_review') return 'review_goal';
+  if (node.origin === 'stated_in_paper') return 'paper_open';
+  // generated goals proposed during placement, restructure/split intermediates,
+  // merge results — all genuine goals.
+  return 'goal';
+}
+
+// Shorten a question to at most `max` characters, ending in "…" at a word
+// boundary (SPEC.md H: questions are capped at 250, but an over-long one is
+// shortened rather than failing the export).
+export function shortenQuestion(text, max = MAX_TEXT) {
+  if (text.length <= max) return text;
+  const slice = text.slice(0, max - 1); // leave room for the one-character "…"
+  const lastSpace = slice.lastIndexOf(' ');
+  const base = lastSpace > 0 ? slice.slice(0, lastSpace) : slice;
+  return base.replace(/[\s.,;:–—-]+$/, '') + '…';
+}
+
+// The publication venue for an answer's "Published in": a journal or conference
+// name if papers.json records one, else "arXiv" for an arXiv paper, else nothing.
+function publisherFor(meta) {
+  const venue = meta.venue || meta.journal || meta.conference;
+  if (venue) return venue;
+  const link = meta.link || meta.url || '';
+  if (meta.arxiv_id || /^arxiv-/.test(meta.id || '') || /arxiv\.org/.test(link)) return 'arXiv';
+  return undefined;
+}
+
+// Match a graph answer back to its stage 1 question, so the `central` and
+// `answer_check` tags can be read. The answer carries the (verified) answer text
+// and the evidence anchor the stage 1 question had, so match on both.
+function matchStage1Question(stage1, answer) {
+  if (!stage1 || !Array.isArray(stage1.questions)) return null;
+  const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ');
+  const byAnchorAndAnswer = stage1.questions.filter(
+    (q) => q.evidence_anchor === answer.evidence_anchor && norm(q.answer) === norm(answer.answer)
+  );
+  if (byAnchorAndAnswer.length === 1) return byAnchorAndAnswer[0];
+  const byAnswer = stage1.questions.filter((q) => norm(q.answer) === norm(answer.answer));
+  if (byAnswer.length === 1) return byAnswer[0];
+  const byAnchor = stage1.questions.filter((q) => q.evidence_anchor === answer.evidence_anchor);
+  if (byAnchor.length === 1) return byAnchor[0];
+  return null;
+}
+
+// The answer-check status of a stage 1 question, from the verification pass.
+function answerCheckOf(stage1, question) {
+  if (!stage1 || !Array.isArray(stage1.verification) || !question) return null;
+  const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ');
+  const entry = stage1.verification.find((v) => norm(v.question) === norm(question.question));
+  if (!entry) return null;
+  if (entry.status === 'faithful') return 'faithful';
+  if (entry.status === 'corrected') return 'corrected';
+  return null; // "removed" questions are dropped from the record, never placed.
+}
+
+// Build the orca-import/1 object from the graph, papers.json and a stage-1 reader.
+// `getStage1(paperId)` returns a stage 1 record or null. Returns { data, warnings,
+// counts }; over-long questions are shortened here and each noted in `warnings`.
+export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, version, generatedOn }) {
+  const runName = (graph.run && graph.run.name) || 'run';
+  const warnings = [];
+
+  // Merge graph.papers (link, title, published) with papers.json (arxiv_id, venue).
+  const pjById = new Map((papers || []).map((p) => [p.id, p]));
+  const metaById = new Map();
+  for (const gp of graph.papers || []) metaById.set(gp.id, { ...(pjById.get(gp.id) || {}), ...gp });
+  for (const p of papers || []) if (!metaById.has(p.id)) metaById.set(p.id, p);
+
+  const active = graph.nodes.filter((n) => n.status === 'active');
+  const activeIds = new Set(active.map((n) => n.id));
+
+  const questions = [];
+  const kindCounts = {};
+  for (const node of active) {
+    const parent = node.parent_ids && node.parent_ids.length ? node.parent_ids[0] : null;
+    if (node.parent_ids && node.parent_ids.length > 1) {
+      warnings.push(
+        `question ${node.id} also placed under ${node.parent_ids.slice(1).join(', ')}; only the first parent (${parent}) was exported.`
+      );
+    }
+    let text = node.question;
+    if (text.length > MAX_TEXT) {
+      const shortened = shortenQuestion(text);
+      warnings.push(`question ${node.id} was ${text.length} characters; shortened to "${shortened}".`);
+      text = shortened;
+    }
+    const kind = kindValue(node);
+    kindCounts[kind] = (kindCounts[kind] || 0) + 1;
+    const tags = { kind: [kind] };
+    if (node.gap_type) tags.gap_type = [node.gap_type];
+    const q = { id: node.id, text, parent, tags };
+
+    // A question stated in a paper records the paper that raised it (Orca uses
+    // this later; unknown fields are ignored by the importer).
+    if (node.origin === 'stated_in_paper') {
+      const sourceId = node.sources && node.sources[0] && node.sources[0].source_id;
+      const meta = sourceId ? metaById.get(sourceId) : null;
+      const link = meta && (meta.link || meta.url);
+      if (link) q.raised_by = [link];
+      else if (sourceId) warnings.push(`question ${node.id} was raised by ${sourceId}, which is not in papers.json; raised_by omitted.`);
+    }
+    questions.push(q);
+  }
+
+  // One answer per paper on each active closed node.
+  const answers = [];
+  const seenAnswerIds = new Set();
+  for (const node of active) {
+    if (node.kind !== 'closed') continue;
+    for (const answer of node.answers || []) {
+      const id = `${node.id}:${answer.paper_id}`;
+      if (seenAnswerIds.has(id)) {
+        warnings.push(`answer ${id} appears more than once on ${node.id}; only the first was exported.`);
+        continue;
+      }
+      seenAnswerIds.add(id);
+      const meta = metaById.get(answer.paper_id) || { id: answer.paper_id };
+      const stage1 = getStage1(answer.paper_id);
+      const s1q = matchStage1Question(stage1, answer);
+
+      const tags = { answer_type: [answer.answer_type] };
+      if (s1q && s1q.central) tags.central = ['yes'];
+      const check = answerCheckOf(stage1, s1q);
+      if (check) tags.answer_check = [check];
+
+      const entry = {
+        id,
+        question: node.id,
+        url: meta.link || meta.url || '',
+        title: meta.title || '',
+        published_on: meta.published || meta.published_on || '',
+        comment: answer.answer,
+        tags
+      };
+      const publisher = publisherFor(meta);
+      if (publisher) entry.publisher = publisher;
+      answers.push(entry);
+    }
+  }
+
+  const data = {
+    format: FORMAT,
+    source: {
+      key: `question-extraction:${runName}`,
+      name: 'question-extraction',
+      version,
+      generated_on: generatedOn
+    },
+    tag_groups: TAG_GROUPS,
+    questions,
+    answers
+  };
+  if (warnings.length) data.warnings = warnings;
+
+  const counts = { questions_by_kind: kindCounts, answers: answers.length, warnings: warnings.length };
+  // unused activeIds reference kept for clarity of the "every active node" rule.
+  void activeIds;
+  return { data, warnings, counts };
+}
+
+// Validate an orca-import/1 object against every rule in IMPORT_FORMAT.md
+// ("Validation rules"). Returns an array of human-readable error strings (empty
+// when valid). Shortening of over-long questions is the only repair the exporter
+// makes; any other violation is reported here and stops the export.
+export function validateOrcaImport(data) {
+  const errors = [];
+  const push = (msg) => errors.push(msg);
+
+  if (data.format !== FORMAT) push(`format must be exactly "${FORMAT}" (got ${JSON.stringify(data.format)}).`);
+
+  const key = data.source && data.source.key;
+  if (typeof key !== 'string' || key.length === 0 || key.length > 255) {
+    push('source.key must be a non-empty string of at most 255 characters.');
+  }
+
+  // Tag groups: declared keys, value keys, limits, applies_to values.
+  const groups = new Map();
+  const groupKeys = new Set();
+  for (const g of data.tag_groups || []) {
+    if (groupKeys.has(g.key)) push(`tag group key "${g.key}" is not unique.`);
+    groupKeys.add(g.key);
+    if (!['question', 'answer', 'both'].includes(g.applies_to)) push(`tag group "${g.key}" has an invalid applies_to "${g.applies_to}".`);
+    const valueKeys = new Set();
+    for (const v of g.values || []) {
+      if (valueKeys.has(v.key)) push(`tag group "${g.key}" has a duplicate value key "${v.key}".`);
+      valueKeys.add(v.key);
+    }
+    if (valueKeys.size > 30) push(`tag group "${g.key}" has more than 30 values.`);
+    groups.set(g.key, { appliesTo: g.applies_to, multi: Boolean(g.multi), values: valueKeys });
+  }
+  if ((data.tag_groups || []).length > 20) push('more than 20 tag groups.');
+
+  const checkTags = (tags, scope, ownerId) => {
+    for (const [gk, vals] of Object.entries(tags || {})) {
+      const group = groups.get(gk);
+      if (!group) {
+        push(`${scope} ${ownerId} references undeclared tag group "${gk}".`);
+        continue;
+      }
+      if (group.appliesTo !== 'both' && group.appliesTo !== scope) {
+        push(`${scope} ${ownerId} uses tag group "${gk}", whose applies_to is "${group.appliesTo}".`);
+      }
+      if (!Array.isArray(vals)) {
+        push(`${scope} ${ownerId} tag "${gk}" must be an array of value keys.`);
+        continue;
+      }
+      if (!group.multi && vals.length > 1) push(`${scope} ${ownerId} sets several values for single-value group "${gk}".`);
+      for (const v of vals) if (!group.values.has(v)) push(`${scope} ${ownerId} references undeclared value "${v}" in group "${gk}".`);
+    }
+  };
+
+  // Questions.
+  const qIds = new Set();
+  for (const q of data.questions || []) {
+    if (typeof q.id !== 'string' || q.id.length === 0) push(`a question has a missing or empty id.`);
+    else if (qIds.has(q.id)) push(`question id "${q.id}" is not unique.`);
+    else qIds.add(q.id);
+    if (typeof q.text !== 'string' || q.text.length < 1 || q.text.length > 255) {
+      push(`question ${q.id} text must be 1–255 characters (got ${typeof q.text === 'string' ? q.text.length : 'none'}).`);
+    }
+    checkTags(q.tags, 'question', q.id);
+  }
+  // Parents exist (after all ids are known) and the tree is acyclic.
+  for (const q of data.questions || []) {
+    if (q.parent !== null && q.parent !== undefined && !qIds.has(q.parent)) {
+      push(`question ${q.id} has parent "${q.parent}", which is not a question in the file.`);
+    }
+  }
+  const parentOf = new Map((data.questions || []).map((q) => [q.id, q.parent]));
+  for (const q of data.questions || []) {
+    const seen = new Set();
+    let cur = q.id;
+    while (cur !== null && cur !== undefined) {
+      if (seen.has(cur)) {
+        push(`question ${q.id} is its own ancestor (cycle through "${cur}").`);
+        break;
+      }
+      seen.add(cur);
+      cur = parentOf.has(cur) ? parentOf.get(cur) : null;
+    }
+  }
+
+  // Answers.
+  const aIds = new Set();
+  const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+  const oneYearAhead = Date.now() + 366 * 24 * 60 * 60 * 1000;
+  for (const a of data.answers || []) {
+    if (typeof a.id !== 'string' || a.id.length === 0) push(`an answer has a missing or empty id.`);
+    else if (aIds.has(a.id)) push(`answer id "${a.id}" is not unique.`);
+    else aIds.add(a.id);
+    if (!qIds.has(a.question)) push(`answer ${a.id} answers "${a.question}", which is not a question in the file.`);
+    if (typeof a.url !== 'string' || !/^https?:\/\//.test(a.url) || a.url.length > 2048) push(`answer ${a.id} has an invalid url.`);
+    if (typeof a.title !== 'string' || a.title.length < 1 || a.title.length > 255) push(`answer ${a.id} title must be 1–255 characters.`);
+    if (!isDate(a.published_on)) push(`answer ${a.id} published_on "${a.published_on}" is not a valid YYYY-MM-DD date.`);
+    else if (Date.parse(a.published_on) > oneYearAhead) push(`answer ${a.id} published_on "${a.published_on}" is more than a year in the future.`);
+    if (a.publisher !== undefined && (typeof a.publisher !== 'string' || a.publisher.length > 200)) push(`answer ${a.id} publisher must be a string of at most 200 characters.`);
+    checkTags(a.tags, 'answer', a.id);
+  }
+
+  return errors;
+}
+
+// qx export orca <run>: build, validate and write runs/<run>/orca-import.json.
+export function exportOrca({ dir, now = new Date(), logger = console }) {
+  const graph = readGraph(dir);
+  if (!graph) throw new QxError('This run has no graph.json yet. Run "qx place" first.');
+  const papers = readPapers(dir).papers || [];
+
+  const stage1Cache = new Map();
+  const getStage1 = (paperId) => {
+    if (!stage1Cache.has(paperId)) stage1Cache.set(paperId, readStage1(dir, paperId));
+    return stage1Cache.get(paperId);
+  };
+
+  const { data, warnings, counts } = buildOrcaImport({
+    graph,
+    papers,
+    getStage1,
+    version: specVersion(),
+    generatedOn: localDate(now)
+  });
+
+  const errors = validateOrcaImport(data);
+  if (errors.length) {
+    throw new QxError(
+      `The export failed validation against orca-import/1 (${errors.length} problem(s)); no file was written:\n` +
+        errors.map((e) => `  - ${e}`).join('\n')
+    );
+  }
+
+  const outPath = join(dir, 'orca-import.json');
+  writeJsonAtomic(outPath, data);
+
+  const byKind = Object.entries(counts.questions_by_kind)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, n]) => `${k} ${n}`)
+    .join(', ');
+  logger.log(`Wrote ${outPath}`);
+  logger.log(`Questions: ${data.questions.length} (${byKind || 'none'})`);
+  logger.log(`Answers: ${counts.answers}`);
+  logger.log(`Warnings: ${warnings.length}`);
+  for (const w of warnings) logger.log(`  - ${w}`);
+
+  return { outPath, data, warnings, counts };
+}

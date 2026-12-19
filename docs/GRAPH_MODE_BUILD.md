@@ -819,6 +819,44 @@ Source of truth: SPEC.md v0.9, "Matching raised questions to later answers" and 
   `tests/prompts.test.js` and `tests/phase-f.test.js` are updated for the new order
   and review version. Full suite: 283 pass.
 
+## Phase L: Orca export (`qx export orca <run>`)
+
+Source of truth for the output: `orca-public/docs/IMPORT_FORMAT.md` (the
+`orca-import/1` format, owned by the Orca repository; read-only here). SPEC.md is
+unchanged by this phase.
+
+- *Command.* `qx export orca <run>` (`src/export-orca.js`) writes
+  `runs/<run>/orca-import.json`, built from `graph.json`, `papers.json` and the
+  stage 1 records. The source block is key `question-extraction:<run>`, name
+  `question-extraction`, version from SPEC.md's `Version X.Y` line, and
+  `generated_on` today (local date).
+- *Questions.* Every active node, `id` = node id, `parent` = its first parent
+  (`null` for roots; a node with more than one parent uses the first and lists the
+  rest in `warnings`). Nodes with origin `stated_in_paper` carry `raised_by` (the
+  raising paper's link, from `sources[0].source_id` and `papers.json`), a field the
+  importer currently ignores and Orca will use later.
+- *Answers.* One per answer on each active closed node, `id` =
+  `<node id>:<paper id>`, with the paper's link, title, published date and venue
+  (`publisher` = the venue if `papers.json` records one, else `arXiv` for an arXiv
+  paper, else omitted) and the checked answer as `comment`.
+- *Tag groups.* `kind` (answered / goal / review_goal / paper_open / ai_open, by
+  origin — a node with a `gap_type` is `ai_open`), `answer_type`, `central`,
+  `answer_check` (from the verification pass; not shown on cards) and `gap_type`.
+  The `central` and `answer_check` tags are read by matching each graph answer back
+  to its stage 1 question (by evidence anchor and answer text).
+- *Validation.* The whole file is validated against every rule in
+  IMPORT_FORMAT.md before writing (unique ids, parents exist, no cycles, text ≤255,
+  answer url/title/date, tag references). A question over 255 characters is
+  shortened at a word boundary ending in `…` and noted in `warnings`; any other
+  violation stops the export with a clear list and writes nothing. The command
+  prints counts (questions by kind, answers, warnings) and the output path.
+- *Tests.* `tests/export-orca.test.js` covers the tag mapping for each origin
+  (including split intermediates and generated gaps) and answer type, `raised_by`,
+  first-parent choice with a warning, central and answer-check tags, the publisher
+  rule, shortening of an over-long question, the format rules (both the passing
+  build and each failing case), and that a validation failure stops the export
+  without writing a file. Full suite: 294 pass.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.
