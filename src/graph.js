@@ -242,6 +242,25 @@ export function move(graph, nodeId, newParentIds, { step = 'restructure', reason
   commit(graph, { step, action: 'move', node_ids: [nodeId], reason: reason || `Moved under ${newParentIds.join(', ')}.` });
 }
 
+// Mark a node removed (status `removed`), with a history entry. Used by
+// `qx link-named` when a closed question's only answer has moved to the earlier
+// question it names, leaving it empty (SPEC.md "Definition of a closed question").
+export function removeNode(graph, nodeId, { step = 'link_named', reason } = {}) {
+  const node = requireNode(graph, nodeId);
+  node.status = 'removed';
+  commit(graph, { step, action: 'remove', node_ids: [nodeId], reason: reason || `Removed ${nodeId}.` });
+}
+
+// Remove one paper's answer from a closed node (it has moved elsewhere). Mutates
+// in place; the caller commits the surrounding change (e.g. the `add_answer` on
+// the destination node re-validates the whole graph).
+export function removeAnswer(graph, nodeId, paperId, anchor) {
+  const node = requireNode(graph, nodeId);
+  node.answers = (node.answers || []).filter(
+    (a) => !(a.paper_id === paperId && (anchor === undefined || a.evidence_anchor === anchor))
+  );
+}
+
 // Record a rejected proposal in history only (SPEC.md: rejected proposals stay
 // in history but not in nodes).
 export function recordRejection(

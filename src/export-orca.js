@@ -220,11 +220,11 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
       let labelStandsAlone = false;
       if (type === 'replication' || type === 'dispute') {
         // Resolve the named work, excluding this answer's own paper — a paper is
-        // never the earlier work it names — so it resolves only to a *different*
-        // corpus paper (then a node with only this one answer still needs the work
+        // never the earlier work it names — so it resolves only to *different*
+        // corpus papers (then a node with only this one answer still needs the work
         // appended, since nothing else on the question is the named work).
-        const namedPaperId = named ? resolveNamedWork(named, papers, answer.paper_id) : null;
-        const onSameQuestion = namedPaperId && (node.answers || []).some((a2) => a2.paper_id === namedPaperId);
+        const namedPaperIds = named ? resolveNamedWork(named, papers, answer.paper_id) : [];
+        const onSameQuestion = namedPaperIds.some((pid) => (node.answers || []).some((a2) => a2.paper_id === pid));
         if (named && !onSameQuestion) {
           const verb = type === 'replication' ? 'Repeats' : 'Conflicts with';
           const work = String(named).trim().replace(/\.+$/, '');

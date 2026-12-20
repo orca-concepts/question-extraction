@@ -80,10 +80,20 @@ node src/cli.js corpus status myrun    # counts by screen result and text status
 node src/cli.js corpus fetch myrun     # fetch full text (HTML, then PDF, then abstract)
 node src/cli.js extract-run myrun      # extract every fetched, unprocessed paper
 
+node src/cli.js link-named myrun       # link replications/disputes to the papers they name
 node src/cli.js cost myrun             # recorded cost totals by step and model
 node src/cli.js export orca myrun      # write runs/myrun/orca-import.json for Orca
 node src/cli.js retro myrun            # look back over a finished run (retro.md, retro.json)
 ```
+
+`qx link-named <run>` links this graph's replications and disputes to the papers
+they name. For each replication that named no study, a Sonnet call recovers the
+study or relabels the answer; then, for each replication or dispute whose named
+work is a placed paper (resolved by arXiv id, DOI, title, or first author and
+year), a Sonnet call proposes the earlier paper's matching closed question and
+Opus self-review decides. An accepted link moves the answer onto that earlier
+question (removing the later question if it is left empty). It is resumable via
+`link_named_done.json` and respects `max_cost_usd`.
 
 `qx retro <run>` is a read-only look back over a finished run: it measures how
 well the extractor's decisions held up as later papers arrived (surprise

@@ -34,17 +34,22 @@ function buildPaperQuestions(stage1, { graph, papers, paperId: namingPaperId } =
     if (!named || !graph || !papers) return '';
     // Never resolve to the paper being placed (a paper cannot be the earlier work
     // it names), so it is never offered its own questions as `same_as` candidates.
-    const paperId = resolveNamedWork(named, papers, namingPaperId);
-    if (!paperId) return '';
-    const gp = (graph.papers || []).find((p) => p.id === paperId);
-    if (!gp) return '';
-    const qs = (gp.closed_question_ids || [])
-      .map((id) => getNode(graph, id))
-      .filter((n) => n && n.status === 'active' && n.kind === 'closed');
-    if (!qs.length) return '';
+    const paperIds = resolveNamedWork(named, papers, namingPaperId);
+    if (!paperIds.length) return '';
+    const blocks = [];
+    for (const paperId of paperIds) {
+      const gp = (graph.papers || []).find((p) => p.id === paperId);
+      if (!gp) continue;
+      const qs = (gp.closed_question_ids || [])
+        .map((id) => getNode(graph, id))
+        .filter((n) => n && n.status === 'active' && n.kind === 'closed');
+      if (!qs.length) continue;
+      blocks.push(`      from ${paperId}:\n` + qs.map((n) => `        - (${n.id}) ${n.question}`).join('\n'));
+    }
+    if (!blocks.length) return '';
     return (
-      `\n    the named work (${named}) is in the corpus as ${paperId}; its closed questions, offered first for \`same_as\`:\n` +
-      qs.map((n) => `      - (${n.id}) ${n.question}`).join('\n')
+      `\n    the named work (${named}) is in the corpus as ${paperIds.join(', ')}; its closed questions, offered first for \`same_as\`:\n` +
+      blocks.join('\n')
     );
   };
   const lines = [];

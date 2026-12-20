@@ -968,6 +968,72 @@ same question); and the single-paper metric excluding raised and generated
 questions. Prompt-version assertions across the suite are updated (stage1 0.8,
 place 0.6, review 0.8, notes 0.4). Full suite: 312 pass.
 
+## Phase O: `qx link-named` (better named-work resolution and a linking step)
+
+Source of truth: SPEC.md v0.10 "Definition of a closed question" (which now
+describes `qx link-named`). The first full run was built before placement offered
+named works as `same_as` candidates, so its replications and disputes sit on their
+own questions rather than beside the work they name. `qx link-named` does that
+linking afterwards, and the resolver is strengthened. Implement O1 to O4 only; no
+other step, prompt or SPEC changes.
+
+### O1. Resolver (`src/named-work.js`)
+- `resolveNamedWork(name, papers, namingPaperId)` now returns an **array** of
+  candidate paper ids (was a single id). It adds a **first author and year** match:
+  `parseAuthorYear` parses "Wu et al. (2025)", "Gorton and Lewis (2025)",
+  "Chanin et al., 2026", "Smith & Jones 2024" and accented names, and the surname
+  (case- and accent-insensitive, via `surnameOf`) and year are matched against
+  `papers.json`. Id, DOI and title matching are kept, and the first strategy that
+  matches returns **every** paper it matches — author–year often matches several,
+  which the linking step disambiguates. A paper never resolves to itself. Placement
+  (`buildPaperQuestions`) and the exporter use the same resolver and handle the
+  array (offering every candidate's questions; appending only when no candidate is
+  already on the same question).
+
+### O2. Replications without a named study
+- For each `replication` answer whose stage 1 record has no `replicates`, one
+  Sonnet call (`prompts/relabel-replication.md`, `schema/relabel.schema.json`) with
+  the answer, its question and the paper's cached text (abstract if no text)
+  returns the earlier study it repeats, or the correct type (`direct`/`partial`/
+  `null`) when none is named. The result is written to the stage 1 record
+  (`replicates`, or the corrected `answer_type` with the original kept in
+  `verification`, as a verification correction does) and to the graph node's
+  answer. The step never runs extraction — the stage 1 prompt version is unchanged,
+  so re-extraction is avoided.
+
+### O3. Linking (`src/link-named.js`, `qx link-named <run>`)
+- For each replication or dispute answer whose named work resolves to one or more
+  **placed** papers (never its own), the candidates are those papers' closed
+  questions. One Sonnet call (`prompts/link-named.md`, `schema/link.schema.json`)
+  decides whether one candidate is the **same** closed question (same meaning,
+  compatible scope); Opus self-review (`prompts/link-review.md`, reusing
+  `schema/review.schema.json`, batched per answer) judges fit, scope and grounding.
+  An accepted link moves the answer (with its type, anchor and `disputes`/
+  `replicates`) onto the earlier question via `addAnswer`; the later question's
+  answer is removed (`removeAnswer`), and if it is then empty it is marked
+  `removed` (`removeNode`, a new `remove` history action). Notes are flagged for
+  every goal whose children changed. All changes are recorded in `graph.history`
+  under `step: "link_named"`. Resumable via `link_named_done.json`; respects
+  `max_cost_usd`; usage is logged under step `link_named`. New graph-schema
+  additions: the `remove` history action and optional `replicates`/`disputes` on an
+  answer.
+
+### O4. Report and export
+- The report's shared-questions section already counts active closed nodes with two
+  or more answers, so it reflects the new links with no change. The exporter is
+  unchanged: a linked dispute or replication now shares a question with the earlier
+  answer, so `onSameQuestion` is true and no "Conflicts with:"/"Repeats:" is
+  appended.
+
+**Tests.** `tests/phase-o.test.js`: author-year parsing (et al., two authors,
+comma and ampersand forms, accents); ambiguous author-year returned as several
+candidates; self-exclusion; an accepted link moving the answer and removing the
+emptied question (with the history entries); a rejected link changing nothing; a
+replication with no named study relabeled (record and node, original kept);
+resumability via `link_named_done.json`; and the export of a linked dispute
+carrying no appended text. The Phase N resolver tests move to the array API. Full
+suite: 322 pass.
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

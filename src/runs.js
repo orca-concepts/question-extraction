@@ -24,6 +24,7 @@ export function runPaths(dir) {
     rootCandidates: join(dir, 'root_candidates.json'),
     restructureSkip: join(dir, 'restructure_skip.json'),
     matchDone: join(dir, 'match_done.json'),
+    linkNamedDone: join(dir, 'link_named_done.json'),
     reportMd: join(dir, 'report.md'),
     reportJson: join(dir, 'report.json'),
     usage: join(dir, 'usage.jsonl'),
@@ -86,6 +87,16 @@ export function readMatchDone(dir) {
   const { matchDone } = runPaths(dir);
   if (!existsSync(matchDone)) return [];
   const parsed = readJson(matchDone);
+  return Array.isArray(parsed) ? parsed : parsed.done || [];
+}
+
+// Read link_named_done.json (the answer keys "qx link-named" has already
+// processed — `<node id>:<paper id>` — so a rerun skips them; Phase O), returning
+// the array of keys ([] when absent).
+export function readLinkNamedDone(dir) {
+  const { linkNamedDone } = runPaths(dir);
+  if (!existsSync(linkNamedDone)) return [];
+  const parsed = readJson(linkNamedDone);
   return Array.isArray(parsed) ? parsed : parsed.done || [];
 }
 

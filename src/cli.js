@@ -13,6 +13,7 @@ import { seedRun } from './seed.js';
 import { placeRun } from './place.js';
 import { notesRun } from './notes.js';
 import { matchRun } from './match.js';
+import { linkNamedRun } from './link-named.js';
 import { splitRun } from './split.js';
 import { restructureRun } from './restructure.js';
 import { gapsRun } from './gaps.js';
@@ -46,6 +47,7 @@ Run mode (corpus in runs/<name>/):
   qx place <run>                 file each paper's questions into the graph
   qx notes <run>                 refresh goal notes for goals whose children changed
   qx match <run>                 move later answers beneath the questions a paper raised
+  qx link-named <run>            link replications and disputes to the papers they name
   qx split <run>                 split over-full goals into intermediate questions
   qx source <run>                search for papers under thinly covered goals
   qx restructure <run>           group, merge and move to tidy the graph's shape
@@ -199,6 +201,13 @@ async function main(argv) {
     const name = positionals[0];
     if (!name) throw new QxError('match needs a <run> name.');
     await matchRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'link-named') {
+    const name = positionals[0];
+    if (!name) throw new QxError('link-named needs a <run> name.');
+    await linkNamedRun({ dir: runDirFor(name) });
     return 0;
   }
 

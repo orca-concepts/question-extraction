@@ -197,9 +197,10 @@ test('resolveNamedWork matches by arXiv id and by close title', () => {
     { id: 'arxiv-2501.00010', arxiv_id: '2501.00010', title: 'Sparse autoencoders recover monosemantic features' },
     { id: 'arxiv-2502.11111', arxiv_id: '2502.11111', title: 'A totally different paper about dogs' }
   ];
-  assert.equal(resolveNamedWork('as shown by arXiv:2501.00010', papers), 'arxiv-2501.00010');
-  assert.equal(resolveNamedWork('Sparse autoencoders recover monosemantic features (2024)', papers), 'arxiv-2501.00010');
-  assert.equal(resolveNamedWork('some unrelated 1998 study', papers), null);
+  // The resolver returns an array of candidate ids (Phase O).
+  assert.deepEqual(resolveNamedWork('as shown by arXiv:2501.00010', papers), ['arxiv-2501.00010']);
+  assert.deepEqual(resolveNamedWork('Sparse autoencoders recover monosemantic features (2024)', papers), ['arxiv-2501.00010']);
+  assert.deepEqual(resolveNamedWork('some unrelated 1998 study', papers), []);
 });
 
 test('resolveNamedWork never returns the naming paper itself', () => {
@@ -208,11 +209,11 @@ test('resolveNamedWork never returns the naming paper itself', () => {
     { id: 'arxiv-2501.00010', arxiv_id: '2501.00010', title: 'An earlier study it names' }
   ];
   // Naming its own id resolves to nothing, not to itself.
-  assert.equal(resolveNamedWork('our earlier arXiv:2606.14673 analysis', papers, 'arxiv-2606.14673'), null);
+  assert.deepEqual(resolveNamedWork('our earlier arXiv:2606.14673 analysis', papers, 'arxiv-2606.14673'), []);
   // Naming its own title likewise.
-  assert.equal(resolveNamedWork('A self-citing paper', papers, 'arxiv-2606.14673'), null);
+  assert.deepEqual(resolveNamedWork('A self-citing paper', papers, 'arxiv-2606.14673'), []);
   // A genuinely different paper still resolves even with the naming paper excluded.
-  assert.equal(resolveNamedWork('arXiv:2501.00010', papers, 'arxiv-2606.14673'), 'arxiv-2501.00010');
+  assert.deepEqual(resolveNamedWork('arXiv:2501.00010', papers, 'arxiv-2606.14673'), ['arxiv-2501.00010']);
 });
 
 test('a replication naming a corpus paper is offered that paper\'s question first in the place prompt', async () => {

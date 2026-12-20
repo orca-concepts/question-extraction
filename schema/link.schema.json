@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/link.schema.json",
+  "title": "Link a replication or dispute answer to the earlier question it names",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["same_question_id", "reason"],
+  "properties": {
+    "same_question_id": {
+      "type": ["string", "null"],
+      "description": "The id of the candidate closed question that is the same question (same meaning, compatible scope), or null if none is."
+    },
+    "reason": { "type": "string", "description": "One sentence." }
+  }
+}

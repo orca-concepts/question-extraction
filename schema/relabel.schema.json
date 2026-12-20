@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/relabel.schema.json",
+  "title": "Relabel a replication answer that names no study",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answer_type", "reason"],
+  "properties": {
+    "answer_type": {
+      "type": "string",
+      "enum": ["replication", "direct", "partial", "null"],
+      "description": "`replication` if the paper names an earlier study it repeats (then `replicates` is given); otherwise the correct type."
+    },
+    "replicates": {
+      "type": "string",
+      "description": "Only when answer_type is `replication`: the earlier study the paper names as the one it repeats."
+    },
+    "reason": { "type": "string", "description": "One sentence." }
+  }
+}

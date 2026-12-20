@@ -17,7 +17,9 @@
           "type": "string",
           "enum": ["direct", "partial", "null", "method", "replication", "dispute", "theoretical"]
         },
-        "evidence_anchor": { "type": "string" }
+        "evidence_anchor": { "type": "string" },
+        "replicates": { "type": "string", "description": "For a `replication` answer: the earlier study it names." },
+        "disputes": { "type": "string", "description": "For a `dispute` answer: the earlier result it names as conflicting." }
       }
     },
     "source": {
@@ -139,6 +141,7 @@
             "insert_intermediate",
             "merge",
             "move",
+            "remove",
             "reject"
           ]
         },

@@ -73,7 +73,7 @@
     "max_papers": 700,
     "max_sourcing_searches": 20,
     "max_generated_gaps": 1,
-    "max_cost_usd": 360
+    "max_cost_usd": 370
   },
   "notes": {
     "refresh_every_papers": 25,
