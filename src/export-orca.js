@@ -23,11 +23,11 @@ export const TAG_GROUPS = [
     applies_to: 'question',
     multi: false,
     show_on_cards: true,
+    // "goal" and "paper_open" were dropped (readers found them unhelpful — nearly
+    // every goal is tool-built, and a paper-raised question already shows its
+    // "Raised by" paper); "answered" was only ever listed, never emitted.
     values: [
-      { key: 'answered', label: 'Answered question' },
-      { key: 'goal', label: 'Goal' },
       { key: 'review_goal', label: 'Goal from the review' },
-      { key: 'paper_open', label: 'Open question from a paper' },
       { key: 'ai_open', label: 'AI-written open question' }
     ]
   },
@@ -52,7 +52,7 @@ export const TAG_GROUPS = [
     name: 'Central question',
     applies_to: 'answer',
     multi: false,
-    show_on_cards: true,
+    show_on_cards: false,
     values: [{ key: 'yes', label: 'Central question of the paper' }]
   },
   {
@@ -107,6 +107,26 @@ export function kindValue(node) {
   // generated goals proposed during placement, restructure/split intermediates,
   // merge results — all genuine goals.
   return 'goal';
+}
+
+// Only "review_goal" and "ai_open" are emitted as Kind tags. The other kinds a
+// node can map to ("answered", "goal", "paper_open") are left untagged: closed
+// answers already read as answered, nearly every goal is tool-built, and a
+// paper-raised question already shows its "Raised by" paper (SPEC.md "Exporting
+// to Orca").
+const EMITTED_KINDS = new Set(['review_goal', 'ai_open']);
+
+// The `raised_by` item for a goal that came from the seed review: the review's
+// URL with a title naming the section it was drawn from. The section number is
+// the leading number in `seed_review.section` ("2.1.2 …" -> "2.1.2"); with no
+// such number the title stands alone. Returns null when there is no URL.
+export function seedReviewRaisedBy(seedReview) {
+  if (!seedReview || !seedReview.url) return null;
+  const m = String(seedReview.section || '').match(/^\s*(\d+(?:\.\d+)*)/);
+  const base = seedReview.title || '';
+  let title = m ? `${base} (section ${m[1]})` : base;
+  if (title.length > MAX_TEXT) title = title.slice(0, MAX_TEXT);
+  return { url: seedReview.url, title };
 }
 
 // Shorten a question to at most `max` characters, ending in "…" at a word
@@ -165,6 +185,8 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
   const activeById = new Map(active.map((n) => [n.id, n]));
   // A root question is an active open question with no parents.
   const isRoot = (n) => Boolean(n) && n.kind === 'open' && !(n.parent_ids && n.parent_ids.length);
+  // The "raised by" item for every goal drawn from the seed review.
+  const seedRaisedBy = seedReviewRaisedBy(graph.run && graph.run.seed_review);
 
   const questions = [];
   const kindCounts = {};
@@ -181,11 +203,11 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
       warnings.push(`question ${node.id} was ${text.length} characters; shortened to "${shortened}".`);
       text = shortened;
     }
-    // No kind tag on answered (closed) questions — the common case; their papers
-    // already show they are answered (SPEC.md v0.10 "Exporting to Orca").
+    // Only review_goal and ai_open carry a Kind tag; every other kind is left
+    // untagged (SPEC.md "Exporting to Orca").
     const kind = kindValue(node);
     const tags = {};
-    if (kind !== 'answered') {
+    if (EMITTED_KINDS.has(kind)) {
       tags.kind = [kind];
       kindCounts[kind] = (kindCounts[kind] || 0) + 1;
     }
@@ -197,14 +219,18 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
     }
     const q = { id: node.id, text, parent, tags };
 
-    // A question stated in a paper records the paper that raised it (Orca uses
-    // this later; unknown fields are ignored by the importer).
+    // A question stated in a paper records the paper that raised it as a plain
+    // URL string; a goal drawn from the seed review records the review as a
+    // { url, title } item naming its section (Orca Phase 76 accepts either form;
+    // unknown fields are ignored by the importer).
     if (node.origin === 'stated_in_paper') {
       const sourceId = node.sources && node.sources[0] && node.sources[0].source_id;
       const meta = sourceId ? metaById.get(sourceId) : null;
       const link = meta && (meta.link || meta.url);
       if (link) q.raised_by = [link];
       else if (sourceId) warnings.push(`question ${node.id} was raised by ${sourceId}, which is not in papers.json; raised_by omitted.`);
+    } else if (node.kind === 'open' && node.origin === 'seed_review' && seedRaisedBy) {
+      q.raised_by = [seedRaisedBy];
     }
     questions.push(q);
   }

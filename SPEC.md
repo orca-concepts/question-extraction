@@ -376,11 +376,11 @@ Children that fit no proposed intermediate stay directly under the goal. Stated 
 
 ## Exporting to Orca
 
-`qx export orca <run>` writes the graph in Orca's `orca-import/1` format: every active node as a question under its first parent, every paper's answer as an answer on its closed question (link, title, date, the answer as its comment, and the venue), and tags that let readers filter. Raised questions carry `raised_by`, the link of the paper that raised them.
+`qx export orca <run>` writes the graph in Orca's `orca-import/1` format: every active node as a question under its first parent, every paper's answer as an answer on its closed question (link, title, date, the answer as its comment, and the venue), and tags that let readers filter. A question raised in a paper carries `raised_by`, the link of that paper. A goal drawn from the seed review — the root and the review's goals — carries the review itself as `raised_by`: an item giving the review's URL and a title that names the section it was drawn from (the section's leading number, or the review's title alone when the section has no number).
 
 Tags are for readers, so they follow three rules:
 
-- **Tag exceptions, not defaults.** A value that most items would carry says nothing. Answered questions carry no kind tag (their papers show it), and `direct` answers carry no answer-type tag. Kinds are tagged for goals, the review's goals, raised questions and generated questions; answer types for every other type.
+- **Tag exceptions, not defaults.** A value that most items would carry says nothing. Answered questions carry no kind tag (their papers show it), and `direct` answers carry no answer-type tag. Kind is tagged only for the review's goals and AI-written (generated) questions; a tool-built goal and a paper-raised question carry no kind tag, since nearly every goal is tool-built and a paper-raised question already shows its "Raised by" paper. Answer types are tagged for every type but `direct`. The central-question tag is kept for filtering but not shown on cards.
 - **No process bookkeeping.** Whether verification corrected an answer stays in the run's records; the answer shown is already the verified one.
 - **Only values in use.** A tag group declares only the values that at least one item carries, so filters offer no empty choices.
 

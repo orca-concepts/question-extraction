@@ -12,6 +12,7 @@ import {
   validateOrcaImport,
   exportOrca,
   kindValue,
+  seedReviewRaisedBy,
   shortenQuestion
 } from '../src/export-orca.js';
 
@@ -96,20 +97,26 @@ test('kindValue maps each node origin', () => {
 test('tag mapping for every origin and answer type', () => {
   const { data } = built();
   const q = (id) => data.questions.find((x) => x.id === id);
-  const kindOf = (id) => q(id).tags.kind[0];
-  assert.equal(kindOf('o1'), 'review_goal');
-  assert.equal(kindOf('o2'), 'review_goal');
-  assert.equal(kindOf('o3'), 'goal'); // generated placement goal (no gap_type)
-  assert.equal(kindOf('o4'), 'goal'); // split intermediate (origin restructure)
-  // the stated-in-paper gap and the generated gap:
-  const paperOpen = data.questions.find((x) => (x.tags.kind || [])[0] === 'paper_open');
-  const aiOpen = data.questions.find((x) => (x.tags.kind || [])[0] === 'ai_open');
-  assert.ok(paperOpen && aiOpen);
+  const byText = (t) => data.questions.find((x) => x.text === t);
+  // Only review_goal and ai_open carry a Kind tag now.
+  assert.deepEqual(q('o1').tags.kind, ['review_goal']);
+  assert.deepEqual(q('o2').tags.kind, ['review_goal']);
+  // A placement goal and a split intermediate are no longer Kind-tagged.
+  assert.equal(q('o3').tags.kind, undefined); // generated placement goal
+  assert.equal(q('o4').tags.kind, undefined); // split intermediate (origin restructure)
+  // A stated-in-paper question is no longer Kind-tagged (its "Raised by" shows the paper).
+  const paperRaised = byText('Can meta-SAEs mitigate feature absorption?');
+  assert.equal(paperRaised.tags.kind, undefined);
+  assert.equal(paperRaised.tags.gap_type, undefined);
+  // The generated gap keeps its ai_open Kind tag and its gap_type.
+  const aiOpen = byText('Do features transfer across model families?');
+  assert.deepEqual(aiOpen.tags.kind, ['ai_open']);
   assert.deepEqual(aiOpen.tags.gap_type, ['missing_aspect']);
-  assert.equal(paperOpen.tags.gap_type, undefined);
   // Answered (closed) questions carry no kind tag (SPEC v0.10).
-  const c1q = q('c1');
-  assert.equal(c1q.tags.kind, undefined);
+  assert.equal(q('c1').tags.kind, undefined);
+  // The Kind tag group declares only review_goal and ai_open.
+  const kindGroup = data.tag_groups.find((g) => g.key === 'kind');
+  assert.deepEqual(kindGroup.values.map((v) => v.key).sort(), ['ai_open', 'review_goal']);
   // Non-direct answer types are carried through; direct answers carry no
   // answer_type tag (SPEC v0.10).
   const types = new Set(data.answers.flatMap((a) => a.tags.answer_type || []));
@@ -119,12 +126,32 @@ test('tag mapping for every origin and answer type', () => {
   assert.equal(q('c999'), undefined);
 });
 
-test('raised_by names the raising paper on a stated question', () => {
+test('raised_by names the raising paper on a stated question, as a plain URL string', () => {
   const { data } = built();
-  const paperOpen = data.questions.find((x) => (x.tags.kind || [])[0] === 'paper_open');
-  assert.deepEqual(paperOpen.raised_by, ['https://arxiv.org/abs/2409.14507']);
-  // non-stated questions carry no raised_by.
-  assert.equal(data.questions.find((x) => x.id === 'o1').raised_by, undefined);
+  const paperRaised = data.questions.find((x) => x.text === 'Can meta-SAEs mitigate feature absorption?');
+  assert.deepEqual(paperRaised.raised_by, ['https://arxiv.org/abs/2409.14507']);
+});
+
+test('a seed_review goal records the review as a titled raised_by object', () => {
+  const { data } = built();
+  // build()'s seed_review has title "t", url "u" and a section with no number.
+  assert.deepEqual(data.questions.find((x) => x.id === 'o1').raised_by, [{ url: 'u', title: 't' }]);
+  assert.deepEqual(data.questions.find((x) => x.id === 'o2').raised_by, [{ url: 'u', title: 't' }]);
+  // seedReviewRaisedBy: a leading section number is named; none -> title alone; no url -> null.
+  assert.deepEqual(
+    seedReviewRaisedBy({ url: 'https://arxiv.org/abs/2501.16496', title: 'Open Problems', section: '2.1.2 Neural network decomposition' }),
+    { url: 'https://arxiv.org/abs/2501.16496', title: 'Open Problems (section 2.1.2)' }
+  );
+  assert.deepEqual(seedReviewRaisedBy({ url: 'u', title: 'Only a title', section: 'Discussion' }), { url: 'u', title: 'Only a title' });
+  assert.equal(seedReviewRaisedBy({ title: 't', section: '1' }), null);
+});
+
+test('the Central question tag group is kept but not shown on cards', () => {
+  const { data } = built();
+  const central = data.tag_groups.find((g) => g.key === 'central');
+  assert.ok(central, 'the central group is still emitted');
+  assert.equal(central.show_on_cards, false);
+  assert.deepEqual(central.values.map((v) => v.key), ['yes']);
 });
 
 test('first parent is used, with a warning naming the others', () => {
