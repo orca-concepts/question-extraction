@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { rootDir } from './paths.js';
 import { readGraph, readPapers, readStage1, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
+import { plainTitle } from './text.js';
 import { resolveNamedWork } from './named-work.js';
 import { QxError } from './errors.js';
 
@@ -68,6 +69,14 @@ export const TAG_GROUPS = [
       { key: 'unmet_dependency', label: 'Unmet dependency' },
       { key: 'shared_assumption', label: 'Shared untested assumption' }
     ]
+  },
+  {
+    key: 'placement',
+    name: 'Placement',
+    applies_to: 'question',
+    multi: false,
+    show_on_cards: true,
+    values: [{ key: 'no_subgoal', label: 'No sub-goal yet' }]
   }
 ];
 
@@ -153,6 +162,9 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
 
   const active = graph.nodes.filter((n) => n.status === 'active');
   const activeIds = new Set(active.map((n) => n.id));
+  const activeById = new Map(active.map((n) => [n.id, n]));
+  // A root question is an active open question with no parents.
+  const isRoot = (n) => Boolean(n) && n.kind === 'open' && !(n.parent_ids && n.parent_ids.length);
 
   const questions = [];
   const kindCounts = {};
@@ -178,6 +190,11 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
       kindCounts[kind] = (kindCounts[kind] || 0) + 1;
     }
     if (node.gap_type) tags.gap_type = [node.gap_type];
+    // A closed question whose first parent is a root question fits no sub-goal
+    // yet; tag it so Orca does not read it as a direct partial answer to the root.
+    if (node.kind === 'closed' && parent && isRoot(activeById.get(parent))) {
+      tags.placement = ['no_subgoal'];
+    }
     const q = { id: node.id, text, parent, tags };
 
     // A question stated in a paper records the paper that raised it (Orca uses
@@ -253,7 +270,7 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
         id,
         question: node.id,
         url: meta.link || meta.url || '',
-        title: meta.title || '',
+        title: plainTitle(meta.title || ''),
         published_on: meta.published || meta.published_on || '',
         comment,
         tags

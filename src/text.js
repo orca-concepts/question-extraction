@@ -128,6 +128,75 @@ export function htmlToMainText(html) {
   return htmlToText(main ? main[1] : html);
 }
 
+// Convert inline LaTeX math in a paper title to plain Unicode text, for display
+// in the Orca export and in paper-summary emails. Only the content of each $...$
+// span is touched; a title with no "$" is returned byte for byte. Known commands
+// become their Unicode character, super/subscripts become Unicode characters when
+// every character has one (else "^"/"_" plus the content), and the $ delimiters,
+// any remaining braces and any leftover backslash commands (keeping the command
+// name) are dropped.
+const MATH_COMMANDS = {
+  neq: '≠', leq: '≤', le: '≤', geq: '≥', ge: '≥', times: '×', cdot: '·',
+  approx: '≈', sim: '~', to: '→', rightarrow: '→', infty: '∞', ell: 'ℓ',
+  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', zeta: 'ζ',
+  eta: 'η', theta: 'θ', iota: 'ι', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν',
+  xi: 'ξ', omicron: 'ο', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', upsilon: 'υ',
+  phi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω'
+};
+const SUPERSCRIPTS = {
+  0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹',
+  '+': '⁺', '-': '⁻', n: 'ⁿ', i: 'ⁱ'
+};
+const SUBSCRIPTS = {
+  0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉',
+  '+': '₊', '-': '₋'
+};
+
+// Convert `content` using `map` if every character has a mapping, else null.
+function convertScript(content, map) {
+  let out = '';
+  for (const ch of content) {
+    if (!(ch in map)) return null;
+    out += map[ch];
+  }
+  return out;
+}
+
+// Replace `^{...}`/`^x` (or `_{...}`/`_x`) spans: Unicode when convertible, else
+// the marker followed by the content.
+function applyScripts(s, marker, map) {
+  const esc = `\\${marker}`;
+  s = s.replace(new RegExp(`${esc}\\{([^}]*)\\}`, 'g'), (_, c) => {
+    const conv = convertScript(c, map);
+    return conv !== null ? conv : marker + c;
+  });
+  s = s.replace(new RegExp(`${esc}(.)`, 'g'), (_, c) => {
+    const conv = convertScript(c, map);
+    return conv !== null ? conv : marker + c;
+  });
+  return s;
+}
+
+function convertMathSpan(inner) {
+  let s = inner;
+  s = applyScripts(s, '^', SUPERSCRIPTS);
+  s = applyScripts(s, '_', SUBSCRIPTS);
+  // Known commands to their Unicode character; any other `\command` keeps its
+  // name as plain text.
+  s = s.replace(/\\([a-zA-Z]+)/g, (_, name) => (name in MATH_COMMANDS ? MATH_COMMANDS[name] : name));
+  // Drop any remaining braces.
+  s = s.replace(/[{}]/g, '');
+  return s;
+}
+
+export function plainTitle(title) {
+  if (typeof title !== 'string' || !title.includes('$')) return title;
+  let out = title.replace(/\$([^$]*)\$/g, (_, inner) => convertMathSpan(inner));
+  out = out.replace(/\$/g, ''); // drop any unmatched (odd) delimiter
+  out = out.replace(/ {2,}/g, ' '); // collapse doubled spaces created by the conversion
+  return out;
+}
+
 // Drop the references/bibliography heading and everything after it. A paper's
 // table of contents lists "References" too, near the top, so cut only at the
 // LAST such heading that falls beyond the first 30% of the text — never at an

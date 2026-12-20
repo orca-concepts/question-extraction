@@ -213,6 +213,47 @@ test('exportOrca writes a valid file and prints counts', () => {
   }
 });
 
+function baseGraph() {
+  return createGraph({
+    name: 'demo',
+    field: 'f',
+    seed_review: { id: 'arXiv:1', title: 't', url: 'u', section: 's' },
+    window: { from: '2025-01-01', to: '2026-12-31' },
+    shape: { fan_out_min: 2, fan_out_max: 3, max_depth: 4 }
+  });
+}
+
+test('a LaTeX paper title is exported as plain Unicode text', () => {
+  const g = baseGraph();
+  const o1 = addOpen(g, { question: 'Root?', origin: 'seed_review', rationale: 'root', ideal: 'x', review }, { step: 'seed' });
+  const o2 = addOpen(g, { question: 'Sub-goal?', parentIds: [o1], origin: 'seed_review', rationale: 'c', ideal: 'y', review }, { step: 'seed' });
+  const c1 = addClosed(g, { question: 'Leaf?', parentIds: [o2], answers: [{ paper_id: 'arxiv-cc', answer: 'Yes.', answer_type: 'direct', evidence_anchor: 'Fig 1' }], origin: 'extracted', rationale: 'leaf', relation: 'r' }, { step: 'place' });
+  const latex = 'C$^{2}$R: Cross-sample $\\alpha$';
+  g.papers.push({ id: 'arxiv-cc', title: latex, link: 'https://arxiv.org/abs/1', published: '2025-01-01', screen: 'in_scope', processed: true, closed_question_ids: [c1] });
+  const { data } = buildOrcaImport({ graph: g, papers: [{ id: 'arxiv-cc', title: latex, url: 'https://arxiv.org/abs/1', published: '2025-01-01' }], getStage1: () => null, version: '0.9', generatedOn: '2026-12-18' });
+  const ans = data.answers.find((a) => a.id === `${c1}:arxiv-cc`);
+  assert.equal(ans.title, 'C²R: Cross-sample α');
+  assert.equal(ans.title.includes('$'), false);
+  assert.deepEqual(validateOrcaImport(data), []);
+});
+
+test('a closed question under a root gets the "No sub-goal yet" placement tag; one under a sub-goal does not', () => {
+  const g = baseGraph();
+  const o1 = addOpen(g, { question: 'Root?', origin: 'seed_review', rationale: 'root', ideal: 'x', review }, { step: 'seed' });
+  const o2 = addOpen(g, { question: 'Sub-goal?', parentIds: [o1], origin: 'seed_review', rationale: 'c', ideal: 'y', review }, { step: 'seed' });
+  const underRoot = addClosed(g, { question: 'Directly under the root?', parentIds: [o1], answers: [{ paper_id: 'arxiv-aa', answer: 'Yes.', answer_type: 'direct', evidence_anchor: 'Fig 1' }], origin: 'extracted', rationale: 'leaf', relation: 'r' }, { step: 'place' });
+  const underGoal = addClosed(g, { question: 'Under a sub-goal?', parentIds: [o2], answers: [{ paper_id: 'arxiv-aa', answer: 'Yes.', answer_type: 'direct', evidence_anchor: 'Fig 2' }], origin: 'extracted', rationale: 'leaf', relation: 'r' }, { step: 'place' });
+  g.papers.push({ id: 'arxiv-aa', title: 't', link: 'https://arxiv.org/abs/1', published: '2025-01-01', screen: 'in_scope', processed: true, closed_question_ids: [underRoot, underGoal] });
+  const { data } = buildOrcaImport({ graph: g, papers: [{ id: 'arxiv-aa', title: 't', url: 'https://arxiv.org/abs/1', published: '2025-01-01' }], getStage1: () => null, version: '0.9', generatedOn: '2026-12-18' });
+  const q = (id) => data.questions.find((x) => x.id === id);
+  assert.deepEqual(q(underRoot).tags.placement, ['no_subgoal']);
+  assert.equal(q(underGoal).tags.placement, undefined);
+  // The group is emitted (at least one question uses it) and declares the value.
+  const grp = data.tag_groups.find((gg) => gg.key === 'placement');
+  assert.ok(grp && grp.values.some((v) => v.key === 'no_subgoal' && v.label === 'No sub-goal yet'));
+  assert.deepEqual(validateOrcaImport(data), []);
+});
+
 test('a validation failure stops the export without writing a file', () => {
   const base = mkdtempSync(join(tmpdir(), 'qx-orca-fail-'));
   const dir = join(base, 'run');

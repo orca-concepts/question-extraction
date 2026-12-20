@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { htmlToText, stripReferences } from '../src/text.js';
+import { htmlToText, stripReferences, plainTitle } from '../src/text.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, 'fixtures', 'paper.html'), 'utf8');
@@ -53,6 +53,34 @@ test('htmlToText on arXiv LaTeXML keeps the body and drops nav/TOC, bibliography
   // The arXiv site header and footer (outside the article) are dropped.
   assert.equal(text.includes('SITE HEADER'), false);
   assert.equal(text.includes('SITE FOOTER'), false);
+});
+
+test('plainTitle converts inline LaTeX math to plain Unicode text', () => {
+  assert.equal(
+    plainTitle('Capability $\\neq$ Interpretability: Human Interpretability of Vision Foundation Models'),
+    'Capability ≠ Interpretability: Human Interpretability of Vision Foundation Models'
+  );
+  assert.equal(
+    plainTitle('C$^{2}$R: Cross-sample Consistency Regularization Mitigates Feature Splitting and Absorption in Sparse Autoencoders'),
+    'C²R: Cross-sample Consistency Regularization Mitigates Feature Splitting and Absorption in Sparse Autoencoders'
+  );
+  assert.equal(
+    plainTitle('Compressed Computation under $L^4$ Loss is likely Computation in Superposition'),
+    'Compressed Computation under L⁴ Loss is likely Computation in Superposition'
+  );
+});
+
+test('plainTitle returns a title with no math unchanged', () => {
+  const t = 'Sparse Autoencoders Find Highly Interpretable Features in Language Models';
+  assert.equal(plainTitle(t), t);
+});
+
+test('plainTitle converts a Greek command inside a math span', () => {
+  assert.equal(plainTitle('Scaling laws with exponent $\\alpha$ in transformers'), 'Scaling laws with exponent α in transformers');
+});
+
+test('plainTitle keeps "^" plus the content when a superscript has no Unicode form', () => {
+  assert.equal(plainTitle('The $x^{abc}$ regime'), 'The x^abc regime');
 });
 
 test('stripReferences ignores an early contents-list match and cuts at the later heading', () => {

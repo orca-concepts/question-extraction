@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { readGraph, readStage1, runPaths } from './runs.js';
 import { writeFileAtomic } from './atomic.js';
 import { getNode, childrenOf, isGap } from './graph.js';
+import { plainTitle } from './text.js';
 import { QxError } from './errors.js';
 
 // The path from a node up to its root, as "root › … › parent" (most general
@@ -33,7 +34,7 @@ function gapsUnder(graph, goalId) {
 // under and the path above it, the gap questions under those goals (stated or
 // generated), and a placeholder link to the graph position (SPEC.md D8).
 export function buildPaperSummary(graph, stage1, paperRecord) {
-  const title = (paperRecord && paperRecord.title) || (stage1 && stage1.paper_doi) || paperRecord.id;
+  const title = plainTitle((paperRecord && paperRecord.title) || (stage1 && stage1.paper_doi) || paperRecord.id);
   const L = [];
   L.push(`Paper: ${title}`);
   if (paperRecord && paperRecord.link) L.push(`Link: ${paperRecord.link}`);

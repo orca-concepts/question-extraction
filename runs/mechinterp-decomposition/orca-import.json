@@ -106,6 +106,19 @@
           "label": "Shared untested assumption"
         }
       ]
+    },
+    {
+      "key": "placement",
+      "name": "Placement",
+      "applies_to": "question",
+      "multi": false,
+      "show_on_cards": true,
+      "values": [
+        {
+          "key": "no_subgoal",
+          "label": "No sub-goal yet"
+        }
+      ]
     }
   ],
   "questions": [
@@ -1201,19 +1214,31 @@
       "id": "c87",
       "text": "How do residual stream activations in a transformer language model evolve across layers in magnitude, cross-layer correlation, mutual information and velocity?",
       "parent": "o1",
-      "tags": {}
+      "tags": {
+        "placement": [
+          "no_subgoal"
+        ]
+      }
     },
     {
       "id": "c88",
       "text": "Do individual residual stream units in a transformer follow rotational, periodic-orbit-like trajectories in activation-gradient phase space across layers?",
       "parent": "o1",
-      "tags": {}
+      "tags": {
+        "placement": [
+          "no_subgoal"
+        ]
+      }
     },
     {
       "id": "c89",
       "text": "Does the residual stream of a transformer follow low-dimensional curved trajectories with attractor-like, self-correcting dynamics under perturbation across layers?",
       "parent": "o1",
-      "tags": {}
+      "tags": {
+        "placement": [
+          "no_subgoal"
+        ]
+      }
     },
     {
       "id": "c90",
@@ -1909,7 +1934,11 @@
       "id": "c166",
       "text": "Does a 33M-parameter model fine-tuned on basic text-to-SQL rely on the schema for table names and on the instruction for field names when names match?",
       "parent": "o1",
-      "tags": {}
+      "tags": {
+        "placement": [
+          "no_subgoal"
+        ]
+      }
     },
     {
       "id": "c167",
@@ -5934,7 +5963,11 @@
       "id": "c592",
       "text": "Can a neural encoder map LLM residual-stream embeddings into hyperdimensional (vector symbolic) representations of bounded concept sets so that in-context concepts can be recovered by hypervector algebra?",
       "parent": "o1",
-      "tags": {}
+      "tags": {
+        "placement": [
+          "no_subgoal"
+        ]
+      }
     },
     {
       "id": "c593",
@@ -5946,7 +5979,11 @@
       "id": "c594",
       "text": "Do LLMs internally represent the in-context concepts, key-value associations and target answer of analogy prompts, and does this vary across input types and models?",
       "parent": "o1",
-      "tags": {}
+      "tags": {
+        "placement": [
+          "no_subgoal"
+        ]
+      }
     },
     {
       "id": "c595",
@@ -5958,7 +5995,11 @@
       "id": "c596",
       "text": "Do concepts decoded from an LLM's internal state before and after generating an answer in extractive question answering relate to its incorrect answers?",
       "parent": "o1",
-      "tags": {}
+      "tags": {
+        "placement": [
+          "no_subgoal"
+        ]
+      }
     },
     {
       "id": "c597",
@@ -8500,7 +8541,11 @@
       "id": "c902",
       "text": "Can a diffusion model trained on one billion residual stream activations of Llama models generate activations indistinguishable from real ones, and do larger models and more compute improve this?",
       "parent": "o1",
-      "tags": {}
+      "tags": {
+        "placement": [
+          "no_subgoal"
+        ]
+      }
     },
     {
       "id": "c903",
@@ -40056,7 +40101,7 @@
       "id": "c1241:arxiv-2605.20337",
       "question": "c1241",
       "url": "https://arxiv.org/abs/2605.20337",
-      "title": "Capability $\\neq$ Interpretability: Human Interpretability of Vision Foundation Models",
+      "title": "Capability ≠ Interpretability: Human Interpretability of Vision Foundation Models",
       "published_on": "2026-05-19",
       "comment": "Yes. All four foundation models scored lower than the size-matched supervised ViT on localizability and on semanticity (plausibility and agreement), whether trained with language supervision or self-supervision. The two protocols produced strongly correlated rankings across six models.",
       "tags": {
@@ -40070,7 +40115,7 @@
       "id": "c1242:arxiv-2605.20337",
       "question": "c1242",
       "url": "https://arxiv.org/abs/2605.20337",
-      "title": "Capability $\\neq$ Interpretability: Human Interpretability of Vision Foundation Models",
+      "title": "Capability ≠ Interpretability: Human Interpretability of Vision Foundation Models",
       "published_on": "2026-05-19",
       "comment": "No significant correlation was found with any of the three benchmarks for localizability or semanticity. This suggests interpretability is largely independent of capability, though only six models were compared.",
       "tags": {
@@ -40084,7 +40129,7 @@
       "id": "c1243:arxiv-2605.20337",
       "question": "c1243",
       "url": "https://arxiv.org/abs/2605.20337",
-      "title": "Capability $\\neq$ Interpretability: Human Interpretability of Vision Foundation Models",
+      "title": "Capability ≠ Interpretability: Human Interpretability of Vision Foundation Models",
       "published_on": "2026-05-19",
       "comment": "Feature locality and coarse-grained semantic alignment (significant for one of two datasets) correlated strongly with interpretability. Alignment with human visual strategies and fine-grained similarity did not correlate significantly. Evidence comes from only six models.",
       "tags": {
@@ -40098,7 +40143,7 @@
       "id": "c1244:arxiv-2605.20337",
       "question": "c1244",
       "url": "https://arxiv.org/abs/2605.20337",
-      "title": "Capability $\\neq$ Interpretability: Human Interpretability of Vision Foundation Models",
+      "title": "Capability ≠ Interpretability: Human Interpretability of Vision Foundation Models",
       "published_on": "2026-05-19",
       "comment": "In a control with uninformative reference images, forced-choice accuracy was above chance for ResNet-50 and ViT-B/32, reversing a prior ranking after baseline correction. The proposed localizability task uses chance-anchored scoring; semanticity is scored in a shared embedding space.",
       "tags": {
@@ -43271,7 +43316,7 @@
       "id": "c1496:arxiv-2606.30609",
       "question": "c1496",
       "url": "https://arxiv.org/abs/2606.30609",
-      "title": "C$^{2}$R: Cross-sample Consistency Regularization Mitigates Feature Splitting and Absorption in Sparse Autoencoders",
+      "title": "C²R: Cross-sample Consistency Regularization Mitigates Feature Splitting and Absorption in Sparse Autoencoders",
       "published_on": "2026-06-29",
       "comment": "On Gemma-2-2B layer 12, adding the regularizer to Batch TopK SAEs gave the lowest absorption, splitting and composition among baselines that preserve reconstruction, with interpretability and disentanglement comparable to baselines. Only Matryoshka SAEs scored lower on absorption and splitting, but they lost reconstruction fidelity.",
       "tags": {
@@ -43285,7 +43330,7 @@
       "id": "c1497:arxiv-2606.30609",
       "question": "c1497",
       "url": "https://arxiv.org/abs/2606.30609",
-      "title": "C$^{2}$R: Cross-sample Consistency Regularization Mitigates Feature Splitting and Absorption in Sparse Autoencoders",
+      "title": "C²R: Cross-sample Consistency Regularization Mitigates Feature Splitting and Absorption in Sparse Autoencoders",
       "published_on": "2026-06-29",
       "comment": "In a two-latent model, L1 provably, and TopK only heuristically, favor splitting and absorption over orthogonal decomposition. A cross-sample L2 penalty reverses this preference under a condition that held in 88.1% of measured absorption pairs.",
       "tags": {
@@ -43299,7 +43344,7 @@
       "id": "c1498:arxiv-2606.30609",
       "question": "c1498",
       "url": "https://arxiv.org/abs/2606.30609",
-      "title": "C$^{2}$R: Cross-sample Consistency Regularization Mitigates Feature Splitting and Absorption in Sparse Autoencoders",
+      "title": "C²R: Cross-sample Consistency Regularization Mitigates Feature Splitting and Absorption in Sparse Autoencoders",
       "published_on": "2026-06-29",
       "comment": "It improved structural metrics without hurting reconstruction on TopK, OrtSAE and AbsTopK backbones, on Qwen3-8B and Llama-3-8B, at another layer, and with other training data. It also beat TopK, Batch TopK and OrtSAE on spurious correlation removal and targeted probe perturbation.",
       "tags": {
@@ -43555,7 +43600,7 @@
       "id": "c1518:arxiv-2607.04800",
       "question": "c1518",
       "url": "https://arxiv.org/abs/2607.04800",
-      "title": "Compressed Computation under $L^4$ Loss is likely Computation in Superposition",
+      "title": "Compressed Computation under L⁴ Loss is likely Computation in Superposition",
       "published_on": "2026-07-06",
       "comment": "Yes, apparently. Under fourth-power loss, and for any exponent above 2 tested, the network learns all 100 features about equally well and far beats non-superposition baselines. Squared-error loss yields the naive solution of half the features learned perfectly and half ignored.",
       "tags": {
@@ -43569,7 +43614,7 @@
       "id": "c1519:arxiv-2607.04800",
       "question": "c1519",
       "url": "https://arxiv.org/abs/2607.04800",
-      "title": "Compressed Computation under $L^4$ Loss is likely Computation in Superposition",
+      "title": "Compressed Computation under L⁴ Loss is likely Computation in Superposition",
       "published_on": "2026-07-06",
       "comment": "The network gives each feature a sparse, near-biregular binary codeword and decodes with a near-pseudoinverse of the encoder. Three scalars on the trained codewords reach about 1.13 times its loss; an overlap-minimized biregular design reaches about 1.12 times.",
       "tags": {},
