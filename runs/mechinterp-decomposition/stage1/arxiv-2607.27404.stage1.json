@@ -37,7 +37,7 @@
       "question": "Do the metric-specific interpretability leaders among ECG foundation models replicate on an external cohort (MIMIC-IV-ECG) with the same matched sparse autoencoder protocol?",
       "answer": "Largely yes. On MIMIC-IV-ECG, reconstruction and clinical accessibility again identify different leading models: HuBERT-ECG for reconstruction, and ECG-JEPA for accessibility and coverage.",
       "central": false,
-      "answer_type": "replication",
+      "answer_type": "direct",
       "scope": [
         "MIMIC-IV-ECG",
         "100,000 ECGs",
@@ -152,6 +152,11 @@
     {
       "question": "Can a capacity-matched, leakage-controlled sparse autoencoder benchmark be built that compares interpretability of ECG foundation models reproducibly across depth, scale and seeds?",
       "status": "faithful"
+    },
+    {
+      "question": "Do the metric-specific interpretability leaders among ECG foundation models replicate on an external cohort (MIMIC-IV-ECG) with the same matched sparse autoencoder protocol?",
+      "status": "corrected",
+      "reason": "answer_type relabeled from replication to direct by link-named (no earlier study named)."
     }
   ]
 }

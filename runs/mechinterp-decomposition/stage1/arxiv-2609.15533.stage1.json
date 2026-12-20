@@ -47,7 +47,8 @@
         "How robust are interpretations from sparse dictionary methods to input perturbations?"
       ],
       "confidence": "high",
-      "review_status": "proposed"
+      "review_status": "proposed",
+      "replicates": "Li et al. (2026)"
     },
     {
       "question": "Does verification-aware fine-tuning of a sparse autoencoder narrow its certified faithfulness gap to the underlying language model compared with standard training?",

@@ -45,7 +45,8 @@
         "Can circuits be reliably localized in language models with activation patching?"
       ],
       "confidence": "high",
-      "review_status": "proposed"
+      "review_status": "proposed",
+      "replicates": "Wang et al. [22]"
     },
     {
       "question": "Are name-selective sparse autoencoder features at layer 9 of GPT-2 small causally necessary for indirect object identification, as tested by single and cumulative ablation?",

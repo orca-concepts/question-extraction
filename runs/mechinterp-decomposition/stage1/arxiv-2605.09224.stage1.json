@@ -46,7 +46,8 @@
         "Do unsupervised methods recover manifold structures previously identified by supervised analysis?"
       ],
       "confidence": "medium",
-      "review_status": "proposed"
+      "review_status": "proposed",
+      "replicates": "Sinii and Balagansky (2026)"
     },
     {
       "question": "Does a sparse mixture of autoencoders with a low bottleneck dimension match sparse autoencoder baselines on reconstruction and avoid dead experts in Gemma 2 activations?",

@@ -1573,6 +1573,13 @@
           "answer": "Prompting performed best, followed by finetuning; among representation methods only rank-1 representation finetuning was competitive, and difference-in-means beat SAEs. SAEs and most supervised vector methods lagged far behind. Better SAE feature selection did not improve steering.",
           "answer_type": "direct",
           "evidence_anchor": "Section 5.2, Tables 2-3, Figure 4"
+        },
+        {
+          "paper_id": "arxiv-2505.20063",
+          "answer": "With output-based feature selection, SAE steering on instruction-tuned Gemma-2-9B becomes comparable to supervised and weakly supervised baselines such as LoRA and ReFT-r1. It is top among representation-based methods at layer 31 and reaches 90.7% of the best method at layer 20, but remains below prompting.",
+          "answer_type": "dispute",
+          "evidence_anchor": "Section 4.4, Table 1",
+          "disputes": "Wu et al. (2025) AxBench found SAE steering substantially worse than simple supervised baselines such as DiffMean, LoRA and ReFT-r1."
         }
       ],
       "rationale": "The stated motivation is the lack of a large-scale comparison of SAEs against non-SDL baselines, and no existing goal covers it.",
@@ -3039,6 +3046,13 @@
           "answer": "Yes. Convex-hull-constrained dictionaries, including the mildly relaxed variant, reached stability near that of classical NMF methods (about 0.93 vs about 0.54 for TopK on DINOv2) while matching TopK reconstruction. Relaxation size trades off flexibility and stability.",
           "answer_type": "direct",
           "evidence_anchor": "Sections 3-4, Figures 3-4, Table 1"
+        },
+        {
+          "paper_id": "arxiv-2606.02061",
+          "answer": "No. With random initialization, archetypal SAEs converge across seeds at about half the rate of classical TopK SAEs. Classical SAEs given the same k-means initialization match the stability of archetypal SAEs with the hull projection disabled, and both beat full archetypal SAEs.",
+          "answer_type": "dispute",
+          "evidence_anchor": "Sections 5 and 6, Figure 1, Table 3",
+          "disputes": "Fel et al. (2025) attributed improved end-of-training dictionary stability to the archetypal convex-hull constraint."
         }
       ],
       "rationale": "The stated motivation is instability across training runs, which matches o32 on seed-dependent latents.",
@@ -9520,16 +9534,9 @@
         "o463"
       ],
       "origin": "extracted",
-      "answers": [
-        {
-          "paper_id": "arxiv-2505.20063",
-          "answer": "With output-based feature selection, SAE steering on instruction-tuned Gemma-2-9B becomes comparable to supervised and weakly supervised baselines such as LoRA and ReFT-r1. It is top among representation-based methods at layer 31 and reaches 90.7% of the best method at layer 20, but remains below prompting.",
-          "answer_type": "dispute",
-          "evidence_anchor": "Section 4.4, Table 1"
-        }
-      ],
+      "answers": [],
       "rationale": "It compares SAE steering with non-SAE baselines on AxBench; the setting (output-based selection, layers 20 and 31) differs from c38, so it is filed as a sibling rather than same_as.",
-      "status": "active",
+      "status": "removed",
       "relation": "Shows that with output-based feature selection, SAE steering becomes comparable to supervised baselines such as LoRA and ReFT-r1 but stays below prompting, which locates SAE latents relative to non-decomposition baselines."
     },
     {
@@ -20930,7 +20937,8 @@
           "paper_id": "arxiv-2601.03047",
           "answer": "Yes, qualitatively. A coffee-related feature activates specifically and across languages, and positive or negative clamping shifts output toward or away from coffee. The test covered one example feature and a small set of sentences.",
           "answer_type": "replication",
-          "evidence_anchor": "Section 4 (4.1–4.3); Tables 1–5; Figure 1"
+          "evidence_anchor": "Section 4 (4.1–4.3); Tables 1–5; Figure 1",
+          "replicates": "Templeton et al. (2024)"
         }
       ],
       "rationale": "The question tests whether feature extraction, specificity and steering results reproduce, which concerns downstream usability of SAE latents.",
@@ -21932,7 +21940,8 @@
           "paper_id": "arxiv-2601.22594",
           "answer": "Yes. Traced neurons cluster into groups matching the earlier categories, and steering clusters changes outputs as hypothesised (except the state cluster). Steering a single 'say a capital' neuron flips the top output from capital to state in most examples.",
           "answer_type": "replication",
-          "evidence_anchor": "Section 6, Figures 6-7"
+          "evidence_anchor": "Section 6, Figures 6-7",
+          "replicates": "Lindsey et al. (2025)"
         }
       ],
       "rationale": "No existing node covers the cross-layer transcoder replication, and its answer concerns the usability of neurons as units, matching o2.",
@@ -25742,7 +25751,7 @@
         {
           "paper_id": "arxiv-2603.20381",
           "answer": "All models exceeded the classical bound at some settings (35.6% of grid points overall). The interquartile range of |S| varied about sixfold across models, unpredicted by scale or architecture; no single sampling parameter drove it consistently, and word order modulated interpretations without directional bias.",
-          "answer_type": "replication",
+          "answer_type": "direct",
           "evidence_anchor": "Section 3 Results, Figure 1, Table 1"
         }
       ],
@@ -25880,7 +25889,8 @@
           "paper_id": "arxiv-2603.21014",
           "answer": "Reportedly yes: across GPT-2 and Llama-3.2-1B at low sparsity, it reaches about 0.7-0.8 explained variance, 0.8 replacement score and 0.95 graph completeness, matching prior closed-source behavior.",
           "answer_type": "replication",
-          "evidence_anchor": "Section 4"
+          "evidence_anchor": "Section 4",
+          "replicates": "Hanna et al., 2025; Merullo et al., 2025; Lindsey et al., 2025a; Harrasse et al., 2025"
         }
       ],
       "rationale": "Cross-layer transcoders are a method for decomposing representations spread across layers, and this is a replication of their quality.",
@@ -29437,7 +29447,8 @@
           "paper_id": "arxiv-2605.09224",
           "answer": "Two experts in layer 11 showed periodic-over-linear structure visually similar to the earlier PCA-derived manifold, though the manifold appeared split across experts and was less tightly coiled. Layer 20 scores were lower, especially at 150-character lines.",
           "answer_type": "replication",
-          "evidence_anchor": "Section 5 Newline Counting Manifold; Table 1; Figure 1"
+          "evidence_anchor": "Section 5 Newline Counting Manifold; Table 1; Figure 1",
+          "replicates": "Sinii and Balagansky (2026)"
         }
       ],
       "rationale": "This is a manifold-recovery check on a known multidimensional representation, with no matching existing closed question to merge into.",
@@ -31165,7 +31176,8 @@
           "paper_id": "arxiv-2605.22462",
           "answer": "Yes. Layer 9 head 9 alone recovers the clean-to-corrupt logit gap (+1.02), layer 9 head 6 and layer 10 head 0 contribute positively, and layer 10 head 7 shows negative recovery as a backup head, matching prior work.",
           "answer_type": "replication",
-          "evidence_anchor": "Section 6, Figures 1-2, Finding 1"
+          "evidence_anchor": "Section 6, Figures 1-2, Finding 1",
+          "replicates": "Wang et al. [22]"
         }
       ],
       "rationale": "Head-level patching identifies architectural components as units of the IOI mechanism.",
@@ -33132,16 +33144,9 @@
         "o533"
       ],
       "origin": "extracted",
-      "answers": [
-        {
-          "paper_id": "arxiv-2606.02061",
-          "answer": "No. With random initialization, archetypal SAEs converge across seeds at about half the rate of classical TopK SAEs. Classical SAEs given the same k-means initialization match the stability of archetypal SAEs with the hull projection disabled, and both beat full archetypal SAEs.",
-          "answer_type": "dispute",
-          "evidence_anchor": "Sections 5 and 6, Figure 1, Table 3"
-        }
-      ],
+      "answers": [],
       "rationale": "This disputes the earlier stability claim for archetypal SAEs (c93) under a different setting (Pythia plus DinoV2, shared initialization ablated), so it sits as a sibling under the stability goal, not as the same question.",
-      "status": "active",
+      "status": "removed",
       "relation": "Shows that the archetypal convex-hull constraint is not a route to cross-seed stability, since the apparent gain disappears once the shared k-means initialization is removed."
     },
     {
@@ -37681,7 +37686,8 @@
           "paper_id": "arxiv-2607.12166",
           "answer": "Reproduced with 3 seeds: superposition appears at lower sparsity with more overcompleteness (4× and 8× similar). Under-training at high sparsity mimicked it. At 8× and 0.99 sparsity, features were substantially represented in a diffuse-sharing regime of uncertain status.",
           "answer_type": "replication",
-          "evidence_anchor": "Section 4; Table 1; Figure 1"
+          "evidence_anchor": "Section 4; Table 1; Figure 1",
+          "replicates": "Elhage et al. (2022)"
         }
       ],
       "rationale": "A phase-diagram replication of toy-model superposition bears directly on the superposition hypothesis.",
@@ -37701,7 +37707,8 @@
           "paper_id": "arxiv-2607.12166",
           "answer": "In one toy setting, TopK recovered all 22 features at L0≈4 versus 0.77 for L1. Refinement raised L1 magnitudes 22.5% but left TopK's mean magnitudes unchanged, consistent with shrinkage.",
           "answer_type": "replication",
-          "evidence_anchor": "Section 5; Tables 2, 3; Figure 2"
+          "evidence_anchor": "Section 5; Tables 2, 3; Figure 2",
+          "replicates": "Gao et al. (2024)"
         }
       ],
       "rationale": "The toy-model scope differs from the existing generic TopK-versus-L1 shrinkage node, so it is filed as a separate sibling under the reconstruction goal.",
@@ -38512,7 +38519,7 @@
         {
           "paper_id": "arxiv-2607.27404",
           "answer": "Largely yes. On MIMIC-IV-ECG, reconstruction and clinical accessibility again identify different leading models: HuBERT-ECG for reconstruction, and ECG-JEPA for accessibility and coverage.",
-          "answer_type": "replication",
+          "answer_type": "direct",
           "evidence_anchor": "Section 4.3; Table 2; Appendix E; Table 1"
         }
       ],
@@ -41982,7 +41989,8 @@
           "paper_id": "arxiv-2609.15533",
           "answer": "Yes. Single-word synonym substitutions and LLM paraphrases lower the worst-layer top-20 feature overlap, with attack-found upper bounds on the Jaccard overlap across the tested models and both SAEs and transcoders. This confirms earlier reports of SAE fragility.",
           "answer_type": "replication",
-          "evidence_anchor": "Sec. 3, Tab. 1"
+          "evidence_anchor": "Sec. 3, Tab. 1",
+          "replicates": "Li et al. (2026)"
         }
       ],
       "rationale": "It tests robustness of SDL latents to meaning-preserving input changes across more models and to transcoders, so it is a sibling of the existing perturbation questions rather than the same node.",
@@ -135581,6 +135589,38 @@
         "o921"
       ],
       "reason": "Generated gap accepted in self-review."
+    },
+    {
+      "step": "link_named",
+      "action": "add_answer",
+      "node_ids": [
+        "c93"
+      ],
+      "reason": "Linked from c1338: This paper directly disputes the earlier claim that the archetypal convex-hull constraint causes the stability gain over TopK SAEs, attributing the gain instead to the shared k-means initialization, and it names Fel et al. (2025), the Archetypal SAE paper behind the earlier question."
+    },
+    {
+      "step": "link_named",
+      "action": "remove",
+      "node_ids": [
+        "c1338"
+      ],
+      "reason": "Emptied: its only answer moved to c93."
+    },
+    {
+      "step": "link_named",
+      "action": "add_answer",
+      "node_ids": [
+        "c38"
+      ],
+      "reason": "Linked from c345: This paper reruns AxBench's comparison of SAE steering against supervised baselines on Gemma-2-9B, a subset of the original 2B and 9B scope, and conflicts directly with Wu et al.'s finding, including the claim that better SAE feature selection does not help."
+    },
+    {
+      "step": "link_named",
+      "action": "remove",
+      "node_ids": [
+        "c345"
+      ],
+      "reason": "Emptied: its only answer moved to c38."
     }
   ]
 }

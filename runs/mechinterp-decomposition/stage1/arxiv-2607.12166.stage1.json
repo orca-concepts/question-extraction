@@ -62,7 +62,8 @@
         "Under what conditions do neural networks represent features in superposition, and with what geometry?"
       ],
       "confidence": "high",
-      "review_status": "proposed"
+      "review_status": "proposed",
+      "replicates": "Elhage et al. (2022)"
     },
     {
       "question": "Does a TopK sparse autoencoder outperform an L1-penalized one at matched sparsity on toy superposed activations, and is L1 shrinkage the cause?",
@@ -79,7 +80,8 @@
         "Which SAE training objectives best recover true features without biasing activations?"
       ],
       "confidence": "high",
-      "review_status": "proposed"
+      "review_status": "proposed",
+      "replicates": "Gao et al. (2024)"
     },
     {
       "question": "Can byte-identical results be guaranteed across platforms for floating-point SAE training pipelines, and what level of reproducibility is achievable?",

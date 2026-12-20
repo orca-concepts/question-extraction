@@ -80,7 +80,8 @@
         "Do open-source cross-layer transcoders replicate proprietary results?"
       ],
       "confidence": "low",
-      "review_status": "proposed"
+      "review_status": "proposed",
+      "replicates": "Hanna et al., 2025; Merullo et al., 2025; Lindsey et al., 2025a; Harrasse et al., 2025"
     },
     {
       "question": "Can feature explanation, attribution-graph computation and interactive visualization be integrated into one pipeline for cross-layer transcoders?",

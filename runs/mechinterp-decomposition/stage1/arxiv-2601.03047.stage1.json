@@ -48,7 +48,8 @@
         "Do SAEs yield interpretable features in open-source LLMs?"
       ],
       "confidence": "high",
-      "review_status": "proposed"
+      "review_status": "proposed",
+      "replicates": "Templeton et al. (2024)"
     },
     {
       "question": "Do the automatically generated descriptions of sparse-autoencoder features reliably predict their activation, context sensitivity and steering effects in Llama 3.1 8B?",

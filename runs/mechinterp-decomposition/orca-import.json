@@ -4,7 +4,7 @@
     "key": "question-extraction:mechinterp-decomposition",
     "name": "question-extraction",
     "version": "0.10",
-    "generated_on": "2026-12-19"
+    "generated_on": "2026-12-20"
   },
   "tag_groups": [
     {
@@ -50,6 +50,10 @@
         {
           "key": "method",
           "label": "Method"
+        },
+        {
+          "key": "replication",
+          "label": "Replication"
         },
         {
           "key": "dispute",
@@ -3667,12 +3671,6 @@
       "id": "c344",
       "text": "Does filtering SAE features by their effect on output token probabilities improve steering of language models, including on the AxBench Concept500 benchmark with instruction-tuned Gemma-2-9B?",
       "parent": "o448",
-      "tags": {}
-    },
-    {
-      "id": "c345",
-      "text": "Does SAE steering on AxBench perform worse than supervised and weakly supervised steering methods such as LoRA and ReFT-r1?",
-      "parent": "o463",
       "tags": {}
     },
     {
@@ -12163,12 +12161,6 @@
       "id": "c1337",
       "text": "Do downstream attention and MLP modules read an SAE feature through layer-specific low-dimensional subspaces in GPT-2 Small?",
       "parent": "o10",
-      "tags": {}
-    },
-    {
-      "id": "c1338",
-      "text": "Does the archetypal constraint on SAE dictionaries improve cross-seed stability once the shared deterministic k-means decoder initialization is removed or ablated?",
-      "parent": "o533",
       "tags": {}
     },
     {
@@ -24325,6 +24317,20 @@
       "publisher": "arXiv"
     },
     {
+      "id": "c38:arxiv-2505.20063",
+      "question": "c38",
+      "url": "https://arxiv.org/abs/2505.20063",
+      "title": "SAEs Are Good for Steering -- If You Select the Right Features",
+      "published_on": "2025-05-26",
+      "comment": "With output-based feature selection, SAE steering on instruction-tuned Gemma-2-9B becomes comparable to supervised and weakly supervised baselines such as LoRA and ReFT-r1. It is top among representation-based methods at layer 31 and reaches 90.7% of the best method at layer 20, but remains below prompting.",
+      "tags": {
+        "answer_type": [
+          "dispute"
+        ]
+      },
+      "publisher": "arXiv"
+    },
+    {
       "id": "c39:arxiv-2501.17148",
       "question": "c39",
       "url": "https://arxiv.org/abs/2501.17148",
@@ -25050,6 +25056,23 @@
       "published_on": "2025-02-18",
       "comment": "Yes. Convex-hull-constrained dictionaries, including the mildly relaxed variant, reached stability near that of classical NMF methods (about 0.93 vs about 0.54 for TopK on DINOv2) while matching TopK reconstruction. Relaxation size trades off flexibility and stability.",
       "tags": {
+        "central": [
+          "yes"
+        ]
+      },
+      "publisher": "arXiv"
+    },
+    {
+      "id": "c93:arxiv-2606.02061",
+      "question": "c93",
+      "url": "https://arxiv.org/abs/2606.02061",
+      "title": "Ablating Archetypes: The Stability of Archetypal SAEs is an Artifact of Initialization and Metric Design",
+      "published_on": "2026-06-01",
+      "comment": "No. With random initialization, archetypal SAEs converge across seeds at about half the rate of classical TopK SAEs. Classical SAEs given the same k-means initialization match the stability of archetypal SAEs with the hull projection disabled, and both beat full archetypal SAEs.",
+      "tags": {
+        "answer_type": [
+          "dispute"
+        ],
         "central": [
           "yes"
         ]
@@ -28334,20 +28357,6 @@
       "tags": {
         "central": [
           "yes"
-        ]
-      },
-      "publisher": "arXiv"
-    },
-    {
-      "id": "c345:arxiv-2505.20063",
-      "question": "c345",
-      "url": "https://arxiv.org/abs/2505.20063",
-      "title": "SAEs Are Good for Steering -- If You Select the Right Features",
-      "published_on": "2025-05-26",
-      "comment": "With output-based feature selection, SAE steering on instruction-tuned Gemma-2-9B becomes comparable to supervised and weakly supervised baselines such as LoRA and ReFT-r1. It is top among representation-based methods at layer 31 and reaches 90.7% of the best method at layer 20, but remains below prompting. Conflicts with: Wu et al. (2025) AxBench found SAE steering substantially worse than simple supervised baselines such as DiffMean, LoRA and ReFT-r1.",
-      "tags": {
-        "answer_type": [
-          "dispute"
         ]
       },
       "publisher": "arXiv"
@@ -34476,8 +34485,12 @@
       "url": "https://arxiv.org/abs/2601.03047",
       "title": "When the Coffee Feature Activates on Coffins: An Analysis of Feature Extraction and Steering for Mechanistic Interpretability",
       "published_on": "2026-01-06",
-      "comment": "Yes, qualitatively. A coffee-related feature activates specifically and across languages, and positive or negative clamping shifts output toward or away from coffee. The test covered one example feature and a small set of sentences.",
-      "tags": {},
+      "comment": "Yes, qualitatively. A coffee-related feature activates specifically and across languages, and positive or negative clamping shifts output toward or away from coffee. The test covered one example feature and a small set of sentences. Repeats: Templeton et al. (2024).",
+      "tags": {
+        "answer_type": [
+          "replication"
+        ]
+      },
       "publisher": "arXiv"
     },
     {
@@ -35050,8 +35063,12 @@
       "url": "https://arxiv.org/abs/2601.22594",
       "title": "Language Model Circuits Are Sparse in the Neuron Basis",
       "published_on": "2026-01-30",
-      "comment": "Yes. Traced neurons cluster into groups matching the earlier categories, and steering clusters changes outputs as hypothesised (except the state cluster). Steering a single 'say a capital' neuron flips the top output from capital to state in most examples.",
-      "tags": {},
+      "comment": "Yes. Traced neurons cluster into groups matching the earlier categories, and steering clusters changes outputs as hypothesised (except the state cluster). Steering a single 'say a capital' neuron flips the top output from capital to state in most examples. Repeats: Lindsey et al. (2025).",
+      "tags": {
+        "answer_type": [
+          "replication"
+        ]
+      },
       "publisher": "arXiv"
     },
     {
@@ -37152,8 +37169,12 @@
       "url": "https://arxiv.org/abs/2603.21014",
       "title": "CLT-Forge: A Scalable Library for Cross-Layer Transcoders and Attribution Graphs",
       "published_on": "2026-03-22",
-      "comment": "Reportedly yes: across GPT-2 and Llama-3.2-1B at low sparsity, it reaches about 0.7-0.8 explained variance, 0.8 replacement score and 0.95 graph completeness, matching prior closed-source behavior.",
-      "tags": {},
+      "comment": "Reportedly yes: across GPT-2 and Llama-3.2-1B at low sparsity, it reaches about 0.7-0.8 explained variance, 0.8 replacement score and 0.95 graph completeness, matching prior closed-source behavior. Repeats: Hanna et al., 2025; Merullo et al., 2025; Lindsey et al., 2025a; Harrasse et al., 2025.",
+      "tags": {
+        "answer_type": [
+          "replication"
+        ]
+      },
       "publisher": "arXiv"
     },
     {
@@ -39188,8 +39209,12 @@
       "url": "https://arxiv.org/abs/2605.09224",
       "title": "SMIXAE: Towards Unsupervised Manifold Discovery in Language Models",
       "published_on": "2026-05-09",
-      "comment": "Two experts in layer 11 showed periodic-over-linear structure visually similar to the earlier PCA-derived manifold, though the manifold appeared split across experts and was less tightly coiled. Layer 20 scores were lower, especially at 150-character lines.",
-      "tags": {},
+      "comment": "Two experts in layer 11 showed periodic-over-linear structure visually similar to the earlier PCA-derived manifold, though the manifold appeared split across experts and was less tightly coiled. Layer 20 scores were lower, especially at 150-character lines. Repeats: Sinii and Balagansky (2026).",
+      "tags": {
+        "answer_type": [
+          "replication"
+        ]
+      },
       "publisher": "arXiv"
     },
     {
@@ -40151,8 +40176,12 @@
       "url": "https://arxiv.org/abs/2605.22462",
       "title": "From Correlation to Cause: A Five-Stage Methodology for Feature Analysis in Transformer Language Models",
       "published_on": "2026-05-21",
-      "comment": "Yes. Layer 9 head 9 alone recovers the clean-to-corrupt logit gap (+1.02), layer 9 head 6 and layer 10 head 0 contribute positively, and layer 10 head 7 shows negative recovery as a backup head, matching prior work.",
-      "tags": {},
+      "comment": "Yes. Layer 9 head 9 alone recovers the clean-to-corrupt logit gap (+1.02), layer 9 head 6 and layer 10 head 0 contribute positively, and layer 10 head 7 shows negative recovery as a backup head, matching prior work. Repeats: Wang et al. [22].",
+      "tags": {
+        "answer_type": [
+          "replication"
+        ]
+      },
       "publisher": "arXiv"
     },
     {
@@ -41222,23 +41251,6 @@
       "published_on": "2026-05-30",
       "comment": "Learned low-rank maps from features to module responses showed higher subspace overlap for maps sharing a destination layer than for different destinations. Overlap decayed as the distance between destination layers grew, supporting layer-specific channels in GPT-2 Small.",
       "tags": {},
-      "publisher": "arXiv"
-    },
-    {
-      "id": "c1338:arxiv-2606.02061",
-      "question": "c1338",
-      "url": "https://arxiv.org/abs/2606.02061",
-      "title": "Ablating Archetypes: The Stability of Archetypal SAEs is an Artifact of Initialization and Metric Design",
-      "published_on": "2026-06-01",
-      "comment": "No. With random initialization, archetypal SAEs converge across seeds at about half the rate of classical TopK SAEs. Classical SAEs given the same k-means initialization match the stability of archetypal SAEs with the hull projection disabled, and both beat full archetypal SAEs. Conflicts with: Fel et al. (2025) attributed improved end-of-training dictionary stability to the archetypal convex-hull constraint.",
-      "tags": {
-        "answer_type": [
-          "dispute"
-        ],
-        "central": [
-          "yes"
-        ]
-      },
       "publisher": "arXiv"
     },
     {
@@ -43693,8 +43705,12 @@
       "url": "https://arxiv.org/abs/2607.12166",
       "title": "From Geometric Recovery to Causal Validation: A Reproducible Audit of Sparse Autoencoder Features, from Superposition Geometry to Causal Inertness",
       "published_on": "2026-07-13",
-      "comment": "Reproduced with 3 seeds: superposition appears at lower sparsity with more overcompleteness (4× and 8× similar). Under-training at high sparsity mimicked it. At 8× and 0.99 sparsity, features were substantially represented in a diffuse-sharing regime of uncertain status.",
-      "tags": {},
+      "comment": "Reproduced with 3 seeds: superposition appears at lower sparsity with more overcompleteness (4× and 8× similar). Under-training at high sparsity mimicked it. At 8× and 0.99 sparsity, features were substantially represented in a diffuse-sharing regime of uncertain status. Repeats: Elhage et al. (2022).",
+      "tags": {
+        "answer_type": [
+          "replication"
+        ]
+      },
       "publisher": "arXiv"
     },
     {
@@ -43703,8 +43719,12 @@
       "url": "https://arxiv.org/abs/2607.12166",
       "title": "From Geometric Recovery to Causal Validation: A Reproducible Audit of Sparse Autoencoder Features, from Superposition Geometry to Causal Inertness",
       "published_on": "2026-07-13",
-      "comment": "In one toy setting, TopK recovered all 22 features at L0≈4 versus 0.77 for L1. Refinement raised L1 magnitudes 22.5% but left TopK's mean magnitudes unchanged, consistent with shrinkage.",
-      "tags": {},
+      "comment": "In one toy setting, TopK recovered all 22 features at L0≈4 versus 0.77 for L1. Refinement raised L1 magnitudes 22.5% but left TopK's mean magnitudes unchanged, consistent with shrinkage. Repeats: Gao et al. (2024).",
+      "tags": {
+        "answer_type": [
+          "replication"
+        ]
+      },
       "publisher": "arXiv"
     },
     {
@@ -46047,8 +46067,12 @@
       "url": "https://arxiv.org/abs/2609.15533",
       "title": "The Misery of Mechanistic Interpretability: A Formal Perspective",
       "published_on": "2026-09-14",
-      "comment": "Yes. Single-word synonym substitutions and LLM paraphrases lower the worst-layer top-20 feature overlap, with attack-found upper bounds on the Jaccard overlap across the tested models and both SAEs and transcoders. This confirms earlier reports of SAE fragility.",
-      "tags": {},
+      "comment": "Yes. Single-word synonym substitutions and LLM paraphrases lower the worst-layer top-20 feature overlap, with attack-found upper bounds on the Jaccard overlap across the tested models and both SAEs and transcoders. This confirms earlier reports of SAE fragility. Repeats: Li et al. (2026).",
+      "tags": {
+        "answer_type": [
+          "replication"
+        ]
+      },
       "publisher": "arXiv"
     },
     {

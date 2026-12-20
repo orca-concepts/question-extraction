@@ -17,7 +17,7 @@
       "question": "Do large language models of different scales violate the classical CHSH bound in semantic Bell tests on ambiguous words, and how does the violation vary with model, sampling parameters and word order?",
       "answer": "All models exceeded the classical bound at some settings (35.6% of grid points overall). The interquartile range of |S| varied about sixfold across models, unpredicted by scale or architecture; no single sampling parameter drove it consistently, and word order modulated interpretations without directional bias.",
       "central": true,
-      "answer_type": "replication",
+      "answer_type": "direct",
       "scope": [
         "32 LLMs spanning four orders of magnitude in parameters",
         "five ambiguous word pairs",
@@ -97,6 +97,11 @@
     {
       "question": "Does genuine contextuality in language-model interpretation imply that context-independent guardrails alone cannot defend against prompt injection?",
       "status": "faithful"
+    },
+    {
+      "question": "Do large language models of different scales violate the classical CHSH bound in semantic Bell tests on ambiguous words, and how does the violation vary with model, sampling parameters and word order?",
+      "status": "corrected",
+      "reason": "answer_type relabeled from replication to direct by link-named (no earlier study named)."
     }
   ]
 }

@@ -62177,7 +62177,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -68373,7 +68373,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {

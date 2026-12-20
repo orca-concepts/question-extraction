@@ -65,7 +65,8 @@
         "Can circuit findings be steered to control model behaviour?"
       ],
       "confidence": "medium",
-      "review_status": "proposed"
+      "review_status": "proposed",
+      "replicates": "Lindsey et al. (2025)"
     }
   ],
   "stated_open_questions": [
