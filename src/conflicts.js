@@ -1,4 +1,5 @@
-import { readConfig, readGraph, readPapers, readNotes, readConflictsDone, runPaths } from './runs.js';
+import { createHash } from 'node:crypto';
+import { readConfig, readGraph, readPapers, readNotes, readConflictsDone, readCompareTags, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
 import { createRunModel, BudgetReachedError } from './usage.js';
@@ -11,8 +12,43 @@ import { contentWords } from './match.js';
 import { QxError } from './errors.js';
 
 const BATCH = 8; // pairs per conflict-finding call
-const TOP_PER_QUESTION = 5; // at most five candidates per closed question
-const MIN_JACCARD = 0.25; // minimum question-text overlap for a candidate pair
+const TAG_BATCH = 20; // closed questions per comparison-tagging call
+const TOP_PER_QUESTION = 8; // at most eight candidates per closed question
+const MIN_JACCARD = 0.25; // minimum question+answer word overlap for the word route
+
+// A short, stable hash of a question's text, so cached comparison tags are reused
+// only while the question is unchanged (SPEC.md "Conflicts across branches").
+function hashQuestion(q) {
+  return createHash('sha1').update(String(q || '')).digest('hex').slice(0, 16);
+}
+
+// Normalize a tagged object for matching: lowercase, trim, collapse whitespace,
+// and strip a trailing plural "s" from each word longer than three letters (so
+// "transcoders" and "transcoder" match, and "mlp" is left alone).
+export function normalizeObject(s) {
+  return String(s || '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ')
+    .split(' ')
+    .filter(Boolean)
+    .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w))
+    .join(' ');
+}
+
+// The content words of a closed question's question and answer texts together
+// (the word route; SPEC.md "Conflicts across branches > Candidates").
+function contentTextWords(node) {
+  const text = `${node.question} ${(node.answers || []).map((a) => a.answer).join(' ')}`;
+  return contentWords(text);
+}
+
+// The number of shared members of two sets.
+function sharedCount(a, b) {
+  let n = 0;
+  for (const x of a) if (b.has(x)) n += 1;
+  return n;
+}
 
 const monthOf = (published) => {
   const m = /^(\d{4})-(\d{2})/.exec(String(published || ''));
@@ -54,20 +90,28 @@ function earliestAnswer(node, paperInfo) {
 }
 
 // The candidate conflict pairs (SPEC.md "Conflicts across branches > Candidates"):
-// for each active closed question with an answer, the active closed questions under
-// a different parent goal and from a different paper that share the most content
-// words with it (Jaccard >= 0.25, top five per question). Pairs are unordered and
-// deduped. Returns [{ key, aId, bId }].
-export function computeConflictPairs(graph) {
+// candidates come by two routes — a tag route (share >= 1 object and >= 1
+// criterion, or >= 2 objects) and a word route (Jaccard >= 0.25 on the content
+// words of question + answer text). Either way the two must sit under a different
+// parent goal and come from a different paper; each pair is scored (2 x shared
+// objects + shared criteria + word Jaccard) and each question keeps its top eight.
+// Pairs are unordered and deduped. `tagsById` maps a node id to
+// { objects: Set, criteria: Set } (empty when a question has no tags yet).
+// Returns [{ key, aId, bId }].
+export function computeConflictPairs(graph, tagsById = new Map()) {
   const closed = graph.nodes.filter(
     (n) => n.status === 'active' && n.kind === 'closed' && (n.answers || []).length > 0
   );
+  const asSet = (x) => (x instanceof Set ? x : new Set(x || []));
   const info = new Map();
   for (const n of closed) {
+    const t = tagsById.get(n.id) || {};
     info.set(n.id, {
-      words: contentWords(n.question),
+      words: contentTextWords(n),
       papers: new Set((n.answers || []).map((a) => a.paper_id)),
-      parents: new Set(n.parent_ids)
+      parents: new Set(n.parent_ids),
+      objects: asSet(t.objects),
+      criteria: asSet(t.criteria)
     });
   }
   const pairKeys = new Set();
@@ -82,11 +126,16 @@ export function computeConflictPairs(graph) {
       if ([...ai.parents].some((p) => bi.parents.has(p))) continue;
       // Different paper: their answer papers are disjoint.
       if ([...ai.papers].some((p) => bi.papers.has(p))) continue;
+      const sharedObjects = sharedCount(ai.objects, bi.objects);
+      const sharedCriteria = sharedCount(ai.criteria, bi.criteria);
       const j = jaccard(ai.words, bi.words);
-      if (j < MIN_JACCARD) continue;
-      scored.push({ b, j });
+      const tagRoute = (sharedObjects >= 1 && sharedCriteria >= 1) || sharedObjects >= 2;
+      const wordRoute = j >= MIN_JACCARD;
+      if (!tagRoute && !wordRoute) continue;
+      const score = 2 * sharedObjects + sharedCriteria + j;
+      scored.push({ b, score });
     }
-    scored.sort((x, y) => y.j - x.j || x.b.id.localeCompare(y.b.id));
+    scored.sort((x, y) => y.score - x.score || x.b.id.localeCompare(y.b.id));
     for (const { b } of scored.slice(0, TOP_PER_QUESTION)) {
       const key = [a.id, b.id].sort().join('|');
       if (pairKeys.has(key)) continue;
@@ -95,6 +144,79 @@ export function computeConflictPairs(graph) {
     }
   }
   return pairs;
+}
+
+// Tag every active closed question that is not already tagged (or whose question
+// text has changed) with what it compares, caching the result in compare_tags.json
+// (SPEC.md "Conflicts across branches > Candidates"; Q2b). One `verify`-model call
+// per batch of 20 questions. Returns the tagsById map for computeConflictPairs.
+// Throws BudgetReachedError up to the caller.
+export async function ensureTags({ graph, config, dir, env, fetchImpl, callModelImpl, now, logger }) {
+  const { compareTags: tagsPath, usage: usagePath } = runPaths(dir);
+  const cache = readCompareTags(dir);
+  const closed = graph.nodes.filter(
+    (n) => n.status === 'active' && n.kind === 'closed' && (n.answers || []).length > 0
+  );
+  const need = closed.filter((n) => {
+    const c = cache[n.id];
+    return !c || c.hash !== hashQuestion(n.question);
+  });
+
+  if (need.length) {
+    const tagProvider = getRunProviderConfig(env, config.models.verify || config.models.place);
+    const { text: template } = loadPromptByName('compare-tags');
+    for (let i = 0; i < need.length; i += TAG_BATCH) {
+      const batch = need.slice(i, i + TAG_BATCH);
+      const refOf = new Map();
+      const questionsText = batch
+        .map((n, idx) => {
+          const ref = `Q${idx}`;
+          refOf.set(ref, n);
+          return `ref: ${ref}\nquestion: ${n.question}`;
+        })
+        .join('\n\n');
+      const prompt = fillPlaceholders(template, { QUESTIONS: questionsText });
+      const runModel = createRunModel({
+        usagePath,
+        prices: config.prices_usd_per_mtok,
+        step: 'conflicts',
+        id: `tags-${i / TAG_BATCH}`,
+        maxCostUsd: config.budgets.max_cost_usd,
+        now,
+        callModelImpl
+      });
+      const result = await runWithRetry({
+        config: tagProvider,
+        basePrompt: prompt,
+        mergeFields: (parsed) => parsed,
+        validate: (record) => validateNamed(record, 'compare-tags'),
+        fetchImpl,
+        callModelImpl: runModel
+      });
+      if (!result.ok) {
+        logger.error(`Comparison tagging batch at ${i} failed after retry: ${result.errors.join('; ')}`);
+        continue; // leave these untagged; the word route still applies, and a rerun retries
+      }
+      const byRef = new Map((result.record.tags || []).map((t) => [t.ref, t]));
+      for (const [ref, n] of refOf) {
+        const t = byRef.get(ref);
+        if (!t) continue;
+        cache[n.id] = {
+          hash: hashQuestion(n.question),
+          objects: [...new Set((t.objects || []).map(normalizeObject).filter(Boolean))],
+          criteria: [...new Set(t.criteria || [])]
+        };
+      }
+      writeJsonAtomic(tagsPath, cache);
+    }
+  }
+
+  const tagsById = new Map();
+  for (const n of closed) {
+    const c = cache[n.id];
+    if (c) tagsById.set(n.id, { objects: new Set(c.objects || []), criteria: new Set(c.criteria || []) });
+  }
+  return tagsById;
 }
 
 // The id chain from a node's first parent up to its root (goals only), excluding
@@ -150,13 +272,23 @@ export function conflictGoal(graph, aId, bId, paperInfo) {
   return lca || null;
 }
 
-// A rough cost estimate for the conflict-finding calls (the `--dry-run` figure);
+// A rough cost estimate for the conflict-checking calls (the `--dry-run` figure);
 // self-review adds more. Returns 0 when the place model has no price.
 function estimateCost(pairCount, price) {
   if (!price || pairCount === 0) return 0;
   const batches = Math.ceil(pairCount / BATCH);
   const inputTokens = batches * 600 + pairCount * 200;
   const outputTokens = pairCount * 150;
+  return (inputTokens / 1e6) * price.input + (outputTokens / 1e6) * price.output;
+}
+
+// A rough cost estimate for the comparison-tagging calls (the `--dry-run` figure
+// when some questions still need tags). Returns 0 when the verify model has no price.
+function estimateTagCost(needCount, price) {
+  if (!price || needCount === 0) return 0;
+  const batches = Math.ceil(needCount / TAG_BATCH);
+  const inputTokens = batches * 400 + needCount * 60;
+  const outputTokens = needCount * 40;
   return (inputTokens / 1e6) * price.input + (outputTokens / 1e6) * price.output;
 }
 
@@ -173,11 +305,13 @@ function formatPair(ref, a, b, paperInfo) {
   ].join('\n');
 }
 
-// qx conflicts: find pairs of closed questions under different goals whose answers
-// conflict on the same comparison, link them, and propose an unresolved-dispute
-// gap for each (SPEC.md "Conflicts across branches"). Resumable via
-// conflicts_done.json; respects the cost budget. `--dry-run` prints the pair count
-// and an estimated cost and makes no model call.
+// qx conflicts: tag what each closed question compares, find pairs of closed
+// questions under different goals whose answers conflict on the same comparison,
+// link them, and propose an unresolved-dispute gap for each (SPEC.md "Conflicts
+// across branches"). Comparison tags are cached in compare_tags.json; resumable via
+// conflicts_done.json; respects the cost budget. `--dry-run` prints the number of
+// questions still needing tags (and the tagging cost), or — once all are tagged —
+// the candidate pair count and the checking cost, and makes no model call.
 export async function conflictsRun({
   dir,
   env = process.env,
@@ -196,20 +330,45 @@ export async function conflictsRun({
   for (const p of papersState.papers) paperInfo.set(p.id, { title: p.title, published: p.published });
   for (const p of graph.papers) if (!paperInfo.has(p.id)) paperInfo.set(p.id, { title: p.title, published: p.published });
 
-  const allPairs = computeConflictPairs(graph);
-
-  // The dry run needs no provider (no API key): report the pair count and a rough
-  // cost from the place model's price, and make no call.
+  // The dry run needs no provider (no API key). If any closed question still needs
+  // comparison tags, report that count and an estimated tagging cost; once every
+  // question is tagged, report the candidate pair count and an estimated checking
+  // cost. No model call either way (SPEC.md "Conflicts across branches").
   if (dryRun) {
+    const cache = readCompareTags(dir);
+    const closed = graph.nodes.filter(
+      (n) => n.status === 'active' && n.kind === 'closed' && (n.answers || []).length > 0
+    );
+    const need = closed.filter((n) => {
+      const c = cache[n.id];
+      return !c || c.hash !== hashQuestion(n.question);
+    });
+    if (need.length) {
+      const price = (config.prices_usd_per_mtok || {})[config.models.verify || config.models.place] || null;
+      const est = estimateTagCost(need.length, price);
+      logger.log(`Conflicts (dry run): ${need.length} of ${closed.length} closed question(s) still need comparison tags.`);
+      logger.log(
+        `Estimated tagging cost (verify model, ${Math.ceil(need.length / TAG_BATCH)} batch(es)): $${est.toFixed(4)}` +
+          (price ? '' : ' — no price for the verify model, so the cost is unknown') + '.'
+      );
+      logger.log('Run "qx conflicts" to tag them, then rerun --dry-run for the pair count. No model call was made.');
+      return { dryRun: true, need_tags: need.length, closed: closed.length, estimated_tag_cost_usd: est };
+    }
+    const tagsById = new Map();
+    for (const n of closed) {
+      const c = cache[n.id];
+      if (c) tagsById.set(n.id, { objects: new Set(c.objects || []), criteria: new Set(c.criteria || []) });
+    }
+    const allPairs = computeConflictPairs(graph, tagsById);
     const price = (config.prices_usd_per_mtok || {})[config.models.place] || null;
     const est = estimateCost(allPairs.length, price);
-    logger.log(`Conflicts (dry run): ${allPairs.length} candidate pair(s) across branches.`);
+    logger.log(`Conflicts (dry run): every closed question is tagged; ${allPairs.length} candidate pair(s) across branches.`);
     logger.log(
-      `Estimated conflict-finding cost (place model, ${Math.ceil(allPairs.length / BATCH)} batch(es)): $${est.toFixed(4)}` +
+      `Estimated checking cost (place model, ${Math.ceil(allPairs.length / BATCH)} batch(es)): $${est.toFixed(4)}` +
         (price ? '' : ' — no price for the place model, so the cost is unknown') + '.'
     );
     logger.log('Self-review adds further cost. No model call was made.');
-    return { dryRun: true, pairs: allPairs.length, estimated_cost_usd: est };
+    return { dryRun: true, need_tags: 0, pairs: allPairs.length, estimated_cost_usd: est };
   }
 
   const { graph: graphPath, notes: notesPath, conflictsDone: conflictsDonePath, usage: usagePath } = runPaths(dir);
@@ -217,7 +376,6 @@ export async function conflictsRun({
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   const notes = readNotes(dir);
   const done = new Set(readConflictsDone(dir));
-  const pairs = allPairs.filter((p) => !done.has(p.key));
   const { text: template } = loadPromptByName('conflicts');
 
   let examined = 0;
@@ -237,7 +395,13 @@ export async function conflictsRun({
     rejected += 1;
   };
 
+  let pairs = [];
   try {
+    // Tag every closed question (reusing the cache), then compute candidate pairs
+    // by the tag and word routes, skipping pairs already processed.
+    const tagsById = await ensureTags({ graph, config, dir, env, fetchImpl, callModelImpl, now, logger });
+    pairs = computeConflictPairs(graph, tagsById).filter((p) => !done.has(p.key));
+
     for (let i = 0; i < pairs.length; i += BATCH) {
       const batch = pairs.slice(i, i + BATCH);
       const refOf = new Map();

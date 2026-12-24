@@ -4,8 +4,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { gapsRun } from '../src/gaps.js';
-import { conflictsRun, computeConflictPairs, conflictGoal } from '../src/conflicts.js';
-import { readGraph, readGapsDone, readConflictsDone, runPaths } from '../src/runs.js';
+import { conflictsRun, computeConflictPairs, conflictGoal, ensureTags, normalizeObject } from '../src/conflicts.js';
+import { readConfig, readGraph, readGapsDone, readConflictsDone, readCompareTags, runPaths } from '../src/runs.js';
 import { writeJsonAtomic } from '../src/atomic.js';
 import { addClosed, addGap, addOpen, childrenOf, getNode } from '../src/graph.js';
 import { makeRun } from './fixtures/run-fixtures.js';
@@ -151,6 +151,15 @@ function conflictsModel({ verdict, reviews = {} } = {}) {
   const fn = async (config, prompt) => {
     prompts.push(prompt);
     const usage = { inputTokens: 10, outputTokens: 5 };
+    if (prompt.includes('# Tag what each closed question compares')) {
+      const refs = [...prompt.matchAll(/ref:\s*(Q\d+)/g)].map((m) => m[1]);
+      return {
+        text: JSON.stringify({
+          tags: refs.map((ref) => ({ ref, objects: ['transcoder', 'sparse autoencoder'], criteria: ['interpretability or monosemanticity'] }))
+        }),
+        usage
+      };
+    }
     if (prompt.includes('# Find conflicts')) {
       return { text: JSON.stringify({ verdicts: verdict ? [verdict] : [] }), usage };
     }
@@ -300,6 +309,127 @@ test('Q2: conflicts_done skips already-processed pairs on a rerun', async () => 
     const second = await conflictsRun({ dir, env: ENV, callModelImpl: m2, now: at, logger: silent });
     assert.equal(second.examined, 0, 'no pair is re-examined');
     assert.ok(!m2.prompts.some((p) => p.includes('# Find conflicts')), 'no conflict-finding call on the rerun');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+// --- Q2b: candidate tagging (the c45/c1908 fix) -----------------------------
+
+// Two closed questions, under different goals and from different papers, phrased
+// so differently that their content words barely overlap (the word route misses
+// them), as c45 and c1908 did in the real run.
+const C45_Q = 'Are transcoder latents on MLP layers more interpretable than sparse autoencoder latents?';
+const C1908_Q = 'How do top-k sparsified neurons compare on reconstruction fidelity and bigram detection?';
+function buildTagPair(g) {
+  const cA = addClosed(g, { question: C45_Q, parentIds: ['o2'], answers: [ans('p1', 'transcoders win')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+  const cB = addClosed(g, { question: C1908_Q, parentIds: ['o3'], answers: [ans('p2', 'neurons match transcoders')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+  return { cA, cB };
+}
+
+test('Q2b: normalizeObject lowercases, trims, collapses whitespace and strips plurals of words over three letters', () => {
+  assert.equal(normalizeObject('Transcoders'), 'transcoder');
+  assert.equal(normalizeObject('MLP neurons'), 'mlp neuron'); // "mlp" (3 letters) is left alone
+  assert.equal(normalizeObject('  sparse   autoencoders '), 'sparse autoencoder');
+});
+
+test('Q2b: the tag route makes a differently-worded pair a candidate that the word route misses', () => {
+  const { base, dir } = temp();
+  try {
+    let ids;
+    makeRun(dir, { build: (g) => { ids = buildTagPair(g); } });
+    const graph = readGraph(dir);
+    // The word route alone finds nothing (the questions share no content words).
+    assert.equal(computeConflictPairs(graph).length, 0);
+    // Tags: they share the object "transcoder" and the criterion
+    // "interpretability or monosemanticity".
+    const tags = new Map([
+      [ids.cA, { objects: new Set(['transcoder', 'sparse autoencoder']), criteria: new Set(['interpretability or monosemanticity']) }],
+      [ids.cB, { objects: new Set(['mlp neuron', 'transcoder']), criteria: new Set(['interpretability or monosemanticity', 'reconstruction or fidelity']) }]
+    ]);
+    const pairs = computeConflictPairs(graph, tags);
+    assert.equal(pairs.length, 1);
+    assert.equal(pairs[0].key, [ids.cA, ids.cB].sort().join('|'));
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('Q2b: sharing only one object and no criterion is not a candidate', () => {
+  const { base, dir } = temp();
+  try {
+    let ids;
+    makeRun(dir, { build: (g) => { ids = buildTagPair(g); } });
+    const graph = readGraph(dir);
+    const tags = new Map([
+      [ids.cA, { objects: new Set(['transcoder']), criteria: new Set(['sparsity']) }],
+      [ids.cB, { objects: new Set(['transcoder']), criteria: new Set(['reconstruction or fidelity']) }]
+    ]);
+    assert.equal(computeConflictPairs(graph, tags).length, 0, 'one shared object and no shared criterion does not qualify');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('Q2b: tagging normalizes objects so "transcoders" and "transcoder" merge into a candidate, and caches the result', async () => {
+  const { base, dir } = temp();
+  try {
+    let ids;
+    makeRun(dir, { build: (g) => { ids = buildTagPair(g); } });
+    const graph = readGraph(dir);
+    const config = readConfig(dir);
+    // The model tags cA with the plural and cB with the singular, plus a shared
+    // criterion; normalization should merge the objects.
+    let calls = 0;
+    const model = async (c, prompt) => {
+      calls += 1;
+      const refs = [...prompt.matchAll(/ref:\s*(Q\d+)/g)].map((m) => m[1]);
+      return {
+        text: JSON.stringify({
+          tags: refs.map((ref) => ({
+            ref,
+            objects: [ref === 'Q0' ? 'transcoders' : 'transcoder'],
+            criteria: ['interpretability or monosemanticity']
+          }))
+        }),
+        usage: { inputTokens: 10, outputTokens: 5 }
+      };
+    };
+    const tagsById = await ensureTags({ graph, config, dir, env: ENV, callModelImpl: model, now: at, logger: silent });
+    assert.equal(calls, 1, 'one tagging call for the single batch');
+    assert.ok(tagsById.get(ids.cA).objects.has('transcoder'));
+    assert.ok(tagsById.get(ids.cB).objects.has('transcoder'), 'the plural was normalized to the singular');
+    const pairs = computeConflictPairs(graph, tagsById);
+    assert.equal(pairs.length, 1, 'the normalized shared object plus a shared criterion makes a candidate');
+    // The tags are cached on disk.
+    const cache = readCompareTags(dir);
+    assert.ok(cache[ids.cA] && cache[ids.cB], 'compare_tags.json records both questions');
+    assert.ok(cache[ids.cA].hash, 'each cached entry carries a question-text hash');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('Q2b: cached comparison tags are reused without another model call', async () => {
+  const { base, dir } = temp();
+  try {
+    let ids;
+    makeRun(dir, { build: (g) => { ids = buildTagPair(g); } });
+    const graph = readGraph(dir);
+    const config = readConfig(dir);
+    let calls = 0;
+    const model = async (c, prompt) => {
+      calls += 1;
+      const refs = [...prompt.matchAll(/ref:\s*(Q\d+)/g)].map((m) => m[1]);
+      return { text: JSON.stringify({ tags: refs.map((ref) => ({ ref, objects: ['transcoder'], criteria: ['interpretability or monosemanticity'] })) }), usage: { inputTokens: 10, outputTokens: 5 } };
+    };
+    await ensureTags({ graph, config, dir, env: ENV, callModelImpl: model, now: at, logger: silent });
+    assert.equal(calls, 1);
+    // A second pass with the same questions reuses the cache; a model that throws
+    // if invoked proves no call is made.
+    const throwing = async () => { throw new Error('ensureTags should not call the model when the cache is complete'); };
+    const t2 = await ensureTags({ graph, config, dir, env: ENV, callModelImpl: throwing, now: at, logger: silent });
+    assert.ok(t2.has(ids.cA) && t2.has(ids.cB), 'the cache still yields both questions\' tags');
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

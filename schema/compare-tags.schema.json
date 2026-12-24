@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/compare-tags.schema.json",
+  "title": "Comparison tags for a batch of closed questions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tags"],
+  "properties": {
+    "tags": {
+      "type": "array",
+      "description": "One entry per closed question shown, identified by its ref.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "objects", "criteria"],
+        "properties": {
+          "ref": { "type": "string", "description": "The question's ref, as shown in the prompt." },
+          "objects": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": { "type": "string", "minLength": 1 },
+            "description": "The methods or objects the question compares, as lowercase singular full names with abbreviations expanded."
+          },
+          "criteria": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "enum": [
+                "interpretability or monosemanticity",
+                "reconstruction or fidelity",
+                "faithfulness to model computation",
+                "sparsity",
+                "downstream use (probing, steering, detection)",
+                "causal effect",
+                "feature splitting, absorption or composition",
+                "stability across seeds, layers or models",
+                "scaling and compute cost",
+                "generalization across settings or modalities",
+                "theory or optimization behavior",
+                "other"
+              ]
+            },
+            "description": "The criteria the objects are judged on, from the fixed list."
+          }
+        }
+      }
+    }
+  }
+}

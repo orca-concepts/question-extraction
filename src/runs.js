@@ -27,6 +27,7 @@ export function runPaths(dir) {
     linkNamedDone: join(dir, 'link_named_done.json'),
     gapsDone: join(dir, 'gaps_done.json'),
     conflictsDone: join(dir, 'conflicts_done.json'),
+    compareTags: join(dir, 'compare_tags.json'),
     reportMd: join(dir, 'report.md'),
     reportJson: join(dir, 'report.json'),
     usage: join(dir, 'usage.jsonl'),
@@ -120,6 +121,16 @@ export function readConflictsDone(dir) {
   if (!existsSync(conflictsDone)) return [];
   const parsed = readJson(conflictsDone);
   return Array.isArray(parsed) ? parsed : parsed.done || [];
+}
+
+// Read compare_tags.json (node id -> { hash, objects, criteria }: the comparison
+// tags "qx conflicts" gave each closed question, cached so reruns reuse them; Q2b),
+// returning the object ({} when absent).
+export function readCompareTags(dir) {
+  const { compareTags } = runPaths(dir);
+  if (!existsSync(compareTags)) return {};
+  const parsed = readJson(compareTags);
+  return parsed && typeof parsed === 'object' ? parsed : {};
 }
 
 // Read the stage 1 record for a paper id, or null if it is not extracted yet.
