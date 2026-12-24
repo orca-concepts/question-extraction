@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.9
+prompt_version: 0.10
 stage: review
 framework: Closed Question Extraction Framework
 ---
@@ -30,7 +30,14 @@ its `proposal kind`:
 - a **conflict** — a claim that two closed questions, under different goals and
   from different papers, have answers that **conflict on the same comparison**;
   shown as the two questions, their answers, papers and dates, and the proposed
-  one-sentence conflict statement.
+  one-sentence statement;
+- a **qualifies** — a claim that a result from the **later** paper **changes how
+  the earlier result should be read** (it explains, narrows or undercuts it) without
+  testing the same comparison; shown as the two questions, their answers, papers and
+  dates, and the statement;
+- a **scope_gap** — a claim that the two answers **differ between settings** (data,
+  model family, measure) and **no study in the pair** tests what changes between
+  them; shown the same way.
 
 Judge each proposal against the tests that apply to its kind, and accept or reject
 it with a one-sentence reason.
@@ -54,14 +61,20 @@ Apply each test that applies to the proposal's kind, and mark it pass or fail:
   is shown** (restructure proposals, and generated gaps), judge Fit directly from
   the parent and its children shown in the context. **Never reject a proposal only
   because the `relation` field is absent** — judge the fit itself.
-- **Grounding** (generated gaps, matches, conflicts) — the gap names its type and the
-  nodes or papers it rests on, and those nodes or papers actually show what the gap
-  claims. Reject a generated gap whose grounds do not support it. For a **match**, the
-  candidate's **answer must actually address what the raised question asked**;
-  reject a match whose answer does not bear on the raised question. For a
-  **conflict**, the two answers must **really conflict on the same comparison**;
-  reject a conflict where the questions test different things or the answers do not
-  actually disagree.
+- **Grounding** (generated gaps, matches, conflicts, qualifies, scope_gap) — the gap
+  names its type and the nodes or papers it rests on, and those nodes or papers
+  actually show what the gap claims. Reject a generated gap whose grounds do not
+  support it. For a **match**, the candidate's **answer must actually address what
+  the raised question asked**; reject a match whose answer does not bear on the
+  raised question. For a **conflict**, the two answers must **really conflict on the
+  same comparison**; reject a conflict where the questions test different things or
+  the answers do not actually disagree. For a **qualifies**, the **later** paper's
+  result must really **bear on the earlier** one (explaining, narrowing or
+  undercutting it) and must be the later-dated of the two; reject it when the later
+  result does not actually change how the earlier should be read. For a
+  **scope_gap**, the two answers must really **differ between settings** and no
+  study in the pair may already test what changes between them; reject it when a
+  study already bridges the settings or the answers do not differ.
 - **Gap gain** (goals, intermediates, merges, merge_closed, moves) — the change
   makes at least one gap visible that was **not** visible before. For an
   intermediate: grouping the named children exposes something the full list hid.

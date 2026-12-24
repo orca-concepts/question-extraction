@@ -23,19 +23,19 @@ function buildProposalBlock(graph, p, shape, notes = {}) {
   // questions to later answers"). Show the raised question, the paper that raised
   // it and its date, and the candidate answer, so the reviewer can judge fit and
   // grounding.
-  // A conflict proposal claims that two closed questions, under different goals and
-  // from different papers, have answers that conflict on the same comparison
-  // (SPEC.md "Conflicts across branches"). Show both questions, their answers,
-  // papers and dates, and the statement, so the reviewer can judge grounding (the
-  // answers really conflict) and scope (the difference is not explained by scope).
-  if (p.kind === 'conflict') {
+  // A relation proposal (conflict, qualifies or scope_gap) claims that two closed
+  // questions, under different goals and from different papers, have answers that
+  // relate (SPEC.md "Relations across branches"). Show both questions, their
+  // answers, papers and dates, and the statement, so the reviewer can judge
+  // grounding (the answers really relate as claimed) and, for a conflict, scope.
+  if (p.kind === 'conflict' || p.kind === 'qualifies' || p.kind === 'scope_gap') {
     const c = p.conflict || {};
     const a = c.a || {};
     const b = c.b || {};
     return [
       `ref: ${p.ref}`,
-      'proposal kind: conflict',
-      `conflict statement: ${c.statement || p.question || ''}`,
+      `proposal kind: ${p.kind}`,
+      `relation statement: ${c.statement || p.question || ''}`,
       'question A:',
       `  - (${a.id}) ${a.question}`,
       `    answer: ${a.answer} [${a.paper || '?'}, ${a.date || 'date unknown'}]`,

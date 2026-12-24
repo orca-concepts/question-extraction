@@ -67,7 +67,9 @@ export const TAG_GROUPS = [
       { key: 'missing_comparison', label: 'Missing comparison' },
       { key: 'unresolved_dispute', label: 'Unresolved dispute' },
       { key: 'unmet_dependency', label: 'Unmet dependency' },
-      { key: 'shared_assumption', label: 'Shared untested assumption' }
+      { key: 'shared_assumption', label: 'Shared untested assumption' },
+      { key: 'qualified_result', label: 'Qualified result' },
+      { key: 'untested_bridge', label: 'Untested bridge' }
     ]
   },
   {
@@ -240,25 +242,62 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
   const seenAnswerIds = new Set();
   for (const node of active) {
     if (node.kind !== 'closed') continue;
-    // Conflicts across branches (SPEC v0.12 "Conflicts across branches > Apply"):
-    // a closed question linked to a conflicting question elsewhere in the graph
-    // gets that paper's title appended to each of its answers, unless that paper
-    // already answers this same question.
-    const conflictNotes = [];
-    if (Array.isArray(node.conflicts_with) && node.conflicts_with.length) {
+    // Relations across branches (SPEC v0.12 "Relations across branches > Apply"):
+    // a closed question linked to a related question elsewhere in the graph gets a
+    // note appended to its answers. For a conflict, both answers name the other
+    // paper ("Conflicts with: … (elsewhere in the graph)."). For a qualification,
+    // only the earlier answer names the later paper ("Later work bearing on this:
+    // …."). Either way a paper already answering this same question is skipped. A
+    // scope gap adds no export note.
+    const relationNotes = [];
+    if (Array.isArray(node.relations) && node.relations.length) {
       const thisPapers = new Set((node.answers || []).map((a) => a.paper_id));
-      const seenTitles = new Set();
-      for (const cw of node.conflicts_with) {
-        const other = activeById.get(cw.id);
-        if (!other) continue;
-        for (const oa of other.answers || []) {
-          if (thisPapers.has(oa.paper_id)) continue; // already on the same question
-          const m = metaById.get(oa.paper_id) || {};
-          const title = plainTitle(m.title || '') || oa.paper_id;
-          if (seenTitles.has(title)) continue;
-          seenTitles.add(title);
-          conflictNotes.push(`Conflicts with: ${title} (elsewhere in the graph).`);
+      const publishedOf = (pid) => {
+        const m = metaById.get(pid) || {};
+        return m.published || m.published_on || '';
+      };
+      const earliestDateOf = (n) => {
+        let best = null;
+        for (const a of n.answers || []) {
+          const d = publishedOf(a.paper_id);
+          if (d && (!best || d < best)) best = d;
         }
+        return best;
+      };
+      // Distinct titles of another node's answer papers not already on this node.
+      const titlesOf = (n) => {
+        const out = [];
+        const seen = new Set();
+        for (const a of n.answers || []) {
+          if (thisPapers.has(a.paper_id)) continue; // already on the same question
+          const m = metaById.get(a.paper_id) || {};
+          const title = plainTitle(m.title || '') || a.paper_id;
+          if (seen.has(title)) continue;
+          seen.add(title);
+          out.push(title);
+        }
+        return out;
+      };
+      const seenNotes = new Set();
+      for (const rel of node.relations) {
+        const other = activeById.get(rel.id);
+        if (!other) continue;
+        if (rel.relation === 'conflict') {
+          for (const t of titlesOf(other)) {
+            const line = `Conflicts with: ${t} (elsewhere in the graph).`;
+            if (!seenNotes.has(line)) { seenNotes.add(line); relationNotes.push(line); }
+          }
+        } else if (rel.relation === 'qualifies') {
+          const myDate = earliestDateOf(node);
+          const otherDate = earliestDateOf(other);
+          if (myDate && otherDate && myDate < otherDate) {
+            for (const t of titlesOf(other)) {
+              const line = `Later work bearing on this: ${t}.`;
+              if (!seenNotes.has(line)) { seenNotes.add(line); relationNotes.push(line); }
+            }
+          }
+        }
+        // scope_gap: no export note.
       }
     }
     for (const answer of node.answers || []) {
@@ -305,8 +344,8 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
         labelStandsAlone = !named && !hasEarlierAnswer;
       }
 
-      // Append any cross-branch conflict notes (SPEC v0.12).
-      if (conflictNotes.length) comment = `${comment} ${conflictNotes.join(' ')}`.trim();
+      // Append any cross-branch relation notes (SPEC v0.12).
+      if (relationNotes.length) comment = `${comment} ${relationNotes.join(' ')}`.trim();
 
       // No answer-type tag on direct answers — the common case (SPEC.md). Whether
       // verification corrected the answer is run bookkeeping, not a reader tag, so

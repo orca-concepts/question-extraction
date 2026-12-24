@@ -52,7 +52,7 @@ Run mode (corpus in runs/<name>/):
   qx split <run>                 split over-full goals into intermediate questions
   qx source <run>                search for papers under thinly covered goals
   qx restructure <run>           group, merge and move to tidy the graph's shape
-  qx conflicts <run> [--dry-run] link conflicting answers across branches (--dry-run prints the pair count and an estimate)
+  qx conflicts <run> [--recheck] [--dry-run] link related answers across branches (--recheck re-examines done pairs; --dry-run prints counts and an estimate)
   qx gaps <run>                  generate gap questions and self-review them
   qx roots <run>                 propose candidate root questions for unplaced questions
   qx report <run>                write report.md and report.json
@@ -237,7 +237,7 @@ async function main(argv) {
   if (command === 'conflicts') {
     const name = positionals[0];
     if (!name) throw new QxError('conflicts needs a <run> name.');
-    await conflictsRun({ dir: runDirFor(name), dryRun: Boolean(flags['dry-run']) });
+    await conflictsRun({ dir: runDirFor(name), dryRun: Boolean(flags['dry-run']), recheck: Boolean(flags.recheck) });
     return 0;
   }
 

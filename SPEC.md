@@ -269,7 +269,7 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as 
 7. **Match raised questions to later answers.** For each open question a paper raised, find closed questions from later papers in the same goal that answer it and that placement did not already put beneath it, and move them there (see "Matching raised questions to later answers").
 8. **Split over-full goals.** For each open question with more than `fan_out_max` children, propose intermediate questions along the aspects in its goal note (see "Splitting over-full goals"), deepest and fullest first, repeating until no goal is over-full or no proposal passes. During placement this also runs after each periodic notes refresh.
 9. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Goals whose accumulated surprise has reached `surprise_threshold` are examined first, because their structure is most likely out of date. Closed questions from one paper that sit together are merged into one question when they serve one goal, or left where they are; they never get an intermediate question of their own (the breadth test). Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
-10. **Find conflicts across branches.** Find pairs of closed questions under different goals whose answers conflict on the same comparison, link them, and propose an unresolved-dispute gap for each (see "Conflicts across branches").
+10. **Find relations across branches.** Find pairs of closed questions under different goals whose answers conflict, where a later result changes how an earlier one should be read, or where results differ between settings that no study bridges; link them and propose a gap for each (see "Relations across branches").
 11. **Generate gaps.** For each open question with at least three closed questions beneath it (at any depth) from at least two papers, propose every gap question that passes self-review in that parent's context (see below). A run may cap them with `max_generated_gaps` per parent; with no cap set, every gap that passes is kept.
 12. **Expand gaps into studies.** Break each generated gap down into predicted studies with their plausible outcomes (see "Expanding gaps into studies").
 13. **Report.** Write the metrics, the unplaced questions (grouped, with candidate roots; see "Prediction and surprise"), the rejected proposals and their reasons, and a readable outline of the graph.
@@ -285,9 +285,11 @@ The framework allows the model to pose its own open questions, because the purpo
 | `missing_aspect` | A side of the goal that no child addresses, phrased as a possibility worth pursuing | The goal note's aspects and the parent's wording |
 | `untried_route` | A plausible route to an aspect that no child has tried | The alternatives already tried for that aspect |
 | `missing_comparison` | Alternatives for the same aspect that have never been compared directly | The alternative children |
-| `unresolved_dispute` | Answers that conflict and nothing explains the conflict | The two conflicting answers, which may sit in different branches (see "Conflicts across branches") |
+| `unresolved_dispute` | Answers that conflict and nothing explains the conflict | The two conflicting answers, which may sit in different branches (see "Relations across branches") |
 | `unmet_dependency` | A paper says one question must be answered before another, and the first is unanswered | The stated dependency |
 | `shared_assumption` | An assumption the children rely on that none of them tests | The children whose answers rely on it |
+| `qualified_result` | A later result changes how an earlier one should be read, and no study re-tests the earlier claim in light of it | The earlier and later answers |
+| `untested_bridge` | Results that differ between two settings, with no study testing what changes between them | The two answers |
 
 Generalization gaps ("does this hold for larger models?") belong only where a paper's own scope limits make the question consequential for the goal, not as a default.
 
@@ -373,17 +375,22 @@ Placement now checks a goal's raised questions before filing a new closed questi
 
 **Metric.** "Stated open questions later answered" counts raised questions with at least one closed question beneath them, and the report lists each with the raising paper, the answering papers and the time between them.
 
-## Conflicts across branches
+## Relations across branches
 
-A closed question sits under one goal, so two papers testing the same comparison from different directions can land in different branches with nothing joining them. The first full run showed this: a paper finding transcoder latents more interpretable than SAE latents sat under a goal about optimization targets, while a later paper finding that pruned MLP neurons match transcoders on monosemanticity sat under a goal about neurons versus learned units. The prediction check cannot see such conflicts, because it compares a goal's own children and does not read answers.
+A closed question sits under one goal, so two papers testing the same comparison from different directions can land in different branches with nothing joining them. The first full run showed this: a paper finding transcoder latents more interpretable than SAE latents sat under a goal about optimization targets, while a later paper finding that pruned MLP neurons match transcoders on monosemanticity sat under a goal about neurons versus learned units. The prediction check cannot see such relations, because it compares a goal's own children and does not read answers.
 
 **Candidates.** Word overlap misses papers that phrase one comparison differently, so candidates come by two routes. First, each active closed question is tagged once with what it compares: the methods or objects (full names, no abbreviations) and the criteria they are judged on, chosen from a fixed list with "other" allowed. Two closed questions are candidates when they share at least one object and at least one criterion, or at least two objects. Second, pairs whose question and answer texts share many content words are added. Either way the two must sit under different parent goals and come from different papers; each question keeps at most its eight strongest candidates, and each pair is considered once.
 
-**Proposal.** Calls over batches of pairs see each pair's questions, answers, papers and dates, and judge whether the two test the same or an overlapping comparison and, if so, whether the answers agree, conflict, or differ in a way their scopes (model family, scale, measure) explain. For each conflict not explained by scope, the call states the conflict in one sentence and proposes an `unresolved_dispute` gap: what would explain the disagreement.
+**Proposal.** Calls over batches of pairs see each pair's questions, answers, papers and dates, and give each pair one relation:
+- `conflict` — the answers disagree on the same comparison, and their scopes do not explain it;
+- `qualifies` — a result from a later paper changes how an earlier result should be read (it explains it, narrows it, or undercuts its premise) without testing the same comparison;
+- `scope_gap` — the answers differ between settings (for example synthetic versus real data, model families, or measures), and no study in the pair tests what changes between them;
+- `agree` or `unrelated` — nothing to record.
+For the first three, the call states the relation in one sentence and proposes one gap, one question in one sentence: for a conflict, what would explain the disagreement (`unresolved_dispute`); for a qualification, whether the earlier result still holds once the later finding is accounted for (`qualified_result`); for a scope gap, what changes between the settings (`untested_bridge`). It names where the gap belongs: the parent goal of either question, or their lowest common goal when that is not the root, whichever is the most specific goal the gap fits.
 
-**Checks.** Self-review judges each conflict (grounding: the answers really conflict on the same comparison; scope: the difference is not explained by the questions' scopes) and each proposed gap with the usual gap tests.
+**Checks.** Self-review judges each relation (grounding: the answers show it; for `qualifies`, the later paper really bears on the earlier result and is later; for `conflict`, the scopes do not explain the difference) and each gap with the usual gap tests, fit to the named goal included.
 
-**Apply.** An accepted conflict is recorded on both closed questions (`conflicts_with`: the other question and the one-sentence statement). Its accepted gap is placed under the lowest goal containing both questions or, when that goal is the root, under the earlier question's parent goal, with both questions as grounds. The export appends "Conflicts with: <the other paper's title> (elsewhere in the graph)." to each answer's comment, unless that paper's answer is already on the same question.
+**Apply.** An accepted relation is recorded on both closed questions (`relations`: the other question, the relation and the one-sentence statement), and its accepted gap is placed under the named goal, with both questions as grounds. The export appends "Conflicts with: <the other paper's title> (elsewhere in the graph)." to both answers for a conflict, and "Later work bearing on this: <later paper's title>." to the earlier answer for a qualification, unless that paper's answer is already on the same question.
 
 ## Splitting over-full goals
 

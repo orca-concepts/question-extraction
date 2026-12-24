@@ -261,25 +261,26 @@ export function removeAnswer(graph, nodeId, paperId, anchor) {
   );
 }
 
-// Record a conflict between two closed questions in different branches: each
-// gets a `conflicts_with` entry naming the other and the one-sentence statement
-// (SPEC.md "Conflicts across branches"). Idempotent per direction, so a rerun
-// does not duplicate the link.
-export function linkConflict(graph, idA, idB, statement, { step = 'conflicts', reason } = {}) {
+// Record a relation between two closed questions in different branches: each gets
+// a `relations` entry naming the other, the relation (`conflict`, `qualifies` or
+// `scope_gap`) and the one-sentence statement (SPEC.md "Relations across
+// branches"). Idempotent per direction and relation, so a rerun does not duplicate
+// the link.
+export function linkRelation(graph, idA, idB, relation, statement, { step = 'conflicts', reason } = {}) {
   const a = requireNode(graph, idA);
   const b = requireNode(graph, idB);
   if (a.kind !== 'closed' || b.kind !== 'closed') {
-    throw new QxError('linkConflict: both nodes must be closed questions.');
+    throw new QxError('linkRelation: both nodes must be closed questions.');
   }
   const addLink = (node, otherId) => {
-    node.conflicts_with = node.conflicts_with || [];
-    if (!node.conflicts_with.some((c) => c.id === otherId)) {
-      node.conflicts_with.push({ id: otherId, statement });
+    node.relations = node.relations || [];
+    if (!node.relations.some((r) => r.id === otherId && r.relation === relation)) {
+      node.relations.push({ id: otherId, relation, statement });
     }
   };
   addLink(a, idB);
   addLink(b, idA);
-  commit(graph, { step, action: 'link_conflict', node_ids: [idA, idB], reason: reason || statement });
+  commit(graph, { step, action: 'link_relation', node_ids: [idA, idB], reason: reason || statement });
 }
 
 // Record a rejected proposal in history only (SPEC.md: rejected proposals stay

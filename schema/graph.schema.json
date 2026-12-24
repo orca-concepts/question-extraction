@@ -83,9 +83,11 @@
             "missing_comparison",
             "unresolved_dispute",
             "unmet_dependency",
-            "shared_assumption"
+            "shared_assumption",
+            "qualified_result",
+            "untested_bridge"
           ],
-          "description": "For a generated gap question: the gap type (SPEC.md \"Generated questions and self-review\")."
+          "description": "For a generated gap question: the gap type (SPEC.md \"Generated questions and self-review\", \"Relations across branches\")."
         },
         "grounds": {
           "type": "array",
@@ -96,16 +98,21 @@
           "type": "string",
           "description": "For a stated-in-paper gap question of kind `dependency`: the question that must be answered first (carried from the stage 1 record)."
         },
-        "conflicts_with": {
+        "relations": {
           "type": "array",
-          "description": "For a closed question: other closed questions, elsewhere in the graph, whose answers conflict with this one on the same comparison (SPEC.md \"Conflicts across branches\").",
+          "description": "For a closed question: other closed questions, elsewhere in the graph, whose answers relate to this one (SPEC.md \"Relations across branches\").",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "statement"],
+            "required": ["id", "relation", "statement"],
             "properties": {
-              "id": { "type": "string", "description": "The conflicting closed question's id." },
-              "statement": { "type": "string", "description": "One sentence on what the two answers disagree on." }
+              "id": { "type": "string", "description": "The related closed question's id." },
+              "relation": {
+                "type": "string",
+                "enum": ["conflict", "qualifies", "scope_gap"],
+                "description": "How the two answers relate: they conflict, a later result qualifies the earlier, or they differ between settings no study bridges."
+              },
+              "statement": { "type": "string", "description": "One sentence on the relation between the two answers." }
             }
           }
         },
@@ -164,7 +171,7 @@
             "merge",
             "move",
             "remove",
-            "link_conflict",
+            "link_relation",
             "reject"
           ]
         },

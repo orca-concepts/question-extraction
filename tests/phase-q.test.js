@@ -4,10 +4,11 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { gapsRun } from '../src/gaps.js';
-import { conflictsRun, computeConflictPairs, conflictGoal, ensureTags, normalizeObject } from '../src/conflicts.js';
+import { conflictsRun, computeConflictPairs, conflictGoal, allowedGoals, ensureTags, normalizeObject } from '../src/conflicts.js';
 import { readConfig, readGraph, readGapsDone, readConflictsDone, readCompareTags, runPaths } from '../src/runs.js';
 import { writeJsonAtomic } from '../src/atomic.js';
 import { addClosed, addGap, addOpen, childrenOf, getNode } from '../src/graph.js';
+import { exportOrca } from '../src/export-orca.js';
 import { makeRun } from './fixtures/run-fixtures.js';
 
 const ENV = { QX_PROVIDER: 'anthropic', QX_MODEL: 'm', ANTHROPIC_API_KEY: 'k' };
@@ -160,7 +161,7 @@ function conflictsModel({ verdict, reviews = {} } = {}) {
         usage
       };
     }
-    if (prompt.includes('# Find conflicts')) {
+    if (prompt.includes('# Find relations')) {
       return { text: JSON.stringify({ verdicts: verdict ? [verdict] : [] }), usage };
     }
     if (prompt.includes('# Self-review')) {
@@ -183,81 +184,76 @@ function conflictsModel({ verdict, reviews = {} } = {}) {
 
 const CONFLICT_VERDICT = {
   ref: 'P0',
-  same_comparison: true,
   relation: 'conflict',
   statement: 'They disagree on whether transcoders or SAEs decompose more faithfully.',
-  gap: { question: 'What explains the disagreement on faithful decomposition?', ideal: 'A controlled comparison settles it.', relation: 'It would resolve the dispute.' }
+  gap: { question: 'What explains the disagreement on faithful decomposition?', goal_id: 'o2' }
 };
 
-test('Q2: an accepted conflict sets conflicts_with on both nodes and places the gap under the lowest common goal', async () => {
+// Build o2 -> {o4, o5}; one conflicting closed question under each (papers p1, p2),
+// so their lowest common goal is o2 (not the root), and o2/o4/o5 are the allowed
+// goals for the gap.
+function buildSubgoalPair(g) {
+  const o4 = addOpen(g, { question: 'How faithful are transcoders?', parentIds: ['o2'], origin: 'seed_review', rationale: 'r', review: { verdict: 'machine_accepted', tests: [], reason: 's' } }, { step: 'seed' });
+  const o5 = addOpen(g, { question: 'How faithful are sparse autoencoders?', parentIds: ['o2'], origin: 'seed_review', rationale: 'r', review: { verdict: 'machine_accepted', tests: [], reason: 's' } }, { step: 'seed' });
+  const Q = 'Do transcoders decompose activations more faithfully than sparse autoencoders?';
+  const cA = addClosed(g, { question: Q, parentIds: [o4], answers: [ans('p1', 'transcoders win')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+  const cB = addClosed(g, { question: Q, parentIds: [o5], answers: [ans('p2', 'SAEs win')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+  return { o4, o5, cA, cB };
+}
+
+test('Q2: an accepted conflict sets relations on both nodes and places the gap under the named goal', async () => {
   const { base, dir } = temp();
   try {
     let cA, cB;
-    makeRun(dir, {
-      build: (g) => {
-        // o2 has two sub-goals o4, o5; the conflicting questions sit under each,
-        // so their lowest common goal is o2 (not the root).
-        const o4 = addOpen(g, { question: 'How faithful are transcoders?', parentIds: ['o2'], origin: 'seed_review', rationale: 'r', review: { verdict: 'machine_accepted', tests: [], reason: 's' } }, { step: 'seed' });
-        const o5 = addOpen(g, { question: 'How faithful are sparse autoencoders?', parentIds: ['o2'], origin: 'seed_review', rationale: 'r', review: { verdict: 'machine_accepted', tests: [], reason: 's' } }, { step: 'seed' });
-        const Q = 'Do transcoders decompose activations more faithfully than sparse autoencoders?';
-        cA = addClosed(g, { question: Q, parentIds: [o4], answers: [ans('p1', 'transcoders win')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
-        cB = addClosed(g, { question: Q, parentIds: [o5], answers: [ans('p2', 'SAEs win')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
-      }
-    });
+    makeRun(dir, { build: (g) => { ({ cA, cB } = buildSubgoalPair(g)); } });
     const res = await conflictsRun({ dir, env: ENV, callModelImpl: conflictsModel({ verdict: CONFLICT_VERDICT }), now: at, logger: silent });
     assert.equal(res.linked, 1);
     assert.equal(res.gaps, 1);
+    assert.equal(res.by_relation.conflict, 1);
     const graph = readGraph(dir);
     const a = getNode(graph, cA);
     const b = getNode(graph, cB);
-    assert.deepEqual((a.conflicts_with || []).map((c) => c.id), [cB]);
-    assert.deepEqual((b.conflicts_with || []).map((c) => c.id), [cA]);
+    assert.deepEqual((a.relations || []).map((r) => r.id), [cB]);
+    assert.equal(a.relations[0].relation, 'conflict');
+    assert.deepEqual((b.relations || []).map((r) => r.id), [cA]);
+    assert.equal(b.relations[0].relation, 'conflict');
     const gap = graph.nodes.find((n) => n.gap_type === 'unresolved_dispute' && n.origin === 'generated' && (n.grounds || []).includes(cA));
     assert.ok(gap, 'an unresolved-dispute gap was added');
-    assert.equal(gap.parent_ids[0], 'o2', 'the gap sits under the lowest common goal o2');
+    assert.equal(gap.parent_ids[0], 'o2', 'the gap sits under the named goal o2');
     assert.deepEqual(gap.grounds.sort(), [cA, cB].sort());
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
 });
 
-test('Q2: when the common goal is the root, the gap goes under the earlier question\'s parent goal', async () => {
+test('Q2: the gap is placed under the goal_id the model names, and the root is not an allowed goal', async () => {
   const { base, dir } = temp();
   try {
     let cA, cB;
     makeRun(dir, {
       build: (g) => {
         const Q = 'Do transcoders decompose activations more faithfully than sparse autoencoders?';
-        // cA under o2 (later paper p2), cB under o3 (earlier paper p1); their only
-        // common ancestor is the root o1, so the gap falls to the earlier
-        // question's parent goal (o3).
+        // cA under o2, cB under o3; their only common ancestor is the root o1, so
+        // the allowed goals are o2 and o3 (not the root).
         cA = addClosed(g, { question: Q, parentIds: ['o2'], answers: [ans('p2', 'transcoders win')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
         cB = addClosed(g, { question: Q, parentIds: ['o3'], answers: [ans('p1', 'SAEs win')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
       }
     });
-    // Dates so the earlier-question rule can apply (p1 before p2).
-    writeJsonAtomic(runPaths(dir).papers, {
-      papers: [
-        { id: 'p1', title: 'Earlier', link: 'u1', published: '2025-02-01', screen: 'in_scope', processed: true, closed_question_ids: [] },
-        { id: 'p2', title: 'Later', link: 'u2', published: '2025-05-01', screen: 'in_scope', processed: true, closed_question_ids: [] }
-      ]
-    });
     const graph0 = readGraph(dir);
-    // Sanity: the placement goal computes to o3 (cB's parent, the earlier paper).
-    assert.equal(conflictGoal(graph0, cA, cB, new Map([['p1', { published: '2025-02-01' }], ['p2', { published: '2025-05-01' }]])), 'o3');
-
-    const v = { ...CONFLICT_VERDICT };
-    const res = await conflictsRun({ dir, env: ENV, callModelImpl: conflictsModel({ verdict: v }), now: at, logger: silent });
+    assert.deepEqual([...allowedGoals(graph0, cA, cB, new Map())].sort(), ['o2', 'o3'], 'the root is excluded from the allowed goals');
+    // The model names o3.
+    const verdict = { ...CONFLICT_VERDICT, gap: { ...CONFLICT_VERDICT.gap, goal_id: 'o3' } };
+    const res = await conflictsRun({ dir, env: ENV, callModelImpl: conflictsModel({ verdict }), now: at, logger: silent });
     assert.equal(res.gaps, 1);
     const graph = readGraph(dir);
     const gap = graph.nodes.find((n) => n.gap_type === 'unresolved_dispute' && (n.grounds || []).includes(cA));
-    assert.equal(gap.parent_ids[0], 'o3', 'the gap sits under the earlier question\'s parent goal');
+    assert.equal(gap.parent_ids[0], 'o3', 'the gap sits under the goal the model named');
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
 });
 
-test('Q2: a scope_explains verdict changes nothing', async () => {
+test('Q2: an agree verdict changes nothing', async () => {
   const { base, dir } = temp();
   try {
     let cA, cB;
@@ -269,15 +265,15 @@ test('Q2: a scope_explains verdict changes nothing', async () => {
       }
     });
     const before = JSON.stringify(readGraph(dir).nodes);
-    const verdict = { ref: 'P0', same_comparison: true, relation: 'scope_explains', statement: 'Different model families explain the difference.' };
+    const verdict = { ref: 'P0', relation: 'agree', statement: 'They point the same way.' };
     const res = await conflictsRun({ dir, env: ENV, callModelImpl: conflictsModel({ verdict }), now: at, logger: silent });
     assert.equal(res.linked, 0);
     assert.equal(res.gaps, 0);
-    assert.equal(res.proposed, 0, 'a scope_explains verdict is not a proposed conflict');
+    assert.equal(res.proposed, 0, 'an agree verdict is not a recordable relation');
     const graph = readGraph(dir);
     assert.equal(JSON.stringify(graph.nodes), before, 'no node changed');
-    assert.ok(!getNode(graph, cA).conflicts_with);
-    assert.ok(!getNode(graph, cB).conflicts_with);
+    assert.ok(!getNode(graph, cA).relations);
+    assert.ok(!getNode(graph, cB).relations);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
@@ -308,7 +304,7 @@ test('Q2: conflicts_done skips already-processed pairs on a rerun', async () => 
     const m2 = conflictsModel({});
     const second = await conflictsRun({ dir, env: ENV, callModelImpl: m2, now: at, logger: silent });
     assert.equal(second.examined, 0, 'no pair is re-examined');
-    assert.ok(!m2.prompts.some((p) => p.includes('# Find conflicts')), 'no conflict-finding call on the rerun');
+    assert.ok(!m2.prompts.some((p) => p.includes('# Find relations')), 'no conflict-finding call on the rerun');
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
@@ -430,6 +426,174 @@ test('Q2b: cached comparison tags are reused without another model call', async 
     const throwing = async () => { throw new Error('ensureTags should not call the model when the cache is complete'); };
     const t2 = await ensureTags({ graph, config, dir, env: ENV, callModelImpl: throwing, now: at, logger: silent });
     assert.ok(t2.has(ids.cA) && t2.has(ids.cB), 'the cache still yields both questions\' tags');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+// --- Q2c: relations across branches -----------------------------------------
+
+// Two papers with dates, so the earlier/later rule and the export notes apply.
+function writeDatedPapers(dir) {
+  writeJsonAtomic(runPaths(dir).papers, {
+    papers: [
+      { id: 'p1', title: 'Earlier paper', link: 'https://arxiv.org/abs/1', published: '2025-02-01', screen: 'in_scope', processed: true, closed_question_ids: [] },
+      { id: 'p2', title: 'Later paper', link: 'https://arxiv.org/abs/2', published: '2025-05-01', screen: 'in_scope', processed: true, closed_question_ids: [] }
+    ]
+  });
+}
+
+test('Q2c: a qualifies links both nodes, adds a qualified_result gap, and the export notes the later work on the earlier answer', async () => {
+  const { base, dir } = temp();
+  try {
+    let cA, cB;
+    makeRun(dir, {
+      build: (g) => {
+        const QA = 'Do transcoders decompose MLP activations more faithfully than sparse autoencoders?';
+        const QB = 'Does measuring faithfulness with a replacement model change which decomposition looks best?';
+        cA = addClosed(g, { question: QA, parentIds: ['o2'], answers: [ans('p1', 'transcoders look most faithful')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+        cB = addClosed(g, { question: QB, parentIds: ['o3'], answers: [ans('p2', 'the ranking flips under replacement-model fidelity')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+      }
+    });
+    writeDatedPapers(dir);
+    // The word route links them (shared faithfulness/decomposition wording); the
+    // later paper p2 (cB) qualifies the earlier p1 (cA).
+    const verdict = {
+      ref: 'P0',
+      relation: 'qualifies',
+      later_id: cB,
+      statement: 'The later replacement-model measure changes how the earlier faithfulness ranking should be read.',
+      gap: { question: 'Does the earlier faithfulness ranking still hold under replacement-model fidelity?', goal_id: 'o2' }
+    };
+    const res = await conflictsRun({ dir, env: ENV, callModelImpl: conflictsModel({ verdict }), now: at, logger: silent });
+    assert.equal(res.linked, 1);
+    assert.equal(res.by_relation.qualifies, 1);
+    assert.equal(res.gaps, 1);
+    const graph = readGraph(dir);
+    assert.equal(getNode(graph, cA).relations[0].relation, 'qualifies');
+    assert.equal(getNode(graph, cB).relations[0].relation, 'qualifies');
+    const gap = graph.nodes.find((n) => n.gap_type === 'qualified_result' && (n.grounds || []).includes(cA));
+    assert.ok(gap, 'a qualified_result gap was added');
+    // Export: the earlier answer (cA/p1) names the later paper; the later (cB/p2) does not.
+    const { data } = exportOrca({ dir, now: new Date('2026-12-24'), logger: silent });
+    const aAns = data.answers.find((x) => x.id === `${cA}:p1`);
+    const bAns = data.answers.find((x) => x.id === `${cB}:p2`);
+    assert.ok(/Later work bearing on this: Later paper\./.test(aAns.comment), 'the earlier answer names the later work');
+    assert.ok(!/Later work bearing on this/.test(bAns.comment), 'the later answer carries no such note');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('Q2c: a scope_gap yields an untested_bridge gap', async () => {
+  const { base, dir } = temp();
+  try {
+    let cA, cB;
+    makeRun(dir, {
+      build: (g) => {
+        const QA = 'Do sparse autoencoders recover monosemantic features on synthetic data?';
+        const QB = 'Do sparse autoencoders recover monosemantic features on real language model activations?';
+        cA = addClosed(g, { question: QA, parentIds: ['o2'], answers: [ans('p1', 'yes on synthetic data')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+        cB = addClosed(g, { question: QB, parentIds: ['o3'], answers: [ans('p2', 'only partly on real activations')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+      }
+    });
+    writeDatedPapers(dir);
+    const verdict = {
+      ref: 'P0',
+      relation: 'scope_gap',
+      statement: 'The result holds on synthetic but only partly on real data, and nothing bridges the two.',
+      gap: { question: 'What about real activations breaks the synthetic-data recovery of monosemantic features?', goal_id: 'o2' }
+    };
+    const res = await conflictsRun({ dir, env: ENV, callModelImpl: conflictsModel({ verdict }), now: at, logger: silent });
+    assert.equal(res.by_relation.scope_gap, 1);
+    assert.equal(res.gaps, 1);
+    const graph = readGraph(dir);
+    const gap = graph.nodes.find((n) => n.gap_type === 'untested_bridge' && (n.grounds || []).includes(cA));
+    assert.ok(gap, 'an untested_bridge gap was added');
+    assert.equal(getNode(graph, cA).relations[0].relation, 'scope_gap');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('Q2c: a gap with two questions, and an off-list goal_id, are rejected before review', async () => {
+  const { base, dir } = temp();
+  try {
+    let cA, cB;
+    makeRun(dir, { build: (g) => { ({ cA, cB } = buildSubgoalPair(g)); } });
+    // Two question marks in the gap -> writing.
+    const twoQ = { ...CONFLICT_VERDICT, gap: { question: 'What explains it? And does it hold?', goal_id: 'o2' } };
+    let res = await conflictsRun({ dir, env: ENV, callModelImpl: conflictsModel({ verdict: twoQ }), now: at, logger: silent });
+    assert.equal(res.linked, 0);
+    assert.equal(res.rejected, 1);
+    let graph = readGraph(dir);
+    assert.ok(graph.history.some((h) => h.action === 'reject' && h.step === 'conflicts' && h.failed_test === 'writing'));
+    assert.ok(!getNode(graph, cA).relations, 'nothing linked for the two-question gap');
+
+    // Off-list goal_id -> fit (fresh run, recheck so the pair is re-examined).
+    const offGoal = { ...CONFLICT_VERDICT, gap: { question: 'What explains the disagreement here?', goal_id: 'o999' } };
+    res = await conflictsRun({ dir, env: ENV, callModelImpl: conflictsModel({ verdict: offGoal }), now: at, logger: silent, recheck: true });
+    assert.equal(res.linked, 0);
+    graph = readGraph(dir);
+    assert.ok(graph.history.some((h) => h.action === 'reject' && h.step === 'conflicts' && h.failed_test === 'fit'));
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('Q2c: a qualifies whose claimed "later" paper is actually earlier is rejected before review', async () => {
+  const { base, dir } = temp();
+  try {
+    let cA, cB;
+    makeRun(dir, {
+      build: (g) => {
+        const Q = 'Do transcoders decompose activations more faithfully than sparse autoencoders?';
+        // cA is p1 (May, later); cB is p2 (Feb, earlier). The verdict wrongly names
+        // cB as the later paper.
+        cA = addClosed(g, { question: Q, parentIds: ['o2'], answers: [ans('p1', 'transcoders win')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+        cB = addClosed(g, { question: Q, parentIds: ['o3'], answers: [ans('p2', 'SAEs win')], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+      }
+    });
+    writeJsonAtomic(runPaths(dir).papers, {
+      papers: [
+        { id: 'p1', title: 'May paper', link: 'https://arxiv.org/abs/1', published: '2025-05-01', screen: 'in_scope', processed: true, closed_question_ids: [] },
+        { id: 'p2', title: 'Feb paper', link: 'https://arxiv.org/abs/2', published: '2025-02-01', screen: 'in_scope', processed: true, closed_question_ids: [] }
+      ]
+    });
+    const verdict = { ref: 'P0', relation: 'qualifies', later_id: cB, statement: 'wrong direction', gap: { question: 'Does the earlier result still hold?', goal_id: 'o2' } };
+    const res = await conflictsRun({ dir, env: ENV, callModelImpl: conflictsModel({ verdict }), now: at, logger: silent });
+    assert.equal(res.linked, 0);
+    assert.equal(res.rejected, 1);
+    const graph = readGraph(dir);
+    assert.ok(graph.history.some((h) => h.action === 'reject' && h.step === 'conflicts' && h.failed_test === 'grounding'));
+    assert.ok(!getNode(graph, cA).relations);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('Q2c: --recheck re-examines a pair in conflicts_done.json without re-tagging', async () => {
+  const { base, dir } = temp();
+  try {
+    makeRun(dir, { build: buildSubgoalPair });
+    // First run tags the questions and records the pair as done (agree -> nothing).
+    const m1 = conflictsModel({ verdict: { ref: 'P0', relation: 'agree' } });
+    const first = await conflictsRun({ dir, env: ENV, callModelImpl: m1, now: at, logger: silent });
+    assert.ok(first.examined >= 1);
+    assert.ok(readConflictsDone(dir).length >= 1);
+    assert.ok(m1.prompts.some((p) => p.includes('# Tag what each closed question compares')), 'the first run tags');
+
+    // A plain rerun skips the done pair.
+    const m2 = conflictsModel({ verdict: { ref: 'P0', relation: 'agree' } });
+    const second = await conflictsRun({ dir, env: ENV, callModelImpl: m2, now: at, logger: silent });
+    assert.equal(second.examined, 0, 'without --recheck the done pair is skipped');
+
+    // --recheck re-examines it, and does not re-tag (the cache is complete).
+    const m3 = conflictsModel({ verdict: { ref: 'P0', relation: 'agree' } });
+    const third = await conflictsRun({ dir, env: ENV, callModelImpl: m3, now: at, logger: silent, recheck: true });
+    assert.ok(third.examined >= 1, '--recheck re-examines the done pair');
+    assert.ok(m3.prompts.some((p) => p.includes('# Find relations')), '--recheck makes the relation-finding call again');
+    assert.ok(!m3.prompts.some((p) => p.includes('# Tag what each closed question compares')), '--recheck reuses the cached tags');
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

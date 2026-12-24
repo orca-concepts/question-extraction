@@ -307,21 +307,23 @@ export function computeReport(dir) {
   // call (J4); null when it ran normally.
   const restructureSkipped = readRestructureSkip(dir);
 
-  // Conflicts across branches (SPEC.md v0.12 "Conflicts across branches"): closed
-  // questions linked as conflicting (unordered pairs), and the unresolved-dispute
-  // gaps the conflicts step added.
-  const conflictPairsSeen = new Set();
-  const conflictList = [];
+  // Relations across branches (SPEC.md v0.12 "Relations across branches"): closed
+  // questions linked by a cross-branch relation (unordered pairs), counted by
+  // relation, and the gaps the step added.
+  const relationPairsSeen = new Set();
+  const relationList = [];
+  const byRelation = { conflict: 0, qualifies: 0, scope_gap: 0 };
   for (const c of closes) {
-    for (const cw of c.conflicts_with || []) {
-      const key = [c.id, cw.id].sort().join('|');
-      if (conflictPairsSeen.has(key)) continue;
-      conflictPairsSeen.add(key);
-      conflictList.push({ a: c.id, b: cw.id, statement: cw.statement, question: c.question });
+    for (const rel of c.relations || []) {
+      const key = [c.id, rel.id].sort().join('|') + '|' + rel.relation;
+      if (relationPairsSeen.has(key)) continue;
+      relationPairsSeen.add(key);
+      byRelation[rel.relation] = (byRelation[rel.relation] || 0) + 1;
+      relationList.push({ a: c.id, b: rel.id, relation: rel.relation, statement: rel.statement, question: c.question });
     }
   }
   const conflictGapsCount = graph.history.filter((h) => h.step === 'conflicts' && h.action === 'add_gap').length;
-  const conflicts = { count: conflictPairsSeen.size, gaps: conflictGapsCount, pairs: conflictList };
+  const conflicts = { count: relationPairsSeen.size, by_relation: byRelation, gaps: conflictGapsCount, pairs: relationList };
 
   // Surprise at the top: candidate root questions for the unplaced questions,
   // written by "qx roots" (null until that step runs).
@@ -497,7 +499,7 @@ function renderMarkdown(graph, data) {
   L.push(`| Stated gap questions rejected in review | ${rateCell(rr.stated_gap)} |`);
   L.push(`| Generated gap questions rejected in review | ${rateCell(rr.generated_gap)} |`);
   L.push(`| Questions answered by two or more papers | ${metrics.shared_questions.length} |`);
-  L.push(`| Conflicts across branches (pairs / gaps) | ${metrics.conflicts.count} / ${metrics.conflicts.gaps} |`);
+  L.push(`| Relations across branches (pairs / gaps) | ${metrics.conflicts.count} / ${metrics.conflicts.gaps} |`);
   const spg = metrics.single_paper_goals;
   L.push(`| Goals whose answered content all comes from one paper | ${pct(spg.share)} (${spg.count}/${spg.goals_with_closed}) |`);
   const soa = metrics.stated_open_answered;
@@ -543,21 +545,23 @@ function renderMarkdown(graph, data) {
     }
   }
 
-  // Conflicts across branches: closed questions under different goals whose
-  // answers conflict on the same comparison, linked by the conflicts step, each
-  // with the one-sentence conflict statement (SPEC.md v0.12).
+  // Relations across branches: closed questions under different goals whose
+  // answers relate — conflict, qualification or scope gap — linked by the conflicts
+  // step, each with its one-sentence statement (SPEC.md v0.12).
   const cf = metrics.conflicts;
-  L.push('## Conflicts across branches');
+  const br = cf.by_relation || { conflict: 0, qualifies: 0, scope_gap: 0 };
+  L.push('## Relations across branches');
   L.push('');
   if (cf.count === 0) {
-    L.push('_None — no conflicting answers were linked across branches._');
+    L.push('_None — no related answers were linked across branches._');
   } else {
     L.push(
-      `${cf.count} pair(s) of closed questions in different branches have conflicting ` +
-        `answers (${cf.gaps} unresolved-dispute gap(s) placed):`
+      `${cf.count} pair(s) of closed questions in different branches are linked ` +
+        `(${br.conflict} conflict, ${br.qualifies} qualifies, ${br.scope_gap} scope gap; ` +
+        `${cf.gaps} gap(s) placed):`
     );
     for (const p of cf.pairs) {
-      L.push(`- **${p.a} ↔ ${p.b}**: ${p.statement || '(conflict)'}`);
+      L.push(`- **${p.a} ↔ ${p.b}** [${p.relation}]: ${p.statement || '(relation)'}`);
     }
   }
   L.push('');

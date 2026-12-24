@@ -23,7 +23,9 @@
               "missing_comparison",
               "unresolved_dispute",
               "unmet_dependency",
-              "shared_assumption"
+              "shared_assumption",
+              "qualified_result",
+              "untested_bridge"
             ]
           },
           "grounds": {

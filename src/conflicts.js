@@ -6,15 +6,26 @@ import { createRunModel, BudgetReachedError } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
-import { getNode, addGap, linkConflict, recordRejection } from './graph.js';
+import { getNode, addGap, linkRelation, recordRejection } from './graph.js';
 import { reviewProposals } from './review.js';
 import { contentWords } from './match.js';
+import { violatesWriting } from './gaps.js';
 import { QxError } from './errors.js';
 
-const BATCH = 8; // pairs per conflict-finding call
+const BATCH = 8; // pairs per relation-finding call
 const TAG_BATCH = 20; // closed questions per comparison-tagging call
 const TOP_PER_QUESTION = 8; // at most eight candidates per closed question
 const MIN_JACCARD = 0.25; // minimum question+answer word overlap for the word route
+const MAX_QUESTION_CHARS = 250; // the Orca storage limit, kept for gap questions
+
+// The gap type each recordable relation proposes (SPEC.md "Relations across
+// branches"; the gap-type table).
+const GAP_TYPE = {
+  conflict: 'unresolved_dispute',
+  qualifies: 'qualified_result',
+  scope_gap: 'untested_bridge'
+};
+const RECORDABLE = new Set(['conflict', 'qualifies', 'scope_gap']);
 
 // A short, stable hash of a question's text, so cached comparison tags are reused
 // only while the question is unchanged (SPEC.md "Conflicts across branches").
@@ -272,6 +283,27 @@ export function conflictGoal(graph, aId, bId, paperInfo) {
   return lca || null;
 }
 
+// The goals a relation's gap may be placed under (SPEC.md "Relations across
+// branches > Proposal"): the parent goal of either question, or their lowest
+// common goal when that is not the root. Returns a Set of goal ids.
+export function allowedGoals(graph, aId, bId, paperInfo) {
+  const goals = new Set();
+  const a = getNode(graph, aId);
+  const b = getNode(graph, bId);
+  if (a && a.parent_ids[0]) goals.add(a.parent_ids[0]);
+  if (b && b.parent_ids[0]) goals.add(b.parent_ids[0]);
+  const chainA = ancestorChain(graph, aId);
+  const setB = new Set(ancestorChain(graph, bId));
+  for (const id of chainA) {
+    if (setB.has(id)) {
+      const n = getNode(graph, id);
+      if (n && n.parent_ids && n.parent_ids.length) goals.add(id); // lca, when it is not a root
+      break;
+    }
+  }
+  return goals;
+}
+
 // A rough cost estimate for the conflict-checking calls (the `--dry-run` figure);
 // self-review adds more. Returns 0 when the place model has no price.
 function estimateCost(pairCount, price) {
@@ -292,26 +324,34 @@ function estimateTagCost(needCount, price) {
   return (inputTokens / 1e6) * price.input + (outputTokens / 1e6) * price.output;
 }
 
-// One prompt block per pair.
-function formatPair(ref, a, b, paperInfo) {
+// One prompt block per pair: both questions with answers/papers/dates, and the
+// allowed goal ids the gap may be placed under.
+function formatPair(graph, ref, a, b, paperInfo) {
   const ea = earliestAnswer(a, paperInfo);
   const eb = earliestAnswer(b, paperInfo);
+  const goals = [...allowedGoals(graph, a.id, b.id, paperInfo)].map((id) => {
+    const g = getNode(graph, id);
+    return `    (${id}) ${g ? g.question : '(unknown goal)'}`;
+  });
   return [
     `ref: ${ref}`,
     `A (${a.id}): ${a.question}`,
     `  answer: ${ea.answer} [${ea.paper}, ${ea.month || 'date unknown'}]`,
     `B (${b.id}): ${b.question}`,
-    `  answer: ${eb.answer} [${eb.paper}, ${eb.month || 'date unknown'}]`
+    `  answer: ${eb.answer} [${eb.paper}, ${eb.month || 'date unknown'}]`,
+    '  allowed goal ids for the gap:',
+    ...goals
   ].join('\n');
 }
 
 // qx conflicts: tag what each closed question compares, find pairs of closed
-// questions under different goals whose answers conflict on the same comparison,
-// link them, and propose an unresolved-dispute gap for each (SPEC.md "Conflicts
-// across branches"). Comparison tags are cached in compare_tags.json; resumable via
-// conflicts_done.json; respects the cost budget. `--dry-run` prints the number of
-// questions still needing tags (and the tagging cost), or — once all are tagged —
-// the candidate pair count and the checking cost, and makes no model call.
+// questions under different goals whose answers relate (conflict, qualification or
+// scope gap), link them, and propose a gap for each (SPEC.md "Relations across
+// branches"). Comparison tags are cached in compare_tags.json; resumable via
+// conflicts_done.json (`recheck` ignores it, still reusing the tags); respects the
+// cost budget. `--dry-run` prints the number of questions still needing tags (and
+// the tagging cost), or — once all are tagged — the candidate pair count and the
+// checking cost, and makes no model call.
 export async function conflictsRun({
   dir,
   env = process.env,
@@ -319,7 +359,8 @@ export async function conflictsRun({
   callModelImpl,
   now = () => new Date(),
   logger = console,
-  dryRun = false
+  dryRun = false,
+  recheck = false
 }) {
   const config = readConfig(dir);
   const graph = readGraph(dir);
@@ -376,14 +417,18 @@ export async function conflictsRun({
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   const notes = readNotes(dir);
   const done = new Set(readConflictsDone(dir));
+  // --recheck ignores conflicts_done for filtering (so pairs seen under an older
+  // prompt can be re-examined), but still accumulates into the persisted set.
+  const filterSet = recheck ? new Set() : done;
   const { text: template } = loadPromptByName('conflicts');
 
   let examined = 0;
-  let proposed = 0; // conflict verdicts from the model (same_comparison, relation=conflict)
-  let linked = 0; // accepted conflicts recorded on both nodes
+  let proposed = 0; // recordable relation verdicts from the model (conflict/qualifies/scope_gap)
+  let linked = 0; // accepted relations recorded on both nodes
   let gapsAdded = 0;
   let rejected = 0;
   const rejectedByTest = {};
+  const byRelation = { conflict: 0, qualifies: 0, scope_gap: 0 };
   const changedGoals = new Set();
 
   const persist = () => {
@@ -400,7 +445,7 @@ export async function conflictsRun({
     // Tag every closed question (reusing the cache), then compute candidate pairs
     // by the tag and word routes, skipping pairs already processed.
     const tagsById = await ensureTags({ graph, config, dir, env, fetchImpl, callModelImpl, now, logger });
-    pairs = computeConflictPairs(graph, tagsById).filter((p) => !done.has(p.key));
+    pairs = computeConflictPairs(graph, tagsById).filter((p) => !filterSet.has(p.key));
 
     for (let i = 0; i < pairs.length; i += BATCH) {
       const batch = pairs.slice(i, i + BATCH);
@@ -409,7 +454,7 @@ export async function conflictsRun({
         .map((p, idx) => {
           const ref = `P${idx}`;
           refOf.set(ref, p);
-          return formatPair(ref, getNode(graph, p.aId), getNode(graph, p.bId), paperInfo);
+          return formatPair(graph, ref, getNode(graph, p.aId), getNode(graph, p.bId), paperInfo);
         })
         .join('\n\n');
       const prompt = fillPlaceholders(template, { PAIRS: pairsText });
@@ -436,31 +481,62 @@ export async function conflictsRun({
       }
       const verdictByRef = new Map((result.record.verdicts || []).map((v) => [v.ref, v]));
 
-      // Build self-review proposals (a conflict and its gap) for each conflict
-      // verdict, and mark every pair in the batch done.
+      // Build self-review proposals (a relation and its gap) for each recordable
+      // verdict that passes the code checks, and mark every pair in the batch done.
       const reviewProps = [];
       const ctxByRef = new Map();
       for (const [ref, pair] of refOf) {
         examined += 1;
         done.add(pair.key);
         const v = verdictByRef.get(ref);
-        if (!v || !(v.same_comparison && v.relation === 'conflict' && v.gap)) continue;
+        if (!v || !RECORDABLE.has(v.relation)) continue; // agree / unrelated / missing: nothing to record
         proposed += 1;
-        const goalId = conflictGoal(graph, pair.aId, pair.bId, paperInfo);
-        if (!goalId) {
-          logger.error(`Conflicts: no goal found to place the gap for ${pair.aId} vs ${pair.bId}; skipping.`);
-          continue;
-        }
+        const relation = v.relation;
         const a = getNode(graph, pair.aId);
         const b = getNode(graph, pair.bId);
+        const preReject = (failedTest, reason, nodeIds = [pair.aId, pair.bId]) => {
+          recordRejection(graph, { proposedQuestion: (v.gap && v.gap.question) || v.statement || relation, failedTest, reason, nodeIds, step: 'conflicts', category: 'generated_gap' });
+          rejectCount(failedTest);
+        };
+        // Code checks before review (SPEC.md "Relations across branches > Checks"; Q2c).
+        if (!v.gap || !v.gap.question || !v.gap.goal_id) {
+          preReject('grounding', 'A recordable relation must propose a gap with a question and a goal_id.');
+          continue;
+        }
+        if (String(v.gap.question).length > MAX_QUESTION_CHARS || violatesWriting(v.gap.question)) {
+          preReject('writing', `A gap must be one question in one sentence, at most ${MAX_QUESTION_CHARS} characters.`);
+          continue;
+        }
+        const allowed = allowedGoals(graph, pair.aId, pair.bId, paperInfo);
+        if (!allowed.has(v.gap.goal_id)) {
+          preReject('fit', `goal_id "${v.gap.goal_id}" is not one of the allowed goals (${[...allowed].join(', ') || 'none'}).`);
+          continue;
+        }
+        if (relation === 'qualifies') {
+          // The claimed later paper must be one of the pair and really be later
+          // (same month allowed), by publication date.
+          if (!v.later_id || (v.later_id !== pair.aId && v.later_id !== pair.bId)) {
+            preReject('grounding', 'A qualifies relation must name later_id as one of the pair.');
+            continue;
+          }
+          const otherId = v.later_id === pair.aId ? pair.bId : pair.aId;
+          const mLater = earliestMonth(getNode(graph, v.later_id), paperInfo);
+          const mOther = earliestMonth(getNode(graph, otherId), paperInfo);
+          if (mLater && mOther && mLater < mOther) {
+            preReject('grounding', 'The claimed "later" paper is published earlier than the other.');
+            continue;
+          }
+        }
+        const goalId = v.gap.goal_id;
         const ea = earliestAnswer(a, paperInfo);
         const eb = earliestAnswer(b, paperInfo);
         reviewProps.push({
-          ref: `CF_${ref}`,
-          kind: 'conflict',
+          ref: `REL_${ref}`,
+          kind: relation,
           parentId: goalId,
-          question: v.statement || 'conflict',
+          question: v.statement || relation,
           conflict: {
+            relation,
             statement: v.statement,
             a: { id: a.id, question: a.question, answer: ea.answer, paper: ea.paper, date: ea.month },
             b: { id: b.id, question: b.question, answer: eb.answer, paper: eb.paper, date: eb.month }
@@ -471,11 +547,11 @@ export async function conflictsRun({
           kind: 'gap',
           parentId: goalId,
           question: v.gap.question,
-          gapType: 'unresolved_dispute',
+          gapType: GAP_TYPE[relation],
           grounds: [pair.aId, pair.bId],
-          relation: v.gap.relation
+          relation: v.statement
         });
-        ctxByRef.set(ref, { pair, verdict: v, goalId });
+        ctxByRef.set(ref, { pair, verdict: v, relation, goalId });
       }
 
       if (reviewProps.length) {
@@ -492,41 +568,42 @@ export async function conflictsRun({
         });
         const vByRef = new Map(verdicts2.map((v) => [v.ref, v]));
         for (const [ref, ctx] of ctxByRef) {
-          const { pair, verdict, goalId } = ctx;
-          const cfV = vByRef.get(`CF_${ref}`);
+          const { pair, verdict, relation, goalId } = ctx;
+          const relV = vByRef.get(`REL_${ref}`);
           const gapV = vByRef.get(`GAP_${ref}`);
-          const conflictAccepted = cfV && cfV.verdict === 'accept';
-          if (conflictAccepted) {
-            linkConflict(graph, pair.aId, pair.bId, verdict.statement, { step: 'conflicts', reason: verdict.statement });
+          const relationAccepted = relV && relV.verdict === 'accept';
+          if (relationAccepted) {
+            linkRelation(graph, pair.aId, pair.bId, relation, verdict.statement, { step: 'conflicts', reason: verdict.statement });
             linked += 1;
-          } else if (cfV) {
+            byRelation[relation] = (byRelation[relation] || 0) + 1;
+          } else if (relV) {
             recordRejection(graph, {
               proposedQuestion: verdict.statement,
-              failedTest: cfV.failed_test,
-              tests: cfV.tests,
-              reason: cfV.reason,
+              failedTest: relV.failed_test,
+              tests: relV.tests,
+              reason: relV.reason,
               nodeIds: [pair.aId, pair.bId],
               step: 'conflicts',
               category: 'generated_gap'
             });
-            rejectCount(cfV.failed_test);
+            rejectCount(relV.failed_test);
           }
-          // The gap is placed only when both the conflict and the gap are accepted.
+          // The gap is placed only when both the relation and the gap are accepted.
           const gapAccepted = gapV && gapV.verdict === 'accept';
-          if (conflictAccepted && gapAccepted) {
+          if (relationAccepted && gapAccepted) {
             addGap(
               graph,
               {
                 question: verdict.gap.question,
                 parentIds: [goalId],
                 origin: 'generated',
-                rationale: verdict.gap.relation || verdict.gap.question,
-                relation: verdict.gap.relation,
-                gapType: 'unresolved_dispute',
+                rationale: verdict.statement || verdict.gap.question,
+                relation: verdict.statement,
+                gapType: GAP_TYPE[relation],
                 grounds: [pair.aId, pair.bId],
                 review: { verdict: 'machine_accepted', tests: gapV.tests || [], reason: gapV.reason }
               },
-              { step: 'conflicts', reason: 'Unresolved-dispute gap from a cross-branch conflict.' }
+              { step: 'conflicts', reason: `${relation} gap from a cross-branch relation.` }
             );
             gapsAdded += 1;
             changedGoals.add(goalId);
@@ -551,7 +628,7 @@ export async function conflictsRun({
       persist();
       flagChangedGoals(notes, changedGoals, notesPath);
       logger.error(err.message);
-      return { stopped: true, examined, proposed, linked, gaps: gapsAdded, rejected, rejected_by_test: rejectedByTest, graph };
+      return { stopped: true, examined, proposed, linked, gaps: gapsAdded, rejected, rejected_by_test: rejectedByTest, by_relation: byRelation, graph };
     }
     throw err;
   }
@@ -559,10 +636,11 @@ export async function conflictsRun({
   persist();
   flagChangedGoals(notes, changedGoals, notesPath);
   logger.log(
-    `Conflicts: examined ${examined} pair(s), ${proposed} proposed conflict(s), linked ${linked}, ` +
+    `Conflicts: examined ${examined} pair(s), ${proposed} proposed relation(s), linked ${linked} ` +
+      `(conflict ${byRelation.conflict}, qualifies ${byRelation.qualifies}, scope_gap ${byRelation.scope_gap}), ` +
       `gaps ${gapsAdded}, rejected ${rejected}.`
   );
-  return { stopped: false, examined, proposed, linked, gaps: gapsAdded, rejected, rejected_by_test: rejectedByTest, graph };
+  return { stopped: false, examined, proposed, linked, gaps: gapsAdded, rejected, rejected_by_test: rejectedByTest, by_relation: byRelation, graph };
 }
 
 // Flag the notes of every goal that gained a conflict gap for refresh, then

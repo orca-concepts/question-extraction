@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://orcaconcepts.org/question-extraction/conflicts.schema.json",
-  "title": "Conflict verdicts for a batch of candidate closed-question pairs",
+  "title": "Relation verdicts for a batch of candidate closed-question pairs",
   "type": "object",
   "additionalProperties": false,
   "required": ["verdicts"],
@@ -12,31 +12,30 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["ref", "same_comparison", "relation"],
+        "required": ["ref", "relation"],
         "properties": {
           "ref": { "type": "string", "description": "The pair's ref, as shown in the prompt." },
-          "same_comparison": {
-            "type": "boolean",
-            "description": "Whether the two questions test the same or an overlapping comparison."
-          },
           "relation": {
             "type": "string",
-            "enum": ["agree", "conflict", "scope_explains"],
-            "description": "How the answers relate: they agree, they conflict, or the difference is explained by the questions' scopes."
+            "enum": ["conflict", "qualifies", "scope_gap", "agree", "unrelated"],
+            "description": "How the two answers relate (SPEC.md \"Relations across branches\")."
+          },
+          "later_id": {
+            "type": "string",
+            "description": "For `qualifies`: the id of the question whose paper is later and bears on the earlier result (one of the pair's two ids)."
           },
           "statement": {
             "type": "string",
-            "description": "For a conflict: one sentence stating the conflict (what the two answers disagree on)."
+            "description": "For conflict, qualifies or scope_gap: one sentence stating the relation."
           },
           "gap": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["question", "ideal", "relation"],
-            "description": "For a conflict: the proposed unresolved-dispute gap question.",
+            "required": ["question", "goal_id"],
+            "description": "For conflict, qualifies or scope_gap: the proposed gap question and where it belongs.",
             "properties": {
-              "question": { "type": "string", "description": "The gap question: what would explain the disagreement." },
-              "ideal": { "type": "string", "description": "One sentence on what resolving the dispute would look like." },
-              "relation": { "type": "string", "description": "One sentence on the partial answer the gap gives its goal." }
+              "question": { "type": "string", "description": "The gap question: one question in one sentence." },
+              "goal_id": { "type": "string", "description": "The id of the goal the gap belongs under (one of the allowed goals shown)." }
             }
           }
         }
