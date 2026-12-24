@@ -318,6 +318,7 @@ export function computeReport(dir) {
     fetched: papersState.papers.filter((p) => p.text_status === 'full_text' || p.text_status === 'abstract').length,
     processed: papersState.papers.filter((p) => p.processed).length,
     placed: placedPapers.length,
+    late: placedPapers.filter((p) => p.late).length,
     place_failed: failedPapers.length,
     cost_total: usage.total,
     cost_by_step: Object.fromEntries(Object.entries(usage.byStep).map(([s, v]) => [s, v.cost]))
@@ -467,6 +468,7 @@ function renderMarkdown(graph, data) {
   L.push('| Measure | Value |');
   L.push('| --- | --- |');
   L.push(`| Papers placed into the graph | ${totals.placed} |`);
+  L.push(`| Late papers placed | ${totals.late} |`);
   L.push(`| Papers screened / in scope / processed | ${totals.screened} / ${totals.in_scope} / ${totals.processed} |`);
   L.push(`| Goals with at least one stated or suggested gap | ${pct(metrics.gap_coverage)} |`);
   L.push(`| Gaps per goal | ${round2(metrics.gap_density)} |`);

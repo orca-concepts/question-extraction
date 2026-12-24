@@ -304,6 +304,21 @@ export function depthOf(graph, node) {
   return depth;
 }
 
+// The placed papers in placement order (SPEC.md v0.11 "Late papers > Recording
+// order"): by `placed_seq` when every placed paper has one; otherwise (a
+// pre-v0.11 graph, which has no positions) by publication date, then id — which
+// is how those papers were in fact placed. Returns an array of paper ids.
+export function placementOrder(graph) {
+  const placed = (graph.papers || []).filter((p) => p.processed);
+  const allHaveSeq = placed.length > 0 && placed.every((p) => Number.isInteger(p.placed_seq));
+  if (allHaveSeq) {
+    return [...placed].sort((a, b) => a.placed_seq - b.placed_seq).map((p) => p.id);
+  }
+  return [...placed]
+    .sort((a, b) => String(a.published || '').localeCompare(String(b.published || '')) || a.id.localeCompare(b.id))
+    .map((p) => p.id);
+}
+
 // An indented-tree outline of the graph for the place prompt (and Phase C
 // reuse). Each line is `id · kind · child count · question`; children are
 // indented under their parent, and a node with several parents appears under
@@ -311,7 +326,13 @@ export function depthOf(graph, node) {
 // (`stated_in_paper`) is marked `[raised by <paper>, <month>]`, so placement can
 // file an answer beneath it (SPEC.md v0.10, "Building a graph" step 4.2); closed
 // questions show their answer types. Unplaced nodes are listed separately.
-export function buildGraphOutline(graph) {
+//
+// `asOfMonth` is the placing paper's publication month (YYYY-MM). A raised
+// question whose raising paper is published after it is not yet a target for this
+// paper (SPEC.md v0.11 "Late papers", step 4.2), so it is shown as an ordinary
+// `[gap]` rather than `[raised by …]`. With no `asOfMonth` every raised question
+// is shown as raised (the chronological default).
+export function buildGraphOutline(graph, { asOfMonth = null } = {}) {
   const monthOf = (pid) => {
     const p = pid ? (graph.papers || []).find((x) => x.id === pid) : null;
     return p && p.published ? String(p.published).slice(0, 7) : '?';
@@ -326,7 +347,14 @@ export function buildGraphOutline(graph) {
     let marker = '';
     if (node.origin === 'stated_in_paper') {
       const pid = node.sources && node.sources[0] && node.sources[0].source_id;
-      marker = ` [raised by ${pid || '?'}, ${monthOf(pid)}]`;
+      const rm = monthOf(pid);
+      // A raised question raised after the placing paper is not a target yet; show
+      // it as a plain gap (SPEC.md v0.11 "Late papers", step 4.2).
+      if (asOfMonth && rm !== '?' && rm > asOfMonth) {
+        marker = ' [gap]';
+      } else {
+        marker = ` [raised by ${pid || '?'}, ${rm}]`;
+      }
     } else if (isGap(graph, node)) {
       marker = ' [gap]';
     }

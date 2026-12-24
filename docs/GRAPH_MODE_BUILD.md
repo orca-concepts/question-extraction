@@ -1034,6 +1034,33 @@ resumability via `link_named_done.json`; and the export of a linked dispute
 carrying no appended text. The Phase N resolver tests move to the array API. Full
 suite: 322 pass.
 
+## Phase P: SPEC v0.11 (late papers, consolidation, order sensitivity)
+
+Source of truth: SPEC.md v0.11 "Late papers", step 4.2, "Prediction and surprise > Timing", "Looking back at a run" and "Evaluation > Order sensitivity". Motivation: the first full run's window began at 2025, so adding older papers or non-arXiv sources means placing papers after later ones. An audit found that placement's raised-question targets (N2) are not date-filtered (matching's are), and that `qx retro` reconstructs placement order by sorting on publication date rather than reading it.
+
+### P1. Recording order, date-safe placement, late-aware notes and retro
+- *Graph record* (`schema/graph.schema.json`, `graph.js`): `papers[].placed_seq` (integer >= 1) and `papers[].late` (boolean) on placed papers; top-level optional `consolidated_through_seq` (integer >= 0, used by P2). A helper `placementOrder(graph)` returns placed paper ids in placement order: by `placed_seq` when every placed paper has one; otherwise (a pre-v0.11 graph) by publication date, then id. When `qx place` first runs on a graph lacking positions, it assigns `placed_seq` to the existing papers in that fallback order (all `late: false`) before placing anything.
+- *Late* (`place.js`): a paper is late when its publication month (YYYY-MM) is earlier than the latest publication month among papers already placed. Each successfully placed paper gets `placed_seq = max + 1`; a retried paper gets its seq when it finally succeeds.
+- *Raised-question targets* (`graph.js` `buildGraphOutline`, `place.js`): the outline takes the placing paper's month; a raised question whose raising paper's month is later is rendered as `[gap]`, not `[raised by …]`. In code, an `answer_raised` whose target was raised later than the placing paper is invalid and falls back to the raised question's parent goal, with the reason recorded. For chronological runs this changes nothing. No prompt-version bump (prompt text is unchanged).
+- *Notes* (`notes.js`): a child closed question is late when every paper behind its answers is marked late in `graph.papers`. Its check outcome is recorded with `late: true` (surprise entries carry the flag); it adds nothing to `surprise_load`, does not flag the parent, and is counted in a separate `check_counts_late` instead of `check_counts`.
+- *Retro* (`retro.js`): placement order from `placementOrder` (not a date sort); raised-question waiting times still use publication dates; a new line in the intro gives the number of late papers (0 for pre-v0.11 graphs); section 1 excludes late outcomes; the intro sentence about publication order is reworded when late papers exist. *Report* (`report.js`): the metrics list gains "Late papers placed".
+- *Tests:* `tests/phase-p.test.js` (P1 part).
+
+### P2. Consolidation (`qx consolidate <run>`, `src/consolidate.js`)
+- Finds late papers with `placed_seq > consolidated_through_seq` (default 0). None -> no model call, exit cleanly.
+- Touched goals: active, non-gap open questions that are the parent of an active node carrying an answer from one of those papers, or the parent of a raised question sourced from one, plus each such goal's parent.
+- Deepest first: rewrite each touched goal's note as a first note (no previous note in the context, nothing classified; the existing `surprises` list and `surprise_load` are kept). Then split over-full touched goals only (`splitRun` gains an `onlyGoals` option). Then one restructure pass with a focus list (`restructureRun` gains `focusGoals`; `prompts/restructure.md` gains a `{{FOCUS}}` block, "Goals that late papers were added beneath — examine these first", and its `prompt_version` is bumped). Then set `consolidated_through_seq` to the highest `placed_seq` handled.
+- History entries under `step: "consolidate"`; usage logged under step `consolidate`; respects `max_cost_usd`; on a budget stop `consolidated_through_seq` is not advanced, so a rerun repeats it.
+- Run order (`run-all.js` ORDER): `consolidate` then `notes` immediately after the `notes` that follows `place`.
+- *Tests:* `tests/phase-p.test.js` (P2 part), mocked model only.
+
+### P3. Order sensitivity (`qx order-test`, `qx compare-graphs`)
+- `config.placement_order`: optional `{ "mode": "publication" | "shuffled", "seed": <int> }` (schema updated); default publication. Shuffled mode orders pending papers by a seeded deterministic shuffle.
+- `qx order-test <run> --sample 80 --seed 7 --budget 25`: picks a sample of the run's verified papers, stratified by publication quarter (seeded), and creates `runs/<run>-order-a`, `-order-b` (publication order, a repeat of A) and `-order-c` (shuffled). Each gets a copy of the config (renamed, `max_cost_usd` = budget), a `papers.json` holding only the sample, and the sample's stage 1 records (no re-extraction or re-verification). Seeding runs once in A (seed, then notes); A's `graph.json` and `notes.json` are copied to B and C before placement. Each build runs place, notes, match, notes, split, notes. Then C is copied to `-order-c2`, which runs consolidate, notes, match, notes.
+- `qx compare-graphs <runA> <runX>` (no model calls): closed questions are keyed by (paper id, normalized answer text) and unmatched keys are counted. Measures: adjusted Rand index of closed questions partitioned by direct parent goal, and by top goal (the root's direct children); Jaccard of the answer pairs that share a closed question; for each goal in A with >= 3 closed descendants, the best Jaccard over X's goals by descendant keys (mean, and share >= 0.5); goal count, mean and max depth, single-paper goals, raised questions with answers.
+- `order-test` writes `runs/<run>-order-a/order-test.md` and `.json`: one table with columns A vs B (noise floor), A vs C (shuffled), A vs C2 (shuffled + consolidated), the total recorded cost of each build, and one plain paragraph on how to read it. Order-test run folders are added to `.gitignore`.
+- *Tests:* `tests/phase-p.test.js` (P3 part): shuffle determinism, sample stratification, every compare metric on small hand-built graphs (identical graphs give ARI 1).
+
 ## First run plan (after Phases A and B)
 
 1. `qx init mechinterp-decomposition`, then edit `config.json` if needed.

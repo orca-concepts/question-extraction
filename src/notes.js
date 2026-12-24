@@ -194,8 +194,24 @@ export function surprisesSinceRestructure(note) {
   if (!note) return [];
   const load = note.surprise_load || 0;
   if (!load) return [];
-  const counted = (note.surprises || []).filter((s) => COUNTED_SURPRISES.has(s.outcome));
+  // Late children's surprises are recorded but never counted toward the load
+  // (SPEC.md v0.11 "Late papers"), so exclude them here too.
+  const counted = (note.surprises || []).filter((s) => COUNTED_SURPRISES.has(s.outcome) && !s.late);
   return counted.slice(-load);
+}
+
+// A child closed question is late when every paper behind its answers is marked
+// `late` in graph.papers (SPEC.md v0.11 "Late papers"). Its check outcome is
+// recorded but does not count toward surprise. Child goals are never late.
+function isLateChild(graph, node) {
+  if (!node || node.kind !== 'closed') return false;
+  const paperIds = papersBehind(graph, node);
+  if (!paperIds.length) return false;
+  const isLatePaper = (pid) => {
+    const p = (graph.papers || []).find((x) => x.id === pid);
+    return Boolean(p && p.late);
+  };
+  return paperIds.every(isLatePaper);
 }
 
 // Build the stored note for one goal from the model's response and the previous
@@ -214,33 +230,42 @@ function buildStoredNote(graph, goal, prevNote, marked, record, now, notes, logg
   }
 
   const counts = { ...emptyCounts(), ...(prevNote && prevNote.check_counts) };
+  // Late children are counted separately (SPEC.md v0.11 "Late papers"): their
+  // outcomes go in `check_counts_late`, their surprises carry `late: true`, and
+  // they never add to the surprise load or flag the parent.
+  const countsLate = { ...emptyCounts(), ...(prevNote && prevNote.check_counts_late) };
   const surprises = [...((prevNote && prevNote.surprises) || [])];
   // Counted surprises (new aspects and conflicts) recorded this refresh. A new
   // route is recorded in the list and its count, but does not count as surprise.
+  // A late child never contributes here.
   let countedThisRefresh = 0;
   for (const childId of marked.keys()) {
+    const child = getNode(graph, childId);
+    const late = isLateChild(graph, child);
+    const bucket = late ? countsLate : counts;
     const check = returned.get(childId);
     if (!check) {
-      counts.unchecked += 1;
+      bucket.unchecked += 1;
       logger.error(`Notes ${goal.id}: marked child ${childId} got no check; counted as unchecked.`);
       continue;
     }
     if (check.outcome === 'expected') {
-      counts.expected += 1;
+      bucket.expected += 1;
       continue;
     }
     if (RECORDED_OUTCOMES.has(check.outcome)) {
-      counts[check.outcome] += 1;
-      if (COUNTED_SURPRISES.has(check.outcome)) countedThisRefresh += 1;
-      const child = getNode(graph, childId);
-      surprises.push({
+      bucket[check.outcome] += 1;
+      if (!late && COUNTED_SURPRISES.has(check.outcome)) countedThisRefresh += 1;
+      const entry = {
         child: childId,
         outcome: check.outcome,
         aspect: check.aspect || '',
         reason: check.reason || '',
         paper_ids: child ? papersBehind(graph, child) : [],
         date
-      });
+      };
+      if (late) entry.late = true;
+      surprises.push(entry);
     }
   }
 
@@ -259,6 +284,7 @@ function buildStoredNote(graph, goal, prevNote, marked, record, now, notes, logg
     revision: ((prevNote && prevNote.revision) || 0) + 1,
     surprises,
     check_counts: counts,
+    check_counts_late: countsLate,
     surprise_load: surpriseLoad,
     needs_refresh: false,
     child_goal_revisions: childGoalRevisions(graph, goal, notes),

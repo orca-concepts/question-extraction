@@ -9,6 +9,7 @@ import { validateNamed } from './validate.js';
 import {
   getNode,
   buildGraphOutline,
+  placementOrder,
   addOpen,
   addGap,
   addClosed,
@@ -99,8 +100,12 @@ function answerOf(paperId, q) {
 // hit (the caller discards the partial graph for this paper).
 async function placePaper(graph, { paper, stage1, config, placeProvider, judgeProvider, usagePath, notes, papers, fetchImpl, callModelImpl, now, logger }) {
   const { text: template } = loadPromptByName('place');
+  // The placing paper's month gates which raised questions are offered as targets
+  // (SPEC.md v0.11 "Late papers", step 4.2): a question raised after this paper is
+  // shown as a plain gap, not a target.
+  const placingMonth = paper.published ? String(paper.published).slice(0, 7) : null;
   const prompt = fillPlaceholders(template, {
-    GRAPH_OUTLINE: buildGraphOutline(graph),
+    GRAPH_OUTLINE: buildGraphOutline(graph, { asOfMonth: placingMonth }),
     PAPER_ID: paper.id,
     STATED_MOTIVATION: buildStatedMotivation(stage1),
     PAPER_QUESTIONS: buildPaperQuestions(stage1, { graph, papers, paperId: paper.id })
@@ -186,6 +191,11 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     return p && p.published ? String(p.published).slice(0, 7) : 'date unknown';
   };
   const answerMonth = paper.published ? String(paper.published).slice(0, 7) : 'date unknown';
+  // An answer_raised whose target was raised after this paper is invalid: a raised
+  // question is a target only for a paper in the raising month or later (SPEC.md
+  // v0.11 "Late papers", step 4.2). Such a decision falls back to the raised
+  // question's parent goal. closed index -> fallback parent id (or null).
+  const lateRaisedFallback = new Map();
   const raisedProposals = []; // { ref, kind:'match', question, parentId, relation, match, closedIndex }
   closedQs.forEach((q, i) => {
     const d = byRef.get(`C${i}`);
@@ -193,6 +203,16 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     const target = getNode(graph, d.target_id);
     if (!target || target.kind !== 'open' || target.status !== 'active' || target.origin !== 'stated_in_paper') return;
     const raisedPaperId = (target.sources && target.sources[0] && target.sources[0].source_id) || null;
+    const raisedMonth = raisedPaperId ? monthFor(raisedPaperId) : null;
+    if (
+      raisedMonth &&
+      raisedMonth !== 'date unknown' &&
+      answerMonth !== 'date unknown' &&
+      raisedMonth > answerMonth
+    ) {
+      lateRaisedFallback.set(i, target.parent_ids[0] || null);
+      return;
+    }
     raisedProposals.push({
       ref: `A${i}`,
       kind: 'match',
@@ -250,6 +270,11 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
       const raised = getNode(graph, rp.parentId);
       raisedPlacement.set(rp.closedIndex, { fallbackParent: (raised && raised.parent_ids[0]) || null });
     }
+  }
+  // A raised question raised after this paper was never offered to review; it falls
+  // back to its parent goal, with the reason recorded on placement.
+  for (const [i, fallbackParent] of lateRaisedFallback) {
+    raisedPlacement.set(i, { fallbackParent, raisedLate: true });
   }
 
   // Apply goal groups: an accepted group creates one node and takes all its
@@ -352,11 +377,14 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
       if (placement && placement.fallbackParent) {
         const parent = getNode(graph, placement.fallbackParent);
         if (parent && parent.kind === 'open') {
+          const reason = placement.raisedLate
+            ? `Raised question was raised after this paper; placed under its parent goal ${placement.fallbackParent}.`
+            : `Raised-question placement rejected; placed under ${placement.fallbackParent}.`;
           closedIds.push(
             addClosed(
               graph,
               { question: q.question, parentIds: [placement.fallbackParent], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
-              { step: 'place', reason: `Raised-question placement rejected; placed under ${placement.fallbackParent}.` }
+              { step: 'place', reason }
             )
           );
           return;
@@ -460,6 +488,19 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     }
   });
 
+  // Record this paper's position in placement order and whether it was late:
+  // placed while the graph already held a paper published in a later calendar
+  // month (SPEC.md v0.11 "Late papers > Recording order"). Papers in the same
+  // month are never late with respect to one another.
+  const placedSoFar = graph.papers.filter((p) => p.processed);
+  const maxSeq = placedSoFar.reduce((m, p) => Math.max(m, Number.isInteger(p.placed_seq) ? p.placed_seq : 0), 0);
+  const latestMonth = placedSoFar
+    .map((p) => (p.published ? String(p.published).slice(0, 7) : null))
+    .filter(Boolean)
+    .sort()
+    .slice(-1)[0] || null;
+  const late = Boolean(placingMonth && latestMonth && placingMonth < latestMonth);
+
   graph.papers.push({
     id: paper.id,
     title: paper.title ?? null,
@@ -467,7 +508,9 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     published: paper.published ?? null,
     screen: paper.screen,
     processed: true,
-    closed_question_ids: closedIds
+    closed_question_ids: closedIds,
+    placed_seq: maxSeq + 1,
+    late
   });
 }
 
@@ -492,6 +535,22 @@ export async function placeRun({
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   let notes = readNotes(dir);
   const { refresh_every_papers: refreshEvery } = notesConfig(config);
+
+  // Backfill placement positions on a pre-v0.11 graph before placing anything new
+  // (SPEC.md v0.11 "Late papers > Recording order"): the existing placed papers
+  // get a `placed_seq` in publication order, all `late: false`, so later placements
+  // continue the sequence from the right maximum.
+  const alreadyPlaced = graph.papers.filter((p) => p.processed);
+  if (alreadyPlaced.length && alreadyPlaced.every((p) => !Number.isInteger(p.placed_seq))) {
+    placementOrder(graph).forEach((id, i) => {
+      const p = graph.papers.find((x) => x.id === id);
+      if (p) {
+        p.placed_seq = i + 1;
+        p.late = false;
+      }
+    });
+    writeJsonAtomic(graphPath, graph);
+  }
 
   // A paper is done only once it is placed successfully (processed: true in the
   // graph). Papers recorded with a place_error are retried on this invocation.

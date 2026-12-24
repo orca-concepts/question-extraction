@@ -118,6 +118,15 @@
           "description": "True once the paper's questions are placed. False with a `place_error` when placement failed and the paper will be retried on the next `qx place`."
         },
         "closed_question_ids": { "type": "array", "items": { "type": "string" } },
+        "placed_seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The paper's 1-based position in placement order (SPEC.md \"Late papers > Recording order\"). A pre-v0.11 graph has none; its papers are then treated as placed in publication order."
+        },
+        "late": {
+          "type": "boolean",
+          "description": "True when the paper was placed while the graph already held a paper published in a later calendar month (SPEC.md \"Late papers\")."
+        },
         "place_error": {
           "type": "string",
           "description": "Present when placement failed after its retry; the paper is retried on the next `qx place`."
@@ -201,6 +210,11 @@
     },
     "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
     "papers": { "type": "array", "items": { "$ref": "#/$defs/paper" } },
-    "history": { "type": "array", "items": { "$ref": "#/$defs/history_entry" } }
+    "history": { "type": "array", "items": { "$ref": "#/$defs/history_entry" } },
+    "consolidated_through_seq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The highest `placed_seq` whose late papers have been consolidated (SPEC.md \"Late papers > Consolidation\"; used by `qx consolidate`, Phase P2)."
+    }
   }
 }

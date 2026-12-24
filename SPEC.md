@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.10. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.11. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -249,14 +249,14 @@ Later in the run, "How does sleep loss affect memory during development?" holds 
 
 ## Building a graph
 
-A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as papers are added; the order of papers is chronological, so the graph evolves the way the field did.
+A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as papers are added; the order of papers is chronological, so the graph evolves the way the field did. A paper placed after papers published later than it is late; late papers follow the rules in "Late papers".
 
 1. **Seed.** Read the seed review (or the chosen section of it). Create the root questions and the open questions the review states beneath them, each with the review section as its source. Estimate the fan-out band and depth (see "Graph shape"). Write each seeded goal's first note: the aspects the review names are the graph's first expectation.
 2. **Collect.** Gather the corpus: papers matching the run's scope and time window, screened for relevance from title and abstract, with full text where available.
 3. **Extract and verify.** For each paper, extract closed questions and stated open questions, mark the central question and the stated motivation, then run the verification pass (see "The paper's own framing").
 4. **Place.** For each closed question, in this order:
    1. If the graph already holds the same closed question, add the paper as another answer to it. "Same" requires the same meaning and compatible scope: if the papers tested different model families, scales or settings in a way the question's wording would hide, the questions stay separate siblings. A `replication` or `dispute` whose named work is in the corpus is checked against that work's closed questions first.
-   2. Otherwise, if it answers, fully or in part, an open question a paper raised earlier within the goal it would join, place it beneath that raised question, with a `relation` stating the partial answer it gives. Placement is shown the raised questions in the candidate goal's subtree, with the raising paper and its date, for this purpose; self-review checks fit and grounding as in matching.
+   2. Otherwise, if it answers, fully or in part, an open question a paper raised earlier within the goal it would join, place it beneath that raised question, with a `relation` stating the partial answer it gives. Placement is shown the raised questions in the candidate goal's subtree, with the raising paper and its date, for this purpose; self-review checks fit and grounding as in matching. A raised question is a target only for a paper published in the same month as the raising paper or later, as in matching.
    3. Otherwise, place it under the most specific open question it fits.
    4. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain, meaningfulness and breadth tests in self-review. If the proposal is rejected, place the closed question directly under that ancestor.
    5. If no ancestor fits at all, hold the closed question as unplaced.
@@ -327,7 +327,7 @@ A goal's note is an expectation: its ideal and aspects say what the goal's child
 
 `new_aspect` and `conflict` are surprises. Each is recorded in the note with the child, the aspect, the papers behind it and one sentence on what was not expected. `new_route` is recorded the same way and adds the route to the note, but it is not a surprise: almost every new paper brings a method not tried before, so counting routes flags most of the field. In the first full run, new routes were 44% of all checks; counting them gave a surprise load of 2,156 across goals, against 888 for new aspects and conflicts alone, and 64% of the new aspects flagged later drew another paper. A goal's first note checks nothing: it is the expectation that later children are checked against. Seeded goals take their first note from the review, so the review's own account of each goal is the graph's first expectation. A goal created during placement takes its first note at the next refresh, and the children that led to its creation are not checked.
 
-**Timing.** Notes are refreshed during placement every `refresh_every_papers` papers (default 25), and after each later step that changes children. Papers arrive in publication order, so each batch is checked against what the field had shown before it.
+**Timing.** Notes are refreshed during placement every `refresh_every_papers` papers (default 25), and after each later step that changes children. Papers arrive in publication order, so each batch is checked against what the field had shown before it. A late paper's children are checked against notes built partly from work published after them, so an `expected` there may only mean that later work got there first. Their outcomes are recorded and marked late but do not count toward surprise (see "Late papers").
 
 **Surprise flows up.** When a goal's refresh records a surprise (a new aspect or a conflict) or changes its list of aspects, its parent's note is marked for refresh. Refreshes run deepest goals first, so a parent sees its child goals' new aspects in the same pass, and classifies a changed child goal the same way it classifies a new child.
 
@@ -374,6 +374,21 @@ Children that fit no proposed intermediate stay directly under the goal. Stated 
 
 **Afterwards.** The split goal and its new intermediates get fresh notes (the intermediates' first notes come from the aspect they were built from), and the split goal's surprise count resets.
 
+## Late papers
+
+The graph is built in publication order so that each paper is checked against what the field had shown before it. Some papers arrive after others published later: papers the source step finds, papers added when a run's window or sources are widened, and papers whose dates are corrected. Such a paper is *late*. Late papers are placed by the same steps with the adjustments below, and the structure they touch is then consolidated, so the graph does not depend on the order in which papers happened to arrive.
+
+**Recording order.** Every placed paper records its position in placement order (`placed_seq`) and whether it was late: placed when the graph already held a paper published in a later calendar month. Papers published in the same month are never late with respect to one another. A graph built before this rule has no positions; its papers are treated as placed in publication order, which is how they were placed.
+
+**Placing a late paper.**
+- Raised questions from papers published after it are not offered as targets (step 4.2); they are shown as ordinary gap questions, and an answer filed against one falls back to its parent goal.
+- Its children are classified by the prediction check and recorded with `late: true`, but they do not count toward a goal's surprise load or flag its parent. A goal's thread stays in publication order.
+- Replication and dispute labels need no change: they come from the paper's own citations, which point backward in time.
+
+**Consolidation.** After a placement pass that placed late papers, the goals they touched are consolidated: the parent goals of every closed question and raised question a late paper added, and those goals' parents. Deepest first, each touched goal's note is rewritten from all of its children in publication order, as a first note is (nothing is checked); over-full touched goals are split; and restructuring examines the touched goals first, whatever their surprise load. Matching then runs as usual, so questions a late paper raised can collect answers from papers published after it. The run records how far it has consolidated (`consolidated_through_seq`), so each batch of late papers is consolidated once.
+
+**Looking back.** `qx retro` uses the recorded placement order to tell which papers were placed before a node was created, uses publication dates for how long a raised question waited to be taken up, reports the number of late papers, and leaves late children out of surprise calibration.
+
 ## Exporting to Orca
 
 `qx export orca <run>` writes the graph in Orca's `orca-import/1` format: every active node as a question under its first parent, every paper's answer as an answer on its closed question (link, title, date, the answer as its comment, and the venue), and tags that let readers filter. A question raised in a paper carries `raised_by`, the link of that paper. A goal drawn from the seed review — the root and the review's goals — carries the review itself as `raised_by`: an item giving the review's URL and a title that names the section it was drawn from (the section's leading number, or the review's title alone when the section has no number).
@@ -388,7 +403,7 @@ A `replication` or `dispute` answer whose named work is not on the same question
 
 ## Looking back at a run
 
-Papers are placed in publication order and every decision is logged, so a finished run can be checked against what the field went on to do. `qx retro <run>` reports, with no model calls: how the prediction check's outcomes split and whether flagged new aspects later drew other papers; how many answers under raised questions placement put there itself; which raised questions were taken up, by kind, depth and age; whether goals the tool created gained papers after creation; whether replications and disputes sit with the work they name; how each tag is used; and how placement cost grew with the graph. Changes to the rules are made from these numbers and checked by the next run's retro.
+Papers are placed in publication order, except late papers (see "Late papers"), and every decision is logged, so a finished run can be checked against what the field went on to do. `qx retro <run>` reports, with no model calls: how the prediction check's outcomes split and whether flagged new aspects later drew other papers; how many answers under raised questions placement put there itself; which raised questions were taken up, by kind, depth and age; whether goals the tool created gained papers after creation; whether replications and disputes sit with the work they name; how each tag is used; and how placement cost grew with the graph. Changes to the rules are made from these numbers and checked by the next run's retro.
 
 ## Inputs and corpus
 
@@ -550,6 +565,8 @@ Lists supplied by a paper's own authors carry the most weight, since authors kno
 | Agreement | Do two reviewers correct the same paper the same way? | Overlap between their corrected lists; sets a ceiling for the AI |
 
 Graph-level quality is measured by the metrics in "The objective".
+
+**Order sensitivity.** `qx order-test` builds the same sample of papers three times from one seeded graph: twice in publication order and once shuffled, and then consolidates a copy of the shuffled build. With no model calls it compares each build with the first: whether closed questions share a parent goal (adjusted Rand index), whether answers share a closed question, how well each goal finds a counterpart by shared closed questions, and the graph's shape. The two publication-order builds give the noise floor; a shuffled build well below it shows that order matters, and the consolidated build shows how much consolidation recovers.
 
 ## Field and paper-type variation
 

@@ -3,7 +3,7 @@ import { readConfig, readPapers, readGraph, readNotes, readStage1, runPaths } fr
 import { writeFileAtomic } from './atomic.js';
 import { readUsageLines } from './usage.js';
 import { readJson } from './paths.js';
-import { childrenOf, isGap, depthOf, getNode } from './graph.js';
+import { childrenOf, isGap, depthOf, getNode, placementOrder } from './graph.js';
 import { QxError } from './errors.js';
 
 // qx retro: a read-only look back over a finished run. It measures how well the
@@ -87,20 +87,21 @@ export function computeRetro(dir) {
   for (const p of graph.papers) if (!paperInfo.has(p.id)) paperInfo.set(p.id, { title: p.title, published: p.published, month: monthOf(p.published) });
   const dateOf = (pid) => (paperInfo.get(pid) || {}).month || null;
 
-  // Placement order: processed papers sorted by publication date, then id. Each
-  // paper's rank is its position in that order (its placement order).
-  const placedPapers = graph.papers.filter((p) => p.processed);
-  const placementOrder = [...placedPapers].sort(
-    (a, b) => String(a.published || '').localeCompare(String(b.published || '')) || a.id.localeCompare(b.id)
-  );
+  // Placement order: the recorded order (`placed_seq`) when the graph has it,
+  // else publication date then id (SPEC.md v0.11 "Late papers > Recording order"
+  // and "Looking back"). Each paper's rank is its position in that order. A
+  // pre-v0.11 graph has no positions, so this is the publication-date sort it was.
+  const placedById = new Map(graph.papers.filter((p) => p.processed).map((p) => [p.id, p]));
+  const placementOrderPapers = placementOrder(graph).map((id) => placedById.get(id)).filter(Boolean);
   const paperRank = new Map();
-  placementOrder.forEach((p, i) => paperRank.set(p.id, i));
+  placementOrderPapers.forEach((p, i) => paperRank.set(p.id, i));
   const rankOf = (pid) => (paperRank.has(pid) ? paperRank.get(pid) : Infinity);
+  const lateCount = placementOrderPapers.filter((p) => p.late).length;
 
   // The run's effective "now": the latest publication month among placed papers.
   // A raising paper is "old enough" to have had six months to be taken up when
   // this is at least six months after it.
-  const refMonth = placementOrder
+  const refMonth = placementOrderPapers
     .map((p) => monthOf(p.published))
     .filter(Boolean)
     .sort()
@@ -126,7 +127,7 @@ export function computeRetro(dir) {
   sections.goal_growth = goalGrowth(graph, creationIndex, paperRank, rankOf);
   sections.shared_questions = sharedQuestions(graph, dir, dateOf);
   sections.tag_audit = tagAudit(runDir);
-  sections.cost = costReport(usagePath, placementOrder);
+  sections.cost = costReport(usagePath, placementOrderPapers);
 
   return {
     run: graph.run,
@@ -134,7 +135,8 @@ export function computeRetro(dir) {
     generated_from: {
       nodes: graph.nodes.length,
       history: graph.history.length,
-      placed_papers: placementOrder.length,
+      placed_papers: placementOrderPapers.length,
+      late_papers: lateCount,
       notes: Object.keys(notes).length
     },
     sections
@@ -158,9 +160,12 @@ function surpriseCalibration(notes, dateOf, graph) {
   // By half-year of the paper date behind each recorded surprise. Only the three
   // surprise outcomes carry paper ids in the note; `expected` checks are not
   // stored individually, so this table covers the recorded surprises only.
+  // Late children's outcomes are kept out of surprise calibration (SPEC.md v0.11
+  // "Late papers > Looking back"): their check counts live in `check_counts_late`
+  // (already excluded above) and their surprise entries carry `late: true`.
   const byHalf = {};
   for (const id of ids) {
-    for (const s of notes[id].surprises || []) {
+    for (const s of (notes[id].surprises || []).filter((x) => !x.late)) {
       const month = dateOf((s.paper_ids || [])[0]);
       const half = halfYearOf(month) || 'undated';
       const row = byHalf[half] || (byHalf[half] = { new_route: 0, new_aspect: 0, conflict: 0 });
@@ -194,7 +199,7 @@ function surpriseCalibration(notes, dateOf, graph) {
     let unmatched = 0;
     for (const id of ids) {
       const noteAspects = notes[id].aspects || [];
-      for (const s of (notes[id].surprises || []).filter((x) => x.outcome === outcome)) {
+      for (const s of (notes[id].surprises || []).filter((x) => x.outcome === outcome && !x.late)) {
         const aspect =
           noteAspects.find((a) => a.aspect === s.aspect) ||
           noteAspects.find((a) => (a.children || []).includes(s.child));
@@ -669,17 +674,27 @@ function renderMarkdown(data) {
   L.push('');
   L.push(`**Field:** ${run.field}`);
   L.push('');
-  L.push(
+  const late = data.generated_from.late_papers || 0;
+  const introBase =
     'This read-only report looks back over the finished run and measures how well the ' +
-      'extractor’s decisions held up as later papers arrived. It makes no model or network ' +
-      'calls. Papers were placed in publication order and node ids rise in creation order, so, ' +
-      'for any node, the papers placed before it was created can be read from the history.'
-  );
+    'extractor’s decisions held up as later papers arrived. It makes no model or network ' +
+    'calls. ';
+  const orderPart =
+    late > 0
+      ? 'Most papers were placed in publication order, but some were late — placed after papers ' +
+        'published later than them (see the spec’s “Late papers”); placement order is read from each ' +
+        'paper’s recorded position, and node ids rise in creation order, so, for any node, the papers ' +
+        'placed before it was created can be read from the history.'
+      : 'Papers were placed in publication order and node ids rise in creation order, so, ' +
+        'for any node, the papers placed before it was created can be read from the history.';
+  L.push(introBase + orderPart);
   L.push('');
   L.push(
     `It draws on ${data.generated_from.nodes} nodes, ${data.generated_from.history} history ` +
       `entries, ${data.generated_from.placed_papers} placed papers and ${data.generated_from.notes} goal notes.`
   );
+  L.push('');
+  L.push(`Late papers placed after papers published later than them: ${late}.`);
   L.push('');
 
   // 1. Surprise calibration.
