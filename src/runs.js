@@ -113,14 +113,18 @@ export function readGapsDone(dir) {
   return parsed && typeof parsed === 'object' ? parsed : {};
 }
 
-// Read conflicts_done.json (the pair keys "qx conflicts" has already processed —
-// "<idA>|<idB>" with ids sorted — so a rerun skips them; Q2), returning the array
-// of keys ([] when absent).
+// Read conflicts_done.json (Q2d): a map of pair key ("<idA>|<idB>" with ids
+// sorted) -> the conflicts prompt version it was examined under (e.g. "0.2"). A
+// plain rerun skips a pair only if it was examined under the current prompt
+// version. Migration: an older flat list (or `{ done: [...] }`) means every listed
+// pair was examined under "0.1". Returns {} when absent.
 export function readConflictsDone(dir) {
   const { conflictsDone } = runPaths(dir);
-  if (!existsSync(conflictsDone)) return [];
+  if (!existsSync(conflictsDone)) return {};
   const parsed = readJson(conflictsDone);
-  return Array.isArray(parsed) ? parsed : parsed.done || [];
+  if (Array.isArray(parsed)) return Object.fromEntries(parsed.map((k) => [k, '0.1']));
+  if (parsed && Array.isArray(parsed.done)) return Object.fromEntries(parsed.done.map((k) => [k, '0.1']));
+  return parsed && typeof parsed === 'object' ? parsed : {};
 }
 
 // Read compare_tags.json (node id -> { hash, objects, criteria }: the comparison

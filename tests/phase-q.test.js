@@ -299,8 +299,10 @@ test('Q2: conflicts_done skips already-processed pairs on a rerun', async () => 
     const m1 = conflictsModel({});
     const first = await conflictsRun({ dir, env: ENV, callModelImpl: m1, now: at, logger: silent });
     assert.ok(first.examined >= 2);
-    assert.ok(readConflictsDone(dir).length >= 1, 'conflicts_done records processed pairs');
-    // Second run: every pair is done, so no conflict-finding call is made.
+    const done1 = readConflictsDone(dir);
+    assert.ok(Object.keys(done1).length >= 1, 'conflicts_done records processed pairs');
+    assert.ok(Object.values(done1).every((v) => v === '0.2'), 'pairs are recorded under the current prompt version');
+    // Second run: every pair is done under the current version, so no call is made.
     const m2 = conflictsModel({});
     const second = await conflictsRun({ dir, env: ENV, callModelImpl: m2, now: at, logger: silent });
     assert.equal(second.examined, 0, 'no pair is re-examined');
@@ -580,7 +582,7 @@ test('Q2c: --recheck re-examines a pair in conflicts_done.json without re-taggin
     const m1 = conflictsModel({ verdict: { ref: 'P0', relation: 'agree' } });
     const first = await conflictsRun({ dir, env: ENV, callModelImpl: m1, now: at, logger: silent });
     assert.ok(first.examined >= 1);
-    assert.ok(readConflictsDone(dir).length >= 1);
+    assert.ok(Object.keys(readConflictsDone(dir)).length >= 1);
     assert.ok(m1.prompts.some((p) => p.includes('# Tag what each closed question compares')), 'the first run tags');
 
     // A plain rerun skips the done pair.
@@ -594,6 +596,103 @@ test('Q2c: --recheck re-examines a pair in conflicts_done.json without re-taggin
     assert.ok(third.examined >= 1, '--recheck re-examines the done pair');
     assert.ok(m3.prompts.some((p) => p.includes('# Find relations')), '--recheck makes the relation-finding call again');
     assert.ok(!m3.prompts.some((p) => p.includes('# Tag what each closed question compares')), '--recheck reuses the cached tags');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+// --- Q2d: conflicts_done becomes a pair -> prompt-version map ----------------
+
+test('Q2d: a flat-list conflicts_done.json migrates to version "0.1"', () => {
+  const { base, dir } = temp();
+  try {
+    makeRun(dir, { build: buildConflictCandidates });
+    writeJsonAtomic(runPaths(dir).conflictsDone, ['c1|c2', 'c3|c4']);
+    const doneMap = readConflictsDone(dir);
+    assert.deepEqual(doneMap, { 'c1|c2': '0.1', 'c3|c4': '0.1' });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('Q2d: a plain run skips pairs done under the current version and re-examines older ones', async () => {
+  const { base, dir } = temp();
+  try {
+    makeRun(dir, { build: buildConflictCandidates });
+    const graph = readGraph(dir);
+    const [p0, p1] = computeConflictPairs(graph); // the deterministic order
+    // p0 was examined under the current prompt (0.2); p1 under the old 0.1.
+    writeJsonAtomic(runPaths(dir).conflictsDone, { [p0.key]: '0.2', [p1.key]: '0.1' });
+    const res = await conflictsRun({ dir, env: ENV, callModelImpl: conflictsModel({}), now: at, logger: silent });
+    assert.equal(res.examined, 1, 'only the pair done under the older version is re-examined');
+    const doneMap = readConflictsDone(dir);
+    assert.equal(doneMap[p0.key], '0.2', 'the current-version pair is untouched');
+    assert.equal(doneMap[p1.key], '0.2', 'the older pair is now recorded under the current version');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+// A model with tuned token usage so the budget trips between batches: tagging
+// costs ~$3 (haiku), each find call ~$10 (sonnet). Returns no verdicts (agree).
+function budgetModel() {
+  return async (config, prompt) => {
+    if (prompt.includes('# Tag what each closed question compares')) {
+      const refs = [...prompt.matchAll(/ref:\s*(Q\d+)/g)].map((m) => m[1]);
+      return { text: JSON.stringify({ tags: refs.map((ref) => ({ ref, objects: ['transcoder'], criteria: ['interpretability or monosemanticity'] })) }), usage: { inputTokens: 0, outputTokens: 6_000_000 } };
+    }
+    if (prompt.includes('# Find relations')) {
+      return { text: JSON.stringify({ verdicts: [] }), usage: { inputTokens: 0, outputTokens: 1_000_000 } };
+    }
+    throw new Error(`budgetModel: unexpected prompt "${prompt.slice(0, 40)}"`);
+  };
+}
+
+// Build three closed questions under o2 (paper p1) and three under o3 (paper p2),
+// all with the same wording, so every cross-goal pair is a candidate: 9 pairs
+// (two batches of 8 + 1).
+function buildNineCrossPairs(g) {
+  const Q = 'Do transcoders decompose activations more faithfully than sparse autoencoders?';
+  for (let i = 0; i < 3; i += 1) addClosed(g, { question: Q, parentIds: ['o2'], answers: [ans('p1', `a${i}`)], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+  for (let i = 0; i < 3; i += 1) addClosed(g, { question: Q, parentIds: ['o3'], answers: [ans('p2', `b${i}`)], origin: 'extracted', rationale: 'r' }, { step: 'place' });
+}
+
+test('Q2d: a budget stop mid-run keeps the versions of finished batches and loses only the in-flight batch', async () => {
+  const { base, dir } = temp();
+  try {
+    makeRun(dir, { config: { budgets: { max_cost_usd: 12 } }, build: buildNineCrossPairs });
+    const graph = readGraph(dir);
+    const pairs = computeConflictPairs(graph);
+    assert.equal(pairs.length, 9, 'nine candidate pairs (two batches)');
+    const res = await conflictsRun({ dir, env: ENV, callModelImpl: budgetModel(), now: at, logger: silent });
+    assert.equal(res.stopped, true, 'the run stops at the budget on the second batch');
+    const doneMap = readConflictsDone(dir);
+    assert.equal(Object.keys(doneMap).length, 8, 'the finished first batch (8 pairs) is recorded');
+    assert.ok(Object.values(doneMap).every((v) => v === '0.2'));
+    assert.ok(!(pairs[8].key in doneMap), 'the in-flight ninth pair is not marked');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('Q2d: a batch that fails after retry is left unmarked', async () => {
+  const { base, dir } = temp();
+  try {
+    makeRun(dir, { build: buildConflictCandidates });
+    const model = async (config, prompt) => {
+      if (prompt.includes('# Tag what each closed question compares')) {
+        const refs = [...prompt.matchAll(/ref:\s*(Q\d+)/g)].map((m) => m[1]);
+        return { text: JSON.stringify({ tags: refs.map((ref) => ({ ref, objects: ['transcoder'], criteria: ['interpretability or monosemanticity'] })) }), usage: { inputTokens: 10, outputTokens: 5 } };
+      }
+      if (prompt.includes('# Find relations')) {
+        return { text: 'not valid json', usage: { inputTokens: 10, outputTokens: 5 } }; // invalid: fails after the retry
+      }
+      throw new Error(`unexpected prompt "${prompt.slice(0, 40)}"`);
+    };
+    const res = await conflictsRun({ dir, env: ENV, callModelImpl: model, now: at, logger: silent });
+    assert.equal(res.stopped, false, 'a failed batch does not stop the run');
+    assert.equal(res.examined, 0, 'no pair was examined');
+    assert.deepEqual(readConflictsDone(dir), {}, 'the failed batch leaves nothing marked, so a later run retries it');
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

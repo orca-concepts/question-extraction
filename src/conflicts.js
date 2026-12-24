@@ -401,26 +401,35 @@ export async function conflictsRun({
       if (c) tagsById.set(n.id, { objects: new Set(c.objects || []), criteria: new Set(c.criteria || []) });
     }
     const allPairs = computeConflictPairs(graph, tagsById);
+    // Pairs still to examine: those not yet examined under the current prompt
+    // version (Q2d). --recheck re-examines every pair regardless.
+    const { version: promptVersion } = loadPromptByName('conflicts');
+    const doneMap = readConflictsDone(dir);
+    const remaining = recheck ? allPairs : allPairs.filter((p) => doneMap[p.key] !== promptVersion);
     const price = (config.prices_usd_per_mtok || {})[config.models.place] || null;
-    const est = estimateCost(allPairs.length, price);
-    logger.log(`Conflicts (dry run): every closed question is tagged; ${allPairs.length} candidate pair(s) across branches.`);
+    const est = estimateCost(remaining.length, price);
     logger.log(
-      `Estimated checking cost (place model, ${Math.ceil(allPairs.length / BATCH)} batch(es)): $${est.toFixed(4)}` +
+      `Conflicts (dry run): every closed question is tagged; ${remaining.length} of ${allPairs.length} ` +
+        `candidate pair(s) still to examine under conflicts prompt ${promptVersion}${recheck ? ' (--recheck: all pairs)' : ''}.`
+    );
+    logger.log(
+      `Estimated checking cost (place model, ${Math.ceil(remaining.length / BATCH)} batch(es)): $${est.toFixed(4)}` +
         (price ? '' : ' — no price for the place model, so the cost is unknown') + '.'
     );
     logger.log('Self-review adds further cost. No model call was made.');
-    return { dryRun: true, need_tags: 0, pairs: allPairs.length, estimated_cost_usd: est };
+    return { dryRun: true, need_tags: 0, pairs: remaining.length, total_pairs: allPairs.length, estimated_cost_usd: est };
   }
 
   const { graph: graphPath, notes: notesPath, conflictsDone: conflictsDonePath, usage: usagePath } = runPaths(dir);
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   const notes = readNotes(dir);
-  const done = new Set(readConflictsDone(dir));
-  // --recheck ignores conflicts_done for filtering (so pairs seen under an older
-  // prompt can be re-examined), but still accumulates into the persisted set.
-  const filterSet = recheck ? new Set() : done;
-  const { text: template } = loadPromptByName('conflicts');
+  const { text: template, version: promptVersion } = loadPromptByName('conflicts');
+  // conflicts_done maps pair key -> the prompt version it was examined under (Q2d).
+  // A plain run skips a pair only if it was examined under the CURRENT version, so
+  // it re-examines pairs seen under an older prompt; --recheck re-examines all.
+  const doneMap = readConflictsDone(dir);
+  const alreadyDone = (key) => !recheck && doneMap[key] === promptVersion;
 
   let examined = 0;
   let proposed = 0; // recordable relation verdicts from the model (conflict/qualifies/scope_gap)
@@ -433,7 +442,7 @@ export async function conflictsRun({
 
   const persist = () => {
     writeJsonAtomic(graphPath, graph);
-    writeJsonAtomic(conflictsDonePath, [...done]);
+    writeJsonAtomic(conflictsDonePath, doneMap);
   };
   const rejectCount = (test) => {
     rejectedByTest[test || 'unspecified'] = (rejectedByTest[test || 'unspecified'] || 0) + 1;
@@ -445,7 +454,7 @@ export async function conflictsRun({
     // Tag every closed question (reusing the cache), then compute candidate pairs
     // by the tag and word routes, skipping pairs already processed.
     const tagsById = await ensureTags({ graph, config, dir, env, fetchImpl, callModelImpl, now, logger });
-    pairs = computeConflictPairs(graph, tagsById).filter((p) => !filterSet.has(p.key));
+    pairs = computeConflictPairs(graph, tagsById).filter((p) => !alreadyDone(p.key));
 
     for (let i = 0; i < pairs.length; i += BATCH) {
       const batch = pairs.slice(i, i + BATCH);
@@ -487,7 +496,6 @@ export async function conflictsRun({
       const ctxByRef = new Map();
       for (const [ref, pair] of refOf) {
         examined += 1;
-        done.add(pair.key);
         const v = verdictByRef.get(ref);
         if (!v || !RECORDABLE.has(v.relation)) continue; // agree / unrelated / missing: nothing to record
         proposed += 1;
@@ -621,6 +629,11 @@ export async function conflictsRun({
           }
         }
       }
+      // The batch is applied: mark every pair in it as examined under the current
+      // prompt version, then persist. A budget stop or provider error thrown above
+      // (during the find call or the review call) skips this, so the in-flight
+      // batch stays unmarked and a later run retries it (Q2d).
+      for (const pair of batch) doneMap[pair.key] = promptVersion;
       persist();
     }
   } catch (err) {
