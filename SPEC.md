@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.11. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.12. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -269,21 +269,23 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as 
 7. **Match raised questions to later answers.** For each open question a paper raised, find closed questions from later papers in the same goal that answer it and that placement did not already put beneath it, and move them there (see "Matching raised questions to later answers").
 8. **Split over-full goals.** For each open question with more than `fan_out_max` children, propose intermediate questions along the aspects in its goal note (see "Splitting over-full goals"), deepest and fullest first, repeating until no goal is over-full or no proposal passes. During placement this also runs after each periodic notes refresh.
 9. **Restructure.** For each parent outside the shape bounds, or where a group of children shares a narrower goal, propose intermediate questions, merges of near-duplicate open questions, or moves. A useful intermediate question often gathers the alternatives that attack one aspect of the parent. Goals whose accumulated surprise has reached `surprise_threshold` are examined first, because their structure is most likely out of date. Closed questions from one paper that sit together are merged into one question when they serve one goal, or left where they are; they never get an intermediate question of their own (the breadth test). Each passes the decision tests and self-review. Goal notes are refreshed afterwards.
-10. **Generate gaps.** For each open question with at least three closed questions beneath it (at any depth) from at least two papers, propose new gap questions in that parent's context, then self-review them (see below). Keep only those that pass, and at most `max_generated_gaps` per parent (default 1).
-11. **Report.** Write the metrics, the unplaced questions (grouped, with candidate roots; see "Prediction and surprise"), the rejected proposals and their reasons, and a readable outline of the graph.
+10. **Find conflicts across branches.** Find pairs of closed questions under different goals whose answers conflict on the same comparison, link them, and propose an unresolved-dispute gap for each (see "Conflicts across branches").
+11. **Generate gaps.** For each open question with at least three closed questions beneath it (at any depth) from at least two papers, propose every gap question that passes self-review in that parent's context (see below). A run may cap them with `max_generated_gaps` per parent; with no cap set, every gap that passes is kept.
+12. **Expand gaps into studies.** Break each generated gap down into predicted studies with their plausible outcomes (see "Expanding gaps into studies").
+13. **Report.** Write the metrics, the unplaced questions (grouped, with candidate roots; see "Prediction and surprise"), the rejected proposals and their reasons, and a readable outline of the graph.
 
 ## Generated questions and self-review
 
 The framework allows the model to pose its own open questions, because the purpose of the graph is to show what is missing. Generated questions are held to a higher bar than extracted ones.
 
-**Generating.** Generated gaps are a finishing touch, not a main output: most open questions in a graph should come from the seed review or from the papers themselves. Gaps are generated only under open questions with at least three closed questions beneath them, at any depth, from at least two papers, so that each gap rounds out a goal the field has already worked on. An open question with little answered beneath it is already shown as open in its own right, and a gap generated there would mostly restate it. A gap question is generated in the context of one parent: the parent, its goal note, its children with their answers, its own parent, and any stated open questions already placed there. Each proposed gap names its type and the nodes or papers it rests on:
+**Generating.** Generated gaps are a main output: they show what the field has not yet asked. Gaps are generated only under open questions with at least three closed questions beneath them, at any depth, from at least two papers, so that each gap rests on work the field has done. Every gap that passes self-review is kept unless the run sets a cap. An open question with little answered beneath it is already shown as open in its own right, and a gap generated there would mostly restate it. A gap question is generated in the context of one parent: the parent, its goal note, its children with their answers, its own parent, and any stated open questions already placed there. Each proposed gap names its type and the nodes or papers it rests on:
 
 | Gap type | What it points at | Rests on |
 | --- | --- | --- |
 | `missing_aspect` | A side of the goal that no child addresses, phrased as a possibility worth pursuing | The goal note's aspects and the parent's wording |
 | `untried_route` | A plausible route to an aspect that no child has tried | The alternatives already tried for that aspect |
 | `missing_comparison` | Alternatives for the same aspect that have never been compared directly | The alternative children |
-| `unresolved_dispute` | Answers that conflict and nothing explains the conflict | The two conflicting answers |
+| `unresolved_dispute` | Answers that conflict and nothing explains the conflict | The two conflicting answers, which may sit in different branches (see "Conflicts across branches") |
 | `unmet_dependency` | A paper says one question must be answered before another, and the first is unanswered | The stated dependency |
 | `shared_assumption` | An assumption the children rely on that none of them tests | The children whose answers rely on it |
 
@@ -291,7 +293,21 @@ Generalization gaps ("does this hold for larger models?") belong only where a pa
 
 **Self-review.** A separate model pass, given the same context but not the generator's reasoning, judges each proposal against the novelty, grounding, actionability, meaningfulness and fit tests, and states whether it would likely yield valuable results. It also checks the open-question writing rules, rejecting a gap that is more than one question or more than one sentence. It accepts or rejects each proposal with a one-sentence reason. The same review pass judges proposed intermediate questions, new open questions and merges.
 
-**Display.** A gap question means that no paper in this graph answers it, not that no one has. Platforms that display gap questions should say so.
+**Display.** A gap question means that no paper in this graph answers it, not that no one has. Platforms that display gap questions should say so. Predicted studies and their outcomes (see "Expanding gaps into studies") are forecasts, and platforms should label them so.
+
+## Expanding gaps into studies
+
+A gap says what is missing; a lab or funder deciding where to put effort also needs to see what work would fill it and what that work might find. Expansion breaks a generated gap down, the way the graph's own goals break down, until it reaches questions the size of one paper, and gives each its plausible outcomes.
+
+**Levels.** An expansion has at most two levels beneath the gap. A gap already the size of one study gets predicted studies directly; a broader gap first gets two to four sub-goals, each an open question naming one aspect of the gap, and each sub-goal gets predicted studies.
+
+**Predicted studies.** A predicted study is a closed question written to the closed-question rules (one testable question, scoped by method, model family or measure, as a paper would state it) that no paper in the graph answers yet. Each has two to four `predicted_outcomes`, mutually exclusive and together covering the plausible results, each with a one-sentence `implication` (what that result would mean for the gap and its goal) and a rough `likelihood`; the likelihoods sum to 1.
+
+**Context.** The call sees the gap, its grounds, its parent goal and note, and, as patterns, how sibling goals in the same branch decompose into sub-goals and the closed questions papers asked under them, so predicted studies read like the questions papers ask.
+
+**Checks.** Self-review judges sub-goals with the decision tests (fit, breadth, novelty, writing); predicted studies with fit, novelty (no paper in the graph answers it), actionability (one team could run it) and the closed-question writing rules; and outcomes for being mutually exclusive, covering the plausible results and stating an implication. Rejected parts are dropped, and a sub-goal left with no accepted study is dropped.
+
+**Provenance and display.** Sub-goals are `origin: generated` with `expanded_from` naming the gap; predicted studies are `origin: predicted`. A predicted study means the tool expects such a study would serve the goal, not that anyone has run it, and outcome likelihoods are rough estimates. When a later paper answers a predicted study, matching treats the study like a raised question: the answering closed question moves beneath it, and the predicted outcome it matched is recorded.
 
 ## Goal notes
 
@@ -357,6 +373,18 @@ Placement now checks a goal's raised questions before filing a new closed questi
 
 **Metric.** "Stated open questions later answered" counts raised questions with at least one closed question beneath them, and the report lists each with the raising paper, the answering papers and the time between them.
 
+## Conflicts across branches
+
+A closed question sits under one goal, so two papers testing the same comparison from different directions can land in different branches with nothing joining them. The first full run showed this: a paper finding transcoder latents more interpretable than SAE latents sat under a goal about optimization targets, while a later paper finding that pruned MLP neurons match transcoders on monosemanticity sat under a goal about neurons versus learned units. The prediction check cannot see such conflicts, because it compares a goal's own children and does not read answers.
+
+**Candidates.** For each active closed question with an answer, the candidates are active closed questions under a different parent goal and from a different paper, sharing the most content words with it (at most five per question, above a minimum overlap). Each pair is considered once.
+
+**Proposal.** Calls over batches of pairs see each pair's questions, answers, papers and dates, and judge whether the two test the same or an overlapping comparison and, if so, whether the answers agree, conflict, or differ in a way their scopes (model family, scale, measure) explain. For each conflict not explained by scope, the call states the conflict in one sentence and proposes an `unresolved_dispute` gap: what would explain the disagreement.
+
+**Checks.** Self-review judges each conflict (grounding: the answers really conflict on the same comparison; scope: the difference is not explained by the questions' scopes) and each proposed gap with the usual gap tests.
+
+**Apply.** An accepted conflict is recorded on both closed questions (`conflicts_with`: the other question and the one-sentence statement). Its accepted gap is placed under the lowest goal containing both questions or, when that goal is the root, under the earlier question's parent goal, with both questions as grounds. The export appends "Conflicts with: <the other paper's title> (elsewhere in the graph)." to each answer's comment, unless that paper's answer is already on the same question.
+
 ## Splitting over-full goals
 
 A goal that keeps receiving papers grows a long, flat list of sub-questions. Placement cannot fix this on its own: a single paper may not start a goal of its own (the breadth test), so new levels have to come from grouping work that has accumulated. The goal note already does most of that work: its aspects list which children address which side of the goal. Splitting turns those aspects into intermediate questions.
@@ -388,6 +416,8 @@ The graph is built in publication order so that each paper is checked against wh
 **Consolidation.** After a placement pass that placed late papers, the goals they touched are consolidated: the parent goals of every closed question and raised question a late paper added, and those goals' parents. Deepest first, each touched goal's note is rewritten from all of its children in publication order, as a first note is (nothing is checked); over-full touched goals are split; and restructuring examines the touched goals first, whatever their surprise load. Matching then runs as usual, so questions a late paper raised can collect answers from papers published after it. The run records how far it has consolidated (`consolidated_through_seq`), so each batch of late papers is consolidated once.
 
 **Looking back.** `qx retro` uses the recorded placement order to tell which papers were placed before a node was created, uses publication dates for how long a raised question waited to be taken up, reports the number of late papers, and leaves late children out of surprise calibration.
+
+*Status (v0.12):* recording order, date-safe placement and late-aware notes and retro are implemented; consolidation is specified but not yet built (build plan Phase P2).
 
 ## Exporting to Orca
 
@@ -566,7 +596,9 @@ Lists supplied by a paper's own authors carry the most weight, since authors kno
 
 Graph-level quality is measured by the metrics in "The objective".
 
-**Order sensitivity.** `qx order-test` builds the same sample of papers three times from one seeded graph: twice in publication order and once shuffled, and then consolidates a copy of the shuffled build. With no model calls it compares each build with the first: whether closed questions share a parent goal (adjusted Rand index), whether answers share a closed question, how well each goal finds a counterpart by shared closed questions, and the graph's shape. The two publication-order builds give the noise floor; a shuffled build well below it shows that order matters, and the consolidated build shows how much consolidation recovers.
+**Order sensitivity.** `qx order-test` builds the same sample of papers three times from one seeded graph: twice in publication order and once shuffled, and then consolidates a copy of the shuffled build. With no model calls it compares each build with the first: whether closed questions share a parent goal (adjusted Rand index), whether answers share a closed question, how well each goal finds a counterpart by shared closed questions, and the graph's shape. The two publication-order builds give the noise floor; a shuffled build well below it shows that order matters, and the consolidated build shows how much consolidation recovers. (Not yet implemented; build plan Phase P3.)
+
+**Backtest.** `qx backtest <run> --cutoff <date>` rebuilds the graph from the run's papers published by the cutoff, runs conflicts, gaps and expansion on it, and checks the generated gaps, predicted studies and the papers' own raised questions against the papers published after the cutoff, judged as in matching: which were taken up, how soon, and, for predicted studies, which predicted outcome the later answer matched (accuracy of the most likely outcome and the Brier score of the likelihoods). Raised questions give the baseline: how often the field takes up the questions its own papers pose. The cutoff must fall after the training-data cutoff of the models used, so that no model already knows the later papers.
 
 ## Field and paper-type variation
 

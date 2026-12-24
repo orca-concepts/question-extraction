@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/conflicts.schema.json",
+  "title": "Conflict verdicts for a batch of candidate closed-question pairs",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdicts"],
+  "properties": {
+    "verdicts": {
+      "type": "array",
+      "description": "One verdict per pair shown, identified by the pair's ref.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "same_comparison", "relation"],
+        "properties": {
+          "ref": { "type": "string", "description": "The pair's ref, as shown in the prompt." },
+          "same_comparison": {
+            "type": "boolean",
+            "description": "Whether the two questions test the same or an overlapping comparison."
+          },
+          "relation": {
+            "type": "string",
+            "enum": ["agree", "conflict", "scope_explains"],
+            "description": "How the answers relate: they agree, they conflict, or the difference is explained by the questions' scopes."
+          },
+          "statement": {
+            "type": "string",
+            "description": "For a conflict: one sentence stating the conflict (what the two answers disagree on)."
+          },
+          "gap": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["question", "ideal", "relation"],
+            "description": "For a conflict: the proposed unresolved-dispute gap question.",
+            "properties": {
+              "question": { "type": "string", "description": "The gap question: what would explain the disagreement." },
+              "ideal": { "type": "string", "description": "One sentence on what resolving the dispute would look like." },
+              "relation": { "type": "string", "description": "One sentence on the partial answer the gap gives its goal." }
+            }
+          }
+        }
+      }
+    }
+  }
+}

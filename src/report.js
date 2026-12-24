@@ -307,6 +307,22 @@ export function computeReport(dir) {
   // call (J4); null when it ran normally.
   const restructureSkipped = readRestructureSkip(dir);
 
+  // Conflicts across branches (SPEC.md v0.12 "Conflicts across branches"): closed
+  // questions linked as conflicting (unordered pairs), and the unresolved-dispute
+  // gaps the conflicts step added.
+  const conflictPairsSeen = new Set();
+  const conflictList = [];
+  for (const c of closes) {
+    for (const cw of c.conflicts_with || []) {
+      const key = [c.id, cw.id].sort().join('|');
+      if (conflictPairsSeen.has(key)) continue;
+      conflictPairsSeen.add(key);
+      conflictList.push({ a: c.id, b: cw.id, statement: cw.statement, question: c.question });
+    }
+  }
+  const conflictGapsCount = graph.history.filter((h) => h.step === 'conflicts' && h.action === 'add_gap').length;
+  const conflicts = { count: conflictPairsSeen.size, gaps: conflictGapsCount, pairs: conflictList };
+
   // Surprise at the top: candidate root questions for the unplaced questions,
   // written by "qx roots" (null until that step runs).
   const rootCandidates = readRootCandidates(dir);
@@ -345,7 +361,8 @@ export function computeReport(dir) {
     raised_and_answered: raisedAndAnswered,
     long_answers: longAnswers,
     questions_over_250: questionsOver250,
-    splits
+    splits,
+    conflicts
   };
 
   return {
@@ -480,6 +497,7 @@ function renderMarkdown(graph, data) {
   L.push(`| Stated gap questions rejected in review | ${rateCell(rr.stated_gap)} |`);
   L.push(`| Generated gap questions rejected in review | ${rateCell(rr.generated_gap)} |`);
   L.push(`| Questions answered by two or more papers | ${metrics.shared_questions.length} |`);
+  L.push(`| Conflicts across branches (pairs / gaps) | ${metrics.conflicts.count} / ${metrics.conflicts.gaps} |`);
   const spg = metrics.single_paper_goals;
   L.push(`| Goals whose answered content all comes from one paper | ${pct(spg.share)} (${spg.count}/${spg.goals_with_closed}) |`);
   const soa = metrics.stated_open_answered;
@@ -524,6 +542,25 @@ function renderMarkdown(graph, data) {
       L.push('');
     }
   }
+
+  // Conflicts across branches: closed questions under different goals whose
+  // answers conflict on the same comparison, linked by the conflicts step, each
+  // with the one-sentence conflict statement (SPEC.md v0.12).
+  const cf = metrics.conflicts;
+  L.push('## Conflicts across branches');
+  L.push('');
+  if (cf.count === 0) {
+    L.push('_None — no conflicting answers were linked across branches._');
+  } else {
+    L.push(
+      `${cf.count} pair(s) of closed questions in different branches have conflicting ` +
+        `answers (${cf.gaps} unresolved-dispute gap(s) placed):`
+    );
+    for (const p of cf.pairs) {
+      L.push(`- **${p.a} ↔ ${p.b}**: ${p.statement || '(conflict)'}`);
+    }
+  }
+  L.push('');
 
   // same_as merges: a paper attached to an existing closed question, with the
   // scope comparison the place model gave (SPEC.md v0.4; recorded as add_answer).

@@ -96,6 +96,19 @@
           "type": "string",
           "description": "For a stated-in-paper gap question of kind `dependency`: the question that must be answered first (carried from the stage 1 record)."
         },
+        "conflicts_with": {
+          "type": "array",
+          "description": "For a closed question: other closed questions, elsewhere in the graph, whose answers conflict with this one on the same comparison (SPEC.md \"Conflicts across branches\").",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "statement"],
+            "properties": {
+              "id": { "type": "string", "description": "The conflicting closed question's id." },
+              "statement": { "type": "string", "description": "One sentence on what the two answers disagree on." }
+            }
+          }
+        },
         "review": { "$ref": "#/$defs/review" },
         "status": {
           "type": "string",
@@ -151,6 +164,7 @@
             "merge",
             "move",
             "remove",
+            "link_conflict",
             "reject"
           ]
         },

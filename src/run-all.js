@@ -10,6 +10,7 @@ import { matchRun } from './match.js';
 import { splitRun } from './split.js';
 import { sourceRun } from './source.js';
 import { restructureRun } from './restructure.js';
+import { conflictsRun } from './conflicts.js';
 import { gapsRun } from './gaps.js';
 import { rootsRun } from './roots.js';
 import { writeReport } from './report.js';
@@ -22,7 +23,7 @@ import { QxError } from './errors.js';
 // flagged by surprise flowing up, so the extra runs are cheap. `match` moves closed
 // questions beneath the open questions a paper raised; `split` turns over-full
 // goals' aspects into intermediate questions.
-export const ORDER = ['search', 'screen', 'fetch', 'extract', 'verify', 'seed', 'notes', 'place', 'notes', 'match', 'notes', 'split', 'notes', 'source', 'restructure', 'notes', 'gaps', 'roots', 'report'];
+export const ORDER = ['search', 'screen', 'fetch', 'extract', 'verify', 'seed', 'notes', 'place', 'notes', 'match', 'notes', 'split', 'notes', 'source', 'restructure', 'notes', 'conflicts', 'gaps', 'roots', 'report'];
 const STEP_NAMES = [...new Set(ORDER)];
 
 // qx run: run every step in order, skipping work already done, stopping cleanly at
@@ -78,6 +79,7 @@ export async function runAll({
     split: () => splitRun(common),
     source: () => sourceRun({ dir, env, fetchImpl, client, callModelImpl, now, logger }),
     restructure: () => restructureRun(common),
+    conflicts: () => conflictsRun(common),
     gaps: () => gapsRun(common),
     roots: () => rootsRun(common)
   };

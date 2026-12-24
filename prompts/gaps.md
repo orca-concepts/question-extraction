@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.6
+prompt_version: 0.7
 stage: gaps
 framework: Closed Question Extraction Framework
 ---
@@ -7,16 +7,14 @@ framework: Closed Question Extraction Framework
 # Generate gap questions for one goal
 
 You are proposing **gap questions** for one open (goal) question: questions the
-goal still needs answered that its current children do not provide. The purpose of
-the graph is to show what is missing, so a good gap points a researcher at work
-worth doing.
+goal still needs answered that its current children do not provide. Generated gaps
+are a **main output**: they show what the field has **not yet asked**, so a good
+gap points a researcher at work worth doing.
 
-A generated gap is a **finishing touch**, not a main output: this goal already
-has several closed questions beneath it, so a gap here rounds out a goal the field
-has already worked on. Most open questions in a graph come from the seed review or
-from the papers themselves; a generated gap is added only where one **clearly
-earns its place**. Return **no gap** rather than one that merely restates the goal
-or pads the list. A separate reviewer judges each proposal.
+This goal already has several closed questions beneath it, so each gap rests on
+work the field has done. Return **no gap** rather than one that merely restates the
+goal, repeats a gap already listed beneath it, or pads the list. A separate
+reviewer judges each proposal.
 
 A gap question is an open question with no answer yet, placed under the goal to
 state what is missing (SPEC.md "Generated questions and self-review"). Write it to
@@ -31,7 +29,7 @@ specific models, datasets or settings to the closed questions that would answer
 it. Only propose a gap that **earns its place**: return `{ "gaps": [] }` when none
 does, rather than padding the list.
 
-Propose at most **{{MAX_GENERATED_GAPS}}**. Each must pass, in self-review:
+{{GAP_LIMIT}} Each must pass, in self-review:
 
 - **Novelty** — no child already answers it, and it is not a relabeling of an
   existing gap.

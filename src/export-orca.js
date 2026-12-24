@@ -240,6 +240,27 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
   const seenAnswerIds = new Set();
   for (const node of active) {
     if (node.kind !== 'closed') continue;
+    // Conflicts across branches (SPEC v0.12 "Conflicts across branches > Apply"):
+    // a closed question linked to a conflicting question elsewhere in the graph
+    // gets that paper's title appended to each of its answers, unless that paper
+    // already answers this same question.
+    const conflictNotes = [];
+    if (Array.isArray(node.conflicts_with) && node.conflicts_with.length) {
+      const thisPapers = new Set((node.answers || []).map((a) => a.paper_id));
+      const seenTitles = new Set();
+      for (const cw of node.conflicts_with) {
+        const other = activeById.get(cw.id);
+        if (!other) continue;
+        for (const oa of other.answers || []) {
+          if (thisPapers.has(oa.paper_id)) continue; // already on the same question
+          const m = metaById.get(oa.paper_id) || {};
+          const title = plainTitle(m.title || '') || oa.paper_id;
+          if (seenTitles.has(title)) continue;
+          seenTitles.add(title);
+          conflictNotes.push(`Conflicts with: ${title} (elsewhere in the graph).`);
+        }
+      }
+    }
     for (const answer of node.answers || []) {
       const id = `${node.id}:${answer.paper_id}`;
       if (seenAnswerIds.has(id)) {
@@ -283,6 +304,9 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
         );
         labelStandsAlone = !named && !hasEarlierAnswer;
       }
+
+      // Append any cross-branch conflict notes (SPEC v0.12).
+      if (conflictNotes.length) comment = `${comment} ${conflictNotes.join(' ')}`.trim();
 
       // No answer-type tag on direct answers — the common case (SPEC.md). Whether
       // verification corrected the answer is run bookkeeping, not a reader tag, so

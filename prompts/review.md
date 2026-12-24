@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.8
+prompt_version: 0.9
 stage: review
 framework: Closed Question Extraction Framework
 ---
@@ -26,7 +26,11 @@ its `proposal kind`:
   the raised question, the paper that raised it and its date, and the candidate's
   question, answer, paper and date;
 - a **same_as** — attaching a paper to an existing closed question as the same
-  question; shown with a scope comparison to judge.
+  question; shown with a scope comparison to judge;
+- a **conflict** — a claim that two closed questions, under different goals and
+  from different papers, have answers that **conflict on the same comparison**;
+  shown as the two questions, their answers, papers and dates, and the proposed
+  one-sentence conflict statement.
 
 Judge each proposal against the tests that apply to its kind, and accept or reject
 it with a one-sentence reason.
@@ -50,21 +54,27 @@ Apply each test that applies to the proposal's kind, and mark it pass or fail:
   is shown** (restructure proposals, and generated gaps), judge Fit directly from
   the parent and its children shown in the context. **Never reject a proposal only
   because the `relation` field is absent** — judge the fit itself.
-- **Grounding** (generated gaps, matches) — the gap names its type and the nodes or
-  papers it rests on, and those nodes or papers actually show what the gap claims.
-  Reject a generated gap whose grounds do not support it. For a **match**, the
+- **Grounding** (generated gaps, matches, conflicts) — the gap names its type and the
+  nodes or papers it rests on, and those nodes or papers actually show what the gap
+  claims. Reject a generated gap whose grounds do not support it. For a **match**, the
   candidate's **answer must actually address what the raised question asked**;
-  reject a match whose answer does not bear on the raised question.
+  reject a match whose answer does not bear on the raised question. For a
+  **conflict**, the two answers must **really conflict on the same comparison**;
+  reject a conflict where the questions test different things or the answers do not
+  actually disagree.
 - **Gap gain** (goals, intermediates, merges, merge_closed, moves) — the change
   makes at least one gap visible that was **not** visible before. For an
   intermediate: grouping the named children exposes something the full list hid.
   For a merge_closed of closed siblings: they truly serve one goal (the divergence
   test), so one question is more honest than several. For a move: the question fits
   the new goal better.
-- **Scope** (same_as) — when a `same_as` is shown with a scope comparison, accept
-  it only if the two questions share meaning **and** compatible scope. If the
+- **Scope** (same_as, conflicts) — when a `same_as` is shown with a scope comparison,
+  accept it only if the two questions share meaning **and** compatible scope. If the
   scopes differ in a way the wording hides (different model families, scales or
-  settings), reject it so the paper is filed as a separate sibling instead.
+  settings), reject it so the paper is filed as a separate sibling instead. For a
+  **conflict**, reject it when the difference between the two answers is **explained
+  by the questions' scopes** (different model family, scale or measure) rather than
+  a genuine disagreement.
 - **Breadth** (goals, intermediates) — the goal is an aim that **work beyond one
   paper could serve**. Its wording names **no method, model, dataset or testbed
   that only one paper uses**, and an intermediate does **not** gather closed

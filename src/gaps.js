@@ -1,4 +1,4 @@
-import { readConfig, readGraph, readFeedback, readNotes, runPaths } from './runs.js';
+import { readConfig, readGraph, readFeedback, readNotes, readGapsDone, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
 import { createRunModel, BudgetReachedError } from './usage.js';
@@ -37,12 +37,23 @@ function answeredBeneath(graph, goalId, seen = new Set(), closed = new Set(), pa
 const ENOUGH_CLOSED = 3;
 const ENOUGH_PAPERS = 2;
 
-// The run's generated-gap cap, defaulting to 1 when the config omits it (SPEC.md
-// "Building a graph" step 8: at most `max_generated_gaps` per parent, default 1).
-// Optional in the config, like the notes object, so older runs still work.
+// The run's generated-gap cap (SPEC.md v0.12 "Building a graph" step 11). A run
+// may cap gaps with `budgets.max_generated_gaps`; with no cap set, every gap that
+// passes self-review is kept, so the cap is Infinity. Optional in the config, like
+// the notes object, so older runs still work.
 export function maxGeneratedGaps(config) {
   const n = config && config.budgets && config.budgets.max_generated_gaps;
-  return Number.isInteger(n) && n >= 0 ? n : 1;
+  return Number.isInteger(n) && n >= 1 ? n : Infinity;
+}
+
+// The stable key for a goal's current children: their active child ids, sorted,
+// joined. gaps_done maps goal id -> this key at the time of its gaps pass, so a
+// rerun revisits only goals whose children changed (Q1).
+function childKey(graph, goalId) {
+  return childrenOf(graph, goalId)
+    .map((c) => c.id)
+    .sort()
+    .join(',');
 }
 
 // A generated gap must be one question in one sentence (SPEC.md "Writing rules >
@@ -107,11 +118,18 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
   const config = readConfig(dir);
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
-  const { graph: graphPath, usage: usagePath } = runPaths(dir);
+  const { graph: graphPath, gapsDone: gapsDonePath, usage: usagePath } = runPaths(dir);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   const feedback = readFeedback(dir);
   const notes = readNotes(dir);
+  const gapsDone = readGapsDone(dir);
   const maxGaps = maxGeneratedGaps(config);
+  // With no cap set, propose every gap that passes; with a cap, keep "at most N"
+  // (SPEC.md v0.12 "Building a graph" step 11; Q1).
+  const gapLimitText =
+    maxGaps === Infinity
+      ? 'Propose **every gap that passes the tests below**; most goals have between none and a few.'
+      : `Propose at most **${maxGaps}**.`;
   const { text: template } = loadPromptByName('gaps');
 
   const goals = graph.nodes.filter((n) => n.status === 'active' && n.kind === 'open' && !isGap(graph, n));
@@ -119,7 +137,15 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
   let generated = 0;
   let rejected = 0;
   let skipped = 0;
+  let skippedUnchanged = 0;
   let skippedTooLittle = 0;
+  // Record a goal's current children as its gaps_done entry, so a later rerun
+  // revisits it only if a child is added or removed (Q1). Called once the model
+  // has run for the goal (after any gaps were added), persisting immediately.
+  const markDone = (goalId) => {
+    gapsDone[goalId] = childKey(graph, goalId);
+    writeJsonAtomic(gapsDonePath, gapsDone);
+  };
   try {
     for (const goal of goals) {
       // Skip goals with too little answered beneath them: a gap is generated only
@@ -138,8 +164,14 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
         skipped += 1;
         continue;
       }
+      // Revisit a goal only when its children have changed since its last gaps
+      // pass (Q1). An absent gaps_done entry means every eligible goal is visited.
+      if (gapsDone[goal.id] !== undefined && gapsDone[goal.id] === childKey(graph, goal.id)) {
+        skippedUnchanged += 1;
+        continue;
+      }
       const prompt = fillPlaceholders(template, {
-        MAX_GENERATED_GAPS: String(maxGaps),
+        GAP_LIMIT: gapLimitText,
         CONTEXT: buildGoalContext(graph, goal, notes[goal.id]),
         FEEDBACK: feedbackBlock(feedback)
       });
@@ -165,7 +197,10 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
         continue;
       }
       const rawCandidates = result.record.gaps || [];
-      if (rawCandidates.length === 0) continue;
+      if (rawCandidates.length === 0) {
+        markDone(goal.id);
+        continue;
+      }
 
       // Reject, before review, any gap whose grounds reference ids that are not in
       // the graph (SPEC.md Grounding test; D6). Known ids are node ids and paper ids.
@@ -217,6 +252,7 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
       }
       if (candidates.length === 0) {
         writeJsonAtomic(graphPath, graph);
+        markDone(goal.id);
         continue;
       }
 
@@ -247,7 +283,20 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
         const v = verdictByRef.get(`GG${i}`);
         if (!v) return;
         if (v.verdict === 'accept') {
-          if (acceptedHere >= maxGaps) return; // passed review but over the cap: dropped, not rejected
+          // Passed review but over a set cap: recorded as a reject (failed_test
+          // "cap"), never silently dropped (SPEC.md v0.12; Q1).
+          if (acceptedHere >= maxGaps) {
+            recordRejection(graph, {
+              proposedQuestion: g.question,
+              failedTest: 'cap',
+              reason: `Passed self-review but over the max_generated_gaps cap of ${maxGaps}.`,
+              nodeIds: [goal.id],
+              step: 'gaps',
+              category: 'generated_gap'
+            });
+            rejected += 1;
+            return;
+          }
           addGap(
             graph,
             {
@@ -277,12 +326,13 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
         }
       });
       writeJsonAtomic(graphPath, graph);
+      markDone(goal.id);
     }
   } catch (err) {
     if (err instanceof BudgetReachedError) {
       writeJsonAtomic(graphPath, graph);
       logger.error(err.message);
-      return { stopped: true, generated, rejected, skipped, skipped_too_little: skippedTooLittle, graph };
+      return { stopped: true, generated, rejected, skipped, skipped_unchanged: skippedUnchanged, skipped_too_little: skippedTooLittle, graph };
     }
     throw err;
   }
@@ -290,7 +340,7 @@ export async function gapsRun({ dir, env = process.env, fetchImpl, callModelImpl
   writeJsonAtomic(graphPath, graph);
   logger.log(
     `Gaps: generated ${generated}, rejected ${rejected}; ${skipped} goal(s) already at the cap, ` +
-      `${skippedTooLittle} skipped, too little answered beneath.`
+      `${skippedUnchanged} unchanged since the last pass, ${skippedTooLittle} skipped, too little answered beneath.`
   );
-  return { stopped: false, generated, rejected, skipped, skipped_too_little: skippedTooLittle, graph };
+  return { stopped: false, generated, rejected, skipped, skipped_unchanged: skippedUnchanged, skipped_too_little: skippedTooLittle, graph };
 }

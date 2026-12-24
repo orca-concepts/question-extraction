@@ -25,7 +25,7 @@ const STOPWORDS = new Set([
 
 // The content words of a text: lowercased, non-letters stripped, stop words and
 // words shorter than four letters removed.
-function contentWords(text) {
+export function contentWords(text) {
   const out = new Set();
   for (const w of String(text || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)) {
     if (w.length >= 4 && !STOPWORDS.has(w)) out.add(w);

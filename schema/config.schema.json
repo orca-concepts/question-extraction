@@ -100,7 +100,7 @@
       "properties": {
         "max_papers": { "type": "integer", "minimum": 0 },
         "max_sourcing_searches": { "type": "integer", "minimum": 0 },
-        "max_generated_gaps": { "type": "integer", "minimum": 0, "default": 1, "description": "Most accepted generated gap questions per parent (SPEC.md \"Building a graph\" step 8). Optional; defaults to 1 when absent." },
+        "max_generated_gaps": { "type": "integer", "minimum": 1, "description": "A cap on accepted generated gap questions per parent (SPEC.md \"Building a graph\" step 11). Optional; with no cap set, every gap that passes self-review is kept." },
         "max_cost_usd": { "type": "number", "minimum": 0 }
       }
     },

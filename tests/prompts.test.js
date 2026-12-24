@@ -43,9 +43,9 @@ test('stage 1 prompt (v0.4) covers the central question, stated motivation, and 
   assert.ok(/names the earlier result/i.test(text));
 });
 
-test('review prompt (v0.8) states part-of fit, the grounding test, same_as scope, merge_closed, and match', () => {
+test('review prompt (v0.9) states part-of fit, the grounding test, same_as scope, merge_closed, match, and conflict', () => {
   const { text, version } = loadPromptByName('review');
-  assert.equal(version, '0.8');
+  assert.equal(version, '0.9');
   assert.ok(/part-of, not kind-of/i.test(text));
   assert.ok(/shared topic\s+is\s+not fit/i.test(text));
   assert.ok(/\*\*Grounding\*\*/.test(text));
@@ -53,6 +53,8 @@ test('review prompt (v0.8) states part-of fit, the grounding test, same_as scope
   assert.ok(/\bsame_as\b/.test(text) && /scope/i.test(text));
   // The match kind (K1) is described and judged by fit and grounding.
   assert.ok(/\bmatch\b/.test(text) && /raised/i.test(text));
+  // The conflict kind (Q2) is described and judged on grounding and scope.
+  assert.ok(/\bconflict\b/.test(text) && /same comparison/i.test(text));
 });
 
 test('place prompt (v0.6) states part-of vs kind-of, a relation, and answering raised questions', () => {

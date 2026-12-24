@@ -63,7 +63,7 @@ test('qx run runs selected steps in canonical order, with verify before place an
 test('the full run order is the SPEC v0.9 sequence: match before split, notes around each, roots before report', () => {
   assert.deepEqual(ORDER, [
     'search', 'screen', 'fetch', 'extract', 'verify', 'seed',
-    'notes', 'place', 'notes', 'match', 'notes', 'split', 'notes', 'source', 'restructure', 'notes', 'gaps', 'roots', 'report'
+    'notes', 'place', 'notes', 'match', 'notes', 'split', 'notes', 'source', 'restructure', 'notes', 'conflicts', 'gaps', 'roots', 'report'
   ]);
   // notes runs five times; the first is before place, the last before gaps.
   const notesAt = ORDER.map((s, i) => (s === 'notes' ? i : -1)).filter((i) => i >= 0);
@@ -77,4 +77,7 @@ test('the full run order is the SPEC v0.9 sequence: match before split, notes ar
   assert.ok(ORDER.indexOf('split') < ORDER.indexOf('restructure'), 'split runs before restructure');
   assert.ok(ORDER.indexOf('roots') < ORDER.indexOf('report'), 'roots is before report');
   assert.ok(ORDER.indexOf('restructure') < notesAt[4], 'the fifth notes follows restructure');
+  // conflicts runs after restructure's notes and before gaps (SPEC v0.12, Q2).
+  assert.ok(notesAt[4] < ORDER.indexOf('conflicts'), "conflicts follows restructure's notes");
+  assert.ok(ORDER.indexOf('conflicts') < ORDER.indexOf('gaps'), 'conflicts runs before gaps');
 });

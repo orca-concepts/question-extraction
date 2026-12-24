@@ -25,6 +25,8 @@ export function runPaths(dir) {
     restructureSkip: join(dir, 'restructure_skip.json'),
     matchDone: join(dir, 'match_done.json'),
     linkNamedDone: join(dir, 'link_named_done.json'),
+    gapsDone: join(dir, 'gaps_done.json'),
+    conflictsDone: join(dir, 'conflicts_done.json'),
     reportMd: join(dir, 'report.md'),
     reportJson: join(dir, 'report.json'),
     usage: join(dir, 'usage.jsonl'),
@@ -97,6 +99,26 @@ export function readLinkNamedDone(dir) {
   const { linkNamedDone } = runPaths(dir);
   if (!existsSync(linkNamedDone)) return [];
   const parsed = readJson(linkNamedDone);
+  return Array.isArray(parsed) ? parsed : parsed.done || [];
+}
+
+// Read gaps_done.json (goal id -> the sorted child ids at the time of its gaps
+// pass, so a rerun revisits only goals whose children changed; Q1), returning the
+// object ({} when absent).
+export function readGapsDone(dir) {
+  const { gapsDone } = runPaths(dir);
+  if (!existsSync(gapsDone)) return {};
+  const parsed = readJson(gapsDone);
+  return parsed && typeof parsed === 'object' ? parsed : {};
+}
+
+// Read conflicts_done.json (the pair keys "qx conflicts" has already processed —
+// "<idA>|<idB>" with ids sorted — so a rerun skips them; Q2), returning the array
+// of keys ([] when absent).
+export function readConflictsDone(dir) {
+  const { conflictsDone } = runPaths(dir);
+  if (!existsSync(conflictsDone)) return [];
+  const parsed = readJson(conflictsDone);
   return Array.isArray(parsed) ? parsed : parsed.done || [];
 }
 
