@@ -27891,7 +27891,7 @@
       "unchecked": 0
     },
     "surprise_load": 2,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {
       "o5": 23,
       "o6": 18,
@@ -44169,7 +44169,7 @@
       "unchecked": 0
     },
     "surprise_load": 2,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {
       "o125": 1,
       "o230": 1,
@@ -46627,7 +46627,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {
       "o39": 1,
       "o76": 1,
@@ -56022,7 +56022,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [
       {
@@ -56452,7 +56452,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [
       {
@@ -59795,7 +59795,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [
       {
@@ -60643,7 +60643,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -60705,7 +60705,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -61222,7 +61222,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {
       "o308": 1
     },
@@ -61798,7 +61798,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {
       "o40": 1
     },
@@ -64832,7 +64832,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -65227,7 +65227,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -65427,7 +65427,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {
       "o266": 1
     },
@@ -66918,7 +66918,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {
       "o38": 1
     },
@@ -69642,7 +69642,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -70242,7 +70242,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -70490,7 +70490,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -70569,7 +70569,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -71205,7 +71205,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -72889,7 +72889,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -73838,7 +73838,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -75407,7 +75407,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -75492,7 +75492,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -76624,7 +76624,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
@@ -76672,7 +76672,7 @@
       "unchecked": 0
     },
     "surprise_load": 0,
-    "needs_refresh": false,
+    "needs_refresh": true,
     "child_goal_revisions": {},
     "sources": [],
     "updated": {
