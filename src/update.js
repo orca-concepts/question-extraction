@@ -24,7 +24,8 @@ import {
   writeUpdate,
   lastCompleteExportId,
   readUpdate,
-  listUpdateNumbers
+  listUpdateNumbers,
+  recordType
 } from './update-runs.js';
 import { choosePapers, givenUpPaperIds } from './update-choose.js';
 import { readNotFit } from './not-fit.js';
@@ -180,6 +181,13 @@ export async function updateRun({
   const today = localDate(now());
 
   const latest = latestUpdate(dir);
+  // A consolidation left open must be finished with `qx consolidate` before a new
+  // update starts; stop and say so (Phase T1).
+  if (latest && latest.status === 'open' && recordType(latest) !== 'update') {
+    throw new QxError(
+      `Consolidation ${latest.number} is still open; finish it with "qx consolidate" before running "qx update".`
+    );
+  }
   const resuming = Boolean(latest && latest.status === 'open');
 
   // Search the configured terms from window.from up to today (R4). Only a
@@ -245,8 +253,12 @@ export async function updateRun({
     const graphPaperIds = (graph.papers || []).filter((p) => p.processed).map((p) => p.id);
     const priorNumbers = listUpdateNumbers(dir).filter((n) => n !== number);
     const priorUpdates = priorNumbers.map((n) => readUpdate(dir, n)).filter(Boolean);
-    const givenUp = givenUpPaperIds(priorUpdates);
-    const lastComplete = [...priorUpdates].reverse().find((u) => u.status === 'complete');
+    // Deferred papers, the given-up count and failed papers come from earlier
+    // records of type `update` only; a consolidation among them chooses no papers
+    // and carries none of these (Phase T1).
+    const priorUpdateRecords = priorUpdates.filter((u) => recordType(u) === 'update');
+    const givenUp = givenUpPaperIds(priorUpdateRecords);
+    const lastComplete = [...priorUpdateRecords].reverse().find((u) => u.status === 'complete');
     const previouslyDeferred = lastComplete ? lastComplete.deferred_paper_ids || [] : [];
 
     let chosen;

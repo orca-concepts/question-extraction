@@ -14,6 +14,13 @@ export function updateFolderName(number) {
   return String(number).padStart(3, '0');
 }
 
+// The kind of a record (Phase T1). A consolidation carries `type: "consolidation"`;
+// every other record — including those written before Phase T, which have no
+// `type` — is an ordinary update.
+export function recordType(record) {
+  return record && record.type === 'consolidation' ? 'consolidation' : 'update';
+}
+
 // The folder and the files for one update.
 export function updatePaths(dir, number) {
   const folder = join(runPaths(dir).updatesDir, updateFolderName(number));
@@ -97,10 +104,13 @@ export function updateConfig(config) {
   };
 }
 
-// A fresh, open update record.
-export function newUpdateRecord({ number, started, previousExportId = null, searchEndDate = null, nodeIdsAtStart = [] }) {
+// A fresh, open update record. `type` is "update" (the default) or "consolidation"
+// (Phase T1); a record written before Phase T has no `type` and is read as an
+// update by `recordType`.
+export function newUpdateRecord({ number, started, previousExportId = null, searchEndDate = null, nodeIdsAtStart = [], type = 'update' }) {
   return {
     number,
+    type,
     started,
     finished: null,
     status: 'open',

@@ -1,4 +1,6 @@
+import { existsSync } from 'node:fs';
 import { readConfig, readGraph, readNotes, runPaths } from './runs.js';
+import { readJson } from './paths.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
 import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
@@ -389,4 +391,99 @@ export async function notesRun({ dir, env = process.env, budget, fetchImpl, call
   writeJsonAtomic(notesPath, notes);
   logger.log(`Notes: refreshed ${refreshed}, ${skipped} unchanged.`);
   return { stopped: false, refreshed, skipped };
+}
+
+// Consolidation step 1 (SPEC.md v0.15 "Late papers > Consolidation"; Phase T3.1):
+// rewrite each touched goal's note as a **first note** — no previous note in the
+// context, nothing marked, nothing checked — while keeping the goal's accumulated
+// `surprises`, `surprise_load`, `check_counts` and `check_counts_late`, and raising
+// its revision. Goals are rewritten deepest first. Resumable via `donePath`, so a
+// rerun after a budget stop repeats no call. Uses the place model, like `notesRun`.
+export async function consolidateNotesRun({ dir, env = process.env, budget, goalIds = [], donePath = null, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
+  const config = readConfig(dir);
+  const graph = readGraph(dir);
+  if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
+  const { notes: notesPath, usage: usagePath } = runPaths(dir);
+  const notes = readNotes(dir);
+  const placeProvider = getRunProviderConfig(env, config.models.place);
+  const { text: template } = loadPromptByName('notes');
+  const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
+
+  const done = new Set(donePath && existsSync(donePath) ? (Array.isArray(readJson(donePath)) ? readJson(donePath) : []) : []);
+  const persistDone = () => { if (donePath) writeJsonAtomic(donePath, [...done]); };
+
+  // Only active, non-gap open goals from the given list, not already done; deepest
+  // first so a parent is rewritten after its child goals.
+  const goals = (goalIds || [])
+    .map((id) => getNode(graph, id))
+    .filter((n) => n && n.status === 'active' && n.kind === 'open' && !isGap(graph, n) && !done.has(n.id))
+    .sort((a, b) => depthOf(graph, b) - depthOf(graph, a) || a.id.localeCompare(b.id));
+
+  const date = now().toISOString().slice(0, 10);
+  let refreshed = 0;
+  try {
+    for (const goal of goals) {
+      // A first-note context: no previous note, nothing marked (an empty check set).
+      const prompt = fillPlaceholders(template, { CONTEXT: buildNoteContext(graph, goal, null, new Map(), notes) });
+      const runModel = createRunModel({
+        usagePath,
+        prices: config.prices_usd_per_mtok,
+        step: 'notes',
+        id: goal.id,
+        maxCostUsd,
+        updateNumber,
+        now,
+        callModelImpl
+      });
+      const result = await runWithRetry({
+        config: placeProvider,
+        basePrompt: prompt,
+        mergeFields: (parsed) => parsed,
+        validate: (record) => validateNamed(record, 'notes'),
+        fetchImpl,
+        callModelImpl: runModel
+      });
+      if (!result.ok) {
+        // Leave it undone so a rerun retries it; the consolidation still proceeds.
+        logger.error(`Consolidation first-note for ${goal.id} failed after retry: ${result.errors.join('; ')}`);
+        continue;
+      }
+      const record = result.record;
+      const prev = notes[goal.id] || {};
+      const currentChildIds = childIdsOf(graph, goal.id);
+      notes[goal.id] = {
+        ideal: record.ideal,
+        aspects: record.aspects || [],
+        thread: record.thread || '',
+        disputes: record.disputes || '',
+        dependencies: record.dependencies || '',
+        revision: (prev.revision || 0) + 1,
+        surprises: prev.surprises || [],
+        check_counts: prev.check_counts || emptyCounts(),
+        check_counts_late: prev.check_counts_late || emptyCounts(),
+        surprise_load: prev.surprise_load || 0,
+        needs_refresh: false,
+        child_goal_revisions: childGoalRevisions(graph, goal, notes),
+        sources: goal.sources || [],
+        updated: { date, child_ids: currentChildIds, children_covered: currentChildIds.length }
+      };
+      refreshed += 1;
+      done.add(goal.id);
+      writeJsonAtomic(notesPath, notes);
+      persistDone();
+    }
+  } catch (err) {
+    if (err instanceof BudgetReachedError) {
+      writeJsonAtomic(notesPath, notes);
+      persistDone();
+      logger.error(err.message);
+      return { stopped: true, refreshed };
+    }
+    throw err;
+  }
+
+  writeJsonAtomic(notesPath, notes);
+  persistDone();
+  logger.log(`Consolidation notes: rewrote ${refreshed} touched goal note(s) as first notes.`);
+  return { stopped: false, refreshed };
 }

@@ -125,6 +125,20 @@ resumable: stop at its limit and re-run to continue, repeating no finished work.
 Each update folder (`runs/<run>/updates/<NNN>/`) holds its record and a plain-words
 report of what was added.
 
+`qx consolidate <run>` tidies the goals that late papers touched, once they have
+been placed, so the graph does not depend on the order papers happened to arrive
+(`docs/CONSOLIDATION.md`, Phase T). Working one goal at a time, it rewrites each
+touched goal's note, splits the over-full ones, then asks whether a few children
+would sit better under another goal or grouped under a new one — **moving and
+grouping only**, never merging, rewording or removing a question, so every existing
+question keeps its id and wording. Every change passes self-review; goals that look
+like duplicates are only reported for a person to decide. It takes the next
+`updates/<NNN>/` folder with `type: "consolidation"`, has its own cost limit
+(`--max-cost`, config `update.max_cost_usd`), is resumable, and writes a new
+`orca-import.json` that keeps every existing id. `--dry-run` previews the late
+papers waiting, the goals it would examine and an estimated cost without opening a
+record; `--yes` skips the confirmation.
+
 On Windows PowerShell, set variables with `$env:QX_PROVIDER = "anthropic"` and so
 on. In the Windows Command Prompt (`cmd.exe`), use `set QX_PROVIDER=anthropic`
 (no quotes, and no spaces around `=`), `set QX_MODEL=<model-name>`, and so on.

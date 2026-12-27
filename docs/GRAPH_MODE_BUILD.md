@@ -1047,6 +1047,7 @@ Source of truth: SPEC.md v0.11 "Late papers", step 4.2, "Prediction and surprise
 - *Tests:* `tests/phase-p.test.js` (P1 part).
 
 ### P2. Consolidation (`qx consolidate <run>`, `src/consolidate.js`)
+Replaced by Phase T, `docs/CONSOLIDATION.md`.
 - Finds late papers with `placed_seq > consolidated_through_seq` (default 0). None -> no model call, exit cleanly.
 - Touched goals: active, non-gap open questions that are the parent of an active node carrying an answer from one of those papers, or the parent of a raised question sourced from one, plus each such goal's parent.
 - Deepest first: rewrite each touched goal's note as a first note (no previous note in the context, nothing classified; the existing `surprises` list and `surprise_load` are kept). Then split over-full touched goals only (`splitRun` gains an `onlyGoals` option). Then one restructure pass with a focus list (`restructureRun` gains `focusGoals`; `prompts/restructure.md` gains a `{{FOCUS}}` block, "Goals that late papers were added beneath — examine these first", and its `prompt_version` is bumped). Then set `consolidated_through_seq` to the highest `placed_seq` handled.

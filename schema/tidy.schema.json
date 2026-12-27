@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/tidy.schema.json",
+  "title": "Tidy proposals for one goal (consolidation, Phase T4)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["proposals"],
+  "properties": {
+    "proposals": {
+      "type": "array",
+      "description": "Moves, new intermediate goals and possible duplicates proposed for the one goal being examined; empty when its children are already arranged well.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["move", "intermediate", "possible_duplicate"] },
+          "node_id": { "type": "string", "description": "For a move: the child of this goal to move." },
+          "new_parent_id": { "type": "string", "description": "For a move: the existing goal to move the child under." },
+          "relation": { "type": "string", "description": "For a move or intermediate: one sentence on the partial answer the moved/grouping node gives its new parent." },
+          "question": { "type": "string", "description": "For an intermediate: the new grouping goal, to the open-question writing rules, at most 250 characters." },
+          "ideal": { "type": "string", "description": "For an intermediate: one sentence on what fully achieving the grouped aim would look like." },
+          "member_ids": { "type": "array", "items": { "type": "string" }, "description": "For an intermediate: the children of this goal to group under it (at least three, closed children from at least two papers)." },
+          "other_goal_id": { "type": "string", "description": "For a possible_duplicate: the other goal that seems to state the same aim as this one." },
+          "rationale": { "type": "string", "description": "One sentence on what the change exposes, or why the two goals look like duplicates." },
+          "reason": { "type": "string", "description": "One sentence on why the proposal is made." }
+        }
+      }
+    }
+  }
+}

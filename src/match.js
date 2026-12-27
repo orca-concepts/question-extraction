@@ -128,7 +128,7 @@ export function computeCandidates(graph, raised, raisingId, raisingMonth, paperI
 // qx match: move closed questions from later papers beneath the open questions a
 // paper raised, where they answer them (SPEC.md "Matching raised questions to
 // later answers"). Resumable via match_done.json; respects the cost budget.
-export async function matchRun({ dir, env = process.env, budget, donePath = null, newNodeIds = null, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
+export async function matchRun({ dir, env = process.env, budget, donePath = null, newNodeIds = null, onlyRaisedIds = null, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
   const config = readConfig(dir);
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
@@ -143,6 +143,11 @@ export async function matchRun({ dir, env = process.env, budget, donePath = null
   const effectiveDonePath = donePath || matchDonePath;
   const updateMode = Array.isArray(newNodeIds);
   const newSet = updateMode ? new Set(newNodeIds) : null;
+  // Consolidation (Phase T3.6) re-matches only the raised questions that came from
+  // the late papers being handled, against all candidates, ignoring the base run's
+  // match_done.json (resume uses the consolidation's own done file).
+  const consolidateMode = Array.isArray(onlyRaisedIds);
+  const onlyRaisedSet = consolidateMode ? new Set(onlyRaisedIds) : null;
   const notes = readNotes(dir);
   const papersState = readPapers(dir);
 
@@ -152,14 +157,22 @@ export async function matchRun({ dir, env = process.env, budget, donePath = null
   for (const p of papersState.papers) paperInfo.set(p.id, { title: p.title, published: p.published });
   for (const p of graph.papers) if (!paperInfo.has(p.id)) paperInfo.set(p.id, { title: p.title, published: p.published });
 
+  const usesDoneFile = updateMode || consolidateMode;
   const done = new Set(
-    updateMode
+    usesDoneFile
       ? (existsSync(effectiveDonePath) ? (Array.isArray(readJson(effectiveDonePath)) ? readJson(effectiveDonePath) : []) : [])
       : readMatchDone(dir)
   );
   const raisingDateOf = (n) => monthOf((paperInfo.get(n.sources && n.sources[0] && n.sources[0].source_id) || {}).published) || '9999-99';
   const raised = graph.nodes
-    .filter((n) => n.status === 'active' && n.kind === 'open' && n.origin === 'stated_in_paper' && !done.has(n.id))
+    .filter(
+      (n) =>
+        n.status === 'active' &&
+        n.kind === 'open' &&
+        n.origin === 'stated_in_paper' &&
+        !done.has(n.id) &&
+        (!consolidateMode || onlyRaisedSet.has(n.id))
+    )
     .sort((a, b) => raisingDateOf(a).localeCompare(raisingDateOf(b)) || a.id.localeCompare(b.id));
 
   const { text: template } = loadPromptByName('match');

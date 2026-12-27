@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { readJson } from './paths.js';
 import { readConfig, readGraph, readNotes, readSplitExamined, runPaths } from './runs.js';
 import { updateConfig } from './update-runs.js';
 import { writeJsonAtomic } from './atomic.js';
@@ -250,7 +251,7 @@ async function splitGoal(graph, { goal, config, placeProvider, judgeProvider, us
 // qx split: turn over-full goals' aspects into intermediate questions, deepest
 // (and fullest) first, in up to four rounds. Resumable — a re-run examines
 // whatever is still over-full (SPEC.md "Building a graph" step 7).
-export async function splitRun({ dir, env = process.env, budget, onlyGoals = null, inUpdate = false, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
+export async function splitRun({ dir, env = process.env, budget, onlyGoals = null, inUpdate = false, consolidating = false, donePath = null, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
   const config = readConfig(dir);
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
@@ -267,14 +268,23 @@ export async function splitRun({ dir, env = process.env, budget, onlyGoals = nul
   // baseline lives in split_examined.json; if it is absent, seed it from the
   // current graph (no model call) so existing over-full goals are not re-split. A
   // manual `qx split` ignores this file and examines every over-full goal.
+  // Consolidation (Phase T3.2) splits over-full touched goals regardless of the
+  // growth threshold, but still records examined counts afterwards; its resume is
+  // tracked in a per-consolidation done file, not in split_examined.json.
+  const recordExamined = inUpdate || consolidating;
   const splitAfter = updateConfig(config).split_after_new_children;
   let examined = readSplitExamined(dir);
-  if (inUpdate && !existsSync(examinedPath)) {
+  if (inUpdate && !consolidating && !existsSync(examinedPath)) {
     examined = examinedFromGraph(graph);
     writeJsonAtomic(examinedPath, examined);
   }
   const childCount = (id) => childrenOf(graph, id).length;
   const grewEnough = (g) => childCount(g.id) - (examined[g.id] ?? 0) >= splitAfter;
+
+  // A per-consolidation done file (Phase T): a goal examined in a prior invocation
+  // of this consolidation is skipped, so a rerun after a budget stop repeats no call.
+  const done = new Set(donePath && existsSync(donePath) ? (Array.isArray(readJson(donePath)) ? readJson(donePath) : []) : []);
+  const persistDone = () => { if (donePath) writeJsonAtomic(donePath, [...done]); };
 
   const splitGoalIds = new Set();
   let proposed = 0;
@@ -286,8 +296,11 @@ export async function splitRun({ dir, env = process.env, budget, onlyGoals = nul
       let goals = overFullGoals(graph, fanOutMax);
       if (onlySet) goals = goals.filter((g) => onlySet.has(g.id));
       // Phase R7: within an update, skip over-full goals that have not gained
-      // enough children since they were last examined.
-      if (inUpdate) goals = goals.filter(grewEnough);
+      // enough children since they were last examined. Consolidation (Phase T3.2)
+      // ignores that growth threshold.
+      if (inUpdate && !consolidating) goals = goals.filter(grewEnough);
+      // Skip goals already examined in a prior invocation of this consolidation.
+      if (donePath) goals = goals.filter((g) => !done.has(g.id));
       if (goals.length === 0) break;
       // Deepest first, then by how far over the band (children minus the max),
       // descending, with the id as a stable tiebreak.
@@ -324,11 +337,13 @@ export async function splitRun({ dir, env = process.env, budget, onlyGoals = nul
         for (const [t, n] of Object.entries(counts.byTest)) byTest[t] = (byTest[t] || 0) + n;
         if (changed) splitGoalIds.add(goal.id);
         // Record the direct-children count after examining (accepted or not), so
-        // the next update measures growth from here (R7).
-        if (inUpdate) examined[goal.id] = childCount(goal.id);
+        // the next update measures growth from here (R7, T3.2).
+        if (recordExamined) examined[goal.id] = childCount(goal.id);
+        done.add(goal.id);
       }
       writeJsonAtomic(graphPath, graph);
-      if (inUpdate) writeJsonAtomic(examinedPath, examined);
+      if (recordExamined) writeJsonAtomic(examinedPath, examined);
+      persistDone();
       logger.log(
         `Split round ${round}: examined ${goals.length} over-full goal(s), proposed ${proposedThisRound}, ` +
           `accepted ${acceptedThisRound}, rejected ${rejectedThisRound}.`
@@ -339,7 +354,8 @@ export async function splitRun({ dir, env = process.env, budget, onlyGoals = nul
   } catch (err) {
     if (err instanceof BudgetReachedError) {
       writeJsonAtomic(graphPath, graph);
-      if (inUpdate) writeJsonAtomic(examinedPath, examined);
+      if (recordExamined) writeJsonAtomic(examinedPath, examined);
+      persistDone();
       flagSplitGoals(notes, splitGoalIds, notesPath);
       logger.error(err.message);
       return { stopped: true, proposed, accepted, rejected, rejected_by_test: byTest, graph };

@@ -582,7 +582,7 @@ export function diffExport(oldData, newData) {
 // `sourceFields` (R9) are the export_id chain fields; when omitted a plain export
 // repeats the latest complete update's fields (or none). `includeRelations`
 // overrides config.export.include_relations.
-export function exportOrca({ dir, now = new Date(), sourceFields = undefined, includeRelations = undefined, logger = console }) {
+export function exportOrca({ dir, now = new Date(), sourceFields = undefined, includeRelations = undefined, requireAllPriorIds = false, logger = console }) {
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx place" first.');
   const papers = readPapers(dir).papers || [];
@@ -631,6 +631,16 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
         `The export would change the text of ${diff.textChanges.length} existing question(s); no file was written. ` +
           'An existing question keeps its id and its wording:\n' +
           diff.textChanges.slice(0, 10).map((c) => `  - ${c.id}: "${c.from}" -> "${c.to}"`).join('\n')
+      );
+    }
+    // Consolidation only moves and groups — it never removes a question or answer —
+    // so stop without writing if any id in the old file is missing from the new one
+    // (Phase T6). (A plain export after link-named may legitimately drop ids, so this
+    // check is opt-in.)
+    if (requireAllPriorIds && (diff.questionsGone > 0 || diff.answersGone > 0)) {
+      throw new QxError(
+        `The export would drop ${diff.questionsGone} question(s) and ${diff.answersGone} answer(s) present in the last export; no file was written. ` +
+          'A consolidation keeps every existing question and answer id.'
       );
     }
   }

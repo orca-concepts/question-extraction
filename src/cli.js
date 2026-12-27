@@ -22,6 +22,7 @@ import { rootsRun } from './roots.js';
 import { sourceRun } from './source.js';
 import { runAll } from './run-all.js';
 import { updateRun } from './update.js';
+import { consolidateRun } from './consolidate.js';
 import { paperSummary } from './paper-summary.js';
 import { exportOrca } from './export-orca.js';
 import { writeReport } from './report.js';
@@ -61,6 +62,7 @@ Run mode (corpus in runs/<name>/):
   qx paper-summary <run> <paper-id> [--all]   plain-text summary for an author email (--all writes one file per paper)
   qx run <run> [--until <step>] [--steps a,b,c]   run every step in order, resuming and stopping at budgets
   qx update <run> [--max-cost <usd>] [--max-papers <n>] [--search-only] [--yes]   add newly found papers to a finished graph and write a new export
+  qx consolidate <run> [--max-cost <usd>] [--dry-run] [--yes]   tidy the goals late papers touched (move and group only), then write a new export
   qx export orca <run>           write runs/<run>/orca-import.json in the orca-import/1 format
   qx cost <run> [--project]      recorded cost totals by step and model (--project estimates remaining)
 
@@ -282,6 +284,22 @@ async function main(argv) {
       maxCost,
       maxPapers,
       searchOnly: Boolean(flags['search-only']),
+      yes: Boolean(flags.yes)
+    });
+    return 0;
+  }
+
+  if (command === 'consolidate') {
+    const name = positionals[0];
+    if (!name) throw new QxError('consolidate needs a <run> name.');
+    const maxCost = flags['max-cost'] !== undefined ? Number(flags['max-cost']) : null;
+    if (maxCost !== null && !(Number.isFinite(maxCost) && maxCost >= 0)) {
+      throw new QxError(`Invalid --max-cost: "${flags['max-cost']}" (expected a non-negative number).`);
+    }
+    await consolidateRun({
+      dir: runDirFor(name),
+      maxCost,
+      dryRun: Boolean(flags['dry-run']),
       yes: Boolean(flags.yes)
     });
     return 0;

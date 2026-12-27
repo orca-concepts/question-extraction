@@ -21,17 +21,20 @@
 - `schema/` — JSON Schemas (draft 2020-12): `stage1`, `stage2`, `config` (a run's
   `config.json`), `screen` (relevance-screen response), `graph` (the graph
   record), and the graph-mode step responses `seed`, `place`, `review`, `verify`,
-  `notes`, `match`, `split`, `restructure`, `gaps` and `source`.
+  `notes`, `match`, `split`, `restructure`, `gaps`, `source` and `tidy`.
 - `prompts/` — standalone, paste-ready prompts with `{{PLACEHOLDER}}` fields and a
   `prompt_version` (`stage1`, `stage2`, `screen`, `seed`, `place`, `review`,
-  `verify`, `notes`, `match`, `split`, `restructure`, `gaps`, `source-queries`).
+  `verify`, `notes`, `match`, `split`, `restructure`, `gaps`, `source-queries`,
+  `tidy`).
 - `src/` — the `qx` CLI and modules. Batch mode: `extract`, `group`, `validate`.
   Run mode: `init`, `corpus search|screen|fetch|status`, `extract-run`, `verify`,
   `seed`, `place`, `notes`, `match`, `split`, `source`, `restructure`, `gaps`, `report`,
   `paper-summary`, `cost`, `run` (every step in order, resuming and stopping at
   budgets), and `update` (add newly found papers to a finished graph under a
   per-update spending limit, then write a new export; see `docs/UPDATE_COMMAND.md`,
-  Phase R). Supporting modules: provider selection and token usage (`provider.js`),
+  Phase R) and `consolidate` (tidy the goals late papers touched — move and group
+  only — then write a new export; see `docs/CONSOLIDATION.md`, Phase T).
+  Supporting modules: provider selection and token usage (`provider.js`),
   prompt filling, response parsing, validation, the retry runner (`run.js`),
   run-folder helpers (`runs.js`, incl. `readFeedback`/`readNotes`), atomic writes
   (`atomic.js`), the rate-limited arXiv and OpenAlex search clients (`arxiv.js`,
@@ -43,16 +46,21 @@
   (`not-fit.js`), the step
   runners (`seed.js`, `verify.js`, `place.js`, `notes.js`, `match.js`, `split.js`,
   `source.js`, `restructure.js`, `gaps.js`, `review.js`, `report.js`,
-  `paper-summary.js`, `run-all.js`), and the update command with its update records
-  and paper-choosing (`update.js`, `update-runs.js`, `update-choose.js`).
+  `paper-summary.js`, `run-all.js`), the update command with its update records
+  and paper-choosing (`update.js`, `update-runs.js`, `update-choose.js`), and the
+  consolidate command and its one-goal-at-a-time tidy step (`consolidate.js`,
+  `tidy.js`).
 - `runs/<name>/` — one corpus run: `config.json`, `papers.json`,
   `stage1/<id>.stage1.json`, `graph.json`, `report.md`/`report.json`,
   `usage.jsonl`, `orca-import.json` (the export), and a git-ignored `cache/` of
   downloaded paper text. Updates add `split_examined.json` (Phase R7) and a folder
   per update, `updates/<NNN>/` with `update.json`, its `report.md`, `not_fit.json`
   (what did not fit the graph this update; Phase S4) and its own
-  resume files. Paper ids are filesystem-safe (`arxiv-2501.16496`, version suffix
-  dropped).
+  resume files. A consolidation uses the same `updates/<NNN>/` folder with
+  `type: "consolidation"` in `update.json` and its own resume files
+  (`consolidate_notes1_done.json`, `consolidate_split_done.json`,
+  `consolidate_tidy.json`, `consolidate_match_done.json`; Phase T). Paper ids are
+  filesystem-safe (`arxiv-2501.16496`, version suffix dropped).
 - `skill/closed-question-extraction/` — the Agent Skill.
 - `examples/` — a fictional paper plus hand-written stage 1 / stage 2 records.
 - `evaluation/` — how reference answers are recorded (scoring scripts come later).

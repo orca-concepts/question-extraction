@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.14. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.15. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -420,11 +420,11 @@ The graph is built in publication order so that each paper is checked against wh
 - Its children are classified by the prediction check and recorded with `late: true`, but they do not count toward a goal's surprise load or flag its parent. A goal's thread stays in publication order.
 - Replication and dispute labels need no change: they come from the paper's own citations, which point backward in time.
 
-**Consolidation.** After a placement pass that placed late papers, the goals they touched are consolidated: the parent goals of every closed question and raised question a late paper added, and those goals' parents. Deepest first, each touched goal's note is rewritten from all of its children in publication order, as a first note is (nothing is checked); over-full touched goals are split; and restructuring examines the touched goals first, whatever their surprise load. Matching then runs as usual, so questions a late paper raised can collect answers from papers published after it. The run records how far it has consolidated (`consolidated_through_seq`), so each batch of late papers is consolidated once.
+**Consolidation.** After late papers have been placed, the goals they touched are consolidated: the parent goals of every closed question and raised question a late paper added, and those goals' parents. Deepest first, each touched goal's note is rewritten from all of its children in publication order, as a first note is (nothing is checked), and over-full touched goals are split. Then each touched goal is examined by itself, asking whether its children would be arranged this way had every paper arrived in order. A child may move to a goal that fits it clearly better, and children from at least two papers may be grouped under a new goal; every change passes self-review. Consolidation never merges, rewords or removes a question, so a published graph keeps its questions. Goals that look like duplicates are reported for a person to decide. Questions a late paper raised are then matched again. The run records how far it has consolidated (`consolidated_through_seq`), so each batch of late papers is consolidated once.
 
 **Looking back.** `qx retro` uses the recorded placement order to tell which papers were placed before a node was created, uses publication dates for how long a raised question waited to be taken up, reports the number of late papers, and leaves late children out of surprise calibration.
 
-*Status (v0.12):* recording order, date-safe placement and late-aware notes and retro are implemented; consolidation is specified but not yet built (build plan Phase P2).
+*Status (v0.15):* implemented (`qx consolidate`).
 
 ## Exporting to Orca
 
