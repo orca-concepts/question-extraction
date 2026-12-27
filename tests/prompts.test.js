@@ -60,15 +60,20 @@ test('review prompt (v0.10) states part-of fit, the grounding test, same_as scop
   assert.ok(/\bscope_gap\b/.test(text) && /differ between settings/i.test(text));
 });
 
-test('place prompt (v0.6) states part-of vs kind-of, a relation, and answering raised questions', () => {
+test('place prompt (v0.7) states part-of vs kind-of, a relation, answering raised questions, and the cached-outline split', () => {
   const { text, version } = loadPromptByName('place');
-  assert.equal(version, '0.6');
+  assert.equal(version, '0.7');
   assert.ok(/Part-of, not kind-of/i.test(text));
   assert.ok(/`relation`/.test(text));
   assert.ok(/\{\{STATED_MOTIVATION\}\}/.test(text));
   // The raised-question placement target (SPEC v0.10 step 4.2).
   assert.ok(/answer_raised/.test(text));
   assert.ok(/raised by/i.test(text));
+  // R6: the per-paper part carries the paper's month and the "added since" block,
+  // and the "## This paper" split marker exists.
+  assert.ok(/\{\{PAPER_MONTH\}\}/.test(text));
+  assert.ok(/\{\{ADDED_SINCE\}\}/.test(text));
+  assert.ok(/## This paper/.test(text));
 });
 
 test('notes prompt (v0.4) marks only new_aspect and conflict as surprises', () => {

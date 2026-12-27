@@ -93,6 +93,24 @@
         "max_prompt_tokens": { "type": "integer", "minimum": 1, "default": 150000, "description": "Above this estimated prompt size, restructure skips (the graph is too large for one call) and splitting handles over-full goals." }
       }
     },
+    "update": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Defaults for `qx update` (Phase R1). Command-line values override these.",
+      "properties": {
+        "max_cost_usd": { "type": "number", "minimum": 0, "description": "Most one update may spend (default 30)." },
+        "max_papers": { "type": "integer", "minimum": 0, "description": "Most papers added in one update (default 60)." },
+        "split_after_new_children": { "type": "integer", "minimum": 0, "description": "During an update, split an over-full goal only once it has gained this many children since it was last examined (default 3)." }
+      }
+    },
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Export-step settings (Phase R9). Optional; defaults apply when absent.",
+      "properties": {
+        "include_relations": { "type": "boolean", "description": "Whether to export the gaps and answer notes the `conflicts` step added (default true). When false they are held back; a gap with something beneath it is still exported." }
+      }
+    },
     "budgets": {
       "type": "object",
       "additionalProperties": false,
@@ -124,7 +142,9 @@
         "required": ["input", "output"],
         "properties": {
           "input": { "type": "number", "minimum": 0 },
-          "output": { "type": "number", "minimum": 0 }
+          "output": { "type": "number", "minimum": 0 },
+          "cache_write": { "type": "number", "minimum": 0, "description": "Price per Mtok to write the prompt cache (Phase R6). Defaults to 1.25× input when absent." },
+          "cache_read": { "type": "number", "minimum": 0, "description": "Price per Mtok to read the prompt cache (Phase R6). Defaults to 0.1× input when absent." }
         }
       }
     }

@@ -115,19 +115,39 @@ test('extractText reads each provider shape', () => {
   );
 });
 
-test('extractUsage reads each provider shape', () => {
+test('extractUsage reads each provider shape, including cache tokens for anthropic', () => {
   assert.deepEqual(
-    extractUsage({ provider: 'anthropic' }, { usage: { input_tokens: 12, output_tokens: 3 } }),
-    { inputTokens: 12, outputTokens: 3 }
+    extractUsage(
+      { provider: 'anthropic' },
+      { usage: { input_tokens: 12, output_tokens: 3, cache_creation_input_tokens: 100, cache_read_input_tokens: 200 } }
+    ),
+    { inputTokens: 12, outputTokens: 3, cacheWriteTokens: 100, cacheReadTokens: 200 }
   );
   assert.deepEqual(
     extractUsage({ provider: 'openai' }, { usage: { prompt_tokens: 7, completion_tokens: 9 } }),
-    { inputTokens: 7, outputTokens: 9 }
+    { inputTokens: 7, outputTokens: 9, cacheWriteTokens: null, cacheReadTokens: null }
   );
   assert.deepEqual(extractUsage({ provider: 'anthropic' }, {}), {
     inputTokens: null,
-    outputTokens: null
+    outputTokens: null,
+    cacheWriteTokens: null,
+    cacheReadTokens: null
   });
+});
+
+test('buildRequest caches a prompt prefix as its own Anthropic content block', () => {
+  const cfg = { provider: 'anthropic', model: 'claude-x', apiKey: 'k' };
+  const prefix = 'FIXED OUTLINE\n\n';
+  const prompt = prefix + '## This paper\nbody';
+  const { options } = buildRequest(cfg, prompt, { cachePrefix: prefix });
+  const content = JSON.parse(options.body).messages[0].content;
+  assert.ok(Array.isArray(content));
+  assert.equal(content[0].text, prefix);
+  assert.deepEqual(content[0].cache_control, { type: 'ephemeral' });
+  assert.equal(content[1].text, '## This paper\nbody');
+  // OpenAI joins the two parts into one string.
+  const openai = buildRequest({ provider: 'openai', model: 'm', apiKey: 'k', baseUrl: 'http://x/v1' }, prompt, { cachePrefix: prefix });
+  assert.equal(JSON.parse(openai.options.body).messages[0].content, prompt);
 });
 
 test('getRunProviderConfig uses the given model over QX_MODEL', () => {
@@ -152,12 +172,46 @@ test('callModel sends the built request through the injected fetch', async () =>
   };
   const { text, usage } = await callModel(cfg, 'prompt here', { fetchImpl });
   assert.equal(text, 'result');
-  assert.deepEqual(usage, { inputTokens: null, outputTokens: null });
+  assert.deepEqual(usage, { inputTokens: null, outputTokens: null, cacheWriteTokens: null, cacheReadTokens: null });
   assert.equal(seen.url, 'https://api.anthropic.com/v1/messages');
 });
 
-test('callModel throws on a non-ok HTTP response', async () => {
+test('callModel throws on a non-ok HTTP response after exhausting retries', async () => {
   const cfg = { provider: 'anthropic', model: 'm', apiKey: 'k' };
-  const fetchImpl = async () => ({ ok: false, status: 500, text: async () => 'boom' });
-  await assert.rejects(() => callModel(cfg, 'p', { fetchImpl }), /HTTP 500/);
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    return { ok: false, status: 500, text: async () => 'boom' };
+  };
+  // 500 is retryable; a no-op sleep keeps the test fast.
+  await assert.rejects(() => callModel(cfg, 'p', { fetchImpl, sleep: async () => {} }), /HTTP 500/);
+  assert.equal(calls, 4, 'the request is tried once and retried three times');
+});
+
+test('callModel throws at once on a non-retryable HTTP status', async () => {
+  const cfg = { provider: 'anthropic', model: 'm', apiKey: 'k' };
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    return { ok: false, status: 400, text: async () => 'bad request' };
+  };
+  await assert.rejects(() => callModel(cfg, 'p', { fetchImpl, sleep: async () => {} }), /HTTP 400/);
+  assert.equal(calls, 1, 'a 400 is not retried');
+});
+
+test('callModel retries a retryable status then succeeds, honoring Retry-After', async () => {
+  const cfg = { provider: 'anthropic', model: 'claude-x', apiKey: 'k' };
+  const waits = [];
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    if (calls === 1) return { ok: false, status: 429, headers: { get: (h) => (h === 'retry-after' ? '2' : null) }, text: async () => 'slow down' };
+    if (calls === 2) throw new Error('socket hang up'); // a dropped connection
+    return { ok: true, json: async () => ({ content: [{ type: 'text', text: 'ok' }], usage: { input_tokens: 1, output_tokens: 2 } }) };
+  };
+  const { text, usage } = await callModel(cfg, 'p', { fetchImpl, sleep: async (ms) => waits.push(ms) });
+  assert.equal(text, 'ok');
+  assert.deepEqual(usage, { inputTokens: 1, outputTokens: 2, cacheWriteTokens: null, cacheReadTokens: null });
+  assert.equal(calls, 3);
+  assert.deepEqual(waits, [2000, 2000], 'first wait honored Retry-After (2s); second used the 2s backoff for attempt 1');
 });

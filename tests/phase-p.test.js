@@ -192,13 +192,14 @@ test('a late paper records placed_seq and late, and an answer_raised to a later-
     assert.equal(late.late, true, 'marked late (placed after papers published later than it)');
     assert.equal(late.placed_seq, 3, 'took the next placement position');
 
-    // The place prompt saw the raised question as a plain gap, not a target: the
-    // rendered outline carries no `[raised by <this paper>]` marker. (The prompt
-    // template documents the marker format in angle brackets; the rendered marker
-    // names the actual raising paper.)
+    // R6: the outline (the cached fixed part) no longer hides later-raised
+    // questions — it shows every raised question with its `[raised by …, <month>]`
+    // marker — and the per-paper part states this paper's month (2024-05). The
+    // month gate that turns a later-raised question into an ordinary gap is enforced
+    // by the code below, not by hiding it in the prompt.
     const placePrompt = prompts.find((p) => p.includes('# Place'));
-    assert.ok(placePrompt.includes('Do decompositions scale to frontier models? [gap]'));
-    assert.ok(!placePrompt.includes('[raised by arxiv-2501.00090'));
+    assert.ok(placePrompt.includes('[raised by arxiv-2501.00090, 2025-09]'), 'the outline shows the raised question');
+    assert.ok(placePrompt.includes('2024-05'), 'the paper part states this paper is published in 2024-05');
 
     // The answer_raised to the later-raised question fell back to the raised
     // question's parent goal (o1), with the reason recorded.

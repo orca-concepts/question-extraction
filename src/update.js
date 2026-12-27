@@ -1,0 +1,375 @@
+import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { readConfig, readGraph, readPapers, runPaths } from './runs.js';
+import { writeFileAtomic } from './atomic.js';
+import { getRunProviderConfig } from './provider.js';
+import { BudgetReachedError, readUsageLines } from './usage.js';
+import { corpusSearch, corpusScreen, corpusFetch } from './corpus.js';
+import { extractRun } from './extract-run.js';
+import { verifyRun } from './verify.js';
+import { placeRun } from './place.js';
+import { notesRun } from './notes.js';
+import { matchRun } from './match.js';
+import { linkNamedRun } from './link-named.js';
+import { splitRun, seedSplitExamined } from './split.js';
+import { exportOrca, localDate } from './export-orca.js';
+import { getNode } from './graph.js';
+import { projectCost } from './cost.js';
+import {
+  updateConfig,
+  updatePaths,
+  latestUpdate,
+  nextUpdateNumber,
+  newUpdateRecord,
+  writeUpdate,
+  lastCompleteExportId,
+  readUpdate,
+  listUpdateNumbers
+} from './update-runs.js';
+import { choosePapers, givenUpPaperIds } from './update-choose.js';
+import { QxError } from './errors.js';
+
+// The active node ids of a graph (for the update's node_ids_at_start baseline).
+function activeNodeIds(graph) {
+  return graph.nodes.filter((n) => n.status === 'active').map((n) => n.id);
+}
+
+// Preflight (Phase R1): fail fast, before any network or model call, if the run
+// cannot sustain an update. Returns { config, graph }.
+function preflight(dir, env) {
+  const graph = readGraph(dir);
+  if (!graph) throw new QxError('This run has no graph.json. `qx update` brings a finished graph up to date; build one first.');
+  const config = readConfig(dir);
+  // Every model in use must have a price, or the spending limit could not work.
+  const prices = config.prices_usd_per_mtok || {};
+  for (const model of new Set(Object.values(config.models || {}))) {
+    if (!prices[model]) throw new QxError(`Model "${model}" has no price in config.prices_usd_per_mtok; the spending limit could not work.`);
+  }
+  // A required provider variable (QX_PROVIDER / the API key) must be present.
+  getRunProviderConfig(env, config.models.extract);
+  return { config, graph };
+}
+
+// Default interactive confirm: ask on the terminal. Tests inject `ask` and/or
+// `interactive`.
+async function defaultAsk() {
+  const rl = (await import('node:readline/promises')).createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return (await rl.question('Continue? (y/n) ')).trim();
+  } finally {
+    rl.close();
+  }
+}
+
+// Cost recorded for this update so far, grouped by step (Phase R10 report).
+function costByStep(usagePath, number) {
+  const byStep = {};
+  for (const l of readUsageLines(usagePath)) {
+    if (l.update !== number) continue;
+    byStep[l.step] = (byStep[l.step] || 0) + (l.cost || 0);
+  }
+  return byStep;
+}
+
+// Write the update's plain-words report (Phase R10).
+function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, matched, disputesLinked, movedQuestions }) {
+  const { reportMd } = updatePaths(dir, number);
+  const lines = [];
+  lines.push(`# Update ${number}`);
+  lines.push('');
+
+  const added = addedIds.map((id) => graph.papers.find((p) => p.id === id)).filter(Boolean);
+  const goalQuestion = (closedId) => {
+    const c = getNode(graph, closedId);
+    const parent = c && c.parent_ids[0] ? getNode(graph, c.parent_ids[0]) : null;
+    return parent ? parent.question : '(unplaced)';
+  };
+  lines.push(`## Papers added (${added.length})`);
+  for (const p of added) {
+    const qs = (p.closed_question_ids || []).length;
+    const goals = [...new Set((p.closed_question_ids || []).map(goalQuestion))];
+    lines.push(`- **${p.title || p.id}** (${p.published || 'date unknown'}) — ${qs} question(s), under: ${goals.join('; ') || '(none)'}`);
+  }
+  const lateCount = added.filter((p) => p.late).length;
+  if (lateCount) lines.push('', `${lateCount} of these were late papers; they wait for a later \`qx consolidate\`.`);
+
+  // Goals created during this update (open nodes added after the baseline).
+  const startSet = new Set(update.node_ids_at_start || []);
+  const goalsCreated = graph.nodes.filter((n) => n.status === 'active' && n.kind === 'open' && !startSet.has(n.id));
+  lines.push('', `## Goals created (${goalsCreated.length})`);
+  for (const g of goalsCreated) lines.push(`- ${g.question}`);
+
+  lines.push('', `## New answers to older questions`);
+  lines.push(`- Raised questions that gained an answer: ${matched}`);
+  lines.push(`- Disputes and replications linked to the work they name: ${disputesLinked}`);
+  lines.push(`- Questions moved beneath a raised question: ${movedQuestions}`);
+
+  const deferred = update.deferred_paper_ids || [];
+  const failed = update.failed_papers || [];
+  lines.push('', `## Deferred and failed`);
+  lines.push(`- Deferred to a later update (over the limit): ${deferred.length}`);
+  for (const id of deferred) lines.push(`  - ${id}`);
+  lines.push(`- Failed this update (retried next time, given up after three): ${failed.length}`);
+  for (const f of failed) lines.push(`  - ${f.id} — ${f.step}: ${f.reason}`);
+
+  lines.push('', `## Cost by step`);
+  let total = 0;
+  for (const [step, cost] of Object.entries(update.cost_by_step || {})) {
+    total += cost;
+    lines.push(`- ${step}: $${cost.toFixed(4)}`);
+  }
+  lines.push(`- **total**: $${total.toFixed(4)} (limit $${update.max_cost_usd})`);
+
+  lines.push('', `## What to do next`);
+  lines.push(`Import \`orca-import.json\` into Orca through **Import** to publish this update.`);
+  lines.push('');
+  writeFileAtomic(reportMd, lines.join('\n'));
+  return reportMd;
+}
+
+// qx update <run>: find papers published or indexed since the last run, add only
+// those to the graph, and write a new Orca import that keeps every existing id.
+// One command, one spending limit, safe to stop and rerun (Phase R).
+export async function updateRun({
+  dir,
+  env = process.env,
+  maxCost = null,
+  maxPapers = null,
+  searchOnly = false,
+  yes = false,
+  interactive = Boolean(process.stdin && process.stdin.isTTY),
+  ask = defaultAsk,
+  // injectables for tests (no real network or model)
+  client,
+  arxivClient,
+  fetchImpl,
+  webFetchImpl,
+  extractImpl,
+  callModelImpl,
+  now = () => new Date(),
+  logger = console
+}) {
+  const { config, graph } = preflight(dir, env);
+  const { usage: usagePath } = runPaths(dir);
+  const settings = updateConfig(config);
+  const today = localDate(now());
+
+  const latest = latestUpdate(dir);
+  const resuming = Boolean(latest && latest.status === 'open');
+
+  // Search the configured terms from window.from up to today (R4). Only a
+  // *confirmed* resumed update keeps its original search end date and choice; an
+  // unconfirmed one searches up to today and chooses again (R12#7).
+  const searchEndDate = resuming && latest.confirmed ? latest.search_end_date || today : today;
+  await corpusSearch({ dir, client, arxivClient, fetchImpl, env, searchTo: searchEndDate, now, logger });
+
+  if (searchOnly) {
+    const pending = readPapers(dir).papers.filter((p) => p.screen === 'pending').length;
+    logger.log(`--search-only: ${pending} candidate(s) pending screening. No update opened.`);
+    return { searchOnly: true, pendingCandidates: pending };
+  }
+
+  // Open (or resume) the update before screening, so screening counts toward the
+  // limit and the update is resumable (R2, R3).
+  let update;
+  let number;
+  if (resuming) {
+    update = latest;
+    number = update.number;
+    logger.log(`Resuming update ${number} (${(update.chosen_paper_ids || []).length} chosen paper(s)).`);
+  } else {
+    number = nextUpdateNumber(dir);
+    update = newUpdateRecord({
+      number,
+      started: now().toISOString(),
+      searchEndDate,
+      previousExportId: lastCompleteExportId(dir),
+      nodeIdsAtStart: activeNodeIds(graph)
+    });
+    seedSplitExamined(dir, graph); // baseline from the pre-update graph (R7)
+    writeUpdate(dir, update);
+    logger.log(`Opened update ${number}.`);
+  }
+  // --max-cost raises or lowers this update's limit, so a limit stop is not a dead end.
+  if (maxCost != null) update.max_cost_usd = maxCost;
+  else if (update.max_cost_usd == null) update.max_cost_usd = settings.max_cost_usd;
+  const effMaxPapers = maxPapers != null ? maxPapers : settings.max_papers;
+  // Until confirmed, the search window tracks today (R12#7).
+  if (!update.confirmed) update.search_end_date = searchEndDate;
+  writeUpdate(dir, update);
+
+  const budget = { updateNumber: number, maxCostUsd: update.max_cost_usd };
+
+  // Clean stop at the limit: save the record (open) and tell the user what to do.
+  const stopAtLimit = (step) => {
+    writeUpdate(dir, update);
+    logger.log(`Update ${number} stopped at its spending limit during "${step}". Re-run "qx update" to resume, or raise --max-cost.`);
+    return { stopped: true, number, step };
+  };
+
+  try {
+    // Screen every pending candidate (counts toward the limit).
+    const sr = await corpusScreen({ dir, env, budget, fetchImpl, callModelImpl, now, logger });
+    if (sr.stopped) return stopAtLimit('screen');
+
+    // Choose in-scope, not-yet-in-graph papers; defer the rest (R4). Only papers
+    // with a processed record count as in the graph, so a failed placement is
+    // retried (R12#3). The choice is re-made every rerun until it is confirmed
+    // (R12#7).
+    const papersState = readPapers(dir);
+    const graphPaperIds = (graph.papers || []).filter((p) => p.processed).map((p) => p.id);
+    const priorNumbers = listUpdateNumbers(dir).filter((n) => n !== number);
+    const priorUpdates = priorNumbers.map((n) => readUpdate(dir, n)).filter(Boolean);
+    const givenUp = givenUpPaperIds(priorUpdates);
+    const lastComplete = [...priorUpdates].reverse().find((u) => u.status === 'complete');
+    const previouslyDeferred = lastComplete ? lastComplete.deferred_paper_ids || [] : [];
+
+    let chosen;
+    if (update.confirmed && (update.chosen_paper_ids || []).length) {
+      chosen = update.chosen_paper_ids;
+    } else {
+      const picked = choosePapers({ papers: papersState.papers, graphPaperIds, maxPapers: effMaxPapers, previouslyDeferred, givenUp });
+      chosen = picked.chosen;
+      update.chosen_paper_ids = picked.chosen;
+      update.deferred_paper_ids = picked.deferred;
+      writeUpdate(dir, update);
+      if (picked.skipped && picked.skipped.length) {
+        logger.log(`Skipped ${picked.skipped.length} candidate(s) missing a title or a valid date:`);
+        for (const s of picked.skipped) logger.log(`  - ${s.id}: ${s.reason}`);
+      }
+    }
+
+    // Estimate and confirm (R1).
+    const perPaper = (() => {
+      try {
+        return projectCost(dir).perPaper;
+      } catch {
+        return 0;
+      }
+    })();
+    const estimate = perPaper * chosen.length;
+    logger.log(
+      `Update ${number}: ${chosen.length} paper(s) to add, ${(update.deferred_paper_ids || []).length} deferred. ` +
+        `Estimated cost about $${estimate.toFixed(2)}; limit $${update.max_cost_usd}.`
+    );
+
+    if (!chosen.length) {
+      update.status = 'complete';
+      update.finished = now().toISOString();
+      update.cost_by_step = costByStep(usagePath, number);
+      writeUpdate(dir, update);
+      logger.log('No new papers to add. Closed the update; no new export was written.');
+      return { number, added: 0, noNewPapers: true };
+    }
+
+    if (!yes) {
+      if (!interactive) {
+        writeUpdate(dir, update);
+        logger.log('Not an interactive terminal and --yes was not given; stopping with everything saved.');
+        return { stopped: true, number, reason: 'non-interactive' };
+      }
+      const answer = await ask();
+      if (!/^y(es)?$/i.test(String(answer).trim())) {
+        writeUpdate(dir, update);
+        logger.log('Stopped; everything is saved. Re-run "qx update" to continue.');
+        return { stopped: true, number, reason: 'declined' };
+      }
+    }
+    // Confirmed (either `--yes` or an interactive "y"): from here the choice is
+    // fixed, so a later rerun resumes it rather than re-choosing (R12#7).
+    update.confirmed = true;
+    writeUpdate(dir, update);
+
+    const common = { dir, env, budget, fetchImpl, callModelImpl, now, logger };
+
+    // Fetch, extract, verify and place only the chosen ids (R4, R5).
+    await corpusFetch({ dir, client, fetchImpl, webFetchImpl, extractImpl, onlyPaperIds: chosen, now, logger });
+    const er = await extractRun({ ...common, onlyPaperIds: chosen });
+    if (er.stopped) return stopAtLimit('extract');
+    const vr = await verifyRun({ ...common, onlyPaperIds: chosen });
+    if (vr.stopped) return stopAtLimit('verify');
+
+    const n1 = await notesRun(common);
+    if (n1.stopped) return stopAtLimit('notes');
+    const pr = await placeRun({ ...common, onlyPaperIds: chosen });
+    if (pr.stopped) return stopAtLimit('place');
+    const n2 = await notesRun(common);
+    if (n2.stopped) return stopAtLimit('notes');
+
+    // New answers to old questions (R8). Pass every node added this update — new
+    // closed questions (candidate restriction for old raised questions) AND new
+    // raised questions, so a question raised in this update is matched against all
+    // candidates, not only this update's answers (R12#5).
+    const afterPlace = readGraph(dir);
+    const startSet = new Set(update.node_ids_at_start || []);
+    const newNodeIds = afterPlace.nodes
+      .filter((n) => n.status === 'active' && !startSet.has(n.id))
+      .map((n) => n.id);
+    const mr = await matchRun({ ...common, donePath: join(updatePaths(dir, number).dir, 'match_done.json'), newNodeIds });
+    if (mr.stopped) return stopAtLimit('match');
+    const lr = await linkNamedRun({ ...common, donePath: join(updatePaths(dir, number).dir, 'link_named_done.json'), updatePaperIds: chosen });
+    if (lr.stopped) return stopAtLimit('link-named');
+    const n3 = await notesRun(common);
+    if (n3.stopped) return stopAtLimit('notes');
+
+    // Split only goals that grew enough (R7).
+    const spr = await splitRun({ ...common, inUpdate: true });
+    if (spr.stopped) return stopAtLimit('split');
+    const n4 = await notesRun(common);
+    if (n4.stopped) return stopAtLimit('notes');
+
+    // Record which chosen papers failed (retried next update; given up after three).
+    const finalGraph = readGraph(dir);
+    const placedOk = new Set(finalGraph.papers.filter((p) => p.processed).map((p) => p.id));
+    const papersNow = readPapers(dir).papers;
+    const papersById = new Map(papersNow.map((p) => [p.id, p]));
+    const failed = [];
+    for (const id of chosen) {
+      if (placedOk.has(id)) continue;
+      const pj = papersById.get(id) || {};
+      const gp = finalGraph.papers.find((p) => p.id === id);
+      const reason = gp && gp.place_error ? gp.place_error : pj.extract_error || pj.fetch_error || 'not placed (fetch, extract or verify did not complete)';
+      const step = gp && gp.place_error ? 'place' : pj.extract_error ? 'extract' : 'fetch/verify';
+      failed.push({ id, step, reason });
+    }
+    update.failed_papers = failed;
+    const addedIds = chosen.filter((id) => placedOk.has(id));
+    update.counts = { added: addedIds.length, deferred: (update.deferred_paper_ids || []).length, failed: failed.length };
+    update.cost_by_step = costByStep(usagePath, number);
+
+    // Report.
+    writeUpdateReport(dir, number, {
+      update,
+      graph: finalGraph,
+      papersById,
+      addedIds,
+      matched: mr.matched || 0,
+      disputesLinked: lr.accepted || 0,
+      movedQuestions: mr.accepted || 0
+    });
+
+    // Export, chaining the version id (R9).
+    const exportId = randomUUID();
+    exportOrca({
+      dir,
+      now: now(),
+      sourceFields: { export_id: exportId, previous_export_id: update.previous_export_id ?? null, update_number: number },
+      logger
+    });
+    update.export_id = exportId;
+    update.status = 'complete';
+    update.finished = now().toISOString();
+    writeUpdate(dir, update);
+
+    logger.log(`Update ${number} complete: added ${addedIds.length}, deferred ${(update.deferred_paper_ids || []).length}, failed ${failed.length}.`);
+    return { number, added: addedIds.length, deferred: (update.deferred_paper_ids || []).length, failed: failed.length, exportId };
+  } catch (err) {
+    if (err instanceof BudgetReachedError) {
+      writeUpdate(dir, update);
+      logger.error(err.message);
+      logger.log(`Update ${number} stopped at its spending limit. Re-run "qx update" to resume, or raise --max-cost.`);
+      return { stopped: true, number };
+    }
+    throw err;
+  }
+}

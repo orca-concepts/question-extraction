@@ -1,7 +1,7 @@
 import { readConfig, readGraph, readNotes, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
-import { createRunModel, BudgetReachedError } from './usage.js';
+import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
@@ -29,13 +29,25 @@ export function childIdsOf(graph, goalId) {
 
 const sameIds = (a = [], b = []) => a.length === b.length && a.every((x, i) => x === b[i]);
 
+// A childless AI-written (generated) gap is not evidence: adding one under a goal
+// does not make its note out of date (R12#6). A gap stated in a paper still counts.
+function isChildlessGeneratedGap(graph, node) {
+  return Boolean(node && node.kind === 'open' && node.origin === 'generated' && childrenOf(graph, node.id).length === 0);
+}
+
 // Does the goal's note need refreshing? True when there is no note, when the note
 // is explicitly marked `needs_refresh` (surprise flowed up to it, E3), or when the
-// child ids it covered differ from the goal's current children.
-export function noteIsStale(note, currentChildIds) {
+// goal's children changed — ignoring childless generated gaps on both sides of the
+// comparison (R12#6).
+export function noteIsStale(graph, note, goalId) {
   if (!note || !note.updated) return true;
   if (note.needs_refresh) return true;
-  return !sameIds(note.updated.child_ids || [], currentChildIds);
+  const prev = ((note.updated.child_ids || []).filter((id) => !isChildlessGeneratedGap(graph, getNode(graph, id)))).sort();
+  const cur = childrenOf(graph, goalId)
+    .filter((n) => !isChildlessGeneratedGap(graph, n))
+    .map((n) => n.id)
+    .sort();
+  return !sameIds(prev, cur);
 }
 
 // The paper ids behind a child: a closed question's answer papers, or, for a
@@ -298,7 +310,7 @@ function buildStoredNote(graph, goal, prevNote, marked, record, now, notes, logg
 // (or whose note was flagged by surprise flowing up), deepest goals first, so a
 // parent sees its child goals' new aspects in the same pass (SPEC.md "Prediction
 // and surprise"). Uses the place model.
-export async function notesRun({ dir, env = process.env, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
+export async function notesRun({ dir, env = process.env, budget, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
   const config = readConfig(dir);
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
@@ -306,6 +318,7 @@ export async function notesRun({ dir, env = process.env, fetchImpl, callModelImp
   const notes = readNotes(dir);
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const { text: template } = loadPromptByName('notes');
+  const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
 
   const goals = graph.nodes.filter((n) => n.status === 'active' && n.kind === 'open' && !isGap(graph, n));
 
@@ -316,7 +329,7 @@ export async function notesRun({ dir, env = process.env, fetchImpl, callModelImp
     // Process stale goals deepest-first, re-collecting as we go: a parent marked
     // by a child's surprise is refreshed in this same pass, after the child.
     for (;;) {
-      const stale = goals.filter((g) => !processed.has(g.id) && noteIsStale(notes[g.id], childIdsOf(graph, g.id)));
+      const stale = goals.filter((g) => !processed.has(g.id) && noteIsStale(graph, notes[g.id], g.id));
       if (!stale.length) break;
       stale.sort((a, b) => depthOf(graph, b) - depthOf(graph, a) || a.id.localeCompare(b.id));
       const goal = stale[0];
@@ -331,7 +344,8 @@ export async function notesRun({ dir, env = process.env, fetchImpl, callModelImp
         prices: config.prices_usd_per_mtok,
         step: 'notes',
         id: goal.id,
-        maxCostUsd: config.budgets.max_cost_usd,
+        maxCostUsd,
+        updateNumber,
         now,
         callModelImpl
       });

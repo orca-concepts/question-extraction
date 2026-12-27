@@ -17,12 +17,21 @@ export class BudgetReachedError extends QxError {
 }
 
 // Cost in USD for one call, or null when the model has no configured price.
-export function costFor(prices, model, inputTokens, outputTokens) {
+// Cached-prompt tokens are priced separately (Phase R6): Anthropic's input_tokens
+// excludes them, so the cache-write and cache-read tokens are charged on top. When
+// a price omits `cache_write`/`cache_read`, the usual multiples apply: 1.25× the
+// input price to write the cache, 0.1× to read it.
+export function costFor(prices, model, inputTokens, outputTokens, cacheWriteTokens = 0, cacheReadTokens = 0) {
   const price = prices && prices[model];
   if (!price) return null;
-  const input = ((inputTokens ?? 0) / 1_000_000) * (price.input ?? 0);
+  const inputPrice = price.input ?? 0;
+  const writePrice = price.cache_write ?? inputPrice * 1.25;
+  const readPrice = price.cache_read ?? inputPrice * 0.1;
+  const input = ((inputTokens ?? 0) / 1_000_000) * inputPrice;
   const output = ((outputTokens ?? 0) / 1_000_000) * (price.output ?? 0);
-  return input + output;
+  const cacheWrite = ((cacheWriteTokens ?? 0) / 1_000_000) * writePrice;
+  const cacheRead = ((cacheReadTokens ?? 0) / 1_000_000) * readPrice;
+  return input + output + cacheWrite + cacheRead;
 }
 
 // Read every line of a usage.jsonl file. Missing file means no calls yet.
@@ -38,6 +47,27 @@ export function readUsageLines(usagePath) {
 // Total recorded cost so far; a null cost (unpriced model) counts as 0.
 export function readUsageTotal(usagePath) {
   return readUsageLines(usagePath).reduce((sum, e) => sum + (e.cost ?? 0), 0);
+}
+
+// Total recorded cost for one update: the sum over usage lines stamped with that
+// update number (Phase R3). Lifetime spending outside the update does not count.
+export function readUpdateTotal(usagePath, updateNumber) {
+  return readUsageLines(usagePath)
+    .filter((e) => e.update === updateNumber)
+    .reduce((sum, e) => sum + (e.cost ?? 0), 0);
+}
+
+// Resolve the cost budget for a step's model calls. During an update (a `budget`
+// carrying an `updateNumber`), the limit is that update's own max_cost and only
+// that update's usage lines count (Phase R3); outside one, the run's lifetime
+// `budgets.max_cost_usd` applies, as before. Returns the { maxCostUsd, updateNumber }
+// pair to pass straight into createRunModel.
+export function resolveBudget(config, budget) {
+  if (budget && budget.updateNumber != null) {
+    return { maxCostUsd: budget.maxCostUsd == null ? null : budget.maxCostUsd, updateNumber: budget.updateNumber };
+  }
+  const lifetime = config && config.budgets ? config.budgets.max_cost_usd : null;
+  return { maxCostUsd: lifetime == null ? null : lifetime, updateNumber: null };
 }
 
 // Append one usage line atomically (append is atomic for small writes).
@@ -79,19 +109,23 @@ export function createRunModel({
   step,
   id = null,
   maxCostUsd = null,
+  updateNumber = null,
   now = () => new Date(),
   callModelImpl = callModel
 }) {
-  return async (config, prompt, { fetchImpl } = {}) => {
+  return async (config, prompt, opts = {}) => {
     if (maxCostUsd != null) {
-      const total = readUsageTotal(usagePath);
+      // During an update the limit counts only that update's lines (Phase R3);
+      // otherwise the lifetime total applies.
+      const total = updateNumber != null ? readUpdateTotal(usagePath, updateNumber) : readUsageTotal(usagePath);
       if (total >= maxCostUsd) {
         throw new BudgetReachedError(total, maxCostUsd);
       }
     }
-    const { text, usage } = await callModelImpl(config, prompt, { fetchImpl });
-    const cost = costFor(prices, config.model, usage.inputTokens, usage.outputTokens);
-    appendUsage(usagePath, {
+    // Forward all call options (fetchImpl, cachePrefix, …) unchanged.
+    const { text, usage } = await callModelImpl(config, prompt, opts);
+    const cost = costFor(prices, config.model, usage.inputTokens, usage.outputTokens, usage.cacheWriteTokens, usage.cacheReadTokens);
+    const entry = {
       timestamp: now().toISOString(),
       step,
       id,
@@ -99,7 +133,14 @@ export function createRunModel({
       input_tokens: usage.inputTokens,
       output_tokens: usage.outputTokens,
       cost
-    });
+    };
+    // Record cached-prompt tokens when the provider reports them (Phase R6).
+    if (usage.cacheWriteTokens != null) entry.cache_write_tokens = usage.cacheWriteTokens;
+    if (usage.cacheReadTokens != null) entry.cache_read_tokens = usage.cacheReadTokens;
+    // Stamp every line written during an update, so the limit and the report can
+    // tell one update's cost from the run's lifetime cost (Phase R3).
+    if (updateNumber != null) entry.update = updateNumber;
+    appendUsage(usagePath, entry);
     return { text, usage };
   };
 }

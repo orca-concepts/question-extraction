@@ -1,9 +1,10 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readConfig, readGraph, readPapers, readNotes, readStage1, readLinkNamedDone, runPaths } from './runs.js';
+import { readJson } from './paths.js';
 import { writeFileAtomic, writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
-import { createRunModel, BudgetReachedError } from './usage.js';
+import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
@@ -52,20 +53,28 @@ function buildCandidatesBlock(cands) {
 // replication/dispute whose named work is a placed paper, a Sonnet call proposes
 // the same closed question and Opus self-review decides. Resumable via
 // link_named_done.json; respects max_cost_usd.
-export async function linkNamedRun({ dir, env = process.env, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
+export async function linkNamedRun({ dir, env = process.env, budget, donePath = null, updatePaperIds = null, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
   const config = readConfig(dir);
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
-  const { graph: graphPath, notes: notesPath, usage: usagePath, linkNamedDone: donePath, stage1Dir } = runPaths(dir);
+  const { graph: graphPath, notes: notesPath, usage: usagePath, linkNamedDone: defaultDonePath, stage1Dir } = runPaths(dir);
   const sonnet = getRunProviderConfig(env, config.models.place);
   const judge = getRunProviderConfig(env, config.models.judge);
+  const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
   const notes = readNotes(dir);
   const state = readPapers(dir);
   const papersJson = state.papers;
   const paperById = new Map(papersJson.map((p) => [p.id, p]));
   const placed = new Set(graph.papers.filter((p) => p.processed).map((p) => p.id));
 
-  const done = new Set(readLinkNamedDone(dir));
+  // In an update (Phase R8), examine this update's own replications and disputes,
+  // and re-examine earlier ones — even when marked done in the base run — whose
+  // named work now resolves to a paper added in this update. Resume is tracked in
+  // the update's own done file (`donePath`).
+  const effectiveDonePath = donePath || defaultDonePath;
+  const updateMode = Array.isArray(updatePaperIds);
+  const updateSet = updateMode ? new Set(updatePaperIds) : null;
+
   const stage1Cache = new Map();
   const getStage1Cached = (id) => {
     if (!stage1Cache.has(id)) stage1Cache.set(id, readStage1(dir, id));
@@ -76,6 +85,28 @@ export async function linkNamedRun({ dir, env = process.env, fetchImpl, callMode
     stage1Cache.set(id, record);
   };
 
+  const done = new Set(
+    updateMode
+      ? (existsSync(effectiveDonePath) ? (Array.isArray(readJson(effectiveDonePath)) ? readJson(effectiveDonePath) : []) : [])
+      : readLinkNamedDone(dir)
+  );
+
+  // The named earlier work for a replication/dispute answer: from the graph answer
+  // if recorded there, else from the paper's stage 1 record.
+  const namedWorkFor = (node, answer) => {
+    if (answer.answer_type === 'replication' && answer.replicates) return answer.replicates;
+    if (answer.answer_type === 'dispute' && answer.disputes) return answer.disputes;
+    const s1q = matchStage1Question(getStage1Cached(answer.paper_id), answer);
+    if (!s1q) return null;
+    return answer.answer_type === 'replication' ? s1q.replicates : s1q.disputes;
+  };
+  // In update mode, whether an answer's named work resolves to a paper added now.
+  const namesANewPaper = (node, answer) => {
+    const named = namedWorkFor(node, answer);
+    if (!named) return false;
+    return resolveNamedWork(named, papersJson, answer.paper_id).some((pid) => updateSet.has(pid));
+  };
+
   // The replication and dispute answers to consider, in a stable order.
   const targets = [];
   for (const node of graph.nodes) {
@@ -84,6 +115,9 @@ export async function linkNamedRun({ dir, env = process.env, fetchImpl, callMode
       if (answer.answer_type !== 'replication' && answer.answer_type !== 'dispute') continue;
       const key = `${node.id}:${answer.paper_id}`;
       if (done.has(key)) continue;
+      // In an update, only this update's own answers, plus earlier answers whose
+      // named work now resolves to a newly added paper.
+      if (updateMode && !updateSet.has(answer.paper_id) && !namesANewPaper(node, answer)) continue;
       targets.push({ node, answer, key });
     }
   }
@@ -94,7 +128,7 @@ export async function linkNamedRun({ dir, env = process.env, fetchImpl, callMode
 
   const persist = () => {
     writeJsonAtomic(graphPath, graph);
-    writeJsonAtomic(donePath, [...done]);
+    writeJsonAtomic(effectiveDonePath, [...done]);
   };
   const flagNotes = () => {
     let touched = false;
@@ -103,7 +137,7 @@ export async function linkNamedRun({ dir, env = process.env, fetchImpl, callMode
   };
 
   const runModel = (step, id) =>
-    createRunModel({ usagePath, prices: config.prices_usd_per_mtok, step, id, maxCostUsd: config.budgets.max_cost_usd, now, callModelImpl });
+    createRunModel({ usagePath, prices: config.prices_usd_per_mtok, step, id, maxCostUsd, updateNumber, now, callModelImpl });
 
   try {
     for (const t of targets) {

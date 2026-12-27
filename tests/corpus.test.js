@@ -531,8 +531,10 @@ test('corpus fetch gets a manual source via the generic HTML path, with a title-
     const r2 = await corpusFetch({ dir, client: {}, webFetchImpl: shortPage, logger: silent });
     assert.equal(r2.manualTitleOnly, 1);
     p = readPapers(dir).papers[0];
-    assert.equal(p.text_status, 'abstract');
-    assert.equal(readFileSync(join(dir, p.text_path), 'utf8').trim(), 'Toy Models of Superposition');
+    // A page that yields only the title is now recorded as failed, not extracted (R4).
+    assert.equal(p.text_status, 'failed');
+    assert.equal(p.text_path, null);
+    assert.equal(p.fetch_error, "the page's text could not be read");
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

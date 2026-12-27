@@ -1,7 +1,9 @@
-import { readConfig, readGraph, readNotes, runPaths } from './runs.js';
+import { existsSync } from 'node:fs';
+import { readConfig, readGraph, readNotes, readSplitExamined, runPaths } from './runs.js';
+import { updateConfig } from './update-runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
-import { createRunModel, BudgetReachedError } from './usage.js';
+import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
@@ -37,6 +39,29 @@ function overFullGoals(graph, fanOutMax) {
       !isGap(graph, n) &&
       childrenOf(graph, n.id).length > fanOutMax
   );
+}
+
+// The direct-children count of every **already over-full** open goal, used to
+// seed split_examined.json so a first update does not re-split those goals (R7).
+// A goal that is not yet over-full is left unrecorded, so when it later crosses
+// the band it counts from zero and is split (R12#8).
+function examinedFromGraph(graph) {
+  const fanOutMax = graph.run.shape.fan_out_max;
+  const out = {};
+  for (const n of graph.nodes) {
+    if (n.status === 'active' && n.kind === 'open' && !isGap(graph, n)) {
+      const count = childrenOf(graph, n.id).length;
+      if (count > fanOutMax) out[n.id] = count;
+    }
+  }
+  return out;
+}
+
+// Seed split_examined.json from the pre-update graph if it is absent, so growth is
+// measured from before the update (Phase R7). Called once when an update opens.
+export function seedSplitExamined(dir, graph) {
+  const { splitExamined } = runPaths(dir);
+  if (!existsSync(splitExamined)) writeJsonAtomic(splitExamined, examinedFromGraph(graph));
 }
 
 // The distinct paper ids beneath a node: a closed question's answer papers, or,
@@ -82,8 +107,9 @@ function buildSplitContext(graph, goal, note) {
 // Propose intermediates for one over-full goal, run the code checks, self-review
 // the survivors, and apply the accepted ones. Mutates the graph. Returns the
 // counts for this goal and whether it changed. Throws BudgetReachedError up.
-async function splitGoal(graph, { goal, config, placeProvider, judgeProvider, usagePath, notes, fetchImpl, callModelImpl, now, logger }) {
+async function splitGoal(graph, { goal, config, placeProvider, judgeProvider, usagePath, notes, budget, fetchImpl, callModelImpl, now, logger }) {
   const shape = graph.run.shape;
+  const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
   const { text: template } = loadPromptByName('split');
   const prompt = fillPlaceholders(template, {
     FIELD: config.field,
@@ -95,7 +121,8 @@ async function splitGoal(graph, { goal, config, placeProvider, judgeProvider, us
     prices: config.prices_usd_per_mtok,
     step: 'split',
     id: goal.id,
-    maxCostUsd: config.budgets.max_cost_usd,
+    maxCostUsd,
+    updateNumber,
     now,
     callModelImpl
   });
@@ -185,7 +212,8 @@ async function splitGoal(graph, { goal, config, placeProvider, judgeProvider, us
     fetchImpl,
     callModelImpl,
     now,
-    notes
+    notes,
+    budget
   });
   const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
 
@@ -222,16 +250,31 @@ async function splitGoal(graph, { goal, config, placeProvider, judgeProvider, us
 // qx split: turn over-full goals' aspects into intermediate questions, deepest
 // (and fullest) first, in up to four rounds. Resumable — a re-run examines
 // whatever is still over-full (SPEC.md "Building a graph" step 7).
-export async function splitRun({ dir, env = process.env, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
+export async function splitRun({ dir, env = process.env, budget, onlyGoals = null, inUpdate = false, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
   const config = readConfig(dir);
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
-  const { graph: graphPath, notes: notesPath } = runPaths(dir);
+  const { graph: graphPath, notes: notesPath, splitExamined: examinedPath } = runPaths(dir);
   const usagePath = runPaths(dir).usage;
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   const notes = readNotes(dir);
   const fanOutMax = graph.run.shape.fan_out_max;
+  const onlySet = onlyGoals ? new Set(onlyGoals) : null;
+
+  // During an update, split only goals that grew by at least
+  // `split_after_new_children` since they were last examined (Phase R7). The
+  // baseline lives in split_examined.json; if it is absent, seed it from the
+  // current graph (no model call) so existing over-full goals are not re-split. A
+  // manual `qx split` ignores this file and examines every over-full goal.
+  const splitAfter = updateConfig(config).split_after_new_children;
+  let examined = readSplitExamined(dir);
+  if (inUpdate && !existsSync(examinedPath)) {
+    examined = examinedFromGraph(graph);
+    writeJsonAtomic(examinedPath, examined);
+  }
+  const childCount = (id) => childrenOf(graph, id).length;
+  const grewEnough = (g) => childCount(g.id) - (examined[g.id] ?? 0) >= splitAfter;
 
   const splitGoalIds = new Set();
   let proposed = 0;
@@ -240,7 +283,11 @@ export async function splitRun({ dir, env = process.env, fetchImpl, callModelImp
   const byTest = {};
   try {
     for (let round = 1; round <= MAX_ROUNDS; round += 1) {
-      const goals = overFullGoals(graph, fanOutMax);
+      let goals = overFullGoals(graph, fanOutMax);
+      if (onlySet) goals = goals.filter((g) => onlySet.has(g.id));
+      // Phase R7: within an update, skip over-full goals that have not gained
+      // enough children since they were last examined.
+      if (inUpdate) goals = goals.filter(grewEnough);
       if (goals.length === 0) break;
       // Deepest first, then by how far over the band (children minus the max),
       // descending, with the id as a stable tiebreak.
@@ -262,6 +309,7 @@ export async function splitRun({ dir, env = process.env, fetchImpl, callModelImp
           judgeProvider,
           usagePath,
           notes,
+          budget,
           fetchImpl,
           callModelImpl,
           now,
@@ -275,8 +323,12 @@ export async function splitRun({ dir, env = process.env, fetchImpl, callModelImp
         rejectedThisRound += counts.rejected;
         for (const [t, n] of Object.entries(counts.byTest)) byTest[t] = (byTest[t] || 0) + n;
         if (changed) splitGoalIds.add(goal.id);
+        // Record the direct-children count after examining (accepted or not), so
+        // the next update measures growth from here (R7).
+        if (inUpdate) examined[goal.id] = childCount(goal.id);
       }
       writeJsonAtomic(graphPath, graph);
+      if (inUpdate) writeJsonAtomic(examinedPath, examined);
       logger.log(
         `Split round ${round}: examined ${goals.length} over-full goal(s), proposed ${proposedThisRound}, ` +
           `accepted ${acceptedThisRound}, rejected ${rejectedThisRound}.`
@@ -287,6 +339,7 @@ export async function splitRun({ dir, env = process.env, fetchImpl, callModelImp
   } catch (err) {
     if (err instanceof BudgetReachedError) {
       writeJsonAtomic(graphPath, graph);
+      if (inUpdate) writeJsonAtomic(examinedPath, examined);
       flagSplitGoals(notes, splitGoalIds, notesPath);
       logger.error(err.message);
       return { stopped: true, proposed, accepted, rejected, rejected_by_test: byTest, graph };

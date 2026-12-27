@@ -44,6 +44,8 @@ export function configTemplate(name) {
     shape: { fan_out_min: null, fan_out_max: null, max_depth: null },
     notes: { refresh_every_papers: 25, surprise_threshold: 3, split_during_place: true },
     restructure: { max_prompt_tokens: 150000 },
+    update: { max_cost_usd: 30, max_papers: 60, split_after_new_children: 3 },
+    export: { include_relations: true },
     budgets: {
       max_papers: 120,
       max_sourcing_searches: 20,
@@ -58,8 +60,8 @@ export function configTemplate(name) {
     },
     prices_usd_per_mtok: {
       'claude-haiku-5-5': { input: 0.1, output: 0.5 },
-      'claude-sonnet-5-5': { input: 2, output: 10 },
-      'claude-opus-5-5': { input: 4, output: 20 }
+      'claude-sonnet-5-5': { input: 2, output: 10, cache_read: 0.1 },
+      'claude-opus-5-5': { input: 4, output: 20, cache_read: 0.2 }
     }
   };
 }

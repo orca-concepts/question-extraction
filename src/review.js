@@ -1,4 +1,4 @@
-import { createRunModel } from './usage.js';
+import { createRunModel, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
@@ -120,10 +120,12 @@ export async function reviewProposals({
   callModelImpl,
   now = () => new Date(),
   feedbackText = '',
-  notes = {}
+  notes = {},
+  budget
 }) {
   if (proposals.length === 0) return [];
   const { text: template } = loadPromptByName('review');
+  const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
 
   // Batch proposals for the same parent into one review call.
   const groups = new Map();
@@ -145,7 +147,8 @@ export async function reviewProposals({
       prices: config.prices_usd_per_mtok,
       step: 'review',
       id: parentId,
-      maxCostUsd: config.budgets.max_cost_usd,
+      maxCostUsd,
+      updateNumber,
       now,
       callModelImpl
     });

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { readConfig, readPapers, readStage1, runPaths } from './runs.js';
 import { writeFileAtomic, writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
-import { createRunModel, BudgetReachedError } from './usage.js';
+import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed, validateRecord } from './validate.js';
@@ -82,6 +82,8 @@ export function applyVerification(stage1, result) {
 export async function verifyRun({
   dir,
   env = process.env,
+  onlyPaperIds = null,
+  budget,
   fetchImpl,
   callModelImpl,
   now = () => new Date(),
@@ -92,10 +94,12 @@ export async function verifyRun({
   const state = readPapers(dir);
   const providerConfig = getRunProviderConfig(env, config.models.verify);
   const { text: template } = loadPromptByName('verify');
+  const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
+  const only = onlyPaperIds ? new Set(onlyPaperIds) : null;
 
   // Extracted papers (stage1 present) whose record has not been verified yet.
   const pending = state.papers
-    .filter((p) => p.processed)
+    .filter((p) => p.processed && (!only || only.has(p.id)))
     .map((p) => ({ paper: p, stage1: readStage1(dir, p.id) }))
     .filter(({ stage1 }) => stage1 && !Array.isArray(stage1.verification))
     .sort((a, b) => String(a.paper.published).localeCompare(String(b.paper.published)));
@@ -132,7 +136,8 @@ export async function verifyRun({
         prices: config.prices_usd_per_mtok,
         step: 'verify',
         id: paper.id,
-        maxCostUsd: config.budgets.max_cost_usd,
+        maxCostUsd,
+        updateNumber,
         now,
         callModelImpl
       });

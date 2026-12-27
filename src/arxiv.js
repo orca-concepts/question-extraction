@@ -165,6 +165,17 @@ function toArxivDate(isoDate, time) {
   return isoDate.replaceAll('-', '') + time;
 }
 
+// Look up one arXiv paper's metadata by id, for a hand-listed source that gives
+// only an id (Phase R4). Returns a parsed entry ({ arxiv_id, title, abstract,
+// authors, published, primary_category, url }) or null when arXiv returns none.
+export async function arxivMetaById(client, arxivId) {
+  const bare = String(arxivId).replace(/v\d+$/, '');
+  const url = `${ARXIV_API_BASE}?${new URLSearchParams({ id_list: bare }).toString()}`;
+  const xml = await client.request(url);
+  const { entries } = parseAtomFeed(xml);
+  return entries[0] || null;
+}
+
 // Search one term across all its pages, returning its entries in order.
 export async function searchTerm(client, { categories, term, from, to, pageSize = 100 }) {
   const query = buildSearchQuery({ categories, term, from, to });

@@ -212,7 +212,7 @@ test('report: extracted questions over 250 characters are counted and listed, an
 test('Phase H prompt versions are bumped', () => {
   assert.equal(loadPromptByName('stage1').version, '0.8');
   assert.equal(loadPromptByName('seed').version, '0.4');
-  assert.equal(loadPromptByName('place').version, '0.6');
+  assert.equal(loadPromptByName('place').version, '0.7');
   assert.equal(loadPromptByName('restructure').version, '0.5');
   assert.equal(loadPromptByName('gaps').version, '0.7');
   assert.equal(loadPromptByName('roots').version, '0.2');

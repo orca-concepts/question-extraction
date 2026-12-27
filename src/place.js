@@ -1,8 +1,7 @@
 import { readConfig, readPapers, readGraph, readStage1, readNotes, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
-import { BudgetReachedError } from './usage.js';
-import { createRunModel } from './usage.js';
+import { BudgetReachedError, createRunModel, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
@@ -10,6 +9,8 @@ import {
   getNode,
   buildGraphOutline,
   placementOrder,
+  childrenOf,
+  isGap,
   addOpen,
   addGap,
   addClosed,
@@ -80,6 +81,73 @@ function buildStatedMotivation(stage1) {
   return `${m.statement} (cites the seed review: ${m.cites_seed_review ? 'yes' : 'no'})`;
 }
 
+// Phase R6: the place prompt is split into a fixed part (everything through the
+// graph outline) and a per-paper part (from "## This paper" on). The fixed part
+// is taken once and reused, byte-for-byte, for every paper until the next notes
+// refresh or split — so the provider can cache it. Split the raw template at the
+// "## This paper" heading; each half keeps only its own placeholders.
+export function splitPlaceTemplate(template) {
+  const idx = template.indexOf('\n## This paper');
+  if (idx === -1) throw new QxError('The place prompt is missing its "## This paper" split marker.');
+  const cut = idx + 1; // keep the preceding newline with the fixed part
+  return { fixedTemplate: template.slice(0, cut), paperTemplate: template.slice(cut) };
+}
+
+// The fixed part: the template top through the outline, with no dependence on the
+// paper (every raised question is shown; the per-paper month gate lives in the
+// paper part). This is the cached prefix.
+function buildFixedPart(graph, fixedTemplate) {
+  return fillPlaceholders(fixedTemplate, { GRAPH_OUTLINE: buildGraphOutline(graph) });
+}
+
+// A snapshot of the graph at the moment the fixed outline was taken: which active
+// nodes existed, and how many answers each closed node had. Used to build the
+// "Added since the outline above" block for later papers in the batch (R6).
+function takeSnapshot(graph) {
+  const ids = new Set();
+  const answerCounts = new Map();
+  for (const n of graph.nodes) {
+    if (n.status === 'active') ids.add(n.id);
+    if (n.kind === 'closed') answerCounts.set(n.id, (n.answers || []).length);
+  }
+  return { ids, answerCounts };
+}
+
+// The "Added since the outline above" block (R6): active nodes added since the
+// snapshot (id, kind, parent, markers, answer types), and snapshot closed nodes
+// that have since gained an answer. The model may use these ids like any in the
+// outline.
+function buildAddedSince(graph, snapshot) {
+  const monthOf = (pid) => {
+    const p = pid ? (graph.papers || []).find((x) => x.id === pid) : null;
+    return p && p.published ? String(p.published).slice(0, 7) : '?';
+  };
+  const lines = [];
+  for (const n of graph.nodes) {
+    if (n.status !== 'active') continue;
+    const parent = (n.parent_ids && n.parent_ids[0]) || 'none';
+    if (!snapshot.ids.has(n.id)) {
+      if (n.kind === 'closed') {
+        const types = (n.answers || []).map((a) => a.answer_type).join(', ');
+        lines.push(`${n.id} · closed · parent ${parent} · ${n.question}${types ? ` [answers: ${types}]` : ''}`);
+      } else {
+        let marker = '';
+        if (n.origin === 'stated_in_paper') {
+          const pid = n.sources && n.sources[0] && n.sources[0].source_id;
+          marker = ` [raised by ${pid || '?'}, ${monthOf(pid)}]`;
+        } else if (isGap(graph, n)) {
+          marker = ' [gap]';
+        }
+        lines.push(`${n.id} · open · parent ${parent} · ${n.question}${marker}`);
+      }
+    } else if (n.kind === 'closed' && (n.answers || []).length > (snapshot.answerCounts.get(n.id) || 0)) {
+      const types = (n.answers || []).map((a) => a.answer_type).join(', ');
+      lines.push(`${n.id} · closed · parent ${parent} · ${n.question} [now answers: ${types}] (gained an answer since the outline)`);
+    }
+  }
+  return lines.length ? lines.join('\n') : '(nothing has been added since the outline above)';
+}
+
 // The Orca app stores a question in at most 255 characters; keep a small margin.
 // A proposed open question longer than this is rejected before review, with the
 // failed test `writing`, like the one-question/one-sentence check elsewhere.
@@ -98,30 +166,38 @@ function answerOf(paperId, q) {
 // Apply one paper's placement decisions to the graph (mutates it). Makes the
 // place call and the self-review call; throws BudgetReachedError if a budget is
 // hit (the caller discards the partial graph for this paper).
-async function placePaper(graph, { paper, stage1, config, placeProvider, judgeProvider, usagePath, notes, papers, fetchImpl, callModelImpl, now, logger }) {
-  const { text: template } = loadPromptByName('place');
-  // The placing paper's month gates which raised questions are offered as targets
-  // (SPEC.md v0.11 "Late papers", step 4.2): a question raised after this paper is
-  // shown as a plain gap, not a target.
+async function placePaper(graph, { paper, stage1, config, placeProvider, judgeProvider, usagePath, notes, papers, budget, paperTemplate, fixedPart, snapshot, fetchImpl, callModelImpl, now, logger }) {
+  const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
+  // The placing paper's month gates which raised questions are valid targets
+  // (SPEC.md "Late papers", step 4.2). The outline (the cached fixed part) now
+  // shows every raised question; the paper part tells the model this paper's month,
+  // and the check below still redirects an answer to a later-raised question to its
+  // parent goal (R6).
   const placingMonth = paper.published ? String(paper.published).slice(0, 7) : null;
-  const prompt = fillPlaceholders(template, {
-    GRAPH_OUTLINE: buildGraphOutline(graph, { asOfMonth: placingMonth }),
+  // The fixed part (through the outline) is reused byte-for-byte across the batch so
+  // the provider can cache it; only the paper part changes (R6).
+  const paperPart = fillPlaceholders(paperTemplate, {
     PAPER_ID: paper.id,
+    PAPER_MONTH: placingMonth || 'date unknown',
     STATED_MOTIVATION: buildStatedMotivation(stage1),
-    PAPER_QUESTIONS: buildPaperQuestions(stage1, { graph, papers, paperId: paper.id })
+    PAPER_QUESTIONS: buildPaperQuestions(stage1, { graph, papers, paperId: paper.id }),
+    ADDED_SINCE: buildAddedSince(graph, snapshot)
   });
+  const prompt = fixedPart + paperPart;
   const runModel = createRunModel({
     usagePath,
     prices: config.prices_usd_per_mtok,
     step: 'place',
     id: paper.id,
-    maxCostUsd: config.budgets.max_cost_usd,
+    maxCostUsd,
+    updateNumber,
     now,
     callModelImpl
   });
   const result = await runWithRetry({
     config: placeProvider,
     basePrompt: prompt,
+    cachePrefix: fixedPart,
     mergeFields: (parsed) => parsed,
     validate: (record) => validateNamed(record, 'place'),
     fetchImpl,
@@ -254,7 +330,8 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     fetchImpl,
     callModelImpl,
     now,
-    notes
+    notes,
+    budget
   });
   const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
 
@@ -519,6 +596,8 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
 export async function placeRun({
   dir,
   env = process.env,
+  onlyPaperIds = null,
+  budget,
   fetchImpl,
   callModelImpl,
   now = () => new Date(),
@@ -535,6 +614,10 @@ export async function placeRun({
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   let notes = readNotes(dir);
   const { refresh_every_papers: refreshEvery } = notesConfig(config);
+  const only = onlyPaperIds ? new Set(onlyPaperIds) : null;
+  // Split the place prompt into a cached fixed part (through the outline) and a
+  // per-paper part; the fixed part is re-taken only at a refresh or split (R6).
+  const { fixedTemplate, paperTemplate } = splitPlaceTemplate(loadPromptByName('place').text);
 
   // Backfill placement positions on a pre-v0.11 graph before placing anything new
   // (SPEC.md v0.11 "Late papers > Recording order"): the existing placed papers
@@ -556,8 +639,13 @@ export async function placeRun({
   // graph). Papers recorded with a place_error are retried on this invocation.
   const placedOk = new Set(graph.papers.filter((p) => p.processed).map((p) => p.id));
   const pending = state.papers
-    .filter((p) => p.processed && !placedOk.has(p.id))
+    .filter((p) => p.processed && !placedOk.has(p.id) && (!only || only.has(p.id)))
     .sort((a, b) => String(a.published).localeCompare(String(b.published)));
+
+  // Take the fixed outline once; reuse it (byte-for-byte) until the next refresh
+  // or split, which recompute it from the current graph (R6).
+  let fixedPart = buildFixedPart(graph, fixedTemplate);
+  let snapshot = takeSnapshot(graph);
 
   let placedCount = 0;
   let failedCount = 0;
@@ -590,6 +678,10 @@ export async function placeRun({
         usagePath,
         notes,
         papers: state.papers,
+        budget,
+        paperTemplate,
+        fixedPart,
+        snapshot,
         fetchImpl,
         callModelImpl,
         now,
@@ -607,7 +699,7 @@ export async function placeRun({
       // not count toward the batch. A budget stop from notes stops placement too.
       if (sinceRefresh >= refreshEvery) {
         sinceRefresh = 0;
-        const nr = await notesRun({ dir, env, fetchImpl, callModelImpl, now, logger });
+        const nr = await notesRun({ dir, env, budget, fetchImpl, callModelImpl, now, logger });
         notes = readNotes(dir);
         if (nr.stopped) return { stopped: true, placed: placedCount, failed: failedCount, graph };
 
@@ -617,14 +709,18 @@ export async function placeRun({
         // which touches only the goals the split changed (they were flagged
         // `needs_refresh`, and new intermediates have no note yet).
         if (splitDuringPlace(config)) {
-          const sr = await splitRun({ dir, env, fetchImpl, callModelImpl, now, logger });
+          const sr = await splitRun({ dir, env, budget, inUpdate: Boolean(budget && budget.updateNumber != null), fetchImpl, callModelImpl, now, logger });
           graph = readGraph(dir);
           notes = readNotes(dir);
           if (sr.stopped) return { stopped: true, placed: placedCount, failed: failedCount, graph };
-          const nr2 = await notesRun({ dir, env, fetchImpl, callModelImpl, now, logger });
+          const nr2 = await notesRun({ dir, env, budget, fetchImpl, callModelImpl, now, logger });
           notes = readNotes(dir);
           if (nr2.stopped) return { stopped: true, placed: placedCount, failed: failedCount, graph };
         }
+        // Re-take the outline (and its snapshot) now that the refresh and any split
+        // have run, so the next batch is placed against a current fixed part (R6).
+        fixedPart = buildFixedPart(graph, fixedTemplate);
+        snapshot = takeSnapshot(graph);
       }
     } catch (err) {
       if (err instanceof BudgetReachedError) {

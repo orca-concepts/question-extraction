@@ -1,7 +1,9 @@
+import { existsSync } from 'node:fs';
 import { readConfig, readGraph, readPapers, readNotes, readMatchDone, runPaths } from './runs.js';
+import { readJson } from './paths.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
-import { createRunModel, BudgetReachedError } from './usage.js';
+import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
@@ -94,7 +96,11 @@ function ancestorsOf(graph, id) {
 // published in the raising paper's month or later. Over 40, the 40 sharing the
 // most content words with the raised question are kept. Each candidate carries its
 // earliest answer for display.
-export function computeCandidates(graph, raised, raisingId, raisingMonth, paperInfo) {
+// `restrictIds` (Phase R8): in an update, an already-examined raised question is
+// re-matched only against closed questions added in this update, so a new answer
+// can reach an old raised question without re-running the whole match. When null,
+// every eligible candidate is considered, as before.
+export function computeCandidates(graph, raised, raisingId, raisingMonth, paperInfo, restrictIds = null) {
   const parentId = raised.parent_ids[0];
   if (!parentId) return [];
   const exclude = closedDescendants(graph, raised.id);
@@ -102,6 +108,7 @@ export function computeCandidates(graph, raised, raisingId, raisingMonth, paperI
   const cands = [];
   for (const id of closedDescendants(graph, parentId)) {
     if (exclude.has(id)) continue;
+    if (restrictIds && !restrictIds.has(id)) continue;
     const node = getNode(graph, id);
     if (!node || node.status !== 'active' || node.kind !== 'closed') continue;
     const ea = earliestAnswer(node, paperInfo);
@@ -121,13 +128,21 @@ export function computeCandidates(graph, raised, raisingId, raisingMonth, paperI
 // qx match: move closed questions from later papers beneath the open questions a
 // paper raised, where they answer them (SPEC.md "Matching raised questions to
 // later answers"). Resumable via match_done.json; respects the cost budget.
-export async function matchRun({ dir, env = process.env, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
+export async function matchRun({ dir, env = process.env, budget, donePath = null, newNodeIds = null, fetchImpl, callModelImpl, now = () => new Date(), logger = console }) {
   const config = readConfig(dir);
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
   const { graph: graphPath, notes: notesPath, matchDone: matchDonePath, usage: usagePath } = runPaths(dir);
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
+  const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
+  // In an update (Phase R8), re-examine every raised question — including ones the
+  // base run already matched — but only against closed questions added in this
+  // update; resume is tracked in the update's own done file (`donePath`). A raised
+  // question new in this update is matched against all candidates, as before.
+  const effectiveDonePath = donePath || matchDonePath;
+  const updateMode = Array.isArray(newNodeIds);
+  const newSet = updateMode ? new Set(newNodeIds) : null;
   const notes = readNotes(dir);
   const papersState = readPapers(dir);
 
@@ -137,7 +152,11 @@ export async function matchRun({ dir, env = process.env, fetchImpl, callModelImp
   for (const p of papersState.papers) paperInfo.set(p.id, { title: p.title, published: p.published });
   for (const p of graph.papers) if (!paperInfo.has(p.id)) paperInfo.set(p.id, { title: p.title, published: p.published });
 
-  const done = new Set(readMatchDone(dir));
+  const done = new Set(
+    updateMode
+      ? (existsSync(effectiveDonePath) ? (Array.isArray(readJson(effectiveDonePath)) ? readJson(effectiveDonePath) : []) : [])
+      : readMatchDone(dir)
+  );
   const raisingDateOf = (n) => monthOf((paperInfo.get(n.sources && n.sources[0] && n.sources[0].source_id) || {}).published) || '9999-99';
   const raised = graph.nodes
     .filter((n) => n.status === 'active' && n.kind === 'open' && n.origin === 'stated_in_paper' && !done.has(n.id))
@@ -154,7 +173,7 @@ export async function matchRun({ dir, env = process.env, fetchImpl, callModelImp
 
   const persist = () => {
     writeJsonAtomic(graphPath, graph);
-    writeJsonAtomic(matchDonePath, [...done]);
+    writeJsonAtomic(effectiveDonePath, [...done]);
   };
 
   try {
@@ -171,7 +190,10 @@ export async function matchRun({ dir, env = process.env, fetchImpl, callModelImp
         logger.error(`Match ${r.id}: the raising paper or its date is unknown; skipping.`);
         continue;
       }
-      const cands = computeCandidates(graph, r, raisingId, raisingMonth, paperInfo);
+      // A pre-existing raised question is restricted to this update's new closed
+      // questions; a raised question new in this update sees all candidates (R8).
+      const restrict = updateMode && !newSet.has(r.id) ? newSet : null;
+      const cands = computeCandidates(graph, r, raisingId, raisingMonth, paperInfo, restrict);
       if (cands.length === 0) {
         done.add(r.id);
         skipped += 1;
@@ -191,7 +213,8 @@ export async function matchRun({ dir, env = process.env, fetchImpl, callModelImp
         prices: config.prices_usd_per_mtok,
         step: 'match',
         id: r.id,
-        maxCostUsd: config.budgets.max_cost_usd,
+        maxCostUsd,
+        updateNumber,
         now,
         callModelImpl
       });
@@ -273,7 +296,8 @@ export async function matchRun({ dir, env = process.env, fetchImpl, callModelImp
           usagePath,
           fetchImpl,
           callModelImpl,
-          now
+          now,
+          budget
         });
         const vByRef = new Map(verdicts.map((v) => [v.ref, v]));
         let acceptedHere = 0;

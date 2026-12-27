@@ -5,6 +5,7 @@ import { writeJsonAtomic } from './atomic.js';
 import {
   createArxivClient,
   searchTerm,
+  arxivMetaById,
   ARXIV_HTML_BASE,
   ARXIV_PDF_BASE
 } from './arxiv.js';
@@ -12,7 +13,7 @@ import { createOpenAlexClient, getOpenAlexApiKey, openAlexSearchTerm } from './o
 import { htmlToText, htmlToMainText, stripReferences, MIN_FULL_TEXT_CHARS } from './text.js';
 import { pdfToText } from './pdf.js';
 import { getRunProviderConfig } from './provider.js';
-import { createRunModel, BudgetReachedError } from './usage.js';
+import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { validateNamed } from './validate.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
@@ -95,25 +96,43 @@ export function passesRequiredTerms(record, requiredTerms) {
   return requiredTerms.some((t) => text.includes(String(t).toLowerCase()));
 }
 
-// A paper record for a hand-entered manual source (not from arXiv), already in
-// scope because it was hand-picked.
-function manualPaperRecord(source) {
-  return {
-    id: source.id,
-    arxiv_id: null,
-    title: source.title ?? null,
-    abstract: null,
+// A paper record for a hand-entered source from sources.json, already in scope
+// because it was hand-picked (SPEC.md / Phase R4). An entry with an `arxiv_id`
+// becomes an arXiv-route paper (id `arxiv-<id>`, fetched HTML-then-PDF); an entry
+// without one keeps its own id and is fetched by the generic web route. An
+// optional `venue` is carried through and exported as the publisher.
+export function manualPaperRecord(source) {
+  const base = {
+    abstract: source.abstract ?? null,
     authors: source.authors || [],
     published: source.published ?? null,
     primary_category: null,
-    url: source.url,
     screen: 'in_scope',
     screen_reason: 'Hand-picked manual source.',
     text_status: 'pending',
     input_type: null,
     text_path: null,
     char_count: null,
-    processed: false,
+    processed: false
+  };
+  if (source.venue) base.venue = source.venue;
+  if (source.arxiv_id) {
+    const bare = String(source.arxiv_id).replace(/v\d+$/, '');
+    return {
+      ...base,
+      id: arxivPaperId(bare),
+      arxiv_id: bare,
+      title: source.title ?? null,
+      url: source.url || `https://arxiv.org/abs/${bare}`,
+      found_via: 'manual_arxiv'
+    };
+  }
+  return {
+    ...base,
+    id: source.id,
+    arxiv_id: null,
+    title: source.title ?? null,
+    url: source.url,
     found_via: 'manual'
   };
 }
@@ -124,8 +143,10 @@ function manualPaperRecord(source) {
 export async function corpusSearch({
   dir,
   client,
+  arxivClient,
   fetchImpl,
   env = process.env,
+  searchTo = null,
   now = () => new Date(),
   logger = console
 }) {
@@ -134,9 +155,16 @@ export async function corpusSearch({
   const state = readPapers(dir);
   const source = config.search.source;
   const searchClient = buildSearchClient(source, { client, fetchImpl, env, now, logger });
+  // Hand-listed arXiv papers are always looked up through arXiv, whatever the
+  // search source — an OpenAlex client cannot resolve an arXiv id (R12#1).
+  const metaClient = arxivClient || createArxivClient({ fetchImpl, now: () => now().getTime(), logger });
 
   const fields = config.search.openalex_fields || [];
   const requiredTerms = config.search.required_terms || [];
+  // An update searches from window.from up to today, to pick up older papers
+  // indexed late, without rewriting config.json (Phase R4). A normal run uses the
+  // config's window.to.
+  const windowTo = searchTo || config.window.to;
 
   const known = new Set(state.papers.map((p) => p.id));
   let added = 0;
@@ -151,7 +179,7 @@ export async function corpusSearch({
       term,
       categories: config.search.categories,
       from: config.window.from,
-      to: config.window.to,
+      to: windowTo,
       fields
     });
     skippedNoId += result.skippedNoId;
@@ -161,7 +189,7 @@ export async function corpusSearch({
       const record = newPaperRecord(entry);
       if (known.has(record.id)) continue;
       // Keep only candidates published inside the window (a guard beyond the query).
-      if (entry.published && (entry.published < config.window.from || entry.published > config.window.to)) {
+      if (entry.published && (entry.published < config.window.from || entry.published > windowTo)) {
         continue;
       }
       record.found_by_term = term;
@@ -181,12 +209,36 @@ export async function corpusSearch({
     logger.log(`Term "${term}": ${result.found} found, ${termNew} new.`);
   }
 
-  // Hand-entered manual sources (runs/<name>/sources.json), added in scope.
+  // Hand-entered manual sources (runs/<name>/sources.json), added in scope. An
+  // entry with an arxiv_id uses the id `arxiv-<id>` and is fetched by the arXiv
+  // route; its missing title, abstract, authors and date come from arXiv (R4).
   let manualAdded = 0;
   for (const src of readSources(dir)) {
-    if (!src || !src.id || known.has(src.id)) continue;
-    state.papers.push(manualPaperRecord(src));
-    known.add(src.id);
+    if (!src) continue;
+    const record = manualPaperRecord(src);
+    if (!record.id || known.has(record.id)) continue;
+    if (record.found_via === 'manual_arxiv' && (!record.title || !record.published || !record.abstract)) {
+      try {
+        const meta = await arxivMetaById(metaClient, record.arxiv_id);
+        if (meta) {
+          if (!record.title) record.title = meta.title;
+          if (!record.abstract) record.abstract = meta.abstract;
+          if (!record.published) record.published = meta.published;
+          if (!record.authors || !record.authors.length) record.authors = meta.authors || [];
+          if (!record.primary_category) record.primary_category = meta.primary_category ?? null;
+        }
+      } catch (err) {
+        logger.error(`Could not fetch arXiv metadata for ${record.id}: ${err.message}`);
+      }
+    }
+    // Without a title and a date the paper would fail validation at export; do not
+    // add it now, so it can be tried again next time (R12#1).
+    if (record.found_via === 'manual_arxiv' && (!record.title || !record.published)) {
+      logger.log(`Hand-listed paper ${record.id}: could not fetch its details from arXiv; not added, will retry next time.`);
+      continue;
+    }
+    state.papers.push(record);
+    known.add(record.id);
     manualAdded += 1;
     added += 1;
   }
@@ -209,6 +261,7 @@ export async function corpusScreen({
   env = process.env,
   fetchImpl,
   callModelImpl,
+  budget,
   now = () => new Date(),
   logger = console
 }) {
@@ -217,6 +270,7 @@ export async function corpusScreen({
   const state = readPapers(dir);
   const providerConfig = getRunProviderConfig(env, config.models.screen);
   const { text: template, version } = loadPromptByName('screen');
+  const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
 
   let inScope = 0;
   let outOfScope = 0;
@@ -241,7 +295,8 @@ export async function corpusScreen({
         prices: config.prices_usd_per_mtok,
         step: 'screen',
         id: paper.id,
-        maxCostUsd: config.budgets.max_cost_usd,
+        maxCostUsd,
+        updateNumber,
         now,
         callModelImpl
       });
@@ -317,8 +372,10 @@ async function fetchPaperText(arxiv, paper, { extractImpl, logger, minChars = MI
 }
 
 // Fetch a manual (non-arXiv) source's page with the generic HTML path. There is
-// no PDF fallback; a page under `minChars` falls back to the title only, which is
-// reported. Returns { text, inputType, textStatus, titleOnly }.
+// no PDF fallback. A page that yields only its title (under `minChars`, or a
+// failed request) is **not** usable: it is recorded as failed, because a title
+// alone is not enough to extract real questions (SPEC.md / Phase R4). Returns
+// { text, inputType, textStatus, titleOnly, reason }.
 async function fetchManualText(paper, { webFetchImpl, logger, minChars = MIN_FULL_TEXT_CHARS }) {
   try {
     const res = await webFetchImpl(paper.url, { headers: { 'User-Agent': 'question-extraction/0.3' } });
@@ -327,14 +384,12 @@ async function fetchManualText(paper, { webFetchImpl, logger, minChars = MIN_FUL
     if (text.trim().length >= minChars) {
       return { text, inputType: 'full_text', textStatus: 'full_text', titleOnly: false };
     }
-    logger.error(`Manual source ${paper.id} page was only ${text.trim().length} chars (< ${minChars}); using the title only.`);
+    logger.error(`Manual source ${paper.id} page was only ${text.trim().length} chars (< ${minChars}); its text could not be read.`);
   } catch (err) {
-    logger.error(`Manual fetch failed for ${paper.id}: ${err.message}; using the title only.`);
+    logger.error(`Manual fetch failed for ${paper.id}: ${err.message}; its text could not be read.`);
   }
-  if (paper.title && paper.title.trim()) {
-    return { text: paper.title.trim() + '\n', inputType: 'abstract', textStatus: 'abstract', titleOnly: true };
-  }
-  return { text: null, inputType: null, textStatus: 'failed', titleOnly: false };
+  // Only the title is available: treat the fetch as failed and do not extract it.
+  return { text: null, inputType: null, textStatus: 'failed', titleOnly: true, reason: "the page's text could not be read" };
 }
 
 // Write a paper's fetched text into cache/ and record its path, length and type
@@ -362,6 +417,7 @@ export async function corpusFetch({
   fetchImpl,
   webFetchImpl = fetchImpl || globalThis.fetch,
   extractImpl,
+  onlyPaperIds = null,
   minChars = MIN_FULL_TEXT_CHARS,
   now = () => new Date(),
   logger = console
@@ -372,16 +428,25 @@ export async function corpusFetch({
   const arxiv = client || createArxivClient({ fetchImpl, now: () => now().getTime() });
   mkdirSync(cacheDir, { recursive: true });
 
-  const inScope = state.papers
-    .filter((p) => p.screen === 'in_scope')
-    .sort((a, b) => String(a.published).localeCompare(String(b.published)))
-    .slice(0, config.budgets.max_papers);
+  // An update fetches exactly the chosen ids and must not be cut by
+  // budgets.max_papers (Phase R4); a normal run fetches in-scope papers
+  // oldest-first up to budgets.max_papers, as before.
+  const only = onlyPaperIds ? new Set(onlyPaperIds) : null;
+  const inScope = only
+    ? state.papers.filter((p) => p.screen === 'in_scope' && only.has(p.id))
+    : state.papers
+        .filter((p) => p.screen === 'in_scope')
+        .sort((a, b) => String(a.published).localeCompare(String(b.published)))
+        .slice(0, config.budgets.max_papers);
 
   const counts = { full_text: 0, abstract: 0, failed: 0 };
   let fetched = 0;
   let manualTitleOnly = 0;
+  // In an update (chosen ids given), a paper whose download failed before is tried
+  // again; otherwise only pending papers are fetched (R12#4).
+  const fetchable = (p) => p.text_status === 'pending' || (only && p.text_status === 'failed');
   for (const paper of inScope) {
-    if (paper.text_status !== 'pending') {
+    if (!fetchable(paper)) {
       counts[paper.text_status] = (counts[paper.text_status] || 0) + 1;
       continue;
     }
@@ -392,6 +457,9 @@ export async function corpusFetch({
         : await fetchPaperText(arxiv, paper, { extractImpl, logger, minChars });
     if (result.titleOnly) manualTitleOnly += 1;
     recordFetchedText(dir, cacheDir, paper, result);
+    // Carry a fetch failure's reason so the update report can name it (R4).
+    if (result.reason) paper.fetch_error = result.reason;
+    else delete paper.fetch_error;
     counts[result.textStatus] = (counts[result.textStatus] || 0) + 1;
     fetched += 1;
     writeJsonAtomic(papersPath, state);

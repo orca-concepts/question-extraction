@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.6
+prompt_version: 0.7
 stage: place
 framework: Closed Question Extraction Framework
 ---
@@ -52,8 +52,11 @@ For each **closed question**, in this order:
    raised question's `target_id` and a one-sentence `relation`: the partial answer
    this closed question gives to **what the raised question asked**. Only do this
    when the answer genuinely bears on the raised question (part-of, not kind-of — a
-   shared topic is not an answer); a separate reviewer judges fit and grounding. If
-   no raised question is answered, go on.
+   shared topic is not an answer); a separate reviewer judges fit and grounding. A
+   raised question is a valid target **only when its `<month>` is the same as this
+   paper's month or earlier** (this paper's month is given below): the outline shows
+   every raised question, so treat one raised *after* this paper as an ordinary gap
+   and do not `answer_raised` it. If no raised question is answered, go on.
 3. **Otherwise place it under the most specific open question it fits.** Decision
    `place_under` with that open question's id. It fits when answering the closed
    question advances that open question's goal (the **Fit** test — part-of, not
@@ -122,6 +125,11 @@ them as parents.
 
 Paper id: **{{PAPER_ID}}**
 
+This paper was published in **{{PAPER_MONTH}}**. In the outline above, a question
+marked `[raised by …, <month>]` whose `<month>` is **later** than {{PAPER_MONTH}} had
+not yet been raised when this paper appeared: treat it as an ordinary gap and do
+**not** use `answer_raised` with it.
+
 **Stated motivation** (the paper's own account of the open problem it addresses —
 **strong evidence for where the central question belongs**):
 
@@ -136,6 +144,17 @@ Closed questions and stated open questions, each with a `ref` you must echo:
 
 """
 {{PAPER_QUESTIONS}}
+"""
+
+## Added since the outline above
+
+The outline above was taken a little earlier and is reused for several papers.
+These nodes were added, or gained an answer, since it was taken — you may use their
+ids as parents or `same_as`/`answer_raised` targets exactly like the ones in the
+outline:
+
+"""
+{{ADDED_SINCE}}
 """
 
 ## Output

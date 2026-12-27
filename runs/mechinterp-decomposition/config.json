@@ -79,6 +79,9 @@
     "refresh_every_papers": 25,
     "surprise_threshold": 3
   },
+  "export": {
+    "include_relations": false
+  },
   "models": {
     "screen": "claude-sonnet-5-5",
     "extract": "claude-sonnet-5-5",
@@ -93,11 +96,13 @@
     },
     "claude-sonnet-5-5": {
       "input": 2,
-      "output": 10
+      "output": 10,
+      "cache_read": 0.1
     },
     "claude-opus-5-5": {
       "input": 4,
-      "output": 20
+      "output": 20,
+      "cache_read": 0.2
     }
   }
 }

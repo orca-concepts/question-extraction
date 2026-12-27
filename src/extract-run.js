@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { readConfig, readPapers, readStage1, runPaths } from './runs.js';
 import { writeFileAtomic, writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
-import { createRunModel, BudgetReachedError } from './usage.js';
+import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPrompt, fillPlaceholders } from './prompts.js';
 import { buildStage1Record, todayIso } from './extract.js';
@@ -25,13 +25,20 @@ export function isOlderVersion(a, b) {
   return false;
 }
 
-// qx extract-run: run extraction on every fetched paper that is unprocessed, or
-// whose stage 1 record predates the current prompt version (so older records are
-// upgraded to the current schema), in chronological order. Writes
-// stage1/<id>.stage1.json and marks the paper processed.
+// qx extract-run: run extraction on every fetched, unprocessed paper, in
+// chronological order. Writes stage1/<id>.stage1.json and marks the paper
+// processed.
+//
+// By default an older-prompt record is left as it is and only reported (Phase R5):
+// re-extracting it would rewrite an existing paper's questions, which an update
+// must never do. `reExtract: true` (the `--re-extract` flag) restores the old
+// behavior of upgrading older-prompt records in place.
 export async function extractRun({
   dir,
   env = process.env,
+  reExtract = false,
+  onlyPaperIds = null,
+  budget,
   fetchImpl,
   callModelImpl,
   now = () => new Date(),
@@ -42,23 +49,33 @@ export async function extractRun({
   const state = readPapers(dir);
   const providerConfig = getRunProviderConfig(env, config.models.extract);
   const { text: template, version: promptVersion } = loadPrompt(1);
+  const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
+  const only = onlyPaperIds ? new Set(onlyPaperIds) : null;
   const runDate = todayIso(now());
   // The run's seed review, so the model can set cites_seed_review honestly (F2).
   const seedReview = `${config.seed_review.title} (${config.seed_review.id})`;
 
   const fetched = (p) => p.text_status === 'full_text' || p.text_status === 'abstract';
   // A processed paper is stale if its stage 1 record predates the current prompt
-  // version (or is missing/unreadable); such records fail v0.4 validation and must
-  // be re-extracted so verification can proceed (F3).
+  // version (or is missing/unreadable).
   const isStale = (p) => {
     if (!p.processed) return false;
     const s1 = readStage1(dir, p.id);
     return isOlderVersion(s1 && s1.provenance && s1.provenance.prompt_version, promptVersion);
   };
   const staleIds = new Set(state.papers.filter((p) => fetched(p) && isStale(p)).map((p) => p.id));
+  // R5: by default extract only unprocessed papers; an older-prompt record is
+  // reported but never re-extracted (that would rewrite existing questions).
+  // `--re-extract` upgrades older-prompt records in place, as before.
   const pending = state.papers
-    .filter((p) => fetched(p) && (!p.processed || staleIds.has(p.id)))
+    .filter((p) => fetched(p) && (!only || only.has(p.id)) && (!p.processed || (reExtract && staleIds.has(p.id))))
     .sort((a, b) => String(a.published).localeCompare(String(b.published)));
+  if (staleIds.size && !reExtract) {
+    logger.log(
+      `${staleIds.size} record(s) were made with a prompt older than v${promptVersion}; ` +
+        'left unchanged (use --re-extract to redo them).'
+    );
+  }
 
   let processed = 0;
   let failed = 0;
@@ -85,7 +102,8 @@ export async function extractRun({
         prices: config.prices_usd_per_mtok,
         step: 'extract',
         id: paper.id,
-        maxCostUsd: config.budgets.max_cost_usd,
+        maxCostUsd,
+        updateNumber,
         now,
         callModelImpl
       });
@@ -95,7 +113,9 @@ export async function extractRun({
         stage: 1,
         mergeFields: (parsed) =>
           buildStage1Record(parsed, {
-            doi: `arXiv:${paper.arxiv_id}`,
+            // A hand-listed non-arXiv paper records its URL as its identifier,
+            // never "arXiv:null" (Phase R4).
+            doi: paper.arxiv_id ? `arXiv:${paper.arxiv_id}` : paper.url || paper.id,
             inputType: paper.input_type,
             model: providerConfig.model,
             promptVersion,

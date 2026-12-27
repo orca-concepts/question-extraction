@@ -84,6 +84,9 @@ node src/cli.js link-named myrun       # link replications/disputes to the paper
 node src/cli.js cost myrun             # recorded cost totals by step and model
 node src/cli.js export orca myrun      # write runs/myrun/orca-import.json for Orca
 node src/cli.js retro myrun            # look back over a finished run (retro.md, retro.json)
+
+# later, bring a finished graph up to date with newly published or late-indexed papers:
+node src/cli.js update myrun           # add new papers under a per-update limit, then write a new export
 ```
 
 `qx link-named <run>` links this graph's replications and disputes to the papers
@@ -110,6 +113,18 @@ re-running a command resumes where it left off. The PDF fallback needs the
 `unpdf` package (installed by `npm install`); without it, runs use the HTML and
 abstract fallbacks.
 
+`qx update <run>` keeps a finished graph current (`docs/UPDATE_COMMAND.md`, Phase
+R). It searches the same corpus definition up to today, adds only the in-scope
+papers the graph does not yet hold, and writes a new `orca-import.json` that keeps
+every existing question id and wording. It never re-extracts old papers, never
+writes new gaps or runs the cross-branch `conflicts` step, and has its own cost and
+paper limits (`--max-cost`, `--max-papers`, config `update`), separate from the
+run's lifetime budget. `--search-only` previews the candidate count without opening
+an update; `--yes` skips the confirmation (for scheduled runs). An update is
+resumable: stop at its limit and re-run to continue, repeating no finished work.
+Each update folder (`runs/<run>/updates/<NNN>/`) holds its record and a plain-words
+report of what was added.
+
 On Windows PowerShell, set variables with `$env:QX_PROVIDER = "anthropic"` and so
 on. In the Windows Command Prompt (`cmd.exe`), use `set QX_PROVIDER=anthropic`
 (no quotes, and no spaces around `=`), `set QX_MODEL=<model-name>`, and so on.
@@ -118,6 +133,16 @@ a real run is attempted, the tool stops with a message naming it. API keys are
 never logged.
 
 Stage 2 (`group`) skips any stage 1 question whose `review_status` is `rejected`.
+
+## Adapt this tool
+
+To **update an existing community's** graph, continue its shared run folder — run
+`qx update` in the same `runs/<name>/` that built the graph. Question ids are
+assigned within that graph, and the export and Orca rely on them being stable, so
+a new run folder would renumber everything and break the match. Start a **new run**
+only for a **new community** (a different field or seed review). The run folder in
+git is the shared state, and **one person at a time** runs updates for a graph;
+handing over means the next person continues from the latest committed run folder.
 
 ## Confidentiality
 
@@ -138,7 +163,7 @@ Orca is the reference consumer of this framework, but the spec, schema and promp
 are meant to be used anywhere. See <https://orcaconcepts.org>.
 
 `qx export orca <run>` writes `runs/<run>/orca-import.json` in the
-[`orca-import/1`](../orca-public/docs/IMPORT_FORMAT.md) format, built from
+[`orca-import/1`](https://github.com/orca-concepts/tempest/blob/main/docs/IMPORT_FORMAT.md) format, built from
 `graph.json`, `papers.json` and the stage 1 records: every active node becomes a
 question and every answer on an active closed node becomes an answer. Tags are
 **exceptions, not defaults** (SPEC.md "Exporting to Orca"): answered questions

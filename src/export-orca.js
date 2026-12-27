@@ -1,10 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { rootDir } from './paths.js';
-import { readGraph, readPapers, readStage1, runPaths } from './runs.js';
+import { existsSync } from 'node:fs';
+import { readGraph, readPapers, readStage1, readConfig, runPaths } from './runs.js';
+import { readJson } from './paths.js';
 import { writeJsonAtomic } from './atomic.js';
 import { plainTitle } from './text.js';
+import { childrenOf } from './graph.js';
 import { resolveNamedWork } from './named-work.js';
+import { exportSourceFields } from './update-runs.js';
 import { QxError } from './errors.js';
 
 // qx export orca <run>: write runs/<run>/orca-import.json in the orca-import/1
@@ -172,9 +176,19 @@ function matchStage1Question(stage1, answer) {
 // Build the orca-import/1 object from the graph, papers.json and a stage-1 reader.
 // `getStage1(paperId)` returns a stage 1 record or null. Returns { data, warnings,
 // counts }; over-long questions are shortened here and each noted in `warnings`.
-export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, version, generatedOn }) {
+export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, version, generatedOn, sourceFields = null, includeRelations = true }) {
   const runName = (graph.run && graph.run.name) || 'run';
   const warnings = [];
+
+  // Phase R9: when relations are held back, the gaps the `conflicts` step added are
+  // not exported — unless a gap has since gained something beneath it, so nothing
+  // loses its parent — and the cross-branch answer notes are omitted. The
+  // conflicts-step gaps are known from history.
+  const conflictsGapIds = new Set();
+  for (const h of graph.history || []) {
+    if (h.step === 'conflicts' && h.action === 'add_gap') for (const id of h.node_ids || []) conflictsGapIds.add(id);
+  }
+  let relationGapsHeldBack = 0;
 
   // Merge graph.papers (link, title, published) with papers.json (arxiv_id, venue).
   const pjById = new Map((papers || []).map((p) => [p.id, p]));
@@ -193,6 +207,12 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
   const questions = [];
   const kindCounts = {};
   for (const node of active) {
+    // Hold back a conflicts-step gap when relations are excluded, unless it has
+    // gained children (R9).
+    if (!includeRelations && conflictsGapIds.has(node.id) && childrenOf(graph, node.id).length === 0) {
+      relationGapsHeldBack += 1;
+      continue;
+    }
     const parent = node.parent_ids && node.parent_ids.length ? node.parent_ids[0] : null;
     if (node.parent_ids && node.parent_ids.length > 1) {
       warnings.push(
@@ -250,7 +270,7 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
     // …."). Either way a paper already answering this same question is skipped. A
     // scope gap adds no export note.
     const relationNotes = [];
-    if (Array.isArray(node.relations) && node.relations.length) {
+    if (includeRelations && Array.isArray(node.relations) && node.relations.length) {
       const thisPapers = new Set((node.answers || []).map((a) => a.paper_id));
       const publishedOf = (pid) => {
         const m = metaById.get(pid) || {};
@@ -391,21 +411,30 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
     tagGroups.push({ ...g, values });
   }
 
+  const source = {
+    key: `question-extraction:${runName}`,
+    name: 'question-extraction',
+    version,
+    generated_on: generatedOn
+  };
+  // The version chain fields (R9): a new export_id, the previous export's id, and
+  // the update number. Orca ignores unknown fields; `source.key` never changes.
+  if (sourceFields) {
+    if (sourceFields.export_id) source.export_id = sourceFields.export_id;
+    source.previous_export_id = sourceFields.previous_export_id ?? null;
+    if (sourceFields.update_number != null) source.update_number = sourceFields.update_number;
+  }
+
   const data = {
     format: FORMAT,
-    source: {
-      key: `question-extraction:${runName}`,
-      name: 'question-extraction',
-      version,
-      generated_on: generatedOn
-    },
+    source,
     tag_groups: tagGroups,
     questions,
     answers
   };
   if (warnings.length) data.warnings = warnings;
 
-  const counts = { questions_by_kind: kindCounts, answers: answers.length, warnings: warnings.length };
+  const counts = { questions_by_kind: kindCounts, answers: answers.length, warnings: warnings.length, relation_gaps_held_back: relationGapsHeldBack };
   // unused activeIds reference kept for clarity of the "every active node" rule.
   void activeIds;
   return { data, warnings, counts };
@@ -513,11 +542,51 @@ export function validateOrcaImport(data) {
   return errors;
 }
 
+// Compare a freshly built export with the one already on disk (R9). Returns the
+// change counts and, crucially, any `textChanges`: question ids present in both
+// whose text differs. The export must stop without writing when there are any,
+// because an existing question's wording must never change under its id.
+export function diffExport(oldData, newData) {
+  const oldQ = new Map((oldData.questions || []).map((q) => [q.id, q]));
+  const newQ = new Map((newData.questions || []).map((q) => [q.id, q]));
+  const oldA = new Map((oldData.answers || []).map((a) => [a.id, a]));
+  const newA = new Map((newData.answers || []).map((a) => [a.id, a]));
+
+  const textChanges = [];
+  let movedQuestions = 0;
+  for (const [id, q] of newQ) {
+    const prev = oldQ.get(id);
+    if (!prev) continue;
+    if (prev.text !== q.text) textChanges.push({ id, from: prev.text, to: q.text });
+    if ((prev.parent ?? null) !== (q.parent ?? null)) movedQuestions += 1;
+  }
+  const answerDetails = (a) => JSON.stringify({ url: a.url, title: a.title, published_on: a.published_on, comment: a.comment, publisher: a.publisher, tags: a.tags });
+  let changedAnswers = 0;
+  for (const [id, a] of newA) {
+    const prev = oldA.get(id);
+    if (prev && answerDetails(prev) !== answerDetails(a)) changedAnswers += 1;
+  }
+
+  return {
+    textChanges,
+    newQuestions: [...newQ.keys()].filter((id) => !oldQ.has(id)).length,
+    newAnswers: [...newA.keys()].filter((id) => !oldA.has(id)).length,
+    movedQuestions,
+    questionsGone: [...oldQ.keys()].filter((id) => !newQ.has(id)).length,
+    answersGone: [...oldA.keys()].filter((id) => !newA.has(id)).length,
+    changedAnswers
+  };
+}
+
 // qx export orca <run>: build, validate and write runs/<run>/orca-import.json.
-export function exportOrca({ dir, now = new Date(), logger = console }) {
+// `sourceFields` (R9) are the export_id chain fields; when omitted a plain export
+// repeats the latest complete update's fields (or none). `includeRelations`
+// overrides config.export.include_relations.
+export function exportOrca({ dir, now = new Date(), sourceFields = undefined, includeRelations = undefined, logger = console }) {
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx place" first.');
   const papers = readPapers(dir).papers || [];
+  const config = readConfig(dir);
 
   const stage1Cache = new Map();
   const getStage1 = (paperId) => {
@@ -525,12 +594,21 @@ export function exportOrca({ dir, now = new Date(), logger = console }) {
     return stage1Cache.get(paperId);
   };
 
+  // A plain export repeats the latest complete update's version fields, or none.
+  const resolvedSourceFields = sourceFields !== undefined ? sourceFields : exportSourceFields(dir);
+  const relations =
+    includeRelations !== undefined
+      ? includeRelations
+      : (config.export && typeof config.export.include_relations === 'boolean' ? config.export.include_relations : true);
+
   const { data, warnings, counts } = buildOrcaImport({
     graph,
     papers,
     getStage1,
     version: specVersion(),
-    generatedOn: localDate(now)
+    generatedOn: localDate(now),
+    sourceFields: resolvedSourceFields,
+    includeRelations: relations
   });
 
   const errors = validateOrcaImport(data);
@@ -542,6 +620,21 @@ export function exportOrca({ dir, now = new Date(), logger = console }) {
   }
 
   const outPath = join(dir, 'orca-import.json');
+
+  // Compare with the existing export: never change an existing question's text
+  // under its id, and report what changed (R9).
+  let diff = null;
+  if (existsSync(outPath)) {
+    diff = diffExport(readJson(outPath), data);
+    if (diff.textChanges.length) {
+      throw new QxError(
+        `The export would change the text of ${diff.textChanges.length} existing question(s); no file was written. ` +
+          'An existing question keeps its id and its wording:\n' +
+          diff.textChanges.slice(0, 10).map((c) => `  - ${c.id}: "${c.from}" -> "${c.to}"`).join('\n')
+      );
+    }
+  }
+
   writeJsonAtomic(outPath, data);
 
   const byKind = Object.entries(counts.questions_by_kind)
@@ -551,8 +644,16 @@ export function exportOrca({ dir, now = new Date(), logger = console }) {
   logger.log(`Wrote ${outPath}`);
   logger.log(`Questions: ${data.questions.length} (${byKind || 'none'})`);
   logger.log(`Answers: ${counts.answers}`);
+  if (!relations && counts.relation_gaps_held_back) logger.log(`Relations held back: ${counts.relation_gaps_held_back} conflicts-step gap(s) and their answer notes.`);
+  if (diff) {
+    logger.log(
+      `Changes since the last export: ${diff.newQuestions} new question(s), ${diff.newAnswers} new answer(s), ` +
+        `${diff.movedQuestions} moved, ${diff.questionsGone} question(s) and ${diff.answersGone} answer(s) no longer present, ` +
+        `${diff.changedAnswers} existing answer(s) with changed details.`
+    );
+  }
   logger.log(`Warnings: ${warnings.length}`);
   for (const w of warnings) logger.log(`  - ${w}`);
 
-  return { outPath, data, warnings, counts };
+  return { outPath, data, warnings, counts, diff };
 }

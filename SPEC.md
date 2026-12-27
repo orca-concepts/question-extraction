@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.12. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.13. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -416,7 +416,7 @@ The graph is built in publication order so that each paper is checked against wh
 **Recording order.** Every placed paper records its position in placement order (`placed_seq`) and whether it was late: placed when the graph already held a paper published in a later calendar month. Papers published in the same month are never late with respect to one another. A graph built before this rule has no positions; its papers are treated as placed in publication order, which is how they were placed.
 
 **Placing a late paper.**
-- Raised questions from papers published after it are not offered as targets (step 4.2); they are shown as ordinary gap questions, and an answer filed against one falls back to its parent goal.
+- Raised questions from papers published after it are not targets (step 4.2). Placement is told the paper's month and treats questions raised later as ordinary gap questions, and an answer filed against one falls back to its parent goal.
 - Its children are classified by the prediction check and recorded with `late: true`, but they do not count toward a goal's surprise load or flag its parent. A goal's thread stays in publication order.
 - Replication and dispute labels need no change: they come from the paper's own citations, which point backward in time.
 
@@ -441,6 +441,18 @@ A `replication` or `dispute` answer whose named work is not on the same question
 ## Looking back at a run
 
 Papers are placed in publication order, except late papers (see "Late papers"), and every decision is logged, so a finished run can be checked against what the field went on to do. `qx retro <run>` reports, with no model calls: how the prediction check's outcomes split and whether flagged new aspects later drew other papers; how many answers under raised questions placement put there itself; which raised questions were taken up, by kind, depth and age; whether goals the tool created gained papers after creation; whether replications and disputes sit with the work they name; how each tag is used; and how placement cost grew with the graph. Changes to the rules are made from these numbers and checked by the next run's retro.
+
+## Updating a graph
+
+A finished graph is kept current by updates. An update searches the same corpus definition up to the present day, adds the in-scope papers the graph does not yet hold, and leaves the rest of the graph as it is.
+
+- **Existing work is kept.** Papers already in the graph are not extracted again, even when the extraction rules have since changed, and existing questions keep their ids and their wording. Changing the rules for old papers is a deliberate, separate act.
+- **Late papers are added when found.** Within one update, papers are placed in publication order, and those that are late follow the rules in "Late papers". An update does not consolidate the goals they touch; that is a separate step.
+- **New answers reach old questions.** Answers from the new papers are compared with every open question a paper raised, not only the new ones, and with earlier disputes and replications that name a newly added paper.
+- **Structure changes where evidence arrived.** Goal notes are refreshed only where children changed, and a goal is split only after it has gained enough children to change the answer. An AI-written gap with nothing beneath it is not evidence, so adding one does not make a note out of date.
+- **No generated questions.** An update does not write new gaps, look for relations across branches or restructure the whole graph.
+- **A budget for each update.** An update has its own limits on cost and papers. Papers over the limit wait for the next one and are listed.
+- **One line of history.** Each export names the export before it, so a graph has one sequence of versions. One person at a time runs updates for a graph.
 
 ## Inputs and corpus
 

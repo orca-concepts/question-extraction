@@ -126,7 +126,7 @@ test('isOlderVersion compares dotted versions and treats missing as older', () =
   assert.equal(isOlderVersion(undefined, '0.4'), true);
 });
 
-test('F3: extract-run re-extracts a processed paper whose stage 1 predates the current prompt', async () => {
+test('R5: extract-run leaves an older-prompt record alone by default (no re-extraction)', async () => {
   const base = mkdtempSync(join(tmpdir(), 'qx-f3-'));
   const dir = join(base, 'run');
   try {
@@ -137,6 +137,26 @@ test('F3: extract-run re-extracts a processed paper whose stage 1 predates the c
       return { text: JSON.stringify(okExtract), usage: { inputTokens: 10, outputTokens: 5 } };
     };
     const res = await extractRun({ dir, env: ENV, callModelImpl: model, now: at, logger: silent });
+    assert.equal(calls, 0, 'did not re-extract the stale paper by default');
+    assert.equal(res.redone, 0);
+    const s1 = readStage1(dir, 'arxiv-2501.00001');
+    assert.equal(s1.provenance.prompt_version, '0.3', 'the older-prompt record is left unchanged');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('R5: extract-run --re-extract redoes a processed paper whose stage 1 predates the current prompt', async () => {
+  const base = mkdtempSync(join(tmpdir(), 'qx-f3re-'));
+  const dir = join(base, 'run');
+  try {
+    makeRunWithPaper(dir, { processed: true, promptVersion: '0.3' });
+    let calls = 0;
+    const model = async () => {
+      calls += 1;
+      return { text: JSON.stringify(okExtract), usage: { inputTokens: 10, outputTokens: 5 } };
+    };
+    const res = await extractRun({ dir, env: ENV, reExtract: true, callModelImpl: model, now: at, logger: silent });
     assert.equal(calls, 1, 're-extracted the stale paper');
     assert.equal(res.redone, 1);
     const s1 = readStage1(dir, 'arxiv-2501.00001');

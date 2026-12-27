@@ -28,6 +28,9 @@ export function runPaths(dir) {
     gapsDone: join(dir, 'gaps_done.json'),
     conflictsDone: join(dir, 'conflicts_done.json'),
     compareTags: join(dir, 'compare_tags.json'),
+    splitExamined: join(dir, 'split_examined.json'),
+    updatesDir: join(dir, 'updates'),
+    orcaImport: join(dir, 'orca-import.json'),
     reportMd: join(dir, 'report.md'),
     reportJson: join(dir, 'report.json'),
     usage: join(dir, 'usage.jsonl'),
@@ -134,6 +137,16 @@ export function readCompareTags(dir) {
   const { compareTags } = runPaths(dir);
   if (!existsSync(compareTags)) return {};
   const parsed = readJson(compareTags);
+  return parsed && typeof parsed === 'object' ? parsed : {};
+}
+
+// Read split_examined.json (Phase R7): goal id -> the number of direct children
+// it had when `split` last examined it, so an update splits only goals that grew
+// enough. Returns {} when absent.
+export function readSplitExamined(dir) {
+  const { splitExamined } = runPaths(dir);
+  if (!existsSync(splitExamined)) return {};
+  const parsed = readJson(splitExamined);
   return parsed && typeof parsed === 'object' ? parsed : {};
 }
 

@@ -34,6 +34,7 @@ export async function runWithRetry({
   mergeFields,
   fetchImpl,
   validate,
+  cachePrefix = null,
   callModelImpl = callModel
 }) {
   const check = validate || ((record) => validateRecord(record, stage));
@@ -43,7 +44,9 @@ export async function runWithRetry({
   let usage = { inputTokens: 0, outputTokens: 0 };
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    const { text: raw, usage: callUsage } = await callModelImpl(config, prompt, { fetchImpl });
+    // The correction is appended to the end, so `cachePrefix` stays a byte-identical
+    // leading slice of the prompt and the cached block still hits on the retry (R6).
+    const { text: raw, usage: callUsage } = await callModelImpl(config, prompt, { fetchImpl, cachePrefix });
     usage = addUsage(usage, callUsage);
 
     let parsed;
