@@ -160,7 +160,7 @@ test('R5: extract-run --re-extract redoes a processed paper whose stage 1 predat
     assert.equal(calls, 1, 're-extracted the stale paper');
     assert.equal(res.redone, 1);
     const s1 = readStage1(dir, 'arxiv-2501.00001');
-    assert.equal(s1.provenance.prompt_version, '0.8', 'record upgraded to the current prompt version');
+    assert.equal(s1.provenance.prompt_version, '0.9', 'record upgraded to the current prompt version');
     assert.ok(Array.isArray(s1.verification) === false, 'the re-extracted record is unverified again');
   } finally {
     rmSync(base, { recursive: true, force: true });
@@ -171,7 +171,7 @@ test('F3: extract-run leaves a current-version record alone', async () => {
   const base = mkdtempSync(join(tmpdir(), 'qx-f3b-'));
   const dir = join(base, 'run');
   try {
-    makeRunWithPaper(dir, { processed: true, promptVersion: '0.8' });
+    makeRunWithPaper(dir, { processed: true, promptVersion: '0.9' });
     let calls = 0;
     const model = async () => { calls += 1; return { text: JSON.stringify(okExtract), usage: { inputTokens: 10, outputTokens: 5 } }; };
     const res = await extractRun({ dir, env: ENV, callModelImpl: model, now: at, logger: silent });

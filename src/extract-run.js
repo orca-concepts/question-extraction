@@ -7,6 +7,47 @@ import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPrompt, fillPlaceholders } from './prompts.js';
 import { buildStage1Record, todayIso } from './extract.js';
+import { pointsAtPaper } from './wording.js';
+
+// SPEC.md v0.14 S3: the correction appended when a valid first response contains
+// questions that point back at the paper. It asks the model to rewrite only those,
+// using the one retry; the paper is never failed over this, and no third call is
+// made. The request includes the first response itself (S6.3), as the model
+// returned it (without the fields the tool fills in), so the model edits it rather
+// than extracting the paper again from nothing and dropping good questions.
+function wordingRetry(flagged, record) {
+  const asReturned = {
+    goal_link: record.goal_link,
+    stated_motivation: record.stated_motivation,
+    questions: record.questions || [],
+    stated_open_questions: record.stated_open_questions || []
+  };
+  return (
+    '\n\n## Some questions point back at this paper\n\n' +
+    'These questions only make sense next to this paper — they use words like ' +
+    '"here", "this paper", "this method", "the authors" or "our". Rewrite **only** ' +
+    'these so each stands alone for a reader who has never seen the paper: say what ' +
+    'is being compared with or measured, not "here" or "this approach". Leave every ' +
+    'other question and all other fields unchanged, and return the full corrected ' +
+    'JSON object with no prose and no code fences.\n\n' +
+    'Questions to rewrite:\n' +
+    flagged.map((q) => `- ${q}`).join('\n') +
+    '\n\nYour previous response (edit this and return the whole object):\n\n' +
+    JSON.stringify(asReturned, null, 2) +
+    '\n'
+  );
+}
+
+// The questions in a stage 1 record that point back at the paper (closed questions
+// and non-vague stated open questions); used to trigger the S3 rewrite retry.
+function flaggedQuestions(record) {
+  const out = [];
+  for (const q of record.questions || []) if (pointsAtPaper(q.question)) out.push(q.question);
+  for (const s of record.stated_open_questions || []) {
+    if (s.kind !== 'vague' && pointsAtPaper(s.question)) out.push(s.question);
+  }
+  return out;
+}
 
 // Whether version `a` is older than `b` (dotted-number compare). A missing or
 // unparseable version counts as older, so a stale record is always re-extracted.
@@ -121,6 +162,12 @@ export async function extractRun({
             promptVersion,
             runDate
           }),
+        // S3: if the first valid response has questions that point back at the
+        // paper, spend the one retry asking the model to rewrite only those.
+        postCheck: (record) => {
+          const flagged = flaggedQuestions(record);
+          return flagged.length ? { retry: true, append: wordingRetry(flagged, record) } : null;
+        },
         fetchImpl,
         callModelImpl: runModel
       });

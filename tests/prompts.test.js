@@ -2,9 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPrompt, loadPromptByName, fillPlaceholders, parsePromptVersion } from '../src/prompts.js';
 
-test('stage 1 declares prompt_version 0.8 and stage 2 declares 0.2', () => {
-  assert.equal(loadPrompt(1).version, '0.8');
+test('stage 1 declares prompt_version 0.9 and stage 2 declares 0.2', () => {
+  assert.equal(loadPrompt(1).version, '0.9');
   assert.equal(loadPrompt(2).version, '0.2');
+});
+
+test('stage 1 prompt (v0.9) tells the rewrite never to point back at the paper (S3)', () => {
+  const { text } = loadPrompt(1);
+  assert.ok(/never point back to the paper/i.test(text));
+  assert.ok(/"here"/.test(text) && /this\s+approach/i.test(text));
+  // A before/after example is given.
+  assert.ok(/Before \(points back\)/i.test(text) && /After \(stands alone\)/i.test(text));
 });
 
 test('stage 1 prompt assembly fills every placeholder', () => {
@@ -60,9 +68,9 @@ test('review prompt (v0.10) states part-of fit, the grounding test, same_as scop
   assert.ok(/\bscope_gap\b/.test(text) && /differ between settings/i.test(text));
 });
 
-test('place prompt (v0.7) states part-of vs kind-of, a relation, answering raised questions, and the cached-outline split', () => {
+test('place prompt (v0.8) states part-of vs kind-of, a relation, answering raised questions, the cached-outline split, and the S1/S2 rules', () => {
   const { text, version } = loadPromptByName('place');
-  assert.equal(version, '0.7');
+  assert.equal(version, '0.8');
   assert.ok(/Part-of, not kind-of/i.test(text));
   assert.ok(/`relation`/.test(text));
   assert.ok(/\{\{STATED_MOTIVATION\}\}/.test(text));
@@ -74,6 +82,11 @@ test('place prompt (v0.7) states part-of vs kind-of, a relation, answering raise
   assert.ok(/\{\{PAPER_MONTH\}\}/.test(text));
   assert.ok(/\{\{ADDED_SINCE\}\}/.test(text));
   assert.ok(/## This paper/.test(text));
+  // S1: do not place a closed question directly under a root that has sub-goals.
+  assert.ok(/directly under a root that already has sub-goals/i.test(text));
+  // S2: target_ref for a raised question under a goal proposed in the same answer.
+  assert.ok(/`target_ref`/.test(text));
+  assert.ok(/proposing in this same answer/i.test(text) || /proposing that goal for/i.test(text));
 });
 
 test('notes prompt (v0.4) marks only new_aspect and conflict as surprises', () => {

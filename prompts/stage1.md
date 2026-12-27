@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.8
+prompt_version: 0.9
 stage: 1
 framework: Closed Question Extraction Framework
 ---
@@ -189,6 +189,16 @@ run past 250 characters. For a `dependency`, put the question that must be answe
 first in `depends_on`. Keep an `evidence_anchor` for each (where the paper states
 it, usually its discussion or future-work section). If the paper states none,
 return an empty list.
+
+**Never point back to the paper.** The rewrite must not say "here", "this
+approach", "this method", "our method" or "the authors": the question will sit in a
+graph far from this paper, where such words have no referent. Say instead what is
+being compared with or measured.
+
+- **Before (points back):** "Does our method reduce hallucination rates further
+  when the retrieval corpus is enlarged?"
+- **After (stands alone):** "Does enlarging the retrieval corpus reduce
+  hallucination rates in retrieval-augmented question answering?"
 
 Use `implementation` for a follow-up that only concerns this paper's own
 implementation — a hyperparameter to try, a larger calibration set, an estimator

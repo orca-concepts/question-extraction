@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.7
+prompt_version: 0.8
 stage: place
 framework: Closed Question Extraction Framework
 ---
@@ -60,7 +60,12 @@ For each **closed question**, in this order:
 3. **Otherwise place it under the most specific open question it fits.** Decision
    `place_under` with that open question's id. It fits when answering the closed
    question advances that open question's goal (the **Fit** test — part-of, not
-   kind-of), which you state in `relation`.
+   kind-of), which you state in `relation`. **Do not place a closed question
+   directly under a root that already has sub-goals of its own.** A closed question
+   under a goal reads as a partial answer to it, so choose the most specific
+   sub-goal it gives a partial answer to; if none fits, propose a new goal (step 4);
+   if that cannot be done either, use `unplaced` (step 5). Do not stretch a sub-goal
+   to fit.
 4. **If no open question fits,** propose a new open question under the most
    specific ancestor that does fit. Decision `propose_open` with the new
    `question`, its `parent_id` (an existing open node), a one-sentence `rationale`,
@@ -83,6 +88,14 @@ that goal) — **only if** the graph does not already state or answer it (the
 **Novelty** test). If it is already covered, or it is vague, decision `skip` with
 a reason. A `dependency` statement names a prerequisite goal; if that goal is
 already a node, prefer placing the gap near it and say so in the reason.
+
+**When a raised question belongs under a goal you are proposing in this same
+answer**, you have no id for that goal yet. Give **`target_ref`** with the ref of a
+closed question you are proposing that goal for (for example `"C2"`), in place of
+`target_id`: it means "the goal that closed question goes under". The raised
+question is then reviewed together with that goal, and is added beneath it if the
+goal is accepted. **Never fall back to a broader existing goal just because the new
+one has no id yet** — use `target_ref`, not a `target_id` that does not really fit.
 
 ## Open-question writing rules
 
@@ -177,7 +190,9 @@ fences. Give exactly one decision per `ref` above.
 ```
 
 Fields by decision: `same_as` → `target_id` (a closed id) and `scope_comparison`;
-`place_under` → `target_id` (an open id) and `relation`; `answer_raised` →
+`place_under` → `target_id` (an open id) and `relation` — for a stated open
+question that belongs under a goal proposed in this same answer, give `target_ref`
+(a closed question's ref, e.g. `"C2"`) in place of `target_id`; `answer_raised` →
 `target_id` (a `[raised by …]` open id) and `relation`; `propose_open` →
 `question`, `parent_id`, `rationale`, `ideal`, `parent_relation` and `relation`;
 `unplaced` → `reason`; `skip` → `reason`.

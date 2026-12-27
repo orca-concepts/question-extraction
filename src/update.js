@@ -27,6 +27,7 @@ import {
   listUpdateNumbers
 } from './update-runs.js';
 import { choosePapers, givenUpPaperIds } from './update-choose.js';
+import { readNotFit } from './not-fit.js';
 import { QxError } from './errors.js';
 
 // The active node ids of a graph (for the update's node_ids_at_start baseline).
@@ -71,8 +72,9 @@ function costByStep(usagePath, number) {
   return byStep;
 }
 
-// Write the update's plain-words report (Phase R10).
-function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, matched, disputesLinked, movedQuestions }) {
+// Write the update's plain-words report (Phase R10; S4 adds "Did not fit the
+// graph").
+function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, matched, disputesLinked, movedQuestions, notFit = { heldAnswers: [], raisedNotAdded: [], flaggedAnswers: [] } }) {
   const { reportMd } = updatePaths(dir, number);
   const lines = [];
   lines.push(`# Update ${number}`);
@@ -84,20 +86,43 @@ function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, m
     const parent = c && c.parent_ids[0] ? getNode(graph, c.parent_ids[0]) : null;
     return parent ? parent.question : '(unplaced)';
   };
+  const heldByPaper = new Map();
+  for (const h of notFit.heldAnswers || []) heldByPaper.set(h.paperId, (heldByPaper.get(h.paperId) || 0) + 1);
   lines.push(`## Papers added (${added.length})`);
   for (const p of added) {
     const qs = (p.closed_question_ids || []).length;
     const goals = [...new Set((p.closed_question_ids || []).map(goalQuestion))];
-    lines.push(`- **${p.title || p.id}** (${p.published || 'date unknown'}) — ${qs} question(s), under: ${goals.join('; ') || '(none)'}`);
+    const held = heldByPaper.get(p.id) || 0;
+    const heldNote = held ? ` (${held} held, no goal covers them)` : '';
+    lines.push(`- **${p.title || p.id}** (${p.published || 'date unknown'}) — ${qs} question(s), under: ${goals.join('; ') || '(none)'}${heldNote}`);
   }
   const lateCount = added.filter((p) => p.late).length;
   if (lateCount) lines.push('', `${lateCount} of these were late papers; they wait for a later \`qx consolidate\`.`);
 
-  // Goals created during this update (open nodes added after the baseline).
+  // Goals created during this update (open nodes added after the baseline). A
+  // raised question a paper stated is an open node too, but it is not a goal, so it
+  // is counted on its own line rather than listed here (S6.5).
   const startSet = new Set(update.node_ids_at_start || []);
-  const goalsCreated = graph.nodes.filter((n) => n.status === 'active' && n.kind === 'open' && !startSet.has(n.id));
+  const newOpen = graph.nodes.filter((n) => n.status === 'active' && n.kind === 'open' && !startSet.has(n.id));
+  const goalsCreated = newOpen.filter((n) => n.origin !== 'stated_in_paper');
+  const raisedAdded = newOpen.filter((n) => n.origin === 'stated_in_paper');
   lines.push('', `## Goals created (${goalsCreated.length})`);
   for (const g of goalsCreated) lines.push(`- ${g.question}`);
+  lines.push('', `Raised questions added: ${raisedAdded.length}`);
+
+  // Did not fit the graph (S4): three lists, this update only. Held answers are
+  // not in the export, so they do not appear on the site.
+  const held = notFit.heldAnswers || [];
+  const raisedNotAdded = notFit.raisedNotAdded || [];
+  const flagged = notFit.flaggedAnswers || [];
+  lines.push('', `## Did not fit the graph`);
+  lines.push('Held answers are kept out of the export, so they will not appear on the site.');
+  lines.push('', `### Answers held because no goal covers them (${held.length})`);
+  for (const h of held) lines.push(`- **${h.paperTitle}** — ${h.question} — ${h.reason}`);
+  lines.push('', `### Raised questions not added (${raisedNotAdded.length})`);
+  for (const r of raisedNotAdded) lines.push(`- **${r.paperTitle}** — ${r.question} — ${r.reason}`);
+  lines.push('', `### Answers added whose wording still points at their paper (${flagged.length})`);
+  for (const f of flagged) lines.push(`- **${f.paperTitle}** — ${f.question}`);
 
   lines.push('', `## New answers to older questions`);
   lines.push(`- Raised questions that gained an answer: ${matched}`);
@@ -281,6 +306,9 @@ export async function updateRun({
     writeUpdate(dir, update);
 
     const common = { dir, env, budget, fetchImpl, callModelImpl, now, logger };
+    // What did not fit the graph this update is recorded here by placement and read
+    // back for the report (S4); resumable across a stop.
+    const notFitPath = join(updatePaths(dir, number).dir, 'not_fit.json');
 
     // Fetch, extract, verify and place only the chosen ids (R4, R5).
     await corpusFetch({ dir, client, fetchImpl, webFetchImpl, extractImpl, onlyPaperIds: chosen, now, logger });
@@ -291,7 +319,7 @@ export async function updateRun({
 
     const n1 = await notesRun(common);
     if (n1.stopped) return stopAtLimit('notes');
-    const pr = await placeRun({ ...common, onlyPaperIds: chosen });
+    const pr = await placeRun({ ...common, onlyPaperIds: chosen, notFitPath });
     if (pr.stopped) return stopAtLimit('place');
     const n2 = await notesRun(common);
     if (n2.stopped) return stopAtLimit('notes');
@@ -337,7 +365,9 @@ export async function updateRun({
     update.counts = { added: addedIds.length, deferred: (update.deferred_paper_ids || []).length, failed: failed.length };
     update.cost_by_step = costByStep(usagePath, number);
 
-    // Report.
+    // Report. What did not fit the graph this update (S4), read from placement's
+    // record.
+    const notFit = readNotFit(notFitPath);
     writeUpdateReport(dir, number, {
       update,
       graph: finalGraph,
@@ -345,7 +375,8 @@ export async function updateRun({
       addedIds,
       matched: mr.matched || 0,
       disputesLinked: lr.accepted || 0,
-      movedQuestions: mr.accepted || 0
+      movedQuestions: mr.accepted || 0,
+      notFit
     });
 
     // Export, chaining the version id (R9).
@@ -361,8 +392,12 @@ export async function updateRun({
     update.finished = now().toISOString();
     writeUpdate(dir, update);
 
-    logger.log(`Update ${number} complete: added ${addedIds.length}, deferred ${(update.deferred_paper_ids || []).length}, failed ${failed.length}.`);
-    return { number, added: addedIds.length, deferred: (update.deferred_paper_ids || []).length, failed: failed.length, exportId };
+    const heldCount = (notFit.heldAnswers || []).length;
+    logger.log(
+      `Update ${number} complete: added ${addedIds.length}, deferred ${(update.deferred_paper_ids || []).length}, failed ${failed.length}, ` +
+        `held (no goal covers them) ${heldCount}.`
+    );
+    return { number, added: addedIds.length, deferred: (update.deferred_paper_ids || []).length, failed: failed.length, held: heldCount, exportId };
   } catch (err) {
     if (err instanceof BudgetReachedError) {
       writeUpdate(dir, update);

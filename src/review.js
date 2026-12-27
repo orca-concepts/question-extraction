@@ -57,6 +57,25 @@ function buildProposalBlock(graph, p, shape, notes = {}) {
       `    relation (partial answer to the raised question): ${p.relation || m.relation || ''}`
     ].join('\n');
   }
+  // A raised question (S2) waiting on a goal proposed in this same answer: its
+  // parent is that proposed goal, not an existing node, so name the goal (ref and
+  // text) and the other questions that would go under it, instead of a parent's
+  // existing children (SPEC.md v0.14 S2 "Review").
+  if (p.kind === 'gap' && p.proposedGoal) {
+    const lines = [
+      `ref: ${p.ref}`,
+      'proposal kind: gap',
+      `proposed gap question: ${p.question}`,
+      'its parent would be a goal proposed in this same answer:',
+      `  (${p.proposedGoal.ref}) ${p.proposedGoal.question}`
+    ];
+    if (p.relation) lines.push(`relation (partial answer to that proposed goal): ${p.relation}`);
+    if (Array.isArray(p.cofiled) && p.cofiled.length) {
+      lines.push('other questions that would go under that proposed goal:');
+      for (const q of p.cofiled) lines.push(`  - ${q}`);
+    }
+    return lines.join('\n');
+  }
   const lines = [`ref: ${p.ref}`, `proposal kind: ${p.kind || 'goal'}`, `proposed open question: ${p.question}`];
   // The proposal's own relation to its parent (its stated partial answer), and —
   // for a goal — the member closed questions with their own relations, so the

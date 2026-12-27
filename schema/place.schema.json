@@ -19,6 +19,10 @@
             "enum": ["same_as", "place_under", "answer_raised", "propose_open", "unplaced", "skip"]
           },
           "target_id": { "type": "string" },
+          "target_ref": {
+            "type": "string",
+            "description": "For a stated open question (S…) with place_under: the ref of one of this paper's closed questions (for example \"C2\"), meaning \"the goal that closed question goes under\". Lets a raised question be filed beneath a goal proposed in this same answer. When it resolves to a parent, it wins over target_id."
+          },
           "question": { "type": "string" },
           "parent_id": { "type": "string" },
           "rationale": { "type": "string" },

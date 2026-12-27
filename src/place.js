@@ -22,7 +22,26 @@ import { reviewProposals } from './review.js';
 import { notesRun, notesConfig } from './notes.js';
 import { splitRun, splitDuringPlace } from './split.js';
 import { resolveNamedWork } from './named-work.js';
+import { pointsAtPaper } from './wording.js';
+import { readNotFit, writeNotFit, emptyNotFit, mergeNotFit } from './not-fit.js';
 import { QxError } from './errors.js';
+
+// S1 (SPEC.md v0.14 "Building a graph" steps 4.4–4.5): a *structured root* is an
+// active open question with no parents and at least `fan_out_min` active open
+// children that themselves have an active child (a developed sub-goal). A closed
+// question is never placed directly under one — under a goal, a closed question
+// reads as a partial answer to it, which nobody judged — so it is held as unplaced
+// instead. Roots with fewer developed sub-goals keep today's behaviour.
+export function isStructuredRoot(graph, nodeOrId) {
+  const node = typeof nodeOrId === 'string' ? getNode(graph, nodeOrId) : nodeOrId;
+  if (!node || node.status !== 'active' || node.kind !== 'open') return false;
+  if ((node.parent_ids || []).length !== 0) return false;
+  const fanMin = graph.run && graph.run.shape ? graph.run.shape.fan_out_min : 0;
+  const developed = childrenOf(graph, node.id).filter(
+    (c) => c.kind === 'open' && childrenOf(graph, c.id).length > 0
+  ).length;
+  return developed >= fanMin;
+}
 
 // Present a paper's questions with refs (C0.. for closed, S0.. for stated open).
 // The central question is marked, since placement treats it (and the paper's
@@ -212,6 +231,52 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
   const statedQs = stage1.stated_open_questions || [];
   const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 
+  // What did not fit the graph this paper, for the update report (S4). Filled as
+  // placement runs and returned to the caller.
+  const notFit = emptyNotFit();
+  const paperTitle = paper.title ?? paper.id;
+  const recordFlagged = (q) => {
+    if (pointsAtPaper(q.question)) notFit.flaggedAnswers.push({ paperId: paper.id, paperTitle, question: q.question });
+  };
+  // End a reason with a full stop so it reads as a sentence (S6.4).
+  const sentence = (s) => {
+    const t = String(s || '').trim();
+    return !t ? t : /[.!?]$/.test(t) ? t : `${t}.`;
+  };
+  // A plain, owner-facing reason that a closed or raised question found no goal
+  // (S6.4): names the goal that was proposed (if any) and why it was not added,
+  // with no decision names or code phrases. `notAdded` is the reviewer's reason or
+  // the over-long note; `proposedGoal` is the goal's text.
+  const noGoalReason = ({ proposedGoal, notAdded } = {}) => {
+    if (proposedGoal) {
+      return `No goal covers this yet. A new goal was proposed ("${proposedGoal}") but not added: ${sentence(notAdded || 'the review did not accept it')}`;
+    }
+    return 'No goal covers this yet; no existing sub-goal fits it, and it cannot sit directly under the root, which already has sub-goals of its own.';
+  };
+  // Hold a closed question as unplaced and list it for the report (S1, S6.1): every
+  // held answer, by any route, goes in heldAnswers with its plain reason.
+  const markHeld = (q, answer, reason) => {
+    notFit.heldAnswers.push({ paperId: paper.id, paperTitle, question: q.question, reason });
+    return markUnplaced(graph, { question: q.question, answers: [answer], origin: 'extracted', rationale: reason }, { step: 'place', reason });
+  };
+  // Add a new closed question under `parentId` (a non-root-sensitive route), noting
+  // flagged wording for the report (S3: a flagged closed question is placed as
+  // usual but listed).
+  const placedClosed = (q, parentId, answer, { relation, rationale, reason }) => {
+    recordFlagged(q);
+    return addClosed(
+      graph,
+      { question: q.question, parentIds: [parentId], answers: [answer], origin: 'extracted', rationale, relation },
+      { step: 'place', reason }
+    );
+  };
+  // Place a closed question under `parentId`, unless that parent is a structured
+  // root — then hold it as unplaced with a plain reason (S1, S6.4).
+  const fileClosed = (q, parentId, answer, { relation, rationale, reason, heldReason }) => {
+    if (isStructuredRoot(graph, parentId)) return markHeld(q, answer, heldReason || noGoalReason());
+    return placedClosed(q, parentId, answer, { relation, rationale, reason });
+  };
+
   // Pre-pass over closed questions: resolve each propose_open decision into
   // either a match with an existing goal, or a group that shares one proposal.
   // Identical proposals (same question text and parent) are reviewed once.
@@ -243,19 +308,103 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
   });
   const groupList = [...proposeGroups.values()];
 
+  // The group (if any) that a given closed index's propose_open belongs to.
+  const groupIndexOf = (j) => groupList.findIndex((g) => g.members.includes(j));
+
+  // Resolve a stated open question's parent (SPEC.md v0.14 S2). `target_ref`, a
+  // closed question's ref, means "the goal that question goes under"; it wins over
+  // `target_id` when it resolves to a parent, otherwise `target_id` is used.
+  // Returns one of:
+  //   { mode: 'direct', parentId }  — a known existing/placed goal;
+  //   { mode: 'waits', groupIndex } — a goal proposed in this same answer;
+  //   { mode: 'none' }              — nothing resolves, so the question is not added.
+  const resolveStatedParent = (d) => {
+    if (d.target_ref) {
+      const m = /^C(\d+)$/.exec(String(d.target_ref).trim());
+      if (m) {
+        const j = Number(m[1]);
+        const cd = byRef.get(`C${j}`);
+        if (cd) {
+          if (existingMatch.has(j)) return { mode: 'direct', parentId: existingMatch.get(j) };
+          const gi = groupIndexOf(j);
+          if (gi !== -1) return { mode: 'waits', groupIndex: gi };
+          if (cd.decision === 'place_under' && cd.target_id) {
+            const t = getNode(graph, cd.target_id);
+            if (t && t.kind === 'open' && t.status === 'active') return { mode: 'direct', parentId: cd.target_id };
+          }
+        }
+      }
+      // target_ref did not resolve to a parent: fall back to target_id below.
+    }
+    if (d.target_id) {
+      const t = getNode(graph, d.target_id);
+      if (t && t.kind === 'open') return { mode: 'direct', parentId: d.target_id };
+    }
+    return { mode: 'none' };
+  };
+
+  // Drop a stated open question that will not be added, recording it both in the
+  // graph's history (recordRejection, category `stated_gap`) and in the report
+  // lists (S2/S3 reasons only).
+  const dropRaised = (s, parentId, failedTest, reason) => {
+    recordRejection(graph, {
+      proposedQuestion: s.question,
+      failedTest,
+      reason,
+      nodeIds: parentId ? [parentId] : [],
+      step: 'place',
+      category: 'stated_gap'
+    });
+    notFit.raisedNotAdded.push({ paperId: paper.id, paperTitle, question: s.question, reason });
+  };
+
   // Pre-pass over stated open questions: those the place model wants to place and
-  // that may enter the graph become gap proposals for self-review. Implementation
-  // and vague statements are never placed.
-  const gapProposals = []; // { ref, question, parentId, kind, relation, statedIndex }
+  // that may enter the graph become gap proposals for self-review. Implementation,
+  // vague and scope_extension statements are never placed. A stated question whose
+  // wording still points back at the paper is not added (S3, failed test
+  // `writing`). A raised question may wait on a goal proposed in this same answer
+  // (S2): it is reviewed in that goal's call and dropped if the goal is not added.
+  const gapProposals = []; // { ref, question, parentId, kind, relation, statedIndex, waitsGroupIndex?, proposedGoal?, cofiled? }
   statedQs.forEach((s, i) => {
-    // implementation, vague and scope_extension statements are never placed as
-    // gaps (SPEC.md "Stated open questions"; F3).
     if (s.kind === 'implementation' || s.kind === 'vague' || s.kind === 'scope_extension') return;
     const d = byRef.get(`S${i}`);
-    if (!d || d.decision !== 'place_under' || !d.target_id) return;
-    const target = getNode(graph, d.target_id);
-    if (!target || target.kind !== 'open') return;
-    gapProposals.push({ ref: `G${i}`, question: s.question, parentId: d.target_id, kind: 'gap', relation: d.relation, statedIndex: i });
+    if (!d || d.decision !== 'place_under' || (!d.target_id && !d.target_ref)) return;
+    // S3: a stated open question that still points back at the paper is not added.
+    if (pointsAtPaper(s.question)) {
+      dropRaised(s, d.target_id || null, 'writing', 'Its wording still points back at the paper.');
+      return;
+    }
+    const resolved = resolveStatedParent(d);
+    if (resolved.mode === 'none') {
+      dropRaised(s, d.target_id || null, 'fit', 'No goal it could go under was found (its target did not resolve to a goal).');
+      return;
+    }
+    if (resolved.mode === 'direct') {
+      // A raised question whose parent would be a structured root is not added (S2,
+      // "Raised questions and structured roots").
+      if (isStructuredRoot(graph, resolved.parentId)) {
+        dropRaised(s, resolved.parentId, 'fit', `The goal it would go under is the root ${resolved.parentId}, which already has sub-goals of its own.`);
+        return;
+      }
+      gapProposals.push({ ref: `G${i}`, question: s.question, parentId: resolved.parentId, kind: 'gap', relation: d.relation, statedIndex: i });
+      return;
+    }
+    // resolved.mode === 'waits': review in the same call as the proposed goal, so
+    // both share a parentId group; its block names that goal and its co-filed
+    // questions instead of an existing parent's children.
+    const gi = resolved.groupIndex;
+    const group = groupList[gi];
+    gapProposals.push({
+      ref: `G${i}`,
+      question: s.question,
+      parentId: group.parentId,
+      kind: 'gap',
+      relation: d.relation,
+      statedIndex: i,
+      waitsGroupIndex: gi,
+      proposedGoal: { ref: `P${gi}`, question: group.question },
+      cofiled: group.members.map((j) => closedQs[j].question)
+    });
   });
 
   // Pre-pass over closed questions the model wants to file beneath a question a
@@ -357,7 +506,9 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
   // Apply goal groups: an accepted group creates one node and takes all its
   // members; a rejected group is recorded once, and its members fall back to the
   // proposed parent.
-  const goalPlacement = new Map(); // closed index -> { openId } | { fallbackParent }
+  const goalPlacement = new Map(); // closed index -> { openId } | { fallbackParent, proposedGoal, notAdded }
+  const goalNewId = new Map(); // group index -> new open node id, or null if not added
+  const goalNotAddedReason = new Map(); // group index -> plain "not added" reason, when not added
   groupList.forEach((g, gi) => {
     // Over-long proposals were kept out of review above: record the writing
     // rejection and fall the members back to the proposed parent.
@@ -370,7 +521,10 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
         step: 'place',
         category: 'goal'
       });
-      for (const i of g.members) goalPlacement.set(i, { fallbackParent: g.parentId });
+      goalNewId.set(gi, null);
+      const notAdded = `it was longer than the ${MAX_QUESTION_CHARS}-character limit`;
+      goalNotAddedReason.set(gi, notAdded);
+      for (const i of g.members) goalPlacement.set(i, { fallbackParent: g.parentId, proposedGoal: g.question, notAdded });
       return;
     }
     const verdict = verdictByRef.get(`P${gi}`);
@@ -388,6 +542,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
         },
         { step: 'place', reason: 'Proposed open question accepted in self-review.' }
       );
+      goalNewId.set(gi, openId);
       for (const i of g.members) goalPlacement.set(i, { openId });
     } else {
       if (verdict) {
@@ -401,7 +556,10 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
           category: 'goal'
         });
       }
-      for (const i of g.members) goalPlacement.set(i, { fallbackParent: g.parentId });
+      goalNewId.set(gi, null);
+      const notAdded = verdict && verdict.reason ? verdict.reason : 'the review did not accept it';
+      goalNotAddedReason.set(gi, notAdded);
+      for (const i of g.members) goalPlacement.set(i, { fallbackParent: g.parentId, proposedGoal: g.question, notAdded });
     }
   });
 
@@ -428,12 +586,14 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     if (d.decision === 'place_under') {
       const target = getNode(graph, d.target_id);
       if (target && target.kind === 'open') {
+        // S1: a closed question is never placed directly under a structured root.
         closedIds.push(
-          addClosed(
-            graph,
-            { question: q.question, parentIds: [d.target_id], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
-            { step: 'place', reason: d.reason || `Placed under ${d.target_id}.` }
-          )
+          fileClosed(q, d.target_id, answer, {
+            relation: d.relation,
+            rationale: rationaleFor(d, q),
+            reason: d.reason || `Placed under ${d.target_id}.`,
+            heldReason: noGoalReason()
+          })
         );
         return;
       }
@@ -442,12 +602,13 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     if (d.decision === 'answer_raised') {
       const placement = raisedPlacement.get(i);
       if (placement && placement.raisedId) {
+        // A raised question is never a root, so no structured-root check is needed.
         closedIds.push(
-          addClosed(
-            graph,
-            { question: q.question, parentIds: [placement.raisedId], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: placement.relation || d.relation },
-            { step: 'place', reason: d.reason || `Answers raised question ${placement.raisedId}.` }
-          )
+          placedClosed(q, placement.raisedId, answer, {
+            relation: placement.relation || d.relation,
+            rationale: rationaleFor(d, q),
+            reason: d.reason || `Answers raised question ${placement.raisedId}.`
+          })
         );
         return;
       }
@@ -457,26 +618,30 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
           const reason = placement.raisedLate
             ? `Raised question was raised after this paper; placed under its parent goal ${placement.fallbackParent}.`
             : `Raised-question placement rejected; placed under ${placement.fallbackParent}.`;
+          // S1: the fallback parent may be a structured root.
           closedIds.push(
-            addClosed(
-              graph,
-              { question: q.question, parentIds: [placement.fallbackParent], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
-              { step: 'place', reason }
-            )
+            fileClosed(q, placement.fallbackParent, answer, {
+              relation: d.relation,
+              rationale: rationaleFor(d, q),
+              reason,
+              heldReason: noGoalReason()
+            })
           );
           return;
         }
       }
       // No valid raised question was built (target was not a raised question): if
-      // the target is an open node, file it there directly.
+      // the target is an open node, file it there directly — unless it is a
+      // structured root (S1).
       const target = getNode(graph, d.target_id);
       if (target && target.kind === 'open') {
         closedIds.push(
-          addClosed(
-            graph,
-            { question: q.question, parentIds: [d.target_id], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
-            { step: 'place', reason: d.reason || `Placed under ${d.target_id}.` }
-          )
+          fileClosed(q, d.target_id, answer, {
+            relation: d.relation,
+            rationale: rationaleFor(d, q),
+            reason: d.reason || `Placed under ${d.target_id}.`,
+            heldReason: noGoalReason()
+          })
         );
         return;
       }
@@ -487,70 +652,86 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
       if (existingMatch.has(i)) {
         const openId = existingMatch.get(i);
         closedIds.push(
-          addClosed(
-            graph,
-            { question: q.question, parentIds: [openId], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
-            { step: 'place', reason: `Placed under existing goal ${openId}.` }
-          )
+          placedClosed(q, openId, answer, {
+            relation: d.relation,
+            rationale: rationaleFor(d, q),
+            reason: `Placed under existing goal ${openId}.`
+          })
         );
         return;
       }
       const placement = goalPlacement.get(i);
       if (placement && placement.openId) {
         closedIds.push(
-          addClosed(
-            graph,
-            { question: q.question, parentIds: [placement.openId], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
-            { step: 'place' }
-          )
+          placedClosed(q, placement.openId, answer, {
+            relation: d.relation,
+            rationale: rationaleFor(d, q),
+            reason: undefined
+          })
         );
         return;
       }
       if (placement && placement.fallbackParent) {
         const parent = getNode(graph, placement.fallbackParent);
         if (parent && parent.kind === 'open') {
+          // S1: the proposed goal was rejected, and its parent may be a structured
+          // root; the held reason names the goal and why it was not added (S6.4).
           closedIds.push(
-            addClosed(
-              graph,
-              { question: q.question, parentIds: [placement.fallbackParent], answers: [answer], origin: 'extracted', rationale: rationaleFor(d, q), relation: d.relation },
-              { step: 'place', reason: `Proposed open question rejected; placed under ${placement.fallbackParent}.` }
-            )
+            fileClosed(q, placement.fallbackParent, answer, {
+              relation: d.relation,
+              rationale: rationaleFor(d, q),
+              reason: `Proposed open question rejected; placed under ${placement.fallbackParent}.`,
+              heldReason: noGoalReason({ proposedGoal: placement.proposedGoal, notAdded: placement.notAdded })
+            })
           );
           return;
         }
       }
     }
 
-    // unplaced, or any decision that could not be applied.
-    closedIds.push(
-      markUnplaced(
-        graph,
-        { question: q.question, answers: [answer], origin: 'extracted', rationale: d.reason || 'No fitting parent.' },
-        { step: 'place', reason: d.reason || 'Held as unplaced.' }
-      )
-    );
+    // unplaced (the model's own decision), or any decision that could not be
+    // applied: hold it and list it with its reason (S6.1).
+    closedIds.push(markHeld(q, answer, d.reason || 'No fitting goal; held as unplaced.'));
   });
 
   // Place stated open questions that passed self-review as gap questions; record
-  // the rejected ones. (Implementation and vague statements were never proposed.)
+  // the rejected ones. (Implementation, vague and scope_extension statements, and
+  // ones dropped in the pre-pass for S2/S3 reasons, were never proposed.)
   const gapByIndex = new Map(gapProposals.map((g) => [g.statedIndex, g]));
   statedQs.forEach((s, i) => {
     const proposal = gapByIndex.get(i);
     if (!proposal) return;
     const d = byRef.get(`S${i}`);
+    // A raised question waiting on a goal proposed in this same answer is not added
+    // if that goal was not added, whatever its own verdict (S2).
+    let parentId = proposal.parentId;
+    if (proposal.waitsGroupIndex != null) {
+      const newGoalId = goalNewId.get(proposal.waitsGroupIndex);
+      if (!newGoalId) {
+        // S6.4: name the goal that was proposed and why it was not added, plainly.
+        dropRaised(
+          s,
+          proposal.parentId,
+          'fit',
+          noGoalReason({ proposedGoal: proposal.proposedGoal && proposal.proposedGoal.question, notAdded: goalNotAddedReason.get(proposal.waitsGroupIndex) })
+        );
+        return;
+      }
+      parentId = newGoalId;
+    }
     const verdict = verdictByRef.get(`G${i}`);
     if (verdict && verdict.verdict === 'accept') {
       addGap(
         graph,
         {
           question: s.question,
-          parentIds: [proposal.parentId],
+          parentIds: [parentId],
           origin: 'stated_in_paper',
           sources: [{ source_id: paper.id, anchor: s.evidence_anchor }],
           dependsOn: s.depends_on,
           rationale: (d && d.reason) || 'Gap stated by the paper.'
         },
-        { step: 'place', reason: (d && d.reason) || `Gap placed under ${proposal.parentId}.` }
+        { step: 'place', reason: (d && d.reason) || `Gap placed under ${parentId}.` }
       );
     } else if (verdict) {
       recordRejection(graph, {
@@ -558,7 +739,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
         failedTest: verdict.failed_test,
         tests: verdict.tests,
         reason: verdict.reason,
-        nodeIds: [proposal.parentId],
+        nodeIds: [parentId],
         step: 'place',
         category: 'stated_gap'
       });
@@ -589,6 +770,8 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     placed_seq: maxSeq + 1,
     late
   });
+
+  return notFit;
 }
 
 // qx place: file every processed, not-yet-placed paper's questions into the
@@ -598,6 +781,10 @@ export async function placeRun({
   env = process.env,
   onlyPaperIds = null,
   budget,
+  // When given (by `qx update`), what did not fit the graph is accumulated here,
+  // across stops and resumes, for the update report (S4). A rerun that places no
+  // new paper leaves the existing record untouched.
+  notFitPath = null,
   fetchImpl,
   callModelImpl,
   now = () => new Date(),
@@ -647,6 +834,10 @@ export async function placeRun({
   let fixedPart = buildFixedPart(graph, fixedTemplate);
   let snapshot = takeSnapshot(graph);
 
+  // The running record of what did not fit the graph (S4); seeded from any prior
+  // invocation's file so a resumed update keeps a complete record.
+  const notFitAcc = notFitPath ? readNotFit(notFitPath) : null;
+
   let placedCount = 0;
   let failedCount = 0;
   let sinceRefresh = 0;
@@ -669,7 +860,7 @@ export async function placeRun({
     // was before this paper.
     const draft = structuredClone(graph);
     try {
-      await placePaper(draft, {
+      const paperNotFit = await placePaper(draft, {
         paper,
         stage1,
         config,
@@ -689,6 +880,11 @@ export async function placeRun({
       });
       graph = draft;
       writeJsonAtomic(graphPath, graph);
+      // Persist what did not fit, now that this paper committed to the graph (S4).
+      if (notFitAcc) {
+        mergeNotFit(notFitAcc, paperNotFit);
+        writeNotFit(notFitPath, notFitAcc);
+      }
       placedCount += 1;
       sinceRefresh += 1;
       logger.log(`Placed ${paper.id}.`);

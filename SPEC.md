@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.13. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.14. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -150,7 +150,7 @@ Papers also state what they did not answer. These statements are recorded during
 | `implementation` | Names a follow-up that only concerns the paper's own implementation | "A larger calibration set might reduce the error further." |
 | `scope_extension` | Asks whether the paper's own method or result holds at larger scale, or on other models, datasets or tasks | "Future work should test whether our method scales to larger models." |
 
-Each stated open question is rewritten to the writing rules (except `vague` ones, which are recorded as stated) and kept with its evidence anchor. The rewrite uses no name the paper coined for its own method, model or benchmark. `dependency` statements are a researcher stating a parent-child relationship in their own words, and are used when placing questions. `vague` statements are recorded only for the metrics.
+Each stated open question is rewritten to the writing rules (except `vague` ones, which are recorded as stated) and kept with its evidence anchor. The rewrite uses no name the paper coined for its own method, model or benchmark, and never refers back to the paper ("here", "this approach", "our method"): the question will sit in the graph far from its paper, so it must say what is being compared with or measured. `dependency` statements are a researcher stating a parent-child relationship in their own words, and are used when placing questions. `vague` statements are recorded only for the metrics.
 
 Not every stated open question belongs in the graph. A follow-up that only concerns the paper's own implementation (a hyperparameter to try, a larger calibration set, an estimator to swap in) is recorded as `implementation` and never placed. A follow-up that asks whether the paper's own method or result holds more widely is recorded as `scope_extension` and never placed either: whether a result generalizes is a gap worth stating only where it matters for a goal, which the gap step judges with the whole goal in view. A stated open question enters the graph as a gap question only if it passes the novelty, meaningfulness and actionability tests in self-review: a researcher outside the paper's team would plausibly take it up.
 
@@ -258,10 +258,10 @@ A run builds or extends one graph from a defined corpus. Steps 3 to 5 repeat as 
    1. If the graph already holds the same closed question, add the paper as another answer to it. "Same" requires the same meaning and compatible scope: if the papers tested different model families, scales or settings in a way the question's wording would hide, the questions stay separate siblings. A `replication` or `dispute` whose named work is in the corpus is checked against that work's closed questions first.
    2. Otherwise, if it answers, fully or in part, an open question a paper raised earlier within the goal it would join, place it beneath that raised question, with a `relation` stating the partial answer it gives. Placement is shown the raised questions in the candidate goal's subtree, with the raising paper and its date, for this purpose; self-review checks fit and grounding as in matching. A raised question is a target only for a paper published in the same month as the raising paper or later, as in matching.
    3. Otherwise, place it under the most specific open question it fits.
-   4. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain, meaningfulness and breadth tests in self-review. If the proposal is rejected, place the closed question directly under that ancestor.
-   5. If no ancestor fits at all, hold the closed question as unplaced.
+   4. If no open question fits, propose a new open question under the most specific ancestor it fits, which must pass the gap-gain, meaningfulness and breadth tests in self-review. If the proposal is rejected, place the closed question directly under that ancestor, unless that ancestor is a root with sub-goals of its own, in which case the closed question is held as unplaced.
+   5. If no ancestor fits at all, hold the closed question as unplaced. Hold it as unplaced also when the only fitting ancestor is a root with at least `fan_out_min` developed sub-goals (sub-goals that themselves have children): a closed question placed directly under a goal reads as a partial answer to it, which no one has judged to be so, whereas a question the graph's goals do not cover is better shown as unplaced and reported.
    When several of a paper's questions would need the same new open question, it is proposed once and all of them go under it if it is accepted.
-   Stated open questions are placed the same way, as gap questions, if they pass self-review (see "Stated open questions").
+   Stated open questions are placed the same way, as gap questions, if they pass self-review (see "Stated open questions"). A raised question may go under a goal proposed for the same paper in this same step, reviewed together with that goal; it is not added when that goal is rejected, nor when the only goal it would fit is a root with developed sub-goals of its own.
    Every placement records its `relation` (see "Goals as categories").
    Goal notes are refreshed every `refresh_every_papers` papers during placement (step 5), so each batch of papers is placed and checked against a current expectation.
 5. **Update goal notes and check predictions.** Refresh the notes of goals whose children changed, classify each new child against the previous note, and pass surprise upward (see "Prediction and surprise").
@@ -451,6 +451,7 @@ A finished graph is kept current by updates. An update searches the same corpus 
 - **New answers reach old questions.** Answers from the new papers are compared with every open question a paper raised, not only the new ones, and with earlier disputes and replications that name a newly added paper.
 - **Structure changes where evidence arrived.** Goal notes are refreshed only where children changed, and a goal is split only after it has gained enough children to change the answer. An AI-written gap with nothing beneath it is not evidence, so adding one does not make a note out of date.
 - **No generated questions.** An update does not write new gaps, look for relations across branches or restructure the whole graph.
+- **What did not fit is listed.** The update report lists what this update could not place: answers held because no goal covers them (and so absent from the export), raised questions it did not add, and answers whose wording still points back at their paper.
 - **A budget for each update.** An update has its own limits on cost and papers. Papers over the limit wait for the next one and are listed.
 - **One line of history.** Each export names the export before it, so a graph has one sequence of versions. One person at a time runs updates for a graph.
 
