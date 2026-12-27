@@ -1,5 +1,5 @@
 {
-  "note": "Hand-picked decomposition work published outside arXiv. Dates are month-level (the first of the month). Edit freely; the tool treats every entry as in scope.",
+  "note": "Decomposition work the search cannot find or missed: lab and forum posts published outside arXiv, plus arXiv papers whose abstracts use none of the search terms. Chosen by Claude against the run's scope. Dates are exact where the page gives one, otherwise the first of the month. The tool treats every entry as in scope.",
   "sources": [
     {
       "id": "tc-2025-crosscoder-diffing",
@@ -48,15 +48,6 @@
       ]
     },
     {
-      "id": "tc-2026-natural-language-autoencoders",
-      "title": "Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations",
-      "url": "https://transformer-circuits.pub/2026/nla/index.html",
-      "published": "2026-05-01",
-      "authors": [
-        "Fraser-Taliente, Kantamneni, Ong, et al."
-      ]
-    },
-    {
       "id": "tc-2026-interference-weights-tiny-lm",
       "title": "Characterizing interference weights in a tiny language model",
       "url": "https://transformer-circuits.pub/2026/interference_effectiveness_helpfulness/index.html",
@@ -67,7 +58,7 @@
       "id": "af-2025-gdm-negative-results-saes",
       "title": "Negative Results for SAEs On Downstream Tasks and Deprioritising SAE Research (GDM Mech Interp Team Progress Update #2)",
       "url": "https://www.alignmentforum.org/posts/4uXCAJNuPKtKBsi28/negative-results-for-saes-on-downstream-tasks",
-      "published": "2025-03-01",
+      "published": "2025-03-26",
       "authors": [
         "Lewis Smith",
         "Senthooran Rajamanoharan",
@@ -78,6 +69,103 @@
         "Rohin Shah",
         "Neel Nanda"
       ]
+    },
+    {
+      "id": "tc-2025-progress-on-attention",
+      "title": "Progress on Attention",
+      "url": "https://transformer-circuits.pub/2025/attention-update/index.html",
+      "published": "2025-04-01",
+      "authors": [
+        "Adam Jermyn",
+        "Jack Lindsey",
+        "Rodrigo Luger",
+        "Nick Turner",
+        "Trenton Bricken",
+        "Adam Pearce",
+        "Callum McDougall",
+        "Ben Thompson",
+        "Jeff Wu",
+        "Joshua Batson",
+        "Kelley Rivoire",
+        "Christopher Olah"
+      ]
+    },
+    {
+      "id": "tc-2026-birth-year-neurons",
+      "title": "How many neurons does a model use to store someone's birthday?",
+      "url": "https://transformer-circuits.pub/2026/birthyears/index.html",
+      "published": "2026-12-18",
+      "authors": [
+        "Adam Pearce",
+        "Joshua Batson"
+      ]
+    },
+    {
+      "id": "gf-2026-already-clean",
+      "title": "Neural Networks Are Already Clean",
+      "url": "https://already-clean.goodfire.com/",
+      "published": "2026-10-15",
+      "authors": [
+        "Nick Cammarata"
+      ],
+      "venue": "Goodfire"
+    },
+    {
+      "id": "gf-2026-neurons-interpretable-basis",
+      "title": "Neurons as an Interpretable Basis",
+      "url": "https://www.goodfire.com/research/neurons-as-an-interpretable-basis",
+      "published": "2026-11-10",
+      "authors": [
+        "Curt Tigges",
+        "Matthew Kowal",
+        "Tom McGrath",
+        "Owen Lewis",
+        "Nick Cammarata"
+      ],
+      "venue": "Goodfire"
+    },
+    {
+      "id": "gf-2026-neuron-based-attention",
+      "title": "Neuron-Based Attention Might Just Work",
+      "url": "https://www.goodfire.com/research/neuron-based-attention-might-just-work",
+      "published": "2026-12-23",
+      "authors": [
+        "Nick Cammarata",
+        "Curt Tigges",
+        "Mathilde Papillon",
+        "Tom McGrath",
+        "Aidan Lim",
+        "Luna"
+      ],
+      "venue": "Goodfire"
+    },
+    {
+      "id": "lw-2026-clt-unfaithful-circuits",
+      "title": "Cross-Layer Transcoders are incentivized to learn Unfaithful Circuits",
+      "url": "https://www.lesswrong.com/posts/6CS2NDmoLCFcEJMor/cross-layer-transcoders-are-incentivized-to-learn-unfaithful",
+      "published": "2026-02-01",
+      "authors": [
+        "Georg Lange",
+        "Rick Goldstein",
+        "Kat Dearstyne",
+        "Kamal Maher"
+      ],
+      "venue": "LessWrong"
+    },
+    {
+      "arxiv_id": "2601.04480",
+      "title": "When Models Manipulate Manifolds: The Geometry of a Counting Task",
+      "published": "2025-10-21"
+    },
+    {
+      "arxiv_id": "2606.25234",
+      "title": "Structuring Sparsity: Block-Sparse Featurizers Capture Visual Concept Manifolds",
+      "published": "2026-06-23"
+    },
+    {
+      "arxiv_id": "2611.23112",
+      "title": "Large-scale Neuron Community Discovery Reveals Neuron-Sparse Behaviors in Language Models",
+      "published": "2026-11-17"
     }
   ]
 }
