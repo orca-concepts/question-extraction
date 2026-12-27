@@ -1,0 +1,113 @@
+{
+  "paper_doi": "arXiv:2509.23684",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Fine-tuned LLMs encode task-specific features in MLP layers whose structure is obscured by scale, so it is unclear which groups of neurons cooperate to encode them.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do neuron groups found with a game-theoretic coalition method (hedonic game, PAC-Top-Cover) show stronger functional importance, feature alignment and predictivity than clustering baselines in LoRA-tuned LLM rerankers?",
+      "answer": "In LLaMA, Mistral and Pythia rerankers, hedonic coalitions (best with the ablation-based variant) showed higher retrieval-heuristic alignment and predictive R² than clustering or random groups. For CQTR, ablating them caused about 3–5× larger out-of-distribution drops.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "LLaMA-3.1-8B, Mistral-7B, Pythia-6.9B",
+        "LoRA-tuned MLP layers 7–14",
+        "MS MARCO, TREC DL-19/20",
+        "scalar information-retrieval tasks"
+      ],
+      "evidence_anchor": "Section 4, Tables 1 and 2; Appendix intrinsic synergy table",
+      "suggested_open_questions": [
+        "How can groups of neurons that jointly implement features be identified in MLP layers?",
+        "How can interpretability units beyond individual neurons or SAE features be found and validated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can groups of neurons with non-additive joint ablation effects be identified efficiently in transformer MLP layers using game-theoretic stable coalition formation with probabilistic stability guarantees?",
+      "answer": "Modeling neurons as players in a top-responsive hedonic game, PAC-Top-Cover yields partitions that are ε-PAC stable with probability at least 1−δ. Runs took about 90 min (OCA) and 280 min (PAS) on four A100 GPUs.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "transformer gated MLP layers",
+        "LoRA-tuned rerankers"
+      ],
+      "evidence_anchor": "Sections 2.1, 3.2–3.3; Section 4 baselines and compute",
+      "suggested_open_questions": [
+        "How can interactions between neurons be efficiently measured and grouped in large models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do neuron coalitions persist, split, merge or vanish across consecutive mid-depth MLP layers (7–14) in LoRA-tuned LLM rerankers?",
+      "answer": "Most coalitions vanish (typically 60–75%) or split (roughly 20–50%) at the next layer, merges are near zero and persistence is low (under about 12%). This exploratory, local analysis suggests deeper MLPs mostly filter or refine features.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaMA, Mistral, Pythia",
+        "layers 7–14",
+        "three scalar retrieval tasks",
+        "adjacent-layer matching only"
+      ],
+      "evidence_anchor": "Section 4 coalition dynamics, Table 3; Section 3.4",
+      "suggested_open_questions": [
+        "How do features evolve across layers in transformers?",
+        "Do deeper MLP layers create or filter features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can overlapping neuron groups, rather than disjoint partitions, capture polysemantic neurons in early transformer layers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, limitations and future work"
+    },
+    {
+      "question": "Can attention heads be analyzed jointly with MLP neurons as cooperating sub-modules?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, limitations and future work"
+    },
+    {
+      "question": "Can low-variance estimators replace second-order pairwise ablation and cut its quadratic cost when measuring neuron synergy?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 7, limitations and future work"
+    },
+    {
+      "question": "Does combining neuron coalition discovery with concept-activation vectors yield interpretable primitives aligned with human-understandable features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, limitations and future work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do neuron groups found with a game-theoretic coalition method (hedonic game, PAC-Top-Cover) show stronger functional importance, feature alignment and predictivity than clustering baselines in LoRA-tuned LLM rerankers?",
+      "status": "corrected",
+      "original_answer": "In LLaMA, Mistral and Pythia rerankers on three scalar retrieval tasks, the coalitions gave about 3–5× larger out-of-distribution ablation drops, higher alignment with retrieval heuristics, and higher predictive R² than K-means, hierarchical clustering and random groups. The ablation-based variant did best.",
+      "reason": "The 3–5× ablation-drop gain is reported by the paper only for CQTR, and the answer applies it to all tasks."
+    },
+    {
+      "question": "Can groups of neurons with non-additive joint ablation effects be identified efficiently in transformer MLP layers using game-theoretic stable coalition formation with probabilistic stability guarantees?",
+      "status": "corrected",
+      "original_answer": "Modeling neurons as players in a top-responsive hedonic game with synergy-based utilities, PAC-Top-Cover yields approximately stable partitions with a theoretical sampling guarantee. It ran in roughly 90 to 280 minutes per layer setting on four A100 GPUs.",
+      "reason": "The paper reports run times for the whole method on four A100s, not per layer setting, and states the guarantee as ε-PAC stability with probability 1−δ."
+    },
+    {
+      "question": "How do neuron coalitions persist, split, merge or vanish across consecutive mid-depth MLP layers (7–14) in LoRA-tuned LLM rerankers?",
+      "status": "corrected",
+      "original_answer": "Most coalitions vanish (about 50–78%) or split (about 17–50%) at the next layer, merges are near zero and persistence is low (under about 12%). This suggests deeper MLPs mostly filter or refine features. The analysis is exploratory and local.",
+      "reason": "The table's extremes fall slightly outside the stated 50–78% and 17–50% ranges, while the paper's own summary gives the typical ranges."
+    }
+  ]
+}

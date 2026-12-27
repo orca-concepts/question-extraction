@@ -1,0 +1,123 @@
+{
+  "paper_doi": "https://transformer-circuits.pub/2025/faithfulness-toy-model/index.html",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "When sparse approximations such as transcoders replace model components, they may implement different mechanisms than the original model, which undermines the trustworthiness of mechanistic explanations.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a transcoder trained on a one-layer absolute-value model learn a mechanism the original model lacks, such as memorizing a repeated training datapoint?",
+      "answer": "Yes. When one datapoint is repeated in training and activations are regularized for sparsity, the transcoder forms a feature that fires on that datapoint and reproduces it, though the model has no such mechanism. The effect depends on repetition times sparsity pressure.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy absolute-value model",
+        "transcoders with tanh L1 sparsity penalty",
+        "single repeated datapoint"
+      ],
+      "evidence_anchor": "Sections: Datapoint Features Emerge; When Do Datapoint Features Form?; Investigating Datapoint Features",
+      "suggested_open_questions": [
+        "Do sparse replacement models such as transcoders capture the true mechanisms of the original model?",
+        "Under what conditions do sparse approximations of model components diverge mechanistically from the original model?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does adding a penalty for mismatch between transcoder and MLP Jacobians remove memorization features from transcoders in a toy absolute-value model with a repeated datapoint?",
+      "answer": "In this toy example it largely removes the datapoint feature and the memorization metric drops, though features for the repeated point's dimensions end up somewhat rotated. The authors caution it is not an ideal solution and that transcoders may game gradients.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy absolute-value model",
+        "transcoders with random-vector Jacobian penalty",
+        "preliminary results"
+      ],
+      "evidence_anchor": "Sections: Jacobian Regularization: A Potential Solution?; Jacobian Matching Can Solve Mechanistic Faithfulness",
+      "suggested_open_questions": [
+        "How can training objectives for transcoders be designed to enforce mechanistic faithfulness?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the memorization and mapping of learned transcoder features onto ideal circuits be measured with a memorization score and compressed-sensing decomposition against a library of ideal circuits?",
+      "answer": "The note defines a memorization score as a feature's excess explanation of the repeated point beyond its constituent dimensions, calling it a crude but useful starting point. It also decomposes transcoder features onto ideal ReLU and memorization circuits via compressed sensing, which showed clean features without repetition and a datapoint feature with it.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "toy absolute-value model",
+        "transcoders"
+      ],
+      "evidence_anchor": "Sections: Aside: How do we Detect a Datapoint Feature?; Aside: How does this visualization work?",
+      "suggested_open_questions": [
+        "How can mechanistic faithfulness of learned sparse replacements be measured?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Should a transcoder's Jacobian be matched exactly to the original layer's Jacobian when the original model represents features in superposition?",
+      "answer": "The authors argue that superposition may blur the Jacobian, producing a tail of small singular values that need not be modeled, so exact matching may not be desirable. This is a naive, informal argument without experiments.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "Jacobian matching",
+        "models with superposition"
+      ],
+      "evidence_anchor": "Section: Superposition and Jacobian Matching",
+      "suggested_open_questions": [
+        "How can transcoder training account for superposition in the original model's computation?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "How does a model with too few neurons to implement the absolute-value function exactly perform computation in superposition?",
+      "kind": "explicit",
+      "evidence_anchor": "Section: The Absolute Value Transcoder Problem and Repeated Data"
+    },
+    {
+      "question": "Can transcoders defeat a Jacobian-matching penalty by creating large-weight features with very negative biases, and can penalizing feature contributions to the Jacobian prevent this?",
+      "kind": "future_work",
+      "evidence_anchor": "Section: Can the Transcoder Cheat?"
+    },
+    {
+      "question": "Does enforcing faithfulness through Jacobian matching carry over from toy models to transcoders trained on real language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Acknowledgments; Jacobian Regularization section"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a transcoder trained on a one-layer absolute-value model learn a mechanism the original model lacks, such as memorizing a repeated training datapoint?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does adding a penalty for mismatch between transcoder and MLP Jacobians remove memorization features from transcoders in a toy absolute-value model with a repeated datapoint?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can the memorization and mapping of learned transcoder features onto ideal circuits be measured with a memorization score and compressed-sensing decomposition against a library of ideal circuits?",
+      "status": "corrected",
+      "original_answer": "The note defines a memorization score as a feature's excess explanation of the repeated point beyond its constituent dimensions. It also decomposes transcoder feature contributions onto ideal ReLU and memorization circuits via compressed sensing, which showed clean features without repetition and a datapoint feature with it.",
+      "reason": "The paper explicitly calls its memorization measure 'a crude way to define memorization, but a useful starting point,' and the answer omits this hedge."
+    },
+    {
+      "question": "Should a transcoder's Jacobian be matched exactly to the original layer's Jacobian when the original model represents features in superposition?",
+      "status": "corrected",
+      "original_answer": "The authors argue that superposition blurs the Jacobian, producing a tail of small singular values that need not be modeled, so exact matching is probably undesirable. This is an informal argument without experiments.",
+      "reason": "The paper says 'we may not want to perfectly match' and only 'probably' hedges elsewhere, so 'probably undesirable' overstates its confidence; 'naive' is the paper's own qualifier."
+    }
+  ]
+}

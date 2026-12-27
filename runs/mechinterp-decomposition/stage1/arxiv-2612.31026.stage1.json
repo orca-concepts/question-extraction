@@ -1,0 +1,170 @@
+{
+  "paper_doi": "arXiv:2612.31026",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Whether hidden neurons of large networks can be read one by one is disputed between superposition (features as directions shared among polysemantic neurons) and the view that most neurons have one job, and the dispute has not been tested on native neurons of a large image generator.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "In one early MLP block of FLUX.2 [dev], is a marked building element (the chimney) represented by individual neurons, a defined set of neurons, or a graded profile over the block?",
+      "answer": "No neuron exceeds its threshold at half of 503 externally marked chimneys. Half of the activation shift lies on 65 of 18,432 neurons with a tail across the block, and the neuron count depends on the bar, so the element is a graded profile.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "FLUX.2 [dev]",
+        "single-stream block 2 (third)",
+        "chimney",
+        "denoising step 8 of 14",
+        "4-bit weights"
+      ],
+      "evidence_anchor": "Sections 4 and 5.1-5.2, Tables 1-3, Figures 4-6",
+      "suggested_open_questions": [
+        "Are features in neural networks aligned with individual neurons or distributed across directions?",
+        "How should the number of neurons responding to a concept be counted?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do single neurons, a random basis, a fitted direction, fitted neuron sets and sparse dictionary features differ in how well they detect a chimney in one FLUX.2 block, and are dictionary features spread over many neurons?",
+      "answer": "On 40 held-out images, a direction, 100 fitted neurons and a dictionary feature find about twice the chimney cells that the best single neuron finds at a fixed bar. Dictionary features spread over roughly 100 to 230 neurons.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "FLUX.2 [dev] block 2",
+        "chimney",
+        "TopK sparse autoencoders of three sizes",
+        "held-out images"
+      ],
+      "evidence_anchor": "Sections 5.3-5.5, Table 4, Figure 5b",
+      "suggested_open_questions": [
+        "Do sparse dictionaries recover features better than the native neuron basis?",
+        "Is the neuron basis privileged for representing features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How much of an element's activation shift in an MLP block with signed outputs is carried by neurons whose activation falls, and do falling neurons read the element as well as rising ones?",
+      "answer": "About 51% of the chimney's shift, for this block and element, is carried by falling neurons; other elements range 34 to 44%. Falling neurons find chimneys about as well as rising ones, so maxima tables see about half.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "FLUX.2 [dev] block 2",
+        "chimney and four other elements",
+        "gated MLP with signed output"
+      ],
+      "evidence_anchor": "Section 6, Table 2",
+      "suggested_open_questions": [
+        "How should neurons be read given negative activations and both poles?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the activation of the identified chimney neurons or the chimney direction in one FLUX.2 block necessary for a chimney to appear in the generated image?",
+      "answer": "No. Holding the best neuron, 38 neurons, 100 neurons or the direction at the image's mean through all denoising steps left 121-130 of 132 chimneys marked by blind readers, similar to size-matched controls (118-127). This covers one block's MLP output, 40 images.",
+      "central": false,
+      "answer_type": "null",
+      "scope": [
+        "FLUX.2 [dev] block 2 MLP output",
+        "40 test images",
+        "132 chimneys",
+        "blind vision-language-model readers"
+      ],
+      "evidence_anchor": "Section 7, Figure 8, Table 5",
+      "suggested_open_questions": [
+        "Are the components that represent a concept causally necessary for generating it?",
+        "Do mechanistic interpretability readings correspond to causal mechanisms in diffusion models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can elements in generated images be counted against neuron activations using marks made by blind vision-language-model readers rather than a neuron's own strongest images?",
+      "answer": "On 25 images, blind model readers' chimney marks overlapped the author's 59% cell for cell, and counts at them found neurons that top-image reading misses. Marks are one reader per image.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "FLUX.2 [dev]",
+        "307 images",
+        "five building elements",
+        "chimney marks validated on 25 images"
+      ],
+      "evidence_anchor": "Sections 3.3, 4.2, Table 1",
+      "suggested_open_questions": [
+        "How can neuron-level interpretability claims be evaluated independently of the neurons' own strongest examples?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does a single MLP block of an image-generating diffusion transformer hold more features than it has neurons?",
+      "kind": "explicit",
+      "evidence_anchor": "Abstract; Section 5.5; Section 8"
+    },
+    {
+      "question": "Where in a diffusion transformer is the decision to draw a chimney made?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7"
+    },
+    {
+      "question": "Do the counts of neurons responding to a building element hold in other blocks, other denoising steps and at full precision in FLUX.2?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Introduction (what the paper does not claim); Section 10"
+    },
+    {
+      "question": "What do neurons that fall at a chimney respond to on their positive side?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6"
+    },
+    {
+      "question": "Does removing sparse dictionary chimney features from a diffusion transformer block remove the chimney from the generated image?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 10"
+    },
+    {
+      "question": "Does the induced, non-deductive structure of model-held parts support the view that an architectural type is where distinctions stop branching?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 9"
+    }
+  ],
+  "verification": [
+    {
+      "question": "In one early MLP block of FLUX.2 [dev], is a marked building element (the chimney) represented by individual neurons, a defined set of neurons, or a graded profile over the block?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do single neurons, a random basis, a fitted direction, fitted neuron sets and sparse dictionary features differ in how well they detect a chimney in one FLUX.2 block, and are dictionary features spread over many neurons?",
+      "status": "corrected",
+      "original_answer": "One direction, a hundred fitted neurons and one dictionary feature find about the same share of chimney cells, roughly twice the best neuron; random directions stand out nearly as often as neurons. Dictionary features spread over about 100-230 neurons, though neurons are a privileged basis.",
+      "reason": "The roughly-twice comparison holds only for 40 test images at fixed bars on one split, the dictionary range is 34 to 50% rather than the same share, and the 100-230 figures mix two different measures."
+    },
+    {
+      "question": "How much of an element's activation shift in an MLP block with signed outputs is carried by neurons whose activation falls, and do falling neurons read the element as well as rising ones?",
+      "status": "corrected",
+      "original_answer": "About 51% of the chimney's shift is carried by neurons that fall (39-44% for other elements in block units), and falling neurons detect chimneys about as well as rising ones. Tables of maxima therefore see only about half.",
+      "reason": "The other-element range is 34 to 44% (the dormer is 34%, not 39%), and the 51% and the maxima claim are specific to this element in this block."
+    },
+    {
+      "question": "Is the activation of the identified chimney neurons or the chimney direction in one FLUX.2 block necessary for a chimney to appear in the generated image?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can elements in generated images be counted against neuron activations using marks made by blind vision-language-model readers rather than a neuron's own strongest images?",
+      "status": "corrected",
+      "original_answer": "Readers marked chimneys with 59% cell-for-cell overlap with the author's marks on 25 images. Counting at such marks revealed neurons missed by top-image reading and gave smaller counts than counting from the neurons' strongest spots.",
+      "reason": "The 59% is cell-level agreement on 25 images only, the marks come from one model reader per image, and only chimney marks were checked against a person."
+    }
+  ]
+}

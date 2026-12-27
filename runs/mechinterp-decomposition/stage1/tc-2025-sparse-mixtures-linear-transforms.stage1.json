@@ -1,0 +1,117 @@
+{
+  "paper_doi": "https://transformer-circuits.pub/2025/bulk-update/index.html",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Transcoder features shatter model computation into overly granular, inefficient pieces (e.g., lookup-table features for addition), so a more compute-efficient and faithful way of replacing MLPs for interpretability is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do sparse mixtures of low-rank linear transforms replace a transformer MLP layer with lower reconstruction error and higher mechanistic faithfulness than transcoders at matched parameters and sparsity?",
+      "answer": "Yes, in preliminary experiments: at a given L0 and parameter count, the mixtures had lower reconstruction error and higher Jacobian correlation with the original MLP. Transcoder faithfulness degraded with scale while the mixtures' stayed more stable. Faithfulness was tested on a smaller 18-layer model, not Claude 3.5 Haiku.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Claude 3.5 Haiku middle layer (reconstruction)",
+        "18-layer model (Jacobian faithfulness)",
+        "MLP replacement",
+        "preliminary results"
+      ],
+      "evidence_anchor": "Results: ML performance; Optimal allocation of ranks",
+      "suggested_open_questions": [
+        "How can model MLP computation be replaced by interpretable, compute-efficient and faithful sparse approximations?",
+        "How can the cost of training sparse replacement layers be reduced while preserving fidelity?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Are the activation conditions of sparsely active linear transforms replacing MLP layers in a language model as interpretable as transcoder features?",
+      "answer": "Transforms appear qualitatively similar to features: they select token-level information in early layers and abstract context in later layers. Higher-rank transforms are denser but still appear comparably interpretable. Interpreting what transforms compute is harder.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Claude 3.5 Haiku",
+        "qualitative inspection of activating examples"
+      ],
+      "evidence_anchor": "Results: Transform interpretability",
+      "suggested_open_questions": [
+        "How interpretable are the units of sparse MLP replacement layers compared with transcoder features?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can the function of MLP-replacing linear transforms be read out by annotating attribution-graph edges between sparse autoencoder features with the transforms that mediate them?",
+      "answer": "Preliminary success: in attribution graphs, some transforms performed interpretable roles, such as Spanish-context or 'plus 3' transforms. Others were uninterpretable, keyword-selective, or redundant with the features they carried, and the graphs were more unwieldy.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "attribution graphs over sparse autoencoder features",
+        "example prompts on Haiku-scale model",
+        "qualitative"
+      ],
+      "evidence_anchor": "Results: Integrating MOLTs into attribution graphs (Method, Qualitative findings)",
+      "suggested_open_questions": [
+        "How can causal circuits through MLP layers be traced and described in terms of interpretable computational units?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can compositions of sparse linear transforms in consecutive MLP layers be used to understand compositional structure in model representations?",
+      "kind": "future_work",
+      "evidence_anchor": "Introduction; Conclusion"
+    },
+    {
+      "question": "Can sparse autoencoder reconstruction error be decomposed into pairs of a feature and a transform from the previous layer, capturing rare concepts built by composition?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    },
+    {
+      "question": "How do mixtures of linear transforms with low-rank parameterization compare with those using full-rank transforms with shared parameters in interpretability and performance?",
+      "kind": "explicit",
+      "evidence_anchor": "Related Work"
+    },
+    {
+      "question": "Are sparse mixtures of linear transforms strictly preferable to transcoders for interpreting MLP layers?",
+      "kind": "explicit",
+      "evidence_anchor": "Conclusion"
+    },
+    {
+      "question": "Does the Jacobian-based faithfulness advantage of sparse linear-transform mixtures over transcoders hold on Claude 3.5 Haiku?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Results: ML performance"
+    },
+    {
+      "question": "What allocation of ranks across transforms is optimal for MLP replacement layers?",
+      "kind": "implementation",
+      "evidence_anchor": "Results: Optimal allocation of ranks"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do sparse mixtures of low-rank linear transforms replace a transformer MLP layer with lower reconstruction error and higher mechanistic faithfulness than transcoders at matched parameters and sparsity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Are the activation conditions of sparsely active linear transforms replacing MLP layers in a language model as interpretable as transcoder features?",
+      "status": "corrected",
+      "original_answer": "Qualitatively yes: top-activating dataset examples show transforms selecting token-level information in early layers and abstract context in later layers. Higher-rank transforms are denser but still comparably interpretable. Interpreting what the transforms compute is harder.",
+      "reason": "The paper says transforms 'appear' qualitatively similar to features, a hedge the answer drops by stating 'Qualitatively yes' outright."
+    },
+    {
+      "question": "Can the function of MLP-replacing linear transforms be read out by annotating attribution-graph edges between sparse autoencoder features with the transforms that mediate them?",
+      "status": "faithful"
+    }
+  ]
+}

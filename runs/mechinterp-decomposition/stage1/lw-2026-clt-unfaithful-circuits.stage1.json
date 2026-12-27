@@ -1,0 +1,119 @@
+{
+  "paper_doi": "https://www.lesswrong.com/posts/6CS2NDmoLCFcEJMor/cross-layer-transcoders-are-incentivized-to-learn-unfaithful",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Cross-layer transcoder circuit tracing is increasingly treated as a reliable description of model computation, but it is unclear when the circuits it yields are faithful to the model's true internal computation.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do cross-layer transcoders trained on a handcrafted two-layer Boolean MLP with known ground truth learn faithful circuits, compared with per-layer transcoders?",
+      "answer": "No. With sufficient sparsity pressure, the cross-layer transcoder activated no second-layer features and rebuilt the output from first-layer features as a lookup table, skipping the real intermediate step. The per-layer transcoder recovered the true two-step structure, though both reconstructed perfectly.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "toy Boolean model (a XOR b) AND (c XOR d)",
+        "JumpReLU transcoders",
+        "known ground truth"
+      ],
+      "evidence_anchor": "Section 'CLTs Are Not Faithful in a Toy Model'; Table 1; Figures 3-4; Appendix",
+      "suggested_open_questions": [
+        "Are circuits derived from cross-layer transcoders faithful to a model's true computation?",
+        "How can the faithfulness of replacement models used for circuit tracing be evaluated?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the cross-layer transcoder sparsity objective bias training toward concentrating features in early layers, shortcutting multi-step computation, in real language models?",
+      "answer": "On GPT-2 small, cross-layer transcoders often had over 3× higher L0 in layer 0 than later layers, unlike jointly trained per-layer transcoders. On Gemma-2-2B, attribution concentrated in layers 0-1; this is only indirect evidence.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "GPT-2 small on OpenWebText",
+        "Gemma-2-2B attribution graphs on 60 prompts",
+        "JumpReLU transcoders"
+      ],
+      "evidence_anchor": "Sections 'The CLT's Loss Function Incentivizes this Bias', 'Asymmetric L0 Across Layers', 'CLT Circuits Attribute to Earlier Layers'; Figures 5-6",
+      "suggested_open_questions": [
+        "How do sparsity penalties shape the circuits learned by cross-layer transcoders?",
+        "Are circuits derived from cross-layer transcoders faithful to a model's true computation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do cross-layer and per-layer transcoders yield different mechanistic explanations of verbatim MIT license memorization in Gemma-2-2B?",
+      "answer": "Yes. Per-layer transcoder circuits show a general present-tense-verb feature plus a small memorization correction, while the cross-layer transcoder circuit looks like pure lookup memorization and lacks a counterpart to that steerable general feature. Which account is correct is unresolved.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-2-2B",
+        "MIT license continuation 'sell'",
+        "single case study"
+      ],
+      "evidence_anchor": "Section 'Divergent Circuit Interpretations: License Memorization'; Figures 7-9",
+      "suggested_open_questions": [
+        "How do language models implement memorization versus generalization?",
+        "Are circuits derived from cross-layer transcoders faithful to a model's true computation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does replacing the concatenated decoder norm in the sparsity penalty with a sum of per-layer decoder norms reduce early-layer feature concentration in cross-layer transcoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, 'Mitigation approaches'"
+    },
+    {
+      "question": "Does restricting each feature's decoder to a local window of downstream layers improve the faithfulness of cross-layer transcoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, 'Limiting feature span' and 'Local crosslayer transcoders'"
+    },
+    {
+      "question": "Does adding an auxiliary loss rewarding agreement with actual neuron activations at each layer improve the faithfulness of cross-layer transcoders?",
+      "kind": "future_work",
+      "evidence_anchor": "Discussion, 'Auxiliary faithfulness losses'"
+    },
+    {
+      "question": "Do cross-layer transcoders spanning attention layers show different unfaithfulness failure modes than those over MLPs only?",
+      "kind": "explicit",
+      "evidence_anchor": "Discussion, 'Limitations'"
+    },
+    {
+      "question": "Does unfaithful skipping of intermediate computation by cross-layer transcoders persist in larger-scale settings where lookup-table shortcuts are infeasible?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Discussion, 'Limitations'"
+    },
+    {
+      "question": "Does the model genuinely implement MIT license memorization through shallow lookup, as the cross-layer transcoder suggests, or through general circuits, as per-layer transcoders suggest?",
+      "kind": "explicit",
+      "evidence_anchor": "Discussion, 'Limitations'"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do cross-layer transcoders trained on a handcrafted two-layer Boolean MLP with known ground truth learn faithful circuits, compared with per-layer transcoders?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the cross-layer transcoder sparsity objective bias training toward concentrating features in early layers, shortcutting multi-step computation, in real language models?",
+      "status": "corrected",
+      "original_answer": "Consistent with the proposed argument, on GPT-2 small cross-layer transcoders showed much higher L0 in layer 0 than later layers, unlike jointly trained per-layer transcoders. On Gemma-2-2B, attribution mass concentrated in layers 0-1. This is only indirect evidence, since no ground truth is available.",
+      "reason": "The paper says layer 0 was often more than 3× higher, not uniformly 'much higher', and the answer's hedge 'often' was dropped."
+    },
+    {
+      "question": "Do cross-layer and per-layer transcoders yield different mechanistic explanations of verbatim MIT license memorization in Gemma-2-2B?",
+      "status": "faithful"
+    }
+  ]
+}

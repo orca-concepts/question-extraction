@@ -1,0 +1,164 @@
+{
+  "paper_doi": "https://www.goodfire.com/research/neuron-based-attention-might-just-work",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Whether model architectures can be changed to be more legible (giving attention a privileged neuron basis) without a large capability cost, avoiding a fundamental interpretability-capability tradeoff.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a language model with sparse ReLU neurons in every layer's query and key projections keep near-original capabilities, with the rest of the model frozen?",
+      "answer": "In Inkling-2 Mini with 256 neurons per head, next-token KL was about 0.05 nats on ordinary text and 0.09 on reasoning traces. Four of eight benchmarks came within about 2 points of the original, while MMLU-Pro and GPQA Diamond dropped 4.8 and 8.6 points, mainly from overlong reasoning.",
+      "central": true,
+      "answer_type": "partial",
+      "scope": [
+        "Inkling-2 Mini (26B looped mixture-of-experts)",
+        "24 layers",
+        "2.4B-token distillation",
+        "frozen backbone"
+      ],
+      "evidence_anchor": "Section 'What does this cost us?', Figure 6, Appendix 6 (Table 5, 6.1)",
+      "suggested_open_questions": [
+        "Is there a fundamental tradeoff between model interpretability and capability?",
+        "Can architectures be designed to be inherently interpretable without losing performance?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do individual query, key and value-output attention neurons in a language model with neuron-based attention have human-recognizable meanings, and what do they compose into (e.g. induction heads)?",
+      "answer": "Most query and key neurons have recognizable meanings when they fire strongly, and they can be read in pairs. Removing one query neuron sharply cut a specific attention link. One induction head had neuron groups for letters, word pieces, content words, small words and punctuation.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Inkling-2 Mini with query and key neurons",
+        "qualitative examples and hand-picked pairs"
+      ],
+      "evidence_anchor": "Section 'What do attention neurons look like?', Figures 1-4, 8-10",
+      "suggested_open_questions": [
+        "Are neurons a viable interpretable basis for attention?",
+        "What are the units of computation in attention?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How sparse are attention neurons, and how much do weakly activating neurons matter to model predictions compared with how well they can be interpreted?",
+      "answer": "About 12 of 256 query neurons and 15 of 256 key neurons fire per word, and 3–4% of them account for 90% of what is written. For query and key neurons, removing weak activations hurts the model about half as much as removing random activations of equal total magnitude.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Inkling-2 Mini with query and key neurons",
+        "also OV neurons and MLP neurons for comparison"
+      ],
+      "evidence_anchor": "Sections 'How sparse are attention neurons?' and 'How far down can we read a neuron?', Figure 5, Appendix Table 4",
+      "suggested_open_questions": [
+        "How reliably can neuron activations be interpreted across their activation range?",
+        "How concentrated is computation in a few neurons?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a per-head neuron layer with a firing-rate cap, trained locally, outperform other sparse query-key dictionaries on fidelity, circuit cleanliness and seed reproducibility, in layer 12 of Qwen3-1.7B?",
+      "answer": "Against QK transcoders, end-to-end TopK, head-isolated TopK, raw SAEs and MOLT, the capped method had lower next-token KL, fully pair-based scores, low cancellation and higher seed stability. Head-Isolated TopK had fewer positive pairs per edge.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Qwen3-1.7B layer 12",
+        "100M training tokens",
+        "two seeds"
+      ],
+      "evidence_anchor": "Section 'A comparison with alternative learned dictionaries', Tables 1-2, Appendix Section 7 (Tables 7-8)",
+      "suggested_open_questions": [
+        "Which sparse dictionary method best decomposes attention QK computation?",
+        "Do sparse dictionaries concentrate credit in a few dense features?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the linear attention in Gated DeltaNet layers of Qwen3.5-2B already provide interpretable query-key and output-value neurons without any retraining?",
+      "answer": "In a few examples, single query-key neurons and output-value neurons had legible roles, such as am/pm prediction and gendered pronouns, and interventions changed predictions as expected. Most pairs were less clear.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Qwen3.5-2B",
+        "Gated DeltaNet layers",
+        "hand-picked examples"
+      ],
+      "evidence_anchor": "Section 'What about linear attention?', Figures 7 and 11",
+      "suggested_open_questions": [
+        "Do existing architectural innovations already yield privileged interpretable bases?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Does training sparse query-key neurons with the rest of the model unfrozen, longer, or with attention-pattern supervision close the remaining benchmark gap to the original language model?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion; Appendix 6.2"
+    },
+    {
+      "question": "How do MLP, query-key and output-value neurons compare in interpretability across a whole model?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    },
+    {
+      "question": "How do multiple neurons compose to implement computation in attention and MLP layers of a transformer?",
+      "kind": "explicit",
+      "evidence_anchor": "Introduction; Conclusion"
+    },
+    {
+      "question": "How is information stored in complex multi-neuron representations rather than single neurons in language models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 'A neuron basis for attention'"
+    },
+    {
+      "question": "Can sparsity penalties, reduced reliance on weak activations, or rebalanced neuron activity be introduced into transformer layers at little cost to performance?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can a language model with sparse ReLU neurons in every layer's query and key projections keep near-original capabilities, with the rest of the model frozen?",
+      "status": "corrected",
+      "original_answer": "In Inkling-2 Mini with 256 neurons per head, next-token KL was about 0.05–0.09 nats. Benchmarks mostly came within about 2 points of the original, but MMLU-Pro and GPQA Diamond dropped 4.8 and 8.6 points, largely from overlong reasoning.",
+      "reason": "The answer says benchmarks 'mostly' came within 2 points, but the paper reports only four of eight, and it also omits the paper's exact KL conditions."
+    },
+    {
+      "question": "Do individual query, key and value-output attention neurons in a language model with neuron-based attention have human-recognizable meanings, and what do they compose into (e.g. induction heads)?",
+      "status": "corrected",
+      "original_answer": "Most strongly firing query and key neurons can be read, especially as pairs, and removing one query neuron sharply cut a specific attention. Case studies show one induction head with neuron groups for letters, word pieces and punctuation.",
+      "reason": "The paper hedges that its meaning claims hold mainly when neurons fire strongly, and it describes them as an early impression, while the answer states them without that condition and lists only some of the groups."
+    },
+    {
+      "question": "How sparse are attention neurons, and how much do weakly activating neurons matter to model predictions compared with how well they can be interpreted?",
+      "status": "corrected",
+      "original_answer": "About 12 of 256 query neurons and 15 of 256 key neurons fire per word, and 3–4% write 90% of the output. Removing weak activations harms the model about half as much as removing random activations of equal total magnitude.",
+      "reason": "The halving result holds only for queries and keys, since the paper reports over five times the damage for OV, and the 3–4% figure is about query and key neurons."
+    },
+    {
+      "question": "Does a per-head neuron layer with a firing-rate cap, trained locally, outperform other sparse query-key dictionaries on fidelity, circuit cleanliness and seed reproducibility, in layer 12 of Qwen3-1.7B?",
+      "status": "corrected",
+      "original_answer": "Versus QK transcoders, end-to-end TopK, head-isolated TopK, raw SAEs and MOLT, the capped method had lower next-token KL than all, fully pair-based scores, low cancellation and higher seed stability. Without caps, a few dense neurons carried most credit in all baselines.",
+      "reason": "The answer omits that Head-Isolated TopK achieves fewer positive pairs per edge, which the paper explicitly calls an honest tradeoff."
+    },
+    {
+      "question": "Does the linear attention in Gated DeltaNet layers of Qwen3.5-2B already provide interpretable query-key and output-value neurons without any retraining?",
+      "status": "corrected",
+      "original_answer": "In a few examples, single query-key neurons and output-value neurons had legible roles (e.g., am/pm prediction, gendered pronouns) and interventions changed predictions as expected. Most pairs were less clear, and no systematic audit was done.",
+      "reason": "The paper never states that no systematic audit was done, so that clause is unsupported and should be removed."
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "paper_doi": "arXiv:2507.02559",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The role of layer normalization at inference time is poorly understood, and its nonlinearity complicates mechanistic interpretability by obscuring individual component effects and interactions.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can all LayerNorm layers be removed from pretrained GPT-2 models (Small to XL) by fine-tuning, with only a small increase in language-modeling cross-entropy loss?",
+      "answer": "Yes. LN-free GPT-2 models from 124M to 1.5B parameters reach loss within about 0.03 to 0.1 of baselines on filtered Pile data. Longer fine-tuning does not close the small remaining gap to vanilla fine-tuned models.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small, Medium, Large and XL",
+        "fine-tuning on OpenWebText",
+        "evaluation on OpenWebText and The Pile"
+      ],
+      "evidence_anchor": "Section 4, Table 1, Figure 1",
+      "suggested_open_questions": [
+        "What role does layer normalization play in trained language models at inference time?",
+        "Can transformers be made free of normalization without losing performance?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a sequential removal schedule with an auxiliary loss on residual-stream standard deviation stably convert pretrained GPT-2 models into LayerNorm-free models using little fine-tuning data?",
+      "answer": "Yes, though not always stably: removing one LayerNorm block at a time, with a fixed scalar and auxiliary loss, worked on all GPT-2 sizes. Data needed grew sublinearly with parameters, but tuning was costly and some runs failed.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "GPT-2 family",
+        "full fine-tuning"
+      ],
+      "evidence_anchor": "Sections 3, 4 and 6.1; Appendix B",
+      "suggested_open_questions": [
+        "How can normalization layers be removed from pretrained language models efficiently and reliably?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does removing LayerNorm improve the accuracy of direct logit attribution and attribution patching as approximations of direct effect and activation patching in GPT-2 Small?",
+      "answer": "Direct logit attribution becomes exact in the LN-free model, with error dropping from roughly 50% to 0%. Attribution patching accuracy on indirect-object-identification prompts shows no significant improvement, likely because other nonlinearities limit it.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small",
+        "LN-free vs original vs vanilla fine-tuned",
+        "residual stream attribution patching on indirect object identification prompts"
+      ],
+      "evidence_anchor": "Sections 5.1 and 5.2, Figure 2",
+      "suggested_open_questions": [
+        "Do nonlinearities in normalization limit the accuracy of attribution methods in interpretability?",
+        "How can model components' effects be attributed accurately?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does removing LayerNorm change the large first-token residual norm and the attention-sink behavior seen in GPT-2 models?",
+      "answer": "In GPT-2 Medium, the first token's norm inflation disappears, even without the auxiliary loss. The attention sink rate fell from 55.3% to 45.3%, a notable but not proportional reduction relative to the drop in norms.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Small and Medium",
+        "1,000 sequences from filtered Pile data"
+      ],
+      "evidence_anchor": "Section 5.3, Figure 3",
+      "suggested_open_questions": [
+        "What mechanisms produce attention sinks and massive activations in transformers?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does removing LayerNorm disable the confidence (entropy) neurons in the final MLP layer of GPT-2 Medium, and does it change model calibration?",
+      "answer": "Mean-ablating the top three confidence neurons changes loss in the original model but has no effect in the LN-free model. LN-free models are more overconfident, with lower output entropy and higher calibration error.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "GPT-2 Medium",
+        "mean ablation on filtered Pile data"
+      ],
+      "evidence_anchor": "Section 5.4, Figure 4, Appendix D",
+      "suggested_open_questions": [
+        "How do language models regulate output confidence internally?",
+        "What role does LayerNorm play in confidence regulation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can layer normalization be removed from more recent language models using a similar fine-tuning approach?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 6.2, More models"
+    },
+    {
+      "question": "Can parameter-efficient fine-tuning strategies be used to remove layer normalization from pretrained language models?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6.2, Parameter efficient fine-tuning"
+    },
+    {
+      "question": "Can the gaps between successive layer-normalization removals be shortened, or some layers' normalization removed simultaneously, without destabilizing fine-tuning?",
+      "kind": "implementation",
+      "evidence_anchor": "Section 6.2, Further protocol optimization"
+    },
+    {
+      "question": "Do circuit-discovery techniques that build sparse computational graphs of a network work better on models without layer normalization?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 6.2, Circuits interpretability"
+    },
+    {
+      "question": "What factors, beyond the loss of confidence neurons, make language models more overconfident after layer normalization is removed?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 6.1, discussion of overconfidence"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can all LayerNorm layers be removed from pretrained GPT-2 models (Small to XL) by fine-tuning, with only a small increase in language-modeling cross-entropy loss?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a sequential removal schedule with an auxiliary loss on residual-stream standard deviation stably convert pretrained GPT-2 models into LayerNorm-free models using little fine-tuning data?",
+      "status": "corrected",
+      "original_answer": "Yes. Removing one LayerNorm block at a time, replacing the norm with a fixed scalar and adding an auxiliary consistency loss, worked on all GPT-2 sizes. The fine-tuning data needed grew sublinearly with parameters, though it needed costly hyperparameter tuning and sometimes failed.",
+      "reason": "The answer says yes to stable conversion, but the paper reports instabilities, loss spikes and occasional irrecoverable failures."
+    },
+    {
+      "question": "Does removing LayerNorm improve the accuracy of direct logit attribution and attribution patching as approximations of direct effect and activation patching in GPT-2 Small?",
+      "status": "corrected",
+      "original_answer": "Direct logit attribution becomes exact in the LN-free model, with error dropping from roughly 50% to 0%. Attribution patching accuracy on indirect-object-identification prompts shows no significant improvement, suggesting other nonlinearities limit it.",
+      "reason": "The paper hedges that other nonlinearities are the likely cause of the unchanged attribution patching accuracy, which the answer states as settled."
+    },
+    {
+      "question": "Does removing LayerNorm change the large first-token residual norm and the attention-sink behavior seen in GPT-2 models?",
+      "status": "corrected",
+      "original_answer": "In GPT-2 Medium, the first token's norm inflation disappears, even without the auxiliary loss. The attention sink rate in the LN-free model falls only modestly (about 55% to 45%) in GPT-2 Small, so norm and sink behavior are not proportional.",
+      "reason": "The paper does not name the model size for the sink rate, calls the reduction notable rather than modest, and the 'GPT-2 Small' attribution is not stated in the text."
+    },
+    {
+      "question": "Does removing LayerNorm disable the confidence (entropy) neurons in the final MLP layer of GPT-2 Medium, and does it change model calibration?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "paper_doi": "https://www.alignmentforum.org/posts/4uXCAJNuPKtKBsi28/negative-results-for-saes-on-downstream-tasks",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether sparse autoencoders are a worthwhile interpretability technique, since they lack ground truth, so the authors test whether they beat baselines on a concrete downstream task.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Do probes built on sparse autoencoder latents match dense linear probes at out-of-distribution detection of harmful user intent in Gemma 2 9B IT?",
+      "answer": "No. Dense linear probes were near-perfect, including out of distribution. Sparse autoencoder probes generalised worse out of distribution, though the best finetuned single-latent probe came close in some cases.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma 2 9B IT, layer 20",
+        "harmful intent with held-out jailbreaks as out-of-distribution set",
+        "Gemma Scope SAEs"
+      ],
+      "evidence_anchor": "Section 'Using SAEs for OOD Probing' (Results, Related Work and Discussion); TL;DR",
+      "suggested_open_questions": [
+        "Are sparse autoencoders useful for downstream tasks compared with simple baselines?",
+        "Do sparse autoencoders capture the concepts a model actually uses?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training or finetuning sparse autoencoders on chat data improve their probing performance on a Gemma 2 chat model, and does the training recipe matter?",
+      "answer": "Chat-data retraining or finetuning improved probing but closed only about half the gap to dense probes. Variants like latent resampling or adding probe data gave no statistically significant differences, possibly due to setup noise.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma 2 9B IT",
+        "Gemma Scope SAEs",
+        "harmful-intent probing and autointerp metrics"
+      ],
+      "evidence_anchor": "Section 'Comparing different ways to train Chat SAEs'; probing results figures",
+      "suggested_open_questions": [
+        "How should sparse autoencoders be trained for chat or instruction-tuned models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder latents help find spurious correlations in labelled datasets, compared with relying on linear probes?",
+      "answer": "Inspecting latents with large mean differences between classes revealed spurious formatting cues, such as a question-mark feature, in the Alpaca versus HarmBench data. It is unclear whether this would have been found otherwise; other work suggests similar results from other methods.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Alpaca versus HarmBench harmful-intent data",
+        "Gemma 2 SAEs"
+      ],
+      "evidence_anchor": "Section 'Dataset debugging with SAEs'",
+      "suggested_open_questions": [
+        "For which practical tasks are sparse autoencoders useful, such as dataset debugging and hypothesis generation?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can a quadratic penalty on latent firing frequency remove high-frequency latents from JumpReLU sparse autoencoders without large reconstruction cost?",
+      "answer": "Largely yes: the penalty nearly eliminated latents firing on over 10% of tokens, with slightly worse reconstruction at fixed L0. Frequency-weighted autointerp was neutral to better than standard JumpReLU, though the authors are unsure it is a net improvement.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "JumpReLU SAEs",
+        "131k latents",
+        "Gemma 2 9B IT layer 20",
+        "compared with Gated and TopK SAEs"
+      ],
+      "evidence_anchor": "Section 'Removing High Frequency Latents from JumpReLU SAEs' (Results, Conclusions)",
+      "suggested_open_questions": [
+        "How can sparse autoencoder architectures and training losses be improved to avoid uninterpretable latents?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is a uniform average of per-latent autointerp scores a misleading measure of sparse autoencoder interpretability compared with weighting by latent firing frequency?",
+      "answer": "Argued yes by a constructed pathological SAE with many bigram latents, which scores well uniformly but poorly when frequency-weighted. Comparisons across SAE types showed clearer patterns under frequency weighting than uniform weighting.",
+      "central": false,
+      "answer_type": "theoretical",
+      "scope": [
+        "autointerp evaluation of SAE latents",
+        "Gemma 2 9B IT SAEs"
+      ],
+      "evidence_anchor": "Sections 'Autointerp and high frequency latents' and 'How we evaluated interpretability'",
+      "suggested_open_questions": [
+        "How should the interpretability of sparse autoencoders be evaluated?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse autoencoders of acceptable quality be trained much more cheaply, or can other feature clustering or dictionary learning methods give similar benefits?",
+      "kind": "future_work",
+      "evidence_anchor": "Conclusions and Strategic Updates"
+    },
+    {
+      "question": "Should an ideal sparse autoencoder, whose latents match the model's true concepts, outperform dense linear probes at out-of-distribution generalisation?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 'Is it surprising that SAEs didn't work?'"
+    },
+    {
+      "question": "Are high-frequency latents in sparse autoencoders pathological, or do some represent meaningful directions that have not yet been interpreted?",
+      "kind": "explicit",
+      "evidence_anchor": "Removing High Frequency Latents, Conclusions"
+    },
+    {
+      "question": "Why does the average interpretability of JumpReLU SAEs trained with a frequency penalty increase with L0 beyond a certain point?",
+      "kind": "explicit",
+      "evidence_anchor": "Removing High Frequency Latents, Conclusions"
+    },
+    {
+      "question": "Does penalising latent firing frequency in sparse autoencoders change performance on downstream tasks such as steering or probing?",
+      "kind": "future_work",
+      "evidence_anchor": "Removing High Frequency Latents, Conclusions"
+    },
+    {
+      "question": "Would a larger probing dataset reveal significant differences between ways of finetuning sparse autoencoders on chat data?",
+      "kind": "implementation",
+      "evidence_anchor": "Using SAEs for OOD Probing, Related Work and Discussion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Do probes built on sparse autoencoder latents match dense linear probes at out-of-distribution detection of harmful user intent in Gemma 2 9B IT?",
+      "status": "corrected",
+      "original_answer": "No. Dense linear probes were near-perfect, including out of distribution. Single-latent probes failed to fit, and k-sparse probes fit in distribution but generalised worse. Probes on the SAE reconstruction were also worse out of distribution.",
+      "reason": "The answer omits that the best finetuned single-feature probe came close to the dense probe OOD in some cases, and that the authors avoid confident extrapolation beyond this setting."
+    },
+    {
+      "question": "Does training or finetuning sparse autoencoders on chat data improve their probing performance on a Gemma 2 chat model, and does the training recipe matter?",
+      "status": "corrected",
+      "original_answer": "Retraining on chat data or finetuning existing SAEs improved probing but closed only about half the gap to dense probes. Variants such as resampling latents or adding probe data showed no significant differences.",
+      "reason": "The answer states the no-difference result without the paper's hedge that it may reflect noise in a fairly small, noisy probing setup."
+    },
+    {
+      "question": "Can sparse autoencoder latents help find spurious correlations in labelled datasets, compared with relying on linear probes?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can a quadratic penalty on latent firing frequency remove high-frequency latents from JumpReLU sparse autoencoders without large reconstruction cost?",
+      "status": "corrected",
+      "original_answer": "Yes. The penalty largely eliminated latents firing on over 10% of tokens, with slightly worse reconstruction at fixed L0. Frequency-weighted autointerp scores were neutral to better than standard JumpReLU; this was tested on 131k-latent SAEs at layer 20 of Gemma 2 9B IT.",
+      "reason": "The answer drops the authors' stated uncertainty about whether the penalty is an overall improvement, and their limited downstream evaluation."
+    },
+    {
+      "question": "Is a uniform average of per-latent autointerp scores a misleading measure of sparse autoencoder interpretability compared with weighting by latent firing frequency?",
+      "status": "faithful"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "paper_doi": "https://transformer-circuits.pub/2025/attention-qk/index.html",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Attribution graphs built on transcoders omit attentional computation, leaving unexplained why attention heads attend where they do and which heads mediate each feature-to-feature edge.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can attention scores be decomposed into query-key feature interactions and combined with per-edge attention head contributions to explain attention in attribution graphs of a transformer language model?",
+      "answer": "Yes. Attention scores can be written as sums of query-side by key-side feature interactions, and per-head contributions to graph edges can be computed by checkpointing attention paths with residual-stream features. This is shown in case studies on Claude 3.5 Haiku.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Claude 3.5 Haiku",
+        "vanilla attention",
+        "residual-stream sparse autoencoders or weakly causal crosscoders"
+      ],
+      "evidence_anchor": "Sections: High-level strategy; QK attributions; Computing attention head contributions to an attribution graph; Examples",
+      "suggested_open_questions": [
+        "How can attention computation be incorporated into feature-level circuit analysis of language models?",
+        "How can interpretability methods be made to fully explain model computations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do query-key feature interactions support earlier hypothesized attention mechanisms for induction, antonym and multiple-choice prompts in Claude 3.5 Haiku?",
+      "answer": "On Claude 3.5 Haiku, query-key analysis supports the induction and multiple-choice mechanisms, and steering shifts outputs. It also found antonym mechanisms that earlier work could not confirm; parallel heuristics, like attend-to-names, also appear.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Claude 3.5 Haiku",
+        "single prompts per task",
+        "steering interventions on query-key features"
+      ],
+      "evidence_anchor": "Examples: Induction; Antonyms; Multiple Choice",
+      "suggested_open_questions": [
+        "How do language models implement in-context copying, concept transformation and answer selection?",
+        "Do identified circuits hold up under causal intervention?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What attention mechanism lets Claude 3.5 Haiku judge whether a stated answer to a simple factual or arithmetic yes/no question is correct, without first computing the answer?",
+      "answer": "Distinct concordance and discordance heads use query-key feature matches to flag whether a stated answer fits the posed property. The paper found no clear evidence of computing then comparing. Steering these heads flipped the yes/no response in a few tested prompts.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Claude 3.5 Haiku",
+        "banana-color and 18+5 prompts",
+        "preliminary"
+      ],
+      "evidence_anchor": "Examples: Correctness circuits",
+      "suggested_open_questions": [
+        "How do language models verify statements versus compute answers?",
+        "What mechanisms underlie model checking of correctness?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can the feature-by-feature query-key interaction matrix of an attention head be distilled into a shorter list of interactions between linear combinations of related features?",
+      "kind": "explicit",
+      "evidence_anchor": "Future work"
+    },
+    {
+      "question": "How can the important negative query-key contributions that explain why an attention head did not attend to other positions be identified automatically?",
+      "kind": "explicit",
+      "evidence_anchor": "QK attributions limitation; Future work"
+    },
+    {
+      "question": "How can attention score decompositions and head contribution computations be scaled to long contexts, given quadratic cost in context length?",
+      "kind": "future_work",
+      "evidence_anchor": "Future work"
+    },
+    {
+      "question": "Does an individual attention head perform the same algorithm across prompts, or is it polysemantic, performing different computations in different contexts?",
+      "kind": "explicit",
+      "evidence_anchor": "Future work"
+    },
+    {
+      "question": "When several attention heads jointly mediate one feature interaction, do they attend for the same reason, suggesting superposition across heads, and how can distributed functional attention units be identified?",
+      "kind": "explicit",
+      "evidence_anchor": "Future work"
+    },
+    {
+      "question": "How does positional information shape attention patterns in induction, for example when several titled names appear in context?",
+      "kind": "future_work",
+      "evidence_anchor": "Examples: Induction"
+    },
+    {
+      "question": "Which kinds of properties can concordance and discordance attention heads check, and what input do their output circuits use to produce correctness signals?",
+      "kind": "explicit",
+      "evidence_anchor": "Examples: Correctness circuits"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can attention scores be decomposed into query-key feature interactions and combined with per-edge attention head contributions to explain attention in attribution graphs of a transformer language model?",
+      "status": "faithful"
+    },
+    {
+      "question": "Do query-key feature interactions support earlier hypothesized attention mechanisms for induction, antonym and multiple-choice prompts in Claude 3.5 Haiku?",
+      "status": "corrected",
+      "original_answer": "Largely yes. Key-side tagging features interact with query-side features in each case, and steering those features changes the outputs as predicted. Several heuristics also run in parallel, such as a general attend-to-names mechanism alongside induction.",
+      "reason": "The answer overstates support by omitting that the antonym hypothesis was unconfirmed earlier and that the evidence comes from case studies on one model."
+    },
+    {
+      "question": "What attention mechanism lets Claude 3.5 Haiku judge whether a stated answer to a simple factual or arithmetic yes/no question is correct, without first computing the answer?",
+      "status": "corrected",
+      "original_answer": "Distinct concordance and discordance heads use query-key feature matches to flag whether the stated answer fits the posed property, rather than computing then comparing. Steering these heads flips the yes/no response, in preliminary tests on a few prompts.",
+      "reason": "The paper presents the 'rather than computing then comparing' conclusion as a preliminary inference, not a settled finding, and reports only that it found no clear evidence of computing first."
+    }
+  ]
+}

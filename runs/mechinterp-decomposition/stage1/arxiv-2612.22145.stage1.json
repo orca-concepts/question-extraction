@@ -1,0 +1,109 @@
+{
+  "paper_doi": "arXiv:2612.22145",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Existing concept localization methods attribute concepts to predefined units that are shared under superposition, so they cannot isolate the weight-space computation specific to a concept in vision encoders.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can a concept-specific, sparse set of low-rank weight slices be learned from unpaired images with and without a concept in a frozen vision encoder, so that removing it suppresses the concept while preserving other representations?",
+      "answer": "Yes: a learned component under causal, selective, faithful and sparse objectives recovered known components in toy models and an injected ViT concept, and removing it suppressed spurious backgrounds and unsafe content in CLIP, SigLIP and DINOv2.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "frozen vision encoders",
+        "CLIP, SigLIP, DINOv2, ViT-B/16",
+        "unpaired concept/non-concept images"
+      ],
+      "evidence_anchor": "Sec. 3 (method); Sec. 4 and 5 (validation)",
+      "suggested_open_questions": [
+        "How can concepts be localized in model weights under superposition?",
+        "How can computation specific to a concept be isolated within shared model units?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does a weight-space concept localization method recover ground-truth concept components in toy superposition models and in a ViT with a LoRA-injected concept, among hundreds of candidate matrices?",
+      "answer": "Toy-model slices reached median cosine similarity above 0.96 with ground truth. In the injected ViT, it selected no matrix outside the circuit (precision 1.00) and recovered 78% of it on average across seeds, among more than 500 candidates.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "toy models of superposition and compressed computation",
+        "ViT-B/16 with injected two-letter word concept"
+      ],
+      "evidence_anchor": "Sec. 4.1, 4.2, Fig. 3, Table 1",
+      "suggested_open_questions": [
+        "How can concept localization methods be validated against known ground truth?",
+        "Can interpretability methods recover ground-truth mechanisms under superposition?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which components of a concept-localization objective (sparsity, partial patching, faithfulness, selectivity) are needed to avoid specific localization failures in a ViT with an injected concept?",
+      "answer": "Removing sparsity left about 35 matrices open; removing partial patching dropped recall to 0.25; removing faithfulness dropped precision to 0.52; removing selectivity raised damage to other representations and lowered precision to 0.83.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ViT-B/16 injected concept",
+        "10 seeds"
+      ],
+      "evidence_anchor": "Sec. 4.2 Ablations, Table 1",
+      "suggested_open_questions": [
+        "What properties should a faithful localization of a concept in weights satisfy?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does removing a learned weight-space concept component outperform removing predefined units in mitigating spurious backgrounds (Waterbirds) and unsafe content (ViSU) in CLIP, SigLIP and DINOv2 at matched accuracy cost?",
+      "answer": "Yes, across most tolerances on all three encoders it beat attribution, mask and interpret-then-edit baselines: up to 93% of the blank-background worst-group gain on Waterbirds (34.9 points) and more than doubled unsafe-to-safe R@1. On CLIP, singular-vector baselines were also weaker.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "CLIP ViT-L/14, SigLIP ViT-B/16, DINOv2",
+        "Waterbirds and ViSU",
+        "tolerance up to 5 points of unrelated accuracy drop"
+      ],
+      "evidence_anchor": "Sec. 5, Figs. 4 and 5",
+      "suggested_open_questions": [
+        "Can localizing concepts in weights enable targeted model editing without side effects?",
+        "How can spurious correlations and unsafe content be removed from vision encoders?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [],
+  "verification": [
+    {
+      "question": "Can a concept-specific, sparse set of low-rank weight slices be learned from unpaired images with and without a concept in a frozen vision encoder, so that removing it suppresses the concept while preserving other representations?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does a weight-space concept localization method recover ground-truth concept components in toy superposition models and in a ViT with a LoRA-injected concept, among hundreds of candidate matrices?",
+      "status": "corrected",
+      "original_answer": "In toy models, recovered slices had median cosine similarity above 0.96 with ground truth. In the injected ViT, it selected only injected matrices (precision 1.00, recall 0.78) among more than 500 candidates, with partial alignment to injected updates.",
+      "reason": "The 0.78 recall is an average over 10 seeds, and the paper reports precision and alignment in ways the answer's 'partial alignment' wording does not capture."
+    },
+    {
+      "question": "Which components of a concept-localization objective (sparsity, partial patching, faithfulness, selectivity) are needed to avoid specific localization failures in a ViT with an injected concept?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does removing a learned weight-space concept component outperform removing predefined units in mitigating spurious backgrounds (Waterbirds) and unsafe content (ViSU) in CLIP, SigLIP and DINOv2 at matched accuracy cost?",
+      "status": "corrected",
+      "original_answer": "Yes: it recovered up to 93% of the worst-group gain from background removal on Waterbirds (up to 34.9 points) and more than doubled unsafe-to-safe recall@1, beating attribution, mask and interpret-then-edit baselines. Singular-vector-based baselines were also weaker.",
+      "reason": "The 93% and singular-vector comparison hold for CLIP only, and the outperformance is across most tolerances rather than unconditional."
+    }
+  ]
+}

@@ -6,7 +6,8 @@
       "title": "Insights on Crosscoder Model Diffing",
       "url": "https://transformer-circuits.pub/2025/crosscoder-diffing-update/index.html",
       "published": "2025-02-01",
-      "authors": []
+      "authors": [],
+      "venue": "Transformer Circuits Thread"
     },
     {
       "id": "tc-2025-circuit-tracing-methods",
@@ -15,28 +16,32 @@
       "published": "2025-03-01",
       "authors": [
         "Ameisen et al."
-      ]
+      ],
+      "venue": "Transformer Circuits Thread"
     },
     {
       "id": "tc-2025-sparse-mixtures-linear-transforms",
       "title": "Sparse mixtures of linear transforms",
       "url": "https://transformer-circuits.pub/2025/bulk-update/index.html",
       "published": "2025-07-01",
-      "authors": []
+      "authors": [],
+      "venue": "Transformer Circuits Thread"
     },
     {
       "id": "tc-2025-interference-weights-toy-model",
       "title": "A Toy Model of Interference Weights",
       "url": "https://transformer-circuits.pub/2025/interference-weights/index.html",
       "published": "2025-07-01",
-      "authors": []
+      "authors": [],
+      "venue": "Transformer Circuits Thread"
     },
     {
       "id": "tc-2025-faithfulness-toy-model",
       "title": "A Toy Model of Mechanistic (Un)Faithfulness",
       "url": "https://transformer-circuits.pub/2025/faithfulness-toy-model/index.html",
       "published": "2025-07-01",
-      "authors": []
+      "authors": [],
+      "venue": "Transformer Circuits Thread"
     },
     {
       "id": "tc-2025-attention-qk-tracing",
@@ -45,14 +50,16 @@
       "published": "2025-07-01",
       "authors": [
         "Kamath et al."
-      ]
+      ],
+      "venue": "Transformer Circuits Thread"
     },
     {
       "id": "tc-2026-interference-weights-tiny-lm",
       "title": "Characterizing interference weights in a tiny language model",
       "url": "https://transformer-circuits.pub/2026/interference_effectiveness_helpfulness/index.html",
       "published": "2026-08-01",
-      "authors": []
+      "authors": [],
+      "venue": "Transformer Circuits Thread"
     },
     {
       "id": "af-2025-gdm-negative-results-saes",
@@ -68,7 +75,8 @@
         "Tom Lieberum",
         "Rohin Shah",
         "Neel Nanda"
-      ]
+      ],
+      "venue": "Alignment Forum"
     },
     {
       "id": "tc-2025-progress-on-attention",
@@ -88,7 +96,8 @@
         "Joshua Batson",
         "Kelley Rivoire",
         "Christopher Olah"
-      ]
+      ],
+      "venue": "Transformer Circuits Thread"
     },
     {
       "id": "tc-2026-birth-year-neurons",
@@ -98,7 +107,8 @@
       "authors": [
         "Adam Pearce",
         "Joshua Batson"
-      ]
+      ],
+      "venue": "Transformer Circuits Thread"
     },
     {
       "id": "gf-2026-already-clean",

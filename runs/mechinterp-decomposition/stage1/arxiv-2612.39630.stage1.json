@@ -1,0 +1,141 @@
+{
+  "paper_doi": "arXiv:2612.39630",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "The internal representations of time series foundation models are poorly understood, and probing is limited to hypothesized concepts, so unsupervised feature discovery with sparse autoencoders is needed.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can sparse autoencoders trained without labels on time series foundation model hidden states recover interpretable temporal features, and can these features be characterized automatically by geometry, locality, frequency, position and captions?",
+      "answer": "Self-supervised sparse autoencoders recovered synthetic temporal concepts from Chronos-2 hidden states, below supervised linear probes. The automated atlases spanned nine foundation models, at some cost in reconstruction and, for Chronos-2, forecast accuracy.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "sparse autoencoders",
+        "time series foundation models",
+        "Chronos-2 and 8 other models",
+        "univariate time series"
+      ],
+      "evidence_anchor": "Sec. 3.3, Sec. 4.1, Table 1, Table 3, Sec. 4.4",
+      "suggested_open_questions": [
+        "How can the internal representations of time series foundation models be interpreted without predefined concept labels?",
+        "How can sparse autoencoder features be characterized automatically at scale?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do sparse autoencoder design choices (sparsity level, expansion factor, architecture, training corpus) affect the interpretability and reconstruction quality of features learned on time series foundation models?",
+      "answer": "In Chronos-2, expansion factor had limited effect. Lower sparsity budget k increased mono-geometric and local features but worsened reconstruction. Adding real-world data increased mono- and duo-geometric features, and the temporal sparse autoencoder gave a good trade-off.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Chronos-2",
+        "KernelSynth and GIFT-Eval data",
+        "BatchTopK, Matryoshka and temporal sparse autoencoders"
+      ],
+      "evidence_anchor": "Sec. 4.2, Fig. 3, Table 2, Sec. D.4",
+      "suggested_open_questions": [
+        "How should sparse autoencoders be trained to faithfully and interpretably represent time series foundation models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do feature locality, geometricity and reconstruction fidelity of sparse autoencoder features vary with layer depth and architectural family across time series foundation models?",
+      "answer": "Across representative models, patch-local features became rarer with depth. Mono-/duo-geometric share stayed broadly stable in Transformers and recurrent models but dropped in the MLP-Mixer, and later-layer reconstruction error was higher for non-MLP-Mixer models.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "9 time series foundation models",
+        "encoder-only, decoder-only, recurrent/hybrid, MLP-Mixer",
+        "three seeds"
+      ],
+      "evidence_anchor": "Sec. 4.3, Fig. 1, Fig. 4",
+      "suggested_open_questions": [
+        "How do internal representations differ across time series foundation model architectures and depths?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder feature directions steer a frozen time series foundation model's forecasts, and do they recover known intervention effects better than raw hidden-state or PCA directions?",
+      "answer": "Editing one to five sparse features recovered synthetic intervention effects better than the native model on treated series, and slightly better than raw or PCA directions. In one Christmas Day 2014 electricity case, steering one feature cut normalized error about 41% in Chronos-2.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Chronos-2",
+        "synthetic linear dynamical system",
+        "electricity load Christmas Day forecasts",
+        "frozen model"
+      ],
+      "evidence_anchor": "Sec. 4.5, Fig. 5(b), Fig. 6, Sec. F",
+      "suggested_open_questions": [
+        "Can interpretable features be used to steer time series foundation model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do pretrained time series foundation models and task-specific forecasters learn similar temporal features when given the same inputs?",
+      "kind": "explicit",
+      "evidence_anchor": "Sec. 5 Future Work"
+    },
+    {
+      "question": "Can captions of sparse autoencoder features be connected to validated interventions to enable language-guided control of time series forecasts?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 Future Work"
+    },
+    {
+      "question": "How do feature interactions across layers of time series foundation models contribute to forecasting?",
+      "kind": "future_work",
+      "evidence_anchor": "Sec. 5 Future Work"
+    },
+    {
+      "question": "Do sparse autoencoder features hold for state-space time series foundation models, other input lengths, strides and patch sizes, or modules beyond the residual stream?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5 Future Work"
+    },
+    {
+      "question": "Do sparse autoencoder feature atlases extend to multivariate and multimodal time series representations?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 5 Future Work"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can sparse autoencoders trained without labels on time series foundation model hidden states recover interpretable temporal features, and can these features be characterized automatically by geometry, locality, frequency, position and captions?",
+      "status": "corrected",
+      "original_answer": "Self-supervised sparse autoencoders recovered synthetic temporal concepts from Chronos-2 hidden states, though below supervised linear probes. The automated characterization pipeline produced feature atlases across nine time series foundation models, at some cost in reconstruction and forecast accuracy.",
+      "reason": "The forecast-accuracy cost (Table 3) was measured only for Chronos-2 under sparsification, so the answer should scope it to that model."
+    },
+    {
+      "question": "How do sparse autoencoder design choices (sparsity level, expansion factor, architecture, training corpus) affect the interpretability and reconstruction quality of features learned on time series foundation models?",
+      "status": "corrected",
+      "original_answer": "Expansion factor had limited effect. Lower sparsity budget k increased mono-geometric and local features but worsened reconstruction. Adding real-world data to synthetic data increased mono- and duo-geometric features, and the temporal sparse autoencoder gave a good trade-off.",
+      "reason": "The expansion-factor and sparsity sweeps (Fig. 3) were run on Chronos-2 layers only, which the answer does not state."
+    },
+    {
+      "question": "How do feature locality, geometricity and reconstruction fidelity of sparse autoencoder features vary with layer depth and architectural family across time series foundation models?",
+      "status": "corrected",
+      "original_answer": "Across nine models, the share of patch-local features decreased with depth, while mono-/duo-geometric share stayed broadly stable in Transformers and recurrent models but dropped in the MLP-Mixer. Reconstruction error was higher in later layers for non-MLP-Mixer models.",
+      "reason": "Fig. 4 compares representative models rather than all nine, so 'across nine models' overstates the evidence."
+    },
+    {
+      "question": "Can sparse autoencoder feature directions steer a frozen time series foundation model's forecasts, and do they recover known intervention effects better than raw hidden-state or PCA directions?",
+      "status": "corrected",
+      "original_answer": "Editing one to five sparse features recovered synthetic intervention effects with lower error than the native model seeing treated series, and slightly lower than raw hidden-state or PCA directions. One feature cut Christmas electricity forecast error by about 41% in Chronos-2.",
+      "reason": "The 41% gain is from a single holiday case on Christmas Day 2014 across 366 meters, not a general electricity result, and the answer should say so."
+    }
+  ]
+}

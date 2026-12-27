@@ -1,0 +1,144 @@
+{
+  "paper_doi": "arXiv:2611.23112",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "It is unclear whether the small neuron groups that can sparsify individual forward passes form coherent, reusable computational units across inputs, and whether such units can be discovered without specifying behaviors in advance.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Can unsupervised community detection on gradient-attribution co-occurrence graphs find MLP neuron groups in Llama-3.1-8B that are causally necessary and sufficient for next-token predictions on held-out prompts?",
+      "answer": "Yes. Applied to ten million prompts, the method finds thousands of communities. Many pass necessity, sufficiency and layer-necessity ablation tests on held-out prompts, e.g. six neurons for an + vowel agreement, and cover grammar, fixed phrases, copying and arithmetic.",
+      "central": true,
+      "answer_type": "method",
+      "scope": [
+        "Llama-3.1-8B",
+        "MLP neurons",
+        "final-token next-token prediction",
+        "10M prompts from FineWeb-Edu, Wikipedia and FineMath"
+      ],
+      "evidence_anchor": "Sections 3, 4.1, 4.2; Figure 2; Table 1",
+      "suggested_open_questions": [
+        "What are the reusable units of computation in language models?",
+        "How can model components be decomposed into functionally meaningful units at scale?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "What fraction of held-out prompts in Llama-3.1-8B have at least one layer's MLP contribution explained by a neuron community of at most 128 neurons passing causal necessity and sufficiency tests?",
+      "answer": "About 10.3% of held-out prompts are explained in at least one layer by communities capped at 128 neurons (8.7% for four or more layers, 3.3% for twelve or more); at most 16 neurons still cover about 6.7%. A random baseline reaches about 3%.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "Llama-3.1-8B",
+        "communities pooled over six resolution thresholds",
+        "held-out prompts"
+      ],
+      "evidence_anchor": "Section 5.1; Figure 4",
+      "suggested_open_questions": [
+        "How much of a language model's computation admits sparse neuron-level explanations?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which kinds of behaviors do neuron-sparse communities in Llama-3.1-8B support, and at which layer depths are their neurons located?",
+      "answer": "An LLM-based classification found that common phrases and token suppression make up most communities. Grammar covers few communities but many prompts. Per-token suppression sits in the latest layers, sub-word completion peaks at layer 0 with a secondary peak around layers 15–17, and retrieval and computation peak around layers 17–22. Labels may be inaccurate or overly broad.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-3.1-8B",
+        "communities at one resolution passing tests on at least 10 prompts",
+        "LLM-assigned labels"
+      ],
+      "evidence_anchor": "Section 5.2; Table 2; Figure 5",
+      "suggested_open_questions": [
+        "What kinds of computations are implemented by sparse neuron groups, and where in the model?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "How do member neurons of a discovered neuron community contribute jointly to its behavior, and do they act redundantly?",
+      "answer": "In one six-neuron an + vowel community, ablating any single member barely changes mean KL on 100 sampled prompts, and several small subsets preserve behavior, suggesting redundant voting. In an in-context copying community, removing one member sharply raises KL, so redundancy varies by community.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Llama-3.1-8B",
+        "an + vowel community",
+        "100 prompts",
+        "subset ablations"
+      ],
+      "evidence_anchor": "Section 6; Figure 6; Appendix F",
+      "suggested_open_questions": [
+        "How do groups of neurons implement a computation together, and how redundant are they?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Why does training produce neuron-sparse representations for some behaviors but not others in language models?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Neuron-sparse behaviors"
+    },
+    {
+      "question": "Can neuron community discovery be extended to groups of neurons operating across multiple token positions, such as those reading operands at earlier positions in arithmetic prompts?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Final token position"
+    },
+    {
+      "question": "Does allowing overlapping communities, so a neuron can belong to several groups, improve discovery of neuron groups in language models?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Non-overlapping communities"
+    },
+    {
+      "question": "Do discovered neuron communities form circuits with successive computational steps, or repeatedly reinforce shared directions across layers?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Internal organization of communities"
+    },
+    {
+      "question": "How much of a language model's behavior admits neuron-sparse explanations beyond what is recovered by a given discovery pipeline?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Undiscovered behaviors"
+    },
+    {
+      "question": "Do neuron groups for in-context copying work alongside induction heads?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 4.2"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Can unsupervised community detection on gradient-attribution co-occurrence graphs find MLP neuron groups in Llama-3.1-8B that are causally necessary and sufficient for next-token predictions on held-out prompts?",
+      "status": "faithful"
+    },
+    {
+      "question": "What fraction of held-out prompts in Llama-3.1-8B have at least one layer's MLP contribution explained by a neuron community of at most 128 neurons passing causal necessity and sufficiency tests?",
+      "status": "corrected",
+      "original_answer": "About 10.3% of held-out prompts are explained in at least one layer, 8.7% across at least four layers and 3.3% across at least twelve; communities of at most 16 neurons still cover about 6.7%. A random baseline reaches about 3%.",
+      "reason": "The answer omits that the headline coverage figures apply to communities capped at 128 neurons, pooled across resolution thresholds."
+    },
+    {
+      "question": "Which kinds of behaviors do neuron-sparse communities in Llama-3.1-8B support, and at which layer depths are their neurons located?",
+      "status": "corrected",
+      "original_answer": "An LLM-based classification found that common phrases and token suppression make up most communities. Grammar covers few communities but many prompts. Token-level effects concentrate in late layers, sub-word completion in early layers, and computation around middle layers. Labels are only illustrative.",
+      "reason": "The answer misstates the depth pattern by calling computation 'middle layers' and dropping sub-word completion's secondary peak, and it omits the paper's caveat that labels may be inaccurate."
+    },
+    {
+      "question": "How do member neurons of a discovered neuron community contribute jointly to its behavior, and do they act redundantly?",
+      "status": "corrected",
+      "original_answer": "In one six-neuron an + vowel community, ablating any single member barely changes predictions and several small subsets preserve behavior, suggesting redundant voting. In an in-context copying community, one member is critical, so redundancy varies by community.",
+      "reason": "The single-neuron and subset results come from 100 sampled prompts, a condition the answer drops, and the in-context claim should say that removing one member sharply raises KL."
+    }
+  ]
+}

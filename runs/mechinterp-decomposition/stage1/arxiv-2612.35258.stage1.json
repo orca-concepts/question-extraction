@@ -1,0 +1,140 @@
+{
+  "paper_doi": "arXiv:2612.35258",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Sparse autoencoders reconstruct activations without regard to how the downstream model uses them, so they can learn interpretable features with little relevance to the model's output or task.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does removing downstream-irrelevant directions from the reconstruction target improve the sparsity versus output-fidelity trade-off of top-k sparse autoencoders on ImageNet vision models?",
+      "answer": "Projecting onto a low-dimensional downstream-sensitive subspace shifts the sparsity–accuracy Pareto front toward higher fidelity across ResNet-50 layers and DINOv2 ViT-L/14, most strongly at high sparsity. Feature coherence is generally comparable or higher.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "top-k SAEs",
+        "ResNet-50",
+        "DINOv2 ViT-L/14",
+        "1024-feature dictionaries",
+        "ImageNet"
+      ],
+      "evidence_anchor": "Sec. 4.2, Fig. 5; Sec. 4.1, Fig. 2 left and Table 1",
+      "suggested_open_questions": [
+        "How can SAEs be made to capture the information that matters for downstream model behavior?",
+        "How can the sparsity–reconstruction trade-off of SAEs be improved?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does weighting samples by the fraction of activation norm retained after subspace cleaning make sparse autoencoders learn more task-relevant concepts in a dog-breed classifier?",
+      "answer": "In a 50-breed ResNet-50 dog classifier probed with dog, unrelated and logo images, cleaning raised the share of dog-related features, and reweighting with a higher emphasis exponent raised it further. Retained-norm fraction was generally larger for dog images.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "ResNet-50",
+        "50 dog breeds",
+        "top-k SAEs",
+        "probing set with unrelated images and logos"
+      ],
+      "evidence_anchor": "Sec. 4.1, Figs. 2 right, 3, 4",
+      "suggested_open_questions": [
+        "How can SAEs be steered to learn concepts relevant to a specific task?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does end-to-end training of sparse autoencoders on downstream output reconstruction give less faithful reconstructions of the inspected layer than cleaning-based training in a dog classifier?",
+      "answer": "End-to-end SAEs fit training outputs but had near-zero or negative layer reconstruction R2 and lower validation accuracy than the cleaning-based SAE, suggesting overfitting and poor layer faithfulness. This confirms a limitation noted by Braun et al.",
+      "central": false,
+      "answer_type": "replication",
+      "replicates": "Braun et al., end-to-end sparse autoencoders (limitation of layer faithfulness)",
+      "scope": [
+        "ResNet-50 dog classifier",
+        "top-k SAEs"
+      ],
+      "evidence_anchor": "Sec. 4.1, Table 1",
+      "suggested_open_questions": [
+        "How can SAEs be made to capture the information that matters for downstream model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can downstream-relevance-focused sparse autoencoders discover the single class-discriminating part in FunnyBirds, with a compact dictionary and extreme sparsity?",
+      "answer": "Focused SAEs found a feature for the discriminating part in 103 of 120 class-pair SAEs, versus 0 of 120 for standard SAEs, even at extreme sparsity and small dictionaries. Sensitivity was computed from the two class logits' difference.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "FunnyBirds",
+        "DINOv2 backbone with linear classifier",
+        "class pairs differing in one part"
+      ],
+      "evidence_anchor": "Sec. 4.3, Fig. 6",
+      "suggested_open_questions": [
+        "How can interpretability tools discover the concepts that drive model decisions?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does training sparse autoencoders on cleaned, reweighted visual representations improve targeted concept removal in LLaVA-OneVision image captioning?",
+      "answer": "Deleting 128 features gave 84.3% target deletion and 66.3% non-target retention for the focused SAE, versus 83.1% and 61.5% for the standard SAE. This is a single configuration on a COCO subset, scored by an LLM judge.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLaVA-OneVision",
+        "top-k SAE with K=8",
+        "COCO multi-object images",
+        "image captioning"
+      ],
+      "evidence_anchor": "Sec. 4.4, Fig. 7",
+      "suggested_open_questions": [
+        "Can SAE features be used to reliably steer model behavior?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do the gains from removing downstream-irrelevant directions in sparse autoencoder reconstruction persist with larger dictionaries and for large language or vision-language models?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Sec. 4.2 experimental setup"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does removing downstream-irrelevant directions from the reconstruction target improve the sparsity versus output-fidelity trade-off of top-k sparse autoencoders on ImageNet vision models?",
+      "status": "corrected",
+      "original_answer": "Projecting onto a low-dimensional downstream-sensitive subspace shifts the sparsity–accuracy Pareto front upward across ResNet-50 layers and DINOv2 ViT-L/14, most strongly at high sparsity with small dictionaries. Feature coherence stays comparable or improves.",
+      "reason": "The paper says feature coherence is generally comparable or higher, sometimes improved, not that it always improves, and the 'small dictionaries' detail is dropped."
+    },
+    {
+      "question": "Does weighting samples by the fraction of activation norm retained after subspace cleaning make sparse autoencoders learn more task-relevant concepts in a dog-breed classifier?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does end-to-end training of sparse autoencoders on downstream output reconstruction give less faithful reconstructions of the inspected layer than cleaning-based training in a dog classifier?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can downstream-relevance-focused sparse autoencoders discover the single class-discriminating part in FunnyBirds, with a compact dictionary and extreme sparsity?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does training sparse autoencoders on cleaned, reweighted visual representations improve targeted concept removal in LLaVA-OneVision image captioning?",
+      "status": "corrected",
+      "original_answer": "Deleting 128 features gave 84.3% target deletion and 66.3% non-target retention for the focused SAE, versus 83.1% and 61.5% for the standard SAE. The gain is modest, evaluated on COCO subsets with an LLM judge.",
+      "reason": "The paper does not describe the gain as modest, and it presents the result as suggestive from one sweep setting rather than as a characterised effect size."
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "paper_doi": "arXiv:2612.18644",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+  },
+  "goal_link": "explicit",
+  "stated_motivation": {
+    "statement": "Deployers in regulated settings must validate SAE-based reason-codes without access to vendor code, data or feature dictionaries, so they need source-free measures of whether an explanation is trustworthy.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does clean per-input SAE reconstruction guarantee that a surfaced top-k latent set carries the concept behind a decision, or are reconstruction and surfaced-set faithfulness non-redundant checks?",
+      "answer": "They are non-redundant: reconstruction is computed on the full code and never inspects the surfaced subset. In one case (a Dodd–Frank concept on Gemma-Scope), reconstruction matched the in-distribution reference while the four-latent surface decoded no better than random latents. This is an existence result on a single concept.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "Gemma-Scope gemma-2-2b layer 13",
+        "Dodd–Frank concept",
+        "existence result"
+      ],
+      "evidence_anchor": "Section 6; Section 5 (dodd result); Table 2",
+      "suggested_open_questions": [
+        "How can the faithfulness of SAE-based explanations be evaluated without ground-truth feature dictionaries?",
+        "How can SAE explanations be validated in deployment?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the drop in concept decodability from the full SAE code to the surfaced top-k latents, measured on matched pairs, reveal concepts that a surfaced reason-code fails to carry?",
+      "answer": "Of five concepts that cleared a capacity floor, the gap fired for one (Dodd–Frank, on Gemma-Scope) and was null for the three tested on the deployed agent. The fifth (MiFID) cleared its floor by only 0.003, so its null is uninformative. The gap does not separate conceptual from lexical information.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "Gemma-Scope gemma-2-2b",
+        "financial tool-selection agent on gemma-4-E4B-it layer 17",
+        "five regulatory and financial concepts"
+      ],
+      "evidence_anchor": "Section 5; Table 2; Figure 2",
+      "suggested_open_questions": [
+        "How can the faithfulness of SAE-based explanations be evaluated without ground-truth feature dictionaries?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Is the recovery-gap an artifact of the small surface size k, or does it reflect a concept being spread across many weak latents?",
+      "answer": "A pre-registered sweep over k found four-latent surfaces decode risk and horizon above their floors, while the Dodd–Frank concept sits at its floor through k=8, consistent with over-splitting. Small k and over-splitting remain confounded in the design.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "Gemma-Scope and deployed agent concepts",
+        "sweep over k for risk, horizon and Dodd–Frank"
+      ],
+      "evidence_anchor": "Section 5 (Surface size tracks the gap); Figure 2",
+      "suggested_open_questions": [
+        "How does feature splitting affect the completeness of SAE explanations?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can label-free per-input SAE reconstruction metrics flag out-of-scope inputs, such as 10-K filings sent to a financial advisory agent, after controlling for length?",
+      "answer": "On Agent A, a detector over relative error, active-latent count and cosine separated advisory queries from 10-K passages (AUROC 0.72; 0.70 after length matching). The signal concentrates in dense numeric passages and is weak on typical filing prose.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "financial tool-selection agent on gemma-4-E4B-it layer 17",
+        "258 10-K passages vs advisory requests",
+        "Gemma-Scope perturbation"
+      ],
+      "evidence_anchor": "Section 4.1; Section 4.2",
+      "suggested_open_questions": [
+        "How can out-of-distribution inputs be detected for SAEs in deployment?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Do reconstruction metrics detect defective shipped SAE checkpoints in a public suite?",
+      "answer": "Two of five shipped checkpoints (the endpoint layers) were badly miscalibrated, with an order of magnitude more active latents and inflated reconstruction norm. A fresh download reproduced the defect. Broken checkpoints fire uniformly, whereas a genuine input signal is selective.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "published SAE suite for gemma-4-E4B-it",
+        "five layers"
+      ],
+      "evidence_anchor": "Section 4.2 (The check fires on shipped artifacts)",
+      "suggested_open_questions": [
+        "How can the quality of shipped SAEs be audited without the vendor's training data?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does the SAE reconstruction residual retain a recoverable trace of a planted concept in a deployed agent?",
+      "answer": "A cross-validated probe read the planted concept from the residual more confidently than from the reconstruction, with a small positive difference and a confidence interval excluding zero. The authors label this preliminary.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "financial tool-selection agent layer 17",
+        "N=250",
+        "preliminary"
+      ],
+      "evidence_anchor": "Section 4.2 (What the residual holds)",
+      "suggested_open_questions": [
+        "What information do SAEs fail to capture in their reconstruction error?"
+      ],
+      "confidence": "low",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Does grouping cross-validation folds by topic rather than by matched pair change concept-decodability results in probing of SAE features?",
+      "answer": "Template-grouped cross-validation dissolved the risk concept's apparent gap, shrank the MiFID full code to barely above its floor, and narrowed the Dodd–Frank gap without removing it. Pair-grouped results leaked near-duplicate phrasings.",
+      "central": false,
+      "answer_type": "method",
+      "scope": [
+        "matched-pair linear probes",
+        "Gemma-Scope and deployed agent concepts"
+      ],
+      "evidence_anchor": "Section 3.4 (Leakage control); Section 7 (Template-grouped cross-validation)",
+      "suggested_open_questions": [
+        "How can probing evaluations of SAE features avoid leakage?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Do incomplete SAE reason-codes or reconstruction failures change the decisions an agent makes or their costs?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Limitations (1)"
+    },
+    {
+      "question": "Does a surfaced SAE latent set that is causally sufficient to steer a decision also contain a readable trace of the driving concept?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 7, Limitations (5)"
+    },
+    {
+      "question": "Do source-free SAE faithfulness checks yield consistent results across different models when applied to a single result on both?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 7, Limitations (6)"
+    },
+    {
+      "question": "Can small surface size be separated from concept over-splitting when evaluating SAE surfaced-set faithfulness?",
+      "kind": "explicit",
+      "evidence_anchor": "Section 7, Limitations (2)"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does clean per-input SAE reconstruction guarantee that a surfaced top-k latent set carries the concept behind a decision, or are reconstruction and surfaced-set faithfulness non-redundant checks?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the drop in concept decodability from the full SAE code to the surfaced top-k latents, measured on matched pairs, reveal concepts that a surfaced reason-code fails to carry?",
+      "status": "faithful"
+    },
+    {
+      "question": "Is the recovery-gap an artifact of the small surface size k, or does it reflect a concept being spread across many weak latents?",
+      "status": "faithful"
+    },
+    {
+      "question": "Can label-free per-input SAE reconstruction metrics flag out-of-scope inputs, such as 10-K filings sent to a financial advisory agent, after controlling for length?",
+      "status": "corrected",
+      "original_answer": "A detector over relative error, active-latent count and cosine reached AUROC 0.72, and 0.70 after token-length matching. The signal concentrates in dense numeric passages, and length mainly confounded the sparsity channel, not reconstruction error. Off-manifold perturbation raised reconstruction error far more than norm scaling.",
+      "reason": "The answer omits that the detector separates Agent A's register classes, drops the paper's hedge that the signal is weak on typical filing prose, and mixes in the Gemma-Scope perturbation result that does not answer the question."
+    },
+    {
+      "question": "Do reconstruction metrics detect defective shipped SAE checkpoints in a public suite?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does the SAE reconstruction residual retain a recoverable trace of a planted concept in a deployed agent?",
+      "status": "faithful"
+    },
+    {
+      "question": "Does grouping cross-validation folds by topic rather than by matched pair change concept-decodability results in probing of SAE features?",
+      "status": "faithful"
+    }
+  ]
+}
