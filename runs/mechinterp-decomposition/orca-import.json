@@ -3,11 +3,11 @@
   "source": {
     "key": "question-extraction:mechinterp-decomposition",
     "name": "question-extraction",
-    "version": "0.14",
+    "version": "0.15",
     "generated_on": "2026-12-27",
-    "export_id": "0ae453a2-faff-4c44-a91c-76ac4954269b",
-    "previous_export_id": null,
-    "update_number": 1
+    "export_id": "855d8650-c10b-4e9e-8121-aca35e12dced",
+    "previous_export_id": "0ae453a2-faff-4c44-a91c-76ac4954269b",
+    "update_number": 2
   },
   "tag_groups": [
     {
@@ -467,7 +467,7 @@
     {
       "id": "o22",
       "text": "Can absorption patterns be used to recover hierarchies between features in an LLM?",
-      "parent": "o9",
+      "parent": "o1124",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2409.14507"
@@ -545,19 +545,19 @@
     {
       "id": "c13",
       "text": "Does adding a causal regularization term based on interpolating between latents of nearby tokens make sparse autoencoder latents causally affect output in transformers trained on a simple English grammar?",
-      "parent": "o8",
+      "parent": "o1108",
       "tags": {}
     },
     {
       "id": "c14",
       "text": "Does finetuning a general-purpose sparse autoencoder on retrieved subdomain data capture more rare, subdomain-specific concepts than a sparse autoencoder finetuned on general data, in a language model?",
-      "parent": "o561",
+      "parent": "o1085",
       "tags": {}
     },
     {
       "id": "c15",
       "text": "Does replacing a general sparse autoencoder with a subdomain-specialized one improve removal of spurious gender information from a Bias in Bios profession classifier using feature circuit editing?",
-      "parent": "o12",
+      "parent": "o561",
       "tags": {}
     },
     {
@@ -569,19 +569,19 @@
     {
       "id": "c17",
       "text": "Does adding loss gradients to the TopK selection step of sparse autoencoders reduce the cross-entropy loss added by reconstructed activations at a given sparsity and dictionary size in GPT-2?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
       "id": "c18",
       "text": "Do latents from gradient-aware sparse autoencoders steer GPT-2 outputs toward their associated tokens more strongly and specifically than latents from TopK sparse autoencoders?",
-      "parent": "o8",
+      "parent": "o1108",
       "tags": {}
     },
     {
       "id": "c19",
       "text": "Is the change in cross-entropy loss from perturbing GPT-2 activations better predicted by a gradient-based first-order estimate than by perturbation norm, and are feature directions especially gradient-sensitive?",
-      "parent": "o8",
+      "parent": "o1108",
       "tags": {}
     },
     {
@@ -827,7 +827,7 @@
     {
       "id": "o36",
       "text": "How can metrics be developed that quantify the computational significance of the features sparse autoencoders discover?",
-      "parent": "o27",
+      "parent": "o1098",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2501.17727"
@@ -836,25 +836,25 @@
     {
       "id": "c45",
       "text": "Are the latents of transcoders trained on MLP layers more interpretable, at comparable sparsity and dictionary size, than those of sparse autoencoders trained on MLP outputs, as scored by automated interpretability?",
-      "parent": "o8",
+      "parent": "o1109",
       "tags": {}
     },
     {
       "id": "c46",
       "text": "Does adding an affine skip connection to a TopK transcoder lower reconstruction loss without reducing latent interpretability, when trained on MLP layers of language models?",
-      "parent": "o5",
+      "parent": "o1103",
       "tags": {}
     },
     {
       "id": "c47",
       "text": "Do skip transcoders match sparse autoencoders on SAEBench sparse probing and feature absorption for language model MLP layers?",
-      "parent": "o8",
+      "parent": "o1109",
       "tags": {}
     },
     {
       "id": "o37",
       "text": "What role does the skip connection play in a transcoder, compared with a learned or analytically derived affine approximation of the MLP component?",
-      "parent": "o5",
+      "parent": "o1103",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2501.18823"
@@ -980,7 +980,7 @@
     {
       "id": "c60",
       "text": "Are feature descriptions harder to align with SAE features than with MLP neurons, and does description alignment vary with SAE width or layer, in Gemma-2-2b and Gemma Scope?",
-      "parent": "o574",
+      "parent": "o1080",
       "tags": {}
     },
     {
@@ -1064,7 +1064,7 @@
     {
       "id": "c70",
       "text": "Which concepts are unique to individual vision models such as DinoV2 and SigLIP, as found by low firing entropy in a shared concept space?",
-      "parent": "o498",
+      "parent": "o1076",
       "tags": {}
     },
     {
@@ -1139,13 +1139,13 @@
     {
       "id": "c77",
       "text": "Can sparse autoencoder features from a frozen pre-trained vision transformer be edited to causally change predictions in classification and semantic segmentation, without retraining the backbone or task head?",
-      "parent": "o478",
+      "parent": "o1084",
       "tags": {}
     },
     {
       "id": "c78",
       "text": "Do sparse autoencoders trained on CLIP and DINOv2 activations reveal differences in the semantic abstractions each model learns, such as country-specific or style-invariant concepts?",
-      "parent": "o498",
+      "parent": "o1076",
       "tags": {}
     },
     {
@@ -1169,7 +1169,7 @@
     {
       "id": "c82",
       "text": "Do sparse autoencoders trained on embedding shifts recover ground-truth concepts more faithfully than standard sparse autoencoder variants on language datasets with known concept labels?",
-      "parent": "o33",
+      "parent": "o464",
       "tags": {}
     },
     {
@@ -1238,7 +1238,7 @@
     {
       "id": "c90",
       "text": "Do SAE-derived features have a stronger influence on factual knowledge expression, and higher interpretability and monosemanticity, than MLP neurons in Gemma-2 language models?",
-      "parent": "o574",
+      "parent": "o1082",
       "tags": {}
     },
     {
@@ -1307,13 +1307,13 @@
     {
       "id": "c100",
       "text": "Can steering LLM hidden representations with sparse autoencoder features selected by their explanations defend Mistral-7B-Instruct against jailbreak attacks without harming helpfulness?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
       "id": "c101",
       "text": "Does the quality of feature explanations affect jailbreak defense when steering with sparse autoencoder features chosen from those explanations?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
@@ -1328,7 +1328,7 @@
     {
       "id": "c102",
       "text": "Can data filtering based on cross-modal sparse autoencoder features improve multimodal LLM preference alignment (DPO) with less data than training on the full dataset, without extra models?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
@@ -1340,19 +1340,19 @@
     {
       "id": "c104",
       "text": "Does the average cross-modal feature similarity of a multimodal LLM's sparse autoencoder features correlate with the model's multimodal benchmark performance after alignment training?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
       "id": "c105",
       "text": "Can sparse autoencoder feature activation counts and cross-modal scores identify the key image patches for classification in a multimodal LLM on ImageNet?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
       "id": "c106",
       "text": "How does a sparse-autoencoder-based multimodal data filter compare with an instruction-following-difficulty filter adapted to multimodal LLMs?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
@@ -1397,19 +1397,19 @@
     {
       "id": "c112",
       "text": "Can the Jacobian between sparse input and output autoencoder latents of a transformer MLP be computed efficiently enough to train at LLM scale?",
-      "parent": "o11",
+      "parent": "o1043",
       "tags": {}
     },
     {
       "id": "c113",
       "text": "Is Jacobian sparsity between input and output SAE latents of an MLP greater in pre-trained transformers than in randomly re-initialized ones?",
-      "parent": "o11",
+      "parent": "o1043",
       "tags": {}
     },
     {
       "id": "c114",
       "text": "Is the MLP, rewritten in the sparse SAE basis, approximately linear, so that Jacobian elements indicate computational dependence between input and output latents?",
-      "parent": "o11",
+      "parent": "o1043",
       "tags": {}
     },
     {
@@ -1490,7 +1490,7 @@
     {
       "id": "c120",
       "text": "Does a sparse autoencoder trained with multiple nested TopK granularities achieve a better sparsity–reconstruction trade-off than ReLU, TopK and BatchTopK sparse autoencoders on CLIP embeddings?",
-      "parent": "o5",
+      "parent": "o1102",
       "tags": {}
     },
     {
@@ -1514,7 +1514,7 @@
     {
       "id": "c124",
       "text": "Can sparse autoencoder concepts be used to steer CLIP similarity search and to reveal concept biases in a downstream gender classifier trained on CLIP embeddings from CelebA?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
@@ -1559,13 +1559,13 @@
     {
       "id": "c130",
       "text": "Can sparse autoencoder architectures be formulated as a bilevel optimization whose encoder projection set implies assumptions about how concepts are organized in representations?",
-      "parent": "o7",
+      "parent": "o1120",
       "tags": {}
     },
     {
       "id": "c131",
       "text": "Can a sparse autoencoder with a distance-based encoder and sparsemax projection recover nonlinearly separable and heterogeneous-dimension concepts better than ReLU, JumpReLU and TopK SAEs?",
-      "parent": "o7",
+      "parent": "o1121",
       "tags": {}
     },
     {
@@ -1682,7 +1682,7 @@
     {
       "id": "c143",
       "text": "Does a sparse autoencoder with a learned router over multiple residual-stream layers yield more interpretable features than single-layer SAEs and crosscoders on Llama-3.2-1B-Instruct?",
-      "parent": "o657",
+      "parent": "o1087",
       "tags": {}
     },
     {
@@ -1694,7 +1694,7 @@
     {
       "id": "c145",
       "text": "How does a learned router distribute weight across layers when selecting residual-stream activations for a shared sparse autoencoder in Llama-3.2-1B-Instruct?",
-      "parent": "o657",
+      "parent": "o1087",
       "tags": {}
     },
     {
@@ -1712,7 +1712,7 @@
     {
       "id": "c148",
       "text": "Do Matryoshka sparse autoencoders match TopK and L1 autoencoders in reconstruction quality (cross-entropy loss) when trained on ESM2-3B layer 18 across sparsity levels?",
-      "parent": "o5",
+      "parent": "o1102",
       "tags": {}
     },
     {
@@ -1739,7 +1739,7 @@
     {
       "id": "o66",
       "text": "How does hierarchical feature learning in Matryoshka sparse autoencoders emerge theoretically, drawing on ordered autoencoding and information bottleneck methods?",
-      "parent": "o9",
+      "parent": "o1124",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2503.08764"
@@ -1766,7 +1766,7 @@
     {
       "id": "c154",
       "text": "Does adding low-rank regularization to sparsity penalties improve sparse autoencoder feature recovery of binary concepts in Pythia models?",
-      "parent": "o5",
+      "parent": "o1101",
       "tags": {}
     },
     {
@@ -1844,7 +1844,7 @@
     {
       "id": "c164",
       "text": "Does zero-ablation or mean-ablation yield circuits that recover task performance better than random circuits of the same size in text-to-SQL models?",
-      "parent": "o10",
+      "parent": "o635",
       "tags": {}
     },
     {
@@ -1911,13 +1911,13 @@
     {
       "id": "c173",
       "text": "Does nested-dictionary SAE training cost reconstruction fidelity or automated interpretability compared with standard SAEs on Gemma-2-2B?",
-      "parent": "o5",
+      "parent": "o1102",
       "tags": {}
     },
     {
       "id": "c174",
       "text": "As SAE dictionary size increases from 4k to 65k latents, do Matryoshka SAEs maintain downstream performance where other architectures degrade?",
-      "parent": "o8",
+      "parent": "o615",
       "tags": {}
     },
     {
@@ -1950,7 +1950,7 @@
     {
       "id": "o71",
       "text": "Is there a right scale of analysis for SAE features, given that groups of co-occurring, geometrically related features can be interpretable on their own?",
-      "parent": "o9",
+      "parent": "o1123",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2410.19750"
@@ -1959,7 +1959,7 @@
     {
       "id": "c178",
       "text": "Can an activation function that matches the feature-activation norm to the input embedding norm train sparse autoencoders without a fixed k and match or beat top-k and batch top-k reconstruction on GPT-2?",
-      "parent": "o5",
+      "parent": "o1132",
       "tags": {}
     },
     {
@@ -2019,7 +2019,7 @@
     {
       "id": "o74",
       "text": "Can decomposing gradients of divergence between curated contrastive sample pairs, or between different models' outputs, isolate specific circuits of interest?",
-      "parent": "o11",
+      "parent": "o1119",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2504.00194"
@@ -2040,7 +2040,7 @@
     {
       "id": "c187",
       "text": "Can intervening on a single sparse autoencoder neuron in a CLIP vision encoder steer the outputs of a multimodal LLM such as LLaVA to insert or suppress a concept?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
@@ -2055,7 +2055,7 @@
     {
       "id": "o76",
       "text": "Why do highly monosemantic sparse autoencoder neurons sometimes produce imprecise steering effects in multimodal LLMs, such as a golden retriever neuron triggering any dog-related output?",
-      "parent": "o33",
+      "parent": "o463",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2504.02821"
@@ -2076,19 +2076,19 @@
     {
       "id": "c190",
       "text": "Does the decoder relative-norm difference identify causally important and interpretable chat-specific latents in BatchTopK versus L1 crosscoders for Gemma 2 2B?",
-      "parent": "o498",
+      "parent": "o1077",
       "tags": {}
     },
     {
       "id": "c191",
       "text": "What concepts do chat-specific latents from a BatchTopK crosscoder on Gemma 2 2B base and chat models represent, and do chat template tokens carry much of the chat behavior?",
-      "parent": "o498",
+      "parent": "o1078",
       "tags": {}
     },
     {
       "id": "c192",
       "text": "How much of the behavioral difference between Gemma 2 2B base and chat models is captured by crosscoder latents rather than reconstruction error, and does it differ between early and later response tokens?",
-      "parent": "o512",
+      "parent": "o1088",
       "tags": {}
     },
     {
@@ -2118,19 +2118,19 @@
     {
       "id": "c194",
       "text": "Can a trained multilayer bilinear tensor-network classifier be diagonalised and truncated with a bounded error to reveal low-rank structure and enable compression, compared with plain SVD?",
-      "parent": "o11",
+      "parent": "o1118",
       "tags": {}
     },
     {
       "id": "c195",
       "text": "Do weights of a diagonalised multilayer bilinear network on SVHN contain human-interpretable features, such as edge detectors and prototypical digits, usable to explain predictions?",
-      "parent": "o11",
+      "parent": "o1118",
       "tags": {}
     },
     {
       "id": "o79",
       "text": "Can the dataset be included in the weight decomposition to capture input statistics or integrate metadata?",
-      "parent": "o11",
+      "parent": "o1119",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2504.02667"
@@ -2220,7 +2220,7 @@
     {
       "id": "c205",
       "text": "How do the sparsity levels (L0) of sparse autoencoders trained on CLIP ViT-B/32 differ between spatial and CLS tokens, across layers, and relative to a language model's autoencoders?",
-      "parent": "o23",
+      "parent": "o1111",
       "tags": {}
     },
     {
@@ -2346,7 +2346,7 @@
     {
       "id": "c222",
       "text": "Can a single open-source toolkit support circuit analysis and sparse autoencoder, transcoder and crosscoder training and evaluation across many vision and video transformers?",
-      "parent": "o23",
+      "parent": "o1111",
       "tags": {}
     },
     {
@@ -2358,7 +2358,7 @@
     {
       "id": "o86",
       "text": "How does patch size relate to sparse autoencoder L0 in vision transformers?",
-      "parent": "o23",
+      "parent": "o1111",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2504.19475"
@@ -2403,13 +2403,13 @@
     {
       "id": "c227",
       "text": "Can a sparse replacement of Transformer attention layers with many sparsely active, one-dimensional-output heads recover interpretable attention units, including known mechanisms such as induction and successor heads, in Pythia-160M and Llama-3.1-8B?",
-      "parent": "o506",
+      "parent": "o1134",
       "tags": {}
     },
     {
       "id": "c228",
       "text": "Are sparse attention heads as interpretable as sparse autoencoder features trained on attention outputs, as judged by automated interpretability scoring in Pythia-160M?",
-      "parent": "o506",
+      "parent": "o1134",
       "tags": {}
     },
     {
@@ -2487,19 +2487,19 @@
     {
       "id": "c235",
       "text": "In early MLP layers of GPT2-XL, do tokens that activate a neuron more strongly lie closer to the categorical sub-dimensions that the neuron extracts from the preceding layer's neurons?",
-      "parent": "o573",
+      "parent": "o1127",
       "tags": {}
     },
     {
       "id": "c236",
       "text": "How are the categorical sub-dimensions extracted by a single GPT2-XL layer-1 neuron organized relative to each other: orthogonal or partly aligned, and how does this relate to polysemy?",
-      "parent": "o573",
+      "parent": "o1127",
       "tags": {}
     },
     {
       "id": "c237",
       "text": "Can sparse autoencoders with a TopK activation, a decoder-transposed encoder initialization and an auxiliary dead-latent loss be trained at large scale with few dead latents and a better reconstruction-sparsity frontier?",
-      "parent": "o5",
+      "parent": "o1101",
       "tags": {}
     },
     {
@@ -2523,7 +2523,7 @@
     {
       "id": "c241",
       "text": "Does the TopK activation avoid the activation shrinkage that an L1 penalty causes in sparse autoencoders?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
@@ -2610,7 +2610,7 @@
     {
       "id": "c251",
       "text": "Do sparse autoencoder latents that are most frequently active for a class causally carry class-discriminative information for CLIP zero-shot classification on ImageNet-1K?",
-      "parent": "o478",
+      "parent": "o1084",
       "tags": {}
     },
     {
@@ -2904,7 +2904,7 @@
     {
       "id": "o104",
       "text": "Can sparse dictionary learning applied to the bilinear tensor relax the orthogonality constraint of eigenvectors and yield more interpretable features from model weights for high-rank spectra?",
-      "parent": "o11",
+      "parent": "o1118",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2410.08417"
@@ -2982,7 +2982,7 @@
     {
       "id": "c296",
       "text": "Does a neuron's Wasserstein distance from a Gaussian identify highly entangled neurons that are disproportionately sensitive to unstructured weight sparsification in LLMs?",
-      "parent": "o573",
+      "parent": "o1128",
       "tags": {}
     },
     {
@@ -3015,7 +3015,7 @@
     {
       "id": "o109",
       "text": "What happens during the early training period (within the first 10-20 billion tokens) in which highly non-Gaussian neurons emerge?",
-      "parent": "o2",
+      "parent": "o577",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2405.15756"
@@ -3108,7 +3108,7 @@
     {
       "id": "c310",
       "text": "Are neurons that encode more SAE features more vulnerable to masking or amplification in Pythia-70M and GPT-2-Small, as measured by output shift?",
-      "parent": "o573",
+      "parent": "o1128",
       "tags": {}
     },
     {
@@ -3153,7 +3153,7 @@
     {
       "id": "c316",
       "text": "Does training sparse autoencoders by alternating SGD encoder updates with closed-form least-squares decoder updates beat standard SGD in low-data settings, on MNIST and Gemma-2-2B activations?",
-      "parent": "o5",
+      "parent": "o1101",
       "tags": {}
     },
     {
@@ -3231,7 +3231,7 @@
     {
       "id": "c327",
       "text": "Does ensembling sparse autoencoders of the same architecture, by naive bagging or boosting, improve reconstruction, connectivity and stability over a single larger sparse autoencoder with the same total feature count?",
-      "parent": "o5",
+      "parent": "o1102",
       "tags": {}
     },
     {
@@ -3249,13 +3249,13 @@
     {
       "id": "c330",
       "text": "Is ensembling the reconstructions of sparse autoencoders equivalent to concatenating their features, and do bagging and boosting reduce reconstruction error in theory?",
-      "parent": "o5",
+      "parent": "o1102",
       "tags": {}
     },
     {
       "id": "o116",
       "text": "Can ensembling different sparse autoencoder architectures, such as Matryoshka or Switch sparse autoencoders, or autoencoders trained on different data subdomains, improve performance?",
-      "parent": "o5",
+      "parent": "o1102",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2505.16077"
@@ -3495,7 +3495,7 @@
     {
       "id": "c353",
       "text": "Is a single tensor network layer, such as a matrix product operator, mathematically equivalent to a sparse, structured deep linear network of fully connected layers?",
-      "parent": "o20",
+      "parent": "o1136",
       "tags": {}
     },
     {
@@ -3507,7 +3507,7 @@
     {
       "id": "c355",
       "text": "Do the bond-index features inside a matrix product operator layer trained on MNIST show class selectivity or polysemanticity, and do they differ from a matched-width dense layer?",
-      "parent": "o20",
+      "parent": "o1136",
       "tags": {}
     },
     {
@@ -3531,7 +3531,7 @@
     {
       "id": "c356",
       "text": "Does layer-level sparsity (a sparse mixture of linear decoder experts) reconstruct pretrained LLM MLP layers more faithfully than Transcoders and Skip Transcoders at matched parameters and sparsity?",
-      "parent": "o5",
+      "parent": "o1133",
       "tags": {}
     },
     {
@@ -3543,7 +3543,7 @@
     {
       "id": "c358",
       "text": "Can a Hadamard-product-factorized mixture of linear experts give each expert full-rank decoder weights while scaling to tens of thousands of experts parameter-efficiently?",
-      "parent": "o5",
+      "parent": "o1133",
       "tags": {}
     },
     {
@@ -3597,7 +3597,7 @@
     {
       "id": "c364",
       "text": "Does increasing the separability of concept-specific feature clusters in a sparse autoencoder's latent space causally improve its reconstruction error, in pretrained SAEs on GPT2-Small, Pythia-70M and Gemma-2-2B?",
-      "parent": "o5",
+      "parent": "o1101",
       "tags": {}
     },
     {
@@ -3639,7 +3639,7 @@
     {
       "id": "c371",
       "text": "Can interpretability of image features be measured automatically with a vision-language model that explains and classifies images with overlaid activations?",
-      "parent": "o27",
+      "parent": "o1095",
       "tags": {}
     },
     {
@@ -3678,7 +3678,7 @@
     {
       "id": "o136",
       "text": "Does automated visual interpretability scoring pick up on simple image characteristics such as color rather than semantic content?",
-      "parent": "o27",
+      "parent": "o1095",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2505.24360"
@@ -3699,7 +3699,7 @@
     {
       "id": "c375",
       "text": "Why do TopK and BatchTopK sparse autoencoders degrade when L0 is lowered at inference below their training value: do they accumulate rarely active features faster than a hierarchical-loss SAE?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
@@ -3723,7 +3723,7 @@
     {
       "id": "o137",
       "text": "Can reconstruction objectives other than Euclidean distance improve the interpretability of sparse autoencoders on language model representations?",
-      "parent": "o8",
+      "parent": "o1109",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2506.01197"
@@ -3732,7 +3732,7 @@
     {
       "id": "o138",
       "text": "Can objectives from causal representation learning be incorporated into sparse autoencoder training for LLM interpretability?",
-      "parent": "o8",
+      "parent": "o1108",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2506.01197"
@@ -3756,7 +3756,7 @@
     {
       "id": "c380",
       "text": "Does a sparse autoencoder with a sequential, residual-guided matching pursuit encoder reconstruct pretrained vision model representations better than standard sparse autoencoders at equal sparsity?",
-      "parent": "o5",
+      "parent": "o1100",
       "tags": {}
     },
     {
@@ -3837,7 +3837,7 @@
     {
       "id": "c392",
       "text": "Does a variance-gated variational autoencoder estimate individual manifold dimensions and reach sparser latents at matched reconstruction error than sparse autoencoders and variational autoencoders on synthetic, image, language model activation and text…",
-      "parent": "o5",
+      "parent": "o618",
       "tags": {}
     },
     {
@@ -3855,7 +3855,7 @@
     {
       "id": "c395",
       "text": "Does an iterative sparse autoencoder that unrolls Matching Pursuit reconstruct MNIST better and learn coarse-to-fine hierarchical atoms compared with shallow sparse autoencoders?",
-      "parent": "o5",
+      "parent": "o1100",
       "tags": {}
     },
     {
@@ -3993,7 +3993,7 @@
     {
       "id": "c415",
       "text": "Does a sparse autoencoder trained with grouped bias adaptation match TopK and beat L1 on the reconstruction-sparsity trade-off for LLM activations, without tuning sparsity hyperparameters?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
@@ -4005,7 +4005,7 @@
     {
       "id": "c417",
       "text": "How do feature frequency, feature strength and network width affect which features a bias-adaptation sparse autoencoder learns, and does grouping help with imbalanced features?",
-      "parent": "o12",
+      "parent": "o1130",
       "tags": {}
     },
     {
@@ -4104,7 +4104,7 @@
     {
       "id": "c425",
       "text": "Are neuron-level features of language models more reliably interpretable than SAE features, and how does interpretability vary across layers?",
-      "parent": "o574",
+      "parent": "o1080",
       "tags": {}
     },
     {
@@ -4164,7 +4164,7 @@
     {
       "id": "c432",
       "text": "Can sparse autoencoder feature coactivation across adjacent layers, pruned by activation density, automatically identify semantically coherent, context-consistent network components in an LLM?",
-      "parent": "o10",
+      "parent": "o1135",
       "tags": {}
     },
     {
@@ -4176,13 +4176,13 @@
     {
       "id": "c434",
       "text": "Does steering with whole coactivation-derived components outperform steering with the single most causally impactful sparse autoencoder feature on country-fact tasks?",
-      "parent": "o10",
+      "parent": "o1135",
       "tags": {}
     },
     {
       "id": "c435",
       "text": "Does ablating components identified for one task preserve Gemma 2 2B's accuracy on other tasks?",
-      "parent": "o10",
+      "parent": "o1135",
       "tags": {}
     },
     {
@@ -4212,7 +4212,7 @@
     {
       "id": "o151",
       "text": "Would a global disentanglement loss that decorrelates latent features improve orthogonality and reduce redundancy in sparse autoencoder latent spaces?",
-      "parent": "o8",
+      "parent": "o1110",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2506.19382"
@@ -4221,19 +4221,19 @@
     {
       "id": "c440",
       "text": "Does a cross-layer vector-quantized autoencoder find concepts in language models that are more functionally important and more interpretable than clustering, single-layer VQ-VAE, and SAE baselines?",
-      "parent": "o10",
+      "parent": "o1135",
       "tags": {}
     },
     {
       "id": "c441",
       "text": "Do codebook vectors learned by a cross-layer vector-quantized autoencoder encode label-specific concepts rather than merely compressing sentence-level information?",
-      "parent": "o10",
+      "parent": "o1135",
       "tags": {}
     },
     {
       "id": "c442",
       "text": "How do codebook initialization, codebook size, and sampling or loss settings affect the faithfulness, interpretability, and utilization of discrete concepts from cross-layer vector quantization?",
-      "parent": "o10",
+      "parent": "o1135",
       "tags": {}
     },
     {
@@ -4317,7 +4317,7 @@
     {
       "id": "c453",
       "text": "Does adding a jointly trained nonlinear feature-integration component to a TopK sparse autoencoder reduce reconstruction error and KL divergence errors in OpenLLaMA-3B layer-16 activations?",
-      "parent": "o7",
+      "parent": "o1121",
       "tags": {}
     },
     {
@@ -4527,7 +4527,7 @@
     {
       "id": "o162",
       "text": "Is representational superposition fully explained by anisotropic functional forms, given that the parameter-based form of the phenomenon could still apply under continuous representations?",
-      "parent": "o15",
+      "parent": "o1106",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2507.12070"
@@ -4599,7 +4599,7 @@
     {
       "id": "c485",
       "text": "Can an interference-robust bottleneck design improve accuracy scaling over MobileNetv2 and v3 for image classifiers under about 1.5M parameters on ImageNet?",
-      "parent": "o15",
+      "parent": "o1107",
       "tags": {}
     },
     {
@@ -4617,7 +4617,7 @@
     {
       "id": "c488",
       "text": "Which visual features of CLIP's image encoder are shared with other vision-language models and with text encoders but not with vision-only foundation models, and what concepts do they represent?",
-      "parent": "o498",
+      "parent": "o1076",
       "tags": {}
     },
     {
@@ -4644,7 +4644,7 @@
     {
       "id": "c491",
       "text": "Are the latents of sparse autoencoders trained on medical text more interpretable, by automated interpretability scoring, than medicine-related latents of broad-distribution GemmaScope sparse autoencoders on Gemma-2-9b?",
-      "parent": "o561",
+      "parent": "o1085",
       "tags": {}
     },
     {
@@ -4680,7 +4680,7 @@
     {
       "id": "c497",
       "text": "Do sparse autoencoder features show less polysemanticity and higher concept separability than the dense base-model neurons they are trained on, in Gemma-2-2B and DeepSeek-R1?",
-      "parent": "o574",
+      "parent": "o1081",
       "tags": {}
     },
     {
@@ -4776,7 +4776,7 @@
     {
       "id": "c508",
       "text": "Does a sparse autoencoder that sets its number of active features per input from a probe-predicted text complexity improve reconstruction over fixed-sparsity sparse autoencoders on language model activations?",
-      "parent": "o5",
+      "parent": "o1132",
       "tags": {}
     },
     {
@@ -4890,7 +4890,7 @@
     {
       "id": "o171",
       "text": "Does generating evaluation text with a single LLM bias interpretability scores toward SAEs that capture that LLM's stylistic and semantic regularities?",
-      "parent": "o27",
+      "parent": "o1095",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2509.00691"
@@ -4920,13 +4920,13 @@
     {
       "id": "c526",
       "text": "How does the width of the final hidden layer affect feature overlap (superposition) in graph-level and node-level representations of GCN, GIN and GAT models on a synthetic adjacent-pair task?",
-      "parent": "o15",
+      "parent": "o1106",
       "tags": {}
     },
     {
       "id": "c527",
       "text": "Does graph topology cause different cycle-motif features to share directions in node-level representations of GNNs, even when width exceeds the number of motifs, and does max pooling reduce this?",
-      "parent": "o15",
+      "parent": "o1106",
       "tags": {}
     },
     {
@@ -4938,13 +4938,13 @@
     {
       "id": "c529",
       "text": "Can shallow GNNs settle into metastable low-rank pooled embeddings with fewer effective dimensions than learned features while accuracy stays high, and what conditions favor this?",
-      "parent": "o15",
+      "parent": "o1106",
       "tags": {}
     },
     {
       "id": "c530",
       "text": "Can superposition in GNN latent spaces be quantified in a basis-invariant way using class-conditional centroids or linear-probe directions with effective-rank and Welch-normalized overlap measures?",
-      "parent": "o15",
+      "parent": "o225",
       "tags": {}
     },
     {
@@ -4986,7 +4986,7 @@
     {
       "id": "c534",
       "text": "Does a gated linear unit with a signed, shrunk quadratic activation retain the weight-spectrum eigenvector features that bilinear MLPs yield on MNIST and Fashion-MNIST?",
-      "parent": "o20",
+      "parent": "o1136",
       "tags": {}
     },
     {
@@ -5010,7 +5010,7 @@
     {
       "id": "c537",
       "text": "Does adding a linear lifting to a higher-dimensional space before a sparse autoencoder speed dictionary recovery and improve concept learning?",
-      "parent": "o5",
+      "parent": "o1101",
       "tags": {}
     },
     {
@@ -5031,7 +5031,7 @@
     {
       "id": "o177",
       "text": "Can operator-based sparse autoencoders be applied to interpret large neural operator models and in scientific machine learning?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2509.03738"
@@ -5079,7 +5079,7 @@
     {
       "id": "c544",
       "text": "Do sparse autoencoder feature activations reflect how an LLM recognizes specific real-world harmful entities, such as pornographic websites, in Qwen2.5-3B-Instruct?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
@@ -5091,7 +5091,7 @@
     {
       "id": "o179",
       "text": "How does explanation quality of automated feature explainers vary across languages and technical domains?",
-      "parent": "o27",
+      "parent": "o1096",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2509.18127"
@@ -5145,7 +5145,7 @@
     {
       "id": "c552",
       "text": "Do vision transformers contain curve detectors and position detectors like those in CNNs and language models, and how are they built from lower-level features?",
-      "parent": "o23",
+      "parent": "o478",
       "tags": {}
     },
     {
@@ -5211,7 +5211,7 @@
     {
       "id": "c563",
       "text": "Can the entropy of a set of hidden states be reliably estimated from the binary hidden activations of an autoencoder trained with an entropy objective?",
-      "parent": "o8",
+      "parent": "o618",
       "tags": {}
     },
     {
@@ -5235,7 +5235,7 @@
     {
       "id": "c567",
       "text": "Does decoding from multiple aggregated bits of binary hidden activations reduce reconstruction loss relative to 1-bit decoding, and at what cost in feature count?",
-      "parent": "o5",
+      "parent": "o1137",
       "tags": {}
     },
     {
@@ -5250,7 +5250,7 @@
     {
       "id": "c568",
       "text": "Can a sparse autoencoder for vision models be augmented with supervised concept tokens and unsupervised free tokens that give localized, disentangled representations of user-defined concepts?",
-      "parent": "o8",
+      "parent": "o616",
       "tags": {}
     },
     {
@@ -5289,7 +5289,7 @@
     {
       "id": "c573",
       "text": "Can an orthogonality regularizer on SAE decoder features be computed with cost linear in dictionary size without changing the SAE architecture?",
-      "parent": "o8",
+      "parent": "o1110",
       "tags": {}
     },
     {
@@ -5301,7 +5301,7 @@
     {
       "id": "c575",
       "text": "Does sampling noise added before Top-K selection in a variational sparse autoencoder preserve reconstruction quality and a stable selected feature set, in a small one-layer language model?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
@@ -5313,7 +5313,7 @@
     {
       "id": "c577",
       "text": "With noise added before a learned-threshold JumpReLU gate, does noise change achieved sparsity, and does reconstruction track selection stability at matched sparsity?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
@@ -5346,13 +5346,13 @@
     {
       "id": "c581",
       "text": "Can the sensitivity of sparse autoencoder features be measured at scale by having an LLM generate text like a feature's activating examples, without writing a feature description, and is the generated text valid?",
-      "parent": "o27",
+      "parent": "o1097",
       "tags": {}
     },
     {
       "id": "c582",
       "text": "Is feature sensitivity distinct from auto-interpretability, activation frequency and decoder cosine similarity, and do interpretable SAE features often have poor sensitivity?",
-      "parent": "o27",
+      "parent": "o1097",
       "tags": {}
     },
     {
@@ -5364,7 +5364,7 @@
     {
       "id": "o184",
       "text": "Can studying feature activations on generated text reveal the boundaries between activating and non-activating inputs for a given feature?",
-      "parent": "o27",
+      "parent": "o1097",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2509.23717"
@@ -5379,7 +5379,7 @@
     {
       "id": "c585",
       "text": "Which design components (sparsity and activity losses, filter-signal orthogonality, uncertainty region alignment variants) improve interpretability and influence of learned concept directions in CNNs?",
-      "parent": "o8",
+      "parent": "o1110",
       "tags": {}
     },
     {
@@ -5447,7 +5447,7 @@
     {
       "id": "c595",
       "text": "Does hyperdimensional probing yield more informative concept extraction than logit-lens-style attribution or sparse autoencoders on analogy completion tasks?",
-      "parent": "o33",
+      "parent": "o603",
       "tags": {}
     },
     {
@@ -5469,7 +5469,7 @@
     {
       "id": "c598",
       "text": "Does binarising TopK skip-transcoder and sparse autoencoder activations change reconstruction quality, measured by next-token loss increase when patched into the model?",
-      "parent": "o5",
+      "parent": "o1137",
       "tags": {}
     },
     {
@@ -5481,7 +5481,7 @@
     {
       "id": "c600",
       "text": "Can binary sparse coders be trained stably using a grouped-maximum activation and the Gumbel-Softmax gradient estimator, improving reconstruction over standard TopK binary coders?",
-      "parent": "o5",
+      "parent": "o1137",
       "tags": {}
     },
     {
@@ -5634,7 +5634,7 @@
     {
       "id": "c624",
       "text": "Do top eigendirections of the empirical neural tangent kernel align better than a same-budget PCA baseline with grammatical features (parts of speech, morphology) in a pretrained language model on a small dataset?",
-      "parent": "o11",
+      "parent": "o1119",
       "tags": {}
     },
     {
@@ -5652,13 +5652,13 @@
     {
       "id": "c627",
       "text": "Can top eigendirections of the empirical NTK be computed in large language models without materializing the kernel or the Jacobian?",
-      "parent": "o11",
+      "parent": "o28",
       "tags": {}
     },
     {
       "id": "o186",
       "text": "Why does the empirical NTK recover the observed feature directions, analytically, starting from modular arithmetic?",
-      "parent": "o11",
+      "parent": "o1119",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2510.00468"
@@ -5688,7 +5688,7 @@
     {
       "id": "c630",
       "text": "How do permutation-based alignment scores depend on superposition arrangement, and can they reach their maximum after exact sparse recovery of the shared latent features?",
-      "parent": "o15",
+      "parent": "o1105",
       "tags": {}
     },
     {
@@ -5709,7 +5709,7 @@
     {
       "id": "o189",
       "text": "Is the diminishing return of brain predictivity with increasing task performance partly caused by greater superposition in the best-performing models?",
-      "parent": "o15",
+      "parent": "o1107",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2510.03186"
@@ -5805,7 +5805,7 @@
     {
       "id": "c645",
       "text": "How do SAE size, location and layer depth affect the automatically scored interpretability of SAE features compared with neurons?",
-      "parent": "o574",
+      "parent": "o1080",
       "tags": {}
     },
     {
@@ -5844,7 +5844,7 @@
     {
       "id": "c647",
       "text": "Does an iterative matching-pursuit dictionary learning algorithm with control-based PCA whitening outperform TopK sparse autoencoders on microscopy foundation model representations?",
-      "parent": "o5",
+      "parent": "o1100",
       "tags": {}
     },
     {
@@ -5856,7 +5856,7 @@
     {
       "id": "o194",
       "text": "Why does linear probing performance of sparse features drop on tasks involving subtle morphological changes: dictionary learning technique, model scale, or lack of linear representation of those changes?",
-      "parent": "o33",
+      "parent": "o464",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2412.16247"
@@ -5907,7 +5907,7 @@
     {
       "id": "c656",
       "text": "Does temporal-masking SAE training preserve reconstruction quality and downstream sparse probing performance compared with TopK, JumpReLU and standard SAEs on Gemma-2-2B layer 12?",
-      "parent": "o5",
+      "parent": "o1102",
       "tags": {}
     },
     {
@@ -5958,7 +5958,7 @@
     {
       "id": "c663",
       "text": "How does the share of token-based, weight-interpretable transcoder features vary across layers in GPT-2, Gemma-2-2B and Llama-3.2-1B?",
-      "parent": "o11",
+      "parent": "o1116",
       "tags": {}
     },
     {
@@ -6027,13 +6027,13 @@
     {
       "id": "c667",
       "text": "Can sparse autoencoder features in a large multimodal model (LLaVA-NeXT-8B) be automatically interpreted zero-shot by a larger multimodal model, with explanations matching the activated image regions?",
-      "parent": "o27",
+      "parent": "o1095",
       "tags": {}
     },
     {
       "id": "c668",
       "text": "Can clamping sparse autoencoder features steer the outputs of LLaVA-NeXT-8B, for example inducing emotional expression or related concepts such as greed?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
@@ -6057,7 +6057,7 @@
     {
       "id": "c672",
       "text": "Do attention output features in GPT-2 small encode absence rules, where a distractor input feature attracts attention and suppresses the output feature?",
-      "parent": "o506",
+      "parent": "o1004",
       "tags": {}
     },
     {
@@ -6108,7 +6108,7 @@
     {
       "id": "c676",
       "text": "Does adding cosine similarity of concept activations from a vision-language sparse autoencoder to image-text similarity improve zero-shot image classification accuracy of OpenCLIP models?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
@@ -6201,13 +6201,13 @@
     {
       "id": "c687",
       "text": "Does steering Gemma2-2b with high-level temporally consistent sparse autoencoder features give a better success-coherence tradeoff than steering with existing sparse autoencoders?",
-      "parent": "o33",
+      "parent": "o463",
       "tags": {}
     },
     {
       "id": "c688",
       "text": "Do sparse autoencoder features help uncover safety-relevant concepts and spurious correlations in the Anthropic HH-RLHF preference data?",
-      "parent": "o33",
+      "parent": "o603",
       "tags": {}
     },
     {
@@ -6255,7 +6255,7 @@
     {
       "id": "c693",
       "text": "Can learned masks over singular directions of attention and MLP weight matrices reproduce GPT-2 Small's behavior on IOI, Greater-Than and gender pronoun tasks, and do they match known circuit heads?",
-      "parent": "o11",
+      "parent": "o1118",
       "tags": {}
     },
     {
@@ -6267,7 +6267,7 @@
     {
       "id": "c695",
       "text": "Do transformer layers in GPT-2 Small contain fixed logit-space directions tied to specific tokens that scalar interventions can use to control gender pronoun predictions?",
-      "parent": "o11",
+      "parent": "o1118",
       "tags": {}
     },
     {
@@ -6378,7 +6378,7 @@
     {
       "id": "c709",
       "text": "Can interaction sparsity between pairs of SAEs be quantified by progressively ablating the most important cross-layer feature connections and measuring KL divergence degradation?",
-      "parent": "o27",
+      "parent": "o1098",
       "tags": {}
     },
     {
@@ -6414,7 +6414,7 @@
     {
       "id": "c715",
       "text": "Can a single learned linear transformation explain how neural network activations change when inputs are rotated or flipped (C4/D4 groups)?",
-      "parent": "o7",
+      "parent": "o1120",
       "tags": {}
     },
     {
@@ -6492,13 +6492,13 @@
     {
       "id": "c722",
       "text": "Can physical plausibility failure modes in generated images be discovered and described in natural language automatically, without manual feature engineering, using a classifier, sparse features and a large multimodal model?",
-      "parent": "o23",
+      "parent": "o1112",
       "tags": {}
     },
     {
       "id": "c723",
       "text": "How do eight text-to-image generative models compare in physical plausibility failures when measured by activation of discovered error-selective features?",
-      "parent": "o23",
+      "parent": "o1112",
       "tags": {}
     },
     {
@@ -6666,7 +6666,7 @@
     {
       "id": "c744",
       "text": "Does an iterative agent that tests and refines multiple hypotheses yield more accurate SAE feature explanations than single-pass LLM explanation (Neuronpedia) in Qwen3-4b, Gemma-2-2b and GPT-OSS-20b?",
-      "parent": "o458",
+      "parent": "o1091",
       "tags": {}
     },
     {
@@ -6744,7 +6744,7 @@
     {
       "id": "c757",
       "text": "Can anchoring a subset of encoder and decoder directions to known semantic directions improve feature recovery across sparse dictionary learning methods on synthetic data and CLIP image embeddings?",
-      "parent": "o8",
+      "parent": "o616",
       "tags": {}
     },
     {
@@ -6756,7 +6756,7 @@
     {
       "id": "c759",
       "text": "Does resampling dead neurons during sparse autoencoder training reduce final loss on large language model activations?",
-      "parent": "o5",
+      "parent": "o1101",
       "tags": {}
     },
     {
@@ -6807,19 +6807,19 @@
     {
       "id": "c766",
       "text": "Does a multi-direction steering bank with an input gate and a token-level continuation gate outperform activation-steering baselines and Llama Guard filtering at refusing harmful prompts while preserving benign-task performance?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
       "id": "c767",
       "text": "Does graph-regularized SAE steering remain effective across model architectures and under black-box, gray-box and white-box jailbreak attacks?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
       "id": "c768",
       "text": "Does SAE-based steering increase refusal behavior in a base LLM, or merely move hidden states toward a benign-looking region of activation space?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
@@ -6900,7 +6900,7 @@
     {
       "id": "c780",
       "text": "Does a large sparse autoencoder trained on a CLIP vision encoder cover user-specified concept sets?",
-      "parent": "o12",
+      "parent": "o1130",
       "tags": {}
     },
     {
@@ -6921,7 +6921,7 @@
     {
       "id": "o224",
       "text": "Is feature splitting in sparse autoencoders connected to their limited coverage of user-specified concepts?",
-      "parent": "o12",
+      "parent": "o1130",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2512.10805"
@@ -6930,19 +6930,19 @@
     {
       "id": "c782",
       "text": "Do latent representations of a 3D reconstruction VAE encode positional information as discrete, state-like features rather than continuous ones, as revealed by sparse autoencoders and feature ablation?",
-      "parent": "o23",
+      "parent": "o1112",
       "tags": {}
     },
     {
       "id": "c783",
       "text": "Can sparse autoencoders trained on the latents of a 3D reconstruction VAE recover causally meaningful, human-interpretable features, as tested by feature ablation and addition?",
-      "parent": "o23",
+      "parent": "o1112",
       "tags": {}
     },
     {
       "id": "c784",
       "text": "Is the distribution of transition points in feature-ablation loss curves unimodal for high-impact features and bimodal for low-impact features in a 3D reconstruction VAE?",
-      "parent": "o23",
+      "parent": "o1112",
       "tags": {}
     },
     {
@@ -7074,7 +7074,7 @@
     {
       "id": "c801",
       "text": "Can the dense MLP layers of pretrained transformer LLMs be approximated by sparsely-activating mixture-of-experts layers with fewer active neurons, on real activations versus matched-covariance Gaussian inputs?",
-      "parent": "o5",
+      "parent": "o1133",
       "tags": {}
     },
     {
@@ -7086,7 +7086,7 @@
     {
       "id": "c803",
       "text": "Do low-rank routers and a shared expert improve the distillation of a pretrained LLM's MLP layer into a sparse mixture of experts compared with full-rank routing and no shared expert?",
-      "parent": "o5",
+      "parent": "o1133",
       "tags": {}
     },
     {
@@ -7128,7 +7128,7 @@
     {
       "id": "c807",
       "text": "Can sparse autoencoders trained on embeddings of pretrained single-cell expression models extract biologically meaningful features that can steer cells toward specific programs?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
@@ -7146,7 +7146,7 @@
     {
       "id": "c810",
       "text": "Which hidden generative variables are learned in superposition by autoencoders trained on simulated sparse count data, depending on their position in the generative process?",
-      "parent": "o15",
+      "parent": "o1106",
       "tags": {}
     },
     {
@@ -7161,13 +7161,13 @@
     {
       "id": "c811",
       "text": "Is sparse-autoencoder feature steering of Llama 3.1 8B robust to layer choice, steering coefficient size, and the feature's description?",
-      "parent": "o33",
+      "parent": "o1092",
       "tags": {}
     },
     {
       "id": "c812",
       "text": "Can open-source sparse autoencoders on Llama 3.1 8B reproduce Anthropic's basic results on interpretable feature extraction, activation specificity and steering?",
-      "parent": "o33",
+      "parent": "o1092",
       "tags": {}
     },
     {
@@ -7254,7 +7254,7 @@
     {
       "id": "c825",
       "text": "Are variance and decorrelation penalties needed to stop an encoder trained with a log-sum-exp objective from collapsing into dead or redundant components?",
-      "parent": "o8",
+      "parent": "o618",
       "tags": {}
     },
     {
@@ -7281,7 +7281,7 @@
     {
       "id": "c828",
       "text": "Can clustering susceptibility vectors of token-in-context pairs in Pythia-14M recover interpretable groups of patterns, from grammar to code and math notation, without relying on visual inspection?",
-      "parent": "o11",
+      "parent": "o1119",
       "tags": {}
     },
     {
@@ -7299,7 +7299,7 @@
     {
       "id": "c831",
       "text": "Do susceptibility clusters in Pythia-14M correspond to features found by sparse autoencoders trained on a similar model?",
-      "parent": "o11",
+      "parent": "o1119",
       "tags": {}
     },
     {
@@ -7455,25 +7455,25 @@
     {
       "id": "c851",
       "text": "Can sparse autoencoder features be characterized and causally validated using only weight-space projections onto embeddings, unembeddings and next-layer attention circuits, plus single-feature ablation, without activation data?",
-      "parent": "o51",
+      "parent": "o1116",
       "tags": {}
     },
     {
       "id": "c852",
       "text": "How does the share of sparse autoencoder features aligned with coherent input or output tokens vary with layer depth in tied-embedding (Gemma-2) versus untied-embedding (Llama-3.1) models?",
-      "parent": "o11",
+      "parent": "o1116",
       "tags": {}
     },
     {
       "id": "c853",
       "text": "Do sparse autoencoder features specialize in attention roles in the next layer, and how does this vary with depth and architecture?",
-      "parent": "o11",
+      "parent": "o1116",
       "tags": {}
     },
     {
       "id": "c854",
       "text": "Do token-aligned (semantic) sparse autoencoder features participate less in next-layer attention than non-semantic features?",
-      "parent": "o11",
+      "parent": "o1116",
       "tags": {}
     },
     {
@@ -7503,7 +7503,7 @@
     {
       "id": "c859",
       "text": "Does training a decoder-only supervised sparse auto-encoder as an unconstrained feature model encourage decorrelation between concept subspaces, supporting compositional generalization?",
-      "parent": "o8",
+      "parent": "o1110",
       "tags": {}
     },
     {
@@ -7524,19 +7524,19 @@
     {
       "id": "c861",
       "text": "Does a sparse autoencoder with a low-rank polynomial decoder and linear encoder improve sparse probing and class separation over standard SAEs at comparable reconstruction error, across language models and sparsifiers?",
-      "parent": "o7",
+      "parent": "o1121",
       "tags": {}
     },
     {
       "id": "c862",
       "text": "Do low-rank factorization and orthonormality constraints on the shared projection each contribute to a polynomial sparse autoencoder decoder's parameter efficiency and probing performance on GPT-2 Small?",
-      "parent": "o7",
+      "parent": "o1121",
       "tags": {}
     },
     {
       "id": "c863",
       "text": "Do polynomial-decoder sparse autoencoders keep an advantage in probing F1 at lower sparsity, and do they concentrate semantic signal into fewer active features than standard SAEs?",
-      "parent": "o7",
+      "parent": "o1121",
       "tags": {}
     },
     {
@@ -7548,7 +7548,7 @@
     {
       "id": "c865",
       "text": "Does steering GPT-2 Small's residual stream with directions from interacting SAE features push generation toward the corresponding compositional target more than vanilla SAE directions?",
-      "parent": "o33",
+      "parent": "o463",
       "tags": {}
     },
     {
@@ -7614,7 +7614,7 @@
     {
       "id": "c876",
       "text": "Do LLM judges rate vector-quantized latent concepts as better aligned with a classifier's output than concepts from hierarchical clustering or K-Means?",
-      "parent": "o27",
+      "parent": "o1095",
       "tags": {}
     },
     {
@@ -7710,25 +7710,25 @@
     {
       "id": "c892",
       "text": "Can Top-K sparse autoencoders trained on the residual stream of diffusion language models (Dream-7B, LLaDA-8B) reconstruct activations faithfully under sparsity budgets and yield interpretable features?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
       "id": "c893",
       "text": "Does splicing a sparse autoencoder into early layers of a diffusion language model reduce masked-token cross-entropy loss, unlike in autoregressive LLMs?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
       "id": "c894",
       "text": "Does steering with sparse autoencoder features at every denoising step of a diffusion language model outperform single-pass steering of autoregressive LLMs on concept and fluency scores?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
       "id": "c895",
       "text": "Do sparse autoencoder feature dynamics differ across remasking orders in a diffusion language model, and do they track task accuracy on GSM8K?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
@@ -7740,7 +7740,7 @@
     {
       "id": "o239",
       "text": "Can sparse autoencoder feature dynamics be used to design better decoding orders for diffusion language models?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2602.05859"
@@ -7761,13 +7761,13 @@
     {
       "id": "c899",
       "text": "Does removing unimodal sparse-autoencoder atoms close the modality gap in vision–language embeddings without harming retrieval or zero-shot performance, compared with mean-shift baselines?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
       "id": "c900",
       "text": "Does restricting embedding vector arithmetic to bimodal atoms keep edited queries in-distribution and preserve retrieval in composed image retrieval with vision–language models?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
@@ -7795,7 +7795,7 @@
     {
       "id": "c904",
       "text": "Do the internal neurons of an activation diffusion model isolate human-interpretable concepts better than sparse autoencoder features or raw LLM neurons on one-dimensional probing tasks?",
-      "parent": "o33",
+      "parent": "o464",
       "tags": {}
     },
     {
@@ -7849,19 +7849,19 @@
     {
       "id": "c913",
       "text": "Can class-token directions be used to classify implicit instances of a class without labeled instances, using zero-shot, contrastive unsupervised, or SAE-based probes on attention heads?",
-      "parent": "o33",
+      "parent": "o464",
       "tags": {}
     },
     {
       "id": "c914",
       "text": "Do sparse autoencoders trained on attention-head outputs of implicit instances only recover features shared with the corresponding class tokens?",
-      "parent": "o7",
+      "parent": "o1120",
       "tags": {}
     },
     {
       "id": "c915",
       "text": "Are the meanings of a polysemous token such as \"Apple\" (fruit versus company) represented as coexisting directions that a token-direction classifier can separate?",
-      "parent": "o7",
+      "parent": "o1120",
       "tags": {}
     },
     {
@@ -8044,7 +8044,7 @@
     {
       "id": "o247",
       "text": "How can multiple layers leverage linear representations in tandem, given each layer only applies linear probes yet appears to do more than extract individual features?",
-      "parent": "o15",
+      "parent": "o620",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2602.11246"
@@ -8077,7 +8077,7 @@
     {
       "id": "o248",
       "text": "Can more flexible hierarchy structures, with variable depth, capture varying levels of semantic abstraction in LLM features better than a fixed number of levels?",
-      "parent": "o9",
+      "parent": "o1124",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2602.11881"
@@ -8086,7 +8086,7 @@
     {
       "id": "o249",
       "text": "Do remaining parent-child misalignments in SAE feature hierarchies reflect methodological limits or genuinely non-hierarchical structure in some LLM activations?",
-      "parent": "o9",
+      "parent": "o1124",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2602.11881"
@@ -8095,7 +8095,7 @@
     {
       "id": "o250",
       "text": "What scaling laws govern hierarchical feature discovery with sparse autoencoders?",
-      "parent": "o9",
+      "parent": "o1124",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2602.11881"
@@ -8110,7 +8110,7 @@
     {
       "id": "c940",
       "text": "Does clamping latents in discovered function circuits of ESM2 steer generation toward higher-fitness protein variants than per-layer transcoder circuits, contrastive activation addition, or random mutations?",
-      "parent": "o33",
+      "parent": "o463",
       "tags": {}
     },
     {
@@ -8128,13 +8128,13 @@
     {
       "id": "c943",
       "text": "Can crosscoders trained across different LLM architectures surface, without supervision, features that correspond to real behavioral differences between the models?",
-      "parent": "o498",
+      "parent": "o1078",
       "tags": {}
     },
     {
       "id": "c944",
       "text": "Does a crosscoder with a feature dictionary partitioned into model-exclusive and shared sets isolate model-exclusive features better than a standard crosscoder?",
-      "parent": "o498",
+      "parent": "o1077",
       "tags": {}
     },
     {
@@ -8407,13 +8407,13 @@
     {
       "id": "c975",
       "text": "Do linear transports between context-cluster charts of mid-layer LLM activations show nonzero proxy mismatch and path-dependent holonomy, obstructing a single global feature account?",
-      "parent": "o9",
+      "parent": "o1122",
       "tags": {}
     },
     {
       "id": "c976",
       "text": "Can cross-context mismatch and path-dependent holonomy of feature transports be computed in a gauge-invariant way and estimated stably from finite overlap samples of a frozen LLM?",
-      "parent": "o9",
+      "parent": "o1122",
       "tags": {}
     },
     {
@@ -8425,7 +8425,7 @@
     {
       "id": "o261",
       "text": "Do nonlinear transport maps between context charts give different shearing and holonomy results than the linear transports used here?",
-      "parent": "o9",
+      "parent": "o1122",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2603.00824"
@@ -8479,7 +8479,7 @@
     {
       "id": "c983",
       "text": "Does decoding a step-level sparse feature under a different reasoning context avoid reproducing the source step's background information?",
-      "parent": "o27",
+      "parent": "o1096",
       "tags": {}
     },
     {
@@ -8491,7 +8491,7 @@
     {
       "id": "c985",
       "text": "Does weighting sampled reasoning paths by a correctness probe on step-level sparse features improve on unweighted self-consistency voting in small LLMs on math word problems?",
-      "parent": "o33",
+      "parent": "o605",
       "tags": {}
     },
     {
@@ -8728,7 +8728,7 @@
     {
       "id": "o272",
       "text": "Can evaluation metrics be designed that are sensitive to representational collapse under sparsification?",
-      "parent": "o27",
+      "parent": "o1097",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2603.18056"
@@ -8830,7 +8830,7 @@
     {
       "id": "c1025",
       "text": "Can task-type information be localized to a specific decoder layer of a vision-language model with linear probes, and is that layer the best place for stable SAE-feature steering?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
@@ -8914,7 +8914,7 @@
     {
       "id": "c1036",
       "text": "Does filtering out sense-blind neurons improve word sense disambiguation and the selectivity of ROME knowledge edits in GPT-2 and Pythia-1B?",
-      "parent": "o573",
+      "parent": "o1128",
       "tags": {}
     },
     {
@@ -8959,13 +8959,13 @@
     {
       "id": "c1042",
       "text": "Does steering Gemma-2-9B's residual stream toward simplex vertex coordinates of SAE latent clusters causally shift generated text toward the target vertex's semantics, more than for random null clusters?",
-      "parent": "o9",
+      "parent": "o1123",
       "tags": {}
     },
     {
       "id": "o279",
       "text": "Does Gemma-2-9B use simplex geometries to track underlying abstract discourse states, as confirmed against reliably assigned simplex-position labels?",
-      "parent": "o9",
+      "parent": "o1123",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2604.02685"
@@ -9004,7 +9004,7 @@
     {
       "id": "c1048",
       "text": "Do sparse autoencoder features from frozen video-model representations improve linear action classification and text-video retrieval over raw backbone features?",
-      "parent": "o33",
+      "parent": "o464",
       "tags": {}
     },
     {
@@ -9025,25 +9025,25 @@
     {
       "id": "c1050",
       "text": "Can the distillation loss floor of a narrow student language model be predicted from the teacher's sparse-autoencoder feature statistics and the student's hidden width, with a width-independent baseline?",
-      "parent": "o15",
+      "parent": "o621",
       "tags": {}
     },
     {
       "id": "c1051",
       "text": "Does a capacity-aware minimum-width formula based on feature sparsity predict loss floors of student autoencoders in Elhage-style toy models of superposition?",
-      "parent": "o15",
+      "parent": "o621",
       "tags": {}
     },
     {
       "id": "c1052",
       "text": "How many features, what sparsity and what importance distribution do sparse autoencoders measure in Pythia-410M residual-stream activations, and is the model itself in superposition?",
-      "parent": "o15",
+      "parent": "o485",
       "tags": {}
     },
     {
       "id": "c1053",
       "text": "Do coarse semantic concepts remain linearly decodable in the hidden states of heavily compressed distilled students of Pythia-410M?",
-      "parent": "o15",
+      "parent": "o1107",
       "tags": {}
     },
     {
@@ -9058,7 +9058,7 @@
     {
       "id": "c1054",
       "text": "Do leading directions of weight updates, perturbing the model's input-output function, show low-dimensional structure in symmetry-adapted Fourier bases in transformers trained on modular arithmetic (mod 97)?",
-      "parent": "o11",
+      "parent": "o1119",
       "tags": {}
     },
     {
@@ -9076,7 +9076,7 @@
     {
       "id": "c1057",
       "text": "Does multitask training with a shared trunk make the leading update directions of the x²+y² head more aligned with addition's Fourier modes than single-task training does?",
-      "parent": "o11",
+      "parent": "o1119",
       "tags": {}
     },
     {
@@ -9187,7 +9187,7 @@
     {
       "id": "c1074",
       "text": "Do sparse autoencoder features of a small autoregressive clinical event-sequence transformer shift from token-level detectors to multi-token clinical concepts with increasing layer depth?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
@@ -9262,19 +9262,19 @@
     {
       "id": "c1085",
       "text": "Does expert routing in a mixture-of-experts language model separate tokens by syntactic class rather than word frequency, and how does this vary with layer depth?",
-      "parent": "o2",
+      "parent": "o580",
       "tags": {}
     },
     {
       "id": "c1086",
       "text": "Do linear-router mixture-of-experts models support expert steering comparable to cosine-router models, and does cosine routing make expert function easier to read?",
-      "parent": "o2",
+      "parent": "o580",
       "tags": {}
     },
     {
       "id": "c1087",
       "text": "Does a cross-attention sparse autoencoder with sparsemax activation, trained on reconstruction loss alone, reconstruct activations better than ReLU, JumpReLU, Gated, TopK and BatchTopK SAEs?",
-      "parent": "o5",
+      "parent": "o1132",
       "tags": {}
     },
     {
@@ -9313,7 +9313,7 @@
     {
       "id": "c1092",
       "text": "Is there a critical density of simultaneously active features in an overcomplete random spherical dictionary beyond which composing features by vector addition inevitably produces spurious activations?",
-      "parent": "o15",
+      "parent": "o621",
       "tags": {}
     },
     {
@@ -9325,13 +9325,13 @@
     {
       "id": "c1094",
       "text": "Do structured semantic features from CLEVR images (extracted from Qwen-VL) show an earlier compositional collapse threshold than the random-dictionary prediction?",
-      "parent": "o15",
+      "parent": "o621",
       "tags": {}
     },
     {
       "id": "o285",
       "text": "Do multilayer perceptron blocks act as error-correcting operators that reset accumulated interference between features across layers in transformers?",
-      "parent": "o15",
+      "parent": "o620",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2605.05223"
@@ -9340,7 +9340,7 @@
     {
       "id": "o286",
       "text": "Does the geometric limit on simultaneously active features explain why chain-of-thought reasoning is needed for tasks requiring many concepts at once?",
-      "parent": "o15",
+      "parent": "o1107",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2605.05223"
@@ -9436,7 +9436,7 @@
     {
       "id": "o290",
       "text": "Can common shared factors be found that let weight matrices across transformer components be decomposed into simple functions of those factors?",
-      "parent": "o11",
+      "parent": "o1118",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2601.19208"
@@ -9571,7 +9571,7 @@
     {
       "id": "c1120",
       "text": "Do individual deep-channel inversions of CNN classifiers retain global scene content, and do positive- and negative-weight class components cancel to concentrate on the foreground?",
-      "parent": "o2",
+      "parent": "o573",
       "tags": {}
     },
     {
@@ -9607,7 +9607,7 @@
     {
       "id": "c1126",
       "text": "Do released sparse-autoencoder decoders carry more linear cross-talk than shape-matched random codes, and does the excess depend on the trained model's content rather than the autoencoder fitting procedure?",
-      "parent": "o15",
+      "parent": "o485",
       "tags": {}
     },
     {
@@ -9643,7 +9643,7 @@
     {
       "id": "c1132",
       "text": "Can an agent find a hazardous-content direction in a language model and causally validate that suppressing it reduces refusal behavior?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
@@ -9733,7 +9733,7 @@
     {
       "id": "c1144",
       "text": "Does a single-layer, narrow-dimensional PatchTST match the forecasting accuracy of deeper published PatchTST configurations on eight standard long-term forecasting benchmarks?",
-      "parent": "o15",
+      "parent": "o1106",
       "tags": {}
     },
     {
@@ -9799,7 +9799,7 @@
     {
       "id": "c1152",
       "text": "Can a sparse autoencoder learn an input-dependent number of active features via a differentiable soft top-k operator, while keeping reconstruction and feature quality competitive with fixed-sparsity SAEs?",
-      "parent": "o5",
+      "parent": "o1132",
       "tags": {}
     },
     {
@@ -9883,7 +9883,7 @@
     {
       "id": "c1163",
       "text": "Can the effective rank of a layer's expected output-Jacobian outer product (causal dimensionality) be defined, bounded, and estimated with an SAE width sweep paired with attribution patching?",
-      "parent": "o27",
+      "parent": "o1098",
       "tags": {}
     },
     {
@@ -9913,7 +9913,7 @@
     {
       "id": "c1168",
       "text": "Do composite (low-rank quadratic) latents in bilinear autoencoders reconstruct language model activations better than rank-1 atomic latents?",
-      "parent": "o7",
+      "parent": "o1121",
       "tags": {}
     },
     {
@@ -9955,7 +9955,7 @@
     {
       "id": "c1175",
       "text": "Does a sparse mixture of autoencoders with a low bottleneck dimension match sparse autoencoder baselines on reconstruction and avoid dead experts in Gemma 2 activations?",
-      "parent": "o5",
+      "parent": "o1102",
       "tags": {}
     },
     {
@@ -10063,7 +10063,7 @@
     {
       "id": "c1191",
       "text": "Can a small set of SAE features chosen by toxic-versus-clean firing frequency act directly as a rule-based multilingual toxicity classifier on Qwen3 models?",
-      "parent": "o33",
+      "parent": "o464",
       "tags": {}
     },
     {
@@ -10093,7 +10093,7 @@
     {
       "id": "c1196",
       "text": "Does contrastive training reduce shared latent features between semantically related concepts in sparse autoencoders trained on diffusion activations, and do both the contrastive loss and the nonlinear encoder contribute?",
-      "parent": "o8",
+      "parent": "o1110",
       "tags": {}
     },
     {
@@ -10105,7 +10105,7 @@
     {
       "id": "c1198",
       "text": "Can a learned rank-1 sparse autoencoder atom replace a Gated DeltaNet layer's native matrix cache write and preserve the output distribution better than deleting the write?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
@@ -10123,13 +10123,13 @@
     {
       "id": "c1201",
       "text": "Does the replacement test transfer to Mamba-2 and RWKV-7, and does alignment between atoms and native writes depend on the host's write rule?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
       "id": "c1202",
       "text": "Does amplifying sentence-boundary features of a rank-1 sparse autoencoder on Gated DeltaNet state change newline rate in generations from Qwen3.5-4B-Base?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
@@ -10312,7 +10312,7 @@
     {
       "id": "c1228",
       "text": "Does a sparse autoencoder with learnable per-feature B-spline activations learn a larger, less redundant feature dictionary than a ReLU sparse autoencoder on a transformer weather model's residual stream?",
-      "parent": "o7",
+      "parent": "o1121",
       "tags": {}
     },
     {
@@ -10336,7 +10336,7 @@
     {
       "id": "o307",
       "text": "Do discovered sparse autoencoder features and circuits transfer across different weather model architectures?",
-      "parent": "o45",
+      "parent": "o1126",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2605.17493"
@@ -10366,7 +10366,7 @@
     {
       "id": "c1234",
       "text": "Does constraining each sparse autoencoder feature's encoder-decoder inner product to one improve reconstruction and reduce dead features in LLM activations, versus standard training?",
-      "parent": "o5",
+      "parent": "o1101",
       "tags": {}
     },
     {
@@ -10390,7 +10390,7 @@
     {
       "id": "c1238",
       "text": "Does the encoder-decoder alignment constraint combine with p-annealing to improve dead features and reconstruction over p-annealing alone in ReLU sparse autoencoders?",
-      "parent": "o5",
+      "parent": "o1101",
       "tags": {}
     },
     {
@@ -10423,13 +10423,13 @@
     {
       "id": "c1242",
       "text": "Does the human interpretability of vision model features correlate with the model's downstream performance on ImageNet classification, semantic segmentation and perceptual grouping, across six vision transformers?",
-      "parent": "o23",
+      "parent": "o478",
       "tags": {}
     },
     {
       "id": "c1243",
       "text": "Which representational properties (feature locality, alignment with human visual strategies, fine- or coarse-grained human similarity judgments) predict the human interpretability of vision model features across six vision transformers?",
-      "parent": "o23",
+      "parent": "o478",
       "tags": {}
     },
     {
@@ -10471,13 +10471,13 @@
     {
       "id": "c1247",
       "text": "Does decoder adaptation that leaves sparse feature activations unchanged alter direct logit attribution of selected transcoder features toward the target token class on GPT-2 under shift?",
-      "parent": "o12",
+      "parent": "o1131",
       "tags": {}
     },
     {
       "id": "o312",
       "text": "Can the sparse encoder of a dictionary explainer also be adapted to out-of-distribution activations?",
-      "parent": "o12",
+      "parent": "o1131",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2605.21849"
@@ -10510,7 +10510,7 @@
     {
       "id": "c1252",
       "text": "What fraction of residual-stream activation variance at layer 9 of GPT-2 small is explained by the sparse autoencoder features interpreted as encoding indirect object names?",
-      "parent": "o27",
+      "parent": "o1097",
       "tags": {}
     },
     {
@@ -10789,37 +10789,37 @@
     {
       "id": "c1291",
       "text": "Can a sparse autoencoder whose single latent carries both signs of one decoder direction, at half width, match a full-width non-negative Gated SAE on reconstruction and dead-latent fraction in Pythia-1B and SmolLM3-3B?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
       "id": "c1292",
       "text": "Does a single signed sparse-autoencoder latent encode a nameable semantic opposition, and does it act as a bidirectional causal dial, unlike a pair of opposite non-negative latents?",
-      "parent": "o9",
+      "parent": "o1125",
       "tags": {}
     },
     {
       "id": "c1293",
       "text": "Does a full-width signed gated sparse autoencoder suffer reconstruction collapse on the SmolLM3-3B residual stream, and does small threshold initialization with dead-latent threshold resets prevent it?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
       "id": "c1294",
       "text": "Are feature dictionaries learned on LoRA-induced activation deltas geometrically aligned with pretrained base-model SAE dictionaries in Gemma-2-9B?",
-      "parent": "o498",
+      "parent": "o1079",
       "tags": {}
     },
     {
       "id": "c1295",
       "text": "Do pretrained base-model SAEs reconstruct LoRA activation deltas worse than SAEs trained on those deltas, in Gemma-2-9B?",
-      "parent": "o12",
+      "parent": "o1130",
       "tags": {}
     },
     {
       "id": "c1296",
       "text": "Can sparse autoencoders be trained on the difference between adapted and base residual activations to isolate the contribution of a LoRA adapter?",
-      "parent": "o498",
+      "parent": "o1079",
       "tags": {}
     },
     {
@@ -10861,13 +10861,13 @@
     {
       "id": "c1307",
       "text": "Does clamping individual sparse autoencoder feature activations in a large language model change its outputs in ways consistent with the features' interpretations?",
-      "parent": "o33",
+      "parent": "o1092",
       "tags": {}
     },
     {
       "id": "c1308",
       "text": "Do sparse autoencoder features in Claude 3 Sonnet represent safety-relevant concepts such as unsafe code, bias, sycophancy, deception, power-seeking and dangerous content?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
@@ -10891,7 +10891,7 @@
     {
       "id": "c1312",
       "text": "Are sparse autoencoder features more interpretable and more effective for steering than linear probe or contrastive directions built from a few examples?",
-      "parent": "o33",
+      "parent": "o463",
       "tags": {}
     },
     {
@@ -10951,7 +10951,7 @@
     {
       "id": "c1319",
       "text": "Is high sparsity (low L0) needed for sparse autoencoder features to steer Gemma-2-9b-it successfully when features are selected by interpretability?",
-      "parent": "o33",
+      "parent": "o1092",
       "tags": {}
     },
     {
@@ -11005,7 +11005,7 @@
     {
       "id": "c1325",
       "text": "Can polysemantic neurons in pretrained vision models be split into more monosemantic subunits that exactly preserve the original function, without labels or auxiliary-model training?",
-      "parent": "o5",
+      "parent": "o575",
       "tags": {}
     },
     {
@@ -11098,7 +11098,7 @@
     {
       "id": "c1336",
       "text": "Does accounting for indirect module-mediated effects, with separate encoder (key) and decoder (value) projections, give token descriptions of SAE features that better match activating inputs and steering outputs than Logit Lens?",
-      "parent": "o11",
+      "parent": "o1116",
       "tags": {}
     },
     {
@@ -11134,7 +11134,7 @@
     {
       "id": "c1343",
       "text": "Which features can an optimal sparse dictionary stably leave in its reconstruction residuals?",
-      "parent": "o12",
+      "parent": "o1130",
       "tags": {}
     },
     {
@@ -11164,7 +11164,7 @@
     {
       "id": "c1348",
       "text": "Does the residual feature dictionary of Qwen2.5-7B-Instruct, relative to a panel of four other models, contain a political-framing cluster whose suppression shifts political refusal and law-and-order framing?",
-      "parent": "o498",
+      "parent": "o1078",
       "tags": {}
     },
     {
@@ -11248,13 +11248,13 @@
     {
       "id": "c1353",
       "text": "Can decomposing per-example Fisher matrices into non-negative rank-1 components unsupervisedly recover interpretable, polygenic behavioral factors in language models better than gradient clustering or activation sparse autoencoders?",
-      "parent": "o11",
+      "parent": "o1119",
       "tags": {}
     },
     {
       "id": "c1354",
       "text": "Does using per-example Fisher matrices rather than gradients of the predicted-token log probability change which behavioral factors a decomposition recovers as the number of output classes grows?",
-      "parent": "o11",
+      "parent": "o1119",
       "tags": {}
     },
     {
@@ -11383,7 +11383,7 @@
     {
       "id": "o332",
       "text": "Would sparse autoencoders with lattice- or graph-structured organization represent human concept hierarchies better than flat dictionaries?",
-      "parent": "o9",
+      "parent": "o1124",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2606.07007"
@@ -11392,13 +11392,13 @@
     {
       "id": "c1374",
       "text": "Can training an explainer language model with activation-based preference optimization produce more faithful and causally valid natural-language explanations of SAE features than existing methods?",
-      "parent": "o458",
+      "parent": "o1091",
       "tags": {}
     },
     {
       "id": "c1375",
       "text": "Does a second round of preference optimization, using pairs built from the first-round model, improve SAE feature explanations beyond supervised fine-tuning and a single round?",
-      "parent": "o458",
+      "parent": "o1091",
       "tags": {}
     },
     {
@@ -11422,7 +11422,7 @@
     {
       "id": "c1379",
       "text": "Can an interaction-based loss penalty train crosscoders on TinyStories-33M so that a single dominant feature per neuron and datapoint retains most MLP performance without hurting feature interpretability?",
-      "parent": "o8",
+      "parent": "o1108",
       "tags": {}
     },
     {
@@ -11434,7 +11434,7 @@
     {
       "id": "c1381",
       "text": "Do trigger and malicious-output tokens in a sleeper-agent language model show higher crosscoder feature interactions than ordinary tokens?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
@@ -11587,7 +11587,7 @@
     {
       "id": "c1399",
       "text": "Can concepts be detected and discovered without training or labels from the per-dimension sign patterns of transformer hidden states in language models?",
-      "parent": "o573",
+      "parent": "o1129",
       "tags": {}
     },
     {
@@ -11599,7 +11599,7 @@
     {
       "id": "c1401",
       "text": "Does per-dimension sign structure for concept detection and class-targeted control also appear in non-language transformers for vision and audio?",
-      "parent": "o478",
+      "parent": "o1084",
       "tags": {}
     },
     {
@@ -11611,7 +11611,7 @@
     {
       "id": "c1403",
       "text": "Can harmful prompts be flagged at the last prefill token, without a trained guard model or labeled data, using sign agreement with a few harm-concept anchor words?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
@@ -11674,31 +11674,31 @@
     {
       "id": "c1409",
       "text": "Does replacing the fixed encoder activation of a pretrained sparse autoencoder with a trainable rational function and fine-tuning improve reconstruction fidelity at matched L0 sparsity on language-model residual streams?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
       "id": "c1410",
       "text": "Can a trainable rational-function encoder activation be proven to match ReLU SAEs and to improve reconstruction over JumpReLU and TopK SAEs at the same expected sparsity?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
       "id": "c1411",
       "text": "Does the reconstruction gain from a trainable rational encoder activation come from the trainable activation itself rather than from extra fine-tuning, in Pythia-160m sparse autoencoders?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
       "id": "c1412",
       "text": "How does the reconstruction improvement from a rational encoder activation vary with the sparsity level (L0) of the baseline sparse autoencoder?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
       "id": "c1413",
       "text": "Can a pretrained ReLU, JumpReLU or TopK sparse autoencoder be upgraded to a rational-activation one cheaply, using a closed-form initialization and short fine-tuning on a consumer GPU?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
@@ -11740,7 +11740,7 @@
     {
       "id": "c1417",
       "text": "Does replacing the inner-product encoder score with a learned-exponent cosine score improve sparse-probing accuracy at matched reconstruction in BatchTopK SAEs trained on Qwen3-8B layer 18?",
-      "parent": "o619",
+      "parent": "o1090",
       "tags": {}
     },
     {
@@ -11752,7 +11752,7 @@
     {
       "id": "c1419",
       "text": "Does the cosine encoder's advantage over inner-product scoring hold across models, layers, normalization types, sparsity selectors, and with or without the auxiliary dead-feature loss?",
-      "parent": "o619",
+      "parent": "o1090",
       "tags": {}
     },
     {
@@ -11773,7 +11773,7 @@
     {
       "id": "c1421",
       "text": "Do transcoders match sparse autoencoders on the sparsity-faithfulness tradeoff when reconstructing MLP outputs in a multimodal diffusion transformer?",
-      "parent": "o5",
+      "parent": "o1103",
       "tags": {}
     },
     {
@@ -11848,7 +11848,7 @@
     {
       "id": "o345",
       "text": "How much does the quality of the first-level sparse autoencoder limit the quality of the higher-level concepts learned on top of it?",
-      "parent": "o9",
+      "parent": "o1124",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2606.16193"
@@ -11863,7 +11863,7 @@
     {
       "id": "c1433",
       "text": "Through which component is suppressed refusal behavior recovered after refusal-feature clamping: clamped features, other SAE latents, or the SAE reconstruction residual?",
-      "parent": "o512",
+      "parent": "o1088",
       "tags": {}
     },
     {
@@ -11920,7 +11920,7 @@
     {
       "id": "o347",
       "text": "Does gradient descent training of the sparse autoencoder converge to highly structured near-orthogonal solutions like the theoretical construction, or to different solutions?",
-      "parent": "o15",
+      "parent": "o1105",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2606.18538"
@@ -11941,7 +11941,7 @@
     {
       "id": "c1443",
       "text": "Does clamping the activation of a sparse autoencoder neuron in a vision language model change generated text differently for visual, textual and multimodal concepts, with and without an image input?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
@@ -11974,7 +11974,7 @@
     {
       "id": "o349",
       "text": "How can the quality of feature hierarchies learned or recovered by decomposition methods be evaluated without a ground-truth hierarchy?",
-      "parent": "o9",
+      "parent": "o1124",
       "tags": {}
     },
     {
@@ -11992,7 +11992,7 @@
     {
       "id": "c1449",
       "text": "Does a projection-free conditional-gradient method on a variable-projection reduced problem with convex-constrained variables reach lower objective values faster in wall-clock time than projected gradient descent on the joint problem?",
-      "parent": "o5",
+      "parent": "o1100",
       "tags": {}
     },
     {
@@ -12097,13 +12097,13 @@
     {
       "id": "c1463",
       "text": "How do additive steering and suppression with sparse-autoencoder features vary across layer depth in LLaVA-v1.6-Mistral-7B?",
-      "parent": "o23",
+      "parent": "o480",
       "tags": {}
     },
     {
       "id": "c1464",
       "text": "Does the best layer for linear probing of image-caption matching also give the best steering success in a vision-language model?",
-      "parent": "o23",
+      "parent": "o480",
       "tags": {}
     },
     {
@@ -12115,7 +12115,7 @@
     {
       "id": "o353",
       "text": "Can manifold-preserving or norm-controlled interventions restore steerability near the output layers of vision-language models?",
-      "parent": "o23",
+      "parent": "o1111",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2606.25657"
@@ -12130,7 +12130,7 @@
     {
       "id": "c1467",
       "text": "Can a single SAE feature, used as a steering direction in the residual stream, causally induce refusal in instruction-tuned Qwen3-1.7B and Qwen3-4B on both harmful and harmless prompts?",
-      "parent": "o33",
+      "parent": "o1092",
       "tags": {}
     },
     {
@@ -12148,7 +12148,7 @@
     {
       "id": "c1470",
       "text": "Can a sparse autoencoder trained on activations from reward-filtered GRPO continuations yield features that separate high-reward from low-reward reasoning, where a generic pretrained SAE does not?",
-      "parent": "o561",
+      "parent": "o1085",
       "tags": {}
     },
     {
@@ -12169,19 +12169,19 @@
     {
       "id": "c1472",
       "text": "Do sparsity penalties applied to pre-selection activations improve monosemanticity of Top-k sparse autoencoders trained on vision foundation model embeddings, without reducing reconstruction quality?",
-      "parent": "o619",
+      "parent": "o1089",
       "tags": {}
     },
     {
       "id": "c1473",
       "text": "Does an ℓ1/ℓ2-ratio sparsity penalty make Top-k sparse autoencoder reconstruction more robust to the choice of k at inference time?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
       "id": "c1474",
       "text": "Does an ℓ1/ℓ2-ratio sparsity penalty on Top-k sparse autoencoders improve linear probing accuracy when only the few largest activations of each code are kept?",
-      "parent": "o619",
+      "parent": "o1090",
       "tags": {}
     },
     {
@@ -12193,25 +12193,25 @@
     {
       "id": "c1476",
       "text": "Can a sparse autoencoder with shared token-level features, built on a tensor decomposition of pair representations, decode both sequence and pair representations in pairformer-style co-folding models?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
       "id": "c1477",
       "text": "Do features learned from Boltz-2 activations predict UniProt residue annotations better than ESM2-650M neurons in protein–ligand complexes?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
       "id": "c1478",
       "text": "Can sparse autoencoder features from Boltz-2 predict its binding affinity outputs for protein–ligand complexes, and which features carry the predictive power?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
       "id": "o355",
       "text": "Which specific concepts do sparse features that activate on ligands in a protein–ligand co-folding model correspond to?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2606.27440"
@@ -12220,7 +12220,7 @@
     {
       "id": "c1479",
       "text": "Can steering a single feature in the model-specific partition of a dedicated feature crosscoder raise tool-call correctness in an RL-fine-tuned Qwen2.5-3B, and how does this compare with an unpartitioned crosscoder?",
-      "parent": "o498",
+      "parent": "o1079",
       "tags": {}
     },
     {
@@ -12301,7 +12301,7 @@
     {
       "id": "c1491",
       "text": "Does a Matryoshka sparse autoencoder preserve the ranking behavior of a matrix factorization recommender as well as a standard sparse autoencoder with the same hidden size?",
-      "parent": "o5",
+      "parent": "o1102",
       "tags": {}
     },
     {
@@ -12388,7 +12388,7 @@
     {
       "id": "o358",
       "text": "How stable and reproducible are automated interpretability scores of SAE features under changes to the evaluation pipeline, so that scores can be compared across studies?",
-      "parent": "o27",
+      "parent": "o1095",
       "tags": {}
     },
     {
@@ -12469,7 +12469,7 @@
     {
       "id": "c1515",
       "text": "Can an automated LLM pipeline produce human-readable, executable descriptions of when a single weight matters, and verify them with ablation scoring on held-out text, without manual inspection?",
-      "parent": "o11",
+      "parent": "o1117",
       "tags": {}
     },
     {
@@ -12481,13 +12481,13 @@
     {
       "id": "c1517",
       "text": "What kinds of token-context functions do the interpretable individual weights in small sparse and dense transformers implement?",
-      "parent": "o11",
+      "parent": "o1117",
       "tags": {}
     },
     {
       "id": "o360",
       "text": "Would extending the description language beyond token-local tests, such as parser state, tokenization features or learned probes, recover more weights whose function current descriptions cannot express?",
-      "parent": "o11",
+      "parent": "o1117",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2607.02964"
@@ -12496,7 +12496,7 @@
     {
       "id": "o361",
       "text": "Do per-weight descriptions of when a weight matters survive distribution shift to text outside the training distribution?",
-      "parent": "o11",
+      "parent": "o1117",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2607.02964"
@@ -12544,13 +12544,13 @@
     {
       "id": "c1523",
       "text": "Does adding structured sparsity regularization over attention- and proximity-based patch groups improve visual concept alignment of Top-K sparse autoencoders in a vision-language model without hurting reconstruction?",
-      "parent": "o8",
+      "parent": "o619",
       "tags": {}
     },
     {
       "id": "c1524",
       "text": "Does imposing structured sparsity only on visual tokens improve language-side monosemanticity and cross-modal consistency of shared features in a multimodal sparse autoencoder?",
-      "parent": "o8",
+      "parent": "o619",
       "tags": {}
     },
     {
@@ -12592,7 +12592,7 @@
     {
       "id": "c1531",
       "text": "Does a TopK sparse autoencoder outperform an L1-penalized one at matched sparsity on toy superposed activations, and is L1 shrinkage the cause?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
@@ -12676,7 +12676,7 @@
     {
       "id": "o365",
       "text": "How can sparse autoencoder training objectives control which linearly decodable information is preserved, beyond what reconstruction error and sparsity alone determine?",
-      "parent": "o5",
+      "parent": "o1104",
       "tags": {}
     },
     {
@@ -12706,7 +12706,7 @@
     {
       "id": "o366",
       "text": "Can task priors built from independently specified real prediction families protect those tasks in sparse autoencoders?",
-      "parent": "o5",
+      "parent": "o1104",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2607.17425"
@@ -12817,13 +12817,13 @@
     {
       "id": "c1560",
       "text": "Do ablation effects of a single SAE feature on next-token logits collapse to one consistent direction across contexts, in Gemma-2-2B residual-stream SAEs?",
-      "parent": "o27",
+      "parent": "o1098",
       "tags": {}
     },
     {
       "id": "c1561",
       "text": "Do features tied to factual attributes (value-like) have more structured, low-dimensional downstream effects than features tied to prompt-local operations (pointer-like)?",
-      "parent": "o27",
+      "parent": "o1098",
       "tags": {}
     },
     {
@@ -12835,19 +12835,19 @@
     {
       "id": "c1563",
       "text": "Can the geometry of a feature's downstream logit-effect cloud be measured and classified without supervision, using ablation relative to the SAE reconstruction?",
-      "parent": "o27",
+      "parent": "o1098",
       "tags": {}
     },
     {
       "id": "c1564",
       "text": "Do six frozen ECG foundation models differ in representation interpretability (sparse reconstruction, single-feature clinical concept accessibility, cross-seed reproducibility) under capacity-matched sparse autoencoders on PTB-XL?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
       "id": "c1565",
       "text": "Do the metric-specific interpretability leaders among ECG foundation models replicate on an external cohort (MIMIC-IV-ECG) with the same matched sparse autoencoder protocol?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
@@ -12883,7 +12883,7 @@
     {
       "id": "c1571",
       "text": "Which causal intervention metrics best discriminate between standard, beta-, beta-TC-, Factor- and DIP-VAE architectures on tabular and image data?",
-      "parent": "o27",
+      "parent": "o1098",
       "tags": {}
     },
     {
@@ -12895,7 +12895,7 @@
     {
       "id": "c1573",
       "text": "Can causal effect strength be calibrated to the posterior, and disentanglement adapted to feature groups, to give valid and comparable circuit measures for VAEs on tabular data?",
-      "parent": "o27",
+      "parent": "o1098",
       "tags": {}
     },
     {
@@ -12931,7 +12931,7 @@
     {
       "id": "c1579",
       "text": "Can column-tiled SVD of linear weight matrices in Gemma-2-2B yield on-distribution write directions that beat whole-matrix SVD, column sampling and random directions under a matched budget?",
-      "parent": "o11",
+      "parent": "o1117",
       "tags": {}
     },
     {
@@ -12943,7 +12943,7 @@
     {
       "id": "c1581",
       "text": "Does a tile-local energy-lift metric overstate the usefulness of one-column tiles compared with energy lift measured against the full write tensor of a linear layer?",
-      "parent": "o11",
+      "parent": "o1117",
       "tags": {}
     },
     {
@@ -13045,13 +13045,13 @@
     {
       "id": "c1595",
       "text": "Do the SAE features that mitigate wrapper-style jailbreaks in DeepSeek-R1-Distill-Llama-8B recognize harmful intent, or act as surface positional features?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
       "id": "c1596",
       "text": "Does steering the highest-nonlocality SAE features improve MATH-500 accuracy of reasoning-distilled LLMs more than steering low-nonlocality, random, or token-cue-selected features?",
-      "parent": "o33",
+      "parent": "o463",
       "tags": {}
     },
     {
@@ -13075,7 +13075,7 @@
     {
       "id": "o371",
       "text": "How sensitive are ablation-based causal evaluations of sparse dictionary latents to measurement-protocol choices, so that scores can be compared fairly across dictionaries?",
-      "parent": "o27",
+      "parent": "o1098",
       "tags": {}
     },
     {
@@ -13114,7 +13114,7 @@
     {
       "id": "o373",
       "text": "Should an ablation-based causal effect for a sparse autoencoder latent be reported as a distribution over tokens, an activation-weighted expectation or a context-conditioned estimand rather than a scalar?",
-      "parent": "o27",
+      "parent": "o1098",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2608.13337"
@@ -13129,13 +13129,13 @@
     {
       "id": "c1605",
       "text": "Does a feature verbalizer trained on one sparse autoencoder dictionary transfer to an unseen dictionary on the same layer, and to SAE features of a different LLM via a lightweight linear adapter?",
-      "parent": "o27",
+      "parent": "o1096",
       "tags": {}
     },
     {
       "id": "c1606",
       "text": "How does a trained verbalizer respond when two sparse autoencoder decoder directions are injected together, or when a direction's sign is reversed?",
-      "parent": "o27",
+      "parent": "o1096",
       "tags": {}
     },
     {
@@ -13204,7 +13204,7 @@
     {
       "id": "o375",
       "text": "Does the neuron-level structure of weight-derived communication maps predict causal effects under neuron-level interventions?",
-      "parent": "o11",
+      "parent": "o1117",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2608.22007"
@@ -13366,7 +13366,7 @@
     {
       "id": "c1637",
       "text": "Can native coordinates detect hazardous requests and, with a fixed stored activation pattern, steer the next token toward refusal in a disjoint-write model compared with a dense model?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
@@ -13441,7 +13441,7 @@
     {
       "id": "c1649",
       "text": "Does an LLM judge's accuracy in an intruder-detection task on protein-model SAE latents mainly reflect consistent amino-acid residue identity?",
-      "parent": "o27",
+      "parent": "o1095",
       "tags": {}
     },
     {
@@ -13459,7 +13459,7 @@
     {
       "id": "o380",
       "text": "Do Boltz-1 models causally use the identified SAE features, as opposed to the features merely correlating with biological annotations?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2608.27754"
@@ -13519,7 +13519,7 @@
     {
       "id": "c1659",
       "text": "Can additive analogies, linear probes, sparse autoencoders and activation patching all be derived from, and constructed using, a tensor product representation approximation of model hidden states?",
-      "parent": "o7",
+      "parent": "o1120",
       "tags": {}
     },
     {
@@ -13540,7 +13540,7 @@
     {
       "id": "c1661",
       "text": "Does ablating top-ranked sparse autoencoder features change the behavior of a hierarchical latent reasoning model more than ablating random feature subsets, on Sudoku, Maze and ARC-AGI-2?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
@@ -13567,7 +13567,7 @@
     {
       "id": "c1665",
       "text": "Can sparse autoencoder features of a six-layer Mamba trained on S&P 500 stock data recover market regimes better than baselines once label-defining inputs and auxiliary supervision are removed?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
@@ -13585,7 +13585,7 @@
     {
       "id": "c1668",
       "text": "Does ablating sparse autoencoder features in a financial Mamba produce regime-specific effects when features are selected independently of regime labels?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
@@ -13597,25 +13597,25 @@
     {
       "id": "c1670",
       "text": "How do a Mamba and a Transformer of comparable size differ in regime-related sparse autoencoder features and in robustness to input noise and adversarial perturbation on financial data?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
       "id": "c1671",
       "text": "Do individual sparse autoencoder features of a financial Mamba correlate with external stress indicators that are not model inputs?",
-      "parent": "o23",
+      "parent": "o1113",
       "tags": {}
     },
     {
       "id": "c1672",
       "text": "Can regime transitions be detected in real time from sparse autoencoder feature geometry or selective-gate spikes in a financial Mamba, better than a circular-shift chance baseline?",
-      "parent": "o33",
+      "parent": "o464",
       "tags": {}
     },
     {
       "id": "c1673",
       "text": "Are dictionary-learning-based representations more interpretable to human observers than individual neurons, as measured by visual coherence of maximally activating images in ImageNet-trained CNNs?",
-      "parent": "o574",
+      "parent": "o1083",
       "tags": {}
     },
     {
@@ -13834,7 +13834,7 @@
     {
       "id": "c1699",
       "text": "Can spurious correlations learned by a pretrained vision transformer be discovered automatically, without human annotation or domain knowledge, from feature interaction weights and co-activation statistics?",
-      "parent": "o33",
+      "parent": "o603",
       "tags": {}
     },
     {
@@ -13864,19 +13864,19 @@
     {
       "id": "c1704",
       "text": "Can a sparse autoencoder with learned iterative refinement and top-k thresholding recover features beyond what single-step linear encoders achieve, without needing the iteration count to equal the sparsity?",
-      "parent": "o5",
+      "parent": "o1100",
       "tags": {}
     },
     {
       "id": "c1705",
       "text": "Does the best nonlinear sparse-coding decoder for sparse autoencoders depend on the distribution of feature coefficient magnitudes in the model's activations?",
-      "parent": "o5",
+      "parent": "o1100",
       "tags": {}
     },
     {
       "id": "o391",
       "text": "Can encoders that account for cross-feature interference in advance improve feature recovery beyond iterative decoding built from linear steps?",
-      "parent": "o5",
+      "parent": "o1100",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2609.09556"
@@ -13951,7 +13951,7 @@
     {
       "id": "c1714",
       "text": "Can deactivating discovered circuits in CLIP defend against typographic attacks and caption manipulation with danger words, without large loss of clean performance?",
-      "parent": "o33",
+      "parent": "o1094",
       "tags": {}
     },
     {
@@ -14044,7 +14044,7 @@
     {
       "id": "c1728",
       "text": "Do part-of-speech latent groups found on training text stay active on held-out text and on controlled minimal sentences, and are they specific to their target category?",
-      "parent": "o9",
+      "parent": "o1123",
       "tags": {}
     },
     {
@@ -14125,19 +14125,19 @@
     {
       "id": "c1740",
       "text": "Can globally optimal representation fitting on a policy's own data sustain a lower-return policy through feature superposition, in finite-action linear encoder–controller models?",
-      "parent": "o15",
+      "parent": "o1107",
       "tags": {}
     },
     {
       "id": "c1741",
       "text": "Do neural PPO agents with nonlinear encoders and learned controllers develop different interference patterns and return rankings depending on initial action preference or co-activation, at fixed capacity?",
-      "parent": "o15",
+      "parent": "o1107",
       "tags": {}
     },
     {
       "id": "c1742",
       "text": "Does giving agents more training weight or access to neglected states, or penalizing representation overlap, improve control at unchanged capacity in RL?",
-      "parent": "o15",
+      "parent": "o1107",
       "tags": {}
     },
     {
@@ -14209,7 +14209,7 @@
     {
       "id": "c1751",
       "text": "Can an agent that refines separate input-side, output-side and functional hypotheses interpret sparse autoencoder features more accurately than existing input-only and output-only automated methods on Gemma-2-2B?",
-      "parent": "o458",
+      "parent": "o1091",
       "tags": {}
     },
     {
@@ -14299,7 +14299,7 @@
     {
       "id": "c1766",
       "text": "Can a crosscoder readout track how training changes a model checkpoint's use of each shared feature, including checkpoints the crosscoder was never trained on?",
-      "parent": "o45",
+      "parent": "o639",
       "tags": {}
     },
     {
@@ -14323,7 +14323,7 @@
     {
       "id": "o398",
       "text": "To what extent is a low autointerpretability score attributable to poor SAE concept interpretability rather than captioner or LLM errors?",
-      "parent": "o27",
+      "parent": "o1095",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2609.35020"
@@ -14620,13 +14620,13 @@
     {
       "id": "c1806",
       "text": "Can known class labels be used during sparse autoencoder training to learn a class-annotated dictionary whose feature-class associations generalize to held-out data, without post-hoc probing?",
-      "parent": "o8",
+      "parent": "o616",
       "tags": {}
     },
     {
       "id": "c1807",
       "text": "Can a class-aligned sparse autoencoder and its learned feature-class matrix predict image classes directly, without a separately fitted classifier?",
-      "parent": "o33",
+      "parent": "o464",
       "tags": {}
     },
     {
@@ -14638,13 +14638,13 @@
     {
       "id": "c1809",
       "text": "What is the reconstruction cost of adding a class-agreement objective to a sparse autoencoder at matched sparsity, compared with other SAE architectures?",
-      "parent": "o5",
+      "parent": "o1073",
       "tags": {}
     },
     {
       "id": "c1810",
       "text": "Does training a sparse autoencoder on per-token, gradient-attribution-selected layer states improve feature count, interpretability, utilization and redundancy over fixed-layer and multi-layer SAEs?",
-      "parent": "o657",
+      "parent": "o1087",
       "tags": {}
     },
     {
@@ -14662,7 +14662,7 @@
     {
       "id": "c1813",
       "text": "Do features from a sparse autoencoder trained on gradient-selected layer states steer language model outputs in the expected direction on helpful versus harmful behavior?",
-      "parent": "o33",
+      "parent": "o463",
       "tags": {}
     },
     {
@@ -14710,7 +14710,7 @@
     {
       "id": "c1821",
       "text": "Does recurrent explaining-away inference recover overlapping features better than single-projection amortized encoders as superposition increases, in synthetic data with known features?",
-      "parent": "o5",
+      "parent": "o1100",
       "tags": {}
     },
     {
@@ -14752,13 +14752,13 @@
     {
       "id": "c1828",
       "text": "Does subtracting an affine speaker component from WavLM features remove speaker information as selectively as routed sparse autoencoder representations?",
-      "parent": "o33",
+      "parent": "o467",
       "tags": {}
     },
     {
       "id": "c1829",
       "text": "Can natural-language explanations of expert routing in Mixture-of-Experts language models be generated from sparse autoencoder features more accurately than from token co-occurrence statistics or expert-impact methods?",
-      "parent": "o2",
+      "parent": "o580",
       "tags": {}
     },
     {
@@ -14809,19 +14809,19 @@
     {
       "id": "c1836",
       "text": "Does the leading exponent of the one-gate error probability for midpoint pairwise conjunction hold for non-Gaussian dictionary entries?",
-      "parent": "o15",
+      "parent": "o620",
       "tags": {}
     },
     {
       "id": "c1837",
       "text": "Is a random linear dictionary the reason pairwise conjunctions over sparse features need on the order of k log m dimensions, or can unrestricted nonlinear encodings do better?",
-      "parent": "o15",
+      "parent": "o620",
       "tags": {}
     },
     {
       "id": "c1838",
       "text": "Can the success probability and expected error count of a threshold layer on a Gaussian dictionary be sampled exactly at extremely large dictionary sizes without constructing the dictionary?",
-      "parent": "o15",
+      "parent": "o620",
       "tags": {}
     },
     {
@@ -14860,7 +14860,7 @@
     {
       "id": "c1842",
       "text": "Does removing the image input change which training examples are most influential for a vision-language model's prediction more than it changes the latent features carrying that influence?",
-      "parent": "o23",
+      "parent": "o480",
       "tags": {}
     },
     {
@@ -14935,19 +14935,19 @@
     {
       "id": "c1853",
       "text": "In synthetic sparse data, does the generating distribution determine whether removing readout singular-value gains improves known-factor recovery by a sparse autoencoder, at a fixed readout condition number?",
-      "parent": "o8",
+      "parent": "o1109",
       "tags": {}
     },
     {
       "id": "c1854",
       "text": "Is the recovery gain from removing readout gains in a sparse autoencoder due to training geometry rather than extra information, as tested with an exact wrapper and loss-only controls?",
-      "parent": "o8",
+      "parent": "o1109",
       "tags": {}
     },
     {
       "id": "c1855",
       "text": "Can the direction of the recovery difference between gain-free and centered-logit sparse autoencoder training be predicted from fitting-data geometry before training, within a synthetic generator family?",
-      "parent": "o8",
+      "parent": "o1109",
       "tags": {}
     },
     {
@@ -14971,7 +14971,7 @@
     {
       "id": "o411",
       "text": "Which property of the data covariance makes whitening outperform readout-gain removal in some synthetic settings?",
-      "parent": "o8",
+      "parent": "o1109",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2610.18462"
@@ -15187,7 +15187,7 @@
     {
       "id": "c1883",
       "text": "Can parameter subcomponents decompose attention-layer computations that are distributed across multiple attention heads into interpretable functional units?",
-      "parent": "o506",
+      "parent": "o1134",
       "tags": {}
     },
     {
@@ -15295,13 +15295,13 @@
     {
       "id": "c1898",
       "text": "Can variable-role distinctions be recovered from LLM residual activations and SAE features beyond lexical baselines, and how well do SAE readouts retain them under role-changing edits and renaming?",
-      "parent": "o33",
+      "parent": "o464",
       "tags": {}
     },
     {
       "id": "c1899",
       "text": "Does adding or removing SAE-feature directions associated with variable roles change role-related behavior in generated code while preserving functional correctness on MBPP?",
-      "parent": "o33",
+      "parent": "o463",
       "tags": {}
     },
     {
@@ -15313,13 +15313,13 @@
     {
       "id": "c1901",
       "text": "Does adding a differentiable Gini-based perturbation-imbalance penalty to sparse autoencoder training lift weak perturbation responses and reduce response imbalance in GPT-2, Gemma 2 and Qwen 2.5?",
-      "parent": "o12",
+      "parent": "o560",
       "tags": {}
     },
     {
       "id": "c1902",
       "text": "Do standard L1, JumpReLU and minimum description length sparse autoencoder objectives reduce perturbation-response imbalance in GPT-2, Gemma 2 and Qwen 2.5?",
-      "parent": "o12",
+      "parent": "o560",
       "tags": {}
     },
     {
@@ -15337,7 +15337,7 @@
     {
       "id": "c1905",
       "text": "Can representational blind spots in sparse autoencoder codes be formally defined and measured with a hierarchy of perturbation-response quantities derived from symmetry matching?",
-      "parent": "o27",
+      "parent": "o1097",
       "tags": {}
     },
     {
@@ -15364,7 +15364,7 @@
     {
       "id": "c1908",
       "text": "How do top-k sparsified MLP neurons compare with transcoders in reconstruction, replacement-model fidelity, sparse probing, bigram detection, monosemanticity and attribution graphs?",
-      "parent": "o574",
+      "parent": "o1081",
       "tags": {}
     },
     {
@@ -15412,7 +15412,7 @@
     {
       "id": "c1916",
       "text": "Does an SAE with a learned affine transform and tied TopK matched-filter atoms for selection and reconstruction outperform existing SAEs on sparse probing in Gemma-2-2B?",
-      "parent": "o33",
+      "parent": "o466",
       "tags": {}
     },
     {
@@ -15526,7 +15526,7 @@
     {
       "id": "c1929",
       "text": "How does the strength of residual visual steering change the grounding and fluency of image descriptions in vision-language models?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
@@ -15544,7 +15544,7 @@
     {
       "id": "c1932",
       "text": "Are the most dominant features in sparse autoencoders more redundant, in terms of decoder direction similarity, than less dominant features?",
-      "parent": "o27",
+      "parent": "o1097",
       "tags": {}
     },
     {
@@ -15589,13 +15589,13 @@
     {
       "id": "c1938",
       "text": "Can a sparse autoencoder stack supervised only on terminal concepts place concepts never seen in training under the correct hypernyms?",
-      "parent": "o9",
+      "parent": "o548",
       "tags": {}
     },
     {
       "id": "c1939",
       "text": "Which training losses are necessary for a taxonomy-aligned stacked sparse autoencoder to achieve both accurate readout and effective control?",
-      "parent": "o9",
+      "parent": "o1124",
       "tags": {}
     },
     {
@@ -15673,7 +15673,7 @@
     {
       "id": "c1948",
       "text": "Do autoregressive voice-cloning TTS models encode known acoustic concepts such as pitch, energy, noise and accent in features that can be recovered by sparse probing, and how do SAE, PCA and random features compare?",
-      "parent": "o23",
+      "parent": "o1115",
       "tags": {}
     },
     {
@@ -15775,7 +15775,7 @@
     {
       "id": "c1962",
       "text": "Can a sparse transcoder with a separate encoder per attention head produce head-specific interpretable concept dictionaries for CLIP vision transformer attention modules?",
-      "parent": "o506",
+      "parent": "o1134",
       "tags": {}
     },
     {
@@ -15976,7 +15976,7 @@
     {
       "id": "c1991",
       "text": "Does selecting one pooled top-K of latents across all layers reconstruct MLP outputs better than JumpReLU or per-layer and batch-wise TopK in cross-layer transcoders on Qwen3-8B-Base?",
-      "parent": "o5",
+      "parent": "o1099",
       "tags": {}
     },
     {
@@ -16027,7 +16027,7 @@
     {
       "id": "c1998",
       "text": "Do sparse autoencoders decompose pixelwise AlphaEarth and Tessera embeddings into features that reconstruct better, align with fewer concepts and vary at finer spatial scales than PCA, ICA, NMF or raw dimensions?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
@@ -16045,7 +16045,7 @@
     {
       "id": "c2001",
       "text": "Can sparse autoencoder features of AlphaEarth embeddings reveal regional sub-types of woody vegetation without labels?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
@@ -16126,7 +16126,7 @@
     {
       "id": "o437",
       "text": "Does superposition of overlapping representational components explain catastrophic forgetting in continual learning?",
-      "parent": "o15",
+      "parent": "o1107",
       "tags": {},
       "raised_by": [
         "https://arxiv.org/abs/2611.14168"
@@ -16141,7 +16141,7 @@
     {
       "id": "c2014",
       "text": "Does expert human labeling with classifier propagation recover SAE feature interpretability failures better than applying automated interpretability score thresholds alone?",
-      "parent": "o27",
+      "parent": "o1095",
       "tags": {}
     },
     {
@@ -16213,7 +16213,7 @@
     {
       "id": "c2023",
       "text": "Does a decorrelation loss with two-stage training make the sparse branch capture class semantics and the residual branch capture non-semantic information in a dual-branch sparse autoencoder?",
-      "parent": "o8",
+      "parent": "o1110",
       "tags": {}
     },
     {
@@ -16597,7 +16597,7 @@
     {
       "id": "c2081",
       "text": "Does a released transcoder predict full-patch effects better than the same number of native MLP neurons per endpoint, as the neuron baseline's centering varies?",
-      "parent": "o574",
+      "parent": "o1082",
       "tags": {}
     },
     {
@@ -16705,7 +16705,7 @@
     {
       "id": "c2096",
       "text": "Do dictionary columns built from same-position real-word replacement carry genuine word-specific information rather than merely spanning a generic subspace, in GPT-2, Gemma-2-2B and Llama-3.1-8B?",
-      "parent": "o27",
+      "parent": "o1096",
       "tags": {}
     },
     {
@@ -16735,13 +16735,13 @@
     {
       "id": "c2101",
       "text": "Can adding or suppressing the decoder directions of cross-modal sparse autoencoder latents make a vision-language model introduce or remove mentions of an object category in generated descriptions?",
-      "parent": "o33",
+      "parent": "o1093",
       "tags": {}
     },
     {
       "id": "c2102",
       "text": "Can decision trees over sparse autoencoder activations from a vision-language model predict image labels defined by Boolean rules over object categories, with interpretable splits?",
-      "parent": "o33",
+      "parent": "o464",
       "tags": {}
     },
     {
@@ -16807,7 +16807,7 @@
     {
       "id": "o455",
       "text": "How reliable and affordable are automated and human evaluations of latent explanations, and how sensitive are their results to the choices made in the evaluation pipeline?",
-      "parent": "o27",
+      "parent": "o1095",
       "tags": {}
     },
     {
@@ -16825,13 +16825,13 @@
     {
       "id": "o458",
       "text": "How faithfully do natural-language explanations of latents capture what the latents do, and how can this faithfulness be measured and improved?",
-      "parent": "o27",
+      "parent": "o1096",
       "tags": {}
     },
     {
       "id": "o459",
       "text": "How can evaluations determine whether an explanation identifies a particular latent rather than describing many similar latents equally well?",
-      "parent": "o27",
+      "parent": "o1096",
       "tags": {}
     },
     {
@@ -16849,7 +16849,7 @@
     {
       "id": "o462",
       "text": "How consistent are latents and their explanations across surface forms such as languages, scripts and wordings, and how can evaluation separate meaning from surface form?",
-      "parent": "o27",
+      "parent": "o1096",
       "tags": {}
     },
     {
@@ -16903,13 +16903,13 @@
     {
       "id": "o471",
       "text": "How well do sparse dictionary methods transfer to image generation models, giving interpretable latents that can causally steer, edit or erase content in generated images?",
-      "parent": "o23",
+      "parent": "o1112",
       "tags": {}
     },
     {
       "id": "o472",
       "text": "How can the causal effect of interventions on sparse latents in image models be measured in a way that is comparable across latents, models and studies?",
-      "parent": "o23",
+      "parent": "o1112",
       "tags": {}
     },
     {
@@ -16927,49 +16927,49 @@
     {
       "id": "o475",
       "text": "How do sparse dictionary methods carry over to speech and speaker embeddings, including small clinical speech datasets, and what do their latents capture?",
-      "parent": "o23",
+      "parent": "o1115",
       "tags": {}
     },
     {
       "id": "o476",
       "text": "How do sparse dictionary methods carry over to audio foundation models, giving disentangled, causally meaningful latents for speech, music and other sounds?",
-      "parent": "o23",
+      "parent": "o1115",
       "tags": {}
     },
     {
       "id": "o477",
       "text": "How can latents learned from models of speech, brain imaging and clinical data be validated against clinical or biological measures rather than only against model behaviour?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
       "id": "o478",
       "text": "How well do sparse dictionary methods carry over to vision transformers, giving interpretable, independent and causally editable latents for classification and segmentation?",
-      "parent": "o23",
+      "parent": "o1111",
       "tags": {}
     },
     {
       "id": "o479",
       "text": "How do sparse dictionary methods carry over to medical and scientific imaging models, recovering domain concepts that experts recognise?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
       "id": "o480",
       "text": "How do sparse dictionary methods carry over to multimodal and vision-language models, giving latents that reconstruct activations and support circuit analysis, steering and interpretation?",
-      "parent": "o23",
+      "parent": "o1111",
       "tags": {}
     },
     {
       "id": "o481",
       "text": "How can sparse dictionary methods recover features shared across modalities, rather than separate vision and text features, in vision-language and audio-text models?",
-      "parent": "o23",
+      "parent": "o1111",
       "tags": {}
     },
     {
       "id": "o482",
       "text": "How do sparse dictionary methods carry over to protein and antibody language models, giving latents that match biological concepts and support causal steering?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
@@ -16981,7 +16981,7 @@
     {
       "id": "o484",
       "text": "How do sparse dictionary methods carry over to weather and climate models, giving latents that correspond to physical events and causally affect forecasts?",
-      "parent": "o23",
+      "parent": "o1114",
       "tags": {}
     },
     {
@@ -16999,13 +16999,13 @@
     {
       "id": "o487",
       "text": "Under what conditions can decomposition methods such as sparse coding and sparse autoencoders provably recover a network's true features from superposed activations?",
-      "parent": "o15",
+      "parent": "o1105",
       "tags": {}
     },
     {
       "id": "o488",
       "text": "How many neurons or dimensions does it take to read out superposed features linearly or with other decoders, and does linear representation guarantee that readout?",
-      "parent": "o15",
+      "parent": "o1105",
       "tags": {}
     },
     {
@@ -17017,13 +17017,13 @@
     {
       "id": "o490",
       "text": "How does loss scale with model dimension under strong versus weak superposition, and what controls the transition between the regimes?",
-      "parent": "o15",
+      "parent": "o1106",
       "tags": {}
     },
     {
       "id": "o491",
       "text": "Does superposition causally contribute to adversarial vulnerability, and can superposition be manipulated to test this?",
-      "parent": "o15",
+      "parent": "o1107",
       "tags": {}
     },
     {
@@ -17095,13 +17095,13 @@
     {
       "id": "o503",
       "text": "How well do feature-level structures, such as features, probes and steering vectors, transfer across models of different size, architecture, training or layer?",
-      "parent": "o45",
+      "parent": "o1126",
       "tags": {}
     },
     {
       "id": "o504",
       "text": "How much of the computational structure built from concepts (circuits and their wiring) do different models share, and how does this depend on training recipe or model family?",
-      "parent": "o45",
+      "parent": "o1126",
       "tags": {}
     },
     {
@@ -17143,25 +17143,25 @@
     {
       "id": "o511",
       "text": "How should the faithfulness of sparse-dictionary reconstructions be measured, so that low added loss is not mistaken for faithful reproduction of the model's computation?",
-      "parent": "o5",
+      "parent": "o1104",
       "tags": {}
     },
     {
       "id": "o512",
       "text": "What makes up the part of model activations that sparse dictionaries fail to reconstruct, and how can it be accounted for in analysis of the model's computation?",
-      "parent": "o5",
+      "parent": "o1104",
       "tags": {}
     },
     {
       "id": "o513",
       "text": "How can a model be adapted around a fixed sparse dictionary so that inserting the dictionary closes the loss gap without harming the model's capabilities?",
-      "parent": "o5",
+      "parent": "o1104",
       "tags": {}
     },
     {
       "id": "o514",
       "text": "How can training objectives that target the model's downstream behaviour, rather than activation reconstruction alone, make learned latents account for its computation?",
-      "parent": "o5",
+      "parent": "o1104",
       "tags": {}
     },
     {
@@ -17173,7 +17173,7 @@
     {
       "id": "o516",
       "text": "Does lower reconstruction error in sparse dictionaries translate into more faithful circuit-level accounts of the model's computation?",
-      "parent": "o5",
+      "parent": "o1104",
       "tags": {}
     },
     {
@@ -17311,19 +17311,19 @@
     {
       "id": "o539",
       "text": "What is the overall shape of the feature space, and how does its global geometry differ across layers and from the underlying activations?",
-      "parent": "o9",
+      "parent": "o1122",
       "tags": {}
     },
     {
       "id": "o540",
       "text": "How can features be grouped into coherent modules or clusters using similarity or interaction measures that reflect how the network uses them?",
-      "parent": "o9",
+      "parent": "o1123",
       "tags": {}
     },
     {
       "id": "o541",
       "text": "How can features be grouped by their co-occurrence structure, and do such groupings recover organisation present in the data?",
-      "parent": "o9",
+      "parent": "o1123",
       "tags": {}
     },
     {
@@ -17341,31 +17341,31 @@
     {
       "id": "o544",
       "text": "How can interference and overlap among co-active features be measured and explained?",
-      "parent": "o9",
+      "parent": "o1125",
       "tags": {}
     },
     {
       "id": "o545",
       "text": "How can manifold and subspace structure in concept representations be characterised and treated as a basic unit of decomposition?",
-      "parent": "o9",
+      "parent": "o1123",
       "tags": {}
     },
     {
       "id": "o546",
       "text": "How can the compositional structure of features, in terms of shared atomic components, be made explicit in a decomposition?",
-      "parent": "o9",
+      "parent": "o1125",
       "tags": {}
     },
     {
       "id": "o547",
       "text": "What determines the geometry of feature spaces, including spectral regularities and the influence of architecture, training and data?",
-      "parent": "o9",
+      "parent": "o1122",
       "tags": {}
     },
     {
       "id": "o548",
       "text": "How can hierarchical parent-child organisation among features be learned and validated in a decomposition?",
-      "parent": "o9",
+      "parent": "o1124",
       "tags": {}
     },
     {
@@ -17449,7 +17449,7 @@
     {
       "id": "o562",
       "text": "How do changes to the model itself, such as pruning or retraining on its own outputs, degrade a fixed sparse dictionary, and where and why does the degradation occur?",
-      "parent": "o12",
+      "parent": "o1131",
       "tags": {}
     },
     {
@@ -17779,7 +17779,7 @@
     {
       "id": "o617",
       "text": "How can structural signals about how features relate (co-activation, learned feature graphs, decomposability) be turned into training objectives that reduce splitting and absorption?",
-      "parent": "o8",
+      "parent": "o1110",
       "tags": {}
     },
     {
@@ -17809,7 +17809,7 @@
     {
       "id": "o622",
       "text": "How does superposition arise and behave in mixture-of-experts architectures compared with dense networks?",
-      "parent": "o15",
+      "parent": "o1106",
       "tags": {}
     },
     {
@@ -17923,13 +17923,13 @@
     {
       "id": "o641",
       "text": "How can a latent that encodes several distinct concepts be characterized, and what kinds of concepts do latents encode?",
-      "parent": "o27",
+      "parent": "o1096",
       "tags": {}
     },
     {
       "id": "o642",
       "text": "How can explanations of latents be generated so they capture discourse-level and long-range meaning rather than local token patterns, and what biases arise in the process?",
-      "parent": "o27",
+      "parent": "o1096",
       "tags": {}
     },
     {
@@ -17953,13 +17953,13 @@
     {
       "id": "o646",
       "text": "What determines how superposed features are arranged geometrically in a representation, and how does this arrangement relate to how they can be read out?",
-      "parent": "o15",
+      "parent": "o1105",
       "tags": {}
     },
     {
       "id": "o647",
       "text": "How does interference between non-orthogonally stored features affect model editing and the errors a model makes when recalling stored facts?",
-      "parent": "o15",
+      "parent": "o1107",
       "tags": {}
     },
     {
@@ -18101,7 +18101,7 @@
     {
       "id": "o666",
       "text": "How do the proposed nonlinear alternatives to standard sparse autoencoders compare with one another in reconstruction, interpretability and recovery of known nonlinear features when evaluated on the same model activations?",
-      "parent": "o7",
+      "parent": "o1121",
       "tags": {
         "kind": [
           "ai_open"
@@ -18998,7 +18998,7 @@
     {
       "id": "o735",
       "text": "How do agentic hypothesis-refinement methods and preference-trained explainer models compare when judged by one shared faithfulness measure, such as loss preservation under explanation-based activation simulation?",
-      "parent": "o458",
+      "parent": "o1091",
       "tags": {
         "kind": [
           "ai_open"
@@ -20233,7 +20233,7 @@
     {
       "id": "o830",
       "text": "How does the proportion of domain-specific versus general data in a sparse autoencoder's training mix trade off gains in domain-concept latents against loss of general-concept latents?",
-      "parent": "o561",
+      "parent": "o1085",
       "tags": {
         "kind": [
           "ai_open"
@@ -20389,7 +20389,7 @@
     {
       "id": "o842",
       "text": "Which methodological choices, such as neuron-baseline construction, interpretability scoring method or layer, explain the conflicting verdicts on whether SAE features or neurons are more interpretable in language models?",
-      "parent": "o574",
+      "parent": "o1080",
       "tags": {
         "kind": [
           "ai_open"
@@ -21429,7 +21429,7 @@
     {
       "id": "c2104",
       "text": "Can reserving a small set of weight-shared features with a reduced sparsity penalty make model-exclusive crosscoder features more monosemantic and interpretable when diffing language models?",
-      "parent": "o498",
+      "parent": "o1077",
       "tags": {}
     },
     {
@@ -21534,7 +21534,7 @@
     {
       "id": "c2114",
       "text": "Does training or finetuning sparse autoencoders on chat data improve their probing performance on a Gemma 2 chat model, and does the training recipe matter?",
-      "parent": "o561",
+      "parent": "o1085",
       "tags": {}
     },
     {
@@ -21546,7 +21546,7 @@
     {
       "id": "c2116",
       "text": "Can a quadratic penalty on latent firing frequency remove high-frequency latents from JumpReLU sparse autoencoders without large reconstruction cost?",
-      "parent": "o619",
+      "parent": "o1089",
       "tags": {}
     },
     {
@@ -21567,7 +21567,7 @@
     {
       "id": "o1009",
       "text": "Does penalising latent firing frequency in sparse autoencoders change performance on downstream tasks such as steering or probing?",
-      "parent": "o619",
+      "parent": "o1090",
       "tags": {},
       "raised_by": [
         "https://www.alignmentforum.org/posts/4uXCAJNuPKtKBsi28/negative-results-for-saes-on-downstream-tasks"
@@ -21594,7 +21594,7 @@
     {
       "id": "c2121",
       "text": "Can interpretable, sparse attention features be learned from a language model's attention layers using multi-token transcoders or a wide sparse attention replacement layer?",
-      "parent": "o506",
+      "parent": "o1134",
       "tags": {}
     },
     {
@@ -21909,13 +21909,13 @@
     {
       "id": "c2151",
       "text": "Do neuron groups found with a game-theoretic coalition method (hedonic game, PAC-Top-Cover) show stronger functional importance, feature alignment and predictivity than clustering baselines in LoRA-tuned LLM rerankers?",
-      "parent": "o638",
+      "parent": "o267",
       "tags": {}
     },
     {
       "id": "c2152",
       "text": "Can groups of neurons with non-additive joint ablation effects be identified efficiently in transformer MLP layers using game-theoretic stable coalition formation with probabilistic stability guarantees?",
-      "parent": "o638",
+      "parent": "o267",
       "tags": {}
     },
     {
@@ -21939,7 +21939,7 @@
     {
       "id": "c2156",
       "text": "What is the typical intrinsic dimensionality of individual concepts (blocks) learned from DINOv3 activations, as measured by stable rank?",
-      "parent": "o71",
+      "parent": "o545",
       "tags": {}
     },
     {
@@ -21978,13 +21978,13 @@
     {
       "id": "c2161",
       "text": "In a trained one-layer transformer, can interference weights be identified among virtual weights by measuring their effect on outputs (effectiveness) and on training loss (helpfulness)?",
-      "parent": "o1006",
+      "parent": "o1015",
       "tags": {}
     },
     {
       "id": "c2162",
       "text": "How are weight effectiveness and helpfulness distributed across a one-layer transformer's virtual weights, and are the most effective weights helpful or harmful?",
-      "parent": "o648",
+      "parent": "o1086",
       "tags": {}
     },
     {
@@ -21996,7 +21996,7 @@
     {
       "id": "c2164",
       "text": "Can a one-layer transformer's virtual weights be pruned by Fisher effectiveness to a sparse model, and how sparse can the helpful set be in this token and transcoder-feature basis?",
-      "parent": "o648",
+      "parent": "o1086",
       "tags": {}
     },
     {
@@ -22008,7 +22008,7 @@
     {
       "id": "o1026",
       "text": "Is there a basis for a trained transformer's weights in which most weights can be discarded as ineffective or harmful, leaving a sparse and interpretable helpful set?",
-      "parent": "o648",
+      "parent": "o1086",
       "tags": {},
       "raised_by": [
         "https://transformer-circuits.pub/2026/interference_effectiveness_helpfulness/index.html"
@@ -22017,7 +22017,7 @@
     {
       "id": "o1027",
       "text": "How do competition effects through softmax nonlinearities and interactions among multiple paths affect reading global circuits from sparse helpful weights?",
-      "parent": "o648",
+      "parent": "o1086",
       "tags": {},
       "raised_by": [
         "https://transformer-circuits.pub/2026/interference_effectiveness_helpfulness/index.html"
@@ -22044,7 +22044,7 @@
     {
       "id": "c2169",
       "text": "Do sparse autoencoders trained on image-model layers recover building blocks that the layer's own neurons lack?",
-      "parent": "o574",
+      "parent": "o1083",
       "tags": {}
     },
     {
@@ -22107,13 +22107,13 @@
     {
       "id": "c2178",
       "text": "Do individual MLP neuron poles in an LLM have few semantic modes, with most causal effect concentrated in one dominant mode?",
-      "parent": "o573",
+      "parent": "o1127",
       "tags": {}
     },
     {
       "id": "c2179",
       "text": "Can downstream reader neurons and upstream context neurons disambiguate which meaning a multi-mode neuron's signal carries, given that it writes one fixed output direction?",
-      "parent": "o573",
+      "parent": "o1127",
       "tags": {}
     },
     {
@@ -22152,7 +22152,7 @@
     {
       "id": "o1030",
       "text": "Can composition of co-firing neurons explain n-gram detection when n-grams outnumber neurons?",
-      "parent": "o573",
+      "parent": "o1129",
       "tags": {},
       "raised_by": [
         "https://www.goodfire.com/research/neurons-as-an-interpretable-basis"
@@ -22242,7 +22242,7 @@
     {
       "id": "c2193",
       "text": "Does the SAE reconstruction residual retain a recoverable trace of a planted concept in a deployed agent?",
-      "parent": "o512",
+      "parent": "o1088",
       "tags": {}
     },
     {
@@ -22380,7 +22380,7 @@
     {
       "id": "c2213",
       "text": "How do Matryoshka, TopK, BatchTopK, JumpReLU and ReLU transcoders compare on reconstruction, absorption and SAEBench-style metrics when trained under a matched recipe on Gemma-2-2B MLPs?",
-      "parent": "o619",
+      "parent": "o1089",
       "tags": {}
     },
     {
@@ -22458,13 +22458,13 @@
     {
       "id": "c2223",
       "text": "In one early MLP block of FLUX.2 [dev], is a marked building element (the chimney) represented by individual neurons, a defined set of neurons, or a graded profile over the block?",
-      "parent": "o573",
+      "parent": "o1129",
       "tags": {}
     },
     {
       "id": "c2224",
       "text": "Do single neurons, a random basis, a fitted direction, fitted neuron sets and sparse dictionary features differ in how well they detect a chimney in one FLUX.2 block, and are dictionary features spread over many neurons?",
-      "parent": "o574",
+      "parent": "o1083",
       "tags": {}
     },
     {
@@ -22476,7 +22476,7 @@
     {
       "id": "c2226",
       "text": "Is the activation of the identified chimney neurons or the chimney direction in one FLUX.2 block necessary for a chimney to appear in the generated image?",
-      "parent": "o573",
+      "parent": "o1128",
       "tags": {}
     },
     {
@@ -22527,7 +22527,7 @@
     {
       "id": "o1044",
       "text": "How can interference be identified and filtered out of global feature-to-feature (virtual) weights, so that the remaining connections are the functionally important ones?",
-      "parent": "o648",
+      "parent": "o1086",
       "tags": {}
     },
     {
@@ -22978,6 +22978,378 @@
       "id": "o1075",
       "text": "To what extent can sparse dictionary latents in audio foundation models be used to causally steer model behaviour or generated audio in a targeted, verifiable way?",
       "parent": "o476",
+      "tags": {}
+    },
+    {
+      "id": "o1076",
+      "text": "How can concepts present in one vision model but absent from other vision models be found by comparing the concepts each model has learned?",
+      "parent": "o498",
+      "tags": {}
+    },
+    {
+      "id": "o1077",
+      "text": "How can a jointly trained dictionary over two models be built so that the latents exclusive to one model are cleanly isolated and interpretable?",
+      "parent": "o498",
+      "tags": {}
+    },
+    {
+      "id": "o1078",
+      "text": "What do the concepts found only in one model represent, and what behavior do they cause?",
+      "parent": "o498",
+      "tags": {}
+    },
+    {
+      "id": "o1079",
+      "text": "How can the concepts that fine-tuning or adaptation adds to a model be isolated and compared with the concepts the original model already had?",
+      "parent": "o498",
+      "tags": {}
+    },
+    {
+      "id": "o1080",
+      "text": "How does the interpretability of learned replacement units, such as sparse-autoencoder features, compare with that of neurons, and how do unit-set size, layer and scoring method change the comparison?",
+      "parent": "o574",
+      "tags": {}
+    },
+    {
+      "id": "o1081",
+      "text": "How monosemantic and concept-separable are learned replacement units compared with neurons, and with other ways of making neurons sparse or split?",
+      "parent": "o574",
+      "tags": {}
+    },
+    {
+      "id": "o1082",
+      "text": "How much causal influence and downstream usefulness do learned replacement units have compared with neurons, for example in ablation, effect prediction, probing and steering?",
+      "parent": "o574",
+      "tags": {}
+    },
+    {
+      "id": "o1083",
+      "text": "How does the comparison between learned dictionary units and neurons differ in image and diffusion models compared with language models?",
+      "parent": "o574",
+      "tags": {}
+    },
+    {
+      "id": "o1084",
+      "text": "How effectively can sparse dictionary latents in vision and other non-language transformers be used to edit or steer model predictions toward chosen classes or outputs?",
+      "parent": "o478",
+      "tags": {}
+    },
+    {
+      "id": "o1085",
+      "text": "How does specialising a sparse dictionary's training data to a particular domain change its coverage of rare, domain-specific concepts, and what does it cost in coverage of general concepts?",
+      "parent": "o561",
+      "tags": {}
+    },
+    {
+      "id": "o1086",
+      "text": "How can the helpful global connections between features be separated from ineffective or interfering ones, so that a sparse set of weights carries the computation?",
+      "parent": "o648",
+      "tags": {}
+    },
+    {
+      "id": "o1087",
+      "text": "How should a shared sparse dictionary choose or weight which layers' activations it is trained on, and how does that choice shape the features it learns?",
+      "parent": "o657",
+      "tags": {}
+    },
+    {
+      "id": "o1088",
+      "text": "How much of a model's behavior-relevant computation is carried by the part of activations that sparse dictionaries fail to reconstruct?",
+      "parent": "o512",
+      "tags": {}
+    },
+    {
+      "id": "o1089",
+      "text": "How does the choice of sparsity mechanism affect the monosemanticity and interpretability of learned latents at matched reconstruction quality?",
+      "parent": "o619",
+      "tags": {}
+    },
+    {
+      "id": "o1090",
+      "text": "How does the sparsity mechanism, including its encoder score, selection rule and penalty form, affect how well latents support probing and other downstream uses?",
+      "parent": "o619",
+      "tags": {}
+    },
+    {
+      "id": "o1091",
+      "text": "How can the way natural-language explanations of sparse dictionary latents are produced be improved so that the explanations are more accurate and faithful to what the latents do?",
+      "parent": "o458",
+      "tags": {}
+    },
+    {
+      "id": "o1092",
+      "text": "How robust is steering with sparse dictionary latents to choices of layer, steering strength, sparsity and the description used to select features?",
+      "parent": "o33",
+      "tags": {}
+    },
+    {
+      "id": "o1093",
+      "text": "How well do sparse dictionary latents support steering, data selection, retrieval and error detection in vision-language models compared with non-decomposition baselines?",
+      "parent": "o33",
+      "tags": {}
+    },
+    {
+      "id": "o1094",
+      "text": "How well do sparse dictionary latents support defending language models against jailbreaks and other safety failures compared with other steering, filtering and guard methods?",
+      "parent": "o33",
+      "tags": {}
+    },
+    {
+      "id": "o1095",
+      "text": "How reliable, unbiased and reproducible are automated interpretability scores produced by language or vision-language model pipelines?",
+      "parent": "o27",
+      "tags": {}
+    },
+    {
+      "id": "o1096",
+      "text": "How can the faithfulness and specificity of natural-language explanations of latents be established, including across languages, domains and surface forms?",
+      "parent": "o27",
+      "tags": {}
+    },
+    {
+      "id": "o1097",
+      "text": "How can the sensitivity, coverage and blind spots of sparse dictionary latents be measured, so that evaluation covers what latents miss as well as what they show?",
+      "parent": "o27",
+      "tags": {}
+    },
+    {
+      "id": "o1098",
+      "text": "How can the causal and functional significance of sparse dictionary latents be evaluated by their effects on a network's computation?",
+      "parent": "o27",
+      "tags": {}
+    },
+    {
+      "id": "o1099",
+      "text": "How can the rule that selects or gates active latents be designed so that sparse dictionaries reach lower reconstruction error at a given sparsity?",
+      "parent": "o5",
+      "tags": {}
+    },
+    {
+      "id": "o1100",
+      "text": "How can the encoder that infers sparse latents be improved, for example by iterative or sparse-coding inference, so it recovers more of the activation than a single-step map?",
+      "parent": "o5",
+      "tags": {}
+    },
+    {
+      "id": "o1101",
+      "text": "How can training procedures, initialisation and regularisation be set so that sparse dictionaries reach low reconstruction error without dead or underused latents?",
+      "parent": "o5",
+      "tags": {}
+    },
+    {
+      "id": "o1102",
+      "text": "How can dictionary architecture, such as nested granularities, ensembles or mixtures of sub-dictionaries, be organised to lower reconstruction error for a given total size?",
+      "parent": "o5",
+      "tags": {}
+    },
+    {
+      "id": "o1103",
+      "text": "How can transcoders and other layer-level sparse replacements of MLP components be designed to reconstruct layer outputs more faithfully?",
+      "parent": "o5",
+      "tags": {}
+    },
+    {
+      "id": "o1104",
+      "text": "How can the faithfulness of sparse-dictionary reconstructions be assessed and improved beyond activation-level reconstruction error, including the residual error and downstream behaviour?",
+      "parent": "o5",
+      "tags": {}
+    },
+    {
+      "id": "o1105",
+      "text": "How do decomposition and readout methods recover superposed features, and under what conditions can they do so reliably?",
+      "parent": "o15",
+      "tags": {}
+    },
+    {
+      "id": "o1106",
+      "text": "How do superposition and its onset depend on model scale and architecture, such as width, depth, topology and expert structure?",
+      "parent": "o15",
+      "tags": {}
+    },
+    {
+      "id": "o1107",
+      "text": "What downstream consequences does superposition have for model robustness, editing, learning, reasoning and efficiency?",
+      "parent": "o15",
+      "tags": {}
+    },
+    {
+      "id": "o1108",
+      "text": "How can training objectives that use causal effects or gradients, rather than activation sparsity alone, make dictionary latents reflect features the network actually uses?",
+      "parent": "o8",
+      "tags": {}
+    },
+    {
+      "id": "o1109",
+      "text": "How does changing what a dictionary is trained to reconstruct, or the geometry and loss it is trained in, affect the interpretability and recovery of its latents?",
+      "parent": "o8",
+      "tags": {}
+    },
+    {
+      "id": "o1110",
+      "text": "How can penalties that decorrelate latents or reduce overlap between feature directions improve the interpretability of decompositions and reduce redundancy and absorption?",
+      "parent": "o8",
+      "tags": {}
+    },
+    {
+      "id": "o1111",
+      "text": "How well do sparse dictionary methods carry over to vision transformers and vision-language models, in sparsity levels, the features they find, and their use for steering and interpretation?",
+      "parent": "o23",
+      "tags": {}
+    },
+    {
+      "id": "o1112",
+      "text": "How well do sparse dictionary methods carry over to image and 3D generative models, giving interpretable latents whose causal effect on generated content can be measured and compared?",
+      "parent": "o23",
+      "tags": {}
+    },
+    {
+      "id": "o1113",
+      "text": "How well do sparse dictionary methods carry over to diffusion, state-space and other non-autoregressive or recurrent sequence models, and what do their features capture?",
+      "parent": "o23",
+      "tags": {}
+    },
+    {
+      "id": "o1114",
+      "text": "How well do sparse dictionary methods carry over to biological, clinical and scientific models, giving latents that match domain concepts and hold up against domain measures?",
+      "parent": "o23",
+      "tags": {}
+    },
+    {
+      "id": "o1115",
+      "text": "How well do sparse dictionary methods carry over to speech and audio models, recovering acoustic concepts as interpretable, causally meaningful latents?",
+      "parent": "o23",
+      "tags": {}
+    },
+    {
+      "id": "o1116",
+      "text": "How can the meaning and function of learned features, such as SAE or transcoder latents, be read from the network's weights alone, without running a dataset through the model?",
+      "parent": "o11",
+      "tags": {}
+    },
+    {
+      "id": "o1117",
+      "text": "How can the function of individual weights or weight-derived directions be described and checked against their causal effects, without relying on manual inspection?",
+      "parent": "o11",
+      "tags": {}
+    },
+    {
+      "id": "o1118",
+      "text": "How can singular or eigen-directions of weight matrices and tensors be turned into faithful, interpretable components of a network's computation?",
+      "parent": "o11",
+      "tags": {}
+    },
+    {
+      "id": "o1119",
+      "text": "How can gradient-, kernel- and data-linked decompositions of parameter space isolate interpretable behaviors and circuits in a network?",
+      "parent": "o11",
+      "tags": {}
+    },
+    {
+      "id": "o1120",
+      "text": "What assumptions about linear representation do sparse dictionary learning methods build in, and how well do they describe how networks organize concepts?",
+      "parent": "o7",
+      "tags": {}
+    },
+    {
+      "id": "o1121",
+      "text": "How do nonlinear encoders and decoders for sparse dictionary learning compare in reconstruction, interpretability and recovery of nonlinear concepts?",
+      "parent": "o7",
+      "tags": {}
+    },
+    {
+      "id": "o1122",
+      "text": "What determines the global shape of feature space, and how does it differ across layers and from the geometry of the underlying activations?",
+      "parent": "o9",
+      "tags": {}
+    },
+    {
+      "id": "o1123",
+      "text": "How can features be grouped into coherent modules, clusters or manifolds, and do these groups reflect how the network uses them and how the data is organised?",
+      "parent": "o9",
+      "tags": {}
+    },
+    {
+      "id": "o1124",
+      "text": "How can hierarchical parent-child, tree or lattice structure among features be learned, validated and evaluated in a decomposition?",
+      "parent": "o9",
+      "tags": {}
+    },
+    {
+      "id": "o1125",
+      "text": "How can interference, overlap and compositional structure among co-active features be measured and made explicit in a decomposition?",
+      "parent": "o9",
+      "tags": {}
+    },
+    {
+      "id": "o1126",
+      "text": "How well do features, probes, steering vectors and circuits transfer across models that differ in size, architecture or training?",
+      "parent": "o45",
+      "tags": {}
+    },
+    {
+      "id": "o1127",
+      "text": "How is the content of a single neuron organized internally, in terms of distinct sub-dimensions or modes, and what determines which of them a given activation expresses?",
+      "parent": "o573",
+      "tags": {}
+    },
+    {
+      "id": "o1128",
+      "text": "How does a unit's degree of entanglement affect its behavior when it is intervened on, for example by pruning, masking, amplifying, editing or ablating it?",
+      "parent": "o573",
+      "tags": {}
+    },
+    {
+      "id": "o1129",
+      "text": "When are individual neurons the right unit of representation, and when are basis-aligned dimensions or distributed patterns across many neurons a better one?",
+      "parent": "o573",
+      "tags": {}
+    },
+    {
+      "id": "o1130",
+      "text": "How can a sparse dictionary's coverage of the concepts a model uses be measured, and what determines why some of those concepts end up with no latent?",
+      "parent": "o12",
+      "tags": {}
+    },
+    {
+      "id": "o1131",
+      "text": "How can a sparse dictionary be adapted to a changed model or shifted activations while remaining faithful to what the model computes?",
+      "parent": "o12",
+      "tags": {}
+    },
+    {
+      "id": "o1132",
+      "text": "How can the number of active latents be set per input, rather than fixed in advance, so that sparse dictionaries reconstruct better at a given average sparsity?",
+      "parent": "o1099",
+      "tags": {}
+    },
+    {
+      "id": "o1133",
+      "text": "How can sparse mixtures of experts, whether linear or nonlinear, be designed as layer-level replacements of MLP layers so that they reconstruct the layer faithfully at modest parameter cost?",
+      "parent": "o1103",
+      "tags": {}
+    },
+    {
+      "id": "o1134",
+      "text": "How can attention layers be replaced or decomposed into sparse units, such as heads, transcoder features or parameter components, that are interpretable and recover known attention mechanisms?",
+      "parent": "o506",
+      "tags": {}
+    },
+    {
+      "id": "o1135",
+      "text": "How can features or activations from several layers be grouped into coherent cross-layer components, and do those components work as functional units for steering, ablation and interpretation?",
+      "parent": "o10",
+      "tags": {}
+    },
+    {
+      "id": "o1136",
+      "text": "How can multilinear layers, such as tensor-network or bilinear forms, be used to build performant architectures whose weights admit exact analysis and yield interpretable units?",
+      "parent": "o20",
+      "tags": {}
+    },
+    {
+      "id": "o1137",
+      "text": "How can sparse coders whose hidden activations are binary or low-precision be trained and decoded so that they keep reconstruction error low?",
+      "parent": "o5",
       "tags": {}
     }
   ],
