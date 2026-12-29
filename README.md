@@ -155,6 +155,41 @@ is reported but does not stop the export). The export also carries a `new_angle`
 whose check against a goal's note came out as a new aspect, read straight from the
 notes with no model call.
 
+`qx discover <run>` finds what the configured search misses (`docs/MISSING_SOURCES.md`,
+Phase V). `qx discover probe` runs first (and on its own, free): it sends one small
+request to every service — arXiv, Semantic Scholar, OpenAlex, the conference sites,
+OpenReview, the ACL Anthology, LessWrong, Transformer Circuits — reads each with the
+real parsing code, and prints "ok" (with an example and a count) or "failed" (with
+the reason); `qx discover search` stops if arXiv or Semantic Scholar fails and warns
+about the rest. A Semantic Scholar key (`S2_API_KEY`) avoids its shared-rate 429s.
+The search reads one index and matches a list of phrases, so it cannot
+see papers published only at a conference or on a lab site or forum, and it misses
+papers worded differently. `qx discover search` looks along four routes, each failing
+for a different reason: **citations** (the works the graph's papers cite, read from
+each paper's reference list, and the works that cite them — via Semantic Scholar),
+**venues** (the full accepted-paper lists of the field's conferences and workshops
+from OpenReview and the ACL Anthology, plus the configured terms run against OpenAlex
+without the preprint-only restriction), **sites** (lab pages and forums found from the
+hosts the graph's papers cite — a host two or more papers cite is a site; LessWrong
+and Transformer Circuits have their own readers, and a site that forbids listing,
+needs a login or renders only in a browser is marked for a person to list by hand),
+and **wider words** (extra phrases the search does not use). It measures what it still
+missed against held-out survey reference lists and a capture–recapture estimate,
+filters works by topic for free, and writes `discovery/candidates.json`,
+`discovery/sites.json` and a plain-words `discovery/report.md`. `qx discover screen`
+then screens the new, in-scope works with the ordinary relevance screen (its own
+`--max-cost`, default 15, with `--dry-run`/`--yes`). Nothing is added to the graph;
+the list is for a person to decide on. Raw responses, abstracts and page text go only
+into the git-ignored `cache/discovery/`, never a committed file.
+
+`qx structure-check <run>` asks whether leaving the field's influential older papers
+out cost the graph structure (Phase V). It takes the pre-window works the graph's
+papers cite most (from `qx discover search`'s reference lists), screens them, and
+places the in-scope ones into a **copy** of the graph — the real graph is never
+written, and a hash check proves it. By a rule fixed in advance it reports whether the
+graph is missing structure, into `structure-check/report.md`. Options `--dry-run`,
+`--yes`, `--max-papers` (default 25) and `--max-cost` (default 15).
+
 On Windows PowerShell, set variables with `$env:QX_PROVIDER = "anthropic"` and so
 on. In the Windows Command Prompt (`cmd.exe`), use `set QX_PROVIDER=anthropic`
 (no quotes, and no spaces around `=`), `set QX_MODEL=<model-name>`, and so on.

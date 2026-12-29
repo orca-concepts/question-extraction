@@ -1,0 +1,232 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { readJson } from './paths.js';
+import { writeFileAtomic } from './atomic.js';
+import { runPaths } from './runs.js';
+import { discoveryPaths, readCandidates, readSites } from './discovery/settings.js';
+
+// Phase V (docs/MISSING_SOURCES.md) V7: rewrite discovery/report.md from the files,
+// in plain words, in the spec's order. Both `discover search` and `discover screen`
+// call this. No model call.
+
+// A work's primary source label (E6): name the source, not only the route.
+function sourceLabel(work) {
+  const fb = (work.found_by || [])[0];
+  if (!fb) return (work.routes || [])[0] || 'unknown';
+  if (fb.route === 'venues') return fb.via && !/openalex/.test(fb.via) ? fb.via : 'OpenAlex (no restriction)';
+  if (fb.route === 'sites') {
+    if (/lesswrong/i.test(fb.via)) return 'LessWrong / Alignment Forum';
+    if (/transformer-circuits/i.test(fb.via)) return 'Transformer Circuits';
+    return `site: ${fb.via}`;
+  }
+  if (fb.route === 'words') return 'arXiv (wider words)';
+  if (fb.route === 'citations') return 'arXiv / citations';
+  if (fb.route === 'held_out_list') return `held-out list ${fb.via}`;
+  return fb.route;
+}
+
+function yearOf(work) {
+  return work.published ? String(work.published).slice(0, 4) : 'unknown';
+}
+
+// The estimated cost of adding the in-scope works, from the first update's cost per
+// paper (updates/001/update.json), with and without the notes refresh (V7).
+function costEstimate(dir, inScopeCount) {
+  const path = join(runPaths(dir).updatesDir, '001', 'update.json');
+  if (!existsSync(path)) return null;
+  let update;
+  try {
+    update = readJson(path);
+  } catch {
+    return null;
+  }
+  const added = (update.counts && update.counts.added) || (update.chosen_paper_ids || []).length;
+  if (!added) return null;
+  const byStep = update.cost_by_step || {};
+  const total = Object.values(byStep).reduce((a, c) => a + (c || 0), 0);
+  const notes = byStep.notes || 0;
+  const perPaper = total / added;
+  const perPaperNoNotes = (total - notes) / added;
+  return { added, perPaper, perPaperNoNotes, withNotes: perPaper * inScopeCount, withoutNotes: perPaperNoNotes * inScopeCount };
+}
+
+function pct(x) {
+  return x == null ? 'n/a' : `${Math.round(x * 100)}%`;
+}
+
+export function writeDiscoveryReport({ dir, config }) {
+  const c = readCandidates(dir);
+  const sites = readSites(dir);
+  const works = c.works || [];
+  const newWorks = works.filter((w) => w.status === 'new');
+  const inScopeTopic = newWorks.filter((w) => w.topic_pass);
+  const screenedIn = newWorks.filter((w) => w.screen === 'in_scope');
+  const notScreened = newWorks.filter((w) => w.screen === 'not_screened');
+  const m = c.measurement || {};
+  const lines = [];
+
+  lines.push('# What the search misses');
+  lines.push('');
+  // E2: the held-out in-scope recall is the number that matters — at the top.
+  if (m.inscope_share != null) {
+    lines.push(`**Held-out recall (in scope): ${pct(m.inscope_share)}** — of the in-scope works on the held-out survey lists, the routes found ${m.inscope_found} of ${m.inscope_in_window}.`);
+  } else {
+    lines.push('**Held-out recall (in scope): n/a** — no held-out list works have been screened yet.');
+  }
+  lines.push('');
+  lines.push(
+    `${newWorks.length} work(s) the configured search missed; ${inScopeTopic.length} pass the topic filter; ${screenedIn.length} screened in scope so far. ` +
+      (c.chapman ? `Capture–recapture estimate still missed: about ${c.chapman.missedEstimate} (an undercount — the routes are not independent).` : '')
+  );
+  lines.push('');
+
+  if (Array.isArray(c.rounds) && c.rounds.length) {
+    lines.push('## Rounds');
+    for (const r of c.rounds) lines.push(`- Round ${r.round}: ${r.in_scope_screened ?? r.in_scope ?? 0} new work(s) screened in scope.`);
+    lines.push('Advice: stop when a round adds fewer than 2% of the in-scope total.');
+    lines.push('');
+  }
+
+  lines.push('## The missing, by source');
+  for (const [src, list] of sortedEntries(groupBy(newWorks, sourceLabel))) lines.push(`- ${src}: ${list.length}`);
+  lines.push('');
+  lines.push('## The missing, by year');
+  for (const [year, list] of [...sortedEntries(groupBy(newWorks, yearOf))].sort((a, b) => String(b[0]).localeCompare(String(a[0])))) lines.push(`- ${year}: ${list.length}`);
+  lines.push('');
+  if (c.set_aside_counts && Object.keys(c.set_aside_counts).length) {
+    lines.push('## Set aside by the topic filter (counts only; kept in the cache)');
+    for (const [reason, n] of Object.entries(c.set_aside_counts)) lines.push(`- ${reason}: ${n}`);
+    lines.push('');
+  }
+
+  lines.push('## Test against the held-out lists');
+  if (m.lists && m.lists.length) {
+    for (const l of m.lists) {
+      lines.push(
+        `- **${l.id}**: read ${l.references_read} of ${l.references_total} references; of ${l.in_window} in-window works the routes found ${l.found} (${pct(l.share)}); ` +
+          `topic-passing recall ${pct(l.topic_share)}; in-scope recall ${l.inscope_found}/${l.inscope_in_window} (${pct(l.inscope_share)}).`
+      );
+      const by = l.by_route || {};
+      lines.push(`  by route: ${Object.entries(by).map(([r, n]) => `${r} ${n}`).join(', ')}`);
+      if (l.not_found && l.not_found.length) {
+        lines.push(`  not found by any route (${l.not_found.length}):`);
+        for (const nf of l.not_found.slice(0, 50)) lines.push(`  - ${nf.title || nf.arxiv_id || '(untitled)'}${nf.reason ? ` — ${nf.reason}` : ''}`);
+      }
+    }
+  } else {
+    lines.push('- No held-out lists were read.');
+  }
+  lines.push('');
+  if (c.overlaps) {
+    lines.push('### Route overlaps (topic-passing works)');
+    for (const o of c.overlaps) lines.push(`- ${o.a} ∩ ${o.b}: ${o.count}`);
+    lines.push('');
+  }
+  if (c.chapman) {
+    lines.push('### Capture–recapture estimate');
+    lines.push(`- Route 1 found ${c.chapman.n1}; routes 2–4 found ${c.chapman.n2}; ${c.chapman.m} in both. Chapman total ≈ ${c.chapman.total}; observed ${c.chapman.observed}; ≈ ${c.chapman.missedEstimate} still missed.`);
+    lines.push('- The routes are not fully independent, so the true number missed is probably higher.');
+    lines.push('');
+  }
+
+  lines.push('## Sites');
+  for (const s of sites.sites || []) {
+    lines.push(`- ${s.host}: cited by ${s.papers_citing} graph paper(s); listed by ${s.listed_by || 'n/a'}; ${s.pages_found || 0} page(s).${s.incomplete ? ' **incomplete**' : ''}${s.reason ? ` (${s.reason})` : ''}`);
+  }
+  const byHand = (sites.sites || []).filter((s) => s.listed_by === 'by_hand');
+  if (byHand.length) {
+    lines.push('');
+    lines.push('### Sites to list by hand');
+    for (const s of byHand) lines.push(`- ${s.host} — ${s.reason || 'could not be read'}`);
+  }
+  if (sites.single_cited && sites.single_cited.length) {
+    lines.push('');
+    lines.push(`### Hosts cited by only one paper (${sites.single_cited.length}), for a person to look through`);
+    for (const s of sites.single_cited.slice(0, 100)) lines.push(`- ${s.host}${s.entry ? ` — cited by ${s.entry.paperId}: ${truncate(s.entry.text, 120)}` : ''}`);
+  }
+  lines.push('');
+
+  lines.push('## Venues that could not be read (or were incomplete)');
+  const unread = (c.venues || []).filter((v) => !v.read || v.incomplete);
+  if (unread.length) for (const v of unread) lines.push(`- ${v.venue} — ${v.incomplete ? 'incomplete: ' : ''}${v.reason || 'not read'}`);
+  else lines.push('- None; every configured venue was read in full.');
+  if (c.openalex_no_restriction && c.openalex_no_restriction.reason) lines.push(`- OpenAlex (no restriction): ${c.openalex_no_restriction.reason}`);
+  if (c.route4 && c.route4.reason) lines.push(`- Route 4 (wider words): ${c.route4.reason}`);
+  lines.push('');
+
+  lines.push('## In-scope works (after screening)');
+  if (screenedIn.length) {
+    for (const [src, list] of sortedEntries(groupBy(screenedIn, sourceLabel))) {
+      lines.push(`### ${src}`);
+      for (const w of [...list].sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')))) {
+        lines.push(`- **${w.title || '(untitled)'}** (${w.published || 'date unknown'}) — ${w.url || w.arxiv_id || w.doi || ''}`);
+        lines.push(`  routes: ${(w.routes || []).join(', ') || 'none'}${w.held_out_only ? ' [from a held-out list]' : ''}; screened in scope because: ${w.screen_reason || '(no reason recorded)'}`);
+      }
+    }
+  } else {
+    lines.push('- None yet (run "qx discover screen").');
+  }
+  if (notScreened.length) {
+    lines.push('');
+    lines.push(`### Not screened (no abstract or page text) — ${notScreened.length}`);
+    for (const w of notScreened.slice(0, 50)) lines.push(`- ${w.title || w.key}`);
+  }
+  lines.push('');
+
+  lines.push('## Estimated cost of adding the in-scope works');
+  const target = screenedIn.length || inScopeTopic.length;
+  const est = costEstimate(dir, target);
+  if (est) {
+    lines.push(
+      `Using the first update's cost per paper ($${est.perPaper.toFixed(4)} with the notes refresh, $${est.perPaperNoNotes.toFixed(4)} without), ` +
+        `adding ${target} work(s) would cost about $${est.withNotes.toFixed(2)} with the notes refresh, or $${est.withoutNotes.toFixed(2)} without.`
+    );
+  } else {
+    lines.push('- The first update (updates/001/update.json) is not available, so no per-paper estimate could be made.');
+  }
+  lines.push('');
+
+  const dups = works.filter((w) => w.possible_duplicate && w.possible_duplicate.length);
+  lines.push('## Possible duplicates');
+  if (dups.length) {
+    for (const w of dups.slice(0, 100)) for (const d of w.possible_duplicate) lines.push(`- "${truncate(w.title, 80)}" ~ "${truncate(d.title, 80)}" (overlap ${d.overlap}${d.in_graph ? ', already in the graph' : ''})`);
+  } else {
+    lines.push('- None detected.');
+  }
+  lines.push('');
+
+  lines.push('## Suggested search words');
+  const sug = c.suggestions || { unigrams: [], bigrams: [] };
+  if ((sug.unigrams && sug.unigrams.length) || (sug.bigrams && sug.bigrams.length)) {
+    lines.push('Words and two-word phrases common in the unseen in-scope arXiv papers that no search term covers (suggestions only):');
+    for (const u of (sug.bigrams || []).slice(0, 20)) lines.push(`- "${u.phrase}" (${u.count})`);
+    for (const u of (sug.unigrams || []).slice(0, 20)) lines.push(`- ${u.word} (${u.count})`);
+  } else {
+    lines.push('- None suggested.');
+  }
+  lines.push('');
+
+  lines.push('---');
+  lines.push('Forward and backward citation data from [Semantic Scholar](https://www.semanticscholar.org/product/api).');
+  lines.push('');
+
+  writeFileAtomic(discoveryPaths(dir).report, lines.join('\n'));
+  return discoveryPaths(dir).report;
+}
+
+function groupBy(list, keyFn) {
+  const m = new Map();
+  for (const x of list) {
+    const k = keyFn(x);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(x);
+  }
+  return m;
+}
+function sortedEntries(map) {
+  return [...map.entries()].sort((a, b) => b[1].length - a[1].length || String(a[0]).localeCompare(String(b[0])));
+}
+function truncate(s, n) {
+  const t = String(s || '');
+  return t.length > n ? t.slice(0, n - 1) + '…' : t;
+}

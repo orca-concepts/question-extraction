@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.16. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.17. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -456,6 +456,16 @@ A finished graph is kept current by updates. An update searches the same corpus 
 - **What did not fit is listed.** The update report lists what this update could not place: answers held because no goal covers them (and so absent from the export), raised questions it did not add, and answers whose wording still points back at their paper.
 - **A budget for each update.** An update has its own limits on cost and papers. Papers over the limit wait for the next one and are listed.
 - **One line of history.** Each export names the export before it, so a graph has one sequence of versions. One person at a time runs updates for a graph.
+
+## Finding what the search misses
+
+The search reads one index and matches a list of phrases, so it misses papers published only at a conference or on a lab site or forum, and papers worded differently. Two steps look for what it missed; neither changes the graph. Adding papers is a later, separate decision, taken once a person has seen the list.
+
+The first step (`qx discover`) looks along four routes, because the search fails in four different ways. **Citations**: the works the graph's papers cite (read from each paper's own reference list), and the works that cite them or cite the pre-window work they most often cite. **Conferences and workshops**: the full accepted-paper lists of the field's venues, and the configured terms run against the index without the preprint-only restriction. **Sites**: lab pages and forums, found not from a fixed list but from the hosts the graph's papers themselves cite most — a host two or more papers cite is treated as a site, and its pages are listed where that is allowed. **Wider words**: extra phrases the configured search does not use. Each route saves its progress, obeys each service's access terms and rate limits, and reports plainly whatever it could not read rather than passing over it. A site that forbids listing, needs a login or renders only in a browser is marked for a person to list by hand.
+
+The result is measured against held-out lists kept aside from the routes — the reference lists of a few surveys — by seeing what share of each list's in-window works the routes found, and a capture–recapture estimate of how many are still missed (an undercount, since the routes are not independent). Works then pass a free topic filter before the one paid step, screening, which reuses the relevance screen.
+
+The second step (`qx structure-check`) asks a different question: the graph's upper levels came from a review, and older work reached it only through that review, so **would the most influential older papers have created questions the graph lacks?** It takes the pre-window works the graph's papers cite most, screens them, and places the in-scope ones into a copy of the graph (the real graph is never touched). The rule, fixed in advance: the graph **is missing structure** if a new question is created within two levels of a root holding answers from at least two of those older papers, or if more than 10% of those papers' answers were held unplaced or placed under a question created in this check. Otherwise it is not. (The first update's own share, where every answer fitted, is reported only as a comparison, not as a threshold.)
 
 ## Inputs and corpus
 

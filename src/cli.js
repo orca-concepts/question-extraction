@@ -22,6 +22,8 @@ import { rootsRun } from './roots.js';
 import { sourceRun } from './source.js';
 import { runAll } from './run-all.js';
 import { updateRun } from './update.js';
+import { discoverSearch, discoverScreen, discoverReport, discoverProbe } from './discover.js';
+import { structureCheck } from './structure-check.js';
 import { consolidateRun } from './consolidate.js';
 import { paperSummary } from './paper-summary.js';
 import { reasonsRun } from './reasons.js';
@@ -63,6 +65,12 @@ Run mode (corpus in runs/<name>/):
   qx paper-summary <run> <paper-id> [--all]   plain-text summary for an author email (--all writes one file per paper)
   qx run <run> [--until <step>] [--steps a,b,c]   run every step in order, resuming and stopping at budgets
   qx update <run> [--max-cost <usd>] [--max-papers <n>] [--search-only] [--yes]   add newly found papers to a finished graph and write a new export
+  qx discover probe <run>        send one small request to every service; print ok/failed for each (free)
+  qx discover search <run> --sample   a small LIVE run (8 papers, 2 conferences, LessWrong, Transformer Circuits, one held-out list); writes only to cache/discovery-sample/
+  qx discover search <run> [--only citations|venues|sites|words] [--round <n>] [--refresh] [--sample] [--yes]   find what the search misses (--sample: a small live run)
+  qx discover screen <run> [--max-cost <usd>] [--yes] [--dry-run]   screen the new, in-scope works the search missed
+  qx discover report <run>       rewrite discovery/report.md from the files
+  qx structure-check <run> [--max-papers <n>] [--max-cost <usd>] [--dry-run] [--yes] [--restart]   test whether leaving out influential older papers cost the graph structure
   qx consolidate <run> [--max-cost <usd>] [--dry-run] [--yes]   tidy the goals late papers touched (move and group only), then write a new export
   qx reasons <run> [--max-cost <usd>] [--dry-run] [--yes] [--retry-failed]   reword, for readers, why each question was moved or grouped (--retry-failed also re-words entries recorded as failed)
   qx export orca <run>           write runs/<run>/orca-import.json in the orca-import/1 format
@@ -288,6 +296,44 @@ async function main(argv) {
       searchOnly: Boolean(flags['search-only']),
       yes: Boolean(flags.yes)
     });
+    return 0;
+  }
+
+  if (command === 'discover') {
+    const sub = positionals[0];
+    const name = positionals[1];
+    if (!sub || !name) throw new QxError('discover needs a subcommand and a <run> name (e.g. "qx discover search myrun").');
+    const dir = runDirFor(name);
+    if (sub === 'probe') {
+      await discoverProbe({ dir });
+    } else if (sub === 'search') {
+      const only = typeof flags.only === 'string' ? flags.only : null;
+      if (only && !['citations', 'venues', 'sites', 'words'].includes(only)) {
+        throw new QxError(`Invalid --only: "${only}" (expected citations, venues, sites or words).`);
+      }
+      const round = flags.round !== undefined ? Number(flags.round) : 1;
+      if (!(Number.isInteger(round) && round >= 1)) throw new QxError(`Invalid --round: "${flags.round}" (expected a positive integer).`);
+      await discoverSearch({ dir, only, round, refresh: Boolean(flags.refresh), sample: Boolean(flags.sample), yes: Boolean(flags.yes) });
+    } else if (sub === 'screen') {
+      const maxCost = flags['max-cost'] !== undefined ? Number(flags['max-cost']) : 15;
+      if (!(Number.isFinite(maxCost) && maxCost >= 0)) throw new QxError(`Invalid --max-cost: "${flags['max-cost']}" (expected a non-negative number).`);
+      await discoverScreen({ dir, maxCost, yes: Boolean(flags.yes), dryRun: Boolean(flags['dry-run']) });
+    } else if (sub === 'report') {
+      discoverReport({ dir });
+    } else {
+      throw new QxError(`Unknown discover subcommand: "${sub}" (expected probe, search, screen or report).`);
+    }
+    return 0;
+  }
+
+  if (command === 'structure-check') {
+    const name = positionals[0];
+    if (!name) throw new QxError('structure-check needs a <run> name.');
+    const maxCost = flags['max-cost'] !== undefined ? Number(flags['max-cost']) : 15;
+    if (!(Number.isFinite(maxCost) && maxCost >= 0)) throw new QxError(`Invalid --max-cost: "${flags['max-cost']}" (expected a non-negative number).`);
+    const maxPapers = flags['max-papers'] !== undefined ? Number(flags['max-papers']) : 25;
+    if (!(Number.isInteger(maxPapers) && maxPapers >= 0)) throw new QxError(`Invalid --max-papers: "${flags['max-papers']}" (expected a non-negative integer).`);
+    await structureCheck({ dir: runDirFor(name), maxCost, maxPapers, dryRun: Boolean(flags['dry-run']), yes: Boolean(flags.yes), restart: Boolean(flags.restart) });
     return 0;
   }
 

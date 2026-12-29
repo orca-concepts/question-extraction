@@ -55,6 +55,7 @@ export function createArxivClient({
   sleep = defaultSleep,
   minIntervalMs = 3000,
   timeoutMs = REQUEST_TIMEOUT_MS,
+  maxRetries = MAX_RETRIES,
   userAgent = ARXIV_USER_AGENT,
   base = ARXIV_API_BASE,
   logger = console
@@ -94,7 +95,7 @@ export function createArxivClient({
         const retryable = caught != null || RETRYABLE_STATUSES.has(status);
         const reason = caught ? describeTransportError(caught) : `returned HTTP ${status}`;
 
-        if (retryable && retries < MAX_RETRIES) {
+        if (retryable && retries < maxRetries) {
           // Honor Retry-After if present, else back off 30, 60, 120, 240, 480 s.
           const seconds = (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries;
           retries += 1;
@@ -105,8 +106,8 @@ export function createArxivClient({
         if (retryable) {
           throw new QxError(
             caught
-              ? `arXiv request failed (${describeTransportError(caught)}) after ${MAX_RETRIES} retries.`
-              : `arXiv request failed with HTTP ${status} after ${MAX_RETRIES} retries.`
+              ? `arXiv request failed (${describeTransportError(caught)}) after ${maxRetries} retries.`
+              : `arXiv request failed with HTTP ${status} after ${maxRetries} retries.`
           );
         }
         throw new QxError(`arXiv request failed with HTTP ${status}.`);
@@ -174,6 +175,21 @@ export async function arxivMetaById(client, arxivId) {
   const xml = await client.request(url);
   const { entries } = parseAtomFeed(xml);
   return entries[0] || null;
+}
+
+// Look up many arXiv papers at once (Phase V, B2): one request with a
+// comma-separated id_list (arXiv allows up to ~100 ids per call), returning the
+// parsed entries. Version suffixes are dropped. Chunks of `chunkSize`.
+export async function arxivMetaByIds(client, arxivIds, { chunkSize = 100 } = {}) {
+  const bare = [...new Set(arxivIds.map((id) => String(id).replace(/v\d+$/i, '')))];
+  const out = [];
+  for (let i = 0; i < bare.length; i += chunkSize) {
+    const chunk = bare.slice(i, i + chunkSize);
+    const url = `${ARXIV_API_BASE}?${new URLSearchParams({ id_list: chunk.join(','), max_results: String(chunk.length) }).toString()}`;
+    const xml = await client.request(url);
+    out.push(...parseAtomFeed(xml).entries);
+  }
+  return out;
 }
 
 // Search one term across all its pages, returning its entries in order.

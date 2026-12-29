@@ -36,7 +36,15 @@
   only — then write a new export; see `docs/CONSOLIDATION.md`, Phase T) and
   `reasons` (reword, for readers, why each question was moved or grouped, into
   `reasons.json`; also run automatically just before the export in `update` and
-  `consolidate`; see `docs/REASONS.md`, Phase U).
+  `consolidate`; see `docs/REASONS.md`, Phase U) and `discover probe|search|screen|report`
+  (find what the configured search misses, by four routes — citations, venues,
+  sites, wider words — then screen the in-scope works; `probe` health-checks every
+  service first, free; no change to the graph; see `docs/MISSING_SOURCES.md`,
+  Phase V) and `structure-check` (place the most-cited pre-window papers, including
+  web-only ones, into a copy of the graph to test whether leaving older work out
+  cost the graph structure; the real graph is never written; Phase V). Each route
+  caches its own results and screening verdicts live in a committed `screened.json`,
+  so a `--only` rerun loses nothing and nothing is paid for twice.
   Supporting modules: provider selection and token usage (`provider.js`),
   prompt filling, response parsing, validation, the retry runner (`run.js`),
   run-folder helpers (`runs.js`, incl. `readFeedback`/`readNotes`), atomic writes
@@ -53,7 +61,19 @@
   and paper-choosing (`update.js`, `update-runs.js`, `update-choose.js`), and the
   consolidate command and its one-goal-at-a-time tidy step (`consolidate.js`,
   `tidy.js`), and the reader-facing reasons step (`reasons.js`, which also exports
-  `reasonSources`, `hashSource` and `newAngleFor` for the exporter).
+  `reasonSources`, `hashSource` and `newAngleFor` for the exporter), and the
+  discovery step (Phase V): the Semantic Scholar, OpenReview, ACL Anthology,
+  LessWrong and generic-site clients (`semantic-scholar.js`, `openreview.js`,
+  `acl-anthology.js`, `lesswrong.js`, `sites.js`, all on the shared rate-limited
+  `discovery/http.js`), the pure discovery logic under `discovery/`
+  (`settings.js` for the discovery files and defaults, `bibliography.js` for reading
+  a paper's reference list from arXiv HTML or PDF text, `hosts.js` for the site
+  rule, `merge.js` for merging works and the status and topic filter, `estimate.js`
+  for the route overlaps and the Chapman estimate, `words.js` for the suggested
+  search words), the orchestration and report (`discover.js`, `discover-report.js`),
+  and the structure check (`structure-check.js`). OpenAlex gains a no-arXiv-
+  restriction search option on its existing functions; the configured search is
+  unchanged.
 - `runs/<name>/` — one corpus run: `config.json`, `papers.json`,
   `stage1/<id>.stage1.json`, `graph.json`, `report.md`/`report.json`,
   `usage.jsonl`, `reasons.json`/`reasons.md` (reader-facing reasons; Phase U),
@@ -64,7 +84,14 @@
   resume files. A consolidation uses the same `updates/<NNN>/` folder with
   `type: "consolidation"` in `update.json` and its own resume files
   (`consolidate_notes1_done.json`, `consolidate_split_done.json`,
-  `consolidate_tidy.json`, `consolidate_match_done.json`; Phase T). Paper ids are
+  `consolidate_tidy.json`, `consolidate_match_done.json`; Phase T). Discovery adds a
+  committed `discovery/` folder (`settings.json`, `candidates.json`, `sites.json`,
+  `by-hand.json`, `usage.jsonl`, `report.md`) and writes every raw response,
+  reference list, abstract and page opening only into the git-ignored
+  `cache/discovery/` — abstracts and page text never go into a committed file,
+  since the repository is public. The structure check writes `structure-check/`
+  (`report.md` and `result.json`, committed) with a git-ignored `work/` scratch run
+  folder (Phase V). Paper ids are
   filesystem-safe (`arxiv-2501.16496`, version suffix dropped).
 - `skill/closed-question-extraction/` — the Agent Skill.
 - `examples/` — a fictional paper plus hand-written stage 1 / stage 2 records.

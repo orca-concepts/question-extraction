@@ -100,6 +100,7 @@ export function createOpenAlexClient({
   sleep = defaultSleep,
   minIntervalMs = 200,
   timeoutMs = REQUEST_TIMEOUT_MS,
+  maxRetries = MAX_RETRIES,
   apiKey,
   userAgent = OPENALEX_USER_AGENT,
   base = OPENALEX_API_BASE,
@@ -141,7 +142,7 @@ export function createOpenAlexClient({
         const retryable = caught != null || RETRYABLE_STATUSES.has(status);
         const reason = caught ? describeTransportError(caught) : `returned HTTP ${status}`;
 
-        if (retryable && retries < MAX_RETRIES) {
+        if (retryable && retries < maxRetries) {
           const seconds = (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries;
           retries += 1;
           logger.log(`OpenAlex ${reason}; waiting ${seconds} s before retrying.`);
@@ -151,8 +152,8 @@ export function createOpenAlexClient({
         if (retryable) {
           throw new QxError(
             caught
-              ? `OpenAlex request failed (${describeTransportError(caught)}) after ${MAX_RETRIES} retries.`
-              : `OpenAlex request failed with HTTP ${status} after ${MAX_RETRIES} retries.`
+              ? `OpenAlex request failed (${describeTransportError(caught)}) after ${maxRetries} retries.`
+              : `OpenAlex request failed with HTTP ${status} after ${maxRetries} retries.`
           );
         }
         throw new QxError(`OpenAlex request failed with HTTP ${status}.`);
@@ -192,8 +193,14 @@ export function createOpenAlexClient({
 // match (the config's curated terms); 'keyword' leaves it unquoted so every word
 // must appear but not as one phrase (the source step's multi-word queries). See
 // the search-works note at the top of this file.
-export function buildWorksFilter({ term, from, to, mode = 'phrase' }) {
-  const parts = [`locations.source.id:${OPENALEX_ARXIV_SOURCE_ID}`];
+// `arxivOnly` (default true) keeps today's behaviour: the works are tied to the
+// arXiv source. Phase V route 2 (docs/MISSING_SOURCES.md V3) passes false to run
+// the same terms WITHOUT the arXiv restriction, keeping the date window and (in the
+// caller) the field filter and required_terms. The default-true means the existing
+// search sends exactly the same requests as before.
+export function buildWorksFilter({ term, from, to, mode = 'phrase', arxivOnly = true }) {
+  const parts = [];
+  if (arxivOnly) parts.push(`locations.source.id:${OPENALEX_ARXIV_SOURCE_ID}`);
   if (from) parts.push(`from_publication_date:${from}`);
   if (to) parts.push(`to_publication_date:${to}`);
   parts.push(`title_and_abstract.search:${mode === 'keyword' ? term : `"${term}"`}`);
@@ -269,6 +276,47 @@ export function workToCandidate(work) {
   };
 }
 
+// Map an OpenAlex work to a general work record that does NOT require an arXiv id
+// (Phase V route 2, the no-arXiv-restriction search). Keeps the arXiv id when there
+// is one, plus the DOI, OpenReview id, venue and a best landing URL.
+export function workToWorkRecord(work) {
+  const arxivId = arxivIdFromWork(work);
+  const authors = (work.authorships || [])
+    .map((a) => a.author && a.author.display_name)
+    .filter(Boolean);
+  const doi = work.doi ? String(work.doi).replace(/^https?:\/\/(dx\.)?doi\.org\//i, '') : null;
+  const source = work.primary_location && work.primary_location.source;
+  const venue = source && source.display_name ? source.display_name : null;
+  // An OpenReview id sometimes appears in a landing URL (openreview.net/forum?id=…).
+  let openreviewId = null;
+  const locs = [work.primary_location, ...(work.locations || [])].filter(Boolean);
+  for (const loc of locs) {
+    const u = loc.landing_page_url || '';
+    const m = /openreview\.net\/forum\?id=([A-Za-z0-9_-]+)/.exec(u);
+    if (m) {
+      openreviewId = m[1];
+      break;
+    }
+  }
+  const url =
+    (work.primary_location && work.primary_location.landing_page_url) ||
+    (arxivId ? `https://arxiv.org/abs/${arxivId}` : null) ||
+    (doi ? `https://doi.org/${doi}` : null);
+  return {
+    openalex_id: work.id || null,
+    arxiv_id: arxivId,
+    doi,
+    openreview_id: openreviewId,
+    title: work.title ?? work.display_name ?? null,
+    abstract: rebuildAbstract(work.abstract_inverted_index),
+    authors,
+    published: work.publication_date || null,
+    venue,
+    url,
+    found_via: 'openalex'
+  };
+}
+
 // The last path segment of an OpenAlex field id, so "https://openalex.org/fields/17",
 // "fields/17" and "17" all compare equal.
 export function normalizeFieldId(id) {
@@ -297,9 +345,9 @@ export function workInFields(work, fields) {
 // paging through everything (the source step wants the best few, not all).
 export async function openAlexSearchTerm(
   client,
-  { term, from, to, perPage = OPENALEX_PER_PAGE, fields = [], mode = 'phrase' }
+  { term, from, to, perPage = OPENALEX_PER_PAGE, fields = [], mode = 'phrase', arxivOnly = true }
 ) {
-  const filterValue = buildWorksFilter({ term, from, to, mode });
+  const filterValue = buildWorksFilter({ term, from, to, mode, arxivOnly });
   const fieldSet = new Set((fields || []).map(normalizeFieldId));
   const entries = [];
   let found = 0;
@@ -309,16 +357,28 @@ export async function openAlexSearchTerm(
   const collect = (results) => {
     for (const work of results) {
       found += 1;
-      const candidate = workToCandidate(work);
-      if (!candidate) {
-        skippedNoId += 1;
-        continue;
+      // With the arXiv restriction (today's behaviour), a work without a
+      // recoverable arXiv id is skipped, then the field filter is applied — exactly
+      // as before. Without the restriction (Phase V route 2), every in-field work is
+      // kept as a general work record.
+      if (arxivOnly) {
+        const candidate = workToCandidate(work);
+        if (!candidate) {
+          skippedNoId += 1;
+          continue;
+        }
+        if (!workInFields(work, fieldSet)) {
+          skippedOffField += 1;
+          continue;
+        }
+        entries.push(candidate);
+      } else {
+        if (!workInFields(work, fieldSet)) {
+          skippedOffField += 1;
+          continue;
+        }
+        entries.push(workToWorkRecord(work));
       }
-      if (!workInFields(work, fieldSet)) {
-        skippedOffField += 1;
-        continue;
-      }
-      entries.push(candidate);
     }
   };
 
