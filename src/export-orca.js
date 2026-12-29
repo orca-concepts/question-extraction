@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { rootDir } from './paths.js';
 import { existsSync } from 'node:fs';
-import { readGraph, readPapers, readStage1, readConfig, runPaths } from './runs.js';
+import { readGraph, readPapers, readStage1, readConfig, readNotes, readReasons, runPaths } from './runs.js';
 import { readJson } from './paths.js';
 import { writeJsonAtomic } from './atomic.js';
 import { plainTitle } from './text.js';
 import { childrenOf } from './graph.js';
+import { reasonSources, hashSource, newAngleFor } from './reasons.js';
 import { resolveNamedWork } from './named-work.js';
 import { exportSourceFields } from './update-runs.js';
 import { QxError } from './errors.js';
@@ -31,7 +32,7 @@ export const TAG_GROUPS = [
     // every goal is tool-built, and a paper-raised question already shows its
     // "Raised by" paper); "answered" was only ever listed, never emitted.
     values: [
-      { key: 'review_goal', label: 'Goal from the review' },
+      { key: 'review_goal', label: 'From the review' },
       { key: 'ai_open', label: 'AI-written open question' }
     ]
   },
@@ -82,7 +83,7 @@ export const TAG_GROUPS = [
     applies_to: 'question',
     multi: false,
     show_on_cards: true,
-    values: [{ key: 'no_subgoal', label: 'No sub-goal yet' }]
+    values: [{ key: 'no_subgoal', label: 'Not grouped yet' }]
   }
 ];
 
@@ -176,9 +177,17 @@ function matchStage1Question(stage1, answer) {
 // Build the orca-import/1 object from the graph, papers.json and a stage-1 reader.
 // `getStage1(paperId)` returns a stage 1 record or null. Returns { data, warnings,
 // counts }; over-long questions are shortened here and each noted in `warnings`.
-export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, version, generatedOn, sourceFields = null, includeRelations = true }) {
+export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, version, generatedOn, sourceFields = null, includeRelations = true, reasons = {}, notes = {} }) {
   const runName = (graph.run && graph.run.name) || 'run';
   const warnings = [];
+
+  // Reader-facing reasons (U2/U4): the question that each active node's wording
+  // applies to, and whether reasons.json still holds an up-to-date, worded reason
+  // for it (the source hash must still match). A `new_angle` on a closed question is
+  // read straight from the goal notes (U3).
+  const reasonSrcById = new Map(reasonSources(graph).map((s) => [s.id, s]));
+  let reasonsEmitted = 0;
+  let newAnglesEmitted = 0;
 
   // Phase R9: when relations are held back, the gaps the `conflicts` step added are
   // not exported — unless a gap has since gained something beneath it, so nothing
@@ -254,6 +263,30 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
     } else if (node.kind === 'open' && node.origin === 'seed_review' && seedRaisedBy) {
       q.raised_by = [seedRaisedBy];
     }
+
+    // A reader-facing reason (U4): exported only when reasons.json holds a worded
+    // text whose source_hash still matches the node's current reason source.
+    const src = reasonSrcById.get(node.id);
+    const stored = reasons[node.id];
+    if (src && stored && stored.text && stored.source_hash === hashSource(src)) {
+      const r = String(stored.text);
+      if (r.length >= 1 && r.length <= 300) {
+        q.reason = r;
+        reasonsEmitted += 1;
+      }
+    }
+
+    // A new angle (U4): a closed question whose check against a goal's note came out
+    // `new_aspect`, taken straight from the notes (U3). Its parent must be an active
+    // exported question above it.
+    if (node.kind === 'closed') {
+      const na = newAngleFor(graph, notes, node);
+      if (na && na.text.length >= 1 && na.text.length <= 200 && activeIds.has(na.parent)) {
+        q.new_angle = { parent: na.parent, text: na.text };
+        newAnglesEmitted += 1;
+      }
+    }
+
     questions.push(q);
   }
 
@@ -434,9 +467,20 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
   };
   if (warnings.length) data.warnings = warnings;
 
-  const counts = { questions_by_kind: kindCounts, answers: answers.length, warnings: warnings.length, relation_gaps_held_back: relationGapsHeldBack };
-  // unused activeIds reference kept for clarity of the "every active node" rule.
-  void activeIds;
+  // How many reasons are missing or out of date (U4): reason sources with no
+  // exported, up-to-date worded reason. The export still writes; it names the
+  // command to fill them.
+  const reasonsMissing = reasonSrcById.size - reasonsEmitted;
+
+  const counts = {
+    questions_by_kind: kindCounts,
+    answers: answers.length,
+    warnings: warnings.length,
+    relation_gaps_held_back: relationGapsHeldBack,
+    reasons: reasonsEmitted,
+    new_angles: newAnglesEmitted,
+    reasons_missing: reasonsMissing
+  };
   return { data, warnings, counts };
 }
 
@@ -500,6 +544,21 @@ export function validateOrcaImport(data) {
     if (typeof q.text !== 'string' || q.text.length < 1 || q.text.length > 255) {
       push(`question ${q.id} text must be 1–255 characters (got ${typeof q.text === 'string' ? q.text.length : 'none'}).`);
     }
+    // A reader-facing reason is optional; when present it is a 1–300-character string (U4).
+    if (q.reason !== undefined && (typeof q.reason !== 'string' || q.reason.length < 1 || q.reason.length > 300)) {
+      push(`question ${q.id} reason must be a string of 1–300 characters.`);
+    }
+    // A new angle is optional; when present it names a question in the file, above
+    // this one, and holds a 1–200-character text (U4).
+    if (q.new_angle !== undefined) {
+      const na = q.new_angle;
+      if (!na || typeof na !== 'object' || Array.isArray(na)) {
+        push(`question ${q.id} new_angle must be an object with "parent" and "text".`);
+      } else {
+        if (typeof na.parent !== 'string' || na.parent.length === 0) push(`question ${q.id} new_angle.parent must be a non-empty question id.`);
+        if (typeof na.text !== 'string' || na.text.length < 1 || na.text.length > 200) push(`question ${q.id} new_angle.text must be a string of 1–200 characters.`);
+      }
+    }
     checkTags(q.tags, 'question', q.id);
   }
   // Parents exist (after all ids are known) and the tree is acyclic.
@@ -520,6 +579,28 @@ export function validateOrcaImport(data) {
       seen.add(cur);
       cur = parentOf.has(cur) ? parentOf.get(cur) : null;
     }
+  }
+  // A new_angle.parent must be a question in the file and an ancestor of this one
+  // (above it through the parent chain) (U4).
+  for (const q of data.questions || []) {
+    if (!q.new_angle || typeof q.new_angle !== 'object' || typeof q.new_angle.parent !== 'string') continue;
+    const target = q.new_angle.parent;
+    if (!qIds.has(target)) {
+      push(`question ${q.id} new_angle.parent "${target}" is not a question in the file.`);
+      continue;
+    }
+    let cur = parentOf.has(q.id) ? parentOf.get(q.id) : null;
+    const seen = new Set();
+    let found = false;
+    while (cur !== null && cur !== undefined && !seen.has(cur)) {
+      seen.add(cur);
+      if (cur === target) {
+        found = true;
+        break;
+      }
+      cur = parentOf.has(cur) ? parentOf.get(cur) : null;
+    }
+    if (!found) push(`question ${q.id} new_angle.parent "${target}" is not above it in the question tree.`);
   }
 
   // Answers.
@@ -554,8 +635,17 @@ export function diffExport(oldData, newData) {
 
   const textChanges = [];
   let movedQuestions = 0;
+  // Reasons and new angles are not text changes — they never block an export — but
+  // the comparison reports how many were added or changed (U4). Counted over every
+  // question in the new file, so a reason on a brand-new question counts too.
+  const normReason = (q) => (q && q.reason != null ? q.reason : null);
+  const normAngle = (q) => (q && q.new_angle ? JSON.stringify(q.new_angle) : null);
+  let reasonsChanged = 0;
+  let newAnglesChanged = 0;
   for (const [id, q] of newQ) {
     const prev = oldQ.get(id);
+    if (normReason(q) !== normReason(prev)) reasonsChanged += 1;
+    if (normAngle(q) !== normAngle(prev)) newAnglesChanged += 1;
     if (!prev) continue;
     if (prev.text !== q.text) textChanges.push({ id, from: prev.text, to: q.text });
     if ((prev.parent ?? null) !== (q.parent ?? null)) movedQuestions += 1;
@@ -574,7 +664,9 @@ export function diffExport(oldData, newData) {
     movedQuestions,
     questionsGone: [...oldQ.keys()].filter((id) => !newQ.has(id)).length,
     answersGone: [...oldA.keys()].filter((id) => !newA.has(id)).length,
-    changedAnswers
+    changedAnswers,
+    reasonsChanged,
+    newAnglesChanged
   };
 }
 
@@ -608,7 +700,9 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
     version: specVersion(),
     generatedOn: localDate(now),
     sourceFields: resolvedSourceFields,
-    includeRelations: relations
+    includeRelations: relations,
+    reasons: readReasons(dir),
+    notes: readNotes(dir)
   });
 
   const errors = validateOrcaImport(data);
@@ -654,12 +748,17 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
   logger.log(`Wrote ${outPath}`);
   logger.log(`Questions: ${data.questions.length} (${byKind || 'none'})`);
   logger.log(`Answers: ${counts.answers}`);
+  logger.log(`Reasons: ${counts.reasons}; new angles: ${counts.new_angles}`);
+  if (counts.reasons_missing > 0) {
+    logger.log(`${counts.reasons_missing} reason(s) are missing or out of date; run "qx reasons ${(graph.run && graph.run.name) || ''}" to fill them.`);
+  }
   if (!relations && counts.relation_gaps_held_back) logger.log(`Relations held back: ${counts.relation_gaps_held_back} conflicts-step gap(s) and their answer notes.`);
   if (diff) {
     logger.log(
       `Changes since the last export: ${diff.newQuestions} new question(s), ${diff.newAnswers} new answer(s), ` +
         `${diff.movedQuestions} moved, ${diff.questionsGone} question(s) and ${diff.answersGone} answer(s) no longer present, ` +
-        `${diff.changedAnswers} existing answer(s) with changed details.`
+        `${diff.changedAnswers} existing answer(s) with changed details, ` +
+        `${diff.reasonsChanged} reason(s) and ${diff.newAnglesChanged} new angle(s) added or changed.`
     );
   }
   logger.log(`Warnings: ${warnings.length}`);

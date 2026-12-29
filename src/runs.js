@@ -29,6 +29,8 @@ export function runPaths(dir) {
     conflictsDone: join(dir, 'conflicts_done.json'),
     compareTags: join(dir, 'compare_tags.json'),
     splitExamined: join(dir, 'split_examined.json'),
+    reasons: join(dir, 'reasons.json'),
+    reasonsMd: join(dir, 'reasons.md'),
     updatesDir: join(dir, 'updates'),
     orcaImport: join(dir, 'orca-import.json'),
     reportMd: join(dir, 'report.md'),
@@ -137,6 +139,16 @@ export function readCompareTags(dir) {
   const { compareTags } = runPaths(dir);
   if (!existsSync(compareTags)) return {};
   const parsed = readJson(compareTags);
+  return parsed && typeof parsed === 'object' ? parsed : {};
+}
+
+// Read reasons.json (Phase U2): node id -> { kind, source_hash, text } or
+// { kind, source_hash, failed }, the reader-facing reasons `qx reasons` worded.
+// Returns {} when absent.
+export function readReasons(dir) {
+  const { reasons } = runPaths(dir);
+  if (!existsSync(reasons)) return {};
+  const parsed = readJson(reasons);
   return parsed && typeof parsed === 'object' ? parsed : {};
 }
 

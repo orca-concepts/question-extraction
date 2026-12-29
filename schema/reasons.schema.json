@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/reasons.schema.json",
+  "title": "Reworded reader-facing reasons for moved or grouped questions (Phase U2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reasons"],
+  "properties": {
+    "reasons": {
+      "type": "array",
+      "description": "One entry per item asked for: the item's id and its reworded one-sentence reason.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text"],
+        "properties": {
+          "id": { "type": "string", "description": "The item id, matching an id asked for; used only to label the entry, never written into the sentence." },
+          "text": { "type": "string", "description": "The reworded reason: one plain sentence, at most 200 characters, with no id and none of the forbidden building words." }
+        }
+      }
+    }
+  }
+}

@@ -139,6 +139,22 @@ like duplicates are only reported for a person to decide. It takes the next
 papers waiting, the goals it would examine and an estimated cost without opening a
 record; `--yes` skips the confirmation.
 
+`qx reasons <run>` rewords, for readers, why each question was moved or grouped
+(`docs/REASONS.md`, Phase U). The notes recorded when a question is grouped with
+others or moved are written for a reviewer and often name internal identifiers, so
+a Sonnet call turns each into one plain sentence a reader who sees only the graph
+would understand, checked in code (one sentence, no identifier, none of the
+building words) with a single retry; what fails twice is left with no reason. The
+results go to `reasons.json` (and a readable `reasons.md`), keyed by node id with a
+source hash so a rerun words only what is missing or has changed, and the export
+carries each reason only while its source is unchanged. It has its own cost limit
+(`--max-cost`, default 3) and `--dry-run`/`--yes` like `qx update`; `--retry-failed`
+also re-words entries recorded as failed. Both `qx update` and `qx consolidate` run
+it automatically, inside their own limit, just before they export (a failure there
+is reported but does not stop the export). The export also carries a `new_angle` on a closed question
+whose check against a goal's note came out as a new aspect, read straight from the
+notes with no model call.
+
 On Windows PowerShell, set variables with `$env:QX_PROVIDER = "anthropic"` and so
 on. In the Windows Command Prompt (`cmd.exe`), use `set QX_PROVIDER=anthropic`
 (no quotes, and no spaces around `=`), `set QX_MODEL=<model-name>`, and so on.
@@ -185,8 +201,13 @@ carry no kind tag and `direct` answers no answer-type tag; there is no answer-ch
 group (verification is run bookkeeping); and each tag group declares only the
 values at least one item carries, so filters offer no empty choices. A replication
 or dispute whose named earlier work is not already answered on the same question
-has that work appended to its comment (`Repeats: …` / `Conflicts with: …`). An
-owner imports the file through a curated Orca community's **Import** button. The
+has that work appended to its comment (`Repeats: …` / `Conflicts with: …`). A
+question may also carry a `reason` (why it was moved or grouped, reworded for
+readers by `qx reasons`) and a closed question a `new_angle` (the side of an
+existing question above it that its result opened up); when some reasons are
+missing or out of date the export says so and names `qx reasons <run>`, but still
+writes the file. An owner imports the file through a curated Orca community's
+**Import** button. The
 whole file is validated against the format before anything is written; an
 over-long question is shortened with a warning, and any other violation stops the
 export with a clear list.

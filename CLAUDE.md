@@ -21,11 +21,11 @@
 - `schema/` — JSON Schemas (draft 2020-12): `stage1`, `stage2`, `config` (a run's
   `config.json`), `screen` (relevance-screen response), `graph` (the graph
   record), and the graph-mode step responses `seed`, `place`, `review`, `verify`,
-  `notes`, `match`, `split`, `restructure`, `gaps`, `source` and `tidy`.
+  `notes`, `match`, `split`, `restructure`, `gaps`, `source`, `tidy` and `reasons`.
 - `prompts/` — standalone, paste-ready prompts with `{{PLACEHOLDER}}` fields and a
   `prompt_version` (`stage1`, `stage2`, `screen`, `seed`, `place`, `review`,
   `verify`, `notes`, `match`, `split`, `restructure`, `gaps`, `source-queries`,
-  `tidy`).
+  `tidy`, `reasons`).
 - `src/` — the `qx` CLI and modules. Batch mode: `extract`, `group`, `validate`.
   Run mode: `init`, `corpus search|screen|fetch|status`, `extract-run`, `verify`,
   `seed`, `place`, `notes`, `match`, `split`, `source`, `restructure`, `gaps`, `report`,
@@ -33,7 +33,10 @@
   budgets), and `update` (add newly found papers to a finished graph under a
   per-update spending limit, then write a new export; see `docs/UPDATE_COMMAND.md`,
   Phase R) and `consolidate` (tidy the goals late papers touched — move and group
-  only — then write a new export; see `docs/CONSOLIDATION.md`, Phase T).
+  only — then write a new export; see `docs/CONSOLIDATION.md`, Phase T) and
+  `reasons` (reword, for readers, why each question was moved or grouped, into
+  `reasons.json`; also run automatically just before the export in `update` and
+  `consolidate`; see `docs/REASONS.md`, Phase U).
   Supporting modules: provider selection and token usage (`provider.js`),
   prompt filling, response parsing, validation, the retry runner (`run.js`),
   run-folder helpers (`runs.js`, incl. `readFeedback`/`readNotes`), atomic writes
@@ -49,10 +52,12 @@
   `paper-summary.js`, `run-all.js`), the update command with its update records
   and paper-choosing (`update.js`, `update-runs.js`, `update-choose.js`), and the
   consolidate command and its one-goal-at-a-time tidy step (`consolidate.js`,
-  `tidy.js`).
+  `tidy.js`), and the reader-facing reasons step (`reasons.js`, which also exports
+  `reasonSources`, `hashSource` and `newAngleFor` for the exporter).
 - `runs/<name>/` — one corpus run: `config.json`, `papers.json`,
   `stage1/<id>.stage1.json`, `graph.json`, `report.md`/`report.json`,
-  `usage.jsonl`, `orca-import.json` (the export), and a git-ignored `cache/` of
+  `usage.jsonl`, `reasons.json`/`reasons.md` (reader-facing reasons; Phase U),
+  `orca-import.json` (the export), and a git-ignored `cache/` of
   downloaded paper text. Updates add `split_examined.json` (Phase R7) and a folder
   per update, `updates/<NNN>/` with `update.json`, its `report.md`, `not_fit.json`
   (what did not fit the graph this update; Phase S4) and its own

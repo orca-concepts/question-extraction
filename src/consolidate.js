@@ -11,6 +11,7 @@ import { consolidateNotesRun, notesRun } from './notes.js';
 import { splitRun } from './split.js';
 import { tidyRun } from './tidy.js';
 import { matchRun } from './match.js';
+import { reasonsRun } from './reasons.js';
 import { exportOrca } from './export-orca.js';
 import {
   updateConfig,
@@ -167,7 +168,7 @@ function preflight(dir, env, config) {
 }
 
 // Write the consolidation's plain-words report (T7).
-function writeConsolidationReport(dir, number, { record, graph, latePapers, touched, tidyState, matched, costSteps, startParents = {}, splitGoalIds = [] }) {
+function writeConsolidationReport(dir, number, { record, graph, latePapers, touched, tidyState, matched, costSteps, startParents = {}, splitGoalIds = [], reasons = null }) {
   const { reportMd } = updatePaths(dir, number);
   const lines = [];
   lines.push(`# Consolidation ${number}`);
@@ -236,6 +237,14 @@ function writeConsolidationReport(dir, number, { record, graph, latePapers, touc
 
   lines.push('', `## Raised questions that gained an answer`);
   lines.push(`- ${matched}`);
+
+  if (reasons) {
+    lines.push('', `## Reasons reworded for readers`);
+    lines.push(`- Worded this consolidation: ${reasons.worded || 0}`);
+    if (reasons.failed) lines.push(`- Could not be worded (left with no reason): ${reasons.failed}`);
+    if (reasons.error) lines.push(`- The wording step failed: ${reasons.error}; run "qx reasons ${graph.run && graph.run.name}" to finish.`);
+    if (reasons.stopped) lines.push(`- The wording step stopped at the spending limit; some reasons are not in the export. Run "qx reasons ${graph.run && graph.run.name}" to finish them.`);
+  }
 
   lines.push('', `## Cost by step`);
   let total = 0;
@@ -440,6 +449,18 @@ export async function consolidateRun({
       return (d && d.parents) || {};
     })();
 
+    // Word the reader-facing reasons for what this consolidation moved or grouped,
+    // inside its spending limit, just before the export (U5). A failure or a limit
+    // stop here does not stop the consolidation: the export still happens without the
+    // missing reasons, and the report says so. Resuming repeats no finished call.
+    let reasonsResult;
+    try {
+      reasonsResult = await reasonsRun({ ...common, yes: true });
+    } catch (err) {
+      logger.error(`The wording step failed: ${err.message}; run "qx reasons ${finalGraph.run && finalGraph.run.name}" to finish.`);
+      reasonsResult = { worded: 0, failed: 0, error: err.message };
+    }
+
     record.counts = {
       late_papers: latePapers.length,
       goals_examined: touched.length,
@@ -457,7 +478,8 @@ export async function consolidateRun({
       matched: mr.matched || 0,
       costSteps: record.cost_by_step,
       startParents,
-      splitGoalIds: record.split_goal_ids || []
+      splitGoalIds: record.split_goal_ids || [],
+      reasons: reasonsResult
     });
 
     // Export, chaining the version id; stop if any prior question/answer id is

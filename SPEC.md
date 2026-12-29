@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.15. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.16. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -437,6 +437,8 @@ Tags are for readers, so they follow three rules:
 - **Only values in use.** A tag group declares only the values that at least one item carries, so filters offer no empty choices.
 
 A `replication` or `dispute` answer whose named work is not on the same question has that work appended to its comment ("Repeats: …" or "Conflicts with: …"), so the label always points at something.
+
+A question may also carry a `reason` and a closed question a `new_angle`, for a reader looking at why the graph is arranged as it is. The `reason` says, in one plain sentence, why a question was grouped with others or moved to where it now sits; the recorded reasons are written for a reviewer and often name internal identifiers, so they are reworded for readers first and the raw text is never exported. The `new_angle` names an existing question above a closed question and the side of it the closed question's result opened up — a child whose check against a goal's note came out as a new aspect ("Prediction and surprise"). A late paper's children give no new angle, since their checks run against notes built partly from later work.
 
 ## Looking back at a run
 

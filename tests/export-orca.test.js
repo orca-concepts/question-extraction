@@ -264,7 +264,7 @@ test('a LaTeX paper title is exported as plain Unicode text', () => {
   assert.deepEqual(validateOrcaImport(data), []);
 });
 
-test('a closed question under a root gets the "No sub-goal yet" placement tag; one under a sub-goal does not', () => {
+test('a closed question under a root gets the "Not grouped yet" placement tag; one under a sub-goal does not', () => {
   const g = baseGraph();
   const o1 = addOpen(g, { question: 'Root?', origin: 'seed_review', rationale: 'root', ideal: 'x', review }, { step: 'seed' });
   const o2 = addOpen(g, { question: 'Sub-goal?', parentIds: [o1], origin: 'seed_review', rationale: 'c', ideal: 'y', review }, { step: 'seed' });
@@ -277,7 +277,7 @@ test('a closed question under a root gets the "No sub-goal yet" placement tag; o
   assert.equal(q(underGoal).tags.placement, undefined);
   // The group is emitted (at least one question uses it) and declares the value.
   const grp = data.tag_groups.find((gg) => gg.key === 'placement');
-  assert.ok(grp && grp.values.some((v) => v.key === 'no_subgoal' && v.label === 'No sub-goal yet'));
+  assert.ok(grp && grp.values.some((v) => v.key === 'no_subgoal' && v.label === 'Not grouped yet'));
   assert.deepEqual(validateOrcaImport(data), []);
 });
 

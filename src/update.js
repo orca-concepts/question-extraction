@@ -12,6 +12,7 @@ import { notesRun } from './notes.js';
 import { matchRun } from './match.js';
 import { linkNamedRun } from './link-named.js';
 import { splitRun, seedSplitExamined } from './split.js';
+import { reasonsRun } from './reasons.js';
 import { exportOrca, localDate } from './export-orca.js';
 import { getNode } from './graph.js';
 import { projectCost } from './cost.js';
@@ -75,7 +76,7 @@ function costByStep(usagePath, number) {
 
 // Write the update's plain-words report (Phase R10; S4 adds "Did not fit the
 // graph").
-function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, matched, disputesLinked, movedQuestions, notFit = { heldAnswers: [], raisedNotAdded: [], flaggedAnswers: [] } }) {
+function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, matched, disputesLinked, movedQuestions, notFit = { heldAnswers: [], raisedNotAdded: [], flaggedAnswers: [] }, reasons = null }) {
   const { reportMd } = updatePaths(dir, number);
   const lines = [];
   lines.push(`# Update ${number}`);
@@ -129,6 +130,17 @@ function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, m
   lines.push(`- Raised questions that gained an answer: ${matched}`);
   lines.push(`- Disputes and replications linked to the work they name: ${disputesLinked}`);
   lines.push(`- Questions moved beneath a raised question: ${movedQuestions}`);
+
+  // Reader-facing reasons (U5): the wording step runs just before the export, inside
+  // this update's limit; if it stopped or some failed, the export still happened
+  // without those reasons, and the report says so.
+  if (reasons) {
+    lines.push('', `## Reasons reworded for readers`);
+    lines.push(`- Worded this update: ${reasons.worded || 0}`);
+    if (reasons.failed) lines.push(`- Could not be worded (left with no reason): ${reasons.failed}`);
+    if (reasons.error) lines.push(`- The wording step failed: ${reasons.error}; run "qx reasons ${graph.run && graph.run.name}" to finish.`);
+    if (reasons.stopped) lines.push(`- The wording step stopped at the spending limit; some reasons are not in the export. Run "qx reasons ${graph.run && graph.run.name}" to finish them.`);
+  }
 
   const deferred = update.deferred_paper_ids || [];
   const failed = update.failed_papers || [];
@@ -377,9 +389,22 @@ export async function updateRun({
     update.counts = { added: addedIds.length, deferred: (update.deferred_paper_ids || []).length, failed: failed.length };
     update.cost_by_step = costByStep(usagePath, number);
 
+    // Word the reader-facing reasons for what this update moved or grouped, inside
+    // this update's spending limit, just before the export (U5). A failure or a
+    // limit stop here does not stop the update: the export still happens without the
+    // missing reasons, and the report says so. Resuming repeats no finished call.
+    let reasonsResult;
+    try {
+      reasonsResult = await reasonsRun({ ...common, yes: true });
+    } catch (err) {
+      logger.error(`The wording step failed: ${err.message}; run "qx reasons ${finalGraph.run && finalGraph.run.name}" to finish.`);
+      reasonsResult = { worded: 0, failed: 0, error: err.message };
+    }
+
     // Report. What did not fit the graph this update (S4), read from placement's
     // record.
     const notFit = readNotFit(notFitPath);
+    update.cost_by_step = costByStep(usagePath, number);
     writeUpdateReport(dir, number, {
       update,
       graph: finalGraph,
@@ -388,7 +413,8 @@ export async function updateRun({
       matched: mr.matched || 0,
       disputesLinked: lr.accepted || 0,
       movedQuestions: mr.accepted || 0,
-      notFit
+      notFit,
+      reasons: reasonsResult
     });
 
     // Export, chaining the version id (R9).

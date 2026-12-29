@@ -89,6 +89,10 @@ function consolidateMock({ tidyByGoal = {}, verdicts = {}, onCall } = {}) {
       };
     }
     if (prompt.includes('# Match raised')) return { text: JSON.stringify({ matches: [] }), usage };
+    if (prompt.includes('Reword why a question')) {
+      const ids = [...prompt.matchAll(/^Item (\w+) \(/gm)].map((x) => x[1]);
+      return { text: JSON.stringify({ reasons: ids.map((id) => ({ id, text: 'These sit together because they test closely related things in the same area.' })) }), usage };
+    }
     throw new Error('consolidateMock: unexpected prompt: ' + prompt.slice(0, 50));
   };
 }
@@ -859,6 +863,10 @@ test('fix5 the report lists a goal made by splitting and a question moved by mat
       if (prompt.includes('# Self-review')) {
         const refs = [...prompt.matchAll(/ref:\s*([A-Za-z]+\d+)/g)].map((x) => x[1]);
         return { text: JSON.stringify({ reviews: refs.map((ref) => ({ ref, verdict: 'accept', tests: [{ test: 'fit', pass: true }], failed_test: '', reason: 'r' })) }), usage };
+      }
+      if (prompt.includes('Reword why a question')) {
+        const ids = [...prompt.matchAll(/^Item (\w+) \(/gm)].map((x) => x[1]);
+        return { text: JSON.stringify({ reasons: ids.map((id) => ({ id, text: 'These examine closely related things and so belong near one another.' })) }), usage };
       }
       throw new Error('model: unexpected prompt: ' + prompt.slice(0, 50));
     };

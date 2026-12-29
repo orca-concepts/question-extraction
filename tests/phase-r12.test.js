@@ -68,6 +68,10 @@ function mockModel(placeFn, onCall) {
       const refs = [...prompt.matchAll(/ref:\s*([A-Za-z]+\d+)/g)].map((x) => x[1]);
       return { text: JSON.stringify({ reviews: refs.map((ref) => ({ ref, verdict: 'accept', tests: [], failed_test: '', reason: 'ok' })) }), usage };
     }
+    if (prompt.includes('Reword why a question')) {
+      const ids = [...prompt.matchAll(/^Item (\w+) \(/gm)].map((x) => x[1]);
+      return { text: JSON.stringify({ reasons: ids.map((id) => ({ id, text: 'These examine closely related things and so belong near one another.' })) }), usage };
+    }
     throw new Error('unexpected prompt: ' + prompt.slice(0, 60));
   };
 }
