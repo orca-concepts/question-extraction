@@ -146,6 +146,31 @@ export function feedLinks(xml) {
   return out;
 }
 
+// The entries of an RSS/Atom feed with their title and date (step 3): each feed item
+// becomes { url, title, date }. Atom <entry> and RSS <item> are both handled.
+export function feedEntries(xml) {
+  const out = [];
+  const seen = new Set();
+  const text = String(xml || '');
+  const blocks = text.match(/<(item|entry)\b[\s\S]*?<\/\1>/gi) || [];
+  for (const b of blocks) {
+    const linkM = /<link\b[^>]*href=["']([^"']+)["']/i.exec(b) || /<link>\s*([^<]+?)\s*<\/link>/i.exec(b) || /<guid[^>]*>\s*(https?:\/\/[^<\s]+)\s*<\/guid>/i.exec(b);
+    const url = linkM ? linkM[1].trim() : null;
+    if (!url || !/^https?:\/\//i.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    const titleM = /<title\b[^>]*>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*<\/title>/i.exec(b);
+    const dateM = /<(?:pubDate|published|updated|dc:date)[^>]*>\s*([^<]+?)\s*<\/(?:pubDate|published|updated|dc:date)>/i.exec(b);
+    let date = null;
+    if (dateM) {
+      const iso = /(\d{4}-\d{2}-\d{2})/.exec(dateM[1]);
+      const parsed = iso ? iso[1] : (() => { const d = new Date(dateM[1]); return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10); })();
+      date = parsed;
+    }
+    out.push({ url, title: titleM ? titleM[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : null, date });
+  }
+  return out;
+}
+
 // The first path segment of a URL ("/research/x" -> "research"), or '' for the root.
 export function firstPathSegment(url) {
   try {

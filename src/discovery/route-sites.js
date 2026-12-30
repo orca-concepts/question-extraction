@@ -1,5 +1,5 @@
 import { lessWrongPostsByTag, lessWrongPostsBySearch, lessWrongPostTags, dedupePosts } from '../lesswrong.js';
-import { parseRobots, linksFromIndex, sitemapLocs, sitemapEntries, isSitemapIndex, feedLinks, firstPathSegment, parseTransformerCircuitsIndex, yearFromUrl } from '../sites.js';
+import { parseRobots, linksFromIndex, sitemapLocs, sitemapEntries, isSitemapIndex, feedEntries, firstPathSegment, parseTransformerCircuitsIndex, yearFromUrl } from '../sites.js';
 import { collectHostCitations, classifySites, hostOf, normalizeUrl } from './hosts.js';
 import { topicDecision } from './merge.js';
 import { openPages } from './open-pages.js';
@@ -112,9 +112,19 @@ async function listSite(host, { settings, clients, requester, citedUrls = [], lo
   // A generic site is listed from the feed, the sitemap AND the index together, joined
   // by address (step 4): a feed holds only the last handful of posts, so none of the
   // three on its own is a full list.
+  // Addresses to leave out (step 3): a site's front page, and tag / wiki / category
+  // pages, which are not articles.
+  const skipAddr = (url) => {
+    try {
+      const p = new URL(url).pathname;
+      return p === '/' || p === '' || /\/(w|tag|tags|category|categories)\//i.test(p);
+    } catch {
+      return true;
+    }
+  };
   const byAddr = new Map();
   const add = (url, { title = null, published = null } = {}) => {
-    if (!allowedPath(url)) return;
+    if (!allowedPath(url) || skipAddr(url)) return;
     const key = normalizeUrl(url);
     const existing = byAddr.get(key);
     if (existing) {
@@ -122,18 +132,20 @@ async function listSite(host, { settings, clients, requester, citedUrls = [], lo
       if (published && !existing.published) existing.published = published;
       return;
     }
+    // A year in the address is a rough date; the page's own date replaces it when the
+    // page is opened. `lastmod` is NOT used as a date (step 3), only to filter.
     byAddr.set(key, { url, title, published: published || (yearFromUrl(url) ? `${yearFromUrl(url)}-01-01` : null) });
   };
   const listedBy = [];
 
-  // 1. Feed.
+  // 1. Feed — with its own titles and dates (step 3).
   for (const path of ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/index.xml']) {
     if (!robots.allowed(path)) continue;
     const f = await requester.getText(origin + path);
     if (f && f.text && /<(rss|feed|rdf)\b/i.test(f.text)) {
-      const locs = feedLinks(f.text);
-      if (locs.length) {
-        for (const u of locs) add(u);
+      const items = feedEntries(f.text);
+      if (items.length) {
+        for (const it of items) add(it.url, { title: it.title, published: it.date });
         listedBy.push('feed');
         break;
       }
@@ -154,7 +166,7 @@ async function listSite(host, { settings, clients, requester, citedUrls = [], lo
         if (segs.size) entries = entries.filter((e) => segs.has(firstPathSegment(e.url)) || citedSet.has(normalizeUrl(e.url)));
       }
       if (entries.length) {
-        for (const e of entries) add(e.url, { published: e.lastmod ? `${e.lastmod}` : null });
+        for (const e of entries) add(e.url); // lastmod filters (above), it is not the date
         listedBy.push('sitemap');
       }
     }

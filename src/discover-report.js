@@ -214,6 +214,12 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
   } else {
     lines.push('- None yet (run "qx discover screen").');
   }
+  const titleOnly = screenedIn.filter((w) => w.screened_on === 'title');
+  if (titleOnly.length) {
+    lines.push('');
+    lines.push(`### In scope, judged on the title alone (no abstract from any service) — ${titleOnly.length}`);
+    for (const w of titleOnly.slice(0, 50)) lines.push(`- ${w.title || w.key}${w.doi ? ` (doi:${w.doi})` : ''}`);
+  }
   if (notScreened.length) {
     lines.push('');
     lines.push(`### Not screened (no abstract or page text) — ${notScreened.length}`);

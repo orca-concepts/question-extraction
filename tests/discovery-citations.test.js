@@ -44,6 +44,50 @@ test('part 2: tcBibliography fetches the d-bibliography src and parses it', asyn
   assert.equal(r.entries[0].title, 'Towards monosemanticity');
 });
 
+test('part 2: tcBibliography keeps only the entries the article cites', async () => {
+  const requester = {
+    getText: async (url) => {
+      if (url.endsWith('/a/')) return { text: '<d-bibliography src="b.bib"></d-bibliography>Text <d-cite key="keep1,keep2"></d-cite> more <d-cite key="keep2"></d-cite>' };
+      if (url.endsWith('/b.bib')) return { text: '@article{keep1,title={Kept one},year={2024}}\n@article{keep2,title={Kept two},year={2024}}\n@article{drop3,title={Dropped},year={2024}}' };
+      return { notOk: true, status: 404 };
+    }
+  };
+  const r = await (await import('../src/discovery/transformer-circuits.js')).tcBibliography('https://transformer-circuits.pub/a/', { requester });
+  assert.equal(r.entries.length, 2);
+  assert.deepEqual(r.entries.map((e) => e.key).sort(), ['keep1', 'keep2']);
+});
+
+test('part 1: s2BatchEdges splits a too-large batch and keeps answered chunks', async () => {
+  const client = {
+    request: async (_p, init) => {
+      const ids = JSON.parse(init.body).ids;
+      if (ids.length > 1) throw new Error('Semantic Scholar request failed with HTTP 400.');
+      return [{ paperId: ids[0], externalIds: {}, citationCount: 0, citations: [], referenceCount: 0, references: [] }];
+    }
+  };
+  const m = await s2BatchEdges(client, ['A', 'B', 'C'], { chunkSize: 3, want: 'both' });
+  assert.equal(m.size, 3); // split 3 -> down to singletons, all answered
+  assert.ok(m.get('A') && m.get('C'));
+});
+
+test('part 1: route1Forwards counts distinct seeds, not repeats', async () => {
+  const { route1Forwards } = await import('../src/discovery/route-citations.js');
+  const X = { title: 'A citer', externalIds: { ArXiv: '2509.00009' }, publicationDate: '2025-06-01' };
+  const client = {
+    request: async (_p, init) => {
+      const ids = JSON.parse(init.body).ids;
+      return ids.map((id) => ({ paperId: id, externalIds: { ArXiv: id.replace('ARXIV:', '') }, citationCount: 1, citations: [X] }));
+    },
+    circuitState: () => ({ open: false }),
+    resetCircuit: () => {}
+  };
+  const meta = {};
+  const works = await route1Forwards('d', [{ arxiv_id: '2501.11111' }, { arxiv_id: '2502.22222' }], { clients: { s2Client: client }, windowFrom: '2025-01-01', windowTo: '2026-12-31', logger: { log() {} }, forwardMeta: meta });
+  const x = works.find((w) => w.arxiv_id === '2509.00009');
+  assert.equal(x.cites_count, 2); // cited by two distinct seeds, counted once each
+  assert.equal(meta.s2_answered, 2);
+});
+
 test('part 1: s2BatchEdges maps nested edges and flags short arrays', async () => {
   const client = {
     request: async () => [

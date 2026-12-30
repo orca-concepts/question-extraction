@@ -8,6 +8,7 @@ import { runPaths } from '../src/runs.js';
 import { writeJsonAtomic } from '../src/atomic.js';
 import { createGraph, addOpen, addClosed } from '../src/graph.js';
 import { discoverSearch } from '../src/discover.js';
+import { createS2Client } from '../src/semantic-scholar.js';
 import { ARXIV_HTML_BASE } from '../src/arxiv.js';
 
 // A small committed-safe fixture run (same shape as discovery-e2e).
@@ -101,6 +102,33 @@ test('step 3: a search with no limits and one with limits higher than the data g
   const highLimits = { forwardSeeds: 1000, conferences: null, conferencePages: 1000, workshopPages: 1000, lwPosts: 1000, sites: 1000, sitePages: 1000 };
   const limited = await discoverSearch({ dir: setup(), now, logger: quietLogger, skipProbe: true, limits: highLimits, ...fakeClients() });
   assert.deepEqual(keysOf(limited), keysOf(noLimit));
+});
+
+test('part 1: S2 refuses everything then answers — the search finishes, then asks only for the missing', async () => {
+  const dir = setup();
+  const jsonOf = (body, status = 200) => ({ ok: status < 300, status, json: async () => body, text: async () => JSON.stringify(body), headers: { get: () => null } });
+  const state = { refuse: true };
+  const s2Fetch = async (url, init) => {
+    if (state.refuse) return jsonOf({ message: 'Too Many Requests' }, 429);
+    const u = decodeURIComponent(url);
+    const citer = { title: 'A forward citing SAE paper for transformers', externalIds: { ArXiv: '2506.33333' }, publicationDate: '2025-06-01' };
+    if (u.includes('/paper/batch')) return jsonOf(JSON.parse(init.body).ids.map((id) => ({ paperId: id, externalIds: {}, citationCount: 1, citations: [citer], referenceCount: 0, references: [] })));
+    if (u.includes('/citations')) return jsonOf({ next: null, data: [{ citingPaper: citer }] });
+    return jsonOf({ next: null, data: [] });
+  };
+  const mkS2 = () => createS2Client({ fetchImpl: s2Fetch, now: () => 0, sleep: async () => {}, breakerFails: 2, maxRetries: 0 });
+  const base = fakeClients();
+  const forwardPresent = () => JSON.parse(readFileSync(join(dir, 'discovery', 'candidates.json'), 'utf8')).works.some((w) => w.key === 'arxiv:2506.33333');
+
+  // Run 1: Semantic Scholar refuses everything. The search still finishes.
+  const r1 = await discoverSearch({ dir, now, logger: quietLogger, skipProbe: true, ...base, s2Client: mkS2() });
+  assert.ok(r1.s2_still_missing > 0, 'ends noting works still missing');
+  assert.equal(forwardPresent(), false, 'no forward citation while S2 refused');
+
+  // Run 2: Semantic Scholar answers. Only the still-missing S2 work is asked for.
+  state.refuse = false;
+  await discoverSearch({ dir, now, logger: quietLogger, skipProbe: true, ...base, s2Client: mkS2() });
+  assert.equal(forwardPresent(), true, 'the forward citation arrives on the second run');
 });
 
 test('step 3: the word "sample" appears only in cli.js and the limit-setting file', () => {

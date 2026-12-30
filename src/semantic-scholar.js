@@ -82,6 +82,7 @@ export function createS2Client({
   let consecutiveFails = 0;
   let totalWaitMs = 0;
   let circuitOpen = false;
+  let everOpened = false;
 
   function scheduleJson(path, init = {}) {
     const url = path.startsWith('http') ? path : `${base}${path}`;
@@ -118,12 +119,18 @@ export function createS2Client({
           logger.log(`Semantic Scholar ${reason}; waiting ${seconds} s before retrying.`);
           await sleep(seconds * 1000);
           totalWaitMs += seconds * 1000;
-          if (totalWaitMs >= maxTotalWaitMs) circuitOpen = true; // spent the run's budget
+          if (totalWaitMs >= maxTotalWaitMs) {
+            circuitOpen = true;
+            everOpened = true;
+          } // spent the run's budget
           continue;
         }
         // Terminal failure: count it, and open the breaker after too many in a row.
         consecutiveFails += 1;
-        if (consecutiveFails >= breakerFails) circuitOpen = true;
+        if (consecutiveFails >= breakerFails) {
+          circuitOpen = true;
+          everOpened = true;
+        }
         if (retryable) {
           throw new QxError(
             caught
@@ -150,7 +157,7 @@ export function createS2Client({
       if (totalWaitMs < maxTotalWaitMs) circuitOpen = false;
     },
     circuitState() {
-      return { open: circuitOpen, consecutiveFails, totalWaitMs };
+      return { open: circuitOpen, everOpened, consecutiveFails, totalWaitMs };
     }
   };
 }
@@ -233,13 +240,8 @@ export async function s2BatchEdges(client, ids, { chunkSize = 50, want = 'both' 
   if (want === 'references' || want === 'both') parts.push('referenceCount', 'references.title', 'references.year', 'references.venue', 'references.externalIds', 'references.publicationDate', 'references.abstract');
   const fields = parts.join(',');
   const byInput = new Map();
-  for (let i = 0; i < ids.length; i += chunkSize) {
-    const chunk = ids.slice(i, i + chunkSize);
-    const data = await client.request(`/paper/batch?fields=${encodeURIComponent(fields)}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ids: chunk })
-    });
+
+  const store = (chunk, data) => {
     (Array.isArray(data) ? data : []).forEach((p, j) => {
       const inputId = chunk[j];
       if (!p) {
@@ -258,6 +260,37 @@ export async function s2BatchEdges(client, ids, { chunkSize = 50, want = 'both' 
         referencesShort: p.referenceCount != null && references.length < p.referenceCount
       });
     });
+  };
+
+  // Try one chunk; on a "too large" refusal (HTTP 400/413/414) split it in half, down
+  // to a single paper. A throttling/other failure is re-thrown so the caller stops but
+  // keeps the chunks already answered (1.3).
+  const tryChunk = async (chunk) => {
+    try {
+      const data = await client.request(`/paper/batch?fields=${encodeURIComponent(fields)}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ids: chunk })
+      });
+      store(chunk, data);
+    } catch (err) {
+      const tooLarge = /HTTP (400|413|414)/.test(err.message || '');
+      if (tooLarge && chunk.length > 1) {
+        const mid = Math.floor(chunk.length / 2);
+        await tryChunk(chunk.slice(0, mid));
+        await tryChunk(chunk.slice(mid));
+        return;
+      }
+      throw err;
+    }
+  };
+
+  try {
+    for (let i = 0; i < ids.length; i += chunkSize) {
+      await tryChunk(ids.slice(i, i + chunkSize));
+    }
+  } catch {
+    // Throttling or the circuit opened mid-way: keep what was answered (1.3).
   }
   return byInput;
 }
@@ -286,11 +319,14 @@ export async function s2Batch(client, ids, { fields = 'title,year,venue,external
 // the mapped best match, or null when there is none.
 export async function s2SearchMatch(client, title, { fields = 'title,year,venue,externalIds,publicationDate,abstract' } = {}) {
   const params = new URLSearchParams({ query: title, fields });
+  // A request error (429 / circuit open) propagates, so the caller can tell "not asked"
+  // from "asked, no match" (1.5). A 404 from match means "no match".
   let data;
   try {
     data = await client.request(`/paper/search/match?${params.toString()}`);
-  } catch {
-    return null;
+  } catch (err) {
+    if (/HTTP 404/.test(err.message || '')) return null;
+    throw err;
   }
   const row = data && data.data && data.data[0];
   return row ? mapPaper(row) : null;

@@ -112,7 +112,9 @@ async function pageAll(client, urlFor, pageSize, maxPages = Infinity) {
       break;
     }
     const parsed = parseLessWrongMarkdown(res);
-    if (parsed.total != null) total = parsed.total;
+    // Take the total from the FIRST page that reports one; later pages repeat a
+    // per-page range ("of 78") that is not the grand total (step 5).
+    if (total == null && parsed.total != null) total = parsed.total;
     if (!parsed.posts.length) {
       endedEarly = total != null && out.length < total; // an empty page before the end
       break;

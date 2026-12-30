@@ -214,4 +214,30 @@ the Transformer Circuits index gives the headline (not the description), the mon
   filtered by the ordinary topic filter on title and abstract (BlackboxNLP is kept
   whole). **OpenAlex answers are cached**; the probe always asks and stores nothing.
 
+## V12. Final hardening before the full search
+
+- **Semantic Scholar**: the circuit breaker is passed through the adapters, so the
+  end-of-search retry really runs; the retry happens after **every** route, not at the
+  end of route 1; a failed batch keeps the chunks already answered and splits a
+  too-large one down to a single paper; the probe treats only arXiv as required and
+  goes on when Semantic Scholar refuses; a refused title search is "not asked", not
+  "not found"; `cites_count` is the number of DISTINCT seeds a work cites (a set), so a
+  citation seen by both services or on a retry is not double-counted; `neither` counts a
+  seed only when neither service answered. The run ends with one plain line naming how
+  many works are still owed, and the next run asks only for those.
+- **Transformer Circuits**: only the entries the article's `<d-cite>` tags name are
+  kept (the shared bibliography lists hundreds); the fewer-than-five rule applies only
+  when no `<d-cite>` is found or the file is unreadable.
+- **Dates/titles from sites**: `lastmod` filters but is never a date; an opened page's
+  own title and date replace a link's words and an address guess (entities decoded); a
+  LessWrong post's date is read from its header before it is stripped; status is
+  recomputed after the final open (a page from before the window becomes
+  `held_out_of_date`); feeds give titles and dates; front pages and `/w/`, `/tag/`,
+  `/category/` pages are left out.
+- **Title-only works**: looked up on OpenAlex for an abstract when a key is set; else
+  screened on the title alone (`screened_on: "title"`, listed separately), and counted
+  in the coverage table under "no abstract given by any service", not "never opened".
+- **LessWrong counts**: the total is read from the first page, so a list that ends
+  early can be seen.
+
 END OF SPEC

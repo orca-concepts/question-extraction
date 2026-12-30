@@ -198,7 +198,10 @@ export function adaptClients(requester, raw = {}) {
         if (r.json !== undefined) return r.json;
         if (r.notOk) throw new QxError(`Semantic Scholar request failed with HTTP ${r.status}.`);
         throw new QxError(r.error || 'Semantic Scholar request failed.');
-      }
+      },
+      // Pass the circuit breaker through, so the end-of-search retry can reopen it (1.1).
+      resetCircuit: () => raw.s2Client && raw.s2Client.resetCircuit && raw.s2Client.resetCircuit(),
+      circuitState: () => (raw.s2Client && raw.s2Client.circuitState ? raw.s2Client.circuitState() : { open: false, everOpened: false })
     },
     openReviewClient: adaptRate(requester, raw.openReviewClient),
     aclClient: adaptRate(requester, raw.aclClient),

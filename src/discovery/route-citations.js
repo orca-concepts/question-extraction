@@ -133,98 +133,89 @@ export async function fetchReferenceList(dir, paper, { clients, requester, refre
 
 // Route 1 forwards (step 1): batch the citations of every seed first (nested), page
 // the few that come back short, fall back to single-paper calls for any the batch did
-// not answer, retry the skipped ones once at the end, and (when a key is set) union
-// OpenAlex's citers for every seed. Fills `forwardMeta` with the per-source counts.
+// not answer, and (when a key is set) union OpenAlex's citers for every seed. The
+// end-of-search retry of the seeds Semantic Scholar refused is run once by the
+// orchestrator, after every route. `cites_count` is the number of DISTINCT seeds a
+// work cites (a set), so the same citation seen twice — by both services, or on a
+// retry — is not double-counted (1.6). Fills `forwardMeta` with the per-source counts.
 export async function route1Forwards(dir, seeds, { clients, windowFrom, windowTo, logger, forwardMeta = {} }) {
   const byKey = new Map();
-  const absorb = (citing, via) => {
+  // `seedKey` is the seed's canonical id, the same whichever service answered, so a
+  // citation known to both services counts the seed once.
+  const absorb = (citing, seedKey) => {
     for (const c of citing) {
       if (!c.published || (windowFrom && c.published < windowFrom)) continue;
       if (windowTo && c.published > `${windowTo}`) continue;
       const key = (c.arxiv_id && `arxiv:${c.arxiv_id}`) || (c.doi && `doi:${c.doi}`) || (c.title && `title:${matchTitle(c.title)}`);
       if (!key) continue;
-      if (!byKey.has(key)) byKey.set(key, citingToWork(c, via));
-      else byKey.get(key).cites_count += 1;
+      if (!byKey.has(key)) {
+        const w = citingToWork(c, seedKey);
+        w._citedSeeds = new Set();
+        byKey.set(key, w);
+      }
       const w = byKey.get(key);
+      if (seedKey) w._citedSeeds.add(seedKey);
       if (c.abstract && !w.abstract) w.abstract = c.abstract;
     }
   };
+  // The canonical key for a seed (arXiv id / DOI / S2 id), used for the cite set.
+  const seedKeyOf = (seed) => (seed.arxiv_id ? `arxiv:${String(seed.arxiv_id).replace(/v\d+$/i, '')}` : seed.doi ? `doi:${String(seed.doi).toLowerCase()}` : seed.s2_id ? `s2:${seed.s2_id}` : s2PaperIdFor(seed));
 
-  const withId = seeds.map((s) => ({ seed: s, s2id: s2PaperIdFor(s) })).filter((x) => x.s2id);
+  const withId = seeds.map((s) => ({ seed: s, s2id: s2PaperIdFor(s), key: seedKeyOf(s) })).filter((x) => x.s2id);
   const s2Answered = new Set();
+  const openAlexAnswered = new Set();
   const incomplete = [];
 
   // 1. Batch citations for all seeds at once (nested).
-  let batch = new Map();
-  try {
-    batch = await s2BatchEdges(clients.s2Client, withId.map((x) => x.s2id), { want: 'citations' });
-  } catch (err) {
-    logger.log(`discover: Semantic Scholar batch citations unavailable (${err.message}).`);
-  }
+  const batch = await s2BatchEdges(clients.s2Client, withId.map((x) => x.s2id), { want: 'citations' });
 
   // 2. Resolve each seed: use the batch, page the short ones, else a single call.
   const pending = [];
-  for (const { seed, s2id } of withId) {
+  for (const { seed, s2id, key } of withId) {
     const b = batch.get(s2id);
     if (b === undefined || b === null) {
-      pending.push({ seed, s2id });
+      pending.push({ seed, s2id, key });
       continue;
     }
     if (b.citationsShort) {
       const meta = {};
       try {
-        absorb(await s2Citations(clients.s2Client, s2id, { meta }), s2id);
+        absorb(await s2Citations(clients.s2Client, s2id, { meta }), key);
         if (meta.incomplete) incomplete.push(s2id);
       } catch (err) {
-        absorb(b.citations, s2id); // keep what the batch gave
+        absorb(b.citations, key); // keep what the batch gave
         incomplete.push(s2id);
-        if (isCircuitOpen(err)) pending.push({ seed, s2id });
+        if (isCircuitOpen(err)) continue; // the orchestrator retries at the end
       }
     } else {
-      absorb(b.citations, s2id);
+      absorb(b.citations, key);
     }
     s2Answered.add(s2id);
   }
 
-  // 3. Single-paper calls for the seeds the batch did not answer.
-  const stillFailed = [];
-  for (const { seed, s2id } of pending) {
+  // 3. Single-paper calls for the seeds the batch did not answer (no inline end-retry;
+  //    the orchestrator resets the breaker and re-runs route 1 after every route, 1.2).
+  for (const { s2id, key } of pending) {
     const meta = {};
     try {
-      absorb(await s2Citations(clients.s2Client, s2id, { meta }), s2id);
+      absorb(await s2Citations(clients.s2Client, s2id, { meta }), key);
       s2Answered.add(s2id);
       if (meta.incomplete) incomplete.push(s2id);
     } catch {
-      stillFailed.push({ seed, s2id });
+      /* left for the end-of-search retry */
     }
   }
 
-  // 4. Come back at the end: reset the breaker and try the skipped seeds once more.
-  if (stillFailed.length && clients.s2Client.resetCircuit) {
-    clients.s2Client.resetCircuit();
-    logger.log(`discover: retrying ${stillFailed.length} seed(s) whose forward citations failed, once more.`);
-    const retried = stillFailed.splice(0, stillFailed.length);
-    for (const { seed, s2id } of retried) {
-      try {
-        absorb(await s2Citations(clients.s2Client, s2id), s2id);
-        s2Answered.add(s2id);
-      } catch {
-        stillFailed.push({ seed, s2id });
-      }
-    }
-  }
-
-  // 5. OpenAlex as a second source for EVERY seed (step 1) when a key is set — the two
-  // services know different citers, so take the union.
-  let openAlexAnswered = 0;
+  // 4. OpenAlex as a second source for EVERY seed when a key is set — the two services
+  //    know different citers, so take the union.
   if (clients.openAlexClient) {
-    for (const { seed } of withId) {
+    for (const { seed, key } of withId) {
       if (!seed.arxiv_id) continue;
       try {
         const r = await openAlexForwardCites(clients.openAlexClient, { arxivId: seed.arxiv_id, from: windowFrom, to: windowTo });
         if (r.found) {
-          absorb(r.works, `openalex-cites:${seed.arxiv_id}`);
-          openAlexAnswered += 1;
+          absorb(r.works, key);
+          openAlexAnswered.add(seed.arxiv_id);
         }
       } catch (err) {
         logger.log(`discover: OpenAlex forward citations unavailable for ${seed.arxiv_id} (${err.message}).`);
@@ -232,12 +223,22 @@ export async function route1Forwards(dir, seeds, { clients, windowFrom, windowTo
     }
   }
 
+  // Finalize cites_count from the DISTINCT-seed set (1.6).
+  const works = [...byKey.values()];
+  for (const w of works) {
+    w.cites_count = w._citedSeeds ? w._citedSeeds.size : w.cites_count || 1;
+    delete w._citedSeeds;
+  }
+
   forwardMeta.s2_seeds = withId.length;
   forwardMeta.s2_answered = s2Answered.size;
-  forwardMeta.openalex_answered = openAlexAnswered;
-  forwardMeta.neither = withId.filter((x) => !s2Answered.has(x.s2id) && !(clients.openAlexClient && x.seed.arxiv_id)).length;
+  forwardMeta.openalex_answered = openAlexAnswered.size;
+  // Covered by neither: Semantic Scholar did not answer AND (no OpenAlex, or OpenAlex
+  // was asked but did not know it) (1.7).
+  forwardMeta.neither = withId.filter((x) => !s2Answered.has(x.s2id) && !(x.seed.arxiv_id && openAlexAnswered.has(x.seed.arxiv_id))).length;
+  forwardMeta.unanswered = withId.filter((x) => !s2Answered.has(x.s2id)).length;
   forwardMeta.incomplete = [...new Set(incomplete)].length;
-  return [...byKey.values()];
+  return works;
 }
 
 // Find seeds for the graph's articles that are NOT on arXiv and have no DOI — the
@@ -249,30 +250,36 @@ export async function resolveTitleSeeds(papers, { clients, logger }) {
   const seeds = [];
   const found = [];
   const notFound = [];
+  const notAsked = [];
   for (const p of papers) {
     if (!p.title) continue;
     let m = null;
+    let s2Failed = false;
     try {
       m = await s2SearchMatch(clients.s2Client, p.title);
     } catch {
-      /* try OpenAlex */
+      s2Failed = true; // 429 / circuit open — "not asked", not "not found" (1.5)
     }
+    let openAlexTried = false;
     if ((!m || matchTitle(m.title) !== matchTitle(p.title)) && clients.openAlexClient) {
+      openAlexTried = true;
       try {
         const oa = await openAlexTitleMatch(clients.openAlexClient, p.title);
         if (oa) m = { title: oa.title, arxiv_id: oa.arxiv_id, doi: oa.doi, s2_id: null };
       } catch {
-        /* no match */
+        openAlexTried = false;
       }
     }
     if (m && m.title && matchTitle(m.title) === matchTitle(p.title) && (m.arxiv_id || m.doi || m.s2_id)) {
       seeds.push({ arxiv_id: m.arxiv_id || null, doi: m.doi || null, s2_id: m.s2_id || null, title: p.title });
       found.push({ title: p.title, arxiv_id: m.arxiv_id || null, doi: m.doi || null });
+    } else if (s2Failed && !openAlexTried) {
+      notAsked.push({ title: p.title }); // retried by the orchestrator at the end
     } else {
       notFound.push({ title: p.title });
     }
   }
-  return { seeds, found, notFound };
+  return { seeds, found, notFound, notAsked };
 }
 
 // Held-out survey list: the references of an arXiv survey, read like a graph paper's.
@@ -349,6 +356,7 @@ export async function runCitations(dir, { clients, requester, config, settings, 
   const backwardWorks = [];
   const unusablePapers = [];
   const incompletePapers = [];
+  let backwardS2Missing = 0;
   let untitled = 0;
   for (const p of route1Papers) {
     const s2id = s2PaperIdFor({ arxiv_id: graphPaperArxivId(p), doi: p.doi });
@@ -359,6 +367,7 @@ export async function runCitations(dir, { clients, requester, config, settings, 
     refsByPaper[p.id] = refs.entries;
     if (!refs.usable) unusablePapers.push(p.id);
     if (refs.incomplete) incompletePapers.push(p.id);
+    if (refs.s2_ok === false) backwardS2Missing += 1; // Semantic Scholar refused this one
     const bc = backwardCandidates(p.id, refs.entries, refs.s2refs);
     backwardWorks.push(...bc.works);
     untitled += bc.untitledUnusable;
@@ -392,7 +401,8 @@ export async function runCitations(dir, { clients, requester, config, settings, 
       incomplete: incompletePapers,
       untitled_unmatched: untitled,
       forward_coverage: forwardMeta,
-      title_seeds: { found: titleSeedResult.found, not_found: titleSeedResult.notFound }
+      title_seeds: { found: titleSeedResult.found, not_found: titleSeedResult.notFound, not_asked: titleSeedResult.notAsked || [] },
+      s2_missing: { backward: backwardS2Missing, forward: forwardMeta.unanswered || 0, titles: (titleSeedResult.notAsked || []).length }
     }
   };
 }

@@ -6,7 +6,7 @@ import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
 import { createArxivClient, arxivMetaByIds, ARXIV_HTML_BASE } from './arxiv.js';
-import { createOpenAlexClient, getOpenAlexApiKey, openAlexSearchTerm } from './openalex.js';
+import { createOpenAlexClient, getOpenAlexApiKey, openAlexSearchTerm, openAlexTitleMatch } from './openalex.js';
 import { createS2Client, getS2ApiKey, s2References, s2Batch, s2PaperIdFor } from './semantic-scholar.js';
 import { createOpenReviewClient, openReviewInterpretabilityWorkshops, venueIdFor } from './openreview.js';
 import { createAclClient, aclEventPapers } from './acl-anthology.js';
@@ -14,7 +14,7 @@ import { createLessWrongClient, lessWrongPostsByTag } from './lesswrong.js';
 import { createSiteClient, parseTransformerCircuitsIndex, linksFromIndex } from './sites.js';
 import { parseArxivHtmlBibliography } from './discovery/bibliography.js';
 import { hostOf } from './discovery/hosts.js';
-import { buildKnownIndex, workStatus, topicDecision, flagPossibleDuplicatesIndexed, mergeWorks, mergePrefixTitles, cleanTitle } from './discovery/merge.js';
+import { buildKnownIndex, workStatus, topicDecision, flagPossibleDuplicatesIndexed, mergeWorks, mergePrefixTitles, cleanTitle, matchTitle } from './discovery/merge.js';
 import { captureRecapture, routeOverlaps, routeCounts } from './discovery/estimate.js';
 import {
   discoveryPaths,
@@ -127,6 +127,19 @@ async function fillMissingAbstracts(dir, { clients, paths, logger }) {
       logger.log(`discover: arXiv batch abstracts unavailable (${err.message}).`);
     }
   }
+  // OpenAlex fallback for a work that still has no abstract — the journal papers
+  // Semantic Scholar does not carry — looked up by title (Part 4). Only with a key.
+  if (clients.openAlexClient) {
+    for (const w of need) {
+      if (w.abstract_cache || w.page_cache || !w.title) continue;
+      try {
+        const oa = await openAlexTitleMatch(clients.openAlexClient, w.title);
+        if (oa && oa.abstract && matchTitle(oa.title) === matchTitle(w.title)) cacheAbstract(dir, w, oa.abstract, paths);
+      } catch {
+        /* no abstract from OpenAlex */
+      }
+    }
+  }
   for (const route of Object.keys(caches)) writeRouteCache(dir, route, caches[route], paths);
 }
 
@@ -183,12 +196,24 @@ async function assembleAndWrite(dir, { config, settings, graphPapers, round, rou
     await openPages(needText, { requester, cacheDir: discoveryPaths(dir, paths).cache, known, limit: citedOpenLimit, logger });
     for (const w of needText) {
       if (w.abstract_cache || w.page_cache) {
-        const d = topicDecision(w, workFields(dir, w, paths), { topicWords, requiredTerms });
-        w.topic_pass = d.pass;
-        w.topic_reason = d.reason;
-        if (w.topic_pass && (!w.screen || w.screen === 'set_aside')) w.screen = 'pending';
-        else if (!w.topic_pass && w.screen === 'pending') w.screen = 'set_aside';
+        // A page that turns out to be from before the window is held_out_of_date (3.4).
+        w.published = resolvePublished(w);
+        w.status = workStatus(w, known, windowFrom);
+        if (w.status === 'new') {
+          const d = topicDecision(w, workFields(dir, w, paths), { topicWords, requiredTerms });
+          w.topic_pass = d.pass;
+          w.topic_reason = d.reason;
+          if (w.topic_pass && (!w.screen || w.screen === 'set_aside')) w.screen = 'pending';
+          else if (!w.topic_pass && w.screen === 'pending') w.screen = 'set_aside';
+        }
       }
+    }
+  }
+  // Topic-passing works that still have no text but DO have an id got no abstract from
+  // any service (not "never opened") — mark them so the coverage table is honest (Part 4).
+  for (const w of merged) {
+    if (w.status === 'new' && w.topic_pass && !w.abstract_cache && !w.page_cache && !w.text_skipped && (w.arxiv_id || w.doi)) {
+      w.text_skipped = 'no abstract given by any service';
     }
   }
 
@@ -298,10 +323,13 @@ export async function discoverSearch({
   if (!skipProbe) {
     logger.log('discover: probing services first...');
     const probe = await discoverProbe({ dir, env, fetchImpl, now, logger, ...injected });
-    if (!probe.critical.arxiv || !probe.critical.s2) {
-      logger.log('discover: arXiv or Semantic Scholar could not be read; these are required. Stopping.');
+    // Only arXiv is required (1.4). Semantic Scholar refusing the probe is an ordinary
+    // keyless evening — the search runs, pausing and retrying it (1.1/1.2).
+    if (!probe.critical.arxiv) {
+      logger.log('discover: arXiv could not be read; it is required. Stopping.');
       return { stopped: true, reason: 'probe-critical-failed', probe: probe.results };
     }
+    if (!probe.critical.s2) logger.log('discover: Semantic Scholar did not answer the probe; going on, and coming back to it at the end.');
     const failed = probe.results.filter((r) => !r.ok && !/arXiv|Semantic Scholar/.test(r.name));
     if (failed.length) {
       logger.log(`discover: ${failed.length} non-critical service(s) could not be read; those sources will be missing: ${failed.map((f) => f.name).join(', ')}.`);
@@ -381,18 +409,43 @@ export async function discoverSearch({
   }
 
   // ---- held-out lists ----
-  const heldOutStats = [];
-  const heldOutWorksAll = [];
   const heldOutLists = (settings.held_out_lists || []).filter((id) => !limits.heldOut || limits.heldOut.includes(id));
-  for (const id of heldOutLists) {
-    const refs = await fetchHeldOutList(dir, id, { clients, refresh, paths, logger });
-    const { works, readable, total } = heldOutWorks(refs.entries, refs.s2refs, id);
-    heldOutStats.push({ id, works, readable, total });
-    heldOutWorksAll.push(...works);
-  }
-  writeRouteCache(dir, 'held-out', { works: heldOutWorksAll }, paths);
+  let heldOutStats = [];
+  const forwardSeedCap = limits.forwardSeeds != null ? limits.forwardSeeds : Infinity;
+  const fetchHeldOut = async () => {
+    const stats = [];
+    const all = [];
+    let missing = 0;
+    for (const id of heldOutLists) {
+      const refs = await fetchHeldOutList(dir, id, { clients, refresh, paths, logger });
+      if (refs.s2_ok === false) missing += 1;
+      const { works, readable, total } = heldOutWorks(refs.entries, refs.s2refs, id);
+      stats.push({ id, works, readable, total });
+      all.push(...works);
+    }
+    writeRouteCache(dir, 'held-out', { works: all }, paths);
+    return { stats, missing };
+  };
+  let heldOutMissing = 0;
+  ({ stats: heldOutStats, missing: heldOutMissing } = await fetchHeldOut());
 
   if (run('citations') || run('venues') || run('words')) await fillMissingAbstracts(dir, { clients, paths, logger });
+
+  // End-of-search retry (1.2): once every route is done, ask once more for anything
+  // Semantic Scholar did not answer (whether the breaker opened or a few scattered
+  // calls failed). Answers already given come straight from the cache, so only the
+  // previously refused calls hit the network.
+  const preMiss = (routeMeta.route1 && routeMeta.route1.s2_missing) || {};
+  const preMissing = (preMiss.backward || 0) + (preMiss.forward || 0) + (preMiss.titles || 0) + heldOutMissing;
+  const circuitEverOpened = clients.s2Client.circuitState && clients.s2Client.circuitState().everOpened;
+  if (!refresh && round < 2 && run('citations') && (circuitEverOpened || preMissing > 0)) {
+    if (clients.s2Client.resetCircuit) clients.s2Client.resetCircuit();
+    logger.log(`discover: asking Semantic Scholar once more, now that the other routes are done, for ${preMissing} work(s)/list(s) it did not answer...`);
+    const r2 = await runCitations(dir, { clients, requester, config, settings, paths, refresh, round, round2Seeds, route1Papers, forwardSeedCap, windowFrom, logger });
+    if (r2.route1) routeMeta.route1 = r2.route1;
+    ({ stats: heldOutStats, missing: heldOutMissing } = await fetchHeldOut());
+    await fillMissingAbstracts(dir, { clients, paths, logger });
+  }
 
   if (!routeMeta.route1) routeMeta.route1 = readCandidates(dir, paths).route1 || { usable: 0, unusable: [] };
   if (!routeMeta.venueStatus) {
@@ -403,6 +456,14 @@ export async function discoverSearch({
   }
   const candidates = await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, citedOpenLimit: limits.citedOpen != null ? limits.citedOpen : Infinity, logger });
   logger.log(reportHead(candidates));
+  // One plain line when Semantic Scholar still owes answers (1.2): the next run asks
+  // only for those, because each saved reference list records whether it answered.
+  const sm = (routeMeta.route1 && routeMeta.route1.s2_missing) || {};
+  const stillMissing = (sm.backward || 0) + (sm.forward || 0) + (sm.titles || 0) + heldOutMissing;
+  if (stillMissing > 0) {
+    candidates.s2_still_missing = stillMissing;
+    logger.log(`discover: Semantic Scholar still did not answer for ${stillMissing} work(s)/list(s); run the same command again and only those will be asked for.`);
+  }
   return candidates;
 }
 
@@ -455,13 +516,14 @@ export async function discoverScreen({
     if (workKeys(w).some((k) => screened[k])) continue;
     if (w.screen && w.screen !== 'pending') continue;
     const { abstract } = workFields(dir, w);
-    if (!abstract) {
+    if (!abstract && !w.title) {
       w.screen = 'not_screened';
-      w.screen_reason = 'neither an abstract nor page text to screen on';
+      w.screen_reason = 'neither an abstract, page text, nor a title to screen on';
       notScreened.push(w);
       continue;
     }
-    toScreen.push({ w, text: abstract });
+    // With no abstract from any service, judge on the title alone, marked so (Part 4).
+    toScreen.push({ w, text: abstract || '', screenedOn: abstract ? 'abstract' : 'title' });
   }
 
   const avg = averageScreenCost(runPaths(dir).usage);
@@ -494,7 +556,7 @@ export async function discoverScreen({
 
   let count = 0;
   try {
-    for (const { w, text } of toScreen) {
+    for (const { w, text, screenedOn } of toScreen) {
       const prompt = fillPlaceholders(template, {
         SCOPE: config.scope,
         FIELD: config.field,
@@ -511,6 +573,7 @@ export async function discoverScreen({
       }
       w.screen = result.record.in_scope ? 'in_scope' : 'out_of_scope';
       w.screen_reason = result.record.reason;
+      w.screened_on = screenedOn; // 'abstract' or 'title' (Part 4)
       for (const k of workKeys(w)) screened[k] = { in_scope: result.record.in_scope, reason: result.record.reason };
       writeScreened(dir, screened);
       writeCandidates(dir, candidates);
@@ -594,14 +657,20 @@ export async function discoverProbe({ dir, env = process.env, fetchImpl, now = (
   if (!probeArxiv) {
     record('Semantic Scholar', false, 'no arXiv graph paper to probe with');
   } else {
-    try {
-      const refs = await s2References(clients.s2Client, `ARXIV:${probeArxiv}`, { pageLimit: 10 });
-      s2Ok = true;
-      const ex = refs.find((r) => r.title);
-      record('Semantic Scholar', true, `${refs.length} references; e.g. "${(ex && ex.title) || '(none)'}" (${(ex && ex.year) || '?'})`);
-    } catch (err) {
-      record('Semantic Scholar', false, err.message);
+    // Two tries before declaring it down (1.4) — it is not required, so the search goes
+    // on either way.
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 2 && !s2Ok; attempt++) {
+      try {
+        const refs = await s2References(clients.s2Client, `ARXIV:${probeArxiv}`, { pageLimit: 10 });
+        s2Ok = true;
+        const ex = refs.find((r) => r.title);
+        record('Semantic Scholar', true, `${refs.length} references; e.g. "${(ex && ex.title) || '(none)'}" (${(ex && ex.year) || '?'})`);
+      } catch (err) {
+        lastErr = err;
+      }
     }
+    if (!s2Ok) record('Semantic Scholar', false, `${(lastErr && lastErr.message) || 'no answer'} (not required; the search will go on)`);
   }
 
   if (clients.openAlexClient) {

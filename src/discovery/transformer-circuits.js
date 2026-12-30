@@ -54,6 +54,8 @@ export function parseBibtex(text) {
   const entries = [];
   for (let i = 0; i < starts.length; i++) {
     const chunk = src.slice(starts[i], i + 1 < starts.length ? starts[i + 1] : src.length);
+    const keyM = /^@\w+\s*\{\s*([^,\s}]+)/.exec(chunk);
+    const key = keyM ? keyM[1] : null;
     const title = bibField(chunk, 'title');
     const yearRaw = bibField(chunk, 'year');
     const authorRaw = bibField(chunk, 'author');
@@ -69,6 +71,7 @@ export function parseBibtex(text) {
     const authors = authorRaw ? authorRaw.split(/\s+and\s+/i).map((a) => a.replace(/[{}]/g, '').trim()).filter(Boolean) : [];
     const yearM = yearRaw && /(\d{4})/.exec(yearRaw);
     entries.push({
+      key,
       text: [authorRaw, title, journal, yearRaw].filter(Boolean).join('. '),
       title: title || null,
       year: yearM ? Number(yearM[1]) : null,
@@ -91,6 +94,15 @@ export async function tcBibliography(pageUrl, { requester, logger = console }) {
   }
   const html = page.text;
 
+  // The keys the article actually cites (a <d-cite> may hold several, comma-separated).
+  // The shared bibliography file lists hundreds of works; keep only the ones this
+  // article cites (step 2). When no <d-cite> is found, fall back to every entry.
+  const citedKeys = new Set();
+  for (const m of html.matchAll(/<d-cite\b[^>]*\bkey\s*=\s*["']([^"']+)["']/gi)) {
+    for (const k of m[1].split(',')) if (k.trim()) citedKeys.add(k.trim());
+  }
+  const keepCited = (entries) => (citedKeys.size ? entries.filter((e) => e.key && citedKeys.has(e.key)) : entries);
+
   // A separate BibTeX file named by <d-bibliography src="...">.
   const srcM = /<d-bibliography\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(html);
   if (srcM) {
@@ -103,8 +115,9 @@ export async function tcBibliography(pageUrl, { requester, logger = console }) {
     if (bibUrl) {
       const bib = await requester.getText(bibUrl);
       if (bib && bib.text) {
-        const entries = parseBibtex(bib.text);
-        if (entries.length) return { entries, source: 'bib-file' };
+        const all = parseBibtex(bib.text);
+        const entries = keepCited(all);
+        if (entries.length) return { entries, source: 'bib-file', cited: citedKeys.size };
       }
     }
   }
@@ -115,8 +128,8 @@ export async function tcBibliography(pageUrl, { requester, logger = console }) {
     /<d-bibliography\b[^>]*>([\s\S]*?)<\/d-bibliography>/i.exec(html) ||
     /<script[^>]*type\s*=\s*["']text\/bibliography["'][^>]*>([\s\S]*?)<\/script>/i.exec(html);
   if (inline && /@\w+\s*\{/.test(inline[1])) {
-    const entries = parseBibtex(inline[1]);
-    if (entries.length) return { entries, source: 'inline' };
+    const entries = keepCited(parseBibtex(inline[1]));
+    if (entries.length) return { entries, source: 'inline', cited: citedKeys.size };
   }
 
   return { entries: [], source: 'none' };

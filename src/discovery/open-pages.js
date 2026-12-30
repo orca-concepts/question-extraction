@@ -101,6 +101,20 @@ export function stripLessWrongHeader(text) {
   return body || String(text || '').trim();
 }
 
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;|&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
 const META_RE = (prop) =>
   new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]*content=["']([^"']+)["']`, 'i');
 function metaContent(html, prop) {
@@ -127,15 +141,15 @@ export function pageDate(html) {
 // " | Site Name" dropped.
 export function pageTitle(html) {
   const og = metaContent(html, 'og:title');
-  if (og && og.length > 3) return og;
+  if (og && og.length > 3) return decodeEntities(og);
   const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html);
   if (h1) {
-    const t = h1[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const t = decodeEntities(h1[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
     if (t.length > 3) return t;
   }
   const tt = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
   if (tt) {
-    const t = tt[1].replace(/\s+/g, ' ').trim().replace(/\s*[|–—-]\s*[^|–—-]{1,40}$/, '').trim();
+    const t = decodeEntities(tt[1]).replace(/\s+/g, ' ').trim().replace(/\s*[|–—-]\s*[^|–—-]{1,40}$/, '').trim();
     if (t.length > 3) return t;
   }
   return null;
@@ -166,6 +180,14 @@ function lessWrongApiUrl(url) {
   return m ? `https://www.lesswrong.com/api/post/${m[1]}` : null;
 }
 
+// A LessWrong /api/post response lists its date in the header block (a bullet like
+// "*   2023-10-05 21:01:39Z"); read it before the header is stripped (step 3).
+export function lessWrongHeaderDate(text) {
+  const head = String(text || '').split('\n').slice(0, 25).join('\n');
+  const m = /(\d{4}-\d{2}-\d{2})(?:[ T]\d{2}:\d{2}:\d{2})?Z?/.exec(head);
+  return m ? m[1] : null;
+}
+
 // Open one address and store the work's text. Returns null on success, else a reason.
 async function openOne(work, addr, { requester, cacheDir, robotsAllowed }) {
   const kind = readerFor(addr);
@@ -176,6 +198,12 @@ async function openOne(work, addr, { requester, cacheDir, robotsAllowed }) {
     const res = await requester.getText(api);
     if (res.error) return res.error;
     if (res.notOk) return `HTTP ${res.status}`;
+    // A post found through a citation has no date — take it from the header before it
+    // is stripped (step 3).
+    if (!work.published) {
+      const d = lessWrongHeaderDate(res.text);
+      if (d) work.published = d;
+    }
     const text = stripLessWrongHeader(res.text);
     if (looksBlocked(text)) return 'a bot check, login or error page';
     if (!text || text.length < 40) return 'no article text';
@@ -200,14 +228,12 @@ async function openOne(work, addr, { requester, cacheDir, robotsAllowed }) {
 
   const opening = articleOpening(res.text);
   if (!opening) return 'no article text (menu only)';
-  if (!work.title) {
-    const t = pageTitle(res.text);
-    if (t) work.title = t;
-  }
-  if (!work.published) {
-    const d = pageDate(res.text);
-    if (d) work.published = d;
-  }
+  // The page's own title and date replace a link's words and an address guess (step 3).
+  const t = pageTitle(res.text);
+  if (t) work.title = t;
+  const d = pageDate(res.text);
+  if (d) work.published = d;
+  else if (!work.published) work.no_date = true; // kept, marked (step 3.5)
   work.page_cache = saveText(cacheDir, `pages/${cacheKey(work)}.txt`, opening);
   return null;
 }
