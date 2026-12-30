@@ -210,10 +210,12 @@ export function reasonContextText(graph, src) {
 // The content checks on one worded reason (U2). `context` is the item's question
 // texts (from `reasonContextText`): a technical building word is allowed when one of
 // its forms appears there as the field's own term; always-forbidden words and ids
-// are never allowed. Returns a plain-words problem, or null when the sentence passes.
-export function reasonTextProblem(text, context = '') {
+// are never allowed. `minLength` defaults to 10 (unchanged for `qx reasons`); the
+// approaches step passes 3 for an approach `name` (W4a point 4). Returns a
+// plain-words problem, or null when the sentence passes.
+export function reasonTextProblem(text, context = '', { minLength = 10 } = {}) {
   const t = String(text == null ? '' : text).trim();
-  if (t.length < 10) return 'the sentence is shorter than 10 characters';
+  if (t.length < minLength) return `the sentence is shorter than ${minLength} characters`;
   if (t.length > 240) return 'the sentence is longer than 240 characters';
   if (sentenceCount(t) > 1) return 'it must be a single sentence';
   if (ID_WORD.test(t)) return 'it names an internal id such as o12 or c12; describe the question instead';

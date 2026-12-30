@@ -21,11 +21,12 @@
 - `schema/` — JSON Schemas (draft 2020-12): `stage1`, `stage2`, `config` (a run's
   `config.json`), `screen` (relevance-screen response), `graph` (the graph
   record), and the graph-mode step responses `seed`, `place`, `review`, `verify`,
-  `notes`, `match`, `split`, `restructure`, `gaps`, `source`, `tidy` and `reasons`.
+  `notes`, `match`, `split`, `restructure`, `gaps`, `source`, `tidy`, `reasons` and
+  `approaches`.
 - `prompts/` — standalone, paste-ready prompts with `{{PLACEHOLDER}}` fields and a
   `prompt_version` (`stage1`, `stage2`, `screen`, `seed`, `place`, `review`,
   `verify`, `notes`, `match`, `split`, `restructure`, `gaps`, `source-queries`,
-  `tidy`, `reasons`).
+  `tidy`, `reasons`, `approaches`).
 - `src/` — the `qx` CLI and modules. Batch mode: `extract`, `group`, `validate`.
   Run mode: `init`, `corpus search|screen|fetch|status`, `extract-run`, `verify`,
   `seed`, `place`, `notes`, `match`, `split`, `source`, `restructure`, `gaps`, `report`,
@@ -36,7 +37,13 @@
   only — then write a new export; see `docs/CONSOLIDATION.md`, Phase T) and
   `reasons` (reword, for readers, why each question was moved or grouped, into
   `reasons.json`; also run automatically just before the export in `update` and
-  `consolidate`; see `docs/REASONS.md`, Phase U) and `discover probe|search|screen|report`
+  `consolidate`; see `docs/REASONS.md`, Phase U) and `approaches` (for each goal
+  with at least four children, group its children into rival approaches, into
+  `approaches.json`; `--trial` runs a fixed 20-question sample twice with each of the
+  place and judge models and scores it against an answer key from the
+  `missing_comparison` gaps, writing `approaches-trial-<version>.md`; a trial — the graph,
+  notes and export are unchanged; see `docs/APPROACHES.md`, Phase W) and
+  `discover probe|search|screen|report`
   (find what the configured search misses, by four routes — citations, venues,
   sites, wider words — then screen the in-scope works; `probe` health-checks every
   service first, free; no change to the graph; see `docs/MISSING_SOURCES.md`,
@@ -61,7 +68,10 @@
   and paper-choosing (`update.js`, `update-runs.js`, `update-choose.js`), and the
   consolidate command and its one-goal-at-a-time tidy step (`consolidate.js`,
   `tidy.js`), and the reader-facing reasons step (`reasons.js`, which also exports
-  `reasonSources`, `hashSource` and `newAngleFor` for the exporter), and the
+  `reasonSources`, `hashSource`, `newAngleFor` and the `reasonTextProblem` wording
+  check for the exporter and `approaches.js`), and the rival-approaches trial step
+  (`approaches.js`, which reuses that wording check; it never writes the graph,
+  notes or export), and the
   discovery step (Phase V): the Semantic Scholar, OpenReview, ACL Anthology,
   LessWrong and generic-site clients (`semantic-scholar.js`, `openreview.js`,
   `acl-anthology.js`, `lesswrong.js`, `sites.js`, all on the shared rate-limited
@@ -102,7 +112,9 @@
 - `runs/<name>/` — one corpus run: `config.json`, `papers.json`,
   `stage1/<id>.stage1.json`, `graph.json`, `report.md`/`report.json`,
   `usage.jsonl`, `reasons.json`/`reasons.md` (reader-facing reasons; Phase U),
-  `orca-import.json` (the export), and a git-ignored `cache/` of
+  `approaches.json` (rival approaches per goal) and, from `--trial`,
+  `approaches-trial-<version>.json`/`approaches-trial-<version>.md` (the sample and its measures;
+  Phase W), `orca-import.json` (the export), and a git-ignored `cache/` of
   downloaded paper text. Updates add `split_examined.json` (Phase R7) and a folder
   per update, `updates/<NNN>/` with `update.json`, its `report.md`, `not_fit.json`
   (what did not fit the graph this update; Phase S4) and its own

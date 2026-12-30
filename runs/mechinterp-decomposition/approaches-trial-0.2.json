@@ -1,0 +1,1865 @@
+{
+  "pages": [
+    "o8",
+    "o15",
+    "o540",
+    "o567",
+    "o480",
+    "o471",
+    "o318",
+    "o607",
+    "o456",
+    "o629",
+    "o84",
+    "o516",
+    "o1071",
+    "o1093",
+    "o19",
+    "o466",
+    "o630",
+    "o1095",
+    "o468",
+    "o571"
+  ],
+  "results": {
+    "o8": {
+      "place": [
+        {
+          "ok": false,
+          "cost": 0.074106,
+          "failed": "the description of \"Information-theoretic or probabilistic objectives\" is longer than 160 characters; the description of \"Masking and structured-sparsity variants\" is longer than 160 characters"
+        },
+        {
+          "ok": true,
+          "cost": 0.074934,
+          "result": {
+            "rivals": true,
+            "choice": "Which training objective to use in place of a plain sparsity penalty to get interpretable decompositions",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Supervised or anchored training signals",
+                "description": "Use concept labels, ontologies, token anchors, routing, adversaries or paired data in the loss so latents align with intended concepts.",
+                "children": [
+                  "o616",
+                  "o182",
+                  "o238",
+                  "o278",
+                  "o190",
+                  "c1483",
+                  "c1677",
+                  "c1824",
+                  "c1827",
+                  "c2072",
+                  "c898"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Nested and hierarchical objectives",
+                "description": "Train dictionaries with nested or hierarchical losses across sizes or sparsity levels, such as Matryoshka, meta-SAEs and group lasso.",
+                "children": [
+                  "o615",
+                  "o21"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Masking and modified sparsity mechanisms",
+                "description": "Keep sparsity but change how it is enforced, through masking, structured groups, quadratic latents, new selection rules, penalty forms or activation functions.",
+                "children": [
+                  "o619",
+                  "c1061",
+                  "c1062",
+                  "c1172",
+                  "o26",
+                  "o378"
+                ],
+                "id": "a7"
+              },
+              {
+                "name": "Decorrelation and orthogonality penalties",
+                "description": "Add penalties that decorrelate latents, reduce overlap between decoder directions or regularize co-activation to cut redundancy and absorption.",
+                "children": [
+                  "o1110",
+                  "o357",
+                  "o57",
+                  "o199"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Information-theoretic and probabilistic objectives",
+                "description": "Replace the sparsity penalty with entropy, InfoMax, binary, probabilistic, dense-feature, score-based or description-fidelity objectives.",
+                "children": [
+                  "o618",
+                  "o148",
+                  "o185",
+                  "o322",
+                  "c827",
+                  "c946",
+                  "c2059",
+                  "c2062"
+                ],
+                "id": "a6"
+              },
+              {
+                "name": "Changing the reconstruction target",
+                "description": "Change what the dictionary reconstructs, or the loss and geometry it trains in, for example with transcoders or removed readout gains.",
+                "children": [
+                  "o1109"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Causal and gradient-aware objectives",
+                "description": "Train or select latents using causal effects or loss gradients, and end-to-end objectives, so they reflect directions the network actually uses.",
+                "children": [
+                  "o1108",
+                  "o265"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [
+              "o492",
+              "o493",
+              "o494",
+              "o614",
+              "o645"
+            ],
+            "other": [
+              "o495",
+              "o165",
+              "o121",
+              "o52"
+            ],
+            "other_choice": null,
+            "id_seq": 7
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.083332,
+          "result": {
+            "rivals": true,
+            "choice": "Which training objective to use for interpretable decompositions",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Supervised or anchored training signals",
+                "description": "Use concept labels, ontologies, token embeddings, task routes or cross-modal alignment in the loss to tie latents to intended concepts.",
+                "children": [
+                  "o616",
+                  "o182",
+                  "o238",
+                  "c1483",
+                  "c1677",
+                  "c1824",
+                  "c1827",
+                  "c2072",
+                  "c898",
+                  "o278"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Nested and hierarchical objectives",
+                "description": "Train dictionaries with nested or hierarchical losses across sizes or levels, such as Matryoshka, meta-SAEs or group lasso, to capture several granularities.",
+                "children": [
+                  "o615",
+                  "o21"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Masking and modified sparsity mechanisms",
+                "description": "Keep sparsity but change its mechanism: masked-token training, structured group sparsity, quadratic latents, new selection rules or activation functions.",
+                "children": [
+                  "c1061",
+                  "c1062",
+                  "c1172",
+                  "o26",
+                  "o619",
+                  "o378"
+                ],
+                "id": "a7"
+              },
+              {
+                "name": "Non-sparsity information objectives",
+                "description": "Replace the sparsity penalty with probabilistic, entropy, InfoMax, binary, dense, monosemanticity-score or description-fidelity objectives.",
+                "children": [
+                  "o618",
+                  "c827",
+                  "c946",
+                  "c2059",
+                  "c2062",
+                  "o185",
+                  "o148",
+                  "o322"
+                ],
+                "id": "a6"
+              },
+              {
+                "name": "Decorrelation and orthogonality penalties",
+                "description": "Add penalties that decorrelate latents or reduce overlap between decoder directions to cut redundancy and absorption.",
+                "children": [
+                  "o1110",
+                  "o357"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Temporal and contextual constraints",
+                "description": "Use the temporal and contextual structure of activations across token positions as a constraint or inductive bias for the decomposition.",
+                "children": [
+                  "o495"
+                ],
+                "id": "a8"
+              },
+              {
+                "name": "Causal and gradient-aware objectives",
+                "description": "Train latents using causal effects, downstream gradients, controllability or interaction terms, so they reflect features the network actually uses.",
+                "children": [
+                  "o1108",
+                  "o190",
+                  "o199",
+                  "o265"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Changing the reconstruction target or geometry",
+                "description": "Change what the dictionary reconstructs, such as MLP input-output maps, or the loss and coordinates it is trained in, such as whitening.",
+                "children": [
+                  "o1109"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [
+              "o492",
+              "o493",
+              "o494",
+              "o614",
+              "o645",
+              "o165",
+              "o57"
+            ],
+            "other": [
+              "o52",
+              "o121"
+            ],
+            "other_choice": null,
+            "id_seq": 8
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.088892,
+          "result": {
+            "rivals": true,
+            "choice": "Which training objective to use in place of plain activation sparsity",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Supervised or anchored training",
+                "description": "Use concept labels, annotations, routing, adversaries or anchors to known directions so latents align with intended concepts.",
+                "children": [
+                  "o616",
+                  "o182",
+                  "o238",
+                  "c898",
+                  "c1483",
+                  "c1677",
+                  "c1824",
+                  "c1827",
+                  "c2072"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Reworked sparsity mechanisms",
+                "description": "Keep sparsity but change its selection rule, penalty form, masking, activation function or sparsity level.",
+                "children": [
+                  "o619",
+                  "o26",
+                  "o199",
+                  "c1061",
+                  "c1062",
+                  "c1172",
+                  "o378",
+                  "o165"
+                ],
+                "id": "a7"
+              },
+              {
+                "name": "Nested and hierarchical objectives",
+                "description": "Train nested or hierarchical dictionaries with losses at several sizes or levels so features are kept at multiple granularities.",
+                "children": [
+                  "o615",
+                  "o21"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Non-sparsity objectives",
+                "description": "Replace the sparsity penalty with probabilistic, information-theoretic, binary, dense or description-fidelity objectives.",
+                "children": [
+                  "o618",
+                  "o148",
+                  "o185",
+                  "c827",
+                  "c946",
+                  "o322",
+                  "c2059",
+                  "c2062"
+                ],
+                "id": "a6"
+              },
+              {
+                "name": "Decorrelation and overlap penalties",
+                "description": "Add penalties that decorrelate latents or reduce overlap between decoder directions to cut redundancy and absorption.",
+                "children": [
+                  "o1110",
+                  "o357"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Temporal and contextual inductive bias",
+                "description": "Use the temporal and contextual structure of activations as a constraint when decomposing them into latents.",
+                "children": [
+                  "o495"
+                ],
+                "id": "a8"
+              },
+              {
+                "name": "Causal and gradient-aware objectives",
+                "description": "Train latents using downstream gradients, causal effects or controllability so they reflect features the network actually uses.",
+                "children": [
+                  "o1108",
+                  "o190",
+                  "o265"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Changing the reconstruction target",
+                "description": "Change what the dictionary reconstructs, such as MLP input-output maps, or the loss and geometry it is trained in.",
+                "children": [
+                  "o1109"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [
+              "o57",
+              "o492",
+              "o493",
+              "o494",
+              "o614",
+              "o645"
+            ],
+            "other": [
+              "o52",
+              "o121",
+              "o278"
+            ],
+            "other_choice": null,
+            "id_seq": 8
+          }
+        }
+      ]
+    },
+    "o15": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.019209999999999998,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary sides of the goal (empirical validity, capacity bounds, native computation, measurement, recovery, scaling, downstream effects), so none is a rival route to a shared end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.01926,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary sides of the goal (empirical validity, capacity bounds, native computation, measurement, recovery methods, scaling and downstream consequences), so answering one fully still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.04332,
+          "result": {
+            "rivals": false,
+            "why": "The sub-questions cover different necessary parts of the topic: empirical validity, capacity limits, native computation, measurement, recovery methods, scaling and downstream effects. Answering one still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.04122,
+          "result": {
+            "rivals": false,
+            "why": "The questions cover different necessary sides of superposition: whether it occurs, how to measure it, capacity limits, native computation, recovery methods, scaling and consequences.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o540": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.031771999999999995,
+          "result": {
+            "rivals": true,
+            "choice": "Which similarity or interaction measure to use for grouping features into modules",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Decoder-vector similarity",
+                "description": "Group features by how close their decoder (dictionary) directions are, or how their decoder latents correlate, then inspect what each group shares.",
+                "children": [
+                  "c608",
+                  "o88",
+                  "o166"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Usage-based feature measures",
+                "description": "Group features by a measure tied to how the model uses them, such as an optimal-transport semantic distance or a pairwise interaction metric.",
+                "children": [
+                  "c1299",
+                  "c1380"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "o1032"
+            ],
+            "other_choice": null,
+            "id_seq": 2
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.011488,
+          "result": {
+            "rivals": false,
+            "why": "Each child applies feature clustering with a different similarity measure in a different setting (protein models, circuit compression, crosscoders, multidimensional features, overlapping groups), and none has been tested against the others on the same features, so they read as separate lines of work rather than rival routes to one choice.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.024315999999999997,
+          "result": {
+            "rivals": false,
+            "why": "The studies all cluster features and differ mainly in the similarity measure used (dictionary vectors, semantic distance, interaction), which are settings of one method; others cover separate concerns like overlap or multidimensional recovery.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.024995999999999997,
+          "result": {
+            "rivals": false,
+            "why": "The studies apply one method, clustering features, with different similarity measures in different settings (protein models, circuit compression, crosscoders), while others address separate parts such as multidimensional features and overlapping membership.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o567": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.007426,
+          "result": {
+            "rivals": false,
+            "why": "Each child covers a different side of making models sparser or more modular (low-rank finetuning, merging separately finetuned models, post-training pruning, circuit condensation), and none is a competing route to one shared end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.007646,
+          "result": {
+            "rivals": false,
+            "why": "Each child covers a different aspect of making pretrained weights sparser or more modular (low-rank finetuning, merging by concatenation, post-training pruning, and pruning plus an adapter for circuits), so they are separate parts in different settings rather than routes to one shared end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.018272,
+          "result": {
+            "rivals": false,
+            "why": "Each question covers a different aspect of the aim: compact low-rank finetuning updates, merging separately finetuned models, and pruning, applied once to vision transformers and once to language-model circuits, so no single shared choice divides them.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.021512,
+          "result": {
+            "rivals": false,
+            "why": "The four studies each answer a different side of the question: compact low-rank updates, combining separately finetuned models, pruning for weight modularity, and shrinking one behavior's circuit. No two compete as routes to one shared choice.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o480": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.012314,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary sides of carrying sparse dictionaries to vision-language models (reuse of text SAEs, multimodal training, interpretation, circuits, steering), and the SAE-versus-transcoder comparisons are single evaluations rather than competing routes to one shared end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.012173999999999999,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary sides of carrying sparse dictionaries over to vision-language models (reuse of text SAEs, training on multimodal data, interpretation, circuit analysis, steering and validation), and none is a competing route to one shared end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.05474799999999999,
+          "result": {
+            "rivals": true,
+            "choice": "Where the dictionary for vision-language activations comes from",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Reuse a text-trained sparse autoencoder",
+                "description": "Apply a sparse autoencoder trained on the language model's text activations to visual tokens, sometimes training the projector so visual tokens fit it.",
+                "children": [
+                  "c85",
+                  "c1281",
+                  "c1283",
+                  "c1284",
+                  "c103",
+                  "c969"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Sparse autoencoder with cross-modal alignment",
+                "description": "Add a cross-modal alignment constraint during sparse autoencoder training so text-side feature directions act on image tokens.",
+                "children": [
+                  "c1462",
+                  "c1465",
+                  "c1463",
+                  "c1464"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Train dictionaries on multimodal activations",
+                "description": "Train sparse autoencoders or transcoders directly on image and text token activations of the multimodal model.",
+                "children": [
+                  "c103",
+                  "c969",
+                  "c388"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c670",
+              "c968",
+              "c970",
+              "c971",
+              "c1023",
+              "c1258",
+              "c1842",
+              "o943"
+            ],
+            "other_choice": "Transcoders versus sparse autoencoders for tracing image-to-token pathways",
+            "id_seq": 3
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.053087999999999996,
+          "result": {
+            "rivals": true,
+            "choice": "Which sparse dictionary to read vision-language activations with",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Train dictionaries on multimodal activations",
+                "description": "Train sparse autoencoders or transcoders on the model's image and text activations, then use their latents for reconstruction, interpretation and circuits.",
+                "children": [
+                  "c103",
+                  "c388",
+                  "c969",
+                  "c670",
+                  "c968",
+                  "c970",
+                  "c971",
+                  "c1258"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Reuse a text-trained sparse autoencoder",
+                "description": "Apply a sparse autoencoder trained on the language model's text activations to visual tokens, sometimes training the projector so image tokens fit it.",
+                "children": [
+                  "c85",
+                  "c1281",
+                  "c1283",
+                  "c1284",
+                  "c103"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Sparse autoencoder with cross-modal alignment",
+                "description": "Add an alignment constraint so text-side feature directions act on image tokens, and use them to steer generation across layers and architectures.",
+                "children": [
+                  "c1462",
+                  "c1463",
+                  "c1464",
+                  "c1465",
+                  "o943"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c1023",
+              "c1842"
+            ],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        }
+      ]
+    },
+    "o471": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.013989999999999999,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary aspects of how sparse dictionary methods transfer to image generation (training feasibility, latent interpretability, steering, erasure, generalization), and most apply the same sparse-autoencoder method to different models or settings, so no single shared choice is contested.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.01393,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary parts of one transfer question (training feasibility, latent interpretability, steering, erasure, generalization across settings, localizing distributed concepts), so answering one fully still leaves the others needed, and no single shared choice has rival routes.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.03418,
+          "result": {
+            "rivals": false,
+            "why": "The sub-questions test different needed parts of how sparse dictionaries transfer to image generators: training feasibility, interpretability, steering, erasure and generalization. The method variants are mostly one technique applied across models, layers and settings, so they do not form one shared choice.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.03442,
+          "result": {
+            "rivals": false,
+            "why": "The questions mostly apply one family of sparse dictionary methods to different models, layers and timesteps, and test separate parts of the goal: training feasibility, interpretability, steering, erasure and generalization.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o318": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.006664,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different sides of the goal: two address attention superposition through singular vectors (theory and empirical check of one method), and one addresses weight-superposition interference by parameter decomposition, so they are not competing routes to one end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.006594,
+          "result": {
+            "rivals": false,
+            "why": "The children address different problems: two cover attention superposition (a toy-model theory and its empirical check on real models) and one covers weight-superposition interference, so they are complementary parts, not competing routes to one end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.012988,
+          "result": {
+            "rivals": false,
+            "why": "The singular-vector studies address attention superposition and the parameter decomposition addresses weight-superposition interference; these are separate problems, so solving one still leaves the other needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.015788,
+          "result": {
+            "rivals": false,
+            "why": "The singular-vector studies cover the attention-superposition side and the parameter decomposition covers the weight-interference side, so each remains needed even if the other fully works.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o607": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.00761,
+          "result": {
+            "rivals": false,
+            "why": "Each child is a different benchmark or audit aimed at a different side of the goal (word-sense separation, concept detection and steering, recovery against probes, single-feature isolation), so none replaces another and all are still needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.00758,
+          "result": {
+            "rivals": false,
+            "why": "Each child is a different benchmark or audit for a different side of the goal (word-sense separation, concept detection and steering, recovery against probes, single-feature isolation), so one succeeding would not replace the others.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.01904,
+          "result": {
+            "rivals": false,
+            "why": "Each question covers a different part of the benchmarking goal: separating word senses, detecting and steering described concepts, recovering probe-defined concepts, and isolating one behaviour, so none replaces another.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.01908,
+          "result": {
+            "rivals": false,
+            "why": "Each covers a different necessary part of the benchmarking question: word-sense separation, detection and steering of described concepts, recovery against probe ground truth, and isolating one behaviour.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o456": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.046619999999999995,
+          "result": {
+            "rivals": true,
+            "choice": "Which kind of direct score to use for the monosemanticity or interpretability of a latent, without written explanations",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Activation-weighted similarity scores",
+                "description": "Weight pairwise embedding similarity between a neuron's inputs by its activations, then check the score against human judges and extend or scale it.",
+                "children": [
+                  "c186",
+                  "c185",
+                  "c842",
+                  "c1492",
+                  "c947",
+                  "o252",
+                  "o75",
+                  "o63"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Embedding similarity or clustering of examples",
+                "description": "Embed activating examples, tokens or descriptions with an external encoder and use their similarity or clustering as the measure.",
+                "children": [
+                  "c2250",
+                  "c451",
+                  "c465",
+                  "c423",
+                  "c2050"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Classifier-based and separability metrics",
+                "description": "Train classifiers or compare concept-conditioned activation distributions to measure how cleanly a concept is isolated in a feature.",
+                "children": [
+                  "c437",
+                  "c1272",
+                  "c498",
+                  "o1035"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Label-free structural indicators",
+                "description": "Score monosemanticity from properties of the activations themselves, such as binarized coherence, unit stability or conformal efficiency.",
+                "children": [
+                  "c1546",
+                  "c2011",
+                  "c2028"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "LLM-based or task-based tests",
+                "description": "Judge latents by having an LLM or a contrastive task run a test, such as spotting an intruder or telling story pairs apart.",
+                "children": [
+                  "c464",
+                  "c565",
+                  "c522"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 5
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.045964,
+          "result": {
+            "rivals": true,
+            "choice": "How to score a latent's monosemanticity or interpretability directly, without written explanations",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Embedding-similarity scoring",
+                "description": "Embed a latent's strongly activating examples with an external encoder and score how similar they are, often weighted by activation.",
+                "children": [
+                  "c186",
+                  "c842",
+                  "c1492",
+                  "c185",
+                  "c947",
+                  "o252",
+                  "o75",
+                  "o63",
+                  "c2250",
+                  "c451",
+                  "c465",
+                  "c2050"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Classifier and separability metrics",
+                "description": "Use concept labels with classifiers or distribution distances to measure how well a latent captures and isolates a concept.",
+                "children": [
+                  "c437",
+                  "c1272",
+                  "c498",
+                  "o1035"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Label-free statistical indicators",
+                "description": "Infer monosemanticity from properties of the activations themselves, such as set coherence, unit stability or conformal efficiency, without concept labels.",
+                "children": [
+                  "c1546",
+                  "c2011",
+                  "c2028"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "LLM-based judging",
+                "description": "Have a language model judge a latent's activating examples, by spotting intruders or finding commonalities among top tokens, instead of reading explanations.",
+                "children": [
+                  "c464",
+                  "c565"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c423",
+              "c522"
+            ],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.097572,
+          "result": {
+            "rivals": true,
+            "choice": "How to score a latent's monosemanticity without written explanations",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Embedding similarity of activating inputs",
+                "description": "Embed a latent's activating images, items, tokens or sentences with a separate encoder and score how similar or clustered they are.",
+                "children": [
+                  "c186",
+                  "c185",
+                  "o75",
+                  "c842",
+                  "c947",
+                  "o252",
+                  "c1492",
+                  "c2250",
+                  "c451",
+                  "c465",
+                  "o63",
+                  "c2050"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Concept-labelled classifier metrics",
+                "description": "Use labelled concepts and classifiers or distribution distances to measure how well a concept is captured and isolated in latents.",
+                "children": [
+                  "c437",
+                  "c1272",
+                  "c498",
+                  "o1035"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Label-free activation-pattern indicators",
+                "description": "Derive monosemanticity from the latents' own activations, such as binarized set coherence, stability or conformal efficiency gains.",
+                "children": [
+                  "c1546",
+                  "c2011",
+                  "c2028"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Diversity of generated concept descriptions",
+                "description": "Score polysemanticity from how varied the multiple model-generated descriptions of one latent are, via similarity or entropy.",
+                "children": [
+                  "c423",
+                  "c2050"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "LLM judging of activating examples",
+                "description": "Have a language model spot intruders or find commonalities among top-activating examples, then judge held-out ones.",
+                "children": [
+                  "c464",
+                  "c565"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c522"
+            ],
+            "other_choice": null,
+            "id_seq": 5
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.054536,
+          "result": {
+            "rivals": true,
+            "choice": "How to score a single latent's monosemanticity without written explanations",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Activation-weighted embedding similarity",
+                "description": "Weight pairwise similarities of external-encoder embeddings of a latent's activating inputs by activation strength, and read coherence as monosemanticity.",
+                "children": [
+                  "c186",
+                  "c185",
+                  "o75",
+                  "c842",
+                  "c947",
+                  "o252",
+                  "c1492",
+                  "c2250",
+                  "c451",
+                  "o63"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Classifier-based disentanglement scores",
+                "description": "Use labeled concepts and classifiers or distribution distances to measure how far a concept is captured by and isolated within a feature.",
+                "children": [
+                  "c437",
+                  "c1272",
+                  "c498",
+                  "o1035"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Label-free activation-pattern indicators",
+                "description": "Derive monosemanticity from the latents' own activation patterns, such as set coherence, stability across runs, or gains from splitting features.",
+                "children": [
+                  "c1546",
+                  "c2011",
+                  "c2028"
+                ],
+                "id": "a6"
+              },
+              {
+                "name": "Clustering of activating examples",
+                "description": "Test whether a latent's activating examples form compact clusters apart from other examples in an embedding or vision-foundation-model space.",
+                "children": [
+                  "c465",
+                  "c2050"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Diversity of concept descriptions",
+                "description": "Measure polysemanticity from how varied the multiple concept descriptions or labels attached to one feature are, by similarity or entropy.",
+                "children": [
+                  "c423",
+                  "c2050"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "LLM-judged intruder and commonality tests",
+                "description": "Have a language model spot intruder examples or find what top-activating tokens share, then judge held-out examples, with no explanation written first.",
+                "children": [
+                  "c464",
+                  "c565"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c522"
+            ],
+            "other_choice": null,
+            "id_seq": 6
+          }
+        }
+      ]
+    },
+    "o629": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.013474,
+          "result": {
+            "rivals": true,
+            "choice": "How to cut the cost of building a sparse dictionary of language-model activations",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Mixture-of-experts sparse autoencoders",
+                "description": "Route each input among smaller expert sparse autoencoders so that training costs less and the dictionary can be larger.",
+                "children": [
+                  "o94"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Training-free sampled dictionaries",
+                "description": "Build the dictionary directly from sampled activations or word-replacement directions, with little or no training, and decode with matching pursuit where used.",
+                "children": [
+                  "c331",
+                  "c332",
+                  "c2095"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 2
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.013004,
+          "result": {
+            "rivals": true,
+            "choice": "How to cut the compute cost of sparse dictionary decomposition so it fits limited hardware",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Mixture-of-experts sparse autoencoders",
+                "description": "Route each input among smaller expert sparse autoencoders to lower training cost and allow larger dictionaries.",
+                "children": [
+                  "o94"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Training-free sampled dictionaries",
+                "description": "Build the dictionary from sampled activations or word-replacement directions, with little or no training, and decode with methods such as matching pursuit.",
+                "children": [
+                  "c331",
+                  "c332",
+                  "c2095"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 2
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.023628,
+          "result": {
+            "rivals": true,
+            "choice": "How to make building a sparse dictionary cheap enough for limited hardware",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Mixture-of-experts sparse autoencoders",
+                "description": "Route inputs among smaller expert autoencoders to cut training compute and allow much larger dictionaries.",
+                "children": [
+                  "o94"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Sampled-activation dictionaries",
+                "description": "Build the dictionary from sampled model activations and decode with matching pursuit, needing little training.",
+                "children": [
+                  "c331",
+                  "c332"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c2095"
+            ],
+            "other_choice": null,
+            "id_seq": 2
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.023288,
+          "result": {
+            "rivals": true,
+            "choice": "How to cut the compute needed to build a sparse dictionary",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Mixture-of-experts sparse autoencoders",
+                "description": "Route inputs among smaller expert autoencoders so training costs less and much larger dictionaries become affordable.",
+                "children": [
+                  "o94"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Sampled-activation dictionaries",
+                "description": "Build the dictionary from sampled model activations and decode with matching pursuit, needing only light training on a single GPU.",
+                "children": [
+                  "c331",
+                  "c332"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c2095"
+            ],
+            "other_choice": null,
+            "id_seq": 2
+          }
+        }
+      ]
+    },
+    "o84": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.016582,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary parts of fair comparison (shared benchmarks, threshold-free metrics, protocol choices, metric agreement, reliability checks, tooling, reproducibility, ranking stability) rather than competing routes to one shared choice.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.016662,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different sides of benchmarking interpretability methods (localization benchmarks, faithfulness metrics, diffing evaluation, concept bottleneck metrics, reproducibility, tooling, ranking stability), so none is a rival route to the same end and all are still needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.036084,
+          "result": {
+            "rivals": false,
+            "why": "Each sub-question covers a different necessary part of fair comparison: shared benchmarks, threshold-free metrics, extraction protocols, metric agreement, reliability checks, reproducibility, tooling and ranking stability.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.037544,
+          "result": {
+            "rivals": false,
+            "why": "The questions cover different necessary sides of fair comparison: shared benchmarks, threshold-free metrics, extraction protocols, metric agreement, reliability checks, tooling, reproducibility and ranking stability.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o516": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.008144,
+          "result": {
+            "rivals": false,
+            "why": "The children test different sides of whether lower reconstruction error gives faithful circuits (completeness scores, ground-truth circuit correctness, error propagation, model adaptation, direct objectives), so they are complementary parts rather than competing routes to one end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.008164000000000001,
+          "result": {
+            "rivals": false,
+            "why": "The children test different sides of whether lower reconstruction error gives faithful circuits (completeness scores, ground-truth faithfulness, error propagation, adaptation and objectives), so none is an alternative route to the same end and answering one still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.023168,
+          "result": {
+            "rivals": false,
+            "why": "The sub-questions test the same link between reconstruction error and faithful circuits under different architectures, measures and settings, with two probing alternative objectives, so no single choice divides them into rival routes.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.021988,
+          "result": {
+            "rivals": false,
+            "why": "The sub-questions test one empirical link, from reconstruction error to circuit faithfulness, across different dictionary designs, measures and settings, so they cover different ground rather than offering one choice.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o1071": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.007126,
+          "result": {
+            "rivals": false,
+            "why": "Each child covers a different side of the width question (synthetic recovery, condition number, aggregate metrics, vision models, transcoders), so none is a different route to the same end and answering one still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.007156,
+          "result": {
+            "rivals": false,
+            "why": "Each child covers a different side of how width affects splitting and absorption (synthetic recovery, feature condition number, aggregate metrics, vision models, transcoders), so none is a different route to the same end and all are needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.014292000000000001,
+          "result": {
+            "rivals": false,
+            "why": "Each sub-question covers a different necessary part of how width affects splitting and absorption: synthetic recovery, links to feature conditioning, aggregate metrics, vision models and transcoders, so none competes with another.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.014492000000000001,
+          "result": {
+            "rivals": false,
+            "why": "The sub-questions cover different necessary sides of how width affects splitting and absorption: synthetic recovery, condition number, aggregate metrics, vision models and transcoders. Each is another setting or measure of one inquiry, not a competing route.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o1093": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.010992,
+          "result": {
+            "rivals": false,
+            "why": "Each child tests SAE latents for a different use (steering, data selection, retrieval and embedding editing, classification, diagnostics), so these are complementary parts, and the comparisons with baselines sit inside individual children rather than between them.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.011002,
+          "result": {
+            "rivals": false,
+            "why": "Each child tests SAE latents for a different use (steering, data selection, retrieval and embedding editing, zero-shot classification, diagnostics), and every comparison is against a baseline within one use, so none are rival routes to one shared end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.025484,
+          "result": {
+            "rivals": false,
+            "why": "The questions cover different uses of sparse dictionary latents: steering, data filtering, retrieval editing, classification and diagnostics. Within steering, they test variants of one method across models, layers and concept types rather than competing routes.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.025244000000000003,
+          "result": {
+            "rivals": false,
+            "why": "The questions cover different application areas of the same sparse-dictionary method: steering, data filtering, retrieval editing, zero-shot classification and diagnostics. Within steering they vary only the model, layer or intervention setting, so there is no single choice between competing routes.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o19": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.022722,
+          "result": {
+            "rivals": true,
+            "choice": "Which training stage or mechanism to use to make a network's weights sparse or modular so its mechanisms separate",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Post-training finetuning, pruning, merging",
+                "description": "Start from existing pretrained models and use low-rank finetuning, pruning or merging to concentrate behaviors into compact, separable components.",
+                "children": [
+                  "o567",
+                  "o211"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Sparse weights from scratch",
+                "description": "Train networks with most weights constrained to zero from the start, then study capability, circuit size and the cost of reaching verifiable circuits.",
+                "children": [
+                  "o566"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Built-in modular structure",
+                "description": "Build modularity into training through architecture, activation sparsity or objectives that penalize connectivity between groups of neurons.",
+                "children": [
+                  "o31",
+                  "c611",
+                  "o677"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [
+              "o632",
+              "c1516"
+            ],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.039316,
+          "result": {
+            "rivals": true,
+            "choice": "How to make a network's weights sparse or modular so its mechanisms separate",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Post-training of existing models",
+                "description": "Take already-trained models and prune, finetune with compact low-rank changes, or merge them so behaviors concentrate in smaller, separable components.",
+                "children": [
+                  "o567",
+                  "o211"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Sparse weights from scratch",
+                "description": "Train networks with most weights constrained to zero from the start, then examine capability, circuit size and the cost of reaching verifiable circuits.",
+                "children": [
+                  "o566"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Modularity built into design and objective",
+                "description": "Shape the architecture, activations or training objective so that separable modules arise, such as many-expert designs or connectivity penalties.",
+                "children": [
+                  "o31",
+                  "c611",
+                  "o677"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [
+              "o632",
+              "c1516"
+            ],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.049103999999999995,
+          "result": {
+            "rivals": true,
+            "choice": "Which route to use to make network weights sparse or modular",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Post-training sparsifying of pretrained models",
+                "description": "Finetune, prune, merge or adapt existing pretrained models so behaviors concentrate in compact, separable weight changes or circuits.",
+                "children": [
+                  "o567",
+                  "o211"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Weight-sparse training from scratch",
+                "description": "Train networks with most weights held at zero from the start, studying capability, circuit size and cost under a fixed non-zero budget.",
+                "children": [
+                  "o566"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Built-in modular structure",
+                "description": "Use architectures, connectivity penalties or sparse activations so that modular, separable structure arises in the weights.",
+                "children": [
+                  "o31",
+                  "o677",
+                  "c611"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [
+              "o632",
+              "c1516"
+            ],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.044343999999999995,
+          "result": {
+            "rivals": true,
+            "choice": "How to induce sparse, modular structure in a network's weights",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Weight-sparse training from scratch",
+                "description": "Train or pretrain networks with most weights held at zero under a fixed non-zero budget, so that sparse circuits form during learning.",
+                "children": [
+                  "o566"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Post-training sparsification of pretrained models",
+                "description": "Finetune, prune or merge existing pretrained models so their behaviors concentrate into compact, separable weight components.",
+                "children": [
+                  "o567"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Modularity built in by architecture or objective",
+                "description": "Design modular architectures such as many-expert mixtures, or penalize connectivity between neuron groups, so separate modules form.",
+                "children": [
+                  "o31",
+                  "o677"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [
+              "o632",
+              "c1516",
+              "o211"
+            ],
+            "other": [
+              "c611"
+            ],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        }
+      ]
+    },
+    "o466": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.013848,
+          "result": {
+            "rivals": false,
+            "why": "The children study different design dimensions (dictionary size, architecture, training objective, ensembling) and how they combine, and these can be used together rather than chosen between, so each is a separate part of the goal.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.014188,
+          "result": {
+            "rivals": false,
+            "why": "The children study different design axes (dictionary size, architecture, training objective, ensembling) and how they combine, so they are complementary parts of one question and not competing routes to a single end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.028856,
+          "result": {
+            "rivals": false,
+            "why": "The questions each study a different design setting — dictionary size, architecture, training objective, ensembling — that can be chosen independently and even combined, so they are complementary parts rather than routes to one choice.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.025636,
+          "result": {
+            "rivals": false,
+            "why": "Each sub-question studies a different design dimension (size, architecture, training objective, ensembling); these can be combined, so answering one fully still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o630": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.00801,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary parts of the goal (input-perturbation attacks on SAE concepts, where the fragility lies, transfer across models, a robustness-measurement framework, clamping interventions, and design factors), so none is a different route to the same end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.008029999999999999,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary parts of the goal (input-perturbation attacks, where the fragility lies, transfer across models, the robustness framework, clamping recovery and design factors), so answering one fully still leaves the others needed, and no single choice is being contested.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.019,
+          "result": {
+            "rivals": false,
+            "why": "The questions cover different sides of the same vulnerability: input attacks on concept representations, where the fragility lies, transfer, measurement, activation attacks on clamped behavior, and dictionary design choices.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.01842,
+          "result": {
+            "rivals": false,
+            "why": "Each question covers a different part of the vulnerability picture: input attacks on latents, where the fragility lies, transfer, how robustness is measured, recovery of clamped behavior, and design factors.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o1095": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.009302,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary sides of judging automated interpretability scores (scoring methods, stability, confounds, judge bias, human agreement, cost), so none is a competing route to the same end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.009441999999999999,
+          "result": {
+            "rivals": false,
+            "why": "Each child examines a different side of how far automated interpretability scores can be trusted (scoring methods, stability, confounds, judge bias, human agreement, cost), so answering one leaves the others needed and no single shared choice is being contested.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.019143999999999998,
+          "result": {
+            "rivals": false,
+            "why": "The sub-questions cover different necessary sides of judging automated interpretability scores, namely building the scoring pipelines, their stability under pipeline changes, confounds in what they measure, judge bias, agreement with human experts and cost, so answering one still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.018883999999999998,
+          "result": {
+            "rivals": false,
+            "why": "The sub-questions cover different necessary sides of judging automated interpretability scores (how scoring pipelines work, their stability, confounds, judge bias, agreement with humans, and cost), so answering one fully still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o468": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.00795,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary parts of one goal (detecting failures against baselines, which concepts separate failures from correct predictions, and recovering through latent edits), and the same SAE-latent method is applied across models and datasets, so there is no single choice among competing routes.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.00767,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different parts of one goal (detecting errors, characterising which concepts separate failures, and recovering through latent edits), so answering one fully still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.0225,
+          "result": {
+            "rivals": false,
+            "why": "The sub-questions cover different necessary sides of one goal: detecting errors from latents, explaining which concepts mark failures, and recovering via latent edits.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.020499999999999997,
+          "result": {
+            "rivals": false,
+            "why": "The questions cover different necessary parts: detecting errors from sparse latents, which concepts mark failures, and recovering through latent edits. The detection studies apply one idea to different models and settings, as do the recovery studies.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o571": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.01301,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different parts of the goal (replacing activations with tensor-network layers, removing LayerNorm from trained transformers, and measuring how much easier analysis becomes), so fully answering one still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.01218,
+          "result": {
+            "rivals": false,
+            "why": "The children address different parts of the goal (replacing activations, removing normalization, and measuring how much easier analysis becomes), so fully answering one still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.02386,
+          "result": {
+            "rivals": false,
+            "why": "The sub-questions cover different necessary parts: making activations analyzable, removing normalization layers, and measuring the analyzability gain. The two LayerNorm-removal studies apply one method to different models.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.0269,
+          "result": {
+            "rivals": false,
+            "why": "The questions cover different parts of the problem: making activations analyzable, removing normalization, keeping replacement layers stable, and measuring the analyzability gained, so none stands in for another.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    }
+  }
+}

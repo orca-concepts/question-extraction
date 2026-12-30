@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/approaches.schema.json",
+  "title": "Rival approaches among the children of one goal question (Phase W1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rivals"],
+  "properties": {
+    "rivals": {
+      "type": "boolean",
+      "description": "Whether the children hold rival approaches to one shared choice."
+    },
+    "why": {
+      "type": "string",
+      "description": "When rivals is false: one sentence saying why there is no real choice here."
+    },
+    "choice": {
+      "type": "string",
+      "description": "When rivals is true: the one thing the rivals compete for, as a short phrase."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["approaches", "positions"],
+      "description": "approaches: rival ways of doing something. positions: claims that cannot both be true."
+    },
+    "approaches": {
+      "type": "array",
+      "description": "When rivals is true: 2 to 8 rival approaches, each gathering some of the children.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "description", "children"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "On a re-examination only: the id (a1, a2, ...) of an earlier approach this one still is, so its colour stays the same. Omit for a new approach."
+          },
+          "name": {
+            "type": "string",
+            "description": "At most 50 characters, plain words from the field; for a position, the claim itself."
+          },
+          "description": {
+            "type": "string",
+            "description": "One sentence, at most 160 characters, on what the approach does or claims; never which is better, and no claim not in the text given."
+          },
+          "children": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The ids of the children this approach gathers."
+          }
+        }
+      }
+    },
+    "shared": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Children needed whichever approach wins."
+    },
+    "other": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Children that are a rival with too little here to stand alone, or that fit none of the approaches, shared or a single choice."
+    },
+    "other_choice": {
+      "type": ["string", "null"],
+      "description": "If the page holds a second, smaller choice, its name; else null."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "rivals": { "const": true } }, "required": ["rivals"] },
+      "then": { "required": ["choice", "kind", "approaches"] }
+    },
+    {
+      "if": { "properties": { "rivals": { "const": false } }, "required": ["rivals"] },
+      "then": { "required": ["why"] }
+    }
+  ]
+}

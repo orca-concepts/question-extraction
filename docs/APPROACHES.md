@@ -85,6 +85,65 @@ For each model, print:
 
 These targets are a first guess. The answer key was itself written by a model, so a miss is a reason to look, not proof of a mistake. Miles and Claude read the 20 pages before anything else is built.
 
+## W4a. Corrections before the trial
+
+December 30, 2026, from a review of the code run against the real graph. Points 1 to 5 would have spoiled the trial; the rest matter for the full run. The prompt becomes `prompt_version` 0.2.
+
+1. **The prompt gives away o8's answer.** Test 1 uses "what to optimize instead of sparsity" as its example, and o8 is a trial page. Use an example from outside machine learning. No example in the prompt may come from this field.
+2. **Unanswered questions count as questions.** The check "at least 2 questions" and the sorting count only closed questions, so 650 of the 3,173 children count as nothing, and two unanswered questions cannot form an approach. Count the child itself plus every active question beneath it, open or closed.
+3. **Show what sits beneath an open child.** W1 asks for up to 4 of the questions beneath it, and the code shows only their number. Take the direct children in graph order, each cut to 150 characters. In the trial, a question left out because it holds the answer key is left out here too.
+4. **Short names are refused.** `reasonTextProblem` wants at least 10 characters, so "Masking" fails. For `name` the minimum is 3 characters. Everything else about the check stays the same, and `reasons` does not change.
+5. **Allow the field's own words that the model was shown.** A technical word such as "graph" is accepted only when it appears in a question on the page, but the model also sees sub-questions, answers, aspects, routes and disputes. Use all of those texts, without the labels the code adds around them.
+6. **A useful retry.** Report every problem found, not only the first (at most 10), and include the previous answer in the retry prompt.
+7. **Ids are never reused.** `id_seq` and the earlier approaches are lost when a page is later judged to have no rivals, or fails. Keep both through those states, and show the earlier approaches the next time.
+8. **A new prompt means a new trial.** Put the prompt version in the names of the trial files: `approaches-trial-0.2.json` and `approaches-trial-0.2.md`. Otherwise a rerun after a prompt change would find the old answers and ask nothing.
+9. **Use both answers in the first two measures** of W4, because only 9 pages have an answer key.
+10. **A third example in the prompt, for `positions`:** two claims about the past from a field such as geology that cannot both be true. One or two lines are enough.
+
+## W4b. What the first trial showed, and the second trial
+
+December 30, 2026. The trial with prompt 0.2 cost $2.00, against an estimate of $1.36 (80 calls, and 87 with retries).
+
+**What worked.** Where the model found rivals, the groups were good. The `judge` model put 91% of the answer key's pairs in different approaches, and 86% of the sub-questions got the same color in both of its answers.
+
+**What did not.** Both models answered "no rivals" on 5 of the 9 answer-key pages (o540, o567, o471, o318, o607), apart from one `place` answer on o540, and `place` also missed o480. Claude read all five. On o318 and o607 the model is right: the sub-questions solve different problems, and the answer key only asks for a comparison. On o540, o567 and o471 there are rivals and they were missed. Four rules in this document work against finding them:
+
+- **The minimum of 2 questions for an approach.** On 79 of the 90 answer-key pages, fewer than two of the named alternatives reach it on their own, because each rival is usually one study. The bridge example in the prompt breaks the rule too.
+- **Test 4 lists "measures".** On o540 the question is which similarity measure to use, so the measures are the rivals.
+- **Nothing says that a choice may concern only part of a page.** On o471, about 7 of the 23 sub-questions try rival designs, and the model judged the page as a whole.
+- **Test 5 pushes toward "no"**, and one answer gave "none has been tested against the others" as its reason. That is the usual state of rivals here.
+
+### Changes to the prompt (`prompt_version` 0.3)
+
+1. **An approach may stand on one question**, when it is a clearly different route and not a variant of another one. Remove the minimum from the prompt and from `checkApproaches`. `other` becomes "fits none of these".
+2. **Test 4:** remove "measures", and add: when the goal itself asks how to do that thing (how to measure it, how to group it), the different ways of doing it are the rivals.
+3. **Part of a page is enough.** The choice may concern only some of the children. The rest go in `shared` or `other`. That most children cover something else is not a reason to answer "no rivals".
+4. **Test 5 becomes:** do not invent a contest where children answer different parts of the goal. But that no study compares two routes, or that they were tried on different models, is not a reason to answer "no rivals".
+5. **Keep test 2 as the deciding test**, and say so.
+6. **A fourth example, from outside this field,** showing points 1 to 3 together. For instance archaeology, "How old is the settlement at the river bend, and how did people live there?": radiocarbon dating of charcoal, luminescence dating of pottery and tree-ring dating of posts are three approaches with one child each; how the site's soil layers were disturbed is `shared`; two children about diet and trade are `other`.
+7. **Lengths:** ask for a `description` of at most 130 characters and a `name` of at most 40. The checks stay at 160 and 50. One page failed twice on length.
+
+### Changes to the code
+
+8. **Expected answers for the trial.** If `runs/<run>/approaches-expected.json` exists, `--trial` uses the pages it lists, in its order, instead of the seeded choice. Each page is `rivals`, `none` or `unclear`. Stop with a clear message if a page does not qualify. The labels must never reach a prompt. Without the file, everything works as before.
+9. **Two new measures, first in the table:** answers that found rivals on pages labelled `rivals` (hope for 80% or more), and answers that found none on pages labelled `none` (hope for 85% or more). `unclear` pages count in neither. The old answer-key row stays, without a target.
+10. **A short table under the measures:** one line for each page with its label and the four answers (number of approaches, "none" or "failed").
+11. **Better cost estimates:** 3 characters for a token instead of 4, 500 output tokens instead of 400, and 10% added for retries. "Estimated cost for all pages" multiplies the estimate for every qualifying page by (real trial cost / estimated trial cost) for that model, because the trial's pages are larger than average (13.8 children against 9.0).
+
+The files are `approaches-trial-0.3.json` and `.md`. The 0.2 files stay.
+
+### The second trial's 20 pages
+
+8 pages from the first trial and 12 the model has not seen. The unseen ones are the first 6 with an answer key and the first 6 without one, in a fixed random order. Claude read them and set the labels before the run, with test 2.
+
+| Label | Pages |
+|---|---|
+| `rivals` (12) | seen: o8, o480, o540, o471, o567; unseen: o267, o218, o263, o332, o1121, o599, o598 |
+| `none` (7) | seen: o318, o607, o15; unseen: o569, o568, o204, o228 |
+| `unclear` (1) | unseen: o294 |
+
+The seen pages were used to write these changes, so the unseen ones are the real test. Judge them separately.
+
 ## Later, only if the trial works
 
-W5, the export (`orca-import/1` gains an optional `approaches` on a question) and Orca's side, as one Orca phase. The full run, about $4 with the `place` model or $8 with the `judge` model, happens once, after the missing papers are added. Then `qx update` and `qx consolidate` refresh the pages they changed.
+W5, the export (`orca-import/1` gains an optional `approaches` on a question) and Orca's side, as one Orca phase. The full run, about $6 with the `place` model or $11 with the `judge` model, happens once, after the missing papers are added. Then `qx update` and `qx consolidate` refresh the pages they changed.

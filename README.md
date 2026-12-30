@@ -155,6 +155,26 @@ is reported but does not stop the export). The export also carries a `new_angle`
 whose check against a goal's note came out as a new aspect, read straight from the
 notes with no model call.
 
+`qx approaches <run>` groups each goal's sub-questions into rival approaches
+(`docs/APPROACHES.md`, Phase W). A goal's children relate in two ways — some are
+complementary parts, others are rival routes to the same end — and Orca will show
+the rivals as named, coloured, filterable dots. For each goal with at least four
+children, one call (the `place` model, or the `judge` model with `--model judge`)
+decides whether there is a real choice and, if so, names it and sorts the children
+into approaches, `shared` (needed whichever wins) or `other`; "no rivals here" is a
+normal answer. The model never sees a question's `gap_type`, `grounds` or
+`rationale`. Code checks every answer (ids placed, the limits, plain names and
+descriptions reusing the `qx reasons` wording check) with a single retry; each
+approach keeps a stable id across reruns so its colour holds. Results go to
+`approaches.json`, keyed by goal id with a source hash so a rerun examines only what
+changed; it has its own cost limit (`--max-cost`, default 10) and `--dry-run`,
+`--yes` and `--retry-failed` like `qx reasons`. This is a trial: it does **not**
+change `graph.json`, `notes.json` or the export. `qx approaches <run> --trial` runs
+a fixed 20-question sample twice with each of the two models (about $1.30) and
+writes `approaches-trial-<prompt-version>.md` with measures scored against an answer key drawn from
+the `missing_comparison` gaps — the one gap that supplies a page's key is left out
+of that page in the trial. Miles reads the 20 pages before anything is built on it.
+
 `qx discover <run>` finds what the configured search misses (`docs/MISSING_SOURCES.md`,
 Phase V). `qx discover probe` runs first (and on its own, free): it sends one small
 request to every service — arXiv, Semantic Scholar, OpenAlex, the conference sites,

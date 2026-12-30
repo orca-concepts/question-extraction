@@ -28,6 +28,7 @@ import { structureCheck } from './structure-check.js';
 import { consolidateRun } from './consolidate.js';
 import { paperSummary } from './paper-summary.js';
 import { reasonsRun } from './reasons.js';
+import { approachesRun } from './approaches.js';
 import { exportOrca } from './export-orca.js';
 import { writeReport } from './report.js';
 import { writeRetro } from './retro.js';
@@ -76,6 +77,7 @@ Run mode (corpus in runs/<name>/):
   qx structure-check <run> [--max-papers <n>] [--max-cost <usd>] [--dry-run] [--yes] [--restart]   test whether leaving out influential older papers cost the graph structure
   qx consolidate <run> [--max-cost <usd>] [--dry-run] [--yes]   tidy the goals late papers touched (move and group only), then write a new export
   qx reasons <run> [--max-cost <usd>] [--dry-run] [--yes] [--retry-failed]   reword, for readers, why each question was moved or grouped (--retry-failed also re-words entries recorded as failed)
+  qx approaches <run> [--trial] [--model place|judge] [--max-cost <usd>] [--dry-run] [--yes] [--retry-failed]   group each goal's children into rival approaches (--trial runs a fixed 20-question sample with both models and measures it; a trial, not yet in the graph or export)
   qx export orca <run>           write runs/<run>/orca-import.json in the orca-import/1 format
   qx cost <run> [--project]      recorded cost totals by step and model (--project estimates remaining)
 
@@ -375,6 +377,31 @@ async function main(argv) {
     }
     await reasonsRun({
       dir: runDirFor(name),
+      maxCost,
+      dryRun: Boolean(flags['dry-run']),
+      yes: Boolean(flags.yes),
+      retryFailed: Boolean(flags['retry-failed'])
+    });
+    return 0;
+  }
+
+  if (command === 'approaches') {
+    const name = positionals[0];
+    if (!name) throw new QxError('approaches needs a <run> name.');
+    const trial = Boolean(flags.trial);
+    const model = flags.model !== undefined ? String(flags.model) : 'place';
+    if (model !== 'place' && model !== 'judge') {
+      throw new QxError(`Invalid --model: "${flags.model}" (expected "place" or "judge").`);
+    }
+    const defaultMax = trial ? 4 : 10;
+    const maxCost = flags['max-cost'] !== undefined ? Number(flags['max-cost']) : defaultMax;
+    if (!(Number.isFinite(maxCost) && maxCost >= 0)) {
+      throw new QxError(`Invalid --max-cost: "${flags['max-cost']}" (expected a non-negative number).`);
+    }
+    await approachesRun({
+      dir: runDirFor(name),
+      trial,
+      model,
       maxCost,
       dryRun: Boolean(flags['dry-run']),
       yes: Boolean(flags.yes),

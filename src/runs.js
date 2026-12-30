@@ -31,6 +31,7 @@ export function runPaths(dir) {
     splitExamined: join(dir, 'split_examined.json'),
     reasons: join(dir, 'reasons.json'),
     reasonsMd: join(dir, 'reasons.md'),
+    approaches: join(dir, 'approaches.json'),
     updatesDir: join(dir, 'updates'),
     orcaImport: join(dir, 'orca-import.json'),
     reportMd: join(dir, 'report.md'),
@@ -150,6 +151,33 @@ export function readReasons(dir) {
   if (!existsSync(reasons)) return {};
   const parsed = readJson(reasons);
   return parsed && typeof parsed === 'object' ? parsed : {};
+}
+
+// Read approaches.json (Phase W2): question id -> the rival-approaches result with
+// its source_hash and model, or a recorded failure. Returns {} when absent.
+export function readApproaches(dir) {
+  const { approaches } = runPaths(dir);
+  if (!existsSync(approaches)) return {};
+  const parsed = readJson(approaches);
+  return parsed && typeof parsed === 'object' ? parsed : {};
+}
+
+// The trial files for a prompt version (Phase W4a point 8): a new prompt means a
+// new trial, so the version is in the file names and the old files stay put.
+export function approachesTrialPaths(dir, version) {
+  return {
+    json: join(dir, `approaches-trial-${version}.json`),
+    md: join(dir, `approaches-trial-${version}.md`)
+  };
+}
+
+// Read approaches-trial-<version>.json (Phase W3): the trial's chosen pages and
+// stored answers for that prompt version. Returns null when absent.
+export function readApproachesTrial(dir, version) {
+  const { json } = approachesTrialPaths(dir, version);
+  if (!existsSync(json)) return null;
+  const parsed = readJson(json);
+  return parsed && typeof parsed === 'object' ? parsed : null;
 }
 
 // Read split_examined.json (Phase R7): goal id -> the number of direct children
