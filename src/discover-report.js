@@ -151,6 +151,15 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
     lines.push('');
   }
 
+  if (c.s2_still_missing) {
+    lines.push(`**Semantic Scholar still did not answer for ${c.s2_still_missing} work(s)/list(s)** — run the same command again and only those will be asked for.`);
+    lines.push('');
+  }
+  if (c.route1 && Array.isArray(c.route1.shared_lists) && c.route1.shared_lists.length) {
+    lines.push(`### Shared bibliographies not counted for hosts (${c.route1.shared_lists.length})`);
+    lines.push(`- ${c.route1.shared_lists.join(', ')} — no \`<d-cite>\` in the page, so the whole shared file was kept as candidates but not counted toward sites, cites_count, or the 15 most-cited older works.`);
+    lines.push('');
+  }
   const fc = c.route1 && c.route1.forward_coverage;
   if (fc && fc.s2_seeds != null) {
     lines.push('### Forward-citation sources');

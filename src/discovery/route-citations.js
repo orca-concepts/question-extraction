@@ -56,7 +56,7 @@ async function fetchBibliography(paper, { clients, requester, logger }) {
   if (paper.link && /transformer-circuits\.pub/.test(paper.link)) {
     const r = await tcBibliography(paper.link, { requester, logger });
     // A Transformer Circuits article with fewer than 5 references is not usable (step 2).
-    return { usable: r.entries.length >= MIN_TC_REFS, entries: r.entries, tc_refs: r.entries.length };
+    return { usable: r.entries.length >= MIN_TC_REFS, entries: r.entries, tc_refs: r.entries.length, shared: Boolean(r.shared) };
   }
   if (paper.link) {
     const res = await requester.getText(paper.link);
@@ -126,7 +126,7 @@ export async function fetchReferenceList(dir, paper, { clients, requester, refre
   const arxivId = graphPaperArxivId(paper);
   const s2id = s2PaperIdFor({ arxiv_id: arxivId, doi: paper.doi });
   const { s2refs, s2_ok, incomplete } = await fillS2References(s2id, bib.entries, { clients, provided, short, logger });
-  const out = { usable: bib.usable, entries: bib.entries, s2refs, s2_ok, incomplete, tc_refs: bib.tc_refs };
+  const out = { usable: bib.usable, entries: bib.entries, s2refs, s2_ok, incomplete, tc_refs: bib.tc_refs, shared: Boolean(cached && cached.shared) || Boolean(bib.shared) };
   if (out.usable) writeCacheFile(dir, name, JSON.stringify(out), paths);
   return out;
 }
@@ -356,6 +356,7 @@ export async function runCitations(dir, { clients, requester, config, settings, 
   const backwardWorks = [];
   const unusablePapers = [];
   const incompletePapers = [];
+  const sharedLists = [];
   let backwardS2Missing = 0;
   let untitled = 0;
   for (const p of route1Papers) {
@@ -364,10 +365,13 @@ export async function runCitations(dir, { clients, requester, config, settings, 
     const provided = b === undefined ? undefined : b === null ? null : b.references;
     const short = Boolean(b && b.referencesShort);
     const refs = await fetchReferenceList(dir, p, { clients, requester, refresh, paths, logger, provided, short });
-    refsByPaper[p.id] = refs.entries;
     if (!refs.usable) unusablePapers.push(p.id);
     if (refs.incomplete) incompletePapers.push(p.id);
     if (refs.s2_ok === false) backwardS2Missing += 1; // Semantic Scholar refused this one
+    // A shared bibliography (no <d-cite>) keeps its works as candidates but is NOT
+    // counted for hosts, cites_count, or the 15 most-cited older works (point 1).
+    if (refs.shared) sharedLists.push(p.id);
+    else refsByPaper[p.id] = refs.entries;
     const bc = backwardCandidates(p.id, refs.entries, refs.s2refs);
     backwardWorks.push(...bc.works);
     untitled += bc.untitledUnusable;
@@ -402,6 +406,7 @@ export async function runCitations(dir, { clients, requester, config, settings, 
       untitled_unmatched: untitled,
       forward_coverage: forwardMeta,
       title_seeds: { found: titleSeedResult.found, not_found: titleSeedResult.notFound, not_asked: titleSeedResult.notAsked || [] },
+      shared_lists: sharedLists,
       s2_missing: { backward: backwardS2Missing, forward: forwardMeta.unanswered || 0, titles: (titleSeedResult.notAsked || []).length }
     }
   };

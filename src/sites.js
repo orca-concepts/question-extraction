@@ -171,6 +171,21 @@ export function feedEntries(xml) {
   return out;
 }
 
+// Whether a URL is a site's front page, a wiki/tag/category page, or a bare section
+// index (/about, /blog, /research, …) rather than an article (step 3 / point 4).
+export function isIndexPath(url) {
+  let p;
+  try {
+    p = new URL(url).pathname;
+  } catch {
+    return true;
+  }
+  if (p === '/' || p === '') return true;
+  if (/\/(w|tag|tags|category|categories)\//i.test(p)) return true;
+  if (/^\/(about|contact|glossary|blog|news|research|press|team|people|jobs|careers|archive|index|home|faq|subscribe|rss|feed)\/?$/i.test(p)) return true;
+  return false;
+}
+
 // The first path segment of a URL ("/research/x" -> "research"), or '' for the root.
 export function firstPathSegment(url) {
   try {

@@ -1,4 +1,6 @@
 import { mkdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { writeFileAtomic } from './atomic.js';
 import { readConfig, readGraph, readPapers, runPaths } from './runs.js';
 import { getRunProviderConfig } from './provider.js';
 import { createRunModel, BudgetReachedError, readUsageLines } from './usage.js';
@@ -13,7 +15,7 @@ import { createAclClient, aclEventPapers } from './acl-anthology.js';
 import { createLessWrongClient, lessWrongPostsByTag } from './lesswrong.js';
 import { createSiteClient, parseTransformerCircuitsIndex, linksFromIndex } from './sites.js';
 import { parseArxivHtmlBibliography } from './discovery/bibliography.js';
-import { hostOf } from './discovery/hosts.js';
+import { hostOf, collectHostCitations, classifySites } from './discovery/hosts.js';
 import { buildKnownIndex, workStatus, topicDecision, flagPossibleDuplicatesIndexed, mergeWorks, mergePrefixTitles, cleanTitle, matchTitle } from './discovery/merge.js';
 import { captureRecapture, routeOverlaps, routeCounts } from './discovery/estimate.js';
 import {
@@ -145,7 +147,7 @@ async function fillMissingAbstracts(dir, { clients, paths, logger }) {
 
 // --- assembly ---------------------------------------------------------------
 
-async function assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, citedOpenLimit = Infinity, logger }) {
+async function assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing = 0, citedOpenLimit = Infinity, logger }) {
   const windowFrom = config.window.from;
   const all = [];
   for (const route of ROUTE_FILES) {
@@ -248,6 +250,7 @@ async function assembleAndWrite(dir, { config, settings, graphPapers, round, rou
   const candidates = {
     round,
     rounds,
+    s2_still_missing: s2StillMissing,
     works: keep,
     set_aside_counts: setAsideCounts,
     per_route: perRoute,
@@ -454,16 +457,14 @@ export async function discoverSearch({
     routeMeta.openAlexStatus = prev.openalex_no_restriction || { read: false, reason: 'not run' };
     routeMeta.route4 = prev.route4 || { read: false, reason: 'not run' };
   }
-  const candidates = await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, citedOpenLimit: limits.citedOpen != null ? limits.citedOpen : Infinity, logger });
-  logger.log(reportHead(candidates));
-  // One plain line when Semantic Scholar still owes answers (1.2): the next run asks
-  // only for those, because each saved reference list records whether it answered.
+  // How many works Semantic Scholar still owes, saved to candidates.json and the report
+  // (point 4). The next run asks only for those (each saved reference list records
+  // whether it answered).
   const sm = (routeMeta.route1 && routeMeta.route1.s2_missing) || {};
-  const stillMissing = (sm.backward || 0) + (sm.forward || 0) + (sm.titles || 0) + heldOutMissing;
-  if (stillMissing > 0) {
-    candidates.s2_still_missing = stillMissing;
-    logger.log(`discover: Semantic Scholar still did not answer for ${stillMissing} work(s)/list(s); run the same command again and only those will be asked for.`);
-  }
+  const s2StillMissing = (sm.backward || 0) + (sm.forward || 0) + (sm.titles || 0) + heldOutMissing;
+  const candidates = await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing, citedOpenLimit: limits.citedOpen != null ? limits.citedOpen : Infinity, logger });
+  logger.log(reportHead(candidates));
+  if (s2StillMissing > 0) logger.log(`discover: Semantic Scholar still did not answer for ${s2StillMissing} work(s)/list(s); run the same command again and only those will be asked for.`);
   return candidates;
 }
 
@@ -473,7 +474,9 @@ function loadRefsForRoute3(dir, papers, paths) {
     const name = `refs/${p.id}.json`;
     if (cacheFileExists(dir, name, paths)) {
       try {
-        out[p.id] = JSON.parse(readCacheFile(dir, name, paths)).entries || [];
+        const rec = JSON.parse(readCacheFile(dir, name, paths));
+        if (rec.shared) continue; // a shared bibliography is not counted for hosts (point 1)
+        out[p.id] = rec.entries || [];
       } catch {
         /* skip */
       }
@@ -615,6 +618,65 @@ export function discoverReport({ dir, logger = console }) {
   const config = readConfig(dir);
   writeDiscoveryReport({ dir, config });
   logger.log(`Wrote ${discoveryPaths(dir).report}.`);
+}
+
+// --- sites (point 3) --------------------------------------------------------
+
+// `qx discover sites`: from the reference lists already saved (no requests), print and
+// write discovery/hosts.md — every host that would be listed as a site, with how many
+// graph papers cite it and up to three cited addresses, then the hosts cited once.
+// Shared bibliographies (point 1) and skip_hosts are left out; their cited pages stay
+// candidates.
+export function discoverSites({ dir, logger = console } = {}) {
+  const config = readConfig(dir);
+  const graph = readGraph(dir);
+  if (!graph) throw new Error('This run has no graph.json.');
+  const settings = readSettings(dir, config);
+  const ignore = settings.ignore_hosts || [];
+  const skip = new Set((settings.skip_hosts || []).map((h) => String(h).toLowerCase().replace(/^www\./, '')));
+
+  const graphPapers = (graph.papers || []).filter((p) => p.processed !== false);
+  const refsByPaper = {};
+  let sharedSkipped = 0;
+  for (const p of graphPapers) {
+    const name = `refs/${p.id}.json`;
+    if (!cacheFileExists(dir, name)) continue;
+    try {
+      const rec = JSON.parse(readCacheFile(dir, name));
+      if (rec.shared) {
+        sharedSkipped += 1;
+        continue; // a shared bibliography is not counted for hosts (point 1)
+      }
+      refsByPaper[p.id] = rec.entries || [];
+    } catch {
+      /* skip unreadable */
+    }
+  }
+
+  const hostMap = collectHostCitations(refsByPaper, ignore);
+  const graphHosts = [...new Set(graphPapers.map((p) => (p.link ? hostOf(p.link) : null)).filter(Boolean).filter((h) => !/arxiv\.org$/.test(h)))];
+  const { sites, single } = classifySites(hostMap, { ignoreHosts: ignore, graphHosts });
+  const listed = sites.filter((s) => !skip.has(s.host));
+  const skipped = sites.filter((s) => skip.has(s.host));
+  const citedOf = (host) => [...new Set((hostMap.get(host) || { entries: [] }).entries.flatMap((e) => e.urls || []).filter((u) => hostOf(u) === host))].slice(0, 3);
+
+  const lines = ['# Hosts the site search would list', ''];
+  lines.push(`From ${Object.keys(refsByPaper).length} saved reference list(s)${sharedSkipped ? ` (${sharedSkipped} shared bibliography/-ies not counted)` : ''}.`, '');
+  lines.push(`## Sites (${listed.length}) — cited by two or more graph papers, or already in the graph`);
+  for (const s of listed) lines.push(`- ${s.host}: cited by ${s.paper_count} paper(s)${citedOf(s.host).length ? `; e.g. ${citedOf(s.host).join(', ')}` : ''}`);
+  if (skipped.length) {
+    lines.push('', `## Skipped by skip_hosts (${skipped.length}) — not listed; their cited pages stay candidates`);
+    for (const s of skipped) lines.push(`- ${s.host}: cited by ${s.paper_count} paper(s)`);
+  }
+  lines.push('', `## Hosts cited by only one paper (${single.length}) — for a person to look through`);
+  for (const s of single) lines.push(`- ${s.host}${s.entry ? ` — cited by ${s.entry.paperId}: ${String(s.entry.text || '').slice(0, 120)}` : ''}`);
+  const out = lines.join('\n') + '\n';
+
+  mkdirSync(discoveryPaths(dir).dir, { recursive: true });
+  writeFileAtomic(join(discoveryPaths(dir).dir, 'hosts.md'), out);
+  logger.log(lines.slice(0, 3 + listed.length + 1).join('\n'));
+  logger.log(`Wrote ${join(discoveryPaths(dir).dir, 'hosts.md')} (${listed.length} site(s), ${single.length} cited once).`);
+  return { sites: listed.length, skipped: skipped.length, single: single.length, shared_skipped: sharedSkipped };
 }
 
 // --- probe (H) --------------------------------------------------------------

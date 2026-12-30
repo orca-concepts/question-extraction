@@ -273,6 +273,9 @@ export function defaultSettings(config) {
     held_out_lists: [...DEFAULT_HELD_OUT_LISTS],
     topic_words: defaultTopicWords(config),
     ignore_hosts: [...DEFAULT_IGNORE_HOSTS],
+    // Hosts the developer does not want listed as a site (V, point 3). Unlike
+    // ignore_hosts, a skipped host's cited pages still stay candidates (from route 1).
+    skip_hosts: [],
     // LessWrong tags to page through (route 3); the graph's cited tags are added at
     // run time.
     lesswrong_tags: ['sparse-autoencoders-saes', 'interpretability-ml-and-ai'],

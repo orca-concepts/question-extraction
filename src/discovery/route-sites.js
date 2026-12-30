@@ -1,5 +1,5 @@
 import { lessWrongPostsByTag, lessWrongPostsBySearch, lessWrongPostTags, dedupePosts } from '../lesswrong.js';
-import { parseRobots, linksFromIndex, sitemapLocs, sitemapEntries, isSitemapIndex, feedEntries, firstPathSegment, parseTransformerCircuitsIndex, yearFromUrl } from '../sites.js';
+import { parseRobots, linksFromIndex, sitemapLocs, sitemapEntries, isSitemapIndex, feedEntries, firstPathSegment, isIndexPath, parseTransformerCircuitsIndex, yearFromUrl } from '../sites.js';
 import { collectHostCitations, classifySites, hostOf, normalizeUrl } from './hosts.js';
 import { topicDecision } from './merge.js';
 import { openPages } from './open-pages.js';
@@ -114,14 +114,7 @@ async function listSite(host, { settings, clients, requester, citedUrls = [], lo
   // three on its own is a full list.
   // Addresses to leave out (step 3): a site's front page, and tag / wiki / category
   // pages, which are not articles.
-  const skipAddr = (url) => {
-    try {
-      const p = new URL(url).pathname;
-      return p === '/' || p === '' || /\/(w|tag|tags|category|categories)\//i.test(p);
-    } catch {
-      return true;
-    }
-  };
+  const skipAddr = (url) => isIndexPath(url); // front page, wiki/tag/category, bare index (point 4)
   const byAddr = new Map();
   const add = (url, { title = null, published = null } = {}) => {
     if (!allowedPath(url) || skipAddr(url)) return;
@@ -218,6 +211,20 @@ function pageLimitFor(host, limits) {
 
 const LW_FAMILY = /lesswrong\.com$|alignmentforum\.org$/;
 
+// Extra on-topic words for narrowing a very large site (point 2), on top of the
+// settings' topic words.
+const TOPIC_ADDR_WORDS = ['interpret', 'mechanistic', 'autoencoder', 'sae', 'feature', 'neuron', 'circuit', 'latent', 'superposition', 'activation', 'steering', 'probing', 'dictionary', 'monosemantic', 'polysemantic', 'transcoder', 'crosscoder'];
+
+// Whether a page's address or title carries a topic word. Addresses are split at
+// "-", "_", "/" and "." into words (point 2).
+export function addrOrTitleHasTopic(work, topicWords) {
+  const words = new Set();
+  for (const t of [...topicWords, ...TOPIC_ADDR_WORDS]) for (const tok of String(t).toLowerCase().split(/[^a-z0-9]+/)) if (tok.length > 2) words.add(tok);
+  const hay = [...String(work.url || '').toLowerCase().split(/[^a-z0-9]+/), ...String(work.title || '').toLowerCase().split(/\s+/)];
+  for (const h of hay) for (const t of words) if (h.includes(t)) return true;
+  return false;
+}
+
 export async function runSites(dir, { settings, requiredTerms = [], refsByPaper, graphHosts, clients, requester, byHand, limits = {}, paths, known, logger }) {
   const topicWords = settings.topic_words || [];
   const ignore = settings.ignore_hosts || [];
@@ -236,6 +243,10 @@ export async function runSites(dir, { settings, requiredTerms = [], refsByPaper,
     const merged = { host: 'lesswrong.com', paper_count: papers.size, _hosts: lwFamily.map((s) => s.host) };
     sites = [merged, ...classified.sites.filter((s) => !LW_FAMILY.test(s.host))];
   }
+  // A host the developer put in skip_hosts is not listed (its cited pages are already
+  // candidates from route 1) (point 3).
+  const skip = new Set((settings.skip_hosts || []).map((h) => String(h).toLowerCase().replace(/^www\./, '')));
+  sites = sites.filter((s) => !skip.has(s.host));
 
   // With a small-run limit, only the first few "other" sites are listed (LessWrong and
   // Transformer Circuits always run); the full search lists them all.
@@ -272,13 +283,23 @@ export async function runSites(dir, { settings, requiredTerms = [], refsByPaper,
       // Which pages to open (step 9): all core-tag/search and cited LessWrong posts;
       // from an extra (cited) tag, only posts whose title passes the topic filter. Other
       // sites open everything they listed.
-      const toOpen = kept.filter((w) => w._lw_open !== 'topic' || topicDecision(w, { title: w.title || '', abstract: '' }, { topicWords, requiredTerms }).pass);
-      await openPages(toOpen, { requester, cacheDir, known, limit: pageLimitFor(site.host, limits), logger });
+      let toOpen = kept.filter((w) => w._lw_open !== 'topic' || topicDecision(w, { title: w.title || '', abstract: '' }, { topicWords, requiredTerms }).pass);
+      // A very large non-special site (point 2): open only the cited pages and the ones
+      // with a topic word in their address or title.
+      if (!isSpecial(site.host) && kept.length > 300) {
+        const citedSet = new Set(citedUrls.map(normalizeUrl));
+        toOpen = toOpen.filter((w) => citedSet.has(normalizeUrl(w.url)) || addrOrTitleHasTopic(w, topicWords));
+      }
+      const opened = await openPages(toOpen, { requester, cacheDir, known, limit: pageLimitFor(site.host, limits), logger });
       for (const w of kept) {
         delete w._lw_open;
         delete w._lw_missing;
       }
       rec.pages_found = kept.length;
+      rec.pages_listed = kept.length;
+      rec.pages_to_open = toOpen.length;
+      rec.pages_opened = opened.opened;
+      rec.pages_left_out = kept.length - toOpen.length;
       works.push(...kept);
     } catch (err) {
       rec.listed_by = 'by_hand';

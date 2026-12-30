@@ -117,7 +117,9 @@ export async function tcBibliography(pageUrl, { requester, logger = console }) {
       if (bib && bib.text) {
         const all = parseBibtex(bib.text);
         const entries = keepCited(all);
-        if (entries.length) return { entries, source: 'bib-file', cited: citedKeys.size };
+        // No <d-cite> in the (static) page → the whole shared file was kept; mark it so
+        // its hosts are not counted as if this one article cited them all (point 1).
+        if (entries.length) return { entries, source: 'bib-file', cited: citedKeys.size, shared: citedKeys.size === 0 };
       }
     }
   }
@@ -129,7 +131,7 @@ export async function tcBibliography(pageUrl, { requester, logger = console }) {
     /<script[^>]*type\s*=\s*["']text\/bibliography["'][^>]*>([\s\S]*?)<\/script>/i.exec(html);
   if (inline && /@\w+\s*\{/.test(inline[1])) {
     const entries = keepCited(parseBibtex(inline[1]));
-    if (entries.length) return { entries, source: 'inline', cited: citedKeys.size };
+    if (entries.length) return { entries, source: 'inline', cited: citedKeys.size, shared: citedKeys.size === 0 };
   }
 
   return { entries: [], source: 'none' };

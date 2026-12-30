@@ -123,6 +123,8 @@ test('part 1: S2 refuses everything then answers — the search finishes, then a
   // Run 1: Semantic Scholar refuses everything. The search still finishes.
   const r1 = await discoverSearch({ dir, now, logger: quietLogger, skipProbe: true, ...base, s2Client: mkS2() });
   assert.ok(r1.s2_still_missing > 0, 'ends noting works still missing');
+  // Point 4: the count is persisted to candidates.json.
+  assert.ok(JSON.parse(readFileSync(join(dir, 'discovery', 'candidates.json'), 'utf8')).s2_still_missing > 0);
   assert.equal(forwardPresent(), false, 'no forward citation while S2 refused');
 
   // Run 2: Semantic Scholar answers. Only the still-missing S2 work is asked for.
