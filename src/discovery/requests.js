@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { hostOf } from './hosts.js';
-import { QxError } from '../errors.js';
+import { QxError, RateLimitError } from '../errors.js';
 import { S2_API_BASE } from '../semantic-scholar.js';
 
 // Phase V (docs/MISSING_SOURCES.md), step 1: one cached way to make a request.
@@ -143,6 +143,9 @@ export function createRequester({ cacheDir, refresh = false, noStore = false, cl
         return result;
       }
       failures.push({ url: clean, host, error: err.message });
+      // A long rate-limit refusal must keep its mark so the caller stops asking that
+      // service rather than treating it as an ordinary failure (0).
+      if (err && err.rateLimited) return { error: err.message, rateLimited: true, retryAfterSeconds: err.retryAfterSeconds ?? null, resetAtMs: err.resetAtMs ?? null, service: err.service || host };
       return { error: err.message };
     }
   }
@@ -197,6 +200,9 @@ export function adaptClients(requester, raw = {}) {
         const r = await requester.getJson(url, init ? { method: init.method, body: init.body, headers: init.headers } : {});
         if (r.json !== undefined) return r.json;
         if (r.notOk) throw new QxError(`Semantic Scholar request failed with HTTP ${r.status}.`);
+        // Re-throw a long rate-limit refusal as such, so s2Batch / s2BatchEdges stop
+        // instead of skipping just this chunk (0).
+        if (r.rateLimited) throw new RateLimitError('Semantic Scholar', r.retryAfterSeconds, { resetAtMs: r.resetAtMs });
         throw new QxError(r.error || 'Semantic Scholar request failed.');
       },
       // Pass the circuit breaker through, so the end-of-search retry can reopen it (1.1).

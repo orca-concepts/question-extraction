@@ -3,10 +3,105 @@ import { aclEventPapers } from '../acl-anthology.js';
 import { parseWorkshopIndex, parseWorkshopPapers, isMechInterpName } from '../conferences.js';
 import { openAlexSearchTerm } from '../openalex.js';
 import { linksFromIndex } from '../sites.js';
+import { parseAcceptedList, parseTmlrList, parseMechInterpWorkshop } from '../venues.js';
+import { s2BulkSearch, isCircuitOpen } from '../semantic-scholar.js';
 import { worthFetching, matchesVenueKeyword, yearsFrom } from './works.js';
 import { topicDecision } from './merge.js';
 import { openPages } from './open-pages.js';
 import { discoveryPaths, writeRouteCache } from './settings.js';
+
+// Read a venue whose list is its own HTML page, for the venues OpenReview refuses and
+// that had no second source (Section 1). Returns [{ status, works }] — one status per
+// list/page group, each `{ venue, read, listed, count, reason, failure }`; a group that
+// yields nothing is a failure. No page is opened here (the caller opens CVF pages).
+async function readHtmlVenue(v, { requester, keywords, topicWords, requiredTerms, logger }) {
+  const groups = [];
+  const get = async (url, headers) => {
+    const res = await requester.getText(url, headers ? { headers } : undefined);
+    if (res && res.text) return { text: res.text };
+    return { error: res && res.notOk ? `HTTP ${res.status}` : (res && res.error) || 'unreadable' };
+  };
+
+  if (v.source === 'accepted_list') {
+    for (const { year, url } of v.lists || []) {
+      const label = `${v.id} ${year}`;
+      const r = await get(url);
+      if (r.error) {
+        groups.push({ status: { venue: label, read: false, listed: 0, count: 0, reason: `${url}: ${r.error}`, failure: true }, works: [] });
+        continue;
+      }
+      const all = parseAcceptedList(r.text, { year, venueLabel: label });
+      const kept = all.filter((w) => matchesVenueKeyword(w.title, keywords));
+      for (const w of kept) {
+        w.routes = ['venues'];
+        w.found_by = [{ route: 'venues', via: label }];
+      }
+      groups.push({ status: { venue: label, read: all.length > 0, listed: all.length, count: kept.length, reason: all.length ? null : 'empty — the accepted-paper reader found no papers (a failure; the page may have changed)', failure: all.length === 0 }, works: kept });
+    }
+    return groups;
+  }
+
+  if (v.source === 'tmlr') {
+    const label = v.id;
+    const r = await get(v.url);
+    if (r.error) return [{ status: { venue: label, read: false, listed: 0, count: 0, reason: `${v.url}: ${r.error}`, failure: true }, works: [] }];
+    const all = parseTmlrList(r.text, { fromYear: v.from_year || 2025 });
+    const kept = all.filter((w) => matchesVenueKeyword(w.title, keywords));
+    for (const w of kept) {
+      w.routes = ['venues'];
+      w.found_by = [{ route: 'venues', via: label }];
+    }
+    return [{ status: { venue: label, read: all.length > 0, listed: all.length, count: kept.length, reason: all.length ? null : 'empty — the TMLR reader found no papers (a failure; the page may have changed)', failure: all.length === 0 }, works: kept }];
+  }
+
+  if (v.source === 'mechinterp_workshop') {
+    for (const url of v.pages || []) {
+      const label = v.label || v.id;
+      const r = await get(url);
+      if (r.error) {
+        groups.push({ status: { venue: `${label} (${url})`, read: false, listed: 0, count: 0, reason: `${url}: ${r.error}`, failure: true }, works: [] });
+        continue;
+      }
+      const papers = parseMechInterpWorkshop(r.text, { venueLabel: label });
+      for (const w of papers) {
+        w.routes = ['venues'];
+        w.found_by = [{ route: 'venues', via: label }];
+      }
+      groups.push({ status: { venue: `${label} (${url.replace(/^https?:\/\//, '')})`, read: papers.length > 0, listed: papers.length, count: papers.length, reason: papers.length ? null : 'empty — the workshop reader found no papers (a failure; the page may have changed)', failure: papers.length === 0 }, works: papers });
+    }
+    return groups;
+  }
+
+  return [];
+}
+
+const HTML_VENUE_SOURCES = new Set(['accepted_list', 'tmlr', 'mechinterp_workshop']);
+
+// The computer-vision conferences through Semantic Scholar's bulk search (CVF's own site
+// refuses the tool's User-Agent, so it is left alone). Returns { status, works }. A
+// refusal is a failure that counts among what is asked again (the 429 is not cached, so
+// the next run re-asks). `s2Refused` is set so the orchestrator records it.
+async function readS2BulkVenue(v, { clients, settings, logger }) {
+  const label = `${(v.venues || []).join('/')} (via Semantic Scholar, not a full list)`;
+  const query = (settings.topic_words || []).map((w) => (/\s/.test(w) ? `"${w}"` : w)).join(' | ');
+  try {
+    const found = await s2BulkSearch(clients.s2Client, { query, venues: v.venues, yearFrom: v.from_year || 2025 });
+    for (const w of found) {
+      w.routes = ['venues'];
+      w.found_by = [{ route: 'venues', via: `Semantic Scholar: ${(v.venues || []).join('/')}` }];
+      w.s2_bulk = true;
+    }
+    return { status: { venue: label, read: found.length > 0, listed: found.length, count: found.length, reason: found.length ? null : 'no matches (or the venue names differ)', failure: found.length === 0, s2_bulk: true }, works: found, s2Refused: false };
+  } catch (err) {
+    const refused = isCircuitOpen(err) || err.rateLimited || /HTTP 429/.test(err.message || '');
+    logger.log(`discover: Semantic Scholar bulk search for ${(v.venues || []).join('/')} unavailable (${err.message}).`);
+    return {
+      status: { venue: label, read: false, listed: 0, count: 0, reason: `Semantic Scholar refused (${err.message}); counts among what is asked again — re-run to ask again.`, failure: true, s2_bulk: true, s2_refused: refused },
+      works: [],
+      s2Refused: refused
+    };
+  }
+}
 
 // Phase V (docs/MISSING_SOURCES.md) route 2: conferences, workshops and OpenAlex
 // without the arXiv restriction. Each list step produces works (with inline abstracts
@@ -157,7 +252,27 @@ export async function runVenues(dir, { clients, requester, config, settings, pat
   const wsPageCap = limits.workshopPages != null ? limits.workshopPages : Infinity;
 
   const tmlrDone = new Set();
+  let s2BulkRefused = false;
   for (const v of settings.venues || []) {
+    // Venues read from their own HTML page (Section 1): handled whole, outside the
+    // per-year OpenReview/ACL loop. The caller's confLimit does not narrow these.
+    if (HTML_VENUE_SOURCES.has(v.source)) {
+      const groups = await readHtmlVenue(v, { requester, keywords, topicWords, requiredTerms, logger });
+      for (const g of groups) {
+        works.push(...g.works);
+        venueStatus.push(g.status);
+      }
+      continue;
+    }
+    // Computer-vision conferences through Semantic Scholar's bulk search (no page opened,
+    // no browser User-Agent).
+    if (v.source === 's2_bulk') {
+      const r = await readS2BulkVenue(v, { clients, settings, logger });
+      works.push(...r.works);
+      venueStatus.push(r.status);
+      if (r.s2Refused) s2BulkRefused = true;
+      continue;
+    }
     const years = v.years || (v.from_year ? yearsFrom(v.from_year, config.window.to) : []);
     for (const year of years) {
       if (confLimit && !confLimit.some((c) => c.id === v.id && c.year === year)) continue;
@@ -201,9 +316,10 @@ export async function runVenues(dir, { clients, requester, config, settings, pat
         if (wsToOpen.length) await openPages(wsToOpen, { requester, cacheDir, known, limit: wsPageCap, logger });
         for (const w of found) delete w._open;
         works.push(...found);
-        venueStatus.push({ venue: label, read: found.length > 0 && !incomplete, incomplete, listed, count: found.length, reason: reason || (found.length ? null : 'not public yet, or could not be read') });
+        const empty = found.length === 0;
+        venueStatus.push({ venue: label, read: found.length > 0 && !incomplete, incomplete, listed, count: found.length, reason: reason || (empty ? 'empty — the configured reader found no papers (a failure; the source may have changed or is not public)' : null), failure: empty || Boolean(incomplete) });
       } catch (err) {
-        venueStatus.push({ venue: label, read: false, incomplete: true, reason: `could not be read: ${err.message}` });
+        venueStatus.push({ venue: label, read: false, incomplete: true, reason: `could not be read: ${err.message}`, failure: true });
       }
     }
   }
@@ -212,5 +328,5 @@ export async function runVenues(dir, { clients, requester, config, settings, pat
   works.push(...oa.works);
 
   writeRouteCache(dir, 'venues', { works }, paths);
-  return { venueStatus, openAlexStatus: oa.status, byHand };
+  return { venueStatus, openAlexStatus: oa.status, byHand, s2BulkRefused };
 }

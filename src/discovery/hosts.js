@@ -28,6 +28,14 @@ export function normalizeUrl(url) {
   return s.toLowerCase();
 }
 
+// Whether a string is a real host (point 2): it has a dot and a letter ending, so
+// "www", "arxiv", "openaipublic", "transformer-" and "{https:" (all from a URL that
+// was mis-split in a reference) are rejected.
+export function isValidHost(host) {
+  if (!host) return false;
+  return /^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(String(host).toLowerCase());
+}
+
 // Whether a host is on the ignore list: an exact match or a subdomain of a listed
 // host (so "raw.githubusercontent.com" is covered by "githubusercontent.com").
 export function isIgnoredHost(host, ignoreHosts = []) {
@@ -49,7 +57,8 @@ export function collectHostCitations(refsByPaper, ignoreHosts = []) {
       const hostsUrls = new Map(); // host -> the URLs on this entry for that host
       for (const u of entry.urls || []) {
         const h = hostOf(u);
-        if (h && !isIgnoredHost(h, ignoreHosts)) {
+        // A mis-split host ("www", "transformer-", "{https:") is not a real address (point 2).
+        if (h && isValidHost(h) && !isIgnoredHost(h, ignoreHosts)) {
           if (!hostsUrls.has(h)) hostsUrls.set(h, []);
           hostsUrls.get(h).push(u);
         }

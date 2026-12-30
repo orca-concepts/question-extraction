@@ -9,7 +9,7 @@ import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
 import { createArxivClient, arxivMetaByIds, ARXIV_HTML_BASE } from './arxiv.js';
 import { createOpenAlexClient, getOpenAlexApiKey, openAlexSearchTerm, openAlexTitleMatch, openAlexByDois } from './openalex.js';
-import { createS2Client, getS2ApiKey, s2References, s2Batch, s2PaperIdFor } from './semantic-scholar.js';
+import { createS2Client, getS2ApiKey, s2References, s2Batch, s2PaperIdFor, s2SearchMatch, isCircuitOpen } from './semantic-scholar.js';
 import { QxError, isRateLimit } from './errors.js';
 import { startProgress } from './discovery/progress.js';
 import { createOpenReviewClient, openReviewInterpretabilityWorkshops, venueIdFor } from './openreview.js';
@@ -153,7 +153,7 @@ async function fillMissingAbstracts(dir, { clients, paths, logger, config, setti
     attachCachedText(dir, w, paths);
     if (!w.abstract_cache && !w.page_cache) need.push(w);
   }
-  const stats = { new_works: merged.filter((w) => workStatus(w, known, windowFrom) === 'new').length, needed: need.length, arxiv_asked: 0, s2_asked: 0, openalex_doi_asked: 0, openalex_title_asked: 0, openalex_title_left: 0 };
+  const stats = { new_works: merged.filter((w) => workStatus(w, known, windowFrom) === 'new').length, needed: need.length, arxiv_asked: 0, s2_asked: 0, openalex_doi_asked: 0, s2_title_asked: 0, openalex_title_asked: 0, openalex_title_left: 0 };
   if (!need.length) {
     logger.log('discover: every new work already has text; no abstracts to fetch.');
     return stats;
@@ -219,14 +219,38 @@ async function fillMissingAbstracts(dir, { clients, paths, logger, config, setti
     }
   }
 
-  // D. OpenAlex title search, only for works with neither id nor DOI whose title passes
-  //    the topic filter, at most 300 in one run (point 4).
-  const TITLE_CAP = 300;
-  const titleNeed = stillMissing().filter(
-    (w) => !w.arxiv_id && !w.doi && w.title && topicDecision(w, { title: w.title, abstract: '' }, { topicWords, requiredTerms }).pass
-  );
-  const toAsk = titleNeed.slice(0, TITLE_CAP);
-  stats.openalex_title_left = titleNeed.length - toAsk.length; // over the per-run cap
+  // D. Semantic Scholar by title, only while it is answering, for works with neither id
+  //    nor DOI whose title passes the topic filter (point 3). COLM and TMLR give ~400
+  //    such title-only works, so Semantic Scholar's own match clears many before OpenAlex.
+  const titlePass = (w) => !w.arxiv_id && !w.doi && w.title && topicDecision(w, { title: w.title, abstract: '' }, { topicWords, requiredTerms }).pass;
+  const titleNeed = stillMissing().filter(titlePass);
+  if (titleNeed.length) {
+    const prog = startProgress(logger, 'Semantic Scholar abstracts by title', titleNeed.length, { perItemMs: 1000, now });
+    let done = 0;
+    let s2Stopped = false;
+    for (const w of titleNeed) {
+      if (!s2Stopped) {
+        try {
+          const m = await s2SearchMatch(clients.s2Client, w.title);
+          if (m && m.abstract && matchTitle(m.title) === matchTitle(w.title)) cacheAbstract(dir, w, m.abstract, paths);
+          stats.s2_title_asked += 1;
+        } catch (err) {
+          // A refusal / open circuit: stop asking Semantic Scholar by title for the rest.
+          if (isRateLimit(err) || isCircuitOpen(err) || /HTTP 429/.test(err.message || '')) s2Stopped = true;
+        }
+      }
+      done += 1;
+      prog.tick(done);
+    }
+  }
+
+  // E. OpenAlex by title for the works Semantic Scholar did not answer, at most 700 in
+  //    one run. OpenAlex's DOI work (C) is done before this, and it stops asking once the
+  //    allowance runs out (point 3).
+  const TITLE_CAP = 700;
+  const stillTitle = stillMissing().filter(titlePass);
+  const toAsk = stillTitle.slice(0, TITLE_CAP);
+  stats.openalex_title_left = stillTitle.length - toAsk.length; // over the per-run cap
   if (clients.openAlexClient && toAsk.length) {
     const prog = startProgress(logger, 'OpenAlex abstracts by title', toAsk.length, { perItemMs: 200, now });
     let done = 0;
@@ -250,7 +274,7 @@ async function fillMissingAbstracts(dir, { clients, paths, logger, config, setti
   }
 
   logger.log(
-    `discover: abstracts done. arXiv ${stats.arxiv_asked}, Semantic Scholar ${stats.s2_asked}, OpenAlex by DOI ${stats.openalex_doi_asked}, by title ${stats.openalex_title_asked}` +
+    `discover: abstracts done. arXiv ${stats.arxiv_asked}, Semantic Scholar batch ${stats.s2_asked} + by title ${stats.s2_title_asked}, OpenAlex by DOI ${stats.openalex_doi_asked}, by title ${stats.openalex_title_asked}` +
       (stats.openalex_title_left ? `; ${stats.openalex_title_left} title search(es) left for the next run` : '') + '.'
   );
   return stats;
@@ -507,6 +531,7 @@ export async function discoverSearch({
     const r = await runVenues(dir, { clients: useClients, requester, config, settings, paths, known: knownIndex, limits, logger });
     routeMeta.venueStatus = r.venueStatus;
     routeMeta.openAlexStatus = r.openAlexStatus;
+    routeMeta.s2BulkRefused = r.s2BulkRefused;
   } else if (round < 2) {
     const prev = readCandidates(dir, paths);
     routeMeta.venueStatus = prev.venues || [];
@@ -599,7 +624,9 @@ export async function discoverSearch({
   // (point 4). The next run asks only for those (each saved reference list records
   // whether it answered).
   const sm = (routeMeta.route1 && routeMeta.route1.s2_missing) || {};
-  const s2StillMissing = (sm.backward || 0) + (sm.forward || 0) + (sm.titles || 0) + heldOutMissing;
+  // A refused bulk venue search counts among what Semantic Scholar still owes (it is not
+  // cached, so a re-run asks it again).
+  const s2StillMissing = (sm.backward || 0) + (sm.forward || 0) + (sm.titles || 0) + heldOutMissing + (routeMeta.s2BulkRefused ? 1 : 0);
   // SAVE #2 (point 6): the final report, now with abstracts filled in and pages opened.
   const candidates = await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing, citedOpenLimit, oaState, fillStats, logger });
   logger.log(reportHead(candidates));
@@ -796,14 +823,33 @@ export function discoverSites({ dir, logger = console } = {}) {
   const hostMap = collectHostCitations(refsByPaper, ignore);
   const graphHosts = [...new Set(graphPapers.map((p) => (p.link ? hostOf(p.link) : null)).filter(Boolean).filter((h) => !/arxiv\.org$/.test(h)))];
   const { sites, single } = classifySites(hostMap, { ignoreHosts: ignore, graphHosts });
+  const normHost = (h) => String(h).toLowerCase().replace(/^www\./, '');
+  const readList = Array.isArray(settings.read_sites) && settings.read_sites.length ? new Set(settings.read_sites.map(normHost)) : null;
+  const isRead = (host) => (readList ? readList.has(normHost(host)) : true); // no read list: everything would be read (old behaviour)
   const listed = sites.filter((s) => !skip.has(s.host));
   const skipped = sites.filter((s) => skip.has(s.host));
   const citedOf = (host) => [...new Set((hostMap.get(host) || { entries: [] }).entries.flatMap((e) => e.urls || []).filter((u) => hostOf(u) === host))].slice(0, 3);
 
   const lines = ['# Hosts the site search would list', ''];
   lines.push(`From ${Object.keys(refsByPaper).length} saved reference list(s)${sharedSkipped ? ` (${sharedSkipped} shared bibliography/-ies not counted)` : ''}.`, '');
-  lines.push(`## Sites (${listed.length}) — cited by two or more graph papers, or already in the graph`);
-  for (const s of listed) lines.push(`- ${s.host}: cited by ${s.paper_count} paper(s)${citedOf(s.host).length ? `; e.g. ${citedOf(s.host).join(', ')}` : ''}`);
+
+  if (readList) {
+    // With an explicit read list (point 2), show every host on it — read even if cited
+    // once or not at all — then the cited-by-two-or-more hosts that are NOT on it.
+    const readHosts = [...readList].sort();
+    lines.push(`## Sites to read (${readHosts.length}) — from read_sites`);
+    for (const h of readHosts) {
+      const rec = hostMap.get(h);
+      const n = rec ? rec.papers.size : 0;
+      lines.push(`- ${h}: cited by ${n} paper(s); read${citedOf(h).length ? `; e.g. ${citedOf(h).join(', ')}` : ''}`);
+    }
+    const newHosts = listed.filter((s) => !isRead(s.host));
+    lines.push('', `## Cited by two or more, not on the read list (${newHosts.length}) — new since the list was made`);
+    for (const s of newHosts) lines.push(`- ${s.host}: cited by ${s.paper_count} paper(s); not read${citedOf(s.host).length ? `; e.g. ${citedOf(s.host).join(', ')}` : ''}`);
+  } else {
+    lines.push(`## Sites (${listed.length}) — cited by two or more graph papers, or already in the graph`);
+    for (const s of listed) lines.push(`- ${s.host}: cited by ${s.paper_count} paper(s); read${citedOf(s.host).length ? `; e.g. ${citedOf(s.host).join(', ')}` : ''}`);
+  }
   if (skipped.length) {
     lines.push('', `## Skipped by skip_hosts (${skipped.length}) — not listed; their cited pages stay candidates`);
     for (const s of skipped) lines.push(`- ${s.host}: cited by ${s.paper_count} paper(s)`);
@@ -812,11 +858,12 @@ export function discoverSites({ dir, logger = console } = {}) {
   for (const s of single) lines.push(`- ${s.host}${s.entry ? ` — cited by ${s.entry.paperId}: ${String(s.entry.text || '').slice(0, 120)}` : ''}`);
   const out = lines.join('\n') + '\n';
 
+  const newCount = readList ? listed.filter((s) => !isRead(s.host)).length : 0;
   mkdirSync(discoveryPaths(dir).dir, { recursive: true });
   writeFileAtomic(join(discoveryPaths(dir).dir, 'hosts.md'), out);
-  logger.log(lines.slice(0, 3 + listed.length + 1).join('\n'));
-  logger.log(`Wrote ${join(discoveryPaths(dir).dir, 'hosts.md')} (${listed.length} site(s), ${single.length} cited once).`);
-  return { sites: listed.length, skipped: skipped.length, single: single.length, shared_skipped: sharedSkipped };
+  logger.log(lines.slice(0, 3 + (readList ? readList.size : listed.length) + 1).join('\n'));
+  logger.log(`Wrote ${join(discoveryPaths(dir).dir, 'hosts.md')} (${readList ? readList.size + ' read site(s), ' + newCount + ' new 2+ host(s)' : listed.length + ' site(s)'}, ${single.length} cited once).`);
+  return { sites: readList ? readList.size : listed.length, skipped: skipped.length, single: single.length, shared_skipped: sharedSkipped, new_hosts: newCount };
 }
 
 // --- probe (H) --------------------------------------------------------------

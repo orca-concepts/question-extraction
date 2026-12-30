@@ -1,7 +1,7 @@
 import { lessWrongPostsByTag, lessWrongPostsBySearch, lessWrongPostTags, dedupePosts } from '../lesswrong.js';
 import { parseRobots, linksFromIndex, sitemapLocs, sitemapEntries, isSitemapIndex, feedEntries, firstPathSegment, isIndexPath, parseTransformerCircuitsIndex, yearFromUrl } from '../sites.js';
 import { collectHostCitations, classifySites, hostOf, normalizeUrl } from './hosts.js';
-import { topicDecision } from './merge.js';
+import { topicDecision, matchTitle } from './merge.js';
 import { openPages } from './open-pages.js';
 import { discoveryPaths, writeRouteCache } from './settings.js';
 
@@ -20,7 +20,7 @@ async function robotsFor(requester, origin) {
 // List one site's pages (no page opened here). Returns { works, listedBy, reason }.
 // `citedUrls` are the pages of this host the graph's papers cite — they seed the
 // LessWrong tag set and, for a very large site, the path-segment filter.
-async function listSite(host, { settings, clients, requester, citedUrls = [], logger }) {
+export async function listSite(host, { settings, clients, requester, citedUrls = [], logger }) {
   if (LW_FAMILY.test(host)) {
     const coreTags = settings.lesswrong_tags || ['sparse-autoencoders-saes', 'interpretability-ml-and-ai'];
     const searches = settings.lesswrong_searches || [];
@@ -211,18 +211,84 @@ function pageLimitFor(host, limits) {
 
 const LW_FAMILY = /lesswrong\.com$|alignmentforum\.org$/;
 
-// Extra on-topic words for narrowing a very large site (point 2), on top of the
-// settings' topic words.
-const TOPIC_ADDR_WORDS = ['interpret', 'mechanistic', 'autoencoder', 'sae', 'feature', 'neuron', 'circuit', 'latent', 'superposition', 'activation', 'steering', 'probing', 'dictionary', 'monosemantic', 'polysemantic', 'transcoder', 'crosscoder'];
+// The single topic words (stems) used to narrow a very large site (point 3). Only
+// these single words count; a multi-word topic phrase must match as a whole phrase,
+// never word by word (so "replacement model" no longer lets every "model" page
+// through). "sae"/"saes" are matched separately, as whole words only.
+const TOPIC_ADDR_WORDS = ['interpret', 'mechanistic', 'autoencoder', 'feature', 'neuron', 'circuit', 'latent', 'superposition', 'activation', 'steering', 'probing', 'dictionary', 'monosemantic', 'polysemantic', 'transcoder', 'crosscoder'];
 
-// Whether a page's address or title carries a topic word. Addresses are split at
-// "-", "_", "/" and "." into words (point 2).
-export function addrOrTitleHasTopic(work, topicWords) {
-  const words = new Set();
-  for (const t of [...topicWords, ...TOPIC_ADDR_WORDS]) for (const tok of String(t).toLowerCase().split(/[^a-z0-9]+/)) if (tok.length > 2) words.add(tok);
-  const hay = [...String(work.url || '').toLowerCase().split(/[^a-z0-9]+/), ...String(work.title || '').toLowerCase().split(/\s+/)];
-  for (const h of hay) for (const t of words) if (h.includes(t)) return true;
+// The company home sites whose many non-research pages are narrowed by the topic rule,
+// but only under a research/blog/news/index/papers path (point 3). ONLY these three
+// hosts themselves (with or without www) — never a subdomain such as
+// alignment.anthropic.com or alignment.openai.com, which are research blogs.
+const COMPANY_SITES = /^(anthropic\.com|openai\.com|deepmind\.google)$/;
+const COMPANY_PATHS = /^\/(research|blog|news|index|papers)(\/|$)/i;
+
+export function isCompanySite(host) {
+  return COMPANY_SITES.test(String(host || '').toLowerCase().replace(/^www\./, ''));
+}
+
+// Whether a company-site page is on a path worth narrowing (research/blog/news/index/
+// papers); other paths (careers, pricing, legal …) are never opened.
+export function companyPathAllowed(url) {
+  try {
+    return COMPANY_PATHS.test(new URL(url).pathname);
+  } catch {
+    return false;
+  }
+}
+
+// Address + title as one haystack, separators flattened to single spaces and padded
+// so whole-phrase and whole-word checks can use spaces as boundaries.
+function addrTitleHay(work) {
+  const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return ` ${norm(work.url)} ${norm(work.title)} `;
+}
+
+// Whether a page's address or title carries a topic word (point 3). A single word is
+// matched only when it is one of TOPIC_ADDR_WORDS (as a stem); "sae"/"saes" only as a
+// whole word; a multi-word topic phrase only when its words appear together (any of
+// "-", "_" or a space between them, since the address was flattened to spaces).
+export function addrOrTitleHasTopic(work, topicWords = []) {
+  const hay = addrTitleHay(work);
+  if (/\bsaes?\b/.test(hay)) return true;
+  for (const w of TOPIC_ADDR_WORDS) if (hay.includes(w)) return true;
+  for (const phrase of topicWords) {
+    const parts = String(phrase).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    if (parts.length < 2) continue; // single words come from the code list only
+    if (hay.includes(` ${parts.join(' ')} `)) return true;
+  }
   return false;
+}
+
+// Merge several per-host listings into one, dropping pages that share a path or a title
+// (point 2: goodfire.ai and goodfire.com are the same company).
+function combineListings(parts) {
+  const works = [];
+  const seenPath = new Set();
+  const seenTitle = new Set();
+  for (const part of parts) {
+    for (const w of part.works || []) {
+      let path = null;
+      try {
+        path = new URL(w.url).pathname.replace(/\/+$/, '').toLowerCase();
+      } catch {
+        /* no path */
+      }
+      const tkey = w.title ? matchTitle(w.title) : null;
+      if (path && seenPath.has(path)) continue;
+      if (tkey && seenTitle.has(tkey)) continue;
+      if (path) seenPath.add(path);
+      if (tkey) seenTitle.add(tkey);
+      works.push(w);
+    }
+  }
+  return {
+    works,
+    listedBy: [...new Set(parts.map((p) => p.listedBy).filter(Boolean))].join('+') || 'index',
+    reason: parts.map((p) => p.reason).filter(Boolean).join('; ') || null,
+    stats: parts.flatMap((p) => p.stats || [])
+  };
 }
 
 export async function runSites(dir, { settings, requiredTerms = [], refsByPaper, graphHosts, clients, requester, byHand, limits = {}, paths, known, logger }) {
@@ -233,20 +299,47 @@ export async function runSites(dir, { settings, requiredTerms = [], refsByPaper,
   const single = classified.single;
   const cacheDir = discoveryPaths(dir, paths).cache;
 
-  // LessWrong and the Alignment Forum share one set of posts and one API, so list them
-  // once, as a single site, with their cited pages and citing papers combined (V4).
-  const lwFamily = classified.sites.filter((s) => LW_FAMILY.test(s.host));
-  let sites = classified.sites;
-  if (lwFamily.length > 1) {
+  const normHost = (h) => String(h).toLowerCase().replace(/^www\./, '');
+  const papersCiting = (hosts) => {
     const papers = new Set();
-    for (const s of lwFamily) for (const p of (hostMap.get(s.host) || { papers: [] }).papers) papers.add(p);
-    const merged = { host: 'lesswrong.com', paper_count: papers.size, _hosts: lwFamily.map((s) => s.host) };
-    sites = [merged, ...classified.sites.filter((s) => !LW_FAMILY.test(s.host))];
+    for (const h of hosts) for (const p of (hostMap.get(h) || { papers: [] }).papers) papers.add(p);
+    return papers.size;
+  };
+  const readList = Array.isArray(settings.read_sites) && settings.read_sites.length ? [...new Set(settings.read_sites.map(normHost))] : null;
+
+  let sites;
+  if (readList) {
+    // An explicit read list (point 2): list exactly these hosts, each read even if only
+    // one paper cites it, or none. LessWrong/Alignment Forum are one site (one API), and
+    // goodfire.ai/.com are one company; their pages are merged by path or title.
+    const used = new Set();
+    sites = [];
+    const group = (re, canon) => {
+      const members = readList.filter((h) => re.test(h) && !used.has(h));
+      if (!members.length) return;
+      members.forEach((h) => used.add(h));
+      sites.push({ host: canon, paper_count: papersCiting(members), _hosts: members });
+    };
+    group(LW_FAMILY, 'lesswrong.com');
+    group(/goodfire\.(ai|com)$/, 'goodfire.ai');
+    for (const h of readList) {
+      if (used.has(h)) continue;
+      sites.push({ host: h, paper_count: papersCiting([h]), _hosts: [h] });
+    }
+  } else {
+    // No read list: fall back to the cited-by-two-or-more rule (V4). LessWrong and the
+    // Alignment Forum are still one site.
+    const lwFamily = classified.sites.filter((s) => LW_FAMILY.test(s.host));
+    sites = classified.sites;
+    if (lwFamily.length > 1) {
+      const merged = { host: 'lesswrong.com', paper_count: papersCiting(lwFamily.map((s) => s.host)), _hosts: lwFamily.map((s) => s.host) };
+      sites = [merged, ...classified.sites.filter((s) => !LW_FAMILY.test(s.host))];
+    }
+    // A host the developer put in skip_hosts is not listed (its cited pages are already
+    // candidates from route 1) (point 3).
+    const skip = new Set((settings.skip_hosts || []).map(normHost));
+    sites = sites.filter((s) => !skip.has(s.host));
   }
-  // A host the developer put in skip_hosts is not listed (its cited pages are already
-  // candidates from route 1) (point 3).
-  const skip = new Set((settings.skip_hosts || []).map((h) => String(h).toLowerCase().replace(/^www\./, '')));
-  sites = sites.filter((s) => !skip.has(s.host));
 
   // With a small-run limit, only the first few "other" sites are listed (LessWrong and
   // Transformer Circuits always run); the full search lists them all.
@@ -265,7 +358,16 @@ export async function runSites(dir, { settings, requiredTerms = [], refsByPaper,
     const hosts = site._hosts || [site.host];
     const citedUrls = hosts.flatMap((h) => (hostMap.get(h) || { entries: [] }).entries.flatMap((e) => (e.urls ? e.urls : []))).filter((u) => hosts.includes(hostOf(u)));
     try {
-      const listed = await listSite(site.host, { settings, clients, requester, citedUrls, logger });
+      let listed;
+      if (LW_FAMILY.test(site.host) || hosts.length === 1) {
+        listed = await listSite(site.host, { settings, clients, requester, citedUrls, logger });
+      } else {
+        // A multi-host company (goodfire.ai + goodfire.com): list each host, then merge
+        // pages with the same path or title (point 2).
+        const parts = [];
+        for (const h of hosts) parts.push(await listSite(h, { settings, clients, requester, citedUrls: citedUrls.filter((u) => hostOf(u) === h), logger }));
+        listed = combineListings(parts);
+      }
       rec.listed_by = listed.listedBy;
       rec.reason = listed.reason;
       if (listed.stats) rec.lists = listed.stats; // per-tag / per-search read counts (step 9)
@@ -284,10 +386,15 @@ export async function runSites(dir, { settings, requiredTerms = [], refsByPaper,
       // from an extra (cited) tag, only posts whose title passes the topic filter. Other
       // sites open everything they listed.
       let toOpen = kept.filter((w) => w._lw_open !== 'topic' || topicDecision(w, { title: w.title || '', abstract: '' }, { topicWords, requiredTerms }).pass);
-      // A very large non-special site (point 2): open only the cited pages and the ones
-      // with a topic word in their address or title.
-      if (!isSpecial(site.host) && kept.length > 300) {
-        const citedSet = new Set(citedUrls.map(normalizeUrl));
+      const citedSet = new Set(citedUrls.map(normalizeUrl));
+      if (isCompanySite(site.host)) {
+        // A company home site (point 2/3): the topic rule, however few pages, and only
+        // under a research/blog/news/index/papers path — but a page the graph's papers
+        // cite is never dropped by the path rule.
+        toOpen = toOpen.filter((w) => citedSet.has(normalizeUrl(w.url)) || (companyPathAllowed(w.url) && addrOrTitleHasTopic(w, topicWords)));
+      } else if (!isSpecial(site.host) && kept.length > 300) {
+        // A very large non-special site (point 3): open only the cited pages and the ones
+        // with a topic word in their address or title.
         toOpen = toOpen.filter((w) => citedSet.has(normalizeUrl(w.url)) || addrOrTitleHasTopic(w, topicWords));
       }
       const opened = await openPages(toOpen, { requester, cacheDir, known, limit: pageLimitFor(site.host, limits), logger });

@@ -122,14 +122,57 @@ export const DEFAULT_VENUES = [
   { id: 'ICLR', source: 'openreview', years: [2025, 2026], virtual_host: 'iclr.cc' },
   { id: 'ICML', source: 'openreview', years: [2025, 2026], virtual_host: 'icml.cc' },
   { id: 'ICML Position', source: 'openreview', years: [2025, 2026], openreview_track: 'Position_Paper_Track', virtual_host: 'icml.cc' },
-  { id: 'COLM', source: 'openreview', years: [2025, 2026] },
-  { id: 'TMLR', source: 'openreview', from_year: 2025 },
+  { id: 'COLM', source: 'openreview', years: [2026], virtual_host: 'colm.cc' },
+  // COLM's accepted-paper lists, since OpenReview refuses the group and 2025 has no
+  // virtual site (Section 1): colmweb.org for 2025, colm.cc for 2026.
+  {
+    id: 'COLM',
+    source: 'accepted_list',
+    lists: [
+      { year: 2025, url: 'https://colmweb.org/2025/AcceptedPapers.html' },
+      { year: 2026, url: 'https://colm.cc/Conferences/2026/AcceptedPapers' }
+    ]
+  },
+  // TMLR from jmlr.org (one long page with title, authors and month), not OpenReview.
+  { id: 'TMLR', source: 'tmlr', url: 'https://jmlr.org/tmlr/papers/', from_year: 2025 },
   { id: 'ACL', source: 'acl', from_year: 2025 },
   { id: 'EMNLP', source: 'acl', from_year: 2025 },
   { id: 'NAACL', source: 'acl', from_year: 2025 },
   { id: 'EACL', source: 'acl', from_year: 2025 },
   { id: 'TACL', source: 'acl', from_year: 2025 },
-  { id: 'BlackboxNLP', source: 'acl', from_year: 2025 }
+  { id: 'BlackboxNLP', source: 'acl', from_year: 2025 },
+  // The Mechanistic Interpretability Workshop's own pages (abstracts on the page, so no
+  // paper is opened one by one). NeurIPS 2025 was until now a by-hand entry.
+  {
+    id: 'NeurIPS 2025 MI Workshop',
+    source: 'mechinterp_workshop',
+    label: 'NeurIPS 2025 Mechanistic Interpretability Workshop',
+    pages: ['https://mechinterpworkshop.com/neurips2025/posters-1/', 'https://mechinterpworkshop.com/neurips2025/posters-2/']
+  },
+  {
+    id: 'ICML 2026 MI Workshop',
+    source: 'mechinterp_workshop',
+    label: 'ICML 2026 Mechanistic Interpretability Workshop',
+    pages: ['https://mechinterpworkshop.com/posters/']
+  },
+  // Computer-vision conferences (CVPR/ICCV/WACV): sparse autoencoders for vision models
+  // are often published here. openaccess.thecvf.com refuses the tool's User-Agent, so it
+  // is left alone; these come through Semantic Scholar's bulk search instead (not a full
+  // list). The venue names are Semantic Scholar's; the live probe was refused with 429,
+  // so they are taken from its documented `venue` field.
+  { id: 'CVF', source: 's2_bulk', venues: ['CVPR', 'ICCV', 'WACV'], from_year: 2025 }
+];
+
+// The explicit list of sites to read (Section 2): reviewed from `qx discover sites`.
+// When set, only these hosts are listed as sites; all others stay "cited but not read".
+export const DEFAULT_READ_SITES = [
+  'transformer-circuits.pub', 'lesswrong.com', 'alignmentforum.org',
+  'anthropic.com', 'alignment.anthropic.com', 'openai.com', 'alignment.openai.com', 'deepmind.google',
+  'transluce.org', 'goodfire.ai', 'goodfire.com', 'blog.eleuther.ai', 'neelnanda.io', 'livgorton.com',
+  'tilderesearch.com', 'apolloresearch.ai', 'peterlai.github.io',
+  'belief-updates.pub', 'interp.open-moss.com', 'baulab.info', 'bilalchughtai.co.uk', 'kolaayonrinde.com',
+  'mattkrzus.com', 'nsaphra.net', 'fbarez.github.io', 'jakeward.page', 'leonardbereska.github.io',
+  'edwardf8.github.io', 'timaeus.co', 'confirmlabs.org'
 ];
 
 // For a conference's full accepted-paper list, keep only titles containing one of
@@ -273,6 +316,7 @@ export function defaultSettings(config) {
     held_out_lists: [...DEFAULT_HELD_OUT_LISTS],
     topic_words: defaultTopicWords(config),
     ignore_hosts: [...DEFAULT_IGNORE_HOSTS],
+    read_sites: [...DEFAULT_READ_SITES],
     // Hosts the developer does not want listed as a site (V, point 3). Unlike
     // ignore_hosts, a skipped host's cited pages still stay candidates (from route 1).
     skip_hosts: [],

@@ -23,6 +23,7 @@ import { sourceRun } from './source.js';
 import { runAll } from './run-all.js';
 import { updateRun } from './update.js';
 import { discoverSearch, discoverScreen, discoverReport, discoverProbe, discoverSites } from './discover.js';
+import { discoverCheck } from './discover-check.js';
 import { structureCheck } from './structure-check.js';
 import { consolidateRun } from './consolidate.js';
 import { paperSummary } from './paper-summary.js';
@@ -70,6 +71,7 @@ Run mode (corpus in runs/<name>/):
   qx discover search <run> [--only citations|venues|sites|words] [--round <n>] [--refresh] [--sample] [--yes]   find what the search misses (--sample: a small live run)
   qx discover screen <run> [--max-cost <usd>] [--yes] [--dry-run]   screen the new, in-scope works the search missed
   qx discover sites <run>        from saved reference lists, print/write discovery/hosts.md (hosts that would be listed; no requests)
+  qx discover check <run>        light live check of the Section 1 venues and read_sites: list each, with how many would be opened (no pages opened; no Semantic Scholar/OpenAlex)
   qx discover report <run>       rewrite discovery/report.md from the files
   qx structure-check <run> [--max-papers <n>] [--max-cost <usd>] [--dry-run] [--yes] [--restart]   test whether leaving out influential older papers cost the graph structure
   qx consolidate <run> [--max-cost <usd>] [--dry-run] [--yes]   tidy the goals late papers touched (move and group only), then write a new export
@@ -329,8 +331,10 @@ async function main(argv) {
       discoverReport({ dir });
     } else if (sub === 'sites') {
       discoverSites({ dir });
+    } else if (sub === 'check') {
+      await discoverCheck({ dir });
     } else {
-      throw new QxError(`Unknown discover subcommand: "${sub}" (expected probe, search, sites, screen or report).`);
+      throw new QxError(`Unknown discover subcommand: "${sub}" (expected probe, search, sites, check, screen or report).`);
     }
     return 0;
   }

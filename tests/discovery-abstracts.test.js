@@ -15,10 +15,11 @@ import {
   createArxivClient,
   ARXIV_HTML_BASE
 } from '../src/arxiv.js';
-import { createOpenAlexClient } from '../src/openalex.js';
-import { createS2Client } from '../src/semantic-scholar.js';
+import { createOpenAlexClient, openAlexByDois } from '../src/openalex.js';
+import { createS2Client, s2Batch, s2BulkSearch } from '../src/semantic-scholar.js';
 import { createRateLimitedClient } from '../src/discovery/http.js';
-import { QxError, isRateLimit } from '../src/errors.js';
+import { createRequester, adaptClients } from '../src/discovery/requests.js';
+import { QxError, RateLimitError, isRateLimit } from '../src/errors.js';
 
 const NOW = () => new Date('2026-12-30T00:00:00Z');
 const quietLogger = { log: () => {}, error: () => {} };
@@ -53,6 +54,113 @@ test('point 1: plausibleArxivId drops the version and nulls an impossible id', (
   assert.equal(plausibleArxivId('arXiv:2501.16496v2', NOW()), '2501.16496');
   assert.equal(plausibleArxivId('9868.2011', NOW()), null);
   assert.equal(plausibleArxivId(null), null);
+});
+
+// ---- Section 0: s2Batch and openAlexByDois keep what works --------------------
+
+function s2PapersFor(ids) {
+  return ids.map((id) => ({ paperId: id, externalIds: {}, title: `T ${id}`, abstract: `abs ${id}` }));
+}
+
+test('0: s2Batch keeps the batches that worked when a later one fails for an ordinary reason', async () => {
+  const client = {
+    request: async (_path, init) => {
+      const ids = JSON.parse(init.body).ids;
+      if (ids.includes('ARXIV:2502.00001')) throw new QxError('Semantic Scholar request failed with HTTP 429 after 5 retries.');
+      return s2PapersFor(ids);
+    }
+  };
+  const got = await s2Batch(client, ['ARXIV:2501.00001', 'ARXIV:2502.00001', 'ARXIV:2503.00001'], { chunkSize: 1 });
+  assert.deepEqual(got.map((p) => p.title).sort(), ['T ARXIV:2501.00001', 'T ARXIV:2503.00001']);
+});
+
+test('0: s2Batch splits a batch that gets HTTP 400 and drops the one bad id', async () => {
+  const client = {
+    request: async (_path, init) => {
+      const ids = JSON.parse(init.body).ids;
+      if (ids.includes('BAD')) throw new QxError('Semantic Scholar request failed with HTTP 400.');
+      return s2PapersFor(ids);
+    }
+  };
+  const got = await s2Batch(client, ['A', 'B', 'BAD'], { chunkSize: 3 });
+  assert.deepEqual(got.map((p) => p.title).sort(), ['T A', 'T B']);
+});
+
+test('0: s2Batch stops on a long rate-limit refusal, keeping earlier batches', async () => {
+  let n = 0;
+  const client = {
+    request: async (_path, init) => {
+      const ids = JSON.parse(init.body).ids;
+      n += 1;
+      if (n === 1) return s2PapersFor(ids);
+      const e = new Error('rate'); e.rateLimited = true; throw e;
+    }
+  };
+  const got = await s2Batch(client, ['A', 'B'], { chunkSize: 1 });
+  assert.equal(got.length, 1);
+});
+
+test('0: s2BulkSearch pages through the token and maps papers with abstracts', async () => {
+  const calls = [];
+  const client = {
+    request: async (path) => {
+      calls.push(path);
+      if (/token=NEXT/.test(path)) return { token: null, data: [{ paperId: 'b', title: 'Vision SAE', abstract: 'abs2', venue: 'ICCV', publicationDate: '2025-06-01', externalIds: {} }] };
+      return { token: 'NEXT', data: [{ paperId: 'a', title: 'Vision interp', abstract: 'abs1', venue: 'CVPR', publicationDate: '2025-03-01', externalIds: {} }] };
+    }
+  };
+  const out = await s2BulkSearch(client, { query: 'sparse autoencoder | interpretability', venues: ['CVPR', 'ICCV', 'WACV'], yearFrom: 2025 });
+  assert.deepEqual(out.map((p) => p.title).sort(), ['Vision SAE', 'Vision interp']);
+  assert.ok(out.every((p) => p.abstract));
+  assert.ok(calls[0].includes('venue=CVPR%2CICCV%2CWACV') && calls[0].includes('year=2025-'), calls[0]);
+  assert.equal(calls.length, 2); // paged once via the token, then stopped
+});
+
+function oaWork(doi) {
+  return { id: `W-${doi}`, doi, title: `t ${doi}`, abstract_inverted_index: { a: [0] }, primary_location: {}, locations: [], authorships: [] };
+}
+
+test('0: openAlexByDois leaves out a DOI with a comma or pipe and still fetches the rest', async () => {
+  const seen = [];
+  const client = {
+    searchPage: async (filter) => {
+      seen.push(filter);
+      const ids = filter.replace('doi:', '').split('|');
+      return { results: ids.map(oaWork) };
+    }
+  };
+  const out = await openAlexByDois(client, ['10.1/a', '10.2/b,c', '10.3/d|e']);
+  const asked = seen.join(' ');
+  assert.ok(asked.includes('10.1/a'), 'the clean DOI is asked for');
+  assert.ok(!asked.includes('10.2/b'), 'a DOI with a comma is left out');
+  assert.ok(!asked.includes('10.3/d'), 'a DOI with a pipe is left out');
+  assert.deepEqual(out.map((w) => w.doi), ['10.1/a']);
+});
+
+test('0: openAlexByDois splits a batch that gets HTTP 400 and drops the one bad DOI', async () => {
+  const client = {
+    searchPage: async (filter) => {
+      const ids = filter.replace('doi:', '').split('|');
+      if (ids.includes('10.9/bad')) throw new QxError('OpenAlex request failed with HTTP 400.');
+      return { results: ids.map(oaWork) };
+    }
+  };
+  const out = await openAlexByDois(client, ['10.1/a', '10.9/bad', '10.2/c']);
+  assert.deepEqual(out.map((w) => w.doi).sort(), ['10.1/a', '10.2/c']);
+});
+
+test('0: a long rate-limit refusal keeps its rateLimited mark through adaptClients', async () => {
+  const raw = {
+    s2Client: {
+      request: async () => {
+        throw new RateLimitError('Semantic Scholar', 49317, { resetAtMs: 1 });
+      }
+    }
+  };
+  const cacheDir = mkdtempSync(join(tmpdir(), 'qx-req-'));
+  const requester = createRequester({ cacheDir, clients: raw, logger: quietLogger, now: () => new Date(0) });
+  const adapted = adaptClients(requester, raw);
+  await assert.rejects(() => adapted.s2Client.request('/paper/x/references'), (e) => e.rateLimited === true && /allowance/.test(e.message));
 });
 
 // ---- Point 2: an HTTP 400 batch is split in half, the bad id dropped ----------

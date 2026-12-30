@@ -293,20 +293,39 @@ export const OPENALEX_MAX_OR = 50;
 
 // Look up many works by DOI at once (Phase V, point 4): `filter=doi:a|b|c`, up to
 // OPENALEX_MAX_OR per request, returning general work records (abstracts included).
-// Chunks are read one page each (at most OPENALEX_MAX_OR results per DOI list).
+// A DOI containing a comma or a pipe is left out, since it would break the OR filter
+// and lose the other 49 of its batch; a batch that still gets HTTP 400 is split in half
+// down to one DOI, and the one bad DOI dropped (0). Other failures (a rate-limit
+// refusal, say) propagate so the caller can stop.
 export async function openAlexByDois(client, dois) {
   const clean = [
     ...new Set(
       (dois || [])
         .map((d) => String(d || '').toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim())
         .filter(Boolean)
+        .filter((d) => !/[,|]/.test(d))
     )
   ];
   const out = [];
-  for (let i = 0; i < clean.length; i += OPENALEX_MAX_OR) {
-    const chunk = clean.slice(i, i + OPENALEX_MAX_OR);
-    const page = await client.searchPage(`doi:${chunk.join('|')}`, { page: 1, perPage: chunk.length });
+  const tryChunk = async (chunk) => {
+    if (!chunk.length) return;
+    let page;
+    try {
+      page = await client.searchPage(`doi:${chunk.join('|')}`, { page: 1, perPage: chunk.length });
+    } catch (err) {
+      if (/HTTP 400/.test(err.message || '') && chunk.length > 1) {
+        const mid = Math.floor(chunk.length / 2);
+        await tryChunk(chunk.slice(0, mid));
+        await tryChunk(chunk.slice(mid));
+        return;
+      }
+      if (/HTTP 400/.test(err.message || '')) return; // a single bad DOI → drop it
+      throw err;
+    }
     for (const w of (page && page.results) || []) out.push(workToWorkRecord(w));
+  };
+  for (let i = 0; i < clean.length; i += OPENALEX_MAX_OR) {
+    await tryChunk(clean.slice(i, i + OPENALEX_MAX_OR));
   }
   return out;
 }

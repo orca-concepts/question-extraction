@@ -80,6 +80,15 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
   );
   lines.push('');
 
+  // Venue failures at the top (Section 1): a venue whose list came back empty or far
+  // shorter than expected is a failure, not a quiet "not public yet" line lower down.
+  const venueFailures = (c.venues || []).filter((v) => v.failure || (!v.read && !v.incomplete));
+  if (venueFailures.length) {
+    lines.push(`## ⚠ Venue failures (${venueFailures.length}) — read nothing, or far less than expected`);
+    for (const v of venueFailures) lines.push(`- **${v.venue}**: ${v.reason || 'empty'}${v.listed != null ? ` (listed ${v.listed}, kept ${v.count != null ? v.count : 0})` : ''}`);
+    lines.push('');
+  }
+
   // The coverage table (step 3): per route, topic-passing works, with text, without
   // text because of a limit, and without text for another reason (this last near zero).
   if (c.coverage && Object.keys(c.coverage).length) {
@@ -167,7 +176,7 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
     const f = c.abstract_fill;
     lines.push('### Abstracts filled in');
     lines.push(
-      `- Of ${f.new_works} new work(s), ${f.needed} needed an abstract; asked arXiv ${f.arxiv_asked}, Semantic Scholar ${f.s2_asked}, ` +
+      `- Of ${f.new_works} new work(s), ${f.needed} needed an abstract; asked arXiv ${f.arxiv_asked}, Semantic Scholar batch ${f.s2_asked} + by title ${f.s2_title_asked || 0}, ` +
         `OpenAlex by DOI ${f.openalex_doi_asked}, OpenAlex by title ${f.openalex_title_asked}` +
         `${f.openalex_title_left ? `; ${f.openalex_title_left} title search(es) left for the next run` : ''}.`
     );

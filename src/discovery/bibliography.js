@@ -124,7 +124,20 @@ function bareUrls(text) {
   const out = [];
   const re = /https?:\/\/[^\s)<>"']+/gi;
   let m;
-  while ((m = re.exec(text)) !== null) out.push(m[0].replace(/[.,;:)\]]+$/, ''));
+  while ((m = re.exec(text)) !== null) {
+    let url = m[0];
+    // Repair an address split across a space or line break after a hyphen, e.g.
+    // "https://transformer-\ncircuits.pub/..." — rejoin the following domain-like token
+    // (point 2). Otherwise "transformer-" alone is a broken host and is dropped later.
+    if (/-$/.test(url)) {
+      const after = text.slice(re.lastIndex).match(/^\s+([a-z0-9][a-z0-9./_-]+)/i);
+      if (after) {
+        url += after[1];
+        re.lastIndex += after[0].length;
+      }
+    }
+    out.push(url.replace(/[.,;:)\]]+$/, ''));
+  }
   return out;
 }
 

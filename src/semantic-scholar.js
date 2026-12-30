@@ -307,10 +307,15 @@ export async function s2BatchEdges(client, ids, { chunkSize = 50, want = 'both' 
 // Look up many papers at once (B2): POST /paper/batch with up to 500 ids
 // ("ARXIV:<id>", "DOI:<doi>", or S2 ids), returning the mapped papers (abstracts
 // included). Rows with no match come back null and are skipped.
-export async function s2Batch(client, ids, { fields = 'title,year,venue,externalIds,publicationDate,abstract' } = {}) {
+export async function s2Batch(client, ids, { fields = 'title,year,venue,externalIds,publicationDate,abstract', chunkSize = 500 } = {}) {
   const out = [];
-  for (let i = 0; i < ids.length; i += 500) {
-    const chunk = ids.slice(i, i + 500);
+  let stop = false;
+  // Try one chunk; on a "too large" refusal (HTTP 400/413/414) split it in half, down to
+  // a single id, and leave out the bad one. A long rate-limit wait or the circuit opening
+  // stops the whole batch (keeping what worked); any other ordinary failure (a 429 after
+  // its last retry, say) skips just this chunk and goes on to the next (0).
+  const tryChunk = async (chunk) => {
+    if (stop || !chunk.length) return;
     let data;
     try {
       data = await client.request(`/paper/batch?fields=${encodeURIComponent(fields)}`, {
@@ -319,15 +324,25 @@ export async function s2Batch(client, ids, { fields = 'title,year,venue,external
         body: JSON.stringify({ ids: chunk })
       });
     } catch (err) {
-      // Keep the batches that worked (point 4). A long rate-limit wait or the circuit
-      // opening stops here; the others are already in `out`.
-      if (err && (err.rateLimited || isCircuitOpen(err))) break;
-      throw err;
+      if (err && (err.rateLimited || isCircuitOpen(err))) {
+        stop = true;
+        return;
+      }
+      const tooLarge = /HTTP (400|413|414)/.test(err.message || '');
+      if (tooLarge && chunk.length > 1) {
+        const mid = Math.floor(chunk.length / 2);
+        await tryChunk(chunk.slice(0, mid));
+        await tryChunk(chunk.slice(mid));
+      }
+      return; // a single id that 400s is dropped; any other failure skips this chunk
     }
     for (const p of data || []) {
       const mapped = mapPaper(p);
       if (mapped) out.push(mapped);
     }
+  };
+  for (let i = 0; i < ids.length && !stop; i += chunkSize) {
+    await tryChunk(ids.slice(i, i + chunkSize));
   }
   return out;
 }
@@ -347,6 +362,31 @@ export async function s2SearchMatch(client, title, { fields = 'title,year,venue,
   }
   const row = data && data.data && data.data[0];
   return row ? mapPaper(row) : null;
+}
+
+// Bulk search by venue and year (the computer-vision conferences, which CVF's own site
+// refuses the tool's User-Agent for): GET /paper/search/bulk with a boolean `query` (the
+// topic phrases joined with "|"), a comma-separated `venue` list, and `year=<from>-`,
+// paging through `token` to the end. Returns mapped papers (abstracts included). A
+// refusal (429 / circuit open) propagates so the caller records it as "ask again".
+export async function s2BulkSearch(client, { query, venues = [], yearFrom, fields = 'title,abstract,externalIds,publicationDate,venue', max = 10000 } = {}) {
+  const out = [];
+  let token = null;
+  for (;;) {
+    const params = new URLSearchParams({ query, fields });
+    if (venues.length) params.set('venue', venues.join(','));
+    if (yearFrom) params.set('year', `${yearFrom}-`);
+    if (token) params.set('token', token);
+    const data = await client.request(`/paper/search/bulk?${params.toString()}`);
+    const rows = (data && data.data) || [];
+    for (const p of rows) {
+      const m = mapPaper(p);
+      if (m) out.push(m);
+    }
+    token = data && data.token;
+    if (!token || !rows.length || out.length >= max) break;
+  }
+  return out;
 }
 
 // A Semantic Scholar paper id for one of our paper records: prefer the arXiv id,
