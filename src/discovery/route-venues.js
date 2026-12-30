@@ -1,14 +1,14 @@
 import { openReviewVenueNotes, venueIdFor } from '../openreview.js';
-import { aclEventPapers } from '../acl-anthology.js';
+import { aclEventPapers, aclVenueYears } from '../acl-anthology.js';
 import { parseWorkshopIndex, parseWorkshopPapers, isMechInterpName } from '../conferences.js';
 import { openAlexSearchTerm } from '../openalex.js';
 import { linksFromIndex } from '../sites.js';
 import { parseAcceptedList, parseTmlrList, parseMechInterpWorkshop } from '../venues.js';
 import { s2BulkSearch, isCircuitOpen } from '../semantic-scholar.js';
-import { worthFetching, matchesVenueKeyword, yearsFrom } from './works.js';
+import { worthFetching, matchesVenueKeyword, yearsFrom, unionRouteWorks } from './works.js';
 import { topicDecision } from './merge.js';
 import { openPages } from './open-pages.js';
-import { discoveryPaths, writeRouteCache } from './settings.js';
+import { discoveryPaths, writeRouteCache, readRouteCache } from './settings.js';
 
 // Read a venue whose list is its own HTML page, for the venues OpenReview refuses and
 // that had no second source (Section 1). Returns [{ status, works }] — one status per
@@ -237,7 +237,7 @@ async function route2OpenAlexNoRestriction({ config, clients }) {
 // Run route 2. Writes the `venues` route cache; returns { venueStatus, openAlexStatus,
 // byHand, coverage }. `limits.conferences` (a list of {id, year} or null=all),
 // `limits.conferencePages`, `limits.workshopPages` gate a small run.
-export async function runVenues(dir, { clients, requester, config, settings, paths, known, limits = {}, logger }) {
+export async function runVenues(dir, { clients, requester, config, settings, paths, known, limits = {}, refresh = false, now = () => new Date(), logger }) {
   const works = [];
   const venueStatus = [];
   const byHand = [];
@@ -252,6 +252,7 @@ export async function runVenues(dir, { clients, requester, config, settings, pat
   const wsPageCap = limits.workshopPages != null ? limits.workshopPages : Infinity;
 
   const tmlrDone = new Set();
+  const aclYearsByVenue = {}; // v.id -> Set of years the Anthology lists (point 4), or null
   let s2BulkRefused = false;
   for (const v of settings.venues || []) {
     // Venues read from their own HTML page (Section 1): handled whole, outside the
@@ -293,6 +294,21 @@ export async function runVenues(dir, { clients, requester, config, settings, pat
           reason = r.reason;
           byHand.push(...(r.byHand || []));
         } else if (v.source === 'acl') {
+          // Check the Anthology's own event list first: a year it did not hold (not linked
+          // on the venue page) is taken out, not reported as a failure (point 4 — e.g.
+          // NAACL 2026, EACL 2025, which never took place).
+          if (!(v.id in aclYearsByVenue)) {
+            try {
+              aclYearsByVenue[v.id] = await aclVenueYears(clients.aclClient, v.id);
+            } catch {
+              aclYearsByVenue[v.id] = null;
+            }
+          }
+          const heldYears = aclYearsByVenue[v.id];
+          if (heldYears && !heldYears.has(year)) {
+            venueStatus.push({ venue: label, read: false, listed: 0, count: 0, reason: 'not on the ACL Anthology’s event list (did not take place); taken out', failure: false, absent: true });
+            continue;
+          }
           const all = await aclEventPapers(clients.aclClient, { venue: v.id, year });
           listed = all.length;
           // BlackboxNLP is an interpretability venue — keep every paper. The other ACL
@@ -327,6 +343,9 @@ export async function runVenues(dir, { clients, requester, config, settings, pat
   const oa = await route2OpenAlexNoRestriction({ config, clients });
   works.push(...oa.works);
 
-  writeRouteCache(dir, 'venues', { works }, paths);
+  // A venue (or the no-restriction OpenAlex search) that could not be read this run keeps
+  // what the last run found (point 2); an empty run never overwrites a full one.
+  const prev = readRouteCache(dir, 'venues', paths);
+  writeRouteCache(dir, 'venues', { works: unionRouteWorks(prev && prev.works, works, { refresh }), generated: now().toISOString() }, paths);
   return { venueStatus, openAlexStatus: oa.status, byHand, s2BulkRefused };
 }

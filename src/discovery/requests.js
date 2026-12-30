@@ -73,6 +73,9 @@ export function createRequester({ cacheDir, refresh = false, noStore = false, cl
   const httpDir = join(cacheDir, 'http');
   const stats = {}; // host -> { sent, cached }
   const failures = []; // { url, host, error }
+  // Hosts dropped for the rest of the run after two page opens failed in a row (point 3);
+  // shared across every openPages call so a dead host is tried at most twice all run.
+  const deadHosts = new Set();
 
   const bump = (host, field) => {
     if (!stats[host]) stats[host] = { sent: 0, cached: 0 };
@@ -155,6 +158,7 @@ export function createRequester({ cacheDir, refresh = false, noStore = false, cl
     getJson: (url, options) => run(url, 'json', options),
     stats,
     failures,
+    deadHosts,
     // A one-line-per-host summary for the report, newest first by requests sent.
     summary() {
       return Object.entries(stats)

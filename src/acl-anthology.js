@@ -91,3 +91,30 @@ export async function aclEventPapers(client, { venue, year }) {
   if (res && res.notOk) return [];
   return parseAclEventHtml(res, { venueLabel: `${venue} ${year}`, year });
 }
+
+// The slug the Anthology uses for a venue's own page (e.g. "naacl", "blackboxnlp").
+export function aclVenueSlug(venue) {
+  return String(venue).toLowerCase().trim();
+}
+
+// The years a venue actually held, from its Anthology venue page (point 4). The page
+// links to each event it ran, "/events/<slug>-<year>/", so a year NOT linked (e.g.
+// NAACL 2026, EACL 2025) did not take place and must not be reported as a failure.
+export function parseAclVenueYears(html, slug) {
+  const years = new Set();
+  const re = new RegExp(`/events/${slug.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}-(\\d{4})\\b`, 'gi');
+  let m;
+  while ((m = re.exec(String(html || '')))) years.add(Number(m[1]));
+  return years;
+}
+
+// Fetch a venue's page and read the set of years it held. Returns null when the page
+// itself cannot be read (then the caller cannot tell "did not take place" from "the page
+// changed", so it keeps treating an empty year as a possible failure).
+export async function aclVenueYears(client, venue) {
+  const slug = aclVenueSlug(venue);
+  const res = await client.requestText(`${client.base}/venues/${slug}/`, { allowStatuses: [404] });
+  if (!res || res.notOk) return null;
+  const years = parseAclVenueYears(res, slug);
+  return years.size ? years : null;
+}

@@ -240,11 +240,15 @@ test('point 5: Retry-After 49317 does not sleep — Semantic Scholar (even with 
   assert.deepEqual(sleeps, []);
 });
 
-test('point 5: Retry-After 49317 does not sleep — the shared client', async () => {
+test('point 3: the shared page client does at most two short retries (5 s, 20 s), ignoring a huge Retry-After', async () => {
+  // Pages and site lists must not sit out a 30–480 s backoff or a huge Retry-After
+  // (that cost 15 minutes a dead address last run). Two short retries, then give up.
   const sleeps = [];
   const client = createRateLimitedClient({ fetchImpl: always429(49317), now: () => 0, sleep: async (ms) => sleeps.push(ms), label: 'LessWrong', logger: quietLogger });
-  await assert.rejects(() => client.requestText('https://www.lesswrong.com/x'), (e) => isRateLimit(e));
-  assert.deepEqual(sleeps, []);
+  await assert.rejects(() => client.requestText('https://www.lesswrong.com/x'), (e) => /after 2 retries/.test(e.message));
+  // Ignoring the 1 s rate-limit spacing, the two backoffs are the fixed 5 s and 20 s.
+  assert.deepEqual(sleeps.filter((s) => s >= 5000), [5000, 20000], 'two short retries only, not the server’s Retry-After');
+  assert.ok(Math.max(...sleeps) <= 20000, 'never sat out the huge Retry-After');
 });
 
 // ---- Points 3/5/6: a run that merges first, only fetches new works, and whose --

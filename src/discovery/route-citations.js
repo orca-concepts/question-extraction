@@ -7,7 +7,7 @@ import { articleReferenceLinks } from '../sites.js';
 import { pdfToText } from '../pdf.js';
 import { matchTitle, topicDecision } from './merge.js';
 import { cacheFileExists, readCacheFile, writeCacheFile, writeRouteCache, readRouteCache } from './settings.js';
-import { graphPaperArxivId, backwardCandidates, citingToWork, preWindowCitedWorks } from './works.js';
+import { graphPaperArxivId, backwardCandidates, citingToWork, preWindowCitedWorks, unionRouteWorks } from './works.js';
 
 // Phase V (docs/MISSING_SOURCES.md) route 1: citations, backwards and forwards. arXiv
 // pages go through the raw arXiv client (never the requester); everything else — the
@@ -138,7 +138,7 @@ export async function fetchReferenceList(dir, paper, { clients, requester, refre
 // orchestrator, after every route. `cites_count` is the number of DISTINCT seeds a
 // work cites (a set), so the same citation seen twice — by both services, or on a
 // retry — is not double-counted (1.6). Fills `forwardMeta` with the per-source counts.
-export async function route1Forwards(dir, seeds, { clients, windowFrom, windowTo, logger, forwardMeta = {} }) {
+export async function route1Forwards(dir, seeds, { clients, windowFrom, windowTo, logger, forwardMeta = {}, skipOpenAlex = false }) {
   const byKey = new Map();
   // `seedKey` is the seed's canonical id, the same whichever service answered, so a
   // citation known to both services counts the seed once.
@@ -207,8 +207,12 @@ export async function route1Forwards(dir, seeds, { clients, windowFrom, windowTo
   }
 
   // 4. OpenAlex as a second source for EVERY seed when a key is set — the two services
-  //    know different citers, so take the union.
-  if (clients.openAlexClient) {
+  //    know different citers, so take the union. The end-of-search Semantic Scholar retry
+  //    passes skipOpenAlex (point 2: the retry does not touch OpenAlex). A saved OpenAlex
+  //    answer is still served from the cache even when the allowance is used up (point 1).
+  if (clients.openAlexClient && !skipOpenAlex) {
+    let oaFail = 0;
+    let lastErr = null;
     for (const { seed, key } of withId) {
       if (!seed.arxiv_id) continue;
       try {
@@ -218,9 +222,12 @@ export async function route1Forwards(dir, seeds, { clients, windowFrom, windowTo
           openAlexAnswered.add(seed.arxiv_id);
         }
       } catch (err) {
-        logger.log(`discover: OpenAlex forward citations unavailable for ${seed.arxiv_id} (${err.message}).`);
+        // One line for the skipped service, not one per seed (point 3; 590 lines last run).
+        oaFail += 1;
+        lastErr = err;
       }
     }
+    if (oaFail) logger.log(`discover: OpenAlex gave no forward citations for ${oaFail} seed(s) (${(lastErr && lastErr.message) || 'unavailable'}); saved answers were still used.`);
   }
 
   // Finalize cites_count from the DISTINCT-seed set (1.6).
@@ -314,9 +321,10 @@ export async function fetchHeldOutList(dir, arxivId, { clients, refresh, paths, 
 
 // The whole of route 1 for one round. Writes the `backward` and `forward` route
 // caches and returns { refsByPaper, route1 }.
-export async function runCitations(dir, { clients, requester, config, settings, paths, refresh, round, round2Seeds, route1Papers, forwardSeedCap = Infinity, windowFrom, logger }) {
+export async function runCitations(dir, { clients, requester, config, settings, paths, refresh, round, round2Seeds, route1Papers, forwardSeedCap = Infinity, windowFrom, skipOpenAlex = false, now = () => new Date(), logger }) {
   const windowFromYear = Number(String(windowFrom).slice(0, 4));
   const refsByPaper = {};
+  const dateIso = now().toISOString();
 
   if (round >= 2 && round2Seeds) {
     const prevBackward = readRouteCache(dir, 'backward', paths) || { works: [] };
@@ -327,9 +335,10 @@ export async function runCitations(dir, { clients, requester, config, settings, 
       const refs = await fetchReferenceList(dir, { id: paperId, link: null, doi: seed.doi }, { clients, requester, refresh, paths, logger });
       newBackward.push(...backwardCandidates(paperId, refs.entries, refs.s2refs).works);
     }
-    const newForward = await route1Forwards(dir, round2Seeds.map((s) => ({ arxiv_id: s.arxiv_id, doi: s.doi })), { clients, windowFrom, windowTo: config.window.to, logger });
-    writeRouteCache(dir, 'backward', { works: [...prevBackward.works, ...newBackward] }, paths);
-    writeRouteCache(dir, 'forward', { works: [...prevForward.works, ...newForward] }, paths);
+    const newForward = await route1Forwards(dir, round2Seeds.map((s) => ({ arxiv_id: s.arxiv_id, doi: s.doi })), { clients, windowFrom, windowTo: config.window.to, logger, skipOpenAlex });
+    // Round 2 ADDS to what rounds before found; never replace (point 2).
+    writeRouteCache(dir, 'backward', { works: unionRouteWorks(prevBackward.works, newBackward, {}), generated: dateIso }, paths);
+    writeRouteCache(dir, 'forward', { works: unionRouteWorks(prevForward.works, newForward, {}), generated: dateIso }, paths);
     return { refsByPaper, route1: null };
   }
 
@@ -394,9 +403,14 @@ export async function runCitations(dir, { clients, requester, config, settings, 
     ...preCited
   ];
   const forwardMeta = {};
-  const forwardWorks = await route1Forwards(dir, seeds, { clients, windowFrom, windowTo: config.window.to, logger, forwardMeta });
-  writeRouteCache(dir, 'backward', { works: backwardWorks }, paths);
-  writeRouteCache(dir, 'forward', { works: forwardWorks }, paths);
+  const forwardWorks = await route1Forwards(dir, seeds, { clients, windowFrom, windowTo: config.window.to, logger, forwardMeta, skipOpenAlex });
+  // Union with what an earlier run (or the first pass this run) saved, so a Semantic
+  // Scholar refusal or a used-up OpenAlex allowance can never wipe the route (point 2:
+  // "a worse result never replaces a better one"). An empty result keeps the old works.
+  const prevBackward = readRouteCache(dir, 'backward', paths);
+  const prevForward = readRouteCache(dir, 'forward', paths);
+  writeRouteCache(dir, 'backward', { works: unionRouteWorks(prevBackward && prevBackward.works, backwardWorks, { refresh }), generated: dateIso }, paths);
+  writeRouteCache(dir, 'forward', { works: unionRouteWorks(prevForward && prevForward.works, forwardWorks, { refresh }), generated: dateIso }, paths);
   return {
     refsByPaper,
     route1: {

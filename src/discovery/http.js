@@ -9,8 +9,13 @@ import { QxError, RateLimitError, MAX_SLEEP_MS } from '../errors.js';
 
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const DEFAULT_RETRYABLE = new Set([429, 500, 502, 503, 504]);
-const DEFAULT_MAX_RETRIES = 5;
 const DEFAULT_TIMEOUT_MS = 60000;
+// Pages and site lists (OpenReview, ACL, LessWrong, generic sites) are cheap and plenty:
+// at most two short retries (point 3), so a dead address or a 503 costs ~25 s, not the 15
+// minutes the old 30/60/120/240/480 s backoff cost. Retry-After is NOT sat out here; the
+// long waits stay only for arXiv, OpenAlex and Semantic Scholar, which have their own
+// clients. Override with `backoffsMs` for a test.
+const DEFAULT_PAGE_BACKOFFS_MS = [5000, 20000];
 
 function isTimeoutError(err) {
   return Boolean(err) && (err.name === 'TimeoutError' || err.name === 'AbortError');
@@ -40,7 +45,9 @@ export function createRateLimitedClient({
   timeoutMs = DEFAULT_TIMEOUT_MS,
   headers = {},
   retryableStatuses = DEFAULT_RETRYABLE,
-  maxRetries = DEFAULT_MAX_RETRIES,
+  // The short page/list backoff schedule (point 3). The number of retries is its length.
+  backoffsMs = DEFAULT_PAGE_BACKOFFS_MS,
+  maxRetries = backoffsMs.length,
   // A wait longer than this is not sat out (point 5): the client throws instead.
   maxWaitMs = MAX_SLEEP_MS,
   label = 'request',
@@ -82,13 +89,15 @@ export function createRateLimitedClient({
         const retryable = caught != null || retryableStatuses.has(status);
         const reason = caught ? describeTransportError(caught) : `returned HTTP ${status}`;
         if (retryable && retries < maxRetries) {
-          const seconds = (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries;
-          if (seconds * 1000 > maxWaitMs) {
-            throw new RateLimitError(label, seconds, { resetAtMs: now() + seconds * 1000 });
+          // Two short retries only (point 3): the fixed 5 s / 20 s schedule, not the
+          // server's (possibly huge) Retry-After. A dead address costs ~25 s, not minutes.
+          const ms = backoffsMs[Math.min(retries, backoffsMs.length - 1)];
+          if (ms > maxWaitMs) {
+            throw new RateLimitError(label, Math.round(ms / 1000), { resetAtMs: now() + ms });
           }
           retries += 1;
-          logger.log(`${label} ${reason}; waiting ${seconds} s before retrying.`);
-          await sleep(seconds * 1000);
+          logger.log(`${label} ${reason}; waiting ${Math.round(ms / 1000)} s before retrying (${retries}/${maxRetries}).`);
+          await sleep(ms);
           continue;
         }
         if (retryable) {

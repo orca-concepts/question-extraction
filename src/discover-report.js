@@ -29,6 +29,16 @@ function yearOf(work) {
   return work.published ? String(work.published).slice(0, 4) : 'unknown';
 }
 
+// A work with no title at all is shown by its address (point 4): its URL, else its arXiv
+// id or DOI, so it is never a bare "(untitled)" the reader cannot look up.
+function displayName(work) {
+  if (work.title) return work.title;
+  if (work.url) return work.url;
+  if (work.arxiv_id) return `arXiv:${work.arxiv_id}`;
+  if (work.doi) return `doi:${work.doi}`;
+  return '(untitled — no address)';
+}
+
 // The estimated cost of adding the in-scope works, from the first update's cost per
 // paper (updates/001/update.json), with and without the notes refresh (V7).
 function costEstimate(dir, inScopeCount) {
@@ -67,6 +77,15 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
 
   lines.push('# What the search misses');
   lines.push('');
+  // Point 2: a sharp fall in new works against the last report is flagged at the very top
+  // — the tell-tale of a route cache that was wiped by a refused service.
+  if (c.drop_warning) {
+    lines.push(
+      `> ⚠ **WARNING: new works fell ${c.drop_warning.drop_pct}%** (from ${c.drop_warning.previous} to ${c.drop_warning.current}) against the last report. ` +
+        'A route cache may have been wiped by a refused service; re-run the same command (only `--refresh` starts the routes from scratch).'
+    );
+    lines.push('');
+  }
   // E2: the held-out in-scope recall is the number that matters — at the top.
   if (m.inscope_share != null) {
     lines.push(`**Held-out recall (in scope): ${pct(m.inscope_share)}** — of the in-scope works on the held-out survey lists, the routes found ${m.inscope_found} of ${m.inscope_in_window}.`);
@@ -82,7 +101,7 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
 
   // Venue failures at the top (Section 1): a venue whose list came back empty or far
   // shorter than expected is a failure, not a quiet "not public yet" line lower down.
-  const venueFailures = (c.venues || []).filter((v) => v.failure || (!v.read && !v.incomplete));
+  const venueFailures = (c.venues || []).filter((v) => !v.absent && (v.failure || (!v.read && !v.incomplete)));
   if (venueFailures.length) {
     lines.push(`## ⚠ Venue failures (${venueFailures.length}) — read nothing, or far less than expected`);
     for (const v of venueFailures) lines.push(`- **${v.venue}**: ${v.reason || 'empty'}${v.listed != null ? ` (listed ${v.listed}, kept ${v.count != null ? v.count : 0})` : ''}`);
@@ -108,6 +127,12 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
   if (Array.isArray(c.request_failures) && c.request_failures.length) {
     lines.push('## Request failures');
     for (const f of c.request_failures.slice(0, 50)) lines.push(`- ${f.host}: ${f.url} — ${f.error}`);
+    lines.push('');
+  }
+  // Hosts dropped after two failed page opens in a row (point 3).
+  if (Array.isArray(c.dead_hosts) && c.dead_hosts.length) {
+    lines.push(`## Hosts skipped after two failures (${c.dead_hosts.length})`);
+    for (const h of c.dead_hosts) lines.push(`- ${h} — two page opens failed in a row, so it was left alone for the rest of the run.`);
     lines.push('');
   }
 
@@ -231,9 +256,15 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
   lines.push('');
 
   lines.push('## Venues that could not be read (or were incomplete)');
-  const unread = (c.venues || []).filter((v) => !v.read || v.incomplete);
+  const unread = (c.venues || []).filter((v) => (!v.read || v.incomplete) && !v.absent);
   if (unread.length) for (const v of unread) lines.push(`- ${v.venue} — ${v.incomplete ? 'incomplete: ' : ''}${v.reason || 'not read'}`);
   else lines.push('- None; every configured venue was read in full.');
+  const absent = (c.venues || []).filter((v) => v.absent);
+  if (absent.length) {
+    lines.push('');
+    lines.push(`### Taken out — not on the ACL Anthology (did not take place) (${absent.length})`);
+    for (const v of absent) lines.push(`- ${v.venue}`);
+  }
   if (c.openalex_no_restriction && c.openalex_no_restriction.reason) lines.push(`- OpenAlex (no restriction): ${c.openalex_no_restriction.reason}`);
   if (c.route4 && c.route4.reason) lines.push(`- Route 4 (wider words): ${c.route4.reason}`);
   lines.push('');
@@ -243,7 +274,7 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
     for (const [src, list] of sortedEntries(groupBy(screenedIn, sourceLabel))) {
       lines.push(`### ${src}`);
       for (const w of [...list].sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')))) {
-        lines.push(`- **${w.title || '(untitled)'}** (${w.published || 'date unknown'}) — ${w.url || w.arxiv_id || w.doi || ''}`);
+        lines.push(`- **${displayName(w)}** (${w.published || 'date unknown'}) — ${w.url || w.arxiv_id || w.doi || ''}`);
         lines.push(`  routes: ${(w.routes || []).join(', ') || 'none'}${w.held_out_only ? ' [from a held-out list]' : ''}; screened in scope because: ${w.screen_reason || '(no reason recorded)'}`);
       }
     }
@@ -254,12 +285,12 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
   if (titleOnly.length) {
     lines.push('');
     lines.push(`### In scope, judged on the title alone (no abstract from any service) — ${titleOnly.length}`);
-    for (const w of titleOnly.slice(0, 50)) lines.push(`- ${w.title || w.key}${w.doi ? ` (doi:${w.doi})` : ''}`);
+    for (const w of titleOnly.slice(0, 50)) lines.push(`- ${displayName(w)}${w.doi ? ` (doi:${w.doi})` : ''}`);
   }
   if (notScreened.length) {
     lines.push('');
     lines.push(`### Not screened (no abstract or page text) — ${notScreened.length}`);
-    for (const w of notScreened.slice(0, 50)) lines.push(`- ${w.title || w.key}`);
+    for (const w of notScreened.slice(0, 50)) lines.push(`- ${displayName(w)}`);
   }
   lines.push('');
 

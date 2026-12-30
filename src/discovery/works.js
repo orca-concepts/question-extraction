@@ -1,6 +1,18 @@
-import { matchTitle } from './merge.js';
+import { matchTitle, mergeWorks } from './merge.js';
 import { writeCacheFile, readCacheFile, cacheFileExists } from './settings.js';
 import { plausibleArxivId } from '../arxiv.js';
+
+// Phase V, point 2 ("a worse result never replaces a better one"): union this run's
+// works for a route with what an earlier run saved, deduped by the same keys the
+// assembly uses, keeping the higher cites_count. An EMPTY (or absent) result this run
+// never overwrites what was found before — so a refused Semantic Scholar pass or a
+// used-up OpenAlex allowance cannot wipe a route cache. `--refresh` starts fresh.
+export function unionRouteWorks(prevWorks, nextWorks, { refresh = false } = {}) {
+  const next = Array.isArray(nextWorks) ? nextWorks : [];
+  if (refresh || !Array.isArray(prevWorks) || !prevWorks.length) return next;
+  if (!next.length) return prevWorks;
+  return mergeWorks([...prevWorks, ...next]);
+}
 
 // Phase V (docs/MISSING_SOURCES.md): the small helpers the routes and the assembly
 // share — work keys, dates, the cache of abstracts/page text, the backward/forward

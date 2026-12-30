@@ -55,7 +55,8 @@ import {
   openReviewIdFrom,
   worthFetching,
   scrubArxivId,
-  attachCachedText
+  attachCachedText,
+  unionRouteWorks
 } from './discovery/works.js';
 import { writeDiscoveryReport } from './discover-report.js';
 
@@ -73,7 +74,7 @@ export { abstractAfterHeading, articleOpening } from './discovery/open-pages.js'
 const ROUTE_FILES = ['backward', 'forward', 'venues', 'sites', 'words', 'held-out'];
 
 // Build the raw rate-limited clients from the environment (tests inject their own).
-function buildClients({ env, fetchImpl, now, logger, injected, s2Opts = {}, openAlexCacheDir = null, refresh = false }) {
+function buildClients({ env, fetchImpl, now, logger, injected, s2Opts = {}, openAlexCacheDir = null, refresh = false, oaState = null }) {
   const nowMs = () => now().getTime();
   const clients = { ...injected };
   if (!clients.arxivClient) clients.arxivClient = createArxivClient({ fetchImpl, now: nowMs, logger });
@@ -83,11 +84,18 @@ function buildClients({ env, fetchImpl, now, logger, injected, s2Opts = {}, open
   if (!clients.lessWrongClient) clients.lessWrongClient = createLessWrongClient({ fetchImpl, now: nowMs, logger });
   if (!clients.siteClient) clients.siteClient = createSiteClient({ fetchImpl, now: nowMs, logger });
   if (!clients.openAlexClient && !('openAlexClient' in injected)) {
+    let apiKey = null;
     try {
-      clients.openAlexClient = createOpenAlexClient({ fetchImpl, now: nowMs, apiKey: getOpenAlexApiKey(env), cacheDir: openAlexCacheDir, refresh, logger });
+      apiKey = getOpenAlexApiKey(env);
     } catch {
-      clients.openAlexClient = null;
+      apiKey = null;
     }
+    // With a key, a live client. With no key but a cache to read, a cache-only client,
+    // so saved answers are still used (point 1). With neither (the probe), no client.
+    clients.openAlexClient =
+      apiKey || openAlexCacheDir
+        ? createOpenAlexClient({ fetchImpl, now: nowMs, apiKey, cacheDir: openAlexCacheDir, refresh, oaState, logger })
+        : null;
   }
   return clients;
 }
@@ -282,7 +290,7 @@ async function fillMissingAbstracts(dir, { clients, paths, logger, config, setti
 
 // --- assembly ---------------------------------------------------------------
 
-async function assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing = 0, citedOpenLimit = Infinity, skipOpenPages = false, oaState = null, fillStats = null, logger }) {
+async function assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing = 0, citedOpenLimit = Infinity, skipOpenPages = false, oaState = null, fillStats = null, refresh = false, baselineNewWorks = null, logger }) {
   const windowFrom = config.window.from;
   const all = [];
   for (const route of ROUTE_FILES) {
@@ -384,9 +392,19 @@ async function assembleAndWrite(dir, { config, settings, graphPapers, round, rou
   const prior = existsSync(discoveryPaths(dir, paths).candidates) ? (readCandidates(dir, paths).rounds || []) : [];
   const rounds = [...prior.filter((r) => r.round < round), { round, in_scope_screened: inScopeCount }];
 
+  // Point 2: warn when this run's new-work count has fallen by more than 10% against the
+  // last saved report (unless --refresh), the tell-tale of a route cache that was wiped.
+  const newWorksCount = merged.filter((w) => w.status === 'new').length;
+  const dropWarning =
+    !refresh && baselineNewWorks != null && baselineNewWorks > 0 && newWorksCount < baselineNewWorks * 0.9
+      ? { previous: baselineNewWorks, current: newWorksCount, drop_pct: Math.round((1 - newWorksCount / baselineNewWorks) * 100) }
+      : null;
+
   const candidates = {
     round,
     rounds,
+    new_works_count: newWorksCount,
+    drop_warning: dropWarning,
     s2_still_missing: s2StillMissing,
     works: keep,
     set_aside_counts: setAsideCounts,
@@ -398,6 +416,7 @@ async function assembleAndWrite(dir, { config, settings, graphPapers, round, rou
     suggestions,
     request_stats: requester ? requester.summary() : [],
     request_failures: requester ? requester.failures : [],
+    dead_hosts: requester && requester.deadHosts ? [...requester.deadHosts] : [],
     abstract_fill: fillStats || null,
     openalex_exhausted:
       oaState && oaState.exhausted
@@ -461,13 +480,19 @@ export async function discoverSearch({
   // one work cannot stall the search for a quarter of an hour (step 4). A small run may
   // ask for a shorter cap still (limits.s2).
   const s2Opts = limits.s2 || (getS2ApiKey(env) ? {} : { maxBackoffMs: 300000, maxRetries: 4, breakerFails: 5, maxTotalWaitMs: 3600000 });
-  const rawClients = buildClients({ env, fetchImpl, now, logger, injected, s2Opts, openAlexCacheDir: discoveryPaths(dir, paths).cache, refresh });
+  // Once OpenAlex's daily allowance is used up, stop asking it for the rest of this run
+  // (point 5); the routes and the abstract fill share this one state. The real client
+  // reads this state AFTER its own cache lookup, so a saved answer always counts (point 1).
+  const oaState = { exhausted: false, resetAtMs: null, reason: null };
+  const rawClients = buildClients({ env, fetchImpl, now, logger, injected, s2Opts, openAlexCacheDir: discoveryPaths(dir, paths).cache, refresh, oaState });
   const requester = createRequester({ cacheDir: discoveryPaths(dir, paths).cache, refresh, clients: rawClients, logger, now });
   const clients = adaptClients(requester, rawClients);
-  // Once OpenAlex's daily allowance is used up, stop asking it for the rest of this run
-  // (point 5); the routes and the abstract fill share this one wrapped client.
-  const oaState = { exhausted: false, resetAtMs: null, reason: null };
-  clients.openAlexClient = guardOpenAlex(clients.openAlexClient, oaState, logger);
+  // An INJECTED OpenAlex client (tests) has no oaState wired in; wrap it so a long
+  // rate-limit still marks the run exhausted. The real client self-gates after its cache
+  // read, so it is never wrapped (wrapping would gate before the cache — the old bug).
+  if ('openAlexClient' in injected && clients.openAlexClient) {
+    clients.openAlexClient = guardOpenAlex(clients.openAlexClient, oaState, logger);
+  }
 
   if (!skipProbe) {
     logger.log('discover: probing services first...');
@@ -496,6 +521,13 @@ export async function discoverSearch({
   const heldOut = new Set(settings.held_out_lists || []);
   const run = (name) => !only || only === name;
 
+  // The last saved report's new-work count, captured BEFORE any write this run, so the
+  // >10% drop warning (point 2) compares against the previous run, not this run's own
+  // intermediate save.
+  const baselineNewWorks = existsSync(discoveryPaths(dir, paths).candidates)
+    ? (readCandidates(dir, paths).works || []).filter((w) => w.status === 'new').length
+    : null;
+
   let graphPapers = (graph.papers || []).filter((p) => p.processed !== false);
   let route1Papers = graphPapers.filter((p) => !heldOut.has(graphPaperArxivId(p)));
   if (limits.graphPaperIds) route1Papers = route1Papers.filter((p) => limits.graphPaperIds.has(p.id));
@@ -517,7 +549,7 @@ export async function discoverSearch({
   if (run('citations')) {
     const r = await runCitations(dir, {
       clients, requester, config, settings, paths, refresh, round, round2Seeds, route1Papers,
-      forwardSeedCap: limits.forwardSeeds != null ? limits.forwardSeeds : Infinity, windowFrom, logger
+      forwardSeedCap: limits.forwardSeeds != null ? limits.forwardSeeds : Infinity, windowFrom, now, logger
     });
     refsByPaper = r.refsByPaper;
     if (r.route1) routeMeta.route1 = r.route1;
@@ -527,8 +559,8 @@ export async function discoverSearch({
   // ---- Route 2: venues ----
   if (round < 2 && run('venues')) {
     logger.log('discover: route 2 (conferences, workshops, OpenAlex no-restriction)...');
-    const useClients = limits.skipOpenAlex ? { ...clients, openAlexClient: null } : clients;
-    const r = await runVenues(dir, { clients: useClients, requester, config, settings, paths, known: knownIndex, limits, logger });
+    const useClients = limits.skipOpenAlex || !(clients.openAlexClient && clients.openAlexClient.hasKey) ? { ...clients, openAlexClient: null } : clients;
+    const r = await runVenues(dir, { clients: useClients, requester, config, settings, paths, known: knownIndex, limits, refresh, now, logger });
     routeMeta.venueStatus = r.venueStatus;
     routeMeta.openAlexStatus = r.openAlexStatus;
     routeMeta.s2BulkRefused = r.s2BulkRefused;
@@ -543,7 +575,7 @@ export async function discoverSearch({
   if (round < 2 && run('sites')) {
     logger.log('discover: route 3 (sites found from what the graph cites)...');
     const graphHosts = [...new Set(graphPapers.map((p) => (p.link ? hostOf(p.link) : null)).filter(Boolean).filter((h) => !/arxiv\.org$/.test(h)))];
-    const r = await runSites(dir, { settings, requiredTerms: config.search.required_terms || [], refsByPaper, graphHosts, clients, requester, byHand: readByHand(dir), limits, paths, known: knownIndex, logger });
+    const r = await runSites(dir, { settings, requiredTerms: config.search.required_terms || [], refsByPaper, graphHosts, clients, requester, byHand: readByHand(dir), limits, paths, known: knownIndex, refresh, now, logger });
     siteResult = { siteRecords: r.siteRecords, single: r.single };
   } else {
     const prev = readSites(dir, paths);
@@ -551,11 +583,15 @@ export async function discoverSearch({
   }
 
   // ---- Route 4: words ----
-  if (round < 2 && run('words') && !limits.skipOpenAlex) {
+  const wordsHaveOpenAlex = clients.openAlexClient && clients.openAlexClient.hasKey;
+  if (round < 2 && run('words') && !limits.skipOpenAlex && wordsHaveOpenAlex) {
     logger.log('discover: route 4 (wider words against OpenAlex)...');
-    routeMeta.route4 = await runWords(dir, { config, settings, clients, paths, logger });
+    routeMeta.route4 = await runWords(dir, { config, settings, clients, paths, refresh, now, logger });
+  } else if (round < 2 && run('words')) {
+    // No live OpenAlex: do not claim read: true (point 3). Any saved word results are kept.
+    routeMeta.route4 = { read: false, reason: limits.skipOpenAlex ? 'skipped (no OpenAlex in this run)' : 'OPENALEX_API_KEY not set; route 4 was skipped' };
   } else if (round < 2) {
-    routeMeta.route4 = readCandidates(dir, paths).route4 || { read: false, reason: limits.skipOpenAlex ? 'skipped (no OpenAlex in this run)' : 'not run' };
+    routeMeta.route4 = readCandidates(dir, paths).route4 || { read: false, reason: 'not run' };
   }
 
   // ---- held-out lists ----
@@ -573,7 +609,9 @@ export async function discoverSearch({
       stats.push({ id, works, readable, total });
       all.push(...works);
     }
-    writeRouteCache(dir, 'held-out', { works: all }, paths);
+    // Keep last run's held-out works when this run could read none (point 2).
+    const prevHeld = readRouteCache(dir, 'held-out', paths);
+    writeRouteCache(dir, 'held-out', { works: unionRouteWorks(prevHeld && prevHeld.works, all, { refresh }), generated: now().toISOString() }, paths);
     return { stats, missing };
   };
   let heldOutMissing = 0;
@@ -597,24 +635,26 @@ export async function discoverSearch({
   // stopped (killed, or OpenAlex's allowance runs out), this report still stands.
   const premissSoFar = (routeMeta.route1 && routeMeta.route1.s2_missing) || {};
   const s2MissingSoFar = (premissSoFar.backward || 0) + (premissSoFar.forward || 0) + (premissSoFar.titles || 0) + heldOutMissing;
-  await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing: s2MissingSoFar, citedOpenLimit, skipOpenPages: true, oaState, logger });
+  await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing: s2MissingSoFar, citedOpenLimit, skipOpenPages: true, oaState, refresh, baselineNewWorks, logger });
 
   let fillStats = null;
   if (run('citations') || run('venues') || run('words')) {
     fillStats = await fillMissingAbstracts(dir, { clients, paths, logger, config, settings, known: knownIndex, windowFrom, oaState, now: nowMs });
   }
 
-  // End-of-search retry (1.2): once every route is done, ask once more for anything
-  // Semantic Scholar did not answer (whether the breaker opened or a few scattered
-  // calls failed). Answers already given come straight from the cache, so only the
-  // previously refused calls hit the network.
+  // End-of-search retry (1.2 / point 2): once every route is done, ask SEMANTIC SCHOLAR
+  // ONCE MORE for anything it did not answer (whether the breaker opened or a few
+  // scattered calls failed). It does not touch OpenAlex (skipOpenAlex), and because the
+  // route caches are UNIONED (never replaced) a still-refusing Semantic Scholar cannot
+  // wipe what was found: answers already given come from the cache, only the previously
+  // refused calls hit the network, and whatever comes back is ADDED to what is there.
   const preMiss = (routeMeta.route1 && routeMeta.route1.s2_missing) || {};
   const preMissing = (preMiss.backward || 0) + (preMiss.forward || 0) + (preMiss.titles || 0) + heldOutMissing;
   const circuitEverOpened = clients.s2Client.circuitState && clients.s2Client.circuitState().everOpened;
   if (!refresh && round < 2 && run('citations') && (circuitEverOpened || preMissing > 0)) {
     if (clients.s2Client.resetCircuit) clients.s2Client.resetCircuit();
-    logger.log(`discover: asking Semantic Scholar once more, now that the other routes are done, for ${preMissing} work(s)/list(s) it did not answer...`);
-    const r2 = await runCitations(dir, { clients, requester, config, settings, paths, refresh, round, round2Seeds, route1Papers, forwardSeedCap, windowFrom, logger });
+    logger.log(`discover: asking Semantic Scholar once more, now that the other routes are done, for ${preMissing} work(s)/list(s) it did not answer (OpenAlex is left alone)...`);
+    const r2 = await runCitations(dir, { clients, requester, config, settings, paths, refresh, round, round2Seeds, route1Papers, forwardSeedCap, windowFrom, skipOpenAlex: true, now, logger });
     if (r2.route1) routeMeta.route1 = r2.route1;
     ({ stats: heldOutStats, missing: heldOutMissing } = await fetchHeldOut());
     fillStats = await fillMissingAbstracts(dir, { clients, paths, logger, config, settings, known: knownIndex, windowFrom, oaState, now: nowMs });
@@ -628,7 +668,11 @@ export async function discoverSearch({
   // cached, so a re-run asks it again).
   const s2StillMissing = (sm.backward || 0) + (sm.forward || 0) + (sm.titles || 0) + heldOutMissing + (routeMeta.s2BulkRefused ? 1 : 0);
   // SAVE #2 (point 6): the final report, now with abstracts filled in and pages opened.
-  const candidates = await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing, citedOpenLimit, oaState, fillStats, logger });
+  const candidates = await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing, citedOpenLimit, oaState, fillStats, refresh, baselineNewWorks, logger });
+  if (candidates.drop_warning) {
+    const d = candidates.drop_warning;
+    logger.log(`discover: ⚠ WARNING — new works fell ${d.drop_pct}% (from ${d.previous} to ${d.current}) against the last report. A route cache may have been wiped; re-run (or use --refresh only if this fall is intended).`);
+  }
   logger.log(reportHead(candidates));
   if (oaState.exhausted) logger.log(`discover: OpenAlex's daily allowance was used up this run; re-run the same command once it is back and only the unanswered works will be asked for.`);
   if (s2StillMissing > 0) logger.log(`discover: Semantic Scholar still did not answer for ${s2StillMissing} work(s)/list(s); run the same command again and only those will be asked for.`);

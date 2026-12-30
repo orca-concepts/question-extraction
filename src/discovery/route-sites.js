@@ -2,8 +2,9 @@ import { lessWrongPostsByTag, lessWrongPostsBySearch, lessWrongPostTags, dedupeP
 import { parseRobots, linksFromIndex, sitemapLocs, sitemapEntries, isSitemapIndex, feedEntries, firstPathSegment, isIndexPath, parseTransformerCircuitsIndex, yearFromUrl } from '../sites.js';
 import { collectHostCitations, classifySites, hostOf, normalizeUrl } from './hosts.js';
 import { topicDecision, matchTitle } from './merge.js';
+import { unionRouteWorks } from './works.js';
 import { openPages } from './open-pages.js';
-import { discoveryPaths, writeRouteCache } from './settings.js';
+import { discoveryPaths, writeRouteCache, readRouteCache } from './settings.js';
 
 // Phase V (docs/MISSING_SOURCES.md) route 3: sites, found from what the graph's
 // papers cite. A host cited by two or more graph papers (or already in the graph) is
@@ -291,7 +292,7 @@ function combineListings(parts) {
   };
 }
 
-export async function runSites(dir, { settings, requiredTerms = [], refsByPaper, graphHosts, clients, requester, byHand, limits = {}, paths, known, logger }) {
+export async function runSites(dir, { settings, requiredTerms = [], refsByPaper, graphHosts, clients, requester, byHand, limits = {}, paths, known, refresh = false, now = () => new Date(), logger }) {
   const topicWords = settings.topic_words || [];
   const ignore = settings.ignore_hosts || [];
   const hostMap = collectHostCitations(refsByPaper, ignore);
@@ -420,6 +421,8 @@ export async function runSites(dir, { settings, requiredTerms = [], refsByPaper,
     works.push({ title: e.title, url: e.url, published: e.published || null, authors: e.authors || [], venue: e.venue || null, routes: ['sites'], found_by: [{ route: 'sites', via: 'by-hand' }] });
   }
 
-  writeRouteCache(dir, 'sites', { works }, paths);
+  // A site that could not be read this run keeps what the last run found (point 2).
+  const prev = readRouteCache(dir, 'sites', paths);
+  writeRouteCache(dir, 'sites', { works: unionRouteWorks(prev && prev.works, works, { refresh }), generated: now().toISOString() }, paths);
   return { siteRecords, single };
 }

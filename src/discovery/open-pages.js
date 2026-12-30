@@ -1,10 +1,11 @@
 import { join, dirname } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { hostOf } from './hosts.js';
+import { hostOf, isValidHost } from './hosts.js';
 import { matchTitle } from './merge.js';
 import { htmlToText } from '../text.js';
 import { abstractFromPaperPage } from '../conferences.js';
 import { parseRobots } from '../sites.js';
+import { startProgress } from './progress.js';
 
 // Phase V (docs/MISSING_SOURCES.md), step 2: one place that opens pages. Any route
 // that found works with a URL but no text hands them here. `openPages` opens each
@@ -159,9 +160,12 @@ function isArxiv(u) { return /(^|\.)arxiv\.org$/.test(hostOf(u) || ''); }
 function isOpenReview(u) { return /(^|\.)openreview\.net$/.test(hostOf(u) || ''); }
 function isDoi(u) { return /(^|\.)doi\.org$/.test(hostOf(u) || ''); }
 function isPdf(u) { return /\.pdf($|[?#])/i.test(String(u || '')); }
-// An address we may open as a page: not arXiv, OpenReview, a PDF, or a doi.org link.
+// An address we may open as a page: a real host (so a mis-split "transformer-" or a
+// scheme-less string is never opened, point 3), and not arXiv, OpenReview, a PDF, or a
+// doi.org link.
 function openable(u) {
-  return Boolean(hostOf(u)) && !isArxiv(u) && !isOpenReview(u) && !isPdf(u) && !isDoi(u);
+  const h = hostOf(u);
+  return Boolean(h) && isValidHost(h) && !isArxiv(u) && !isOpenReview(u) && !isPdf(u) && !isDoi(u);
 }
 function addressesOf(work) {
   const all = [work.url, ...(work.urls || [])].filter(Boolean);
@@ -188,6 +192,18 @@ export function lessWrongHeaderDate(text) {
   return m ? m[1] : null;
 }
 
+// A LessWrong /api/post response opens with "# Title"; read it so a post found by a
+// citation (which has no title) is shown by its real title, not left empty (point 4).
+export function lessWrongTitle(text) {
+  for (const raw of String(text || '').split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    const m = /^#{1,6}\s+(.+?)\s*$/.exec(line);
+    return m ? m[1].trim() : null; // the first non-blank line is the heading, or there is none
+  }
+  return null;
+}
+
 // Open one address and store the work's text. Returns null on success, else a reason.
 async function openOne(work, addr, { requester, cacheDir, robotsAllowed }) {
   const kind = readerFor(addr);
@@ -198,11 +214,15 @@ async function openOne(work, addr, { requester, cacheDir, robotsAllowed }) {
     const res = await requester.getText(api);
     if (res.error) return res.error;
     if (res.notOk) return `HTTP ${res.status}`;
-    // A post found through a citation has no date — take it from the header before it
-    // is stripped (step 3).
+    // A post found through a citation has no date or title — take both from the header
+    // before it is stripped (step 3 / point 4).
     if (!work.published) {
       const d = lessWrongHeaderDate(res.text);
       if (d) work.published = d;
+    }
+    if (!work.title) {
+      const tl = lessWrongTitle(res.text);
+      if (tl) work.title = tl;
     }
     const text = stripLessWrongHeader(res.text);
     if (looksBlocked(text)) return 'a bot check, login or error page';
@@ -222,6 +242,11 @@ async function openOne(work, addr, { requester, cacheDir, robotsAllowed }) {
   if (kind === 'conference') {
     const ab = abstractFromPaperPage(res.text, abstractAfterHeading);
     if (!ab) return 'no abstract on the page';
+    // A NeurIPS/ICML schedule row sometimes has no title — take it from the page (point 4).
+    if (!work.title) {
+      const t = pageTitle(res.text);
+      if (t) work.title = t;
+    }
     work.abstract_cache = saveText(cacheDir, `abstracts/${cacheKey(work)}.txt`, ab);
     return null;
   }
@@ -247,7 +272,7 @@ function whyUnopenable(addrs) {
   return 'no openable address';
 }
 
-export async function openPages(works, { requester, cacheDir, known = null, alreadyHaveText = () => false, limit = Infinity, logger = console } = {}) {
+export async function openPages(works, { requester, cacheDir, known = null, alreadyHaveText = () => false, limit = Infinity, now = () => Date.now(), logger = console } = {}) {
   // robots.txt, read once per host through the requester and obeyed (A4). LessWrong
   // uses its documented public API, so it is not gated here.
   const robotsByHost = new Map();
@@ -285,16 +310,31 @@ export async function openPages(works, { requester, cacheDir, known = null, alre
   for (const w of marked) w.text_skipped = whyUnopenable(addressesOf(w));
 
   const willOpen = Math.min(candidates.length, limit);
-  logger.log(`open-pages: opening ${willOpen} of ${candidates.length} page(s) with no text (about ${Math.ceil((willOpen * SECONDS_PER_PAGE) / 60)} min at ${SECONDS_PER_PAGE}s each)...`);
+  logger.log(`open-pages: opening ${willOpen} of ${candidates.length} page(s) with no text.`);
+  // Progress about once a minute (point 3), with how many of how many.
+  const prog = startProgress(logger, 'open-pages', willOpen, { now, perItemMs: SECONDS_PER_PAGE * 1000 });
+
+  // Hosts dropped for the rest of the run after two failures in a row (point 3), shared
+  // through the requester so every openPages call honours the same list.
+  const deadHosts = (requester && requester.deadHosts) || new Set();
+  const consecutive = new Map(); // host -> failures in a row this call
 
   let opened = 0;
   let skippedLimit = 0;
   let failed = 0;
+  let skippedDeadHost = 0;
+  let done = 0;
   for (let i = 0; i < candidates.length; i++) {
     const { w, addr } = candidates[i];
     if (i >= limit) {
       w.text_skipped = 'limit';
       skippedLimit += 1;
+      continue;
+    }
+    const host = hostOf(addr);
+    if (host && deadHosts.has(host)) {
+      w.text_skipped = `host skipped (${host} failed twice this run)`;
+      skippedDeadHost += 1;
       continue;
     }
     let reason;
@@ -306,10 +346,22 @@ export async function openPages(works, { requester, cacheDir, known = null, alre
     if (reason) {
       w.text_skipped = reason;
       failed += 1;
+      const n = (consecutive.get(host) || 0) + 1;
+      consecutive.set(host, n);
+      // After two failed pages in a row, skip that host for the rest of the run (point 3).
+      if (host && n >= 2 && !deadHosts.has(host)) {
+        deadHosts.add(host);
+        logger.log(`open-pages: ${host} failed twice in a row; skipping it for the rest of the run.`);
+      }
     } else {
       delete w.text_skipped;
       opened += 1;
+      consecutive.set(host, 0);
     }
+    done += 1;
+    prog.tick(done);
   }
-  return { opened, skippedLimit, failed, unopenable: marked.length };
+  prog.done();
+  if (skippedDeadHost) logger.log(`open-pages: skipped ${skippedDeadHost} page(s) on hosts dropped after two failures.`);
+  return { opened, skippedLimit, failed, skippedDeadHost, unopenable: marked.length };
 }

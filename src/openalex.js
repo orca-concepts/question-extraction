@@ -115,16 +115,31 @@ export function createOpenAlexClient({
   // a hash of the api-key-free URL so a resumed search does not ask everything again.
   cacheDir = null,
   refresh = false,
+  // The shared run state (point 5): once the daily allowance runs out, `exhausted` is
+  // set and every later LIVE request fails cheaply — but a saved answer is still served
+  // first (point 1), so a limit never stops the reading of a cached answer.
+  oaState = null,
   logger = console
 } = {}) {
   if (typeof fetchImpl !== 'function') {
     throw new QxError('No fetch implementation available (Node 18+ provides a global fetch).');
   }
-  if (!apiKey) {
-    throw new QxError('createOpenAlexClient requires an apiKey.');
-  }
+  // A missing apiKey is NOT an error: the client then serves only saved answers from the
+  // cache and refuses any live request cheaply (point 1, "with no key, saved OpenAlex
+  // answers are still used"). `hasKey` lets the caller see it has no key.
+  const hasKey = Boolean(apiKey);
   let chain = Promise.resolve();
   let lastRequestAt = -Infinity;
+
+  // Mark the whole run's OpenAlex as used up (point 5), logging the one allowance line.
+  const markExhausted = (reason, resetAtMs) => {
+    if (oaState && !oaState.exhausted) {
+      oaState.exhausted = true;
+      oaState.resetAtMs = resetAtMs || null;
+      oaState.reason = reason;
+      logger.log(`discover: ${reason} No more OpenAlex this run; the next run asks only for what is left.`);
+    }
+  };
 
   const cacheKeyPath = (url) => {
     const clean = url.replace(/([?&])api_key=[^&]*/i, (_m, sep) => (sep === '?' ? '?' : '')).replace(/[?&]$/, '');
@@ -154,9 +169,20 @@ export function createOpenAlexClient({
   // 429/5xx response, a network error, or a timeout waits out the backoff and
   // retries, up to MAX_RETRIES times. Answers are cached under cacheDir/http (step 8).
   function scheduleJson(url) {
+    // A saved answer ALWAYS counts (point 1): the cache is read before any limit, pause
+    // or missing-key gate, so a used-up allowance never stops the reading of a cached
+    // answer.
     if (!refresh) {
       const hit = readCache(url);
       if (hit) return Promise.resolve(hit);
+    }
+    // Only a cache MISS is gated. Once the allowance is used up, or there is no key, a
+    // live request fails cheaply.
+    if (oaState && oaState.exhausted) {
+      return Promise.reject(new QxError('OpenAlex skipped (today’s allowance was used up earlier this run).'));
+    }
+    if (!hasKey) {
+      return Promise.reject(new QxError('OpenAlex skipped (OPENALEX_API_KEY not set); saved answers were still used.'));
     }
     const task = chain.then(async () => {
       let retries = 0;
@@ -188,8 +214,9 @@ export function createOpenAlexClient({
         if (retryable && retries < maxRetries) {
           const seconds = (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries;
           // The daily allowance comes back with a Retry-After of hours; never sleep it
-          // off (point 5). Throw so the caller stops asking OpenAlex for this run.
+          // off (point 5). Mark the run exhausted and throw so the caller stops asking.
           if (seconds * 1000 > maxWaitMs) {
+            markExhausted(`OpenAlex's daily allowance is used up (asked to wait ${seconds} s).`, now() + seconds * 1000);
             throw new RateLimitError('OpenAlex', seconds, { resetAtMs: now() + seconds * 1000 });
           }
           retries += 1;
@@ -232,7 +259,7 @@ export function createOpenAlexClient({
     return scheduleJson(`${base}?${params.toString()}`);
   }
 
-  return { request: scheduleJson, searchPage };
+  return { request: scheduleJson, searchPage, hasKey };
 }
 
 // The works filter for one term: tied to the arXiv source, within the date
