@@ -69,7 +69,7 @@ function statusFromError(err) {
   return m ? Number(m[1]) : null;
 }
 
-export function createRequester({ cacheDir, refresh = false, clients = {}, logger = console, now = () => new Date() } = {}) {
+export function createRequester({ cacheDir, refresh = false, noStore = false, clients = {}, logger = console, now = () => new Date() } = {}) {
   const httpDir = join(cacheDir, 'http');
   const stats = {}; // host -> { sent, cached }
   const failures = []; // { url, host, error }
@@ -121,7 +121,7 @@ export function createRequester({ cacheDir, refresh = false, clients = {}, logge
     const clean = stripApiKey(url);
     const key = cacheKey(method, clean, options.body, want);
 
-    if (!refresh) {
+    if (!refresh && !noStore) {
       const hit = readCache(key);
       if (hit && hit.result) {
         bump(host, 'cached');
@@ -132,14 +132,14 @@ export function createRequester({ cacheDir, refresh = false, clients = {}, logge
     try {
       const result = await fetchOnce(url, want, { method: options.method, body: options.body, headers: options.headers, allowStatuses: options.allowStatuses });
       bump(host, 'sent');
-      writeCache(key, { url: clean, method, time: now().toISOString(), result });
+      if (!noStore) writeCache(key, { url: clean, method, time: now().toISOString(), result });
       return result;
     } catch (err) {
       bump(host, 'sent');
       const status = statusFromError(err);
       if (REFUSED.includes(status)) {
         const result = { notOk: true, status };
-        writeCache(key, { url: clean, method, time: now().toISOString(), result });
+        if (!noStore) writeCache(key, { url: clean, method, time: now().toISOString(), result });
         return result;
       }
       failures.push({ url: clean, host, error: err.message });

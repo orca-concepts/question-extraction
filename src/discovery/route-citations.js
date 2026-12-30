@@ -1,170 +1,288 @@
 import { ARXIV_HTML_BASE, ARXIV_PDF_BASE } from '../arxiv.js';
-import { s2References, s2Citations, s2PaperIdFor } from '../semantic-scholar.js';
-import { openAlexForwardCites } from '../openalex.js';
+import { s2References, s2Citations, s2BatchEdges, s2SearchMatch, s2PaperIdFor, isCircuitOpen } from '../semantic-scholar.js';
+import { openAlexForwardCites, openAlexTitleMatch, extractArxivId } from '../openalex.js';
 import { parseArxivHtmlBibliography, parsePdfReferences, fillTitlesFromS2 } from './bibliography.js';
+import { tcBibliography } from './transformer-circuits.js';
 import { articleReferenceLinks } from '../sites.js';
-import { extractArxivId } from '../openalex.js';
 import { pdfToText } from '../pdf.js';
-import { matchTitle } from './merge.js';
+import { matchTitle, topicDecision } from './merge.js';
 import { cacheFileExists, readCacheFile, writeCacheFile, writeRouteCache, readRouteCache } from './settings.js';
 import { graphPaperArxivId, backwardCandidates, citingToWork, preWindowCitedWorks } from './works.js';
-import { topicDecision } from './merge.js';
 
 // Phase V (docs/MISSING_SOURCES.md) route 1: citations, backwards and forwards. arXiv
 // pages go through the raw arXiv client (never the requester); everything else — the
-// page of a non-arXiv paper, Semantic Scholar — goes through the requester-backed
-// clients the search passes in.
+// page of a non-arXiv paper, Transformer Circuits bibliographies, Semantic Scholar —
+// goes through the requester-backed clients. Semantic Scholar is asked in nested
+// batches first (step 1), with single-paper paging only for the few that come back
+// short; a work's saved reference list records whether Semantic Scholar answered
+// (`s2_ok`), so a list saved while it was refusing is asked for again next time.
 
 const refsCacheName = (paperId) => `refs/${paperId}.json`;
+const MIN_TC_REFS = 5; // a Transformer Circuits article with fewer references is not usable (step 2)
 
-// One paper's reference list (A/B/C7). A failed fetch is NOT cached as finished.
-export async function fetchReferenceList(dir, paper, { clients, requester, refresh, paths, logger }) {
-  const name = refsCacheName(paper.id);
-  if (!refresh && cacheFileExists(dir, name, paths)) {
-    try {
-      const cached = JSON.parse(readCacheFile(dir, name, paths));
-      if (cached.usable) return cached;
-    } catch {
-      /* refetch */
-    }
-  }
-  const arxivId = graphPaperArxivId(paper);
-  let result = { usable: false, entries: [] };
-  let s2refs = [];
+function readRefsCache(dir, name, paths) {
+  if (!cacheFileExists(dir, name, paths)) return null;
   try {
-    if (arxivId) {
-      let html = null;
-      try {
-        html = await clients.arxivClient.request(`${ARXIV_HTML_BASE}/${arxivId}`);
-      } catch (err) {
-        logger.log(`discover: no HTML for ${paper.id} (${err.message}); trying the PDF.`);
-      }
-      if (html) result = parseArxivHtmlBibliography(html);
-      if (!result.usable) {
-        try {
-          const bytes = await clients.arxivClient.requestBytes(`${ARXIV_PDF_BASE}/${arxivId}`);
-          result = parsePdfReferences(await pdfToText(bytes));
-        } catch (err) {
-          logger.log(`discover: no PDF references for ${paper.id} (${err.message}).`);
-        }
-      }
-    } else if (paper.link) {
-      const res = await requester.getText(paper.link);
-      if (res && res.text) {
-        const links = articleReferenceLinks(res.text, paper.link).map((l) => {
-          const aid = extractArxivId(l.url);
-          return { text: l.title, title: l.title || null, urls: [l.url], arxiv_ids: aid ? [aid] : [], dois: [], year: null };
-        });
-        result = { usable: links.length > 0, entries: links };
-      }
-    }
-    const s2id = s2PaperIdFor({ arxiv_id: arxivId, doi: paper.doi });
-    if (s2id) {
-      try {
-        s2refs = await s2References(clients.s2Client, s2id);
-        if (result.entries.length) {
-          fillTitlesFromS2(result.entries, s2refs.map((r) => ({ title: r.title, year: r.year, arxivId: r.arxiv_id, doi: r.doi, venue: r.venue })));
-        }
-      } catch (err) {
-        logger.log(`discover: Semantic Scholar references unavailable for ${paper.id} (${err.message}).`);
-      }
-    }
-  } catch (err) {
-    logger.log(`discover: reference list failed for ${paper.id} (${err.message}).`);
+    return JSON.parse(readCacheFile(dir, name, paths));
+  } catch {
+    return null;
   }
-  const out = { usable: result.usable, entries: result.entries, s2refs };
+}
+
+// Fetch a paper's bibliography (no Semantic Scholar): arXiv HTML, else the PDF; a
+// Transformer Circuits article's d-bibliography; else the references on the page.
+// Returns { usable, entries }.
+async function fetchBibliography(paper, { clients, requester, logger }) {
+  const arxivId = graphPaperArxivId(paper);
+  if (arxivId) {
+    let html = null;
+    try {
+      html = await clients.arxivClient.request(`${ARXIV_HTML_BASE}/${arxivId}`);
+    } catch (err) {
+      logger.log(`discover: no HTML for ${paper.id} (${err.message}); trying the PDF.`);
+    }
+    if (html) {
+      const r = parseArxivHtmlBibliography(html);
+      if (r.usable) return r;
+    }
+    try {
+      const bytes = await clients.arxivClient.requestBytes(`${ARXIV_PDF_BASE}/${arxivId}`);
+      return parsePdfReferences(await pdfToText(bytes));
+    } catch (err) {
+      logger.log(`discover: no PDF references for ${paper.id} (${err.message}).`);
+      return { usable: false, entries: [] };
+    }
+  }
+  if (paper.link && /transformer-circuits\.pub/.test(paper.link)) {
+    const r = await tcBibliography(paper.link, { requester, logger });
+    // A Transformer Circuits article with fewer than 5 references is not usable (step 2).
+    return { usable: r.entries.length >= MIN_TC_REFS, entries: r.entries, tc_refs: r.entries.length };
+  }
+  if (paper.link) {
+    const res = await requester.getText(paper.link);
+    if (res && res.text) {
+      const links = articleReferenceLinks(res.text, paper.link).map((l) => {
+        const aid = extractArxivId(l.url);
+        // The link's words are only a note, never a title (step 5); the title comes
+        // from the arXiv id / Semantic Scholar / the page once opened.
+        return { text: l.link_text, title: null, link_text: l.link_text || null, urls: [l.url], arxiv_ids: aid ? [aid] : [], dois: [], year: null };
+      });
+      return { usable: links.length > 0, entries: links };
+    }
+  }
+  return { usable: false, entries: [] };
+}
+
+// Fill a paper's reference entries from Semantic Scholar references (from a batch when
+// given, else a single-paper call), returning { s2refs, s2_ok, incomplete }. `provided`
+// is the batch's references array, `null` (batch had no match), or `undefined` (no
+// batch — ask per paper). s2_ok is false when Semantic Scholar refused, so a later
+// pass asks again.
+async function fillS2References(s2id, entries, { clients, provided, short, logger }) {
+  if (!s2id) return { s2refs: [], s2_ok: true, incomplete: false }; // nothing to ask
+  let s2refs = [];
+  let s2_ok = false;
+  const meta = {};
+  if (provided !== undefined) {
+    if (provided === null) {
+      s2_ok = false; // batch returned no match → ask again later
+    } else if (short) {
+      // The nested array was capped; page this one paper in full.
+      try {
+        s2refs = await s2References(clients.s2Client, s2id, { meta });
+        s2_ok = true;
+      } catch (err) {
+        s2refs = provided; // keep what the batch gave
+        s2_ok = false;
+        if (!isCircuitOpen(err)) meta.incomplete = true;
+      }
+    } else {
+      s2refs = provided;
+      s2_ok = true;
+    }
+  } else {
+    try {
+      s2refs = await s2References(clients.s2Client, s2id, { meta });
+      s2_ok = true;
+    } catch (err) {
+      s2_ok = false;
+      if (!isCircuitOpen(err)) logger.log(`discover: Semantic Scholar references unavailable for ${s2id} (${err.message}).`);
+    }
+  }
+  if (s2refs.length && entries.length) {
+    fillTitlesFromS2(entries, s2refs.map((r) => ({ title: r.title, year: r.year, arxivId: r.arxiv_id, doi: r.doi, venue: r.venue })));
+  }
+  return { s2refs, s2_ok, incomplete: Boolean(meta.incomplete) };
+}
+
+// One paper's reference list. Reuses a cached bibliography; (re)asks Semantic Scholar
+// only when the cache has no `s2_ok`. A failed fetch is not cached as finished.
+export async function fetchReferenceList(dir, paper, { clients, requester, refresh, paths, logger, provided, short }) {
+  const name = refsCacheName(paper.id);
+  const cached = refresh ? null : readRefsCache(dir, name, paths);
+  if (cached && cached.usable && cached.s2_ok) return cached;
+
+  const bib = cached && cached.usable ? { usable: true, entries: cached.entries } : await fetchBibliography(paper, { clients, requester, logger });
+  const arxivId = graphPaperArxivId(paper);
+  const s2id = s2PaperIdFor({ arxiv_id: arxivId, doi: paper.doi });
+  const { s2refs, s2_ok, incomplete } = await fillS2References(s2id, bib.entries, { clients, provided, short, logger });
+  const out = { usable: bib.usable, entries: bib.entries, s2refs, s2_ok, incomplete, tc_refs: bib.tc_refs };
   if (out.usable) writeCacheFile(dir, name, JSON.stringify(out), paths);
   return out;
 }
 
-// Route 1 forwards: works published since the window that cite a seed, counting how
-// many seeds each cites (V2). A later page that fails leaves the work incomplete but
-// keeps the pages already read (step 4).
+// Route 1 forwards (step 1): batch the citations of every seed first (nested), page
+// the few that come back short, fall back to single-paper calls for any the batch did
+// not answer, retry the skipped ones once at the end, and (when a key is set) union
+// OpenAlex's citers for every seed. Fills `forwardMeta` with the per-source counts.
 export async function route1Forwards(dir, seeds, { clients, windowFrom, windowTo, logger, forwardMeta = {} }) {
   const byKey = new Map();
-  const absorb = (citing, s2id) => {
+  const absorb = (citing, via) => {
     for (const c of citing) {
       if (!c.published || (windowFrom && c.published < windowFrom)) continue;
+      if (windowTo && c.published > `${windowTo}`) continue;
       const key = (c.arxiv_id && `arxiv:${c.arxiv_id}`) || (c.doi && `doi:${c.doi}`) || (c.title && `title:${matchTitle(c.title)}`);
       if (!key) continue;
-      if (!byKey.has(key)) byKey.set(key, citingToWork(c, s2id));
+      if (!byKey.has(key)) byKey.set(key, citingToWork(c, via));
       else byKey.get(key).cites_count += 1;
       const w = byKey.get(key);
       if (c.abstract && !w.abstract) w.abstract = c.abstract;
     }
   };
-  const once = async (seed) => {
-    const s2id = s2PaperIdFor(seed);
-    if (!s2id) return true;
-    try {
-      absorb(await s2Citations(clients.s2Client, s2id), s2id);
-      return true;
-    } catch (err) {
-      logger.log(`discover: forward citations unavailable for ${s2id} (${err.message}).`);
-      return false;
-    }
-  };
-  // Never stop the search for Semantic Scholar: a seed that fails is set aside and
-  // tried once more at the end (step 4).
-  const failed = [];
-  for (const seed of seeds) if (!(await once(seed))) failed.push(seed);
-  const stillFailed = [];
-  if (failed.length) {
-    logger.log(`discover: retrying ${failed.length} seed(s) whose forward citations failed, once more.`);
-    for (const seed of failed) if (!(await once(seed))) stillFailed.push(seed);
+
+  const withId = seeds.map((s) => ({ seed: s, s2id: s2PaperIdFor(s) })).filter((x) => x.s2id);
+  const s2Answered = new Set();
+  const incomplete = [];
+
+  // 1. Batch citations for all seeds at once (nested).
+  let batch = new Map();
+  try {
+    batch = await s2BatchEdges(clients.s2Client, withId.map((x) => x.s2id), { want: 'citations' });
+  } catch (err) {
+    logger.log(`discover: Semantic Scholar batch citations unavailable (${err.message}).`);
   }
 
-  // OpenAlex as a second source for the seeds Semantic Scholar never answered (step 4).
-  let openAlexRecovered = 0;
-  let neither = 0;
-  if (clients.openAlexClient) {
-    for (const seed of stillFailed) {
-      if (!seed.arxiv_id) {
-        neither += 1;
-        continue;
+  // 2. Resolve each seed: use the batch, page the short ones, else a single call.
+  const pending = [];
+  for (const { seed, s2id } of withId) {
+    const b = batch.get(s2id);
+    if (b === undefined || b === null) {
+      pending.push({ seed, s2id });
+      continue;
+    }
+    if (b.citationsShort) {
+      const meta = {};
+      try {
+        absorb(await s2Citations(clients.s2Client, s2id, { meta }), s2id);
+        if (meta.incomplete) incomplete.push(s2id);
+      } catch (err) {
+        absorb(b.citations, s2id); // keep what the batch gave
+        incomplete.push(s2id);
+        if (isCircuitOpen(err)) pending.push({ seed, s2id });
       }
+    } else {
+      absorb(b.citations, s2id);
+    }
+    s2Answered.add(s2id);
+  }
+
+  // 3. Single-paper calls for the seeds the batch did not answer.
+  const stillFailed = [];
+  for (const { seed, s2id } of pending) {
+    const meta = {};
+    try {
+      absorb(await s2Citations(clients.s2Client, s2id, { meta }), s2id);
+      s2Answered.add(s2id);
+      if (meta.incomplete) incomplete.push(s2id);
+    } catch {
+      stillFailed.push({ seed, s2id });
+    }
+  }
+
+  // 4. Come back at the end: reset the breaker and try the skipped seeds once more.
+  if (stillFailed.length && clients.s2Client.resetCircuit) {
+    clients.s2Client.resetCircuit();
+    logger.log(`discover: retrying ${stillFailed.length} seed(s) whose forward citations failed, once more.`);
+    const retried = stillFailed.splice(0, stillFailed.length);
+    for (const { seed, s2id } of retried) {
+      try {
+        absorb(await s2Citations(clients.s2Client, s2id), s2id);
+        s2Answered.add(s2id);
+      } catch {
+        stillFailed.push({ seed, s2id });
+      }
+    }
+  }
+
+  // 5. OpenAlex as a second source for EVERY seed (step 1) when a key is set — the two
+  // services know different citers, so take the union.
+  let openAlexAnswered = 0;
+  if (clients.openAlexClient) {
+    for (const { seed } of withId) {
+      if (!seed.arxiv_id) continue;
       try {
         const r = await openAlexForwardCites(clients.openAlexClient, { arxivId: seed.arxiv_id, from: windowFrom, to: windowTo });
         if (r.found) {
-          for (const w of r.works) {
-            w.routes = ['citations'];
-            w.found_by = [{ route: 'citations', via: `openalex-cites:${seed.arxiv_id}` }];
-            w.cites_count = 1;
-          }
-          absorb(r.works.map((w) => ({ ...w, cites_count: 1 })), `openalex:${seed.arxiv_id}`);
-          openAlexRecovered += 1;
-        } else {
-          neither += 1;
+          absorb(r.works, `openalex-cites:${seed.arxiv_id}`);
+          openAlexAnswered += 1;
         }
       } catch (err) {
         logger.log(`discover: OpenAlex forward citations unavailable for ${seed.arxiv_id} (${err.message}).`);
-        neither += 1;
       }
     }
-  } else {
-    neither += stillFailed.length;
   }
-  forwardMeta.s2_seeds = seeds.length;
-  forwardMeta.s2_failed = stillFailed.length;
-  forwardMeta.openalex_recovered = openAlexRecovered;
-  forwardMeta.neither = neither;
+
+  forwardMeta.s2_seeds = withId.length;
+  forwardMeta.s2_answered = s2Answered.size;
+  forwardMeta.openalex_answered = openAlexAnswered;
+  forwardMeta.neither = withId.filter((x) => !s2Answered.has(x.s2id) && !(clients.openAlexClient && x.seed.arxiv_id)).length;
+  forwardMeta.incomplete = [...new Set(incomplete)].length;
   return [...byKey.values()];
+}
+
+// Find seeds for the graph's articles that are NOT on arXiv and have no DOI — the
+// Transformer Circuits / Goodfire / LessWrong / Alignment Forum posts, and older
+// landmarks like "Towards Monosemanticity" — by their title (step 3). Semantic Scholar
+// first, then OpenAlex; a match is accepted only when the normalized titles are equal.
+// Returns { seeds, found, notFound }.
+export async function resolveTitleSeeds(papers, { clients, logger }) {
+  const seeds = [];
+  const found = [];
+  const notFound = [];
+  for (const p of papers) {
+    if (!p.title) continue;
+    let m = null;
+    try {
+      m = await s2SearchMatch(clients.s2Client, p.title);
+    } catch {
+      /* try OpenAlex */
+    }
+    if ((!m || matchTitle(m.title) !== matchTitle(p.title)) && clients.openAlexClient) {
+      try {
+        const oa = await openAlexTitleMatch(clients.openAlexClient, p.title);
+        if (oa) m = { title: oa.title, arxiv_id: oa.arxiv_id, doi: oa.doi, s2_id: null };
+      } catch {
+        /* no match */
+      }
+    }
+    if (m && m.title && matchTitle(m.title) === matchTitle(p.title) && (m.arxiv_id || m.doi || m.s2_id)) {
+      seeds.push({ arxiv_id: m.arxiv_id || null, doi: m.doi || null, s2_id: m.s2_id || null, title: p.title });
+      found.push({ title: p.title, arxiv_id: m.arxiv_id || null, doi: m.doi || null });
+    } else {
+      notFound.push({ title: p.title });
+    }
+  }
+  return { seeds, found, notFound };
 }
 
 // Held-out survey list: the references of an arXiv survey, read like a graph paper's.
 export async function fetchHeldOutList(dir, arxivId, { clients, refresh, paths, logger }) {
   const name = `held-out/${arxivId}.json`;
-  if (!refresh && cacheFileExists(dir, name, paths)) {
-    try {
-      const cached = JSON.parse(readCacheFile(dir, name, paths));
-      if (cached.usable) return cached;
-    } catch {
-      /* refetch */
-    }
-  }
-  let result = { usable: false, entries: [] };
-  let s2refs = [];
-  try {
+  const cached = refresh ? null : readRefsCache(dir, name, paths);
+  if (cached && cached.usable && cached.s2_ok) return cached;
+
+  let result = cached && cached.usable ? { usable: true, entries: cached.entries } : { usable: false, entries: [] };
+  if (!result.usable) {
     let html = null;
     try {
       html = await clients.arxivClient.request(`${ARXIV_HTML_BASE}/${arxivId}`);
@@ -173,25 +291,22 @@ export async function fetchHeldOutList(dir, arxivId, { clients, refresh, paths, 
     }
     if (html) result = parseArxivHtmlBibliography(html);
     if (!result.usable) {
-      const bytes = await clients.arxivClient.requestBytes(`${ARXIV_PDF_BASE}/${arxivId}`);
-      result = parsePdfReferences(await pdfToText(bytes));
+      try {
+        const bytes = await clients.arxivClient.requestBytes(`${ARXIV_PDF_BASE}/${arxivId}`);
+        result = parsePdfReferences(await pdfToText(bytes));
+      } catch (err) {
+        logger.log(`discover: held-out list ${arxivId} could not be read (${err.message}).`);
+      }
     }
-    try {
-      s2refs = await s2References(clients.s2Client, `ARXIV:${arxivId}`);
-      if (result.entries.length) fillTitlesFromS2(result.entries, s2refs.map((r) => ({ title: r.title, year: r.year, arxivId: r.arxiv_id, doi: r.doi, venue: r.venue })));
-    } catch {
-      /* ignore */
-    }
-  } catch (err) {
-    logger.log(`discover: held-out list ${arxivId} could not be read (${err.message}).`);
   }
-  const out = { usable: result.usable, entries: result.entries, s2refs };
+  const { s2refs, s2_ok, incomplete } = await fillS2References(`ARXIV:${arxivId}`, result.entries, { clients, logger });
+  const out = { usable: result.usable, entries: result.entries, s2refs, s2_ok, incomplete };
   if (out.usable) writeCacheFile(dir, name, JSON.stringify(out), paths);
   return out;
 }
 
 // The whole of route 1 for one round. Writes the `backward` and `forward` route
-// caches and returns { refsByPaper, route1 } (route1: usable/unusable/untitled meta).
+// caches and returns { refsByPaper, route1 }.
 export async function runCitations(dir, { clients, requester, config, settings, paths, refresh, round, round2Seeds, route1Papers, forwardSeedCap = Infinity, windowFrom, logger }) {
   const windowFromYear = Number(String(windowFrom).slice(0, 4));
   const refsByPaper = {};
@@ -212,13 +327,38 @@ export async function runCitations(dir, { clients, requester, config, settings, 
   }
 
   logger.log(`discover: route 1 (citations) over ${route1Papers.length} graph paper(s)...`);
+
+  // Which papers still need Semantic Scholar references (no usable+s2_ok cache), so we
+  // can ask for them in one batch rather than one by one (step 1).
+  const needBatch = [];
+  for (const p of route1Papers) {
+    const cached = refresh ? null : readRefsCache(dir, refsCacheName(p.id), paths);
+    if (cached && cached.usable && cached.s2_ok) continue;
+    const s2id = s2PaperIdFor({ arxiv_id: graphPaperArxivId(p), doi: p.doi });
+    if (s2id) needBatch.push({ p, s2id });
+  }
+  let refBatch = new Map();
+  if (needBatch.length) {
+    try {
+      refBatch = await s2BatchEdges(clients.s2Client, needBatch.map((x) => x.s2id), { want: 'references' });
+    } catch (err) {
+      logger.log(`discover: Semantic Scholar batch references unavailable (${err.message}).`);
+    }
+  }
+
   const backwardWorks = [];
   const unusablePapers = [];
+  const incompletePapers = [];
   let untitled = 0;
   for (const p of route1Papers) {
-    const refs = await fetchReferenceList(dir, p, { clients, requester, refresh, paths, logger });
+    const s2id = s2PaperIdFor({ arxiv_id: graphPaperArxivId(p), doi: p.doi });
+    const b = s2id ? refBatch.get(s2id) : undefined;
+    const provided = b === undefined ? undefined : b === null ? null : b.references;
+    const short = Boolean(b && b.referencesShort);
+    const refs = await fetchReferenceList(dir, p, { clients, requester, refresh, paths, logger, provided, short });
     refsByPaper[p.id] = refs.entries;
     if (!refs.usable) unusablePapers.push(p.id);
+    if (refs.incomplete) incompletePapers.push(p.id);
     const bc = backwardCandidates(p.id, refs.entries, refs.s2refs);
     backwardWorks.push(...bc.works);
     untitled += bc.untitledUnusable;
@@ -230,13 +370,29 @@ export async function runCitations(dir, { clients, requester, config, settings, 
     .filter((w) => topicDecision(w, { title: w.title || '', abstract: w.abstract || '' }, { topicWords, requiredTerms }).pass)
     .sort((a, b) => b.cites_count - a.cites_count)
     .slice(0, settings.top_cited_before_window || 15);
+  // The graph's non-arXiv, non-DOI articles have their citers followed too, by
+  // resolving each one's id from its title (step 3). These are few, so they are not
+  // subject to the forward-seed cap (which only trims the many arXiv seeds).
+  const nonArxiv = route1Papers.filter((p) => !graphPaperArxivId(p) && !p.doi && p.title);
+  const titleSeedResult = await resolveTitleSeeds(nonArxiv, { clients, logger });
   const seeds = [
     ...route1Papers.slice(0, forwardSeedCap).map((p) => ({ arxiv_id: graphPaperArxivId(p), doi: p.doi || null })).filter((s) => s.arxiv_id || s.doi),
+    ...titleSeedResult.seeds,
     ...preCited
   ];
   const forwardMeta = {};
   const forwardWorks = await route1Forwards(dir, seeds, { clients, windowFrom, windowTo: config.window.to, logger, forwardMeta });
   writeRouteCache(dir, 'backward', { works: backwardWorks }, paths);
   writeRouteCache(dir, 'forward', { works: forwardWorks }, paths);
-  return { refsByPaper, route1: { usable: route1Papers.length - unusablePapers.length, unusable: unusablePapers, untitled_unmatched: untitled, forward_coverage: forwardMeta } };
+  return {
+    refsByPaper,
+    route1: {
+      usable: route1Papers.length - unusablePapers.length,
+      unusable: unusablePapers,
+      incomplete: incompletePapers,
+      untitled_unmatched: untitled,
+      forward_coverage: forwardMeta,
+      title_seeds: { found: titleSeedResult.found, not_found: titleSeedResult.notFound }
+    }
+  };
 }

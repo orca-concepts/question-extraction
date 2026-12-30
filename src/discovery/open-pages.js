@@ -71,10 +71,16 @@ export function abstractAfterHeading(html) {
 }
 
 // Whether a page's text reads as a bot check, a login wall or an error page rather
-// than an article (A3) — then it is a failure, never stored as the work's text.
+// than an article (A3/step 8). A phrase match alone is not enough — a real article may
+// mention "captcha" — so it counts as blocked only when the whole page is also short
+// (under ~1,000 characters of text), or it carries the markup of a known check.
 export function looksBlocked(text) {
-  const t = String(text || '').slice(0, 1500).toLowerCase();
-  return /just a moment|enable javascript|checking your browser|cloudflare|captcha|are you a robot|verify you are human|access denied|403 forbidden|sign in to continue|please (?:log|sign) in|log in to continue|page not found|404 not found/.test(t);
+  const full = String(text || '');
+  const head = full.slice(0, 1500).toLowerCase();
+  const markup = /cf-browser-verification|g-recaptcha|challenge-platform|__cf_chl|hcaptcha/i.test(head);
+  const phrase = /just a moment|enable javascript and cookies|checking your browser|are you a robot|verify you are human|attention required|access denied|sign in to continue|please (?:log|sign) in to continue|page not found|404 not found/.test(head);
+  const short = full.replace(/\s+/g, ' ').trim().length < 1000;
+  return markup || (phrase && short);
 }
 
 // A LessWrong /api/post response opens with "# Title", a blank line, then a contiguous

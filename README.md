@@ -161,7 +161,10 @@ request to every service — arXiv, Semantic Scholar, OpenAlex, the conference s
 OpenReview, the ACL Anthology, LessWrong, Transformer Circuits — reads each with the
 real parsing code, and prints "ok" (with an example and a count) or "failed" (with
 the reason); `qx discover search` stops if arXiv or Semantic Scholar fails and warns
-about the rest. A Semantic Scholar key (`S2_API_KEY`) avoids its shared-rate 429s.
+about the rest. A Semantic Scholar key (`S2_API_KEY`) avoids its shared-rate 429s; without one the
+search asks in nested batches, pauses Semantic Scholar after repeated refusals and
+returns to the skipped works at the end (waiting at most an hour for it in one run), and
+uses OpenAlex as a second citation source when `OPENALEX_API_KEY` is set.
 The search reads one index and matches a list of phrases, so it cannot
 see papers published only at a conference or on a lab site or forum, and it misses
 papers worded differently. `qx discover search` looks along four routes, each failing

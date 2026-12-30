@@ -107,7 +107,13 @@ function hrefsIn(html) {
   const out = [];
   const re = /href\s*=\s*"([^"]*)"|href\s*=\s*'([^']*)'/gi;
   let m;
-  while ((m = re.exec(html)) !== null) out.push(decodeEntities(m[1] ?? m[2]));
+  while ((m = re.exec(html)) !== null) {
+    const href = decodeEntities(m[1] ?? m[2]);
+    // Drop within-page anchors (e.g. "#S2.SS0.SSS0.Px1.p1.1"): they are links inside
+    // the arXiv page, not a work's address (step 9).
+    if (!href || href.startsWith('#')) continue;
+    out.push(href);
+  }
   return out;
 }
 

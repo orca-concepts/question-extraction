@@ -1,3 +1,6 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
 import { QxError } from './errors.js';
 
 // OpenAlex works endpoint. Documentation pages relied on (help.openalex.org,
@@ -104,6 +107,10 @@ export function createOpenAlexClient({
   apiKey,
   userAgent = OPENALEX_USER_AGENT,
   base = OPENALEX_API_BASE,
+  // Where to save answers (step 8): the same http/ cache the requester uses, keyed by
+  // a hash of the api-key-free URL so a resumed search does not ask everything again.
+  cacheDir = null,
+  refresh = false,
   logger = console
 } = {}) {
   if (typeof fetchImpl !== 'function') {
@@ -115,10 +122,38 @@ export function createOpenAlexClient({
   let chain = Promise.resolve();
   let lastRequestAt = -Infinity;
 
+  const cacheKeyPath = (url) => {
+    const clean = url.replace(/([?&])api_key=[^&]*/i, (_m, sep) => (sep === '?' ? '?' : '')).replace(/[?&]$/, '');
+    return join(cacheDir, 'http', `oa-${createHash('sha1').update(clean).digest('hex')}.json`);
+  };
+  const readCache = (url) => {
+    if (!cacheDir) return null;
+    try {
+      const p = cacheKeyPath(url);
+      return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')).json : null;
+    } catch {
+      return null;
+    }
+  };
+  const writeCache = (url, json) => {
+    if (!cacheDir) return;
+    try {
+      const p = cacheKeyPath(url);
+      mkdirSync(dirname(p), { recursive: true });
+      writeFileSync(p, JSON.stringify({ url: url.replace(/([?&])api_key=[^&]*/i, '$1api_key=REMOVED'), json }));
+    } catch {
+      /* ignore cache write errors */
+    }
+  };
+
   // Serialize requests behind the rate limit and single-connection guarantee. A
   // 429/5xx response, a network error, or a timeout waits out the backoff and
-  // retries, up to MAX_RETRIES times.
+  // retries, up to MAX_RETRIES times. Answers are cached under cacheDir/http (step 8).
   function scheduleJson(url) {
+    if (!refresh) {
+      const hit = readCache(url);
+      if (hit) return Promise.resolve(hit);
+    }
     const task = chain.then(async () => {
       let retries = 0;
       for (;;) {
@@ -136,7 +171,11 @@ export function createOpenAlexClient({
         } catch (err) {
           caught = err;
         }
-        if (!caught && res.ok) return res.json();
+        if (!caught && res.ok) {
+          const json = await res.json();
+          writeCache(url, json);
+          return json;
+        }
 
         const status = caught ? null : res.status;
         const retryable = caught != null || RETRYABLE_STATUSES.has(status);
@@ -339,6 +378,15 @@ export async function openAlexForwardCites(client, { arxivId, from, to }) {
     if (!cursor || !results.length) break;
   }
   return { found: true, works };
+}
+
+// Find a work by its title (step 3): a title search, returning the best match as a
+// work record, or null. The caller accepts it only when the titles match exactly.
+export async function openAlexTitleMatch(client, title) {
+  const filter = `title.search:${String(title).replace(/[,:]/g, ' ')}`;
+  const page = await client.searchPage(filter, { page: 1, perPage: 1, sort: 'relevance_score:desc' });
+  const work = page && page.results && page.results[0];
+  return work ? workToWorkRecord(work) : null;
 }
 
 // The last path segment of an OpenAlex field id, so "https://openalex.org/fields/17",

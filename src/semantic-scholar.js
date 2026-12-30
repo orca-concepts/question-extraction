@@ -64,6 +64,11 @@ export function createS2Client({
   timeoutMs = REQUEST_TIMEOUT_MS,
   maxRetries = MAX_RETRIES,
   maxBackoffMs = Infinity,
+  // Circuit breaker (step 1): after `breakerFails` terminal failures in a row, or once
+  // `maxTotalWaitMs` has been spent waiting in one run, every further request fails
+  // immediately (the search moves on and comes back at the end). Off by default.
+  breakerFails = Infinity,
+  maxTotalWaitMs = Infinity,
   apiKey = null,
   userAgent = S2_USER_AGENT,
   base = S2_API_BASE,
@@ -74,10 +79,14 @@ export function createS2Client({
   }
   let chain = Promise.resolve();
   let lastRequestAt = -Infinity;
+  let consecutiveFails = 0;
+  let totalWaitMs = 0;
+  let circuitOpen = false;
 
   function scheduleJson(path, init = {}) {
     const url = path.startsWith('http') ? path : `${base}${path}`;
     const task = chain.then(async () => {
+      if (circuitOpen) throw new QxError('Semantic Scholar paused (circuit open after repeated refusals).');
       let retries = 0;
       for (;;) {
         const wait = minIntervalMs - (now() - lastRequestAt);
@@ -93,25 +102,33 @@ export function createS2Client({
         } catch (err) {
           caught = err;
         }
-        if (!caught && res.ok) return res.json();
+        if (!caught && res.ok) {
+          consecutiveFails = 0;
+          return res.json();
+        }
 
         const status = caught ? null : res.status;
         const retryable = caught != null || RETRYABLE_STATUSES.has(status);
         const reason = caught ? describeTransportError(caught) : `returned HTTP ${status}`;
-        if (retryable && retries < maxRetries) {
-          // Keyless, the shared limit 429s hard; cap each wait (step 4: up to ~5 min,
-          // then the caller moves on) so one work cannot stall the whole search.
+        if (retryable && retries < maxRetries && totalWaitMs < maxTotalWaitMs) {
+          // Keyless, the shared limit 429s hard; cap each wait (step 1/4) so one work
+          // cannot stall the whole search.
           const seconds = Math.min(maxBackoffMs / 1000, (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries);
           retries += 1;
           logger.log(`Semantic Scholar ${reason}; waiting ${seconds} s before retrying.`);
           await sleep(seconds * 1000);
+          totalWaitMs += seconds * 1000;
+          if (totalWaitMs >= maxTotalWaitMs) circuitOpen = true; // spent the run's budget
           continue;
         }
+        // Terminal failure: count it, and open the breaker after too many in a row.
+        consecutiveFails += 1;
+        if (consecutiveFails >= breakerFails) circuitOpen = true;
         if (retryable) {
           throw new QxError(
             caught
-              ? `Semantic Scholar request failed (${describeTransportError(caught)}) after ${maxRetries} retries.`
-              : `Semantic Scholar request failed with HTTP ${status} after ${maxRetries} retries.`
+              ? `Semantic Scholar request failed (${describeTransportError(caught)}) after ${retries} retries.`
+              : `Semantic Scholar request failed with HTTP ${status} after ${retries} retries.`
           );
         }
         throw new QxError(`Semantic Scholar request failed with HTTP ${status}.`);
@@ -124,7 +141,24 @@ export function createS2Client({
     return task;
   }
 
-  return { request: scheduleJson };
+  return {
+    request: scheduleJson,
+    // The search opens the breaker during a pass, then resets the consecutive-failure
+    // count to retry the skipped works at the end (the total-wait budget still holds).
+    resetCircuit() {
+      consecutiveFails = 0;
+      if (totalWaitMs < maxTotalWaitMs) circuitOpen = false;
+    },
+    circuitState() {
+      return { open: circuitOpen, consecutiveFails, totalWaitMs };
+    }
+  };
+}
+
+// Whether an error is the circuit-open signal (so the caller marks the work "not
+// asked" rather than "incomplete").
+export function isCircuitOpen(err) {
+  return Boolean(err) && /circuit open/i.test(err.message || '');
 }
 
 // Normalize an S2 externalIds / paper shape into our fields.
@@ -146,7 +180,7 @@ function mapPaper(p) {
 // Page through a references or citations endpoint for one paper id, returning the
 // mapped `citedPaper`/`citingPaper` objects. `which` is 'references' or
 // 'citations'; `inner` the key to read on each row.
-async function pageEdges(client, paperId, which, inner, fields, pageLimit = PAGE_LIMIT) {
+async function pageEdges(client, paperId, which, inner, fields, { pageLimit = PAGE_LIMIT, meta } = {}) {
   const out = [];
   let offset = 0;
   for (;;) {
@@ -157,9 +191,12 @@ async function pageEdges(client, paperId, which, inner, fields, pageLimit = PAGE
     try {
       data = await client.request(`/paper/${encodeURIComponent(paperId)}/${which}?${params.toString()}`);
     } catch (err) {
-      // A later page that fails keeps the pages already read and stops (the work is
-      // then incomplete); only a first-page failure propagates (step 4).
-      if (out.length) break;
+      // A later page that fails keeps the pages already read and marks the work
+      // incomplete (step 1); only a first-page failure propagates.
+      if (out.length) {
+        if (meta) meta.incomplete = true;
+        break;
+      }
       throw err;
     }
     const rows = (data && data.data) || [];
@@ -174,14 +211,55 @@ async function pageEdges(client, paperId, which, inner, fields, pageLimit = PAGE
 }
 
 // A paper's references (backwards), split into title/year/venue/ids/abstract (V2,
-// B1). Requesting `abstract` gives the reference text to judge by.
-export async function s2References(client, paperId, { pageLimit } = {}) {
-  return pageEdges(client, paperId, 'references', 'citedPaper', 'title,year,venue,externalIds,abstract', pageLimit);
+// B1). `meta.incomplete` is set when a later page failed.
+export async function s2References(client, paperId, { pageLimit, meta } = {}) {
+  return pageEdges(client, paperId, 'references', 'citedPaper', 'title,year,venue,externalIds,abstract', { pageLimit, meta });
 }
 
 // The works that cite a paper (forwards), with their dates and abstracts (V2, B1).
-export async function s2Citations(client, paperId, { pageLimit } = {}) {
-  return pageEdges(client, paperId, 'citations', 'citingPaper', 'title,year,venue,externalIds,publicationDate,abstract', pageLimit);
+export async function s2Citations(client, paperId, { pageLimit, meta } = {}) {
+  return pageEdges(client, paperId, 'citations', 'citingPaper', 'title,year,venue,externalIds,publicationDate,abstract', { pageLimit, meta });
+}
+
+// Batch the citations and/or references of many papers at once with NESTED edge
+// fields (step 1): one POST for ~`chunkSize` papers. The nested arrays are capped by
+// Semantic Scholar, so each paper reports `citationsShort`/`referencesShort` when the
+// array came back shorter than its count — the caller pages those few individually.
+// Returns a Map from the input id to { s2_id, citations, references, citationCount,
+// referenceCount, citationsShort, referencesShort } (null for an unmatched id).
+export async function s2BatchEdges(client, ids, { chunkSize = 50, want = 'both' } = {}) {
+  const parts = ['externalIds'];
+  if (want === 'citations' || want === 'both') parts.push('citationCount', 'citations.title', 'citations.year', 'citations.venue', 'citations.externalIds', 'citations.publicationDate', 'citations.abstract');
+  if (want === 'references' || want === 'both') parts.push('referenceCount', 'references.title', 'references.year', 'references.venue', 'references.externalIds', 'references.publicationDate', 'references.abstract');
+  const fields = parts.join(',');
+  const byInput = new Map();
+  for (let i = 0; i < ids.length; i += chunkSize) {
+    const chunk = ids.slice(i, i + chunkSize);
+    const data = await client.request(`/paper/batch?fields=${encodeURIComponent(fields)}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ids: chunk })
+    });
+    (Array.isArray(data) ? data : []).forEach((p, j) => {
+      const inputId = chunk[j];
+      if (!p) {
+        byInput.set(inputId, null);
+        return;
+      }
+      const citations = (p.citations || []).map(mapPaper).filter(Boolean);
+      const references = (p.references || []).map(mapPaper).filter(Boolean);
+      byInput.set(inputId, {
+        s2_id: p.paperId || null,
+        citations,
+        references,
+        citationCount: p.citationCount ?? null,
+        referenceCount: p.referenceCount ?? null,
+        citationsShort: p.citationCount != null && citations.length < p.citationCount,
+        referencesShort: p.referenceCount != null && references.length < p.referenceCount
+      });
+    });
+  }
+  return byInput;
 }
 
 // Look up many papers at once (B2): POST /paper/batch with up to 500 ids
@@ -220,8 +298,9 @@ export async function s2SearchMatch(client, title, { fields = 'title,year,venue,
 
 // A Semantic Scholar paper id for one of our paper records: prefer the arXiv id,
 // then the DOI. Returns null when neither is known.
-export function s2PaperIdFor({ arxiv_id, doi } = {}) {
+export function s2PaperIdFor({ arxiv_id, doi, s2_id } = {}) {
   if (arxiv_id) return `ARXIV:${String(arxiv_id).replace(/v\d+$/i, '')}`;
   if (doi) return `DOI:${String(doi).replace(/^https?:\/\/(dx\.)?doi\.org\//i, '')}`;
+  if (s2_id) return s2_id; // a bare Semantic Scholar paperId (for a title-matched work)
   return null;
 }

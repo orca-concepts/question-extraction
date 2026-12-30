@@ -84,7 +84,14 @@
   robots.txt, never opening arXiv/OpenReview/PDF/doi.org, and caching the first 2,000
   characters. The four routes are one function each —
   `discovery/route-citations.js`, `route-venues.js`, `route-sites.js`,
-  `route-words.js` — each lists works then calls `openPages`. `qx discover search
+  `route-words.js` — each lists works then calls `openPages`. Semantic Scholar is asked
+  in nested batches first (`s2BatchEdges`), with single-paper paging only for the few
+  that come back short, a circuit breaker that pauses it after repeated refusals and
+  comes back at the end, and OpenAlex as a second forward-citation source; each saved
+  reference list records whether Semantic Scholar answered (`s2_ok`). Transformer
+  Circuits articles' references are read from their Distill `<d-bibliography>` BibTeX by
+  `discovery/transformer-circuits.js`. The graph's non-arXiv articles have their citers
+  followed by resolving each one's id from its title. `qx discover search
   --sample` runs that same search under the limits set by `discovery/sample-limits.js`
   (the only place, besides `cli.js`, that names a "sample"), writing everything to
   `cache/discovery-sample/`. The orchestration and report are `discover.js` and

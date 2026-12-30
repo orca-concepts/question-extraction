@@ -154,13 +154,32 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
   const fc = c.route1 && c.route1.forward_coverage;
   if (fc && fc.s2_seeds != null) {
     lines.push('### Forward-citation sources');
-    lines.push(`- Semantic Scholar answered ${fc.s2_seeds - fc.s2_failed} of ${fc.s2_seeds} seed(s); OpenAlex recovered ${fc.openalex_recovered || 0} more; ${fc.neither || 0} answered by neither.`);
+    lines.push(`- Of ${fc.s2_seeds} seed(s): Semantic Scholar answered ${fc.s2_answered}; OpenAlex answered ${fc.openalex_answered || 0}; ${fc.neither || 0} answered by neither; ${fc.incomplete || 0} came back incomplete (a later page failed).`);
+    lines.push('');
+  }
+  const ts = c.route1 && c.route1.title_seeds;
+  if (ts && (ts.found || ts.not_found)) {
+    lines.push('### Non-arXiv articles seeded by title (step 3)');
+    lines.push(`- Found ${((ts.found) || []).length}; not found ${((ts.not_found) || []).length}.`);
+    for (const f of (ts.found || []).slice(0, 40)) lines.push(`  - found: "${f.title}"${f.arxiv_id ? ` (arXiv:${f.arxiv_id})` : f.doi ? ` (doi:${f.doi})` : ''}`);
+    for (const f of (ts.not_found || []).slice(0, 40)) lines.push(`  - not found: "${f.title}"`);
+    lines.push('');
+  }
+  if (c.route1 && Array.isArray(c.route1.incomplete) && c.route1.incomplete.length) {
+    lines.push(`### Reference lists that came back incomplete (${c.route1.incomplete.length})`);
+    for (const id of c.route1.incomplete.slice(0, 30)) lines.push(`- ${id}`);
     lines.push('');
   }
 
   lines.push('## Sites');
   for (const s of sites.sites || []) {
     lines.push(`- ${s.host}: cited by ${s.papers_citing} graph paper(s); listed by ${s.listed_by || 'n/a'}; ${s.pages_found || 0} page(s).${s.incomplete ? ' **incomplete**' : ''}${s.reason ? ` (${s.reason})` : ''}`);
+    // Every LessWrong tag and search used, with the count the page gives, the number
+    // read, and which ended early (step 9).
+    for (const l of s.lists || []) {
+      const note = l.error ? `error: ${l.error}` : l.skipped ? `skipped (${l.skipped})` : `read ${l.read}${l.total != null ? ' of ' + l.total : ''}${l.short ? ' — ended early' : ''}${l.cited_by ? `, from ${l.cited_by} cited post(s)` : ''}`;
+      lines.push(`  - ${l.source}: ${note}`);
+    }
   }
   const byHand = (sites.sites || []).filter((s) => s.listed_by === 'by_hand');
   if (byHand.length) {

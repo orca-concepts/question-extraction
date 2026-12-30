@@ -43,12 +43,13 @@ export function sampleLimitsFor(dir) {
     lwPosts: 15,
     sites: 3,
     sitePages: 10,
+    citedOpen: 15,
     heldOut: ['2610.20139'],
     skipOpenAlex: true,
     // A small run should not wait out the keyless Semantic Scholar backoff: fail a
     // throttled request fast and let the route carry on (the full search, which runs
     // overnight, keeps the long waits).
-    s2: { maxRetries: 1, maxBackoffMs: 10000 }
+    s2: { maxRetries: 1, maxBackoffMs: 10000, breakerFails: 5, maxTotalWaitMs: 600000 }
   };
   const outDir = join(dir, 'cache', SAMPLE_CACHE_SUBDIR);
   void config;

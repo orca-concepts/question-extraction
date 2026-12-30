@@ -104,26 +104,37 @@ async function pageAll(client, urlFor, pageSize, maxPages = Infinity) {
   const out = [];
   let total = null;
   let page = 0;
+  let endedEarly = false; // stopped before reading the whole list (a 400, or a short page)
   for (;;) {
     const res = await client.requestText(urlFor(page, pageSize), { allowStatuses: [400, 404] });
-    if (res && res.notOk) break; // a bad page ends the listing rather than throwing
+    if (res && res.notOk) {
+      endedEarly = total == null || out.length < total; // a bad page before the end
+      break;
+    }
     const parsed = parseLessWrongMarkdown(res);
     if (parsed.total != null) total = parsed.total;
-    if (!parsed.posts.length) break;
+    if (!parsed.posts.length) {
+      endedEarly = total != null && out.length < total; // an empty page before the end
+      break;
+    }
     out.push(...parsed.posts);
-    if (total != null && out.length >= total) break;
+    if (total != null && out.length >= total) break; // read the whole list
     page += 1;
-    if (page > 2000 || page >= maxPages) break;
+    if (page > 2000 || page >= maxPages) {
+      endedEarly = total != null && out.length < total;
+      break;
+    }
   }
-  // De-duplicate across pages by url.
+  // De-duplicate across pages by url. A deduped count below `total` is NOT "ended
+  // early" — the API repeats some posts across pages (step 9).
   const byUrl = new Map();
   for (const p of out) if (!byUrl.has(p.url)) byUrl.set(p.url, p);
   const posts = [...byUrl.values()];
-  return { posts, total, short: total != null && posts.length < total };
+  return { posts, total, read: out.length, short: endedEarly };
 }
 
-export function lessWrongPostsByTag(client, slug, { pageSize = TAG_PAGE_SIZE } = {}) {
-  return pageAll(client, (page, size) => `${client.base}/tag/${encodeURIComponent(slug)}?limit=${size}&page=${page}`, pageSize);
+export function lessWrongPostsByTag(client, slug, { pageSize = TAG_PAGE_SIZE, maxPages = Infinity } = {}) {
+  return pageAll(client, (page, size) => `${client.base}/tag/${encodeURIComponent(slug)}?limit=${size}&page=${page}`, pageSize, maxPages);
 }
 
 export function lessWrongPostsBySearch(client, query, { pageSize = SEARCH_PAGE_SIZE, maxPages = Infinity } = {}) {

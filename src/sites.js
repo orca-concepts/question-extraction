@@ -113,6 +113,21 @@ export function isSitemapIndex(xml) {
   return /<sitemapindex\b/i.test(xml);
 }
 
+// The <url> entries of a sitemap, each with its <lastmod> when present (step 4), so a
+// page last changed before the window can be left out. Returns [{ url, lastmod }].
+export function sitemapEntries(xml) {
+  const out = [];
+  const re = /<(?:url|sitemap)\b[\s\S]*?<\/(?:url|sitemap)>/gi;
+  let block;
+  while ((block = re.exec(xml)) !== null) {
+    const loc = /<loc>\s*([^<\s]+)\s*<\/loc>/i.exec(block[0]);
+    if (!loc) continue;
+    const mod = /<lastmod>\s*([^<\s]+)\s*<\/lastmod>/i.exec(block[0]);
+    out.push({ url: loc[1], lastmod: mod ? mod[1].slice(0, 10) : null });
+  }
+  return out;
+}
+
 // The page links in an RSS/Atom feed (V4, step 4): Atom <link href="…">, RSS
 // <link>…</link> inside items, and any <loc>. De-duplicated, in order.
 export function feedLinks(xml) {
@@ -173,19 +188,34 @@ export function parseTransformerCircuitsIndex(html, base = 'https://transformer-
   return out;
 }
 
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;|&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
 // Reference links from a page that is NOT on arXiv (step 5): take links from the
-// article only, dropping menu/tag/user/category links and same-page fragments, and
-// keep a link only when it is external or its anchor text is at least three words.
-const MENU_PATH = /\/(tag|tags|user|users|author|authors|category|categories|login|sign-?in|search|about|contact|privacy|terms|rss|feed|subscribe|newsletter)(\/|$)/i;
+// article only, dropping menu/tag/user/category links and same-page fragments. One
+// work per ADDRESS (without anchor or query); never the page itself, the site's front
+// page, or an author's home page. Keep a link only when it is external or its anchor
+// text is at least three words. The anchor text is returned as `link_text` (a note),
+// never a title.
+const MENU_PATH = /\/(tag|tags|user|users|author|authors|profile|category|categories|login|sign-?in|search|about|contact|privacy|terms|rss|feed|subscribe|newsletter)(\/|$)/i;
 export function articleReferenceLinks(html, base) {
   const out = [];
   const seen = new Set();
   let baseHost = '';
-  let basePath = '';
+  let baseAddr = '';
   try {
     const b = new URL(base);
     baseHost = b.host;
-    basePath = `${b.origin}${b.pathname}`;
+    baseAddr = `${b.origin}${b.pathname}`.replace(/\/+$/, '');
   } catch {
     /* ignore */
   }
@@ -193,7 +223,7 @@ export function articleReferenceLinks(html, base) {
   let m;
   while ((m = re.exec(html)) !== null) {
     const raw = m[1];
-    if (/^(javascript:|mailto:|#)/i.test(raw)) continue;
+    if (/^(javascript:|mailto:|tel:|#)/i.test(raw)) continue;
     let u;
     try {
       u = new URL(raw, base);
@@ -201,16 +231,18 @@ export function articleReferenceLinks(html, base) {
       continue;
     }
     if (!/^https?:$/.test(u.protocol)) continue;
-    if (u.hash && `${u.origin}${u.pathname}` === basePath) continue; // same-page fragment
     if (MENU_PATH.test(u.pathname)) continue;
-    const title = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    // The address, without anchor or query.
+    const addr = `${u.origin}${u.pathname}`.replace(/\/+$/, '');
+    if (!addr || addr === baseAddr) continue; // the page itself
+    if (u.pathname === '/' || u.pathname === '') continue; // a site front page
+    const linkText = decodeEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
     const external = u.host !== baseHost;
-    const words = title.split(/\s+/).filter(Boolean).length;
+    const words = linkText.split(/\s+/).filter(Boolean).length;
     if (!external && words < 3) continue;
-    const url = u.toString();
-    if (seen.has(url)) continue;
-    seen.add(url);
-    out.push({ url, title });
+    if (seen.has(addr)) continue;
+    seen.add(addr);
+    out.push({ url: addr, link_text: linkText });
   }
   return out;
 }

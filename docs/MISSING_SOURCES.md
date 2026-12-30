@@ -181,4 +181,37 @@ merged into the longer; non-arXiv reference links are taken from the article onl
 the Transformer Circuits index gives the headline (not the description), the month from
 `data-date`, and never the site's own name.
 
+## V11. Refinements so the full search is fast and misses less
+
+- **Semantic Scholar is asked in nested batches** (`s2BatchEdges`): one POST per ~50
+  papers for `citations`/`references`, paging a single paper only when its nested array
+  came back shorter than its `citationCount`/`referenceCount`. A **circuit breaker**
+  pauses Semantic Scholar after five refusals in a row (or once an hour of waiting has
+  been spent), lets the other routes run, and comes back to the skipped works at the
+  end. **OpenAlex is a second source for every forward seed** when a key is set (the
+  union of the two). Each saved reference list records `s2_ok`, so a list saved while
+  Semantic Scholar was refusing is asked for again. A later citations page that fails
+  keeps the pages already read and marks the work incomplete, counted in the report.
+- **Transformer Circuits references** are read from the Distill `<d-bibliography
+  src="…">` BibTeX (or an inline bibliography), resolved against the page; an article
+  with fewer than five references is not usable and is named.
+- **The graph's non-arXiv articles** (Transformer Circuits, Goodfire, LessWrong, the
+  Alignment Forum) have their citers followed by resolving each one's id from its title
+  (`s2SearchMatch` / an OpenAlex title search), accepting a match only when the
+  normalized titles are equal.
+- **Sites** are listed from the feed, the sitemap (following a sitemap index to all its
+  levels, dropping pages last changed before the window) AND the index together, joined
+  by address; a narrowed large site always keeps the pages the graph's papers cite, and
+  cited pages a listing lacks become works. **Web-article reference links** give one
+  work per address (anchor and query dropped), never the page itself, a front page or an
+  author page; the link's words are a note, not a title.
+- **After every route**, `openPages` runs once more for each `new` work that still has
+  no text, has an openable address, and passes the topic filter by title or has none.
+- **The coverage table columns add up** (a never-opened work is counted). **LessWrong**
+  is searched by seven phrases and by the core tags, plus the tags carried by two or
+  more cited posts whose page has fewer than 1,500 posts; every tag and search is listed
+  with its read count and whether it ended early. **ACL/EMNLP/NAACL/EACL/TACL** are
+  filtered by the ordinary topic filter on title and abstract (BlackboxNLP is kept
+  whole). **OpenAlex answers are cached**; the probe always asks and stores nothing.
+
 END OF SPEC

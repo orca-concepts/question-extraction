@@ -104,13 +104,35 @@ export function yearsFrom(fromYear, windowTo) {
 
 // --- route 1 candidate builders ----------------------------------------------
 
+import { hostOf } from './hosts.js';
+
+// A reference "title" that is really a sentence fragment (starts with a small letter
+// and runs past 12 words) or a bare one-word token ("Models", "SAELens") is not a
+// title (step 5 / step 9). Returns the title, or null.
+export function cleanRefTitle(title) {
+  const t = String(title || '').trim();
+  if (!t) return null;
+  const words = t.split(/\s+/).filter(Boolean);
+  if (words.length < 2) return null; // one word is not a title
+  if (/^[a-z]/.test(t) && words.length > 12) return null; // a fragment of a sentence
+  return t;
+}
+
+// The first address with a real host (http/https), dropping within-page anchors.
+function firstRealUrl(urls) {
+  for (const u of urls || []) if (hostOf(u)) return u;
+  return null;
+}
+
 export function mkBackward(fields, paperId) {
+  const urls = (fields.urls || (fields.url ? [fields.url] : [])).filter((u) => hostOf(u));
   return {
     arxiv_id: fields.arxiv_id || null,
     doi: fields.doi || null,
     title: fields.title || null,
-    url: fields.url || null,
-    urls: fields.urls || (fields.url ? [fields.url] : []),
+    link_text: fields.link_text || null,
+    url: fields.url && hostOf(fields.url) ? fields.url : firstRealUrl(urls),
+    urls,
     venue: fields.venue || null,
     abstract: fields.abstract || null,
     published: fields.published || (fields.year ? `${fields.year}-01-01` : null),
@@ -132,12 +154,13 @@ export function backwardCandidates(paperId, entries, s2refs) {
     const abstract = e.abstract || null;
     if (ids.length || dois.length) {
       const single = ids.length + dois.length === 1;
-      for (const id of ids) works.push(mkBackward({ arxiv_id: id, title: single ? e.title : null, year: e.year, venue: e.venue, abstract: single ? abstract : null }, paperId));
-      for (const d of dois) works.push(mkBackward({ doi: d, title: single ? e.title : null, year: e.year, venue: e.venue, abstract: single ? abstract : null }, paperId));
-    } else if (e.title) {
-      works.push(mkBackward({ title: e.title, year: e.year, venue: e.venue, abstract, url: (e.urls || [])[0] || null, urls: e.urls }, paperId));
+      const t = single ? cleanRefTitle(e.title) : null;
+      for (const id of ids) works.push(mkBackward({ arxiv_id: id, title: t, year: e.year, venue: e.venue, abstract: single ? abstract : null }, paperId));
+      for (const d of dois) works.push(mkBackward({ doi: d, title: t, year: e.year, venue: e.venue, abstract: single ? abstract : null }, paperId));
+    } else if (cleanRefTitle(e.title)) {
+      works.push(mkBackward({ title: cleanRefTitle(e.title), year: e.year, venue: e.venue, abstract, url: (e.urls || [])[0] || null, urls: e.urls, link_text: e.link_text }, paperId));
     } else if ((e.urls || []).length) {
-      works.push(mkBackward({ title: null, url: e.urls[0], urls: e.urls }, paperId));
+      works.push(mkBackward({ title: null, url: e.urls[0], urls: e.urls, link_text: e.link_text || e.title || null }, paperId));
     } else {
       untitledUnusable += 1;
     }

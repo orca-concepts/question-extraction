@@ -4,6 +4,7 @@ import { parseWorkshopIndex, parseWorkshopPapers, isMechInterpName } from '../co
 import { openAlexSearchTerm } from '../openalex.js';
 import { linksFromIndex } from '../sites.js';
 import { worthFetching, matchesVenueKeyword, yearsFrom } from './works.js';
+import { topicDecision } from './merge.js';
 import { openPages } from './open-pages.js';
 import { discoveryPaths, writeRouteCache } from './settings.js';
 
@@ -147,6 +148,13 @@ export async function runVenues(dir, { clients, requester, config, settings, pat
   const byHand = [];
   const keywords = settings.venue_title_keywords || [];
   const confLimit = limits.conferences || null;
+  const topicWords = settings.topic_words || [];
+  const requiredTerms = config.search.required_terms || [];
+  const cacheDir = discoveryPaths(dir, paths).cache;
+  // The page caps apply to EACH conference and EACH set of workshop pages (step 8), so
+  // a venue's pages are opened here, in the venue's own turn.
+  const confPageCap = limits.conferencePages != null ? limits.conferencePages : Infinity;
+  const wsPageCap = limits.workshopPages != null ? limits.workshopPages : Infinity;
 
   const tmlrDone = new Set();
   for (const v of settings.venues || []) {
@@ -162,6 +170,7 @@ export async function runVenues(dir, { clients, requester, config, settings, pat
         let found = [];
         let incomplete = false;
         let reason = null;
+        let listed = null;
         if (v.source === 'openreview') {
           const r = await listOpenReviewVenue(v, year, { clients, requester, keywords, logger });
           found = r.works;
@@ -169,19 +178,30 @@ export async function runVenues(dir, { clients, requester, config, settings, pat
           reason = r.reason;
           byHand.push(...(r.byHand || []));
         } else if (v.source === 'acl') {
-          found = await aclEventPapers(clients.aclClient, { venue: v.id, year });
-          // BlackboxNLP is an interpretability venue — keep every paper; the other ACL
-          // venues are keyword-prefiltered like the OpenReview conferences, so their
-          // thousands of unrelated NLP papers do not flood the candidate set.
-          if (/blackbox/i.test(v.id)) for (const f of found) f.from_interp_workshop = true;
-          else found = found.filter((f) => matchesVenueKeyword(f.title, keywords));
+          const all = await aclEventPapers(clients.aclClient, { venue: v.id, year });
+          listed = all.length;
+          // BlackboxNLP is an interpretability venue — keep every paper. The other ACL
+          // venues carry abstracts for free, so filter them with the ordinary topic
+          // filter on title AND abstract (step 9), not the title keywords alone.
+          if (/blackbox/i.test(v.id)) {
+            found = all;
+            for (const f of found) f.from_interp_workshop = true;
+          } else {
+            found = all.filter((f) => topicDecision(f, { title: f.title || '', abstract: f.abstract || '' }, { topicWords, requiredTerms }).pass);
+          }
         }
         for (const f of found) {
           f.routes = ['venues'];
           if (!f.found_by || !f.found_by.length) f.found_by = [{ route: 'venues', via: label }];
         }
+        // Open this venue's pages now, with the per-venue caps.
+        const mainToOpen = found.filter((w) => w._open === 'main' && !w.abstract && worthFetching(w.title));
+        const wsToOpen = found.filter((w) => w._open === 'workshop' && !w.abstract);
+        if (mainToOpen.length) await openPages(mainToOpen, { requester, cacheDir, known, limit: confPageCap, logger });
+        if (wsToOpen.length) await openPages(wsToOpen, { requester, cacheDir, known, limit: wsPageCap, logger });
+        for (const w of found) delete w._open;
         works.push(...found);
-        venueStatus.push({ venue: label, read: found.length > 0 && !incomplete, incomplete, count: found.length, reason: reason || (found.length ? null : 'not public yet, or could not be read') });
+        venueStatus.push({ venue: label, read: found.length > 0 && !incomplete, incomplete, listed, count: found.length, reason: reason || (found.length ? null : 'not public yet, or could not be read') });
       } catch (err) {
         venueStatus.push({ venue: label, read: false, incomplete: true, reason: `could not be read: ${err.message}` });
       }
@@ -190,16 +210,6 @@ export async function runVenues(dir, { clients, requester, config, settings, pat
 
   const oa = await route2OpenAlexNoRestriction({ config, clients });
   works.push(...oa.works);
-
-  // Open the pages that still need text: conference main-list titles that clear the
-  // worthFetching gate (cap = conferencePages), and workshop papers (cap =
-  // workshopPages). OpenReview/ACL/OpenAlex works already carry abstracts.
-  const cacheDir = discoveryPaths(dir, paths).cache;
-  const mainToOpen = works.filter((w) => w._open === 'main' && !w.abstract && worthFetching(w.title));
-  const wsToOpen = works.filter((w) => w._open === 'workshop' && !w.abstract);
-  if (mainToOpen.length) await openPages(mainToOpen, { requester, cacheDir, known, limit: limits.conferencePages != null ? limits.conferencePages : Infinity, logger });
-  if (wsToOpen.length) await openPages(wsToOpen, { requester, cacheDir, known, limit: limits.workshopPages != null ? limits.workshopPages : Infinity, logger });
-  for (const w of works) delete w._open;
 
   writeRouteCache(dir, 'venues', { works }, paths);
   return { venueStatus, openAlexStatus: oa.status, byHand };

@@ -50,13 +50,15 @@ export function buildCoverage(works, dir, paths) {
     };
     const withText = list.filter(hasText);
     const noLimit = list.filter((w) => !hasText(w) && w.text_skipped === 'limit');
-    const noOther = list.filter((w) => !hasText(w) && w.text_skipped && w.text_skipped !== 'limit');
+    // Everything else without text goes here — including works nobody tried to open
+    // ("never opened"), so the four columns always add up to the total (step 7).
+    const noOther = list.filter((w) => !hasText(w) && w.text_skipped !== 'limit');
     out[route] = {
       topic_passing: list.length,
       with_text: withText.length,
       no_text_limit: noLimit.length,
       no_text_other: noOther.length,
-      other_reasons: [...new Set(noOther.map((w) => w.text_skipped))].slice(0, 12)
+      other_reasons: [...new Set(noOther.map((w) => w.text_skipped || 'never opened'))].slice(0, 12)
     };
   }
   return out;

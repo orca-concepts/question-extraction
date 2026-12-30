@@ -34,6 +34,7 @@ import {
   cacheFileExists
 } from './discovery/settings.js';
 import { createRequester, adaptClients } from './discovery/requests.js';
+import { openPages } from './discovery/open-pages.js';
 import { runCitations, fetchHeldOutList, fetchReferenceList } from './discovery/route-citations.js';
 import { runVenues } from './discovery/route-venues.js';
 import { runSites } from './discovery/route-sites.js';
@@ -66,7 +67,7 @@ export { abstractAfterHeading, articleOpening } from './discovery/open-pages.js'
 const ROUTE_FILES = ['backward', 'forward', 'venues', 'sites', 'words', 'held-out'];
 
 // Build the raw rate-limited clients from the environment (tests inject their own).
-function buildClients({ env, fetchImpl, now, logger, injected, s2Opts = {} }) {
+function buildClients({ env, fetchImpl, now, logger, injected, s2Opts = {}, openAlexCacheDir = null, refresh = false }) {
   const nowMs = () => now().getTime();
   const clients = { ...injected };
   if (!clients.arxivClient) clients.arxivClient = createArxivClient({ fetchImpl, now: nowMs, logger });
@@ -77,7 +78,7 @@ function buildClients({ env, fetchImpl, now, logger, injected, s2Opts = {} }) {
   if (!clients.siteClient) clients.siteClient = createSiteClient({ fetchImpl, now: nowMs, logger });
   if (!clients.openAlexClient && !('openAlexClient' in injected)) {
     try {
-      clients.openAlexClient = createOpenAlexClient({ fetchImpl, now: nowMs, apiKey: getOpenAlexApiKey(env), logger });
+      clients.openAlexClient = createOpenAlexClient({ fetchImpl, now: nowMs, apiKey: getOpenAlexApiKey(env), cacheDir: openAlexCacheDir, refresh, logger });
     } catch {
       clients.openAlexClient = null;
     }
@@ -131,7 +132,7 @@ async function fillMissingAbstracts(dir, { clients, paths, logger }) {
 
 // --- assembly ---------------------------------------------------------------
 
-function assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, logger }) {
+async function assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, citedOpenLimit = Infinity, logger }) {
   const windowFrom = config.window.from;
   const all = [];
   for (const route of ROUTE_FILES) {
@@ -169,6 +170,26 @@ function assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta
       }
     }
     if (w.status === 'new' && !w.screen) w.screen = w.topic_pass ? 'pending' : 'set_aside';
+  }
+
+  // Step 6: now that every route has merged, open a page for each `new` work that
+  // still has no text, has an address that may be opened, and either passes the topic
+  // filter by title or has no title (a cited blog post on an unlisted site, say). Then
+  // re-judge the ones that gained text.
+  const needText = merged.filter(
+    (w) => w.status === 'new' && !w.abstract_cache && !w.page_cache && (w.url || (w.urls || []).length) && (w.topic_pass || !w.title)
+  );
+  if (needText.length) {
+    await openPages(needText, { requester, cacheDir: discoveryPaths(dir, paths).cache, known, limit: citedOpenLimit, logger });
+    for (const w of needText) {
+      if (w.abstract_cache || w.page_cache) {
+        const d = topicDecision(w, workFields(dir, w, paths), { topicWords, requiredTerms });
+        w.topic_pass = d.pass;
+        w.topic_reason = d.reason;
+        if (w.topic_pass && (!w.screen || w.screen === 'set_aside')) w.screen = 'pending';
+        else if (!w.topic_pass && w.screen === 'pending') w.screen = 'set_aside';
+      }
+    }
   }
 
   const papersTitles = readPapers(dir).papers.map((p) => p.title).filter(Boolean);
@@ -269,8 +290,8 @@ export async function discoverSearch({
   // Keyless, Semantic Scholar shares a hard rate limit; cap its per-request backoff so
   // one work cannot stall the search for a quarter of an hour (step 4). A small run may
   // ask for a shorter cap still (limits.s2).
-  const s2Opts = limits.s2 || (getS2ApiKey(env) ? {} : { maxBackoffMs: 300000, maxRetries: 4 });
-  const rawClients = buildClients({ env, fetchImpl, now, logger, injected, s2Opts });
+  const s2Opts = limits.s2 || (getS2ApiKey(env) ? {} : { maxBackoffMs: 300000, maxRetries: 4, breakerFails: 5, maxTotalWaitMs: 3600000 });
+  const rawClients = buildClients({ env, fetchImpl, now, logger, injected, s2Opts, openAlexCacheDir: discoveryPaths(dir, paths).cache, refresh });
   const requester = createRequester({ cacheDir: discoveryPaths(dir, paths).cache, refresh, clients: rawClients, logger, now });
   const clients = adaptClients(requester, rawClients);
 
@@ -344,7 +365,7 @@ export async function discoverSearch({
   if (round < 2 && run('sites')) {
     logger.log('discover: route 3 (sites found from what the graph cites)...');
     const graphHosts = [...new Set(graphPapers.map((p) => (p.link ? hostOf(p.link) : null)).filter(Boolean).filter((h) => !/arxiv\.org$/.test(h)))];
-    const r = await runSites(dir, { settings, refsByPaper, graphHosts, clients, requester, byHand: readByHand(dir), limits, paths, known: knownIndex, logger });
+    const r = await runSites(dir, { settings, requiredTerms: config.search.required_terms || [], refsByPaper, graphHosts, clients, requester, byHand: readByHand(dir), limits, paths, known: knownIndex, logger });
     siteResult = { siteRecords: r.siteRecords, single: r.single };
   } else {
     const prev = readSites(dir, paths);
@@ -380,7 +401,7 @@ export async function discoverSearch({
     routeMeta.openAlexStatus = prev.openalex_no_restriction || { read: false, reason: 'not run' };
     routeMeta.route4 = prev.route4 || { read: false, reason: 'not run' };
   }
-  const candidates = assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, logger });
+  const candidates = await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, citedOpenLimit: limits.citedOpen != null ? limits.citedOpen : Infinity, logger });
   logger.log(reportHead(candidates));
   return candidates;
 }
@@ -540,7 +561,8 @@ export async function discoverProbe({ dir, env = process.env, fetchImpl, now = (
   const graph = readGraph(dir);
   const settings = readSettings(dir, config);
   const rawClients = buildClients({ env, fetchImpl, now, logger, injected });
-  const requester = createRequester({ cacheDir: discoveryPaths(dir).cache, clients: rawClients, logger, now });
+  // The probe always asks and stores nothing (step 8), so it truly checks each service.
+  const requester = createRequester({ cacheDir: discoveryPaths(dir).cache, noStore: true, clients: rawClients, logger, now });
   const clients = adaptClients(requester, rawClients);
   const results = [];
   const record = (name, ok, detail) => {
