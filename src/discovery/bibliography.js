@@ -1,4 +1,5 @@
 import { extractArxivId } from '../openalex.js';
+import { plausibleArxivId } from '../arxiv.js';
 
 // Phase V (docs/MISSING_SOURCES.md) V2, route 1 "backwards": read a paper's full
 // reference list. The cached paper texts have their references stripped, so this
@@ -133,9 +134,16 @@ function arxivIdsInText(text) {
   const ids = new Set();
   const newStyle = /\b(?:arxiv[:\s]*)?(\d{4}\.\d{4,5})(?:v\d+)?\b/gi;
   let m;
-  while ((m = newStyle.exec(text)) !== null) ids.add(m[1]);
+  // Keep only ids that can really exist (point 1): "9868.2011" is a page range, not an id.
+  while ((m = newStyle.exec(text)) !== null) {
+    const id = plausibleArxivId(m[1]);
+    if (id) ids.add(id);
+  }
   const oldStyle = /\b(?:arxiv[:\s]*)?([a-z-]+(?:\.[A-Za-z-]+)?\/\d{7})(?:v\d+)?\b/gi;
-  while ((m = oldStyle.exec(text)) !== null) ids.add(m[1].toLowerCase());
+  while ((m = oldStyle.exec(text)) !== null) {
+    const id = plausibleArxivId(m[1]);
+    if (id) ids.add(id.toLowerCase());
+  }
   return [...ids];
 }
 

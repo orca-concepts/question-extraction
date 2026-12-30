@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
-import { QxError } from './errors.js';
+import { QxError, RateLimitError, MAX_SLEEP_MS } from './errors.js';
+import { plausibleArxivId } from './arxiv.js';
 
 // OpenAlex works endpoint. Documentation pages relied on (help.openalex.org,
 // December 2026):
@@ -104,6 +105,9 @@ export function createOpenAlexClient({
   minIntervalMs = 200,
   timeoutMs = REQUEST_TIMEOUT_MS,
   maxRetries = MAX_RETRIES,
+  // A wait longer than this is not sat out (point 5): OpenAlex's daily allowance
+  // comes back with a Retry-After of many hours, which we must never sleep through.
+  maxWaitMs = MAX_SLEEP_MS,
   apiKey,
   userAgent = OPENALEX_USER_AGENT,
   base = OPENALEX_API_BASE,
@@ -183,6 +187,11 @@ export function createOpenAlexClient({
 
         if (retryable && retries < maxRetries) {
           const seconds = (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries;
+          // The daily allowance comes back with a Retry-After of hours; never sleep it
+          // off (point 5). Throw so the caller stops asking OpenAlex for this run.
+          if (seconds * 1000 > maxWaitMs) {
+            throw new RateLimitError('OpenAlex', seconds, { resetAtMs: now() + seconds * 1000 });
+          }
           retries += 1;
           logger.log(`OpenAlex ${reason}; waiting ${seconds} s before retrying.`);
           await sleep(seconds * 1000);
@@ -272,9 +281,34 @@ export function extractArxivId(value) {
   ];
   for (const re of patterns) {
     const m = s.match(re);
-    if (m) return m[1].replace(/v\d+$/i, '');
+    // An impossible id (e.g. "2023.00039") is not an arXiv id at all (point 1).
+    if (m) return plausibleArxivId(m[1]);
   }
   return null;
+}
+
+// How many values OpenAlex allows in one OR filter list (help.openalex.org
+// filter-works: "up to 50 values"). openAlexByDois chunks by this.
+export const OPENALEX_MAX_OR = 50;
+
+// Look up many works by DOI at once (Phase V, point 4): `filter=doi:a|b|c`, up to
+// OPENALEX_MAX_OR per request, returning general work records (abstracts included).
+// Chunks are read one page each (at most OPENALEX_MAX_OR results per DOI list).
+export async function openAlexByDois(client, dois) {
+  const clean = [
+    ...new Set(
+      (dois || [])
+        .map((d) => String(d || '').toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim())
+        .filter(Boolean)
+    )
+  ];
+  const out = [];
+  for (let i = 0; i < clean.length; i += OPENALEX_MAX_OR) {
+    const chunk = clean.slice(i, i + OPENALEX_MAX_OR);
+    const page = await client.searchPage(`doi:${chunk.join('|')}`, { page: 1, perPage: chunk.length });
+    for (const w of (page && page.results) || []) out.push(workToWorkRecord(w));
+  }
+  return out;
 }
 
 // Find a recoverable arXiv id for an OpenAlex work: from ids.arxiv, the arXiv

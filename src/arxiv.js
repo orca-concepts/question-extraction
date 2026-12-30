@@ -1,6 +1,48 @@
-import { QxError } from './errors.js';
+import { QxError, RateLimitError, MAX_SLEEP_MS } from './errors.js';
 
 export const ARXIV_API_BASE = 'https://export.arxiv.org/api/query';
+
+// Phase V (point 1): whether an arXiv id *can* exist, so an impossible id read from a
+// bibliography or a service (e.g. "9868.2011", "2023.00039", "2297.8555") is dropped
+// rather than asked for. New scheme: YYMM with a month 01–12, from 0704 (April 2007)
+// up to the current month, four digits after the point up to 1412 and five from 1501.
+// Old scheme: a subject class (optionally with a .SC) then a slash and seven digits,
+// e.g. hep-th/9901001. A version suffix (v2) is allowed. `now` is injectable so tests
+// are not tied to the real date.
+export function isPlausibleArxivId(id, now = new Date()) {
+  if (!id) return false;
+  const s = String(id).trim().replace(/^arxiv:/i, '').replace(/v\d+$/i, '');
+  // Old scheme: archive(.SC)/YYMMNNN.
+  if (/^[a-z-]+(?:\.[a-z-]+)?\/\d{7}$/i.test(s)) {
+    const digits = s.split('/')[1];
+    const mm = Number(digits.slice(2, 4));
+    return mm >= 1 && mm <= 12;
+  }
+  // New scheme: YYMM.NNNN(N).
+  const m = /^(\d{2})(\d{2})\.(\d{4,5})$/.exec(s);
+  if (!m) return false;
+  const yy = Number(m[1]);
+  const mm = Number(m[2]);
+  const seqLen = m[3].length;
+  if (mm < 1 || mm > 12) return false;
+  const yymm = yy * 100 + mm;
+  if (yymm <= 1412 && seqLen !== 4) return false; // four digits up to Dec 2014
+  if (yymm >= 1501 && seqLen !== 5) return false; // five digits from Jan 2015
+  const year = 2000 + yy;
+  if (year < 2007 || (year === 2007 && mm < 4)) return false; // no earlier than 0704
+  const nowYear = now.getUTCFullYear();
+  const nowMonth = now.getUTCMonth() + 1;
+  if (year > nowYear || (year === nowYear && mm > nowMonth)) return false; // not the future
+  return true;
+}
+
+// The bare, plausible arXiv id (version suffix dropped), or null when the value is
+// not a possible id. Case is preserved (callers lower-case where they need to).
+export function plausibleArxivId(id, now = new Date()) {
+  if (!id) return null;
+  const bare = String(id).trim().replace(/^arxiv:/i, '').replace(/v\d+$/i, '');
+  return isPlausibleArxivId(bare, now) ? bare : null;
+}
 
 // A descriptive User-Agent, as arXiv's API terms ask for. Names the tool and the
 // repository so arXiv can contact the operator if a run misbehaves.
@@ -56,6 +98,9 @@ export function createArxivClient({
   minIntervalMs = 3000,
   timeoutMs = REQUEST_TIMEOUT_MS,
   maxRetries = MAX_RETRIES,
+  // A wait longer than this is not sat out (point 5): the client throws a
+  // RateLimitError so the caller stops asking rather than sleeping for hours.
+  maxWaitMs = MAX_SLEEP_MS,
   userAgent = ARXIV_USER_AGENT,
   base = ARXIV_API_BASE,
   logger = console
@@ -98,6 +143,10 @@ export function createArxivClient({
         if (retryable && retries < maxRetries) {
           // Honor Retry-After if present, else back off 30, 60, 120, 240, 480 s.
           const seconds = (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries;
+          // A wait longer than maxWaitMs is not sat out (point 5).
+          if (seconds * 1000 > maxWaitMs) {
+            throw new RateLimitError('arXiv', seconds, { resetAtMs: now() + seconds * 1000 });
+          }
           retries += 1;
           logger.log(`arXiv ${reason}; waiting ${seconds} s before retrying.`);
           await sleep(seconds * 1000);
@@ -179,15 +228,62 @@ export async function arxivMetaById(client, arxivId) {
 
 // Look up many arXiv papers at once (Phase V, B2): one request with a
 // comma-separated id_list (arXiv allows up to ~100 ids per call), returning the
-// parsed entries. Version suffixes are dropped. Chunks of `chunkSize`.
-export async function arxivMetaByIds(client, arxivIds, { chunkSize = 100 } = {}) {
-  const bare = [...new Set(arxivIds.map((id) => String(id).replace(/v\d+$/i, '')))];
+// parsed entries. Impossible ids are dropped first (point 1) and version suffixes
+// removed. Chunks of `chunkSize`.
+//
+// A chunk that comes back HTTP 400 (one bad id among the hundred) is split in half,
+// down to a single id, and the one bad id is left out — the rest of the chunk still
+// loads (point 2). A chunk that fails another way (a timeout, say) keeps every chunk
+// already read and goes on to the next; a very long rate-limit wait stops arXiv for
+// this run, again keeping what was read. Prints progress about once a minute (point 7).
+export async function arxivMetaByIds(client, arxivIds, { chunkSize = 100, logger = console, now = () => Date.now() } = {}) {
+  const bare = [...new Set(arxivIds.map((id) => plausibleArxivId(id)).filter(Boolean))];
   const out = [];
-  for (let i = 0; i < bare.length; i += chunkSize) {
-    const chunk = bare.slice(i, i + chunkSize);
-    const url = `${ARXIV_API_BASE}?${new URLSearchParams({ id_list: chunk.join(','), max_results: String(chunk.length) }).toString()}`;
-    const xml = await client.request(url);
-    out.push(...parseAtomFeed(xml).entries);
+  if (!bare.length) return out;
+
+  const chunks = [];
+  for (let i = 0; i < bare.length; i += chunkSize) chunks.push(bare.slice(i, i + chunkSize));
+
+  // Split a chunk in half on HTTP 400 down to one id, dropping the bad one.
+  const fetchChunk = async (ids) => {
+    try {
+      const url = `${ARXIV_API_BASE}?${new URLSearchParams({ id_list: ids.join(','), max_results: String(ids.length) }).toString()}`;
+      return parseAtomFeed(await client.request(url)).entries;
+    } catch (err) {
+      if (/HTTP 400/.test(err.message || '')) {
+        if (ids.length === 1) {
+          logger.log(`arXiv: dropped one id with no metadata (${ids[0]}).`);
+          return [];
+        }
+        const mid = Math.floor(ids.length / 2);
+        return [...(await fetchChunk(ids.slice(0, mid))), ...(await fetchChunk(ids.slice(mid)))];
+      }
+      throw err; // another failure — handled per chunk below
+    }
+  };
+
+  const perReqMs = 3000; // one request every three seconds (the client's rate limit)
+  const etaS = Math.round((chunks.length * perReqMs) / 1000);
+  logger.log(`arXiv abstracts: ${bare.length} id(s) in ${chunks.length} batch(es), about ${Math.max(1, Math.round(etaS / 60))} min at this rate.`);
+  const start = now();
+  let lastLog = start;
+  let done = 0;
+  for (const chunk of chunks) {
+    try {
+      out.push(...(await fetchChunk(chunk)));
+    } catch (err) {
+      if (err && err.rateLimited) {
+        logger.log(`arXiv abstracts: ${err.message} Stopping arXiv for this run (${done}/${chunks.length} batches done).`);
+        break;
+      }
+      logger.log(`arXiv abstracts: a batch failed (${err.message}); keeping the others and going on.`);
+    }
+    done += 1;
+    const t = now();
+    if (t - lastLog >= 60000 && done < chunks.length) {
+      lastLog = t;
+      logger.log(`arXiv abstracts: ${done}/${chunks.length} batches, ${out.length} abstract(s) so far.`);
+    }
   }
   return out;
 }

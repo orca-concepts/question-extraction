@@ -1,5 +1,6 @@
 import { matchTitle } from './merge.js';
-import { writeCacheFile, readCacheFile } from './settings.js';
+import { writeCacheFile, readCacheFile, cacheFileExists } from './settings.js';
+import { plausibleArxivId } from '../arxiv.js';
 
 // Phase V (docs/MISSING_SOURCES.md): the small helpers the routes and the assembly
 // share — work keys, dates, the cache of abstracts/page text, the backward/forward
@@ -28,8 +29,32 @@ export function workKey(w) {
 // The month an arXiv id encodes (YYMM -> YYYY-MM-01). The id's month wins over a later
 // conference date, everywhere (B4).
 export function monthFromArxivId(arxivId) {
-  const m = /^(\d{2})(\d{2})\./.exec(String(arxivId || '').replace(/v\d+$/i, ''));
+  // Only a possible id encodes a month; "2023.00039" must not become "2020-23-01".
+  if (!plausibleArxivId(arxivId)) return null;
+  const m = /^(\d{2})(\d{2})\./.exec(String(arxivId).replace(/v\d+$/i, ''));
   return m ? `${2000 + Number(m[1])}-${m[2]}-01` : null;
+}
+
+// Drop an impossible arXiv id while keeping the work's place (point 1). Used when
+// reading records that were saved before this check existed.
+export function scrubArxivId(work) {
+  if (work && work.arxiv_id && !plausibleArxivId(work.arxiv_id)) work.arxiv_id = null;
+  return work;
+}
+
+// If a work has no text on its record but its abstract or page opening is already in
+// the cache (keyed by abstractKey), point the record at it (point 4: "look for the
+// file, not only for abstract_cache on the record"). Mutates and returns the work.
+export function attachCachedText(dir, work, opts = {}) {
+  if (work.abstract_cache || work.page_cache) return work;
+  const absName = `abstracts/${abstractKey(work)}.txt`;
+  if (cacheFileExists(dir, absName, opts)) {
+    work.abstract_cache = absName;
+    return work;
+  }
+  const pageName = `pages/${abstractKey(work)}.txt`;
+  if (cacheFileExists(dir, pageName, opts)) work.page_cache = pageName;
+  return work;
 }
 export function resolvePublished(w) {
   const idMonth = w.arxiv_id ? monthFromArxivId(w.arxiv_id) : null;

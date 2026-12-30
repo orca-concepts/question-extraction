@@ -1,4 +1,4 @@
-import { QxError } from '../errors.js';
+import { QxError, RateLimitError, MAX_SLEEP_MS } from '../errors.js';
 
 // Phase V (docs/MISSING_SOURCES.md): a shared rate-limited HTTP client, the same
 // shape as the arXiv and OpenAlex clients (one connection at a time, a minimum
@@ -41,6 +41,8 @@ export function createRateLimitedClient({
   headers = {},
   retryableStatuses = DEFAULT_RETRYABLE,
   maxRetries = DEFAULT_MAX_RETRIES,
+  // A wait longer than this is not sat out (point 5): the client throws instead.
+  maxWaitMs = MAX_SLEEP_MS,
   label = 'request',
   logger = console
 } = {}) {
@@ -81,6 +83,9 @@ export function createRateLimitedClient({
         const reason = caught ? describeTransportError(caught) : `returned HTTP ${status}`;
         if (retryable && retries < maxRetries) {
           const seconds = (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries;
+          if (seconds * 1000 > maxWaitMs) {
+            throw new RateLimitError(label, seconds, { resetAtMs: now() + seconds * 1000 });
+          }
           retries += 1;
           logger.log(`${label} ${reason}; waiting ${seconds} s before retrying.`);
           await sleep(seconds * 1000);

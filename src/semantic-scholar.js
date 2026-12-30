@@ -1,4 +1,5 @@
-import { QxError } from './errors.js';
+import { QxError, RateLimitError, MAX_SLEEP_MS } from './errors.js';
+import { plausibleArxivId } from './arxiv.js';
 import { cleanTitle } from './discovery/merge.js';
 
 // Phase V (docs/MISSING_SOURCES.md) V2, route 1: Semantic Scholar's Academic Graph
@@ -64,6 +65,9 @@ export function createS2Client({
   timeoutMs = REQUEST_TIMEOUT_MS,
   maxRetries = MAX_RETRIES,
   maxBackoffMs = Infinity,
+  // A wait longer than this (the RAW Retry-After, before the maxBackoffMs cap) is not
+  // sat out (point 5): the client throws so the caller stops asking.
+  maxWaitMs = MAX_SLEEP_MS,
   // Circuit breaker (step 1): after `breakerFails` terminal failures in a row, or once
   // `maxTotalWaitMs` has been spent waiting in one run, every further request fails
   // immediately (the search moves on and comes back at the end). Off by default.
@@ -114,7 +118,12 @@ export function createS2Client({
         if (retryable && retries < maxRetries && totalWaitMs < maxTotalWaitMs) {
           // Keyless, the shared limit 429s hard; cap each wait (step 1/4) so one work
           // cannot stall the whole search.
-          const seconds = Math.min(maxBackoffMs / 1000, (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries);
+          const raw = (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries;
+          // A very long requested wait is not sat out at all (point 5).
+          if (raw * 1000 > maxWaitMs) {
+            throw new RateLimitError('Semantic Scholar', raw, { resetAtMs: now() + raw * 1000 });
+          }
+          const seconds = Math.min(maxBackoffMs / 1000, raw);
           retries += 1;
           logger.log(`Semantic Scholar ${reason}; waiting ${seconds} s before retrying.`);
           await sleep(seconds * 1000);
@@ -179,7 +188,7 @@ function mapPaper(p) {
     venue: p.venue || null,
     abstract: p.abstract || null,
     published: p.publicationDate || (p.year ? `${p.year}-01-01` : null),
-    arxiv_id: ext.ArXiv ? String(ext.ArXiv).replace(/v\d+$/i, '') : null,
+    arxiv_id: plausibleArxivId(ext.ArXiv), // an impossible id is dropped (point 1)
     doi: ext.DOI ? String(ext.DOI).toLowerCase() : null
   };
 }
@@ -302,11 +311,19 @@ export async function s2Batch(client, ids, { fields = 'title,year,venue,external
   const out = [];
   for (let i = 0; i < ids.length; i += 500) {
     const chunk = ids.slice(i, i + 500);
-    const data = await client.request(`/paper/batch?fields=${encodeURIComponent(fields)}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ids: chunk })
-    });
+    let data;
+    try {
+      data = await client.request(`/paper/batch?fields=${encodeURIComponent(fields)}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ids: chunk })
+      });
+    } catch (err) {
+      // Keep the batches that worked (point 4). A long rate-limit wait or the circuit
+      // opening stops here; the others are already in `out`.
+      if (err && (err.rateLimited || isCircuitOpen(err))) break;
+      throw err;
+    }
     for (const p of data || []) {
       const mapped = mapPaper(p);
       if (mapped) out.push(mapped);
@@ -335,7 +352,8 @@ export async function s2SearchMatch(client, title, { fields = 'title,year,venue,
 // A Semantic Scholar paper id for one of our paper records: prefer the arXiv id,
 // then the DOI. Returns null when neither is known.
 export function s2PaperIdFor({ arxiv_id, doi, s2_id } = {}) {
-  if (arxiv_id) return `ARXIV:${String(arxiv_id).replace(/v\d+$/i, '')}`;
+  const aid = plausibleArxivId(arxiv_id); // never ask for an impossible id (point 1)
+  if (aid) return `ARXIV:${aid}`;
   if (doi) return `DOI:${String(doi).replace(/^https?:\/\/(dx\.)?doi\.org\//i, '')}`;
   if (s2_id) return s2_id; // a bare Semantic Scholar paperId (for a title-matched work)
   return null;

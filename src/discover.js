@@ -8,8 +8,10 @@ import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
 import { createArxivClient, arxivMetaByIds, ARXIV_HTML_BASE } from './arxiv.js';
-import { createOpenAlexClient, getOpenAlexApiKey, openAlexSearchTerm, openAlexTitleMatch } from './openalex.js';
+import { createOpenAlexClient, getOpenAlexApiKey, openAlexSearchTerm, openAlexTitleMatch, openAlexByDois } from './openalex.js';
 import { createS2Client, getS2ApiKey, s2References, s2Batch, s2PaperIdFor } from './semantic-scholar.js';
+import { QxError, isRateLimit } from './errors.js';
+import { startProgress } from './discovery/progress.js';
 import { createOpenReviewClient, openReviewInterpretabilityWorkshops, venueIdFor } from './openreview.js';
 import { createAclClient, aclEventPapers } from './acl-anthology.js';
 import { createLessWrongClient, lessWrongPostsByTag } from './lesswrong.js';
@@ -51,7 +53,9 @@ import {
   resolvePublished,
   backwardCandidates,
   openReviewIdFrom,
-  worthFetching
+  worthFetching,
+  scrubArxivId,
+  attachCachedText
 } from './discovery/works.js';
 import { writeDiscoveryReport } from './discover-report.js';
 
@@ -90,69 +94,176 @@ function buildClients({ env, fetchImpl, now, logger, injected, s2Opts = {}, open
 
 // --- Fill missing abstracts in batches (B2) ---------------------------------
 
-async function fillMissingAbstracts(dir, { clients, paths, logger }) {
-  const need = [];
-  const caches = {};
-  for (const route of ['backward', 'forward', 'venues', 'words', 'held-out']) {
-    const c = readRouteCache(dir, route, paths);
-    if (!c) continue;
-    caches[route] = c;
-    for (const w of c.works) {
-      if (w.abstract_cache || w.page_cache || w.abstract) continue;
-      if (w.arxiv_id || w.doi) need.push(w);
-    }
-  }
-  if (!need.length) return;
-  const ids = [...new Set(need.map((w) => s2PaperIdFor(w)).filter(Boolean))];
-  const byKey = new Map();
-  try {
-    const found = await s2Batch(clients.s2Client, ids);
-    for (const p of found) for (const k of workKeys(p)) byKey.set(k, p);
-  } catch (err) {
-    logger.log(`discover: Semantic Scholar batch abstracts unavailable (${err.message}).`);
-  }
-  const stillArxiv = [];
-  for (const w of need) {
-    const hit = workKeys(w).map((k) => byKey.get(k)).find(Boolean);
-    if (hit && hit.abstract) cacheAbstract(dir, w, hit.abstract, paths);
-    else if (w.arxiv_id) stillArxiv.push(w);
-  }
-  if (stillArxiv.length) {
+function lowerDoi(doi) {
+  return doi ? String(doi).toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//i, '') : null;
+}
+
+// Wrap the OpenAlex client so the first long rate-limit refusal (point 5) stops it for
+// the whole run: once `oaState.exhausted` is set, every later call fails cheaply (the
+// routes already treat that as "OpenAlex had no answer"), and the one allowance line is
+// printed once. Routes and the abstract fill all share this one wrapped client.
+function guardOpenAlex(client, oaState, logger) {
+  if (!client) return client;
+  const guard = (fn) => async (...args) => {
+    if (oaState.exhausted) throw new QxError('OpenAlex skipped (today’s allowance was used up earlier this run).');
     try {
-      const metas = await arxivMetaByIds(clients.arxivClient, stillArxiv.map((w) => w.arxiv_id));
-      const byId = new Map(metas.map((m) => [m.arxiv_id, m]));
-      for (const w of stillArxiv) {
-        const m = byId.get(String(w.arxiv_id).replace(/v\d+$/i, ''));
-        if (m && m.abstract) cacheAbstract(dir, w, m.abstract, paths);
-      }
+      return await fn(...args);
     } catch (err) {
-      logger.log(`discover: arXiv batch abstracts unavailable (${err.message}).`);
-    }
-  }
-  // OpenAlex fallback for a work that still has no abstract — the journal papers
-  // Semantic Scholar does not carry — looked up by title (Part 4). Only with a key.
-  if (clients.openAlexClient) {
-    for (const w of need) {
-      if (w.abstract_cache || w.page_cache || !w.title) continue;
-      try {
-        const oa = await openAlexTitleMatch(clients.openAlexClient, w.title);
-        if (oa && oa.abstract && matchTitle(oa.title) === matchTitle(w.title)) cacheAbstract(dir, w, oa.abstract, paths);
-      } catch {
-        /* no abstract from OpenAlex */
+      if (isRateLimit(err) && !oaState.exhausted) {
+        oaState.exhausted = true;
+        oaState.resetAtMs = err.resetAtMs || null;
+        oaState.reason = err.message;
+        logger.log(`discover: ${err.message} No more OpenAlex this run; the next run asks only for what is left.`);
       }
+      throw err;
+    }
+  };
+  const wrapped = Object.create(client);
+  if (typeof client.searchPage === 'function') wrapped.searchPage = guard(client.searchPage.bind(client));
+  if (typeof client.request === 'function') wrapped.request = guard(client.request.bind(client));
+  return wrapped;
+}
+
+// Fill in abstracts for the works that still need one, in the order of point 4, asking
+// each work of each service at most once. Point 3: abstracts are only for `new` works
+// (not in the graph, not judged out, from window.from or later or undated), so the
+// tens of thousands of old backward citations are never fetched. Merge first, so a work
+// found by several routes is asked for once. Nothing is written back into the giant
+// route caches; abstracts land in the cache keyed by the merged work, and the assembly
+// picks them up from disk. Returns a stats record for the report.
+async function fillMissingAbstracts(dir, { clients, paths, logger, config, settings, known, windowFrom, oaState, now = () => Date.now() }) {
+  const topicWords = settings.topic_words || [];
+  const requiredTerms = config.search.required_terms || [];
+
+  // 1. Merge, exactly as the assembly does, scrubbing impossible ids on the way (point 1).
+  const all = [];
+  for (const route of ROUTE_FILES) {
+    const c = readRouteCache(dir, route, paths);
+    if (c) for (const w of c.works) all.push(scrubArxivId(w));
+  }
+  const merged = mergePrefixTitles(mergeWorks(all));
+
+  // 2. Keep only the `new` works (point 3), and only those with no text yet — looking
+  //    for the cached file, not just a flag on the record (point 4).
+  const need = [];
+  for (const w of merged) {
+    w.published = resolvePublished(w);
+    if (workStatus(w, known, windowFrom) !== 'new') continue;
+    if (w.abstract) continue; // an inline abstract is cached by the assembly
+    attachCachedText(dir, w, paths);
+    if (!w.abstract_cache && !w.page_cache) need.push(w);
+  }
+  const stats = { new_works: merged.filter((w) => workStatus(w, known, windowFrom) === 'new').length, needed: need.length, arxiv_asked: 0, s2_asked: 0, openalex_doi_asked: 0, openalex_title_asked: 0, openalex_title_left: 0 };
+  if (!need.length) {
+    logger.log('discover: every new work already has text; no abstracts to fetch.');
+    return stats;
+  }
+  const stillMissing = () => need.filter((w) => !w.abstract_cache && !w.page_cache);
+  logger.log(`discover: filling abstracts for ${need.length} new work(s) (of ${stats.new_works} new).`);
+
+  // A. arXiv, in batches, for works with an arXiv id.
+  const arxivNeed = stillMissing().filter((w) => w.arxiv_id);
+  if (arxivNeed.length) {
+    const metas = await arxivMetaByIds(clients.arxivClient, arxivNeed.map((w) => w.arxiv_id), { logger, now });
+    const byId = new Map(metas.map((m) => [m.arxiv_id, m]));
+    for (const w of arxivNeed) {
+      const m = byId.get(String(w.arxiv_id).replace(/v\d+$/i, ''));
+      if (m && m.abstract) cacheAbstract(dir, w, m.abstract, paths);
+    }
+    stats.arxiv_asked = arxivNeed.length;
+  }
+
+  // B. Semantic Scholar, in batches, keeping the answers of the batches that worked.
+  const s2Need = stillMissing();
+  const s2ids = [...new Set(s2Need.map((w) => s2PaperIdFor(w)).filter(Boolean))];
+  if (s2ids.length) {
+    logger.log(`discover: asking Semantic Scholar for ${s2ids.length} abstract(s) in batches...`);
+    const byKey = new Map();
+    try {
+      const found = await s2Batch(clients.s2Client, s2ids);
+      for (const p of found) for (const k of workKeys(p)) byKey.set(k, p);
+    } catch (err) {
+      logger.log(`discover: Semantic Scholar batch abstracts unavailable (${err.message}).`);
+    }
+    for (const w of s2Need) {
+      const hit = workKeys(w).map((k) => byKey.get(k)).find(Boolean);
+      if (hit && hit.abstract) cacheAbstract(dir, w, hit.abstract, paths);
+    }
+    stats.s2_asked = s2ids.length;
+  }
+
+  // C. OpenAlex, in batches by DOI, for works with a DOI that still have no abstract.
+  const OA_OR = 50; // OpenAlex allows up to 50 values in one OR filter
+  const doiNeed = stillMissing().filter((w) => w.doi);
+  if (clients.openAlexClient && doiNeed.length) {
+    const prog = startProgress(logger, 'OpenAlex abstracts by DOI', doiNeed.length, { perItemMs: 200, now });
+    let done = 0;
+    for (let i = 0; i < doiNeed.length; i += OA_OR) {
+      const group = doiNeed.slice(i, i + OA_OR);
+      if (!oaState.exhausted) {
+        try {
+          const recs = await openAlexByDois(clients.openAlexClient, group.map((w) => w.doi));
+          const byDoi = new Map(recs.map((r) => [lowerDoi(r.doi), r]).filter(([k]) => k));
+          const byTitle = new Map(recs.filter((r) => r.title).map((r) => [matchTitle(r.title), r]));
+          for (const w of group) {
+            const r = byDoi.get(lowerDoi(w.doi)) || (w.title && byTitle.get(matchTitle(w.title)));
+            if (r && r.abstract) cacheAbstract(dir, w, r.abstract, paths);
+          }
+          stats.openalex_doi_asked += group.length;
+        } catch (err) {
+          if (!isRateLimit(err)) logger.log(`discover: OpenAlex DOI batch failed (${err.message}); keeping the others.`);
+        }
+      }
+      done += group.length;
+      prog.tick(done);
     }
   }
-  for (const route of Object.keys(caches)) writeRouteCache(dir, route, caches[route], paths);
+
+  // D. OpenAlex title search, only for works with neither id nor DOI whose title passes
+  //    the topic filter, at most 300 in one run (point 4).
+  const TITLE_CAP = 300;
+  const titleNeed = stillMissing().filter(
+    (w) => !w.arxiv_id && !w.doi && w.title && topicDecision(w, { title: w.title, abstract: '' }, { topicWords, requiredTerms }).pass
+  );
+  const toAsk = titleNeed.slice(0, TITLE_CAP);
+  stats.openalex_title_left = titleNeed.length - toAsk.length; // over the per-run cap
+  if (clients.openAlexClient && toAsk.length) {
+    const prog = startProgress(logger, 'OpenAlex abstracts by title', toAsk.length, { perItemMs: 200, now });
+    let done = 0;
+    for (const w of toAsk) {
+      if (oaState.exhausted) {
+        stats.openalex_title_left += 1;
+      } else {
+        try {
+          const oa = await openAlexTitleMatch(clients.openAlexClient, w.title);
+          if (oa && oa.abstract && matchTitle(oa.title) === matchTitle(w.title)) cacheAbstract(dir, w, oa.abstract, paths);
+          stats.openalex_title_asked += 1;
+        } catch (err) {
+          if (isRateLimit(err)) stats.openalex_title_left += 1;
+        }
+      }
+      done += 1;
+      prog.tick(done);
+    }
+  } else if (!clients.openAlexClient) {
+    stats.openalex_title_left += toAsk.length;
+  }
+
+  logger.log(
+    `discover: abstracts done. arXiv ${stats.arxiv_asked}, Semantic Scholar ${stats.s2_asked}, OpenAlex by DOI ${stats.openalex_doi_asked}, by title ${stats.openalex_title_asked}` +
+      (stats.openalex_title_left ? `; ${stats.openalex_title_left} title search(es) left for the next run` : '') + '.'
+  );
+  return stats;
 }
 
 // --- assembly ---------------------------------------------------------------
 
-async function assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing = 0, citedOpenLimit = Infinity, logger }) {
+async function assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing = 0, citedOpenLimit = Infinity, skipOpenPages = false, oaState = null, fillStats = null, logger }) {
   const windowFrom = config.window.from;
   const all = [];
   for (const route of ROUTE_FILES) {
     const cache = readRouteCache(dir, route, paths);
-    if (cache) all.push(...cache.works);
+    if (cache) for (const w of cache.works) all.push(scrubArxivId(w)); // drop impossible ids (point 1)
   }
 
   const merged = mergePrefixTitles(mergeWorks(all));
@@ -169,6 +280,8 @@ async function assembleAndWrite(dir, { config, settings, graphPapers, round, rou
     w.key = workKey(w);
     if (w.abstract) cacheAbstract(dir, w, w.abstract, paths);
     delete w.abstract;
+    // Pick up an abstract/page the fill step saved to disk (point 4).
+    attachCachedText(dir, w, paths);
     const heldOnly = (w.found_by || []).every((f) => f.route === 'held_out_list');
     w.status = workStatus(w, known, windowFrom);
     if (w.status === 'new' && heldOnly && (w.routes || []).length === 0) w.held_out_only = true;
@@ -194,7 +307,7 @@ async function assembleAndWrite(dir, { config, settings, graphPapers, round, rou
   const needText = merged.filter(
     (w) => w.status === 'new' && !w.abstract_cache && !w.page_cache && (w.url || (w.urls || []).length) && (w.topic_pass || !w.title)
   );
-  if (needText.length) {
+  if (!skipOpenPages && needText.length) {
     await openPages(needText, { requester, cacheDir: discoveryPaths(dir, paths).cache, known, limit: citedOpenLimit, logger });
     for (const w of needText) {
       if (w.abstract_cache || w.page_cache) {
@@ -261,6 +374,11 @@ async function assembleAndWrite(dir, { config, settings, graphPapers, round, rou
     suggestions,
     request_stats: requester ? requester.summary() : [],
     request_failures: requester ? requester.failures : [],
+    abstract_fill: fillStats || null,
+    openalex_exhausted:
+      oaState && oaState.exhausted
+        ? { reason: oaState.reason || 'daily allowance used up', reset_at: oaState.resetAtMs ? new Date(oaState.resetAtMs).toISOString() : null }
+        : null,
     venues: routeMeta.venueStatus || [],
     openalex_no_restriction: routeMeta.openAlexStatus || { read: false, reason: 'not run' },
     route4: routeMeta.route4 || { read: false, reason: 'not run' },
@@ -322,6 +440,10 @@ export async function discoverSearch({
   const rawClients = buildClients({ env, fetchImpl, now, logger, injected, s2Opts, openAlexCacheDir: discoveryPaths(dir, paths).cache, refresh });
   const requester = createRequester({ cacheDir: discoveryPaths(dir, paths).cache, refresh, clients: rawClients, logger, now });
   const clients = adaptClients(requester, rawClients);
+  // Once OpenAlex's daily allowance is used up, stop asking it for the rest of this run
+  // (point 5); the routes and the abstract fill share this one wrapped client.
+  const oaState = { exhausted: false, resetAtMs: null, reason: null };
+  clients.openAlexClient = guardOpenAlex(clients.openAlexClient, oaState, logger);
 
   if (!skipProbe) {
     logger.log('discover: probing services first...');
@@ -432,7 +554,30 @@ export async function discoverSearch({
   let heldOutMissing = 0;
   ({ stats: heldOutStats, missing: heldOutMissing } = await fetchHeldOut());
 
-  if (run('citations') || run('venues') || run('words')) await fillMissingAbstracts(dir, { clients, paths, logger });
+  // Fill in the routeMeta fallbacks before the first save, so the preliminary report is
+  // complete.
+  if (!routeMeta.route1) routeMeta.route1 = readCandidates(dir, paths).route1 || { usable: 0, unusable: [] };
+  if (!routeMeta.venueStatus) {
+    const prev = readCandidates(dir, paths);
+    routeMeta.venueStatus = prev.venues || [];
+    routeMeta.openAlexStatus = prev.openalex_no_restriction || { read: false, reason: 'not run' };
+    routeMeta.route4 = prev.route4 || { read: false, reason: 'not run' };
+  }
+
+  const citedOpenLimit = limits.citedOpen != null ? limits.citedOpen : Infinity;
+  const nowMs = () => now().getTime();
+
+  // SAVE #1 (point 6): write a usable candidates.json / sites.json / report.md BEFORE the
+  // slow abstract fill, with page-opening skipped so it is quick. If the fill is then
+  // stopped (killed, or OpenAlex's allowance runs out), this report still stands.
+  const premissSoFar = (routeMeta.route1 && routeMeta.route1.s2_missing) || {};
+  const s2MissingSoFar = (premissSoFar.backward || 0) + (premissSoFar.forward || 0) + (premissSoFar.titles || 0) + heldOutMissing;
+  await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing: s2MissingSoFar, citedOpenLimit, skipOpenPages: true, oaState, logger });
+
+  let fillStats = null;
+  if (run('citations') || run('venues') || run('words')) {
+    fillStats = await fillMissingAbstracts(dir, { clients, paths, logger, config, settings, known: knownIndex, windowFrom, oaState, now: nowMs });
+  }
 
   // End-of-search retry (1.2): once every route is done, ask once more for anything
   // Semantic Scholar did not answer (whether the breaker opened or a few scattered
@@ -447,23 +592,18 @@ export async function discoverSearch({
     const r2 = await runCitations(dir, { clients, requester, config, settings, paths, refresh, round, round2Seeds, route1Papers, forwardSeedCap, windowFrom, logger });
     if (r2.route1) routeMeta.route1 = r2.route1;
     ({ stats: heldOutStats, missing: heldOutMissing } = await fetchHeldOut());
-    await fillMissingAbstracts(dir, { clients, paths, logger });
+    fillStats = await fillMissingAbstracts(dir, { clients, paths, logger, config, settings, known: knownIndex, windowFrom, oaState, now: nowMs });
   }
 
-  if (!routeMeta.route1) routeMeta.route1 = readCandidates(dir, paths).route1 || { usable: 0, unusable: [] };
-  if (!routeMeta.venueStatus) {
-    const prev = readCandidates(dir, paths);
-    routeMeta.venueStatus = prev.venues || [];
-    routeMeta.openAlexStatus = prev.openalex_no_restriction || { read: false, reason: 'not run' };
-    routeMeta.route4 = prev.route4 || { read: false, reason: 'not run' };
-  }
   // How many works Semantic Scholar still owes, saved to candidates.json and the report
   // (point 4). The next run asks only for those (each saved reference list records
   // whether it answered).
   const sm = (routeMeta.route1 && routeMeta.route1.s2_missing) || {};
   const s2StillMissing = (sm.backward || 0) + (sm.forward || 0) + (sm.titles || 0) + heldOutMissing;
-  const candidates = await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing, citedOpenLimit: limits.citedOpen != null ? limits.citedOpen : Infinity, logger });
+  // SAVE #2 (point 6): the final report, now with abstracts filled in and pages opened.
+  const candidates = await assembleAndWrite(dir, { config, settings, graphPapers, round, routeMeta, siteResult, heldOutStats, requester, paths, s2StillMissing, citedOpenLimit, oaState, fillStats, logger });
   logger.log(reportHead(candidates));
+  if (oaState.exhausted) logger.log(`discover: OpenAlex's daily allowance was used up this run; re-run the same command once it is back and only the unanswered works will be asked for.`);
   if (s2StillMissing > 0) logger.log(`discover: Semantic Scholar still did not answer for ${s2StillMissing} work(s)/list(s); run the same command again and only those will be asked for.`);
   return candidates;
 }
