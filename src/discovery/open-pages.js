@@ -1,0 +1,283 @@
+import { join, dirname } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { hostOf } from './hosts.js';
+import { matchTitle } from './merge.js';
+import { htmlToText } from '../text.js';
+import { abstractFromPaperPage } from '../conferences.js';
+import { parseRobots } from '../sites.js';
+
+// Phase V (docs/MISSING_SOURCES.md), step 2: one place that opens pages. Any route
+// that found works with a URL but no text hands them here. `openPages` opens each
+// one that is not already in the graph, not judged out, and has no text from another
+// route, and picks the reader by the address:
+//
+//   - LessWrong / Alignment Forum: the post's /api/post/<id>, with the header lines
+//     before the article dropped.
+//   - A conference paper page: `abstractFromPaperPage`.
+//   - Anything else: the article text, filling the work's title and date when it has
+//     none.
+//
+// It never opens arXiv, OpenReview forum, PDF or doi.org addresses: those works get
+// their abstracts from the arXiv client, Semantic Scholar's batch or OpenAlex. It
+// reads robots.txt once per host and obeys it. A page that is a bot check, a login or
+// an error page counts as failed, never saved. It saves the first 2,000 characters of
+// the text in the cache under `cacheDir` and sets `page_cache` (article or post) or
+// `abstract_cache` (conference abstract); menu text is never kept. It prints how many
+// pages it will open, and the time that takes, before it starts. A work left out
+// because of `limit` is marked `text_skipped: 'limit'`; one that failed,
+// `text_skipped: '<reason>'`.
+
+const CAP = 2000;
+// LessWrong, conference and other sites all serve ~1 request every 2 s.
+const SECONDS_PER_PAGE = 2;
+
+// A filesystem-safe cache key for a work (same shape as the rest of discovery).
+function cacheKey(work) {
+  const raw = work.arxiv_id || work.doi || work.openreview_id || matchTitle(work.title) || work.url || 'unknown';
+  return String(raw).replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 120);
+}
+
+// Save text under cacheDir/<name> and return `name` (the cache-relative key that
+// workFields reads back with readCacheFile).
+function saveText(cacheDir, name, text) {
+  const path = join(cacheDir, name);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, String(text).slice(0, CAP));
+  return name;
+}
+
+// The first 2,000 characters of a page's ARTICLE: `htmlToText` keeps the article body
+// and drops menus/nav/footer. Null when nothing substantial remains.
+export function articleOpening(html) {
+  const text = htmlToText(String(html || '')).trim();
+  return text.length > 40 ? text.slice(0, CAP) : null;
+}
+
+// The text after an "Abstract" heading on a conference/paper page (never the menu
+// before it). Null when there is no such heading.
+export function abstractAfterHeading(html) {
+  const text = htmlToText(String(html || ''));
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (/^#{0,6}\s*abstract\s*:?\s*$/i.test(t)) {
+      const after = lines.slice(i + 1).join('\n').replace(/\n{2,}/g, '\n').trim();
+      return after ? after.slice(0, CAP) : null;
+    }
+    const inline = t.match(/^#{0,6}\s*abstract\s*:\s*(.+)$/i);
+    if (inline && inline[1].length > 40) return (inline[1] + '\n' + lines.slice(i + 1).join('\n')).trim().slice(0, CAP);
+  }
+  return null;
+}
+
+// Whether a page's text reads as a bot check, a login wall or an error page rather
+// than an article (A3) — then it is a failure, never stored as the work's text.
+export function looksBlocked(text) {
+  const t = String(text || '').slice(0, 1500).toLowerCase();
+  return /just a moment|enable javascript|checking your browser|cloudflare|captcha|are you a robot|verify you are human|access denied|403 forbidden|sign in to continue|please (?:log|sign) in|log in to continue|page not found|404 not found/.test(t);
+}
+
+// A LessWrong /api/post response opens with "# Title", a blank line, then a contiguous
+// bulleted metadata block ("*   By …", "*   <date>", "*   Tag: …", "*   Post URL …"),
+// then the article. Drop the title and that metadata block, keeping the article (A1).
+export function stripLessWrongHeader(text) {
+  const lines = String(text || '').split('\n');
+  let i = 0;
+  const blank = () => { while (i < lines.length && !lines[i].trim()) i++; };
+  blank();
+  if (i < lines.length && /^#{1,6}\s/.test(lines[i])) i++; // the title heading
+  blank();
+  // The metadata is a run of bullet lines ("*   " / "-   "); an italic article opening
+  // like "*Text of post…*" is NOT a bullet (no space after the asterisk), so it stays.
+  while (i < lines.length && /^[*-]\s+/.test(lines[i])) i++;
+  blank();
+  const body = lines.slice(i).join('\n').trim();
+  return body || String(text || '').trim();
+}
+
+const META_RE = (prop) =>
+  new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]*content=["']([^"']+)["']`, 'i');
+function metaContent(html, prop) {
+  const m = html.match(META_RE(prop)) || html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']${prop}["']`, 'i'));
+  return m ? m[1].trim() : null;
+}
+
+// The page's own published date (A5): article:published_time / datePublished / a
+// <time datetime>. Returns YYYY-MM-DD or null.
+export function pageDate(html) {
+  const sources = [metaContent(html, 'article:published_time'), metaContent(html, 'datePublished')];
+  const jm = /"datePublished"\s*:\s*"([^"]+)"/i.exec(html);
+  if (jm) sources.push(jm[1]);
+  const tm = /<time[^>]+datetime=["']([^"']+)["']/i.exec(html);
+  if (tm) sources.push(tm[1]);
+  for (const s of sources) {
+    const m = s && /(\d{4}-\d{2}-\d{2})/.exec(s);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+// The page's title (A5): og:title, else the first <h1>, else <title> with a trailing
+// " | Site Name" dropped.
+export function pageTitle(html) {
+  const og = metaContent(html, 'og:title');
+  if (og && og.length > 3) return og;
+  const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html);
+  if (h1) {
+    const t = h1[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (t.length > 3) return t;
+  }
+  const tt = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  if (tt) {
+    const t = tt[1].replace(/\s+/g, ' ').trim().replace(/\s*[|–—-]\s*[^|–—-]{1,40}$/, '').trim();
+    if (t.length > 3) return t;
+  }
+  return null;
+}
+
+function isArxiv(u) { return /(^|\.)arxiv\.org$/.test(hostOf(u) || ''); }
+function isOpenReview(u) { return /(^|\.)openreview\.net$/.test(hostOf(u) || ''); }
+function isDoi(u) { return /(^|\.)doi\.org$/.test(hostOf(u) || ''); }
+function isPdf(u) { return /\.pdf($|[?#])/i.test(String(u || '')); }
+// An address we may open as a page: not arXiv, OpenReview, a PDF, or a doi.org link.
+function openable(u) {
+  return Boolean(hostOf(u)) && !isArxiv(u) && !isOpenReview(u) && !isPdf(u) && !isDoi(u);
+}
+function addressesOf(work) {
+  const all = [work.url, ...(work.urls || [])].filter(Boolean);
+  return [...new Set(all)];
+}
+
+function readerFor(url) {
+  const host = hostOf(url) || '';
+  if (/lesswrong\.com$|alignmentforum\.org$/.test(host)) return 'lesswrong';
+  if (/(^|\.)(neurips|icml|iclr)\.cc$/.test(host) || /\/virtual\//.test(url)) return 'conference';
+  return 'article';
+}
+
+function lessWrongApiUrl(url) {
+  const m = /\/api\/post\/([^/?#]+)/.exec(String(url || '')) || /\/posts\/([A-Za-z0-9]+)/.exec(String(url || ''));
+  return m ? `https://www.lesswrong.com/api/post/${m[1]}` : null;
+}
+
+// Open one address and store the work's text. Returns null on success, else a reason.
+async function openOne(work, addr, { requester, cacheDir, robotsAllowed }) {
+  const kind = readerFor(addr);
+
+  if (kind === 'lesswrong') {
+    const api = lessWrongApiUrl(addr);
+    if (!api) return 'not a readable LessWrong post url';
+    const res = await requester.getText(api);
+    if (res.error) return res.error;
+    if (res.notOk) return `HTTP ${res.status}`;
+    const text = stripLessWrongHeader(res.text);
+    if (looksBlocked(text)) return 'a bot check, login or error page';
+    if (!text || text.length < 40) return 'no article text';
+    work.page_cache = saveText(cacheDir, `pages/${cacheKey(work)}.txt`, text);
+    return null;
+  }
+
+  // Conference and generic sites: obey robots.txt first.
+  const allowed = await robotsAllowed(addr);
+  if (!allowed) return 'robots.txt disallows this page';
+  const res = await requester.getText(addr);
+  if (res.error) return res.error;
+  if (res.notOk) return `HTTP ${res.status}`;
+  if (looksBlocked(htmlToText(res.text))) return 'a bot check, login or error page';
+
+  if (kind === 'conference') {
+    const ab = abstractFromPaperPage(res.text, abstractAfterHeading);
+    if (!ab) return 'no abstract on the page';
+    work.abstract_cache = saveText(cacheDir, `abstracts/${cacheKey(work)}.txt`, ab);
+    return null;
+  }
+
+  const opening = articleOpening(res.text);
+  if (!opening) return 'no article text (menu only)';
+  if (!work.title) {
+    const t = pageTitle(res.text);
+    if (t) work.title = t;
+  }
+  if (!work.published) {
+    const d = pageDate(res.text);
+    if (d) work.published = d;
+  }
+  work.page_cache = saveText(cacheDir, `pages/${cacheKey(work)}.txt`, opening);
+  return null;
+}
+
+// The reason an address block could not be opened, for a work with no openable
+// address (so the person can look).
+function whyUnopenable(addrs) {
+  if (addrs.some(isOpenReview)) return 'only an OpenReview forum address (needs a human check); looked up by id instead';
+  if (addrs.some(isPdf)) return 'only a PDF address; looked up by DOI/title instead';
+  if (addrs.some(isDoi)) return 'only a doi.org address; looked up by DOI/title instead';
+  return 'no openable address';
+}
+
+export async function openPages(works, { requester, cacheDir, known = null, alreadyHaveText = () => false, limit = Infinity, logger = console } = {}) {
+  // robots.txt, read once per host through the requester and obeyed (A4). LessWrong
+  // uses its documented public API, so it is not gated here.
+  const robotsByHost = new Map();
+  const robotsAllowed = async (url) => {
+    const host = hostOf(url);
+    if (!host) return false;
+    const origin = `https://${host}`;
+    if (!robotsByHost.has(host)) {
+      const res = await requester.getText(`${origin}/robots.txt`);
+      robotsByHost.set(host, parseRobots(res && res.text ? res.text : ''));
+    }
+    try {
+      return robotsByHost.get(host).allowed(new URL(url).pathname);
+    } catch {
+      return true;
+    }
+  };
+
+  // Which works to open: a work with an openable address, no text yet, not in the
+  // graph, not judged out, not already carrying an arXiv id (those come from the arXiv
+  // / Semantic Scholar batch, A2).
+  const candidates = [];
+  const marked = [];
+  for (const w of works) {
+    if (w.abstract_cache || w.page_cache) continue;
+    if (alreadyHaveText(w)) continue;
+    if (w.arxiv_id) continue; // arXiv works never opened here
+    if (known && (known.inGraph(w) || known.judgedOut(w))) continue;
+    const addrs = addressesOf(w);
+    if (!addrs.length) continue;
+    const addr = addrs.find(openable);
+    if (addr) candidates.push({ w, addr });
+    else marked.push(w); // only non-openable addresses
+  }
+  for (const w of marked) w.text_skipped = whyUnopenable(addressesOf(w));
+
+  const willOpen = Math.min(candidates.length, limit);
+  logger.log(`open-pages: opening ${willOpen} of ${candidates.length} page(s) with no text (about ${Math.ceil((willOpen * SECONDS_PER_PAGE) / 60)} min at ${SECONDS_PER_PAGE}s each)...`);
+
+  let opened = 0;
+  let skippedLimit = 0;
+  let failed = 0;
+  for (let i = 0; i < candidates.length; i++) {
+    const { w, addr } = candidates[i];
+    if (i >= limit) {
+      w.text_skipped = 'limit';
+      skippedLimit += 1;
+      continue;
+    }
+    let reason;
+    try {
+      reason = await openOne(w, addr, { requester, cacheDir, robotsAllowed });
+    } catch (err) {
+      reason = err.message;
+    }
+    if (reason) {
+      w.text_skipped = reason;
+      failed += 1;
+    } else {
+      delete w.text_skipped;
+      opened += 1;
+    }
+  }
+  return { opened, skippedLimit, failed, unopenable: marked.length };
+}

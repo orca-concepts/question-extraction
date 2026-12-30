@@ -8,9 +8,9 @@ import { writeJsonAtomic } from '../atomic.js';
 // raw responses, reference lists, abstracts and page openings. Abstracts and page
 // text go only into the cache, never into a committed file, because the repository
 // is public.
-export function discoveryPaths(dir) {
-  const base = join(dir, 'discovery');
-  const cache = join(dir, 'cache', 'discovery');
+export function discoveryPaths(dir, opts = {}) {
+  const base = opts.outDir || join(dir, 'discovery');
+  const cache = opts.cacheDir || join(dir, 'cache', 'discovery');
   return {
     dir: base,
     cache,
@@ -33,11 +33,11 @@ export function discoveryPaths(dir) {
 // The cache file holding one route's raw work records (D2). The committed list is
 // always re-assembled from every route's cache, so a `--only` rerun or an
 // interrupted route never loses the others' results.
-export function routeCachePath(dir, route) {
-  return join(discoveryPaths(dir).cache, 'routes', `${route}.json`);
+export function routeCachePath(dir, route, opts = {}) {
+  return join(discoveryPaths(dir, opts).cache, 'routes', `${route}.json`);
 }
-export function readRouteCache(dir, route) {
-  const path = routeCachePath(dir, route);
+export function readRouteCache(dir, route, opts = {}) {
+  const path = routeCachePath(dir, route, opts);
   if (!existsSync(path)) return null;
   try {
     const parsed = JSON.parse(readFileSync(path, 'utf8'));
@@ -46,28 +46,28 @@ export function readRouteCache(dir, route) {
     return null;
   }
 }
-export function writeRouteCache(dir, route, value) {
-  const path = routeCachePath(dir, route);
+export function writeRouteCache(dir, route, value, opts = {}) {
+  const path = routeCachePath(dir, route, opts);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, JSON.stringify(value, null, 2));
 }
 
 // Screening verdicts (committed; D1), keyed by every id and normalized title of a
 // work. `{ "<key>": { in_scope, reason } }`.
-export function readScreened(dir) {
-  const { screened } = discoveryPaths(dir);
+export function readScreened(dir, opts = {}) {
+  const { screened } = discoveryPaths(dir, opts);
   return existsSync(screened) ? readJson(screened) : {};
 }
-export function writeScreened(dir, value) {
-  const { screened, dir: base } = discoveryPaths(dir);
+export function writeScreened(dir, value, opts = {}) {
+  const { screened, dir: base } = discoveryPaths(dir, opts);
   mkdirSync(base, { recursive: true });
   writeJsonAtomic(screened, value);
 }
 
 // Set-aside works stay in the cache (D5); only their counts, by reason, are
 // committed to candidates.json.
-export function readSetAside(dir) {
-  const path = join(discoveryPaths(dir).cache, 'set-aside.json');
+export function readSetAside(dir, opts = {}) {
+  const path = join(discoveryPaths(dir, opts).cache, 'set-aside.json');
   if (!existsSync(path)) return [];
   try {
     const parsed = JSON.parse(readFileSync(path, 'utf8'));
@@ -76,8 +76,8 @@ export function readSetAside(dir) {
     return [];
   }
 }
-export function writeSetAside(dir, works) {
-  const path = join(discoveryPaths(dir).cache, 'set-aside.json');
+export function writeSetAside(dir, works, opts = {}) {
+  const path = join(discoveryPaths(dir, opts).cache, 'set-aside.json');
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, JSON.stringify({ works }, null, 2));
 }
@@ -214,6 +214,8 @@ export const DEFAULT_IGNORE_HOSTS = [
   'jstor.org',
   'ncbi.nlm.nih.gov',
   'pubmed.ncbi.nlm.nih.gov',
+  'nist.gov',
+  'mathoverflow.net',
   // general news and reference
   'wikipedia.org',
   'en.wikipedia.org',
@@ -274,6 +276,17 @@ export function defaultSettings(config) {
     // LessWrong tags to page through (route 3); the graph's cited tags are added at
     // run time.
     lesswrong_tags: ['sparse-autoencoders-saes', 'interpretability-ml-and-ai'],
+    // LessWrong searches to page through as well (V4, step 4). The cited-post tags are
+    // added at run time.
+    lesswrong_searches: [
+      'sparse autoencoder',
+      'transcoder',
+      'crosscoder',
+      'superposition',
+      'parameter decomposition',
+      'monosemantic',
+      'mechanistic interpretability'
+    ],
     // Route 1 forwards (V2): how many pre-window works (that pass the topic filter)
     // the graph cites most often to also gather citing papers for.
     top_cited_before_window: 15
@@ -303,24 +316,25 @@ function readOr(path, fallback) {
   return existsSync(path) ? readJson(path) : fallback;
 }
 
-export function readCandidates(dir) {
-  return readOr(discoveryPaths(dir).candidates, { works: [] });
+export function readCandidates(dir, opts = {}) {
+  return readOr(discoveryPaths(dir, opts).candidates, { works: [] });
 }
-export function writeCandidates(dir, value) {
-  const { candidates, dir: base } = discoveryPaths(dir);
+export function writeCandidates(dir, value, opts = {}) {
+  const { candidates, dir: base } = discoveryPaths(dir, opts);
   mkdirSync(base, { recursive: true });
   writeJsonAtomic(candidates, value);
 }
-export function readSites(dir) {
-  return readOr(discoveryPaths(dir).sites, { sites: [], single_cited: [] });
+export function readSites(dir, opts = {}) {
+  return readOr(discoveryPaths(dir, opts).sites, { sites: [], single_cited: [] });
 }
-export function writeSites(dir, value) {
-  const { sites, dir: base } = discoveryPaths(dir);
+export function writeSites(dir, value, opts = {}) {
+  const { sites, dir: base } = discoveryPaths(dir, opts);
   mkdirSync(base, { recursive: true });
   writeJsonAtomic(sites, value);
 }
 // Entries the developer adds by hand for a site that could not be read (V4). Each
-// has title, url, published, authors, venue.
+// has title, url, published, authors, venue. Always read from the real discovery
+// folder (the developer never edits a small run's copy).
 export function readByHand(dir) {
   const v = readOr(discoveryPaths(dir).byHand, []);
   return Array.isArray(v) ? v : v.entries || [];
@@ -340,29 +354,29 @@ export function writeProgress(dir, value) {
 // Write a raw response / reference list / abstract / page opening into the cache
 // (never committed). `name` is a filesystem-safe key; returns the repo-relative
 // path recorded on records that reference it.
-export function writeCacheFile(dir, name, data) {
-  const { cache } = discoveryPaths(dir);
+export function writeCacheFile(dir, name, data, opts = {}) {
+  const { cache } = discoveryPaths(dir, opts);
   const path = join(cache, name);
   mkdirSync(dirname(path), { recursive: true }); // name may contain subdirs (refs/, abstracts/)
   writeFileSync(path, typeof data === 'string' ? data : JSON.stringify(data, null, 2));
   return relative(dir, path).split('\\').join('/');
 }
 
-export function readCacheFile(dir, name) {
-  const { cache } = discoveryPaths(dir);
+export function readCacheFile(dir, name, opts = {}) {
+  const { cache } = discoveryPaths(dir, opts);
   const path = join(cache, name);
   return existsSync(path) ? readFileSync(path, 'utf8') : null;
 }
 
-export function cacheFileExists(dir, name) {
-  const { cache } = discoveryPaths(dir);
+export function cacheFileExists(dir, name, opts = {}) {
+  const { cache } = discoveryPaths(dir, opts);
   return existsSync(join(cache, name));
 }
 
 // Read every cached reference list (cache/discovery/refs/<paperId>.json) written by
 // route 1's backwards pass, as { paperId: entries }. Empty when none cached.
-export function readAllRefCaches(dir) {
-  const { cache } = discoveryPaths(dir);
+export function readAllRefCaches(dir, opts = {}) {
+  const { cache } = discoveryPaths(dir, opts);
   const refsDir = join(cache, 'refs');
   if (!existsSync(refsDir)) return {};
   const out = {};

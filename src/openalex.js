@@ -317,6 +317,30 @@ export function workToWorkRecord(work) {
   };
 }
 
+// A second source for forward citations (V4, step 4), for a work Semantic Scholar did
+// not answer: find the work by its arXiv DOI (10.48550/arxiv.<id>), then page through
+// everything that cites it since `from`, with abstracts. Returns { found, works }.
+export async function openAlexForwardCites(client, { arxivId, from, to }) {
+  const look = await client.searchPage(`doi:10.48550/arxiv.${String(arxivId).replace(/v\d+$/i, '')}`, { page: 1, perPage: 1 });
+  const work = (look && look.results && look.results[0]) || null;
+  if (!work || !work.id) return { found: false, works: [] };
+  const wid = String(work.id).split('/').pop();
+  const parts = [`cites:${wid}`];
+  if (from) parts.push(`from_publication_date:${from}`);
+  if (to) parts.push(`to_publication_date:${to}`);
+  const filter = parts.join(',');
+  const works = [];
+  let cursor = '*';
+  for (;;) {
+    const page = await client.searchPage(filter, { cursor });
+    const results = (page && page.results) || [];
+    for (const w of results) works.push(workToWorkRecord(w));
+    cursor = page && page.meta ? page.meta.next_cursor : null;
+    if (!cursor || !results.length) break;
+  }
+  return { found: true, works };
+}
+
 // The last path segment of an OpenAlex field id, so "https://openalex.org/fields/17",
 // "fields/17" and "17" all compare equal.
 export function normalizeFieldId(id) {

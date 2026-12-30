@@ -1,4 +1,5 @@
 import { QxError } from './errors.js';
+import { cleanTitle } from './discovery/merge.js';
 
 // Phase V (docs/MISSING_SOURCES.md) V2, route 1: Semantic Scholar's Academic Graph
 // API. Used two ways:
@@ -62,6 +63,7 @@ export function createS2Client({
   minIntervalMs = 1000,
   timeoutMs = REQUEST_TIMEOUT_MS,
   maxRetries = MAX_RETRIES,
+  maxBackoffMs = Infinity,
   apiKey = null,
   userAgent = S2_USER_AGENT,
   base = S2_API_BASE,
@@ -97,7 +99,9 @@ export function createS2Client({
         const retryable = caught != null || RETRYABLE_STATUSES.has(status);
         const reason = caught ? describeTransportError(caught) : `returned HTTP ${status}`;
         if (retryable && retries < maxRetries) {
-          const seconds = (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries;
+          // Keyless, the shared limit 429s hard; cap each wait (step 4: up to ~5 min,
+          // then the caller moves on) so one work cannot stall the whole search.
+          const seconds = Math.min(maxBackoffMs / 1000, (caught ? null : retryAfterSeconds(res)) ?? 30 * 2 ** retries);
           retries += 1;
           logger.log(`Semantic Scholar ${reason}; waiting ${seconds} s before retrying.`);
           await sleep(seconds * 1000);
@@ -129,7 +133,7 @@ function mapPaper(p) {
   const ext = p.externalIds || {};
   return {
     s2_id: p.paperId || null,
-    title: p.title || null,
+    title: cleanTitle(p.title) || null,
     year: p.year ?? null,
     venue: p.venue || null,
     abstract: p.abstract || null,
@@ -149,7 +153,15 @@ async function pageEdges(client, paperId, which, inner, fields, pageLimit = PAGE
     const limit = Math.min(pageLimit, MAX_WINDOW - offset);
     if (limit <= 0) break;
     const params = new URLSearchParams({ fields, offset: String(offset), limit: String(limit) });
-    const data = await client.request(`/paper/${encodeURIComponent(paperId)}/${which}?${params.toString()}`);
+    let data;
+    try {
+      data = await client.request(`/paper/${encodeURIComponent(paperId)}/${which}?${params.toString()}`);
+    } catch (err) {
+      // A later page that fails keeps the pages already read and stops (the work is
+      // then incomplete); only a first-page failure propagates (step 4).
+      if (out.length) break;
+      throw err;
+    }
     const rows = (data && data.data) || [];
     for (const row of rows) {
       const mapped = mapPaper(row[inner]);

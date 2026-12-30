@@ -76,7 +76,11 @@ function balancedByClass(html, tagName, classToken) {
 // and leading punctuation, so the proper title is shown. Null stays null.
 function cleanDisplayTitle(t) {
   if (!t) return t;
-  const c = String(t).replace(/^\s*(?:19|20)\d{2}[a-z]?\.?\s+/i, '').replace(/^[.\s]+/, '').trim();
+  const c = String(t)
+    .replace(/^[→➤»]\s*/, '')
+    .replace(/^\s*(?:19|20)\d{2}[a-z]?\.?\s+/i, '')
+    .replace(/^[.\s]+/, '')
+    .trim();
   return c || t;
 }
 

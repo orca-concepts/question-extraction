@@ -54,9 +54,9 @@ function pct(x) {
   return x == null ? 'n/a' : `${Math.round(x * 100)}%`;
 }
 
-export function writeDiscoveryReport({ dir, config }) {
-  const c = readCandidates(dir);
-  const sites = readSites(dir);
+export function writeDiscoveryReport({ dir, config, paths = {} }) {
+  const c = readCandidates(dir, paths);
+  const sites = readSites(dir, paths);
   const works = c.works || [];
   const newWorks = works.filter((w) => w.status === 'new');
   const inScopeTopic = newWorks.filter((w) => w.topic_pass);
@@ -79,6 +79,28 @@ export function writeDiscoveryReport({ dir, config }) {
       (c.chapman ? `Capture–recapture estimate still missed: about ${c.chapman.missedEstimate} (an undercount — the routes are not independent).` : '')
   );
   lines.push('');
+
+  // The coverage table (step 3): per route, topic-passing works, with text, without
+  // text because of a limit, and without text for another reason (this last near zero).
+  if (c.coverage && Object.keys(c.coverage).length) {
+    lines.push('## Coverage by route (topic-passing | with text | no text: limit | no text: other)');
+    for (const [route, cov] of Object.entries(c.coverage)) {
+      lines.push(`- ${route}: ${cov.topic_passing} | ${cov.with_text} | ${cov.no_text_limit} | ${cov.no_text_other}${cov.no_text_other && cov.other_reasons && cov.other_reasons.length ? ` (${cov.other_reasons.join('; ')})` : ''}`);
+    }
+    lines.push('');
+  }
+
+  // Requests sent and read from the cache, by host (step 6, item 2).
+  if (Array.isArray(c.request_stats) && c.request_stats.length) {
+    lines.push('## Requests, by host (sent / from cache)');
+    for (const s of c.request_stats) lines.push(`- ${s.host}: ${s.sent} sent, ${s.cached} from cache`);
+    lines.push('');
+  }
+  if (Array.isArray(c.request_failures) && c.request_failures.length) {
+    lines.push('## Request failures');
+    for (const f of c.request_failures.slice(0, 50)) lines.push(`- ${f.host}: ${f.url} — ${f.error}`);
+    lines.push('');
+  }
 
   if (Array.isArray(c.rounds) && c.rounds.length) {
     lines.push('## Rounds');
@@ -126,6 +148,13 @@ export function writeDiscoveryReport({ dir, config }) {
     lines.push('### Capture–recapture estimate');
     lines.push(`- Route 1 found ${c.chapman.n1}; routes 2–4 found ${c.chapman.n2}; ${c.chapman.m} in both. Chapman total ≈ ${c.chapman.total}; observed ${c.chapman.observed}; ≈ ${c.chapman.missedEstimate} still missed.`);
     lines.push('- The routes are not fully independent, so the true number missed is probably higher.');
+    lines.push('');
+  }
+
+  const fc = c.route1 && c.route1.forward_coverage;
+  if (fc && fc.s2_seeds != null) {
+    lines.push('### Forward-citation sources');
+    lines.push(`- Semantic Scholar answered ${fc.s2_seeds - fc.s2_failed} of ${fc.s2_seeds} seed(s); OpenAlex recovered ${fc.openalex_recovered || 0} more; ${fc.neither || 0} answered by neither.`);
     lines.push('');
   }
 
@@ -210,8 +239,8 @@ export function writeDiscoveryReport({ dir, config }) {
   lines.push('Forward and backward citation data from [Semantic Scholar](https://www.semanticscholar.org/product/api).');
   lines.push('');
 
-  writeFileAtomic(discoveryPaths(dir).report, lines.join('\n'));
-  return discoveryPaths(dir).report;
+  writeFileAtomic(discoveryPaths(dir, paths).report, lines.join('\n'));
+  return discoveryPaths(dir, paths).report;
 }
 
 function groupBy(list, keyFn) {

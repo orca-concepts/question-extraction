@@ -1,0 +1,185 @@
+import { matchTitle } from './merge.js';
+import { writeCacheFile, readCacheFile } from './settings.js';
+
+// Phase V (docs/MISSING_SOURCES.md): the small helpers the routes and the assembly
+// share — work keys, dates, the cache of abstracts/page text, the backward/forward
+// candidate builders, and the conference title gate. Kept out of discover.js so the
+// route modules can use them without a cycle.
+
+export function graphPaperArxivId(p) {
+  if (p.id && /^arxiv-/.test(p.id)) return p.id.replace(/^arxiv-/, '');
+  return null;
+}
+
+// Every key a work can be matched by: arXiv id, DOI, OpenReview id, normalized title.
+export function workKeys(w) {
+  const keys = [];
+  if (w.arxiv_id) keys.push(`arxiv:${String(w.arxiv_id).replace(/v\d+$/i, '')}`);
+  if (w.doi) keys.push(`doi:${String(w.doi).toLowerCase()}`);
+  if (w.openreview_id) keys.push(`or:${w.openreview_id}`);
+  const nt = matchTitle(w.title);
+  if (nt) keys.push(`title:${nt}`);
+  return keys;
+}
+export function workKey(w) {
+  return workKeys(w)[0] || `title:${matchTitle(w.title)}`;
+}
+
+// The month an arXiv id encodes (YYMM -> YYYY-MM-01). The id's month wins over a later
+// conference date, everywhere (B4).
+export function monthFromArxivId(arxivId) {
+  const m = /^(\d{2})(\d{2})\./.exec(String(arxivId || '').replace(/v\d+$/i, ''));
+  return m ? `${2000 + Number(m[1])}-${m[2]}-01` : null;
+}
+export function resolvePublished(w) {
+  const idMonth = w.arxiv_id ? monthFromArxivId(w.arxiv_id) : null;
+  if (idMonth) return idMonth;
+  return w.published || null;
+}
+
+// --- the abstract / page cache (never committed; B) --------------------------
+
+export function abstractKey(work) {
+  const raw = work.arxiv_id || work.doi || work.openreview_id || matchTitle(work.title) || work.url || 'unknown';
+  return String(raw).replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 120);
+}
+export function cacheAbstract(dir, work, text, opts = {}) {
+  const abstract = text != null ? text : work.abstract;
+  if (!abstract) return;
+  const name = `abstracts/${abstractKey(work)}.txt`;
+  writeCacheFile(dir, name, String(abstract).slice(0, 2000), opts);
+  work.abstract_cache = name;
+}
+export function cachePage(dir, work, text, opts = {}) {
+  if (!text) return;
+  const name = `pages/${abstractKey(work)}.txt`;
+  writeCacheFile(dir, name, String(text).slice(0, 2000), opts);
+  work.page_cache = name;
+}
+// The title and abstract a work is judged by: its title plus the cached abstract or
+// page opening (read from the cache, never a committed file).
+export function workFields(dir, work, opts = {}) {
+  let abstract = '';
+  if (work.abstract_cache) abstract = readCacheFile(dir, work.abstract_cache, opts) || '';
+  else if (work.page_cache) abstract = readCacheFile(dir, work.page_cache, opts) || '';
+  return { title: work.title || '', abstract };
+}
+
+// The OpenReview forum id named in a page, if any.
+export function openReviewIdFrom(html) {
+  const m = /openreview\.net\/forum\?id=([A-Za-z0-9_-]+)/.exec(String(html || ''));
+  return m ? m[1] : null;
+}
+
+// Strong/weak topic words for deciding which conference titles are worth a page fetch:
+// a strong word, or two different weak words.
+const STRONG_WORDS = ['interpretab', 'mechanistic', 'sparse autoencoder', 'sae', 'superposition', 'monosemantic', 'polysemantic', 'transcoder', 'crosscoder', 'dictionary', 'circuit', 'neuron', 'disentangl', 'steering', 'decompos'];
+const WEAK_WORDS = ['feature', 'concept', 'latent', 'activation', 'probing', 'representation'];
+function titleStrength(title) {
+  const t = String(title || '').toLowerCase();
+  const strong = STRONG_WORDS.some((w) => (w === 'sae' ? /\bsaes?\b/.test(t) : t.includes(w)));
+  const weak = WEAK_WORDS.filter((w) => t.includes(w)).length;
+  return { strong, weak };
+}
+export function worthFetching(title) {
+  const { strong, weak } = titleStrength(title);
+  return strong || weak >= 2;
+}
+
+export function matchesVenueKeyword(title, keywords) {
+  const t = String(title || '');
+  return keywords.some((k) => {
+    const kw = String(k);
+    if (kw === 'SAE') return /\bSAEs?\b/.test(t);
+    return new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(t);
+  });
+}
+
+export function yearsFrom(fromYear, windowTo) {
+  const end = Number(String(windowTo).slice(0, 4));
+  const out = [];
+  for (let y = fromYear; y <= end; y++) out.push(y);
+  return out;
+}
+
+// --- route 1 candidate builders ----------------------------------------------
+
+export function mkBackward(fields, paperId) {
+  return {
+    arxiv_id: fields.arxiv_id || null,
+    doi: fields.doi || null,
+    title: fields.title || null,
+    url: fields.url || null,
+    urls: fields.urls || (fields.url ? [fields.url] : []),
+    venue: fields.venue || null,
+    abstract: fields.abstract || null,
+    published: fields.published || (fields.year ? `${fields.year}-01-01` : null),
+    routes: ['citations'],
+    found_by: [{ route: 'citations', via: `${paperId} (bibliography)` }]
+  };
+}
+
+// Turn one paper's reference entries + Semantic Scholar references into candidate
+// works (A): one candidate per arXiv id and per DOI; a URL-only entry is a candidate
+// keyed by its URL; every Semantic Scholar reference is a candidate too. Entries with
+// no title, id or URL are counted (A5).
+export function backwardCandidates(paperId, entries, s2refs) {
+  const works = [];
+  let untitledUnusable = 0;
+  for (const e of entries) {
+    const ids = e.arxiv_ids || [];
+    const dois = e.dois || [];
+    const abstract = e.abstract || null;
+    if (ids.length || dois.length) {
+      const single = ids.length + dois.length === 1;
+      for (const id of ids) works.push(mkBackward({ arxiv_id: id, title: single ? e.title : null, year: e.year, venue: e.venue, abstract: single ? abstract : null }, paperId));
+      for (const d of dois) works.push(mkBackward({ doi: d, title: single ? e.title : null, year: e.year, venue: e.venue, abstract: single ? abstract : null }, paperId));
+    } else if (e.title) {
+      works.push(mkBackward({ title: e.title, year: e.year, venue: e.venue, abstract, url: (e.urls || [])[0] || null, urls: e.urls }, paperId));
+    } else if ((e.urls || []).length) {
+      works.push(mkBackward({ title: null, url: e.urls[0], urls: e.urls }, paperId));
+    } else {
+      untitledUnusable += 1;
+    }
+  }
+  for (const r of s2refs || []) {
+    if (!r.arxiv_id && !r.doi && !r.title) continue;
+    works.push(mkBackward({ arxiv_id: r.arxiv_id, doi: r.doi, title: r.title, year: r.year, venue: r.venue, abstract: r.abstract, published: r.published }, paperId));
+  }
+  return { works, untitledUnusable };
+}
+
+export function citingToWork(c, via) {
+  return {
+    arxiv_id: c.arxiv_id,
+    doi: c.doi,
+    title: c.title,
+    abstract: c.abstract || null,
+    published: c.published,
+    routes: ['citations'],
+    found_by: [{ route: 'citations', via }],
+    cites_count: 1
+  };
+}
+
+// The most-cited pre-window works, keyed by id or title, with a representative
+// title/abstract so the topic filter can judge them (F1).
+export function preWindowCitedWorks(refsByPaper, windowFromYear) {
+  const counts = new Map();
+  for (const entries of Object.values(refsByPaper)) {
+    const seen = new Set();
+    for (const e of entries) {
+      const id = (e.arxiv_ids || [])[0];
+      const bare = id ? id.replace(/v\d+$/i, '') : null;
+      const month = bare ? monthFromArxivId(bare) : null;
+      const year = month ? Number(month.slice(0, 4)) : e.year;
+      if (year == null || year >= windowFromYear) continue;
+      const key = (bare && `arxiv:${bare}`) || ((e.dois || [])[0] && `doi:${(e.dois || [])[0]}`) || (e.title && `title:${matchTitle(e.title)}`);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      if (!counts.has(key)) counts.set(key, { key, arxiv_id: bare, doi: (e.dois || [])[0] || null, title: e.title || null, abstract: e.abstract || null, cites_count: 0 });
+      counts.get(key).cites_count += 1;
+    }
+  }
+  return [...counts.values()];
+}

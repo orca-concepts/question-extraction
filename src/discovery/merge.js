@@ -16,16 +16,34 @@ export function normalizeTitle(title) {
     .trim();
 }
 
-// A title's MATCHING key (review item 4): drop a leading year ("2025.", "2026a.")
-// and leading punctuation, then keep only letters and digits (hyphens and spaces
-// removed), so "2025. Measuring…" , "Measuring…" and "Feature Su-\nperposition" all
-// match their proper title. Used wherever two works are matched; the proper spelling
-// is kept for display.
+// Clean a DISPLAY title (step 5): drop a leading arrow ("→ Count Me If You Can"), a
+// leading year ("2025. REVIVING YOUR"), and a leading full stop, so the proper title
+// is shown. Null/empty stays as given.
+export function cleanTitle(title) {
+  if (!title) return title;
+  let s = String(title).trim();
+  s = s.replace(/^[→➤»]\s*/, ''); // leading arrow
+  s = s.replace(/^\s*(?:19|20)\d{2}[a-z]?\.?\s+/i, ''); // leading year ("2025. ")
+  s = s.replace(/^[.\s]+/, ''); // leading full stop / space
+  return s.trim() || String(title).trim();
+}
+
+// A title's MATCHING key (review item 4): drop a leading arrow, year and punctuation,
+// then keep only letters and digits (hyphens and spaces removed), so "2025. Measuring…",
+// "Measuring…" and "Feature Su-\nperposition" all match their proper title.
 export function matchTitle(title) {
   let t = String(title || '').trim();
+  t = t.replace(/^[→➤»]\s*/, ''); // leading arrow
   t = t.replace(/^\s*(?:19|20)\d{2}[a-z]?\.?\s+/i, ''); // leading year
   t = t.replace(/^[.\s]+/, '');
   return t.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+// Whether a string is a usable title (step 5): more than one word. "Models" alone is
+// not a title.
+export function isUsableTitle(title) {
+  const words = String(title || '').trim().split(/\s+/).filter(Boolean);
+  return words.length >= 2;
 }
 
 // The set of content words of a normalized title (words of 1+ chars).
@@ -124,6 +142,49 @@ export function mergeWorks(works) {
     }
   }
   return merged;
+}
+
+function firstAuthor(w) {
+  return w.authors && w.authors[0] ? String(w.authors[0]).toLowerCase().trim() : null;
+}
+function yearOf(w) {
+  return w.published ? String(w.published).slice(0, 4) : null;
+}
+// Whether two records' year and first author agree where both are known (step 5).
+function yearAndAuthorAgree(a, b) {
+  const ya = yearOf(a);
+  const yb = yearOf(b);
+  if (ya && yb && ya !== yb) return false;
+  const aa = firstAuthor(a);
+  const ab = firstAuthor(b);
+  if (aa && ab && !(aa.includes(ab) || ab.includes(aa))) return false;
+  return true;
+}
+
+// Merge records where one title is the beginning of another (step 5): the shorter
+// matching key has at least 12 letters, both titles are usable (more than one word),
+// different arXiv ids / DOIs are never joined, and the year and first author agree
+// where both are known. The longer title is kept. Sorting by matching key puts a
+// prefix immediately before its extension, so one adjacent pass is enough (and fast).
+export function mergePrefixTitles(works) {
+  const entries = works
+    .map((w) => ({ w, k: matchTitle(w.title) }))
+    .filter((x) => x.k.length >= 12 && isUsableTitle(x.w.title));
+  entries.sort((a, b) => a.k.localeCompare(b.k));
+  const removed = new Set();
+  for (let i = 0; i < entries.length - 1; i++) {
+    const a = entries[i];
+    const b = entries[i + 1];
+    if (removed.has(a.w) || removed.has(b.w)) continue;
+    if (a.k === b.k || !b.k.startsWith(a.k)) continue;
+    if (a.w.arxiv_id && b.w.arxiv_id && bareArxiv(a.w.arxiv_id) !== bareArxiv(b.w.arxiv_id)) continue;
+    if (a.w.doi && b.w.doi && lowerDoi(a.w.doi) !== lowerDoi(b.w.doi)) continue;
+    if (!yearAndAuthorAgree(a.w, b.w)) continue;
+    // b has the longer key (a is its prefix): fold a into b, keeping b's longer title.
+    mergeInto(b.w, a.w);
+    removed.add(a.w);
+  }
+  return works.filter((w) => !removed.has(w));
 }
 
 // Flag near-but-not-equal titles (word overlap in [0.6, 0.85]) as possible

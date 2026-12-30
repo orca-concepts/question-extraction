@@ -313,7 +313,13 @@ async function main(argv) {
       }
       const round = flags.round !== undefined ? Number(flags.round) : 1;
       if (!(Number.isInteger(round) && round >= 1)) throw new QxError(`Invalid --round: "${flags.round}" (expected a positive integer).`);
-      await discoverSearch({ dir, only, round, refresh: Boolean(flags.refresh), sample: Boolean(flags.sample), yes: Boolean(flags.yes) });
+      let extra = {};
+      if (flags.sample) {
+        const { sampleLimitsFor } = await import('./discovery/sample-limits.js');
+        const { limits, outDir, cacheDir } = sampleLimitsFor(dir);
+        extra = { limits, outDir, cacheDir };
+      }
+      await discoverSearch({ dir, only, round, refresh: Boolean(flags.refresh), yes: Boolean(flags.yes), ...extra });
     } else if (sub === 'screen') {
       const maxCost = flags['max-cost'] !== undefined ? Number(flags['max-cost']) : 15;
       if (!(Number.isFinite(maxCost) && maxCost >= 0)) throw new QxError(`Invalid --max-cost: "${flags['max-cost']}" (expected a non-negative number).`);

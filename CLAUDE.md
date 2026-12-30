@@ -68,12 +68,30 @@
   `discovery/http.js`), the pure discovery logic under `discovery/`
   (`settings.js` for the discovery files and defaults, `bibliography.js` for reading
   a paper's reference list from arXiv HTML or PDF text, `hosts.js` for the site
-  rule, `merge.js` for merging works and the status and topic filter, `estimate.js`
+  rule, `merge.js` for merging works — including title cleaning, the prefix-title
+  merge and the status and topic filter, `estimate.js`
   for the route overlaps and the Chapman estimate, `words.js` for the suggested
-  search words), the orchestration and report (`discover.js`, `discover-report.js`),
-  and the structure check (`structure-check.js`). OpenAlex gains a no-arXiv-
-  restriction search option on its existing functions; the configured search is
-  unchanged.
+  search words, `works.js` for the shared work helpers and the backward/forward
+  candidate builders, and `measure.js` for the coverage table, the held-out recall
+  and the suggested words). There is **one** search: `discovery/requests.js`
+  (`createRequester`) is the single cached way every route — except arXiv — makes a
+  request (it picks the client by host, so the rate limits stay, saves each answer
+  under `cache/.../http/` by a hash of method+URL+body with `api_key` stripped,
+  counts sent/cached per host, and collects failures; `adaptClients` wraps the raw
+  clients so the existing client functions flow through it); `discovery/open-pages.js`
+  (`openPages`) is the single place that opens a work's page, picking the reader by
+  address (LessWrong `/api/post`, a conference paper page, else the article), obeying
+  robots.txt, never opening arXiv/OpenReview/PDF/doi.org, and caching the first 2,000
+  characters. The four routes are one function each —
+  `discovery/route-citations.js`, `route-venues.js`, `route-sites.js`,
+  `route-words.js` — each lists works then calls `openPages`. `qx discover search
+  --sample` runs that same search under the limits set by `discovery/sample-limits.js`
+  (the only place, besides `cli.js`, that names a "sample"), writing everything to
+  `cache/discovery-sample/`. The orchestration and report are `discover.js` and
+  `discover-report.js`; the structure check is `structure-check.js`. OpenAlex gains a
+  no-arXiv-restriction search option and a forward-citation lookup (`openAlexForwardCites`,
+  a second source for works Semantic Scholar did not answer) on its existing
+  functions; the configured search is unchanged.
 - `runs/<name>/` — one corpus run: `config.json`, `papers.json`,
   `stage1/<id>.stage1.json`, `graph.json`, `report.md`/`report.json`,
   `usage.jsonl`, `reasons.json`/`reasons.md` (reader-facing reasons; Phase U),
@@ -86,10 +104,13 @@
   (`consolidate_notes1_done.json`, `consolidate_split_done.json`,
   `consolidate_tidy.json`, `consolidate_match_done.json`; Phase T). Discovery adds a
   committed `discovery/` folder (`settings.json`, `candidates.json`, `sites.json`,
-  `by-hand.json`, `usage.jsonl`, `report.md`) and writes every raw response,
-  reference list, abstract and page opening only into the git-ignored
-  `cache/discovery/` — abstracts and page text never go into a committed file,
-  since the repository is public. The structure check writes `structure-check/`
+  `by-hand.json`, `screened.json`, `usage.jsonl`, `report.md`) and writes every raw
+  response (under `cache/discovery/http/`), reference list, abstract and page opening
+  only into the git-ignored `cache/discovery/` — abstracts and page text never go into
+  a committed file, since the repository is public. `qx discover search --sample`
+  writes everything (its own `candidates.json`, `report.md`, caches and `http/`) under
+  the git-ignored `cache/discovery-sample/`, so a small live run never touches the full
+  search's folder. The structure check writes `structure-check/`
   (`report.md` and `result.json`, committed) with a git-ignored `work/` scratch run
   folder (Phase V). Paper ids are
   filesystem-safe (`arxiv-2501.16496`, version suffix dropped).

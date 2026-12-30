@@ -144,6 +144,28 @@ export async function lessWrongPostText(client, url) {
   }
 }
 
+// The tag slugs a post carries (V4, step 4): the /api/post response lists them as
+// "*   Tag: [Name](/w/<slug>)". Returns the unique slugs.
+export function parseLessWrongTags(md) {
+  const slugs = new Set();
+  for (const m of String(md || '').matchAll(/Tag:\s*\[[^\]]*\]\(\/w\/([a-z0-9-]+)\)/gi)) slugs.add(m[1]);
+  return [...slugs];
+}
+
+// Fetch one cited post and read its tags, so the graph's cited LessWrong/Alignment
+// Forum posts widen the set of tags we page through (V4, step 4).
+export async function lessWrongPostTags(client, url) {
+  const m = /\/api\/post\/([^/?#]+)/.exec(String(url || '')) || /\/posts\/([A-Za-z0-9]+)/.exec(String(url || ''));
+  if (!m) return [];
+  try {
+    const res = await client.requestText(`${client.base}/post/${m[1]}`, { allowStatuses: [400, 404] });
+    if (res && res.notOk) return [];
+    return parseLessWrongTags(typeof res === 'string' ? res : '');
+  } catch {
+    return [];
+  }
+}
+
 // Merge several post lists, keeping one record per post url/id.
 export function dedupePosts(lists) {
   const byId = new Map();

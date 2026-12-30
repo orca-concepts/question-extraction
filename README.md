@@ -176,11 +176,17 @@ needs a login or renders only in a browser is marked for a person to list by han
 and **wider words** (extra phrases the search does not use). It measures what it still
 missed against held-out survey reference lists and a capture–recapture estimate,
 filters works by topic for free, and writes `discovery/candidates.json`,
-`discovery/sites.json` and a plain-words `discovery/report.md`. `qx discover screen`
+`discovery/sites.json` and a plain-words `discovery/report.md` (with a coverage table
+per route and the requests sent and read from the cache, by host). `qx discover screen`
 then screens the new, in-scope works with the ordinary relevance screen (its own
 `--max-cost`, default 15, with `--dry-run`/`--yes`). Nothing is added to the graph;
-the list is for a person to decide on. Raw responses, abstracts and page text go only
-into the git-ignored `cache/discovery/`, never a committed file.
+the list is for a person to decide on. Every request except arXiv flows through one
+cached client, so a rerun repeats no finished request (unless `--refresh`); raw
+responses, abstracts and page text go only into the git-ignored `cache/discovery/`,
+never a committed file. `qx discover search --sample` runs the same search over a small
+slice (a few graph papers, two conferences, LessWrong, Transformer Circuits, one
+held-out list) and writes everything under the git-ignored `cache/discovery-sample/`,
+to check the real services live without touching the full search's folder.
 
 `qx structure-check <run>` asks whether leaving the field's influential older papers
 out cost the graph structure (Phase V). It takes the pre-window works the graph's

@@ -130,4 +130,55 @@ Show the papers and the estimated cost, and ask "Continue? (y/n)". Options `--dr
 - After "Updating a graph", a short section "Finding what the search misses": the four routes and why there are four; that held-out lists measure what is still missing; that sites are found from what the graph's papers cite; that nothing is added to the graph by this step; and what the structure check asks and its rule.
 - Wherever SPEC.md lists the files of a run, add `discovery/` and `structure-check/`.
 
+## V10. How it is built (one search)
+
+The search and the live `--sample` are **one program**, not two. The parts:
+
+- **`src/discovery/requests.js` (`createRequester`)** — the single cached way to make a
+  request. It picks the rate-limited client by host (LessWrong, OpenReview, ACL,
+  Semantic Scholar, OpenAlex, else site), so the per-service limits stay; saves every
+  answer under `cacheDir/http/` by a hash of method+URL+body (with `api_key` removed
+  from the hash and the saved URL); a refused page (401/403/404) returns `{notOk,status}`
+  and is saved; any other failure returns `{error}`, is not saved, and joins a
+  `failures` list the report prints; it counts requests sent and read from the cache,
+  per host. arXiv does not go through it (its pages are large and each reference list is
+  already saved). `adaptClients` wraps the raw clients so the existing client functions
+  (`s2References`, `lessWrongPostsByTag`, the OpenReview/ACL/site readers, …) flow
+  through the requester unchanged; `qx corpus search` is untouched and sends the same
+  requests as before.
+- **`src/discovery/open-pages.js` (`openPages`)** — the single place that opens a work's
+  page. It opens only works with an openable address that are not in the graph, not
+  judged out, and have no text yet; picks the reader by address (LessWrong `/api/post`
+  with the header lines dropped; a conference paper page via `abstractFromPaperPage`;
+  else the article, filling a missing title from `og:title`/`<h1>` and a missing date
+  from `article:published_time`/`datePublished`/`<time>`); never opens arXiv, OpenReview
+  forum, PDF or doi.org addresses (those abstracts come from the arXiv/Semantic Scholar
+  batch or OpenAlex); reads robots.txt once per host and obeys it; treats a bot
+  check / login / error page as a failure; saves the first 2,000 characters and sets
+  `page_cache`/`abstract_cache`; and marks a work left out by a limit
+  `text_skipped: 'limit'`, or a failure `text_skipped: '<reason>'`.
+- **The four routes are one function each** —
+  `src/discovery/route-citations.js`, `route-venues.js`, `route-sites.js`,
+  `route-words.js` — each lists works then calls `openPages`. The measurement
+  (coverage table, held-out recall, suggested words) is `src/discovery/measure.js`; the
+  shared helpers and candidate builders are `src/discovery/works.js`.
+- **`discoverSearch({ dir, limits, outDir })`** is the one search. `--sample` only sets
+  `limits` (from `src/discovery/sample-limits.js`) and `outDir`
+  (`cache/discovery-sample/`); the search itself knows nothing of a "sample". A search
+  with no limits and one with limits higher than the data give the same candidates.
+
+Step-4 additions: LessWrong is searched for each of seven phrases and gains the tags
+carried by the posts the graph's papers cite; other sites try the feed, then the
+sitemap (all children, narrowed to the cited path segments when over 300 pages), then
+the index and the cited pages; a later Semantic Scholar page that fails keeps the pages
+already read, and failed seeds are retried once at the end (keyless, each wait is
+capped so one work cannot stall the search); OpenAlex is a second forward-citation
+source for works Semantic Scholar did not answer; `--round 2` follows citations only,
+including in-scope works that have a DOI and no arXiv id. Step-5 additions: Semantic
+Scholar titles are cleaned of a leading year, arrow and full stop; a title that is the
+beginning of another (≥12 letters, year and first author agreeing where known) is
+merged into the longer; non-arXiv reference links are taken from the article only; and
+the Transformer Circuits index gives the headline (not the description), the month from
+`data-date`, and never the site's own name.
+
 END OF SPEC

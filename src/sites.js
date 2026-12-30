@@ -113,14 +113,106 @@ export function isSitemapIndex(xml) {
   return /<sitemapindex\b/i.test(xml);
 }
 
-// Parse the Transformer Circuits index page into entries (title + url), including
-// its short updates. Same-host links whose text reads as a title are kept.
+// The page links in an RSS/Atom feed (V4, step 4): Atom <link href="…">, RSS
+// <link>…</link> inside items, and any <loc>. De-duplicated, in order.
+export function feedLinks(xml) {
+  const out = [];
+  const seen = new Set();
+  const add = (u) => {
+    const v = String(u || '').trim();
+    if (v && /^https?:\/\//i.test(v) && !seen.has(v)) {
+      seen.add(v);
+      out.push(v);
+    }
+  };
+  for (const m of String(xml || '').matchAll(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/gi)) add(m[1]);
+  for (const m of String(xml || '').matchAll(/<link>\s*([^<]+?)\s*<\/link>/gi)) add(m[1]);
+  for (const m of String(xml || '').matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)) add(m[1]);
+  return out;
+}
+
+// The first path segment of a URL ("/research/x" -> "research"), or '' for the root.
+export function firstPathSegment(url) {
+  try {
+    const seg = new URL(url).pathname.split('/').filter(Boolean)[0];
+    return seg ? seg.toLowerCase() : '';
+  } catch {
+    return '';
+  }
+}
+
+// Parse the Transformer Circuits index page into entries, including its short updates
+// and its cross-posts. Each entry is an <a href=".../20YY/..."> whose headline is the
+// <h3> (step 5: the headline only, NOT the headline and its description together); the
+// month comes from the anchor's `data-date` attribute, falling back to the year in the
+// URL; the site's own name ("Transformer Circuits Thread") is dropped.
 export function parseTransformerCircuitsIndex(html, base = 'https://transformer-circuits.pub/') {
-  // Keep only article links — their path carries a year (e.g. /2025/april-update/) —
-  // so site chrome ("Transformer Circuits Thread", About, etc.) is dropped.
-  return linksFromIndex(html, base)
-    .filter((l) => l.title && l.title.length > 3 && /transformer-circuits\.pub\/20\d\d\//.test(l.url))
-    .map((l) => ({ ...l, date: yearFromUrl(l.url) ? `${yearFromUrl(l.url)}-01-01` : null }));
+  const out = [];
+  const seen = new Set();
+  const re = /<a\b([^>]*?)href="([^"]+)"([^>]*)>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const attrs = `${m[1]} ${m[3]}`;
+    const href = m[2];
+    const inner = m[4];
+    let url;
+    try {
+      url = new URL(href, base).toString();
+    } catch {
+      continue;
+    }
+    if (!/\/20\d\d\//.test(url) || seen.has(url)) continue;
+    const h3 = inner.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i);
+    const title = (h3 ? h3[1] : inner).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!title || title.length <= 3 || /transformer\s+circuits\s+thread/i.test(title)) continue;
+    const dm = attrs.match(/data-date="(\d{4}-\d{2}(?:-\d{2})?)"/i);
+    const date = dm ? (dm[1].length === 7 ? `${dm[1]}-01` : dm[1]) : yearFromUrl(url) ? `${yearFromUrl(url)}-01-01` : null;
+    seen.add(url);
+    out.push({ title, url, date });
+  }
+  return out;
+}
+
+// Reference links from a page that is NOT on arXiv (step 5): take links from the
+// article only, dropping menu/tag/user/category links and same-page fragments, and
+// keep a link only when it is external or its anchor text is at least three words.
+const MENU_PATH = /\/(tag|tags|user|users|author|authors|category|categories|login|sign-?in|search|about|contact|privacy|terms|rss|feed|subscribe|newsletter)(\/|$)/i;
+export function articleReferenceLinks(html, base) {
+  const out = [];
+  const seen = new Set();
+  let baseHost = '';
+  let basePath = '';
+  try {
+    const b = new URL(base);
+    baseHost = b.host;
+    basePath = `${b.origin}${b.pathname}`;
+  } catch {
+    /* ignore */
+  }
+  const re = /<a\b[^>]*href\s*=\s*"([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const raw = m[1];
+    if (/^(javascript:|mailto:|#)/i.test(raw)) continue;
+    let u;
+    try {
+      u = new URL(raw, base);
+    } catch {
+      continue;
+    }
+    if (!/^https?:$/.test(u.protocol)) continue;
+    if (u.hash && `${u.origin}${u.pathname}` === basePath) continue; // same-page fragment
+    if (MENU_PATH.test(u.pathname)) continue;
+    const title = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const external = u.host !== baseHost;
+    const words = title.split(/\s+/).filter(Boolean).length;
+    if (!external && words < 3) continue;
+    const url = u.toString();
+    if (seen.has(url)) continue;
+    seen.add(url);
+    out.push({ url, title });
+  }
+  return out;
 }
 
 // A page's published date from an entry URL like ".../2025/april-update/" or a
