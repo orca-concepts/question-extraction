@@ -129,6 +129,12 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
     for (const f of c.request_failures.slice(0, 50)) lines.push(`- ${f.host}: ${f.url} — ${f.error}`);
     lines.push('');
   }
+  // Code repos / model / dataset / shop pages dropped as not works (fix, point 3).
+  if (c.not_works_dropped) {
+    lines.push(`## Not works (dropped): ${c.not_works_dropped}`);
+    lines.push('- Code repositories, model/dataset pages, notebooks and shops are not works for the graph; a work that also had an arXiv id, a DOI or a real article address kept its place without that address.');
+    lines.push('');
+  }
   // Hosts dropped after two failed page opens in a row (point 3).
   if (Array.isArray(c.dead_hosts) && c.dead_hosts.length) {
     lines.push(`## Hosts skipped after two failures (${c.dead_hosts.length})`);

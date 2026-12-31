@@ -66,8 +66,20 @@ export function buildCoverage(works, dir, paths) {
 
 // Measure each held-out list against the merged works (E1/E2).
 export function measureHeldOut(merged, { windowFrom, heldOutStats }) {
+  // Index every work by all its keys — including every title it absorbed when works were
+  // merged (alt_titles) — and let a ROUTED work win a shared key over a routeless one, so
+  // a held-out paper that was genuinely found is credited even if a routeless duplicate
+  // (e.g. the held-out list's own copy) shares its title.
   const byKey = new Map();
-  for (const w of merged) for (const k of workKeys(w)) byKey.set(k, w);
+  const hasRoute = (w) => (w.routes || []).some((r) => ROUTES.includes(r));
+  const setKey = (k, w) => {
+    const ex = byKey.get(k);
+    if (!ex || (!hasRoute(ex) && hasRoute(w))) byKey.set(k, w);
+  };
+  for (const w of merged) {
+    for (const k of workKeys(w)) setKey(k, w);
+    for (const t of w.alt_titles || []) setKey(`title:${t}`, w);
+  }
 
   const lists = [];
   for (const stat of heldOutStats) {

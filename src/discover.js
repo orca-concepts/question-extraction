@@ -18,10 +18,11 @@ import { createLessWrongClient, lessWrongPostsByTag } from './lesswrong.js';
 import { createSiteClient, parseTransformerCircuitsIndex, linksFromIndex } from './sites.js';
 import { parseArxivHtmlBibliography } from './discovery/bibliography.js';
 import { hostOf, collectHostCitations, classifySites } from './discovery/hosts.js';
-import { buildKnownIndex, workStatus, topicDecision, flagPossibleDuplicatesIndexed, mergeWorks, mergePrefixTitles, cleanTitle, matchTitle } from './discovery/merge.js';
+import { buildKnownIndex, workStatus, topicDecision, flagPossibleDuplicatesIndexed, mergeWorks, mergePrefixTitles, dropNotWorks, cleanTitle, matchTitle } from './discovery/merge.js';
 import { captureRecapture, routeOverlaps, routeCounts } from './discovery/estimate.js';
 import {
   discoveryPaths,
+  DEFAULT_NOT_WORKS,
   readOrInitSettings,
   readCandidates,
   writeCandidates,
@@ -149,7 +150,7 @@ async function fillMissingAbstracts(dir, { clients, paths, logger, config, setti
     const c = readRouteCache(dir, route, paths);
     if (c) for (const w of c.works) all.push(scrubArxivId(w));
   }
-  const merged = mergePrefixTitles(mergeWorks(all));
+  const merged = dropNotWorks(mergePrefixTitles(mergeWorks(all)), settings.not_works || DEFAULT_NOT_WORKS).works;
 
   // 2. Keep only the `new` works (point 3), and only those with no text yet — looking
   //    for the cached file, not just a flag on the record (point 4).
@@ -298,7 +299,11 @@ async function assembleAndWrite(dir, { config, settings, graphPapers, round, rou
     if (cache) for (const w of cache.works) all.push(scrubArxivId(w)); // drop impossible ids (point 1)
   }
 
-  const merged = mergePrefixTitles(mergeWorks(all));
+  // Code repos, model/dataset pages, notebooks and shops are not works (fix, point 3):
+  // drop the ones with no other address, strip the address from the rest, count them.
+  const notWorksResult = dropNotWorks(mergePrefixTitles(mergeWorks(all)), settings.not_works || DEFAULT_NOT_WORKS);
+  const merged = notWorksResult.works;
+  const notWorksDropped = notWorksResult.dropped;
   const known = buildKnownIndex({ papers: readPapers(dir).papers, graphPapers });
   const topicWords = settings.topic_words || [];
   const requiredTerms = config.search.required_terms || [];
@@ -417,6 +422,7 @@ async function assembleAndWrite(dir, { config, settings, graphPapers, round, rou
     request_stats: requester ? requester.summary() : [],
     request_failures: requester ? requester.failures : [],
     dead_hosts: requester && requester.deadHosts ? [...requester.deadHosts] : [],
+    not_works_dropped: notWorksDropped,
     abstract_fill: fillStats || null,
     openalex_exhausted:
       oaState && oaState.exhausted

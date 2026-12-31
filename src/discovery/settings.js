@@ -281,6 +281,27 @@ export const DEFAULT_IGNORE_HOSTS = [
   'slideshare.net'
 ];
 
+// Hosts whose pages are not works for the graph (fix, point 3): code repositories, model
+// and dataset pages, notebooks and shops. Such an address is not a candidate and is never
+// opened; a work that ALSO has an arXiv id, a DOI or a real article address keeps its
+// place, only without that address. Matched by host suffix, like ignore_hosts.
+export const DEFAULT_NOT_WORKS = [
+  'github.com',
+  'gitlab.com',
+  'huggingface.co',
+  'kaggle.com',
+  'colab.research.google.com',
+  'pypi.org',
+  'wandb.ai',
+  'zenodo.org',
+  'docs.google.com',
+  'youtube.com',
+  'youtu.be',
+  'x.com',
+  'twitter.com',
+  'linkedin.com'
+];
+
 // The fixed extra topic words of V6, added on top of the search terms and the V5
 // words when the topic-word list is built.
 export const DEFAULT_FIXED_TOPIC_WORDS = [
@@ -316,6 +337,7 @@ export function defaultSettings(config) {
     held_out_lists: [...DEFAULT_HELD_OUT_LISTS],
     topic_words: defaultTopicWords(config),
     ignore_hosts: [...DEFAULT_IGNORE_HOSTS],
+    not_works: [...DEFAULT_NOT_WORKS],
     read_sites: [...DEFAULT_READ_SITES],
     // Hosts the developer does not want listed as a site (V, point 3). Unlike
     // ignore_hosts, a skipped host's cited pages still stay candidates (from route 1).

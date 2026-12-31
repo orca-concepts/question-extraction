@@ -1,10 +1,46 @@
 // Phase V (docs/MISSING_SOURCES.md) V6: putting the list together. One record per
-// work, matched on arXiv id, then DOI, then OpenReview id, then normalized title;
-// a conference paper and its arXiv version become one record, keeping both links.
-// Near-but-not-equal titles are flagged, not merged. Then each work gets a status
-// against papers.json and the graph, and a free topic-filter decision.
+// work, matched on arXiv id, then DOI, then OpenReview id, then its own address, then
+// normalized title; a conference paper and its arXiv version become one record, keeping
+// both links. Near-but-not-equal titles are flagged, not merged. Then each work gets a
+// status against papers.json and the graph, and a free topic-filter decision.
+//
+// Merging is STABLE (fix, point 2): mergeWorks(mergeWorks(x)) === mergeWorks(x), the
+// record order never changes how many works there are, and a record that links two works
+// that were separate until then (one by DOI, one by title) joins them all. It is done by
+// union-find over every key, so no single incremental pass can miss a transitive match.
+
+import { hostOf, normalizeUrl, isIgnoredHost } from './hosts.js';
 
 export const ROUTES = ['citations', 'venues', 'sites', 'words'];
+
+// Drop works whose only address is a code repository / model / dataset / notebook / shop
+// page (fix, point 3): these are not works for the graph. A work that also has an arXiv
+// id, a DOI, or a real article address keeps its place, with the not_works address
+// stripped from its url/urls. Returns { works, dropped }. Mutates the kept records.
+export function dropNotWorks(works, notWorksHosts = []) {
+  if (!notWorksHosts || !notWorksHosts.length) return { works, dropped: 0 };
+  const isNotWork = (u) => {
+    const h = hostOf(u);
+    return h ? isIgnoredHost(h, notWorksHosts) : false;
+  };
+  const kept = [];
+  let dropped = 0;
+  for (const w of works) {
+    const realUrls = (w.urls || []).filter((u) => !isNotWork(u));
+    // A work with NO address at all (a cited title, an OpenReview id) is not a code page:
+    // only a work that has addresses, every one of them a not_works address, is dropped.
+    const hadUrl = Boolean((w.urls && w.urls.length) || w.url);
+    const hasReal = Boolean(!hadUrl || w.arxiv_id || w.doi || w.openreview_id || realUrls.length);
+    if (!hasReal) {
+      dropped += 1;
+      continue;
+    }
+    w.urls = realUrls;
+    if (!w.url || isNotWork(w.url)) w.url = realUrls[0] || null;
+    kept.push(w);
+  }
+  return { works: kept, dropped };
+}
 
 // Normalize a title for matching: lower case, letters/digits/spaces only, runs of
 // whitespace collapsed.
@@ -85,7 +121,9 @@ function mergeInto(into, from) {
   if (from.url) urls.add(from.url);
   into.urls = [...urls];
   into.routes = [...new Set([...(into.routes || []), ...(from.routes || [])])];
-  into.found_by = [...(into.found_by || []), ...(from.found_by || [])];
+  // Each (route, source) pair is kept once (fix, point 1), so found_by does not double
+  // on every run (58,794 → 117,588 → … was the bug).
+  into.found_by = dedupeFoundBy([...(into.found_by || []), ...(from.found_by || [])]);
   if (from.from_interp_workshop) into.from_interp_workshop = true;
   if (from.cites_count != null) into.cites_count = Math.max(into.cites_count || 0, from.cites_count);
   if (from.abstract && !into.abstract) into.abstract = from.abstract; // kept only in cache paths, not committed
@@ -99,47 +137,209 @@ function earliest(a, b) {
   return a < b ? a : b;
 }
 
-// Merge a list of raw work records into one record per work (V6). Input records
-// carry any of: arxiv_id, doi, openreview_id, title, published, authors, venue,
-// url, urls, routes, found_by, cites_count, from_interp_workshop, abstract.
+// Keep each (route, source) pair of a found_by list once.
+function dedupeFoundBy(list) {
+  const seen = new Set();
+  const out = [];
+  for (const fb of list || []) {
+    const k = `${fb && fb.route}|${fb && fb.via}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(fb);
+  }
+  return out;
+}
+
+// The OpenReview id a record is keyed by: its own `openreview_id`, else the `id=` of an
+// openreview.net address — compared by id, never by the `/forum` path (fix, point 1).
+function openReviewKeyOf(rec) {
+  if (rec.openreview_id) return String(rec.openreview_id);
+  const m = /openreview\.net\/[^ ]*[?&]id=([A-Za-z0-9_-]+)/i.exec(rec.url || '');
+  return m ? m[1] : null;
+}
+
+// A record's OWN address as a merge key (fix, point 1): its `url` only (never the `urls`
+// list, so a general address one work happens to list does not join two different works).
+// For LessWrong / the Alignment Forum it is the post id. A site's bare front page is NOT
+// a key. OpenReview is handled by openReviewKeyOf, not here.
+function addressKeyOf(rec) {
+  const u = rec.url;
+  if (!u) return null;
+  const host = hostOf(u);
+  if (!host) return null;
+  if (/openreview\.net$/.test(host)) return null;
+  if (/lesswrong\.com$|alignmentforum\.org$/.test(host)) {
+    // A comment is not its post, and never a key.
+    if (/\/comments?\/|[?&]commentId=/i.test(u)) return null;
+    // The WHOLE id or slug: "/api/post/the-chain-lens" is "the-chain-lens", never "the"
+    // (which joined every post whose title starts with the same word).
+    const m = /\/(?:posts|api\/post)\/([A-Za-z0-9_-]+)/.exec(u);
+    return m ? `lw:${m[1]}` : null; // a tag/front page is not a key
+  }
+  let path;
+  try {
+    path = new URL(u).pathname.replace(/\/+$/, '');
+  } catch {
+    return null;
+  }
+  if (!path) return null; // only the site's front page → not a key
+  // The query is part of the address: "resolve?urn=…215" and "resolve?urn=…172" are two
+  // pages. Tracking parameters and the order of the rest do not matter.
+  let query = '';
+  try {
+    query = [...new URL(u).searchParams]
+      .filter(([k]) => !/^(utm_|ref$|source$|fbclid$|gclid$)/i.test(k))
+      .map(([k, v]) => `${k.toLowerCase()}=${v}`)
+      .sort()
+      .join('&');
+  } catch {
+    query = '';
+  }
+  return `url:${normalizeUrl(u)}${query ? `?${query}` : ''}`;
+}
+
+// Every key a record is identified by, in a deterministic shape. A record with no key at
+// all still gets a stable signature so union(x, x) does not double it.
+function keysOf(rec) {
+  const keys = [];
+  const ax = bareArxiv(rec.arxiv_id);
+  if (ax) keys.push(`arxiv:${ax}`);
+  const dj = lowerDoi(rec.doi);
+  if (dj) keys.push(`doi:${dj}`);
+  const or = openReviewKeyOf(rec);
+  if (or) keys.push(`or:${or}`);
+  const ad = addressKeyOf(rec);
+  if (ad) keys.push(ad);
+  const nt = matchTitle(rec.title);
+  if (nt) keys.push(`title:${nt}`);
+  if (!keys.length) keys.push(`sig:${normalizeUrl(rec.url || '')}|${rec.published || ''}`);
+  return keys;
+}
+
+// Whether an address is shared by works that are certainly different: two different arXiv
+// ids, or two different publisher DOIs (an arXiv DOI beside a publisher's is one work).
+function isGeneralAddress(records) {
+  const arxiv = new Set();
+  const dois = new Set();
+  for (const r of records) {
+    const ax = bareArxiv(r.arxiv_id);
+    if (ax) arxiv.add(ax);
+    const d = lowerDoi(r.doi);
+    if (d && !d.startsWith('10.48550/')) dois.add(d);
+  }
+  return arxiv.size > 1 || dois.size > 1;
+}
+
+// Merge a list of raw work records into one record per work (V6), stably (fix, point 2).
+// Input records carry any of: arxiv_id, doi, openreview_id, title, published, authors,
+// venue, url, urls, routes, found_by, cites_count, from_interp_workshop, abstract.
+//
+// Every record's keys are collected; records that share a key are the same work, found by
+// union-find so a chain (DOI here, title there) joins all of them. A key that would bind
+// records carrying two DIFFERENT arXiv ids does not bind them (never join two works with
+// different arXiv ids); the decision uses only the records' own ids, so the input order
+// never changes how many works come out.
 export function mergeWorks(works) {
-  const merged = [];
-  const byArxiv = new Map();
-  const byDoi = new Map();
-  const byOpenReview = new Map();
-  const byTitle = new Map();
-
-  const index = (rec) => {
-    if (rec.arxiv_id) byArxiv.set(bareArxiv(rec.arxiv_id), rec);
-    if (rec.doi) byDoi.set(lowerDoi(rec.doi), rec);
-    if (rec.openreview_id) byOpenReview.set(rec.openreview_id, rec);
-    const nt = matchTitle(rec.title);
-    if (nt) byTitle.set(nt, rec);
-  };
-
-  for (const w of works) {
+  const recs = works.map((w) => {
     const rec = { ...w };
     rec.urls = [...new Set([...(w.urls || []), ...(w.url ? [w.url] : [])])];
     rec.routes = [...new Set(w.routes || [])];
-    rec.found_by = [...(w.found_by || [])];
-    let target = null;
-    if (rec.arxiv_id && byArxiv.has(bareArxiv(rec.arxiv_id))) target = byArxiv.get(bareArxiv(rec.arxiv_id));
-    else if (rec.doi && byDoi.has(lowerDoi(rec.doi))) target = byDoi.get(lowerDoi(rec.doi));
-    else if (rec.openreview_id && byOpenReview.has(rec.openreview_id)) target = byOpenReview.get(rec.openreview_id);
-    else {
-      const nt = matchTitle(rec.title);
-      if (nt && byTitle.has(nt)) target = byTitle.get(nt);
+    rec.found_by = dedupeFoundBy(w.found_by || []);
+    return rec;
+  });
+
+  const parent = recs.map((_, i) => i);
+  const arxivSet = recs.map((rec) => {
+    const s = new Set();
+    const ax = bareArxiv(rec.arxiv_id);
+    if (ax) s.add(ax);
+    return s;
+  });
+  const find = (i) => {
+    while (parent[i] !== i) {
+      parent[i] = parent[parent[i]];
+      i = parent[i];
     }
-    // Never merge two records with DIFFERENT arXiv ids (item 4): a shared title does
-    // not make them the same work.
-    if (target && rec.arxiv_id && target.arxiv_id && bareArxiv(rec.arxiv_id) !== bareArxiv(target.arxiv_id)) target = null;
-    if (target) {
-      mergeInto(target, rec);
-      index(target); // the merged record may now carry new keys
-    } else {
-      merged.push(rec);
-      index(rec);
+    return i;
+  };
+  // Union two components unless they hold DIFFERENT arXiv ids (never join two works with
+  // different arXiv ids). The conflict is judged on the components' arXiv sets, carried
+  // along, so the record count is the same whether the input is raw or already merged —
+  // idempotent (fix, point 2). A title dropped when two differently-titled records merge
+  // is kept as a match key through `alt_titles` below, so this never loses a held-out hit.
+  const union = (a, b) => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra === rb) return;
+    const sa = arxivSet[ra];
+    const sb = arxivSet[rb];
+    if (sa.size && sb.size) {
+      let shared = false;
+      for (const v of sa) if (sb.has(v)) { shared = true; break; }
+      if (!shared) return; // different arXiv ids → do not join
     }
+    const root = Math.min(ra, rb);
+    const other = Math.max(ra, rb);
+    parent[other] = root;
+    for (const v of arxivSet[other]) arxivSet[root].add(v);
+  };
+
+  // Group record indices by key.
+  const byKey = new Map();
+  recs.forEach((rec, i) => {
+    for (const k of keysOf(rec)) {
+      if (!byKey.has(k)) byKey.set(k, []);
+      byKey.get(k).push(i);
+    }
+  });
+
+  // Union records that share a key, strongest keys first (arXiv, DOI, OpenReview, then
+  // address, then title, then the no-key signature) and keys of a kind in a fixed order,
+  // so the arXiv components are settled before a weaker key is considered. Deterministic:
+  // the record order never changes how many works come out.
+  const rankOf = (k) => (k.startsWith('arxiv:') ? 0 : k.startsWith('doi:') ? 1 : k.startsWith('or:') ? 2 : k.startsWith('lw:') ? 2 : k.startsWith('url:') ? 3 : k.startsWith('title:') ? 4 : 5);
+  const orderedKeys = [...byKey.keys()].sort((a, b) => rankOf(a) - rankOf(b) || (a < b ? -1 : a > b ? 1 : 0));
+  for (const key of orderedKeys) {
+    const idxs = byKey.get(key);
+    if (idxs.length < 2) continue;
+    // An address given for works with different ids (the LaTeXML link at the foot of every
+    // arXiv page, a proceedings page) is a general address, not one work's own page.
+    if (key.startsWith('url:') && isGeneralAddress(idxs.map((i) => recs[i]))) {
+      // Records known by nothing but that address are one nameless record, so that
+      // merging a list with itself still never grows it.
+      const bare = idxs.filter((i) => keysOf(recs[i]).length === 1);
+      for (let j = 1; j < bare.length; j++) union(bare[0], bare[j]);
+      continue;
+    }
+    for (let j = 1; j < idxs.length; j++) union(idxs[0], idxs[j]);
+  }
+
+  // Fold each component into one record, lowest input index first (deterministic).
+  const groups = new Map();
+  recs.forEach((_, i) => {
+    const r = find(i);
+    if (!groups.has(r)) groups.set(r, []);
+    groups.get(r).push(i);
+  });
+  const merged = [];
+  for (const root of [...groups.keys()].sort((a, b) => a - b)) {
+    const idxs = groups.get(root).sort((a, b) => a - b);
+    let base = recs[idxs[0]];
+    for (let j = 1; j < idxs.length; j++) base = mergeInto(base, recs[idxs[j]]);
+    base.found_by = dedupeFoundBy(base.found_by);
+    // Remember every distinct title the merged work absorbed, so a lookup by any of them
+    // still finds this record even though only one title is shown (keeps held-out recall
+    // honest after transitive merges). Carried forward through the route-cache unions, so
+    // a title folded away in an earlier run is still a match key later.
+    const titles = new Set();
+    for (const j of idxs) {
+      const t = matchTitle(recs[j].title);
+      if (t) titles.add(t);
+      for (const at of recs[j].alt_titles || []) titles.add(at);
+    }
+    const baseTitle = matchTitle(base.title);
+    if (titles.size > 1 || (titles.size === 1 && !baseTitle)) base.alt_titles = [...titles];
+    merged.push(base);
   }
   return merged;
 }
