@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readConfig, readGraph, readNotes, readApproaches, readApproachesTrial, approachesTrialPaths, runPaths } from './runs.js';
+import { readConfig, readGraph, readNotes, readApproaches, readApproachesTrial, readApproachesExpected, approachesTrialPaths, runPaths } from './runs.js';
 import { writeJsonAtomic, writeFileAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
 import { createRunModel, costFor } from './usage.js';
@@ -148,10 +148,21 @@ function seededShuffle(arr, seed) {
 const idNum = (id) => Number(String(id).slice(1));
 const byIdNum = (a, b) => idNum(a) - idNum(b);
 
-export function trialPages(graph, index = firstChildIndex(graph)) {
-  const key = answerKey(graph, index);
+export function trialPages(graph, index = firstChildIndex(graph), expected = null) {
   const pages = qualifyingPages(graph, index);
   const pageSet = new Set(pages);
+  // W4b point 8: when an approaches-expected.json is given, use exactly its pages,
+  // in its order, and stop (naming the page) if one does not qualify.
+  if (expected && expected.pages && Object.keys(expected.pages).length) {
+    const chosen = Object.keys(expected.pages);
+    for (const p of chosen) {
+      if (!pageSet.has(p)) {
+        throw new QxError(`approaches-expected.json lists "${p}", which is not a question with at least four children. Remove it or fix the file.`);
+      }
+    }
+    return chosen;
+  }
+  const key = answerKey(graph, index);
   const chosen = [];
   const add = (id) => {
     if (pageSet.has(id) && !chosen.includes(id)) chosen.push(id);
@@ -343,11 +354,8 @@ export function checkApproaches(graph, index, pageId, childIds, parsed, { notes 
     if (r.shared && r.other) problems.push(`child "${id}" is in both "shared" and "other"`);
   }
 
-  // Each approach covers at least two questions.
-  for (const a of approaches) {
-    const w = (a.children || []).reduce((s, id) => s + questionWeight(graph, index, id), 0);
-    if (w < 2) problems.push(`approach "${nameOf(a)}" covers fewer than 2 questions`);
-  }
+  // No minimum number of questions per approach (W4b point 1): an approach may
+  // stand on a single question when it is a clearly different route.
   return cap(problems);
 }
 
@@ -508,14 +516,18 @@ function buildContextFromChildren(graph, pageId, children, { index, notes, exclu
   return lines.join('\n');
 }
 
-const estTokens = (text) => Math.round(String(text).length / 4);
-const OUTPUT_TOKENS_GUESS = 400;
+// W4b point 11: 3 characters per token (not 4), 500 output tokens (not 400), and
+// 10% added for the chance of a retry.
+const estTokens = (text) => Math.round(String(text).length / 3);
+const OUTPUT_TOKENS_GUESS = 500;
+const RETRY_FACTOR = 1.1;
 
 // Rough cost of one page's prompt at a model's price (input + a guess of output).
 function estimatePageCost(prompt, price) {
   const inputPrice = price.input ?? 0;
   const outputPrice = price.output ?? 0;
-  return (estTokens(prompt) / 1_000_000) * inputPrice + (OUTPUT_TOKENS_GUESS / 1_000_000) * outputPrice;
+  const perCall = (estTokens(prompt) / 1_000_000) * inputPrice + (OUTPUT_TOKENS_GUESS / 1_000_000) * outputPrice;
+  return perCall * RETRY_FACTOR;
 }
 
 // Default interactive confirm, as `qx reasons` uses.
@@ -690,8 +702,12 @@ async function trialRun({
   const { json: trialPath, md: trialMdPath } = approachesTrialPaths(dir, version);
   const index = firstChildIndex(graph);
   const key = answerKey(graph, index);
+  // W4b point 8: the hand-set pages and their labels, if any. The labels never
+  // reach a prompt — they are used only for the measures and the page table.
+  const expected = readApproachesExpected(dir);
+  const labels = (expected && expected.pages) || {};
 
-  const pages = trialPages(graph, index);
+  const pages = trialPages(graph, index, expected);
   const models = {
     place: config.models.place,
     judge: config.models.judge
@@ -702,22 +718,43 @@ async function trialRun({
   const excludeFor = (pageId) => (key.has(pageId) ? key.get(pageId).mcIds : new Set());
 
   const prices = config.prices_usd_per_mtok || {};
-  let estimate = 0;
+  // The estimated cost of this trial, per model (two calls per page).
+  const estTrialCost = { place: 0, judge: 0 };
   for (const pageId of pages) {
     const children = shownChildren(graph, pageId, { index, excludeIds: excludeFor(pageId) });
     const prompt = fillPlaceholders(template, {
       CONTEXT: buildContextFromChildren(graph, pageId, children, { index, notes, excludeIds: excludeFor(pageId) }),
       EARLIER: renderEarlier([])
     });
-    for (const m of ['place', 'judge']) estimate += 2 * estimatePageCost(prompt, prices[models[m]] || {});
+    for (const m of ['place', 'judge']) estTrialCost[m] += 2 * estimatePageCost(prompt, prices[models[m]] || {});
+  }
+  const estimate = estTrialCost.place + estTrialCost.judge;
+
+  // The estimated cost of a one-shot full run over every qualifying page, per model
+  // (W4b point 11): the "all pages" figure scales this by real/estimated trial cost,
+  // because the trial's pages are larger than average.
+  const estAllPages = { place: 0, judge: 0 };
+  for (const pageId of qualifyingPages(graph, index)) {
+    const children = shownChildren(graph, pageId, { index });
+    const prompt = fillPlaceholders(template, {
+      CONTEXT: buildContextFromChildren(graph, pageId, children, { index, notes }),
+      EARLIER: renderEarlier([])
+    });
+    for (const m of ['place', 'judge']) estAllPages[m] += estimatePageCost(prompt, prices[models[m]] || {});
   }
 
   if (dryRun) {
     logger.log(`Approaches trial (dry run) for "${graph.run.name}":`);
-    logger.log(`  Pages chosen: ${pages.length}`);
-    logger.log(`  The 20: ${pages.join(', ')}`);
+    logger.log(`  Pages chosen: ${pages.length}${expected ? ' (from approaches-expected.json, in its order)' : ''}`);
+    logger.log(`  The pages: ${pages.join(', ')}`);
+    if (expected) {
+      const byLabel = (lab) => pages.filter((p) => labels[p] === lab).join(', ') || '(none)';
+      logger.log(`  rivals: ${byLabel('rivals')}`);
+      logger.log(`  none: ${byLabel('none')}`);
+      logger.log(`  unclear: ${byLabel('unclear')}`);
+    }
     logger.log(`  With an answer key: ${pages.filter((p) => key.has(p)).join(', ') || '(none)'}`);
-    logger.log(`  80 calls (each page twice with place and twice with judge).`);
+    logger.log(`  ${pages.length * 4} calls (each page twice with place and twice with judge).`);
     logger.log(`  Estimated cost: about $${estimate.toFixed(2)} (approximate).`);
     return { dryRun: true, pages, estimate };
   }
@@ -775,8 +812,10 @@ async function trialRun({
 
   // The measures and report are written from whatever is stored so far.
   const measures = {};
-  for (const m of ['place', 'judge']) measures[m] = trialMeasures({ graph, index, pages, key, model: m, stored });
-  writeFileAtomic(trialMdPath, renderTrialMd({ graph, index, pages, key, stored, measures, models, notes }));
+  for (const m of ['place', 'judge']) {
+    measures[m] = trialMeasures({ graph, index, pages, key, model: m, stored, expected: labels, estAllPages: estAllPages[m], estTrialCost: estTrialCost[m] });
+  }
+  writeFileAtomic(trialMdPath, renderTrialMd({ graph, index, pages, key, stored, measures, models, expected: labels }));
 
   logger.log(
     `Approaches trial: ${stopped ? 'stopped at the limit; re-run to finish' : 'complete'}. ` +
@@ -799,7 +838,7 @@ function approachOfChild(answer, id) {
 
 const okResult = (slot) => (slot && slot.ok ? slot.result : null);
 
-export function trialMeasures({ graph, index = firstChildIndex(graph), pages, key, model, stored }) {
+export function trialMeasures({ graph, index = firstChildIndex(graph), pages, key, model, stored, expected = {}, estAllPages = null, estTrialCost = null }) {
   const answersOf = (pageId) => {
     const slot = (stored.results[pageId] || {})[model] || [null, null];
     return [okResult(slot[0]), okResult(slot[1])];
@@ -808,6 +847,31 @@ export function trialMeasures({ graph, index = firstChildIndex(graph), pages, ke
     const slot = (stored.results[pageId] || {})[model] || [null, null];
     return slot.filter((s) => s && s.ok === false).length;
   };
+
+  // The two label measures (W4b point 9). On a page labelled `rivals`, every
+  // examined answer should find rivals; on a page labelled `none`, every examined
+  // answer should find none. A failed answer counts as a miss on both kinds; an
+  // `unclear` page counts in neither.
+  let labelRivalsHit = 0;
+  let labelRivalsTotal = 0;
+  let labelNoneHit = 0;
+  let labelNoneTotal = 0;
+  for (const p of pages) {
+    const label = expected[p];
+    if (label !== 'rivals' && label !== 'none') continue;
+    const slot = (stored.results[p] || {})[model] || [null, null];
+    for (const s of slot) {
+      if (!s) continue; // not examined yet
+      const found = s.ok ? Boolean(s.result && s.result.rivals) : null; // null = failed
+      if (label === 'rivals') {
+        labelRivalsTotal += 1;
+        if (found === true) labelRivalsHit += 1;
+      } else {
+        labelNoneTotal += 1;
+        if (found === false) labelNoneHit += 1;
+      }
+    }
+  }
 
   const pagesWithKey = pages.filter((p) => key.has(p));
 
@@ -910,7 +974,25 @@ export function trialMeasures({ graph, index = firstChildIndex(graph), pages, ke
   const costPerPage = firstCostPages ? firstCost / firstCostPages : 0;
   const allPages = qualifyingPages(graph, index).length;
 
+  // Estimated cost for a one-shot full run (W4b point 11). When the estimate inputs
+  // are given, scale the estimate for every qualifying page by this model's real
+  // trial cost over its estimated trial cost, since the trial's pages are larger
+  // than average; otherwise fall back to the average real page cost over all pages.
+  let realTrialCost = 0;
+  for (const p of pages) {
+    for (const s of (stored.results[p] || {})[model] || []) if (s) realTrialCost += s.cost || 0;
+  }
+  const estimatedAllPages =
+    estAllPages != null && estTrialCost ? estAllPages * (realTrialCost / estTrialCost) : costPerPage * allPages;
+
   return {
+    labelRivalsHit,
+    labelRivalsTotal,
+    labelRivalsRate: labelRivalsTotal ? labelRivalsHit / labelRivalsTotal : null,
+    labelNoneHit,
+    labelNoneTotal,
+    labelNoneRate: labelNoneTotal ? labelNoneHit / labelNoneTotal : null,
+    realTrialCost,
     pagesWithKey: pagesWithKey.length,
     keyAnswers,
     keyRivalAnswers,
@@ -929,7 +1011,7 @@ export function trialMeasures({ graph, index = firstChildIndex(graph), pages, ke
     avgApproaches: approachPages ? approachSum / approachPages : null,
     childrenInApproachShare: childrenTotal ? childrenInApproach / childrenTotal : null,
     costPerPage,
-    estimatedAllPages: costPerPage * allPages
+    estimatedAllPages
   };
 }
 
@@ -944,7 +1026,11 @@ function measureTable(measures) {
   lines.push('| Measure | place | judge | hope |');
   lines.push('|---|---|---|---|');
   const row = (label, f, hope) => lines.push(`| ${label} | ${f('place')} | ${f('judge')} | ${hope} |`);
-  row('Answer-key answers that found rivals (both answers)', (m) => `${measures[m].keyRivalAnswers}/${measures[m].keyAnswers} (${pct(measures[m].keyRivalsRate)})`, '80%+');
+  // The two label measures come first (W4b point 9).
+  row('Answers that found rivals on "rivals" pages', (m) => `${measures[m].labelRivalsHit}/${measures[m].labelRivalsTotal} (${pct(measures[m].labelRivalsRate)})`, '80%+');
+  row('Answers that found none on "none" pages', (m) => `${measures[m].labelNoneHit}/${measures[m].labelNoneTotal} (${pct(measures[m].labelNoneRate)})`, '85%+');
+  // The old answer-key row stays, now without a target (W4b point 9).
+  row('Answer-key answers that found rivals (both answers)', (m) => `${measures[m].keyRivalAnswers}/${measures[m].keyAnswers} (${pct(measures[m].keyRivalsRate)})`, '');
   row('Answer-key pairs put in different approaches', (m) => `${measures[m].pairsSeparated}/${measures[m].pairsConsidered} (${pct(measures[m].pairSeparatedRate)}), ${measures[m].pairsLeftOut} left out`, '75%+');
   row('Pages where both answers agree on rivals', (m) => `${measures[m].agreePages}/${measures[m].agreeDenom} (${pct(measures[m].agreeRate)})`, '85%+');
   row('Pairs both answers agree on (where both found rivals)', (m) => `${measures[m].pairAgree}/${measures[m].pairAgreeDenom} (${pct(measures[m].pairAgreeRate)})`, '80%+');
@@ -1000,14 +1086,37 @@ function secondDiff(a1, a2) {
   return `second answer found ${n2} approach(es) vs ${n1}`;
 }
 
-function renderTrialMd({ graph, index, pages, key, stored, measures, models }) {
+// One page's four answers for the per-page table: number of approaches, "none" or
+// "failed" for place[0], place[1], judge[0], judge[1], or "–" if not examined.
+function answerCell(slot) {
+  if (!slot) return '–';
+  if (!slot.ok) return 'failed';
+  return slot.result && slot.result.rivals ? String((slot.result.approaches || []).length) : 'none';
+}
+
+// A line per page: its label and the four answers (W4b point 10).
+function pageTable({ pages, stored, expected }) {
+  const lines = [];
+  lines.push('| Page | Label | place 1 | place 2 | judge 1 | judge 2 |');
+  lines.push('|---|---|---|---|---|---|');
+  for (const p of pages) {
+    const place = (stored.results[p] || {}).place || [null, null];
+    const judge = (stored.results[p] || {}).judge || [null, null];
+    lines.push(`| ${p} | ${expected[p] || ''} | ${answerCell(place[0])} | ${answerCell(place[1])} | ${answerCell(judge[0])} | ${answerCell(judge[1])} |`);
+  }
+  return lines.join('\n');
+}
+
+function renderTrialMd({ graph, index, pages, key, stored, measures, models, expected = {} }) {
   const lines = ['# Approaches trial', ''];
-  lines.push(`20 pages, each asked twice with the place model (${models.place}) and twice with the judge model (${models.judge}).`, '');
+  lines.push(`${pages.length} pages, each asked twice with the place model (${models.place}) and twice with the judge model (${models.judge}).`, '');
   lines.push(measureTable(measures), '');
   lines.push('These targets are a first guess; a miss is a reason to look, not proof of a mistake.', '');
+  lines.push(pageTable({ pages, stored, expected }), '');
   for (const pageId of pages) {
     const page = getNode(graph, pageId);
-    lines.push(`## ${pageId}${key.has(pageId) ? ' (has an answer key)' : ''}`);
+    const tags = [expected[pageId] ? `labelled ${expected[pageId]}` : null, key.has(pageId) ? 'has an answer key' : null].filter(Boolean);
+    lines.push(`## ${pageId}${tags.length ? ` (${tags.join('; ')})` : ''}`);
     lines.push(page ? page.question : '(unknown)', '');
     for (const m of ['place', 'judge']) {
       const slot = (stored.results[pageId] || {})[m] || [null, null];

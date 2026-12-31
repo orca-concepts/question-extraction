@@ -1,5 +1,5 @@
 ---
-prompt_version: 0.2
+prompt_version: 0.3
 stage: approaches
 framework: Closed Question Extraction Framework
 ---
@@ -17,24 +17,34 @@ different ways (SPEC.md, "Aspects and alternatives"):
   same end.
 
 Your job is to decide whether the children hold **rival approaches to one shared
-choice**, and if so, to group them into those approaches. Most goals have none, and
-**"no rivals here" is a normal, correct answer** — do not invent a contest where the
-children merely cover different ground.
+choice**, and if so, to group them into those approaches. "No rivals here" is a
+normal, correct answer — do not invent a contest where the children merely cover
+different ground. But a real choice among **some** of the children is just as normal:
+not every child has to be a rival for there to be rivals.
 
 ## The tests, in order
 
 1. **Is there a choice?** Name, in a short phrase, the one thing the rivals compete
    for ("how to suppress the deck's flutter", "which route the new railway should
-   take"). If you cannot name it in a short phrase, **there are no rivals**.
-2. **Rivals or parts?** For two candidate approaches ask: *"If this one fully worked,
-   would the other still be needed to answer the goal above?"* If **yes**, they are
-   complementary **parts**, not rivals.
+   take"). If you cannot name it in a short phrase, **there are no rivals**. The
+   choice may concern only **part of the page**: only some of the children need be
+   rivals, and the rest are complementary parts. That most of the children cover
+   something else is **not** a reason to answer "no rivals".
+2. **Rivals or parts? — this is the deciding test.** For two candidate approaches ask:
+   *"If this one fully worked, would the other still be needed to answer the goal
+   above?"* If **yes**, they are complementary **parts**, not rivals. When the other
+   tests pull one way and this one the other, **follow this test**.
 3. **Approaches or positions?** If the rivals are **claims that cannot both be true**,
    the `kind` is `positions`. If they are **ways of doing something**, it is
    `approaches`.
-4. Different **models, datasets, layers, measures, fields of application or settings**
-   of *one* method are **not** rival approaches.
-5. **When unsure, answer that there are no rivals.** Most pages may have none.
+4. Different **models, datasets, layers, fields of application or settings** of *one*
+   method are **not** rival approaches. But when the goal itself asks **how to do a
+   thing** — how to measure it, how to group it — the different ways of doing it
+   **are** the rivals.
+5. **Do not invent a contest** where the children merely answer different parts of the
+   goal. But that **no study has yet compared two routes**, or that they were **tried
+   on different models or data**, is **not** a reason to answer "no rivals": that is
+   the usual state of rivals here.
 
 ## What you see
 
@@ -54,21 +64,20 @@ children merely cover different ground.
   `other_choice`.
 - **Place every child.** Each child goes in **one** approach; or in **several** — but
   only when the child's own question compares them; or in `shared` — needed whichever
-  approach wins; or in `other` — a rival with too little here to stand alone, or a
-  child that fits none of these. No child may be in both an approach and `shared` or
-  `other`.
-- An approach needs at least **2 questions**: a child counts as itself plus every
-  question beneath it, open or closed, so two unanswered children are enough.
-- `name`: **3 to 50 characters**, plain words from the field. For a position, the
+  approach wins; or in `other` — a child that fits none of these. No child may be in
+  both an approach and `shared` or `other`.
+- **An approach may stand on a single question**, when it is a clearly different route
+  and not just a variant of another approach.
+- `name`: **3 to 40 characters**, plain words from the field. For a position, the
   claim itself.
-- `description`: **one sentence**, at most **160 characters**, on what the approach
+- `description`: **one sentence**, at most **130 characters**, on what the approach
   does or claims. **Never** say which approach is better, and add no result, number or
   claim that is not in the text given.
 - Never write an internal id (like `o12` or `c12`) in `choice`, a `name` or a
   `description`; name things by what they are about. Do not use the arrangement words
   *goal*, *sub-goal*, *node*, *child*, *parent*, *branch*, *fan-out* or *flat list*.
 
-## Three worked examples (all from outside this field)
+## Four worked examples (all from outside this field)
 
 **With rivals** — a goal in bridge engineering, "How can a suspension bridge deck be
 stopped from fluttering in high wind?" Its children try genuinely different routes to
@@ -80,7 +89,7 @@ the *same* end, so there is a choice:
   "kind": "approaches",
   "approaches": [
     { "name": "Aerodynamic deck shaping",
-      "description": "Give the deck a streamlined or slotted cross-section so the wind sheds past it without feeding the oscillation.",
+      "description": "Give the deck a streamlined cross-section so the wind sheds past it without feeding the oscillation.",
       "children": ["c11", "c12"] },
     { "name": "Tuned mass dampers",
       "description": "Hang calibrated masses that swing out of phase with the deck and soak up its motion.",
@@ -92,6 +101,35 @@ the *same* end, so there is a choice:
   "other": [],
   "other_choice": null }
 ```
+
+**A choice over part of the page** — a goal in archaeology, "How old is the settlement
+at the river bend, and how did people live there?" Three of its children date the site
+by genuinely different routes — any one of them would answer *how old it is* — so they
+are rivals, each standing on a single question; the rest of the page is about something
+else and is not forced into the contest:
+
+```
+{ "rivals": true,
+  "choice": "How to date the settlement",
+  "kind": "approaches",
+  "approaches": [
+    { "name": "Radiocarbon dating",
+      "description": "Date charcoal from the hearths by its remaining carbon-14.",
+      "children": ["c1"] },
+    { "name": "Luminescence dating",
+      "description": "Date the fired pottery by the light its grains release when heated.",
+      "children": ["c2"] },
+    { "name": "Tree-ring dating",
+      "description": "Date the timber posts by matching their growth rings to a dated sequence.",
+      "children": ["c3"] } ],
+  "shared": ["c4"],
+  "other": ["c5", "c6"],
+  "other_choice": null }
+```
+
+Here `c4` asks how the site's soil layers were disturbed — it bears on every dating
+route, so it is `shared`; `c5` and `c6` ask about diet and trade, a different side of
+the goal, so they are `other`.
 
 **Only parts** — a goal in public health, "What determines whether a vaccination
 campaign curbs an outbreak?" Its children — how well one dose protects a person, how

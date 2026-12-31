@@ -32,6 +32,7 @@ export function runPaths(dir) {
     reasons: join(dir, 'reasons.json'),
     reasonsMd: join(dir, 'reasons.md'),
     approaches: join(dir, 'approaches.json'),
+    approachesExpected: join(dir, 'approaches-expected.json'),
     updatesDir: join(dir, 'updates'),
     orcaImport: join(dir, 'orca-import.json'),
     reportMd: join(dir, 'report.md'),
@@ -160,6 +161,16 @@ export function readApproaches(dir) {
   if (!existsSync(approaches)) return {};
   const parsed = readJson(approaches);
   return parsed && typeof parsed === 'object' ? parsed : {};
+}
+
+// Read the optional runs/<name>/approaches-expected.json (Phase W4b point 8): the
+// pages the trial should use and each one's label (`rivals`, `none` or `unclear`),
+// set by hand before the run. Never shown to a model. Returns null when absent.
+export function readApproachesExpected(dir) {
+  const { approachesExpected } = runPaths(dir);
+  if (!existsSync(approachesExpected)) return null;
+  const parsed = readJson(approachesExpected);
+  return parsed && typeof parsed === 'object' && parsed.pages && typeof parsed.pages === 'object' ? parsed : null;
 }
 
 // The trial files for a prompt version (Phase W4a point 8): a new prompt means a

@@ -38,11 +38,15 @@
   `reasons` (reword, for readers, why each question was moved or grouped, into
   `reasons.json`; also run automatically just before the export in `update` and
   `consolidate`; see `docs/REASONS.md`, Phase U) and `approaches` (for each goal
-  with at least four children, group its children into rival approaches, into
-  `approaches.json`; `--trial` runs a fixed 20-question sample twice with each of the
-  place and judge models and scores it against an answer key from the
-  `missing_comparison` gaps, writing `approaches-trial-<version>.md`; a trial — the graph,
-  notes and export are unchanged; see `docs/APPROACHES.md`, Phase W) and
+  with at least four children, group its children into rival approaches — an approach
+  may stand on a single question, and a choice may cover only some of the children —
+  into `approaches.json`; `--trial` runs a fixed 20-question sample twice with each of
+  the place and judge models and scores it against an answer key from the
+  `missing_comparison` gaps, writing `approaches-trial-<version>.md`; when a run has an
+  `approaches-expected.json` (pages labelled `rivals`/`none`/`unclear`, never shown to a
+  model) the trial uses exactly those pages, in that order, and scores against the
+  labels too; a trial — the graph, notes and export are unchanged; see
+  `docs/APPROACHES.md`, Phase W) and
   `discover probe|search|screen|report`
   (find what the configured search misses, by four routes — citations, venues,
   sites, wider words — then screen the in-scope works; `probe` health-checks every
@@ -112,7 +116,9 @@
 - `runs/<name>/` — one corpus run: `config.json`, `papers.json`,
   `stage1/<id>.stage1.json`, `graph.json`, `report.md`/`report.json`,
   `usage.jsonl`, `reasons.json`/`reasons.md` (reader-facing reasons; Phase U),
-  `approaches.json` (rival approaches per goal) and, from `--trial`,
+  `approaches.json` (rival approaches per goal), an optional hand-set
+  `approaches-expected.json` (the `--trial` pages and their `rivals`/`none`/`unclear`
+  labels) and, from `--trial`,
   `approaches-trial-<version>.json`/`approaches-trial-<version>.md` (the sample and its measures;
   Phase W), `orca-import.json` (the export), and a git-ignored `cache/` of
   downloaded paper text. Updates add `split_examined.json` (Phase R7) and a folder

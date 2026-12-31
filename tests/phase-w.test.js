@@ -156,16 +156,6 @@ test('W1 checkApproaches catches every content check', () => {
   const nine = { rivals: true, choice: 'What to optimize here', kind: 'approaches', approaches: Array.from({ length: 9 }, (_, i) => ({ name: `Family number ${i}`, description: 'One plain route to the same end here.', children: [] })), shared: [], other: [], other_choice: null };
   assert.ok(/more than 8 approaches/.test(prob(nine)));
 
-  // An approach with a single question (one closed child, weight 1).
-  const single = {
-    rivals: true, choice: 'What to optimize here', kind: 'approaches',
-    approaches: [
-      { name: 'Alpha family of methods', description: 'One plain route to the same end here.', children: [c1] },
-      { name: 'Beta family of methods', description: 'Another plain route to the same end here.', children: [c2, c3, c4] }
-    ], shared: [], other: [], other_choice: null
-  };
-  assert.ok(/fewer than 2 questions/.test(prob(single)));
-
   // A duplicate name.
   const dup = split2([c1, c2, c3, c4]);
   dup.approaches[1].name = dup.approaches[0].name;
@@ -398,12 +388,12 @@ test('W3 the trial writes approaches-trial files, runs both models, resumes, and
     assert.ok(!res.stopped);
     assert.deepEqual(res.pages.sort(), ['o2', 'o3']);
     assert.equal(models.size, 2, 'both the place and judge models were used');
-    const tp = approachesTrialPaths(dir, '0.2');
+    const tp = approachesTrialPaths(dir, '0.3');
     assert.ok(existsSync(tp.json) && existsSync(tp.md));
     assert.ok(!existsSync(runPaths(dir).approaches), 'the trial never writes approaches.json');
 
     // Every (page, model) has two stored answers.
-    const stored = readApproachesTrial(dir, '0.2');
+    const stored = readApproachesTrial(dir, '0.3');
     for (const p of ['o2', 'o3']) for (const m of ['place', 'judge']) {
       assert.equal(stored.results[p][m].filter(Boolean).length, 2);
     }
@@ -485,38 +475,35 @@ test('W2 sourceHash covers the question and its children; needsApproaches tracks
 });
 
 // ---------------------------------------------------------------------------
-// W4a point 2: unanswered questions count.
+// W4b point 1: an approach may stand on a single question; the minimum is gone.
 // ---------------------------------------------------------------------------
 
-test('W4a-2 two unanswered children can form an approach; one child with nothing beneath cannot', () => {
-  const g = newGraph();
-  const o1 = addOpen(g, { question: 'root goal', origin: 'seed_review', rationale: 'r' }, { step: 'seed' });
-  const o2 = addOpen(g, { question: 'Which route is best?', parentIds: [o1], origin: 'seed_review', rationale: 'c' }, { step: 'seed' });
-  // Two unanswered (open, nothing beneath) children, and two closed ones.
-  const oa = addOpen(g, { question: 'route A, not studied?', parentIds: [o2], origin: 'generated', rationale: 'c' }, { step: 'gaps' });
-  const ob = addOpen(g, { question: 'route B, not studied?', parentIds: [o2], origin: 'generated', rationale: 'c' }, { step: 'gaps' });
-  const cc = addClosed(g, { question: 'route C result?', parentIds: [o2], answers: ans('p1'), origin: 'extracted', rationale: 'l' }, { step: 'place' });
-  const cd = addClosed(g, { question: 'route D result?', parentIds: [o2], answers: ans('p1'), origin: 'extracted', rationale: 'l' }, { step: 'place' });
+test('W4b-1 an approach may stand on one question, including a page where every approach has one', () => {
+  const { g, o2, c1, c2, c3, c4 } = pageGraph();
   const index = firstChildIndex(g);
-  const childIds = new Set([oa, ob, cc, cd]);
+  const childIds = new Set([c1, c2, c3, c4]);
 
-  const twoUnanswered = {
+  // One closed child alone in an approach (weight 1), the rest together: accepted.
+  const oneClosed = {
     rivals: true, choice: 'Which route is best here', kind: 'approaches',
     approaches: [
-      { name: 'The two untried routes', description: 'Groups the two routes that have no work under them yet here.', children: [oa, ob] },
-      { name: 'The two measured routes', description: 'Groups the two routes that already carry a measured result here.', children: [cc, cd] }
+      { name: 'The single route here', description: 'Holds one route by itself here, a clearly different one.', children: [c1] },
+      { name: 'Everything else here', description: 'Holds the other three routes together here.', children: [c2, c3, c4] }
     ], shared: [], other: [], other_choice: null
   };
-  assert.equal(checkApproaches(g, index, o2, childIds, twoUnanswered).length, 0, 'two unanswered children make a 2-question approach');
+  assert.equal(checkApproaches(g, index, o2, childIds, oneClosed).length, 0, 'an approach with one closed question is accepted');
 
-  const single = {
+  // A page where every approach holds exactly one question: accepted.
+  const allSingles = {
     rivals: true, choice: 'Which route is best here', kind: 'approaches',
     approaches: [
-      { name: 'One untried route alone', description: 'Holds a single untried route with nothing beneath it here.', children: [oa] },
-      { name: 'Everything else here', description: 'Holds the other three routes together here.', children: [ob, cc, cd] }
+      { name: 'Route A on its own', description: 'The first route standing alone here.', children: [c1] },
+      { name: 'Route B on its own', description: 'The second route standing alone here.', children: [c2] },
+      { name: 'Route C on its own', description: 'The third route standing alone here.', children: [c3] },
+      { name: 'Route D on its own', description: 'The fourth route standing alone here.', children: [c4] }
     ], shared: [], other: [], other_choice: null
   };
-  assert.ok(/fewer than 2 questions/.test(checkApproaches(g, index, o2, childIds, single).join(' | ')), 'a single child with nothing beneath cannot form an approach');
+  assert.equal(checkApproaches(g, index, o2, childIds, allSingles).length, 0, 'a page where every approach has one question is accepted');
 });
 
 // ---------------------------------------------------------------------------
@@ -716,26 +703,27 @@ test('W4a-7 ids are never reused across approaches -> no rivals -> approaches, o
 });
 
 // ---------------------------------------------------------------------------
-// W4a point 8: a new prompt version starts a new trial; the old files remain.
+// W4a point 8 / W4b: a new prompt version (0.3) starts a new trial and does not
+// reuse or change the older 0.2 (or 0.1) files.
 // ---------------------------------------------------------------------------
 
-test('W4a-8 a prompt version change starts a new trial and leaves the old files in place', async () => {
+test('W4b-8 a 0.3 run writes 0.3 files and leaves the 0.2 files untouched', async () => {
   const { base, dir } = temp();
   try {
     makeRun(dir, { build: (g) => {
       for (const n of ['c1', 'c2', 'c3', 'c4']) addClosed(g, { question: `${n} under o2?`, parentIds: ['o2'], answers: ans('p1'), origin: 'extracted', rationale: 'l' }, { step: 'place' });
       for (const n of ['c5', 'c6', 'c7', 'c8']) addClosed(g, { question: `${n} under o3?`, parentIds: ['o3'], answers: ans('p1'), origin: 'extracted', rationale: 'l' }, { step: 'place' });
     } });
-    // An old trial from a previous prompt version is already on disk.
-    const old = approachesTrialPaths(dir, '0.1');
+    // An old trial from the previous prompt version (0.2) is already on disk.
+    const old = approachesTrialPaths(dir, '0.2');
     writeJsonAtomic(old.json, { pages: ['oOld'], results: { marker: true } });
 
     await approachesRun({ dir, trial: true, env: ENV, yes: true, callModelImpl: approachesModel((x) => split2(x.ids)), now: AT, logger: silent });
 
-    // The current (0.2) trial was written; the old 0.1 files are untouched.
-    assert.ok(existsSync(approachesTrialPaths(dir, '0.2').json), 'the 0.2 trial file was written');
-    assert.ok(existsSync(old.json), 'the 0.1 trial file still exists');
-    assert.deepEqual(readApproachesTrial(dir, '0.1').pages, ['oOld'], 'the old trial is unchanged');
+    // The current (0.3) trial was written; the old 0.2 files are untouched.
+    assert.ok(existsSync(approachesTrialPaths(dir, '0.3').json), 'the 0.3 trial file was written');
+    assert.ok(existsSync(old.json), 'the 0.2 trial file still exists');
+    assert.deepEqual(readApproachesTrial(dir, '0.2').pages, ['oOld'], 'the old 0.2 trial is unchanged');
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
@@ -750,4 +738,104 @@ test('W4a-1 the prompt names none of this field\'s words', () => {
   for (const w of ['sparsity', 'sparse', 'latent', 'autoencoder', 'neural']) {
     assert.ok(!new RegExp(`\\b${w}\\b`, 'i').test(text), `the prompt must not contain "${w}"`);
   }
+});
+
+// ---------------------------------------------------------------------------
+// W4b point 8: the trial's pages come from approaches-expected.json, in its order.
+// ---------------------------------------------------------------------------
+
+test('W4b --trial uses the expected pages in order, else the seeded 20, and stops on a non-qualifying page', () => {
+  const g = JSON.parse(readFileSync(REAL, 'utf8'));
+  const index = firstChildIndex(g);
+  const expected = JSON.parse(readFileSync(join(process.cwd(), 'runs', 'mechinterp-decomposition', 'approaches-expected.json'), 'utf8'));
+  const want = Object.keys(expected.pages);
+  assert.equal(want.length, 20, 'the expected file lists 20 pages');
+  assert.deepEqual(trialPages(g, index, expected), want, 'exactly the expected pages, in the file order');
+  // Without the file, the same seeded 20 as before.
+  assert.equal(trialPages(g, index).length, 20);
+  assert.ok(trialPages(g, index).includes('o8') && trialPages(g, index).includes('o15'));
+  // A page that does not qualify stops with a message that names it.
+  assert.throws(() => trialPages(g, index, { pages: { o8: 'rivals', o999: 'none' } }), /o999/);
+});
+
+// ---------------------------------------------------------------------------
+// W4b: no label, gap_type, grounds or rationale reaches a prompt built for the
+// trial's pages; the label never changes a prompt.
+// ---------------------------------------------------------------------------
+
+test('W4b no label, gap_type, grounds or rationale reaches a trial prompt', async () => {
+  const build = (g) => {
+    const c = [];
+    for (const n of ['c1', 'c2', 'c3', 'c4']) c.push(addClosed(g, { question: `${n} under o2?`, parentIds: ['o2'], answers: ans('p1'), origin: 'extracted', rationale: `RATIONALEMARKER ${n}` }, { step: 'place' }));
+    for (const n of ['c5', 'c6', 'c7', 'c8']) addClosed(g, { question: `${n} under o3?`, parentIds: ['o3'], answers: ans('p1'), origin: 'extracted', rationale: 'l' }, { step: 'place' });
+    // A missing_comparison gap under o2 — the answer key, left out of the page in a
+    // trial, carrying its own gap_type, grounds and a distinctive rationale.
+    addOpen(g, { question: 'How do the first two routes under o2 compare?', parentIds: ['o2'], origin: 'generated', rationale: 'GAPRATIONALE', gapType: 'missing_comparison', grounds: [c[0], c[1]] }, { step: 'gaps' });
+  };
+
+  const runCapture = async (withExpected) => {
+    const { base, dir } = temp();
+    try {
+      makeRun(dir, { build });
+      if (withExpected) writeJsonAtomic(runPaths(dir).approachesExpected, { pages: { o2: 'rivals', o3: 'none' } });
+      const prompts = {};
+      const model = approachesModel((x) => split2(x.ids), (p) => {
+        const page = /under o2/.test(p) ? 'o2' : 'o3';
+        if (!prompts[page]) prompts[page] = p;
+      });
+      await approachesRun({ dir, trial: true, env: ENV, yes: true, callModelImpl: model, now: AT, logger: silent });
+      return prompts;
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  };
+
+  const withoutExp = await runCapture(false);
+  const withExp = await runCapture(true);
+
+  for (const prompts of [withoutExp, withExp]) {
+    for (const p of Object.values(prompts)) {
+      for (const w of ['RATIONALEMARKER', 'GAPRATIONALE', 'gap_type', 'grounds', 'rationale']) {
+        assert.ok(!p.includes(w), `a trial prompt leaked "${w}"`);
+      }
+    }
+  }
+  // The label never changes a prompt: o2 and o3 get identical prompts either way.
+  assert.equal(withExp.o2, withoutExp.o2, 'the label does not change o2\'s prompt');
+  assert.equal(withExp.o3, withoutExp.o3, 'the label does not change o3\'s prompt');
+});
+
+// ---------------------------------------------------------------------------
+// W4b point 9: the two label measures, on a page of each label, with a failed
+// answer counting as a miss on both kinds.
+// ---------------------------------------------------------------------------
+
+test('W4b the two label measures count hits and misses, a failed answer a miss on both', () => {
+  const { g, o1, o2, c1, c2, c3, c4 } = pageGraph();
+  const o3 = addOpen(g, { question: 'a second goal?', parentIds: [o1], origin: 'seed_review', rationale: 'c' }, { step: 'seed' });
+  for (const n of ['c5', 'c6', 'c7', 'c8']) addClosed(g, { question: `${n}?`, parentIds: [o3], answers: ans('p1'), origin: 'extracted', rationale: 'l' }, { step: 'place' });
+  const o4 = addOpen(g, { question: 'a third goal?', parentIds: [o1], origin: 'seed_review', rationale: 'c' }, { step: 'seed' });
+  for (const n of ['c9', 'c10', 'c11', 'c12']) addClosed(g, { question: `${n}?`, parentIds: [o4], answers: ans('p1'), origin: 'extracted', rationale: 'l' }, { step: 'place' });
+  const index = firstChildIndex(g);
+
+  const rivalsAns = { rivals: true, choice: 'ch', kind: 'approaches', approaches: [{ id: 'a1', name: 'A', description: 'd', children: [c1, c2] }, { id: 'a2', name: 'B', description: 'd', children: [c3, c4] }], shared: [], other: [] };
+  const noneAns = { rivals: false, why: 'plain parts here' };
+  const fail = { ok: false, cost: 0, failed: 'x' };
+
+  const expected = { [o2]: 'rivals', [o3]: 'none', [o4]: 'unclear' };
+  const pages = [o2, o3, o4];
+  const key = new Map();
+  const stored = { pages, results: {
+    [o2]: { place: [{ ok: true, cost: 0, result: rivalsAns }, fail] }, // rivals page: a hit, then a failed miss
+    [o3]: { place: [{ ok: true, cost: 0, result: noneAns }, fail] },   // none page: a hit, then a failed miss
+    [o4]: { place: [{ ok: true, cost: 0, result: rivalsAns }, fail] }  // unclear page: counts in neither
+  } };
+
+  const m = trialMeasures({ graph: g, index, pages, key, model: 'place', stored, expected });
+  assert.equal(m.labelRivalsHit, 1);
+  assert.equal(m.labelRivalsTotal, 2, 'the failed answer counts as a miss on the rivals page; the unclear page is excluded');
+  assert.equal(m.labelRivalsRate, 0.5);
+  assert.equal(m.labelNoneHit, 1);
+  assert.equal(m.labelNoneTotal, 2, 'the failed answer counts as a miss on the none page');
+  assert.equal(m.labelNoneRate, 0.5);
 });
