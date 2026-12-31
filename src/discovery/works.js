@@ -243,3 +243,21 @@ export function preWindowCitedWorks(refsByPaper, windowFromYear) {
   }
   return [...counts.values()];
 }
+
+// Whether a work is worth paying to screen: it needs an id or an address (a sentence cut
+// from a reference list has neither), and one sign that the field knows it: a graph paper
+// cites it, a conference or workshop accepted it, it is on a site read in full (labs and
+// authors; LessWrong and the Alignment Forum only when a graph paper cites the post), or it
+// is on arXiv. Returns null when it is, else the reason it is left out.
+export function whyNotScreen(w) {
+  const by = w.found_by || [];
+  const via = (f) => String((f && f.via) || '');
+  const accepted = by.some((f) => f.route === 'venues' && !via(f).startsWith('openalex-no-restriction'));
+  const hasAddress = Boolean(w.arxiv_id || w.doi || w.openreview_id || w.url || (w.urls || []).length);
+  if (!hasAddress && !accepted) return 'no id or address: probably a fragment of a reference list';
+  if (/^comment on\b/i.test(w.title || '')) return 'a comment on a post, not a work';
+  const cited = by.some((f) => f.route === 'citations' && via(f).includes('(bibliography)'));
+  const site = by.some((f) => f.route === 'sites' && !/lesswrong\.com|alignmentforum\.org/.test(via(f)));
+  if (cited || accepted || site || w.arxiv_id) return null;
+  return 'not cited by a graph paper, not accepted at a listed venue, not on a site read in full, not on arXiv';
+}

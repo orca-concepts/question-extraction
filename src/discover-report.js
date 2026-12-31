@@ -295,8 +295,19 @@ export function writeDiscoveryReport({ dir, config, paths = {} }) {
   }
   if (notScreened.length) {
     lines.push('');
-    lines.push(`### Not screened (no abstract or page text) — ${notScreened.length}`);
-    for (const w of notScreened.slice(0, 50)) lines.push(`- ${displayName(w)}`);
+    lines.push(`### Not screened — ${notScreened.length}`);
+    // One line per reason, with a few examples, so a wrong rule can be seen by reading.
+    const byReason = new Map();
+    for (const w of notScreened) {
+      const reason = w.screen_reason || 'no abstract or page text';
+      if (!byReason.has(reason)) byReason.set(reason, []);
+      byReason.get(reason).push(w);
+    }
+    for (const [reason, list] of byReason) {
+      lines.push(`- **${list.length}**: ${reason}`);
+      const step = Math.max(1, Math.floor(list.length / 15));
+      for (const w of list.filter((_, i) => i % step === 0).slice(0, 15)) lines.push(`  - ${displayName(w)}`);
+    }
   }
   lines.push('');
 

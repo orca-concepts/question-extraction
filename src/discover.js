@@ -48,6 +48,7 @@ import { heldOutWorks, measureHeldOut, computeSuggestions, buildCoverage } from 
 import {
   graphPaperArxivId,
   workKeys,
+  whyNotScreen,
   workKey,
   workFields,
   cacheAbstract,
@@ -731,10 +732,18 @@ export async function discoverScreen({
 
   const toScreen = [];
   const notScreened = [];
+  let leftOutCount = 0; // too weak a match to pay for (whyNotScreen)
   for (const w of candidates.works) {
     if (w.status !== 'new' || !w.topic_pass) continue;
     if (workKeys(w).some((k) => screened[k])) continue;
     if (w.screen && w.screen !== 'pending') continue;
+    const leftOut = whyNotScreen(w);
+    if (leftOut) {
+      w.screen = 'not_screened';
+      w.screen_reason = leftOut;
+      leftOutCount += 1;
+      continue;
+    }
     const { abstract } = workFields(dir, w);
     if (!abstract && !w.title) {
       w.screen = 'not_screened';
@@ -748,7 +757,7 @@ export async function discoverScreen({
 
   const avg = averageScreenCost(runPaths(dir).usage);
   const estimate = avg * toScreen.length;
-  logger.log(`discover screen: ${toScreen.length} work(s) to screen, ${notScreened.length} with no text. Estimated cost about $${estimate.toFixed(2)}; limit $${maxCost}.`);
+  logger.log(`discover screen: ${toScreen.length} work(s) to screen, ${notScreened.length} with no text, ${leftOutCount} left out as weak matches. Estimated cost about $${estimate.toFixed(2)}; limit $${maxCost}.`);
 
   if (dryRun) {
     writeCandidates(dir, candidates);
