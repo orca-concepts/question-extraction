@@ -1,0 +1,1961 @@
+{
+  "prompt_version": "0.1",
+  "model": "claude-sonnet-5-5",
+  "papers": {
+    "gf-2026-already-clean": {
+      "answers": [
+        {
+          "id": "c2166",
+          "models": [
+            "InceptionV1",
+            "ConvNeXt",
+            "DINOv2",
+            "Qwen3-32B"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "The author expected agents studying language neurons to hit intractable feature fragments in superposition, but the neurons resolved to simple explanations.",
+            "quote": "I expected them to run into intractable feature fragments in superposition.",
+            "outcome": "not as expected"
+          },
+          "not_in_text": []
+        },
+        {
+          "id": "c2167",
+          "models": [
+            "InceptionV1",
+            "ConvNeXt"
+          ],
+          "datasets": [
+            "ImageNet"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2168",
+          "models": [
+            "Qwen3-32B",
+            "GPT-2 XL"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2169",
+          "models": [
+            "InceptionV1",
+            "ConvNeXt"
+          ],
+          "datasets": [
+            "ImageNet"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2170",
+          "models": [
+            "ConvNeXt",
+            "Qwen3-32B",
+            "Qwen3.6-35B-A3B"
+          ],
+          "datasets": [
+            "ImageNet"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2171",
+          "models": [
+            "Qwen3-32B",
+            "Kimi-K3"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2172",
+          "models": [
+            "Qwen3-32B"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2173",
+          "models": [
+            "ConvNeXt"
+          ],
+          "datasets": [
+            "ImageNet"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2174",
+          "models": [
+            "ConvNeXt"
+          ],
+          "datasets": [
+            "ImageNet"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2175",
+          "models": [],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2176",
+          "models": [
+            "Qwen3-32B"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.228882
+    },
+    "gf-2026-neuron-based-attention": {
+      "answers": [
+        {
+          "id": "c2260",
+          "models": [
+            "Inkling-2 Mini"
+          ],
+          "datasets": [
+            "GSM8K",
+            "HumanEval",
+            "TriviaQA",
+            "IFEval",
+            "MMLU-Pro",
+            "GPQA Diamond",
+            "MATH-500",
+            "RULER"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "The authors expected to pay a substantial price in capability for interpretable QK attention neurons, but the cost was smaller than expected.",
+            "quote": "We expected to pay a substantial price for interpretable QK attention neurons, but we’ve been pleasantly surprised.",
+            "outcome": "not as expected"
+          },
+          "not_in_text": []
+        },
+        {
+          "id": "c2261",
+          "models": [
+            "Inkling-2 Mini"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2262",
+          "models": [
+            "Inkling-2 Mini"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2263",
+          "models": [
+            "Qwen3-1.7B"
+          ],
+          "datasets": [],
+          "runs": 2,
+          "runs_quote": "repeated the experiment with two independent random seeds",
+          "expected": {
+            "text": "The authors had not expected that a few very dense neurons would do much of the work in the baseline sparse dictionaries.",
+            "quote": "In doing this, we ran into something we hadn’t quite expected.",
+            "outcome": "as expected"
+          },
+          "not_in_text": []
+        },
+        {
+          "id": "c2264",
+          "models": [
+            "Qwen3.5-2B"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.068122
+    },
+    "tc-2025-faithfulness-toy-model": {
+      "answers": [
+        {
+          "id": "c2131",
+          "models": [],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2132",
+          "models": [],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2133",
+          "models": [],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2134",
+          "models": [],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.016266
+    },
+    "af-2025-gdm-negative-results-saes": {
+      "answers": [
+        {
+          "id": "c2113",
+          "models": [
+            "Gemma 2 9B IT"
+          ],
+          "datasets": [
+            "HarmBench",
+            "Alpaca",
+            "OR-Bench",
+            "advbench"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "They expected SAE probes, especially single or few-feature ones, to beat linear probes out of distribution, though not in distribution.",
+            "quote": "Initially, we expected that SAE based probes would not outperform linear probes on in-distribution data, but we expected that they might have an advantage out of distribution",
+            "outcome": "not as expected"
+          },
+          "not_in_text": [
+            "dataset \"OR-Bench\""
+          ]
+        },
+        {
+          "id": "c2114",
+          "models": [
+            "Gemma 2 9B IT"
+          ],
+          "datasets": [
+            "HarmBench",
+            "Alpaca",
+            "OR-Bench",
+            "advbench"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "They hypothesised that SAEs trained on pretraining data lacked chat-specific features, so chat rollouts in training would help.",
+            "quote": "We hypothesised that this task was fairly chat-specific, but possibly the lack of chat rollouts in the training data meant that the SAEs would have failed to capture chat-specific features.",
+            "outcome": "partly"
+          },
+          "not_in_text": [
+            "dataset \"OR-Bench\""
+          ]
+        },
+        {
+          "id": "c2115",
+          "models": [
+            "Gemma 2 9B IT"
+          ],
+          "datasets": [
+            "HarmBench",
+            "Alpaca"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2116",
+          "models": [
+            "Gemma 2 9B IT"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2117",
+          "models": [
+            "Gemma 2 9B IT"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.05765
+    },
+    "tc-2025-crosscoder-diffing": {
+      "answers": [
+        {
+          "id": "c2104",
+          "models": [
+            "smaller Claude 3 Sonnet-like base model",
+            "helpful-only variant",
+            "SAY HATE sleeper agent"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2105",
+          "models": [
+            "smaller Claude 3 Sonnet-like base model",
+            "helpful-only fine-tuned model"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "The authors did not expect exclusive crosscoder features to be more polysemantic and dense than shared features.",
+            "quote": "we investigate an unexpected phenomenon in crosscoder model diffing : features that are exclusive to one model tend to be more polysemantic and dense in their activations",
+            "outcome": "not as expected"
+          },
+          "not_in_text": [
+            "model \"helpful-only fine-tuned model\""
+          ]
+        },
+        {
+          "id": "c2106",
+          "models": [
+            "smaller Claude 3 Sonnet-like base model",
+            "helpful-only fine-tuned model"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "The near-equal numbers of exclusive features in the two models were an a-priori unexpected observation.",
+            "quote": "we discuss a few a-priori unexpected observations from applying this technique to real models, including the polysemanticity of model-exclusive features and the quantitative and qualitative symmetry",
+            "outcome": "not as expected"
+          },
+          "not_in_text": [
+            "model \"helpful-only fine-tuned model\""
+          ]
+        }
+      ],
+      "cost": 0.025988
+    },
+    "tc-2025-circuit-tracing-methods": {
+      "answers": [
+        {
+          "id": "c2107",
+          "models": [
+            "18L",
+            "Claude 3.5 Haiku"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2108",
+          "models": [
+            "18L",
+            "Claude 3.5 Haiku"
+          ],
+          "datasets": [
+            "Pile (minus books)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2109",
+          "models": [
+            "18L"
+          ],
+          "datasets": [
+            "Pile (minus books)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2110",
+          "models": [
+            "Claude 3.5 Haiku",
+            "18L"
+          ],
+          "datasets": [
+            "calc: a+b= prompts for a, b in [0, 99]"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": [
+            "dataset \"calc: a+b= prompts for a, b in [0, 99]\""
+          ]
+        },
+        {
+          "id": "c2111",
+          "models": [
+            "18L",
+            "Claude 3.5 Haiku"
+          ],
+          "datasets": [
+            "calc: a+b= prompts for a, b in [0, 99]",
+            "CLT training data"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": [
+            "dataset \"calc: a+b= prompts for a, b in [0, 99]\"",
+            "dataset \"CLT training data\""
+          ]
+        },
+        {
+          "id": "c2112",
+          "models": [
+            "Claude 3.5 Haiku"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.131074
+    },
+    "arxiv-2507.16836": {
+      "answers": [
+        {
+          "id": "c470",
+          "models": [
+            "Whisper Small"
+          ],
+          "datasets": [
+            "Quebec Parkinson Network (QPN)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c471",
+          "models": [
+            "Whisper Small"
+          ],
+          "datasets": [
+            "Quebec Parkinson Network (QPN)"
+          ],
+          "runs": 4,
+          "runs_quote": "computed over four values of λ = 0.03, 0.01, 0.003, 0.001 and four trials.",
+          "expected": null,
+          "not_in_text": [
+            "the words for the number of runs"
+          ]
+        },
+        {
+          "id": "c472",
+          "models": [
+            "Whisper Small"
+          ],
+          "datasets": [
+            "Quebec Parkinson Network (QPN)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.02627
+    },
+    "arxiv-2605.08218": {
+      "answers": [
+        {
+          "id": "c1140",
+          "models": [
+            "Stable Diffusion 1.5"
+          ],
+          "datasets": [
+            "UnlearnCanvas Style50"
+          ],
+          "runs": 5,
+          "runs_quote": "Each feature is generated with 5 fixed seeds for the prior",
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1141",
+          "models": [
+            "Stable Diffusion 1.5"
+          ],
+          "datasets": [
+            "UnlearnCanvas Style50"
+          ],
+          "runs": 5,
+          "runs_quote": "Each feature is generated with 5 fixed seeds for the prior",
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1142",
+          "models": [
+            "Stable Diffusion 1.5"
+          ],
+          "datasets": [
+            "UnlearnCanvas Style50"
+          ],
+          "runs": 5,
+          "runs_quote": "Each feature is generated with 5 fixed seeds for the prior",
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.024598000000000002
+    },
+    "arxiv-2605.24946": {
+      "answers": [
+        {
+          "id": "c1281",
+          "models": [
+            "Gemma-2-2B-it",
+            "Gemma-2-9B-it",
+            "LLaMA-3.1-8B-Instruct"
+          ],
+          "datasets": [
+            "Conceptual Captions",
+            "LLaVA-1.5",
+            "DomainNet",
+            "MME",
+            "GQA",
+            "POPE",
+            "LLaVA-Bench"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1282",
+          "models": [
+            "Gemma-2-2B-it",
+            "Gemma-2-9B-it",
+            "LLaMA-3.1-8B-Instruct"
+          ],
+          "datasets": [
+            "Conceptual Captions",
+            "LLaVA-1.5"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1283",
+          "models": [
+            "Gemma-2-2B-it",
+            "Gemma-2-9B-it",
+            "LLaMA-3.1-8B-Instruct"
+          ],
+          "datasets": [
+            "COCO"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1284",
+          "models": [
+            "Gemma-2-2B-it"
+          ],
+          "datasets": [
+            "COCO"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.039588
+    },
+    "arxiv-2610.14190": {
+      "answers": [
+        {
+          "id": "c1839",
+          "models": [
+            "Qwen3-VL-2B-Instruct",
+            "Gemma-4-E2B-it"
+          ],
+          "datasets": [
+            "VizWiz-Captions",
+            "GQA"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1840",
+          "models": [
+            "Qwen3-VL-2B-Instruct",
+            "Gemma-4-E2B-it"
+          ],
+          "datasets": [
+            "VizWiz-Captions",
+            "CheXpert",
+            "GQA"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1841",
+          "models": [
+            "Qwen3-VL-2B-Instruct",
+            "Gemma-4-E2B-it"
+          ],
+          "datasets": [
+            "VizWiz-Captions",
+            "CheXpert",
+            "GQA"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1842",
+          "models": [
+            "Qwen3-VL-2B-Instruct",
+            "Gemma-4-E2B-it"
+          ],
+          "datasets": [
+            "VizWiz-Captions",
+            "CheXpert",
+            "GQA"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.041418
+    },
+    "arxiv-2602.10216": {
+      "answers": [
+        {
+          "id": "c916",
+          "models": [
+            "SDXL"
+          ],
+          "datasets": [
+            "synthetic shape dataset"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": [
+            "dataset \"synthetic shape dataset\""
+          ]
+        },
+        {
+          "id": "c917",
+          "models": [
+            "SDXL-DMD"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c918",
+          "models": [
+            "SDXL-DMD",
+            "SDXL"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.033712
+    },
+    "arxiv-2509.00749": {
+      "answers": [
+        {
+          "id": "c524",
+          "models": [
+            "CLIP-ViT-L/14"
+          ],
+          "datasets": [
+            "ImageNet-1K"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c525",
+          "models": [
+            "CLIP-ViT-L/14"
+          ],
+          "datasets": [
+            "ImageNet-1K"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.013725999999999999
+    },
+    "arxiv-2612.35258": {
+      "answers": [
+        {
+          "id": "c2235",
+          "models": [
+            "ResNet-50",
+            "DINOv2 ViT-L/14"
+          ],
+          "datasets": [
+            "ImageNet"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2236",
+          "models": [
+            "ResNet-50"
+          ],
+          "datasets": [
+            "ImageNet"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2237",
+          "models": [
+            "ResNet-50"
+          ],
+          "datasets": [
+            "ImageNet"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2238",
+          "models": [
+            "DINOv2"
+          ],
+          "datasets": [
+            "FunnyBirds"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c2239",
+          "models": [
+            "LLaVA-OneVision"
+          ],
+          "datasets": [
+            "ImageNet",
+            "COCO"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.037584
+    },
+    "arxiv-2605.18229": {
+      "answers": [
+        {
+          "id": "c1232",
+          "models": [
+            "Gemma-2-2b"
+          ],
+          "datasets": [
+            "SAEBench"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1233",
+          "models": [],
+          "datasets": [
+            "SynthSAEBench-16k"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.0326
+    },
+    "arxiv-2610.20851": {
+      "answers": [
+        {
+          "id": "c1871",
+          "models": [],
+          "datasets": [],
+          "runs": 10,
+          "runs_quote": "Each configuration is evaluated over ten random seeds, and we report the final KL(p*∥q) as a function of m",
+          "expected": {
+            "text": "In the undercomplete regime, the theory predicts the global optimum of the cross-entropy loss is generically nonlinear, with a transition at the capacity threshold.",
+            "quote": "in which Theorem 4.2 predicts that the global optimum of the cross-entropy loss is generically nonlinear.",
+            "outcome": "as expected"
+          },
+          "not_in_text": [
+            "the words for the number of runs"
+          ]
+        },
+        {
+          "id": "c1872",
+          "models": [],
+          "datasets": [],
+          "runs": 10,
+          "runs_quote": "Each experiment is repeated with ten random seeds.",
+          "expected": {
+            "text": "At full capacity, every neuron should align with a single latent dimension when activations are constrained to be non-negative.",
+            "quote": "in which our theory predicts that every neuron should align with a single latent dimension when activations are constrained to be non-negative.",
+            "outcome": "as expected"
+          },
+          "not_in_text": []
+        },
+        {
+          "id": "c1873",
+          "models": [],
+          "datasets": [],
+          "runs": 10,
+          "runs_quote": "Each experiment is repeated with ten random seeds.",
+          "expected": {
+            "text": "The learned encoder will recover the null space of A*, enabling full recovery of the sparse latent z from the compressed encoding via sparse decoding.",
+            "quote": "the learned encoder will precisely recover the null space of A* , i.e. N(A) = N(A*) ; and this structural match enables full recovery of the high-dimensional sparse latent z",
+            "outcome": "as expected"
+          },
+          "not_in_text": [
+            "the words for what was expected"
+          ]
+        },
+        {
+          "id": "c1874",
+          "models": [
+            "VGG-19",
+            "ResNet-50",
+            "ViT-b/16",
+            "DINOv2 ViT-S/14",
+            "GPT-2",
+            "Pythia-70m",
+            "TinyLlama"
+          ],
+          "datasets": [
+            "ImageNet",
+            "Wikipedia unigrams",
+            "macaque IT cortex recordings (Chabo and Tito, 3,200 images)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "Well-disentangled (high-MIS) units in one system should have a counterpart in another, giving a positive MIS–MMU correlation.",
+            "quote": "Our prediction is then simply a positive MIS–MMU correlation.",
+            "outcome": "partly"
+          },
+          "not_in_text": [
+            "dataset \"macaque IT cortex recordings (Chabo and Tito, 3,200 images)\""
+          ]
+        }
+      ],
+      "cost": 0.040766000000000004
+    },
+    "arxiv-2503.17272": {
+      "answers": [
+        {
+          "id": "c167",
+          "models": [
+            "Gemma-2-2B",
+            "Pythia-160M"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c168",
+          "models": [
+            "Gemma-2-2B"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c169",
+          "models": [],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c170",
+          "models": [
+            "Gemma-2-2B"
+          ],
+          "datasets": [
+            "SAEBench"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.02712
+    },
+    "arxiv-2501.17148": {
+      "answers": [
+        {
+          "id": "c38",
+          "models": [
+            "Gemma-2-2B",
+            "Gemma-2-9B"
+          ],
+          "datasets": [
+            "Concept500",
+            "Alpaca-Eval"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c39",
+          "models": [
+            "Gemma-2-2B",
+            "Gemma-2-9B"
+          ],
+          "datasets": [
+            "Concept500"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c40",
+          "models": [
+            "Gemma-2-2B",
+            "Gemma-2-9B"
+          ],
+          "datasets": [
+            "Concept500",
+            "Alpaca-Eval"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c41",
+          "models": [
+            "Gemma-2-2B",
+            "Gemma-2-9B"
+          ],
+          "datasets": [
+            "Concept500",
+            "Concept16K",
+            "Alpaca-Eval"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.042658
+    },
+    "arxiv-2510.07364": {
+      "answers": [
+        {
+          "id": "c652",
+          "models": [
+            "Qwen2.5-Math-1.5B",
+            "R1-Distill-1.5B",
+            "Llama-3.1-8B",
+            "R1-Distill-8B",
+            "Qwen2.5-14B",
+            "R1-Distill-14B",
+            "Qwen2.5-32B",
+            "R1-Distill-32B",
+            "Qwen2.5-0.5B",
+            "ORZ-0.5B",
+            "Qwen2.5-1.5B",
+            "ORZ-1.5B",
+            "Qwen2.5-7B",
+            "ORZ-7B",
+            "ORZ-32B",
+            "QwQ-32B"
+          ],
+          "datasets": [
+            "GSM8K",
+            "MATH500",
+            "Hendrycks-MATH"
+          ],
+          "runs": 3,
+          "runs_quote": "we train three independent sets of category vectors per model",
+          "expected": {
+            "text": "The authors hypothesized that thinking models learn a heuristic for when to deploy reasoning mechanisms rather than learning the mechanisms themselves.",
+            "quote": "Our hypothesis is that thinking models may learn a sophisticated heuristic for when to deploy these mechanisms, rather than learning the mechanisms themselves.",
+            "outcome": "partly"
+          },
+          "not_in_text": []
+        },
+        {
+          "id": "c653",
+          "models": [
+            "ORZ-7B"
+          ],
+          "datasets": [
+            "MMLU-Pro"
+          ],
+          "runs": 5,
+          "runs_quote": "we retrain it five times with different seeds",
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c654",
+          "models": [
+            "ORZ-1.5B",
+            "ORZ-32B"
+          ],
+          "datasets": [
+            "MATH500",
+            "GSM8K"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.038944
+    },
+    "arxiv-2605.29358": {
+      "answers": [
+        {
+          "id": "c1305",
+          "models": [
+            "Claude 3 Sonnet"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1306",
+          "models": [
+            "Claude 3 Sonnet"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1307",
+          "models": [
+            "Claude 3 Sonnet"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "The authors did not expect that clamping the code error feature negative would make the model rewrite the code without the bug.",
+            "quote": "Surprisingly, if we add an extra “ >>> ” to the end of the prompt (indicating that a new line of code is being written) and clamp the feature to a large negative activation, the model rewrites the code without the bug!",
+            "outcome": "not as expected"
+          },
+          "not_in_text": []
+        },
+        {
+          "id": "c1308",
+          "models": [
+            "Claude 3 Sonnet"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1309",
+          "models": [
+            "Claude 3 Sonnet"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1310",
+          "models": [
+            "Claude 3 Sonnet"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1311",
+          "models": [
+            "Claude 3 Sonnet"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1312",
+          "models": [
+            "Claude 3 Sonnet"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.10566400000000001
+    },
+    "arxiv-2512.10547": {
+      "answers": [
+        {
+          "id": "c772",
+          "models": [
+            "Yi-6B",
+            "Yi-9B",
+            "Mistral-7B",
+            "Llama-2-7B"
+          ],
+          "datasets": [
+            "wikitext-2",
+            "HellaSwag",
+            "ARC-Easy",
+            "ARC-Challenge",
+            "PIQA",
+            "OpenBookQA",
+            "CommonsenseQA"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": [
+            "dataset \"ARC-Challenge\"",
+            "dataset \"OpenBookQA\"",
+            "dataset \"CommonsenseQA\""
+          ]
+        },
+        {
+          "id": "c773",
+          "models": [
+            "Yi-6B"
+          ],
+          "datasets": [
+            "wikitext-2"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c774",
+          "models": [
+            "Yi-6B"
+          ],
+          "datasets": [
+            "wikitext-2"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.036092
+    },
+    "arxiv-2512.02004": {
+      "answers": [
+        {
+          "id": "c746",
+          "models": [
+            "GPT-2"
+          ],
+          "datasets": [
+            "synthetic biography dataset of Allen-Zhu and Li (2024)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c747",
+          "models": [
+            "GPT-2"
+          ],
+          "datasets": [
+            "synthetic biography dataset of Allen-Zhu and Li (2024)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c748",
+          "models": [
+            "GPT-2"
+          ],
+          "datasets": [
+            "synthetic biography dataset of Allen-Zhu and Li (2024)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c749",
+          "models": [
+            "GPT-2"
+          ],
+          "datasets": [
+            "two-hop compositional reasoning task (Du et al., 2025)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c750",
+          "models": [
+            "GPT-2"
+          ],
+          "datasets": [
+            "two-hop compositional reasoning task (Du et al., 2025)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "Before grokking, concept evidence is entangled across slots; after the transition, it becomes cleanly bound, with binding leading validation accuracy.",
+            "quote": "Our hypothesis is that before grokking , concept evidence is present but not cleanly separated: the intended concept is encoded as a partially entangled mixture over slots.",
+            "outcome": "as expected"
+          },
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.052233999999999996
+    },
+    "arxiv-2601.02063": {
+      "answers": [
+        {
+          "id": "c1951",
+          "models": [],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1952",
+          "models": [
+            "one-hidden-layer ReLU network"
+          ],
+          "datasets": [
+            "twisted XOR"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.018054
+    },
+    "arxiv-2610.24908": {
+      "answers": [
+        {
+          "id": "c1901",
+          "models": [
+            "GPT-2",
+            "Gemma 2",
+            "Qwen 2.5"
+          ],
+          "datasets": [
+            "OpenWebText"
+          ],
+          "runs": 3,
+          "runs_quote": "Values are mean ± standard deviation across three seeds.",
+          "expected": null,
+          "not_in_text": [
+            "the words for the number of runs"
+          ]
+        },
+        {
+          "id": "c1902",
+          "models": [
+            "GPT-2",
+            "Gemma 2",
+            "Qwen 2.5"
+          ],
+          "datasets": [],
+          "runs": 3,
+          "runs_quote": "we trained JumpReLU and MDL across three seeds and compared them with the Standard and V -regularised checkpoints",
+          "expected": null,
+          "not_in_text": [
+            "the words for the number of runs"
+          ]
+        },
+        {
+          "id": "c1903",
+          "models": [
+            "GPT-2",
+            "Gemma 2",
+            "Qwen 2.5"
+          ],
+          "datasets": [
+            "OpenI"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1904",
+          "models": [
+            "GPT-2",
+            "Qwen 2.5"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1905",
+          "models": [],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.059368
+    },
+    "arxiv-2410.14670": {
+      "answers": [
+        {
+          "id": "c125",
+          "models": [
+            "Gemma 2 2B",
+            "Gemma 2 9B",
+            "Llama 3.1 8B"
+          ],
+          "datasets": [
+            "the Pile"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c126",
+          "models": [
+            "Gemma 2 9B"
+          ],
+          "datasets": [
+            "the Pile"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c127",
+          "models": [
+            "Gemma 2 9B"
+          ],
+          "datasets": [
+            "the Pile"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c128",
+          "models": [
+            "Gemma 2 9B"
+          ],
+          "datasets": [
+            "the Pile"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.041332
+    },
+    "arxiv-2605.07324": {
+      "answers": [
+        {
+          "id": "c1155",
+          "models": [
+            "SmolLM2-360M"
+          ],
+          "datasets": [
+            "SQL injection backdoor dataset (procedurally generated, year-triggered)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "The authors hypothesized that Crosscoders' joint representation would better capture fine-tuning changes; Diff-SAE instead outperformed them.",
+            "quote": "Our results decisively contradict the hypothesis that Crosscoders’ joint representation would better capture fine-tuning changes.",
+            "outcome": "not as expected"
+          },
+          "not_in_text": [
+            "dataset \"SQL injection backdoor dataset (procedurally generated, year-triggered)\""
+          ]
+        },
+        {
+          "id": "c1156",
+          "models": [
+            "SmolLM2-360M"
+          ],
+          "datasets": [
+            "SQL injection backdoor dataset (procedurally generated, year-triggered)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": [
+            "dataset \"SQL injection backdoor dataset (procedurally generated, year-triggered)\""
+          ]
+        },
+        {
+          "id": "c1157",
+          "models": [
+            "SmolLM2-360M"
+          ],
+          "datasets": [
+            "SQL injection backdoor dataset (procedurally generated, year-triggered)"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": [
+            "dataset \"SQL injection backdoor dataset (procedurally generated, year-triggered)\""
+          ]
+        }
+      ],
+      "cost": 0.040964
+    },
+    "arxiv-2506.23951": {
+      "answers": [
+        {
+          "id": "c450",
+          "models": [
+            "BERT",
+            "DeBERTa-v3",
+            "Pythia(410M)",
+            "Pythia(1B)",
+            "GPT-J",
+            "Mistral-Instruct",
+            "Llama-Instruct"
+          ],
+          "datasets": [
+            "AG News",
+            "IMDB",
+            "TweetEval offensive language identification",
+            "TweetEval sentiment analysis"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": [
+            "dataset \"TweetEval offensive language identification\"",
+            "dataset \"TweetEval sentiment analysis\""
+          ]
+        },
+        {
+          "id": "c451",
+          "models": [
+            "GPT-J",
+            "Pythia-1B"
+          ],
+          "datasets": [
+            "AG News",
+            "IMDB",
+            "TweetEval offensive language identification",
+            "TweetEval sentiment analysis"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "Sentence similarity was expected to increase with the number of shared top-activating concepts k.",
+            "quote": "We expect SentenceSim(k) to increase with k, since a higher k implies greater overlap in top-p concepts.",
+            "outcome": "as expected"
+          },
+          "not_in_text": [
+            "dataset \"TweetEval offensive language identification\"",
+            "dataset \"TweetEval sentiment analysis\"",
+            "the words for what was expected"
+          ]
+        },
+        {
+          "id": "c452",
+          "models": [
+            "BERT",
+            "DeBERTa-v3",
+            "Pythia(410M)",
+            "Pythia(1B)",
+            "GPT-J",
+            "Mistral-Instruct",
+            "Llama-Instruct"
+          ],
+          "datasets": [
+            "AG News"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.045714
+    },
+    "arxiv-2610.33072": {
+      "answers": [
+        {
+          "id": "c1925",
+          "models": [
+            "SmolVLM-500M-Instruct",
+            "InternVL3-1B-hf",
+            "Qwen3-VL-2B-Instruct",
+            "Pixtral-12B",
+            "LLaVA-1.5-7B",
+            "GPT-2",
+            "ViT-B/16"
+          ],
+          "datasets": [
+            "GQA",
+            "MMVP",
+            "VSR",
+            "VisOnlyQA",
+            "COCO"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1926",
+          "models": [
+            "GPT-2 small",
+            "LLaVA-1.5-7B"
+          ],
+          "datasets": [
+            "IOI",
+            "GQA"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1927",
+          "models": [
+            "SmolVLM-500M-Instruct",
+            "LLaVA-1.5-7B",
+            "ViT-B/16",
+            "GPT-2"
+          ],
+          "datasets": [
+            "GQA",
+            "IOI"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1928",
+          "models": [
+            "LLaVA-1.5-7B",
+            "SmolVLM-500M-Instruct",
+            "InternVL3-1B-hf",
+            "Qwen3-VL-2B-Instruct",
+            "Pixtral-12B"
+          ],
+          "datasets": [
+            "GQA",
+            "MMVP"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1929",
+          "models": [
+            "LLaVA-1.5-7B",
+            "SmolVLM-500M-Instruct",
+            "Qwen3-VL-2B-Instruct"
+          ],
+          "datasets": [
+            "COCO"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c1930",
+          "models": [
+            "Pythia-160M",
+            "CLIP B/32",
+            "DINO B/16",
+            "CLIP L/14-336",
+            "CLIP B/16",
+            "SigLIP B/16",
+            "DINOv2 B/14",
+            "Qwen2.5-VL-3B",
+            "Qwen3-VL-4B"
+          ],
+          "datasets": [
+            "Pile",
+            "AG News",
+            "COCO2017"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.05871
+    },
+    "arxiv-2504.00194": {
+      "answers": [
+        {
+          "id": "c182",
+          "models": [
+            "TMS",
+            "TMCS",
+            "Higher Rank Circuit Superposition toy model",
+            "X ↦ X^2 toy model"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "The authors expected the X ↦ X^2 model to have 5 subnetworks, one per input feature.",
+            "quote": "We a priori expected the model to have 5 subnetworks, one for each input feature.",
+            "outcome": "as expected"
+          },
+          "not_in_text": [
+            "model \"Higher Rank Circuit Superposition toy model\"",
+            "model \"X ↦ X^2 toy model\""
+          ]
+        },
+        {
+          "id": "c183",
+          "models": [
+            "TMS",
+            "X ↦ X^2 toy model"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "The authors hoped that intervening on a subnetwork would strongly affect relevant samples and barely affect others.",
+            "quote": "we hope that intervening on a subnetwork has a strong effect on the predictions of relevant samples, and little effect on others.",
+            "outcome": "as expected"
+          },
+          "not_in_text": [
+            "model \"X ↦ X^2 toy model\""
+          ]
+        },
+        {
+          "id": "c184",
+          "models": [
+            "tiny-stories-8M",
+            "mobilenet-v3-small"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.053474
+    },
+    "arxiv-2503.24277": {
+      "answers": [
+        {
+          "id": "c178",
+          "models": [
+            "GPT-2"
+          ],
+          "datasets": [
+            "OpenWebText"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c179",
+          "models": [],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c180",
+          "models": [
+            "GPT-2 Small",
+            "Gemma Scope"
+          ],
+          "datasets": [
+            "OpenWebText"
+          ],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c181",
+          "models": [
+            "GPT-2 Small",
+            "Gemma Scope"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.043738
+    },
+    "arxiv-2505.11611": {
+      "answers": [
+        {
+          "id": "c307",
+          "models": [
+            "Pythia-70M",
+            "GPT-2-Small",
+            "Llama-3.1-8B-Instruct",
+            "Llama-3.1-70B-Instruct",
+            "Gemma-2-9B-Instruct"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c308",
+          "models": [
+            "GPT-2-Small",
+            "Pythia-70M"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": {
+            "text": "If two feature directions interfere in activation space despite being nearly orthogonal semantically, enhancing one will influence the other, allowing covert steering.",
+            "quote": "Our hypothesis posits that if two feature directions interfere in $\\mathcal{A}_{\\ell}$, despite being nearly orthogonal in $\\mathcal{M}$, then enhancing one will inevitably influence the other to some degree.",
+            "outcome": "as expected"
+          },
+          "not_in_text": [
+            "the words for what was expected"
+          ]
+        },
+        {
+          "id": "c309",
+          "models": [
+            "Pythia-70M",
+            "GPT-2-Small"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        },
+        {
+          "id": "c310",
+          "models": [
+            "Pythia-70M",
+            "GPT-2-Small"
+          ],
+          "datasets": [],
+          "runs": null,
+          "runs_quote": null,
+          "expected": null,
+          "not_in_text": []
+        }
+      ],
+      "cost": 0.036478
+    }
+  }
+}
