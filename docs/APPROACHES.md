@@ -144,6 +144,34 @@ The files are `approaches-trial-0.3.json` and `.md`. The 0.2 files stay.
 
 The seen pages were used to write these changes, so the unseen ones are the real test. Judge them separately.
 
-## Later, only if the trial works
+## W4c. The second trial: good enough
 
-W5, the export (`orca-import/1` gains an optional `approaches` on a question) and Orca's side, as one Orca phase. The full run, about $6 with the `place` model or $11 with the `judge` model, happens once, after the missing papers are added. Then `qx update` and `qx consolidate` refresh the pages they changed.
+December 30, 2026. Prompt 0.3, 80 calls, $2.35. The bar was set before the run: rivals found on 80% of the `rivals` answers, none found on 85% of the `none` answers, and no group that would mislead a reader when read in full. A missed page shows no colors, which is harmless; a wrong color misleads.
+
+| | `place` (claude-sonnet-5-5) | `judge` (claude-opus-5-5) |
+|---|---|---|
+| Rivals found where expected | 22 of 24 (92%) | 24 of 24 (100%) |
+| None found where none expected | 13 of 14 (93%) | 10 of 14 (71%) |
+| The 11 labelled pages it had not seen, both answers | 22 of 22 | 22 of 22 |
+| Answer-key pairs in different approaches | 91% | 95% |
+| Sub-questions with the same color in both answers | 83% | 78% |
+| Estimated full run, today's graph | about $6.40 | about $13.70 |
+
+**Decided: use the `place` model and prompt 0.3, and stop adjusting.** The `judge` model invents a contest on two pages (on o15, two different ones, each covering a small part of the page). For every page where the `place` model found rivals, Claude read one answer question by question and compared the group names of the other.
+
+**Known and accepted:**
+- o567 is missed: two of its four studies are rivals.
+- One of two answers on o607 colors two questions that are hardly rivals.
+- A few questions sit in a neighboring group: o333 under o218, c2059 and c2062 under o8, c140 under o471 (its timestep design is not separated from standard autoencoders).
+- c103 and c969 under o480 compare two approaches and get only one color.
+- On pages with many "standard method" studies, the two answers differ in how many they color (o471: 15 or 4). A stored answer is kept until its page changes, so readers do not see this.
+
+## W5. Next: the export and the full run
+
+Not specified yet. It is one part of the single import change that `ORCA_STATUS.md` (To-Do List, "One import rule") describes, planned together with tasks 1, 2, 3b, 3c, 4c, 4d, 4f, 8b and 9. What this part needs:
+
+- An optional `approaches` on a question: `kind`, `choice`, and for each approach its stable `id`, `name`, `description` and the keys of its questions. `shared` and `other` both mean "no color" for a reader, so decide whether Orca needs to tell them apart.
+- Questions that are not exported (the AI-written ones, while they are paused) are left out of their approach. An approach left with no questions is dropped, and a page left with one approach exports none.
+- What the importer does when an approach is renamed, disappears, or loses a question that moved to another page.
+
+**The full run:** `qx approaches mechinterp-decomposition`, about $6.40 on today's graph and more after the missing papers. Once, after they are placed and `qx consolidate` has run, and before the one export. Nothing is gained by running it earlier: pages that change would be asked again.

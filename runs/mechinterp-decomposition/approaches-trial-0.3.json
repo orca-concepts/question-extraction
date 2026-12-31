@@ -1,0 +1,3377 @@
+{
+  "pages": [
+    "o8",
+    "o480",
+    "o540",
+    "o471",
+    "o567",
+    "o318",
+    "o607",
+    "o15",
+    "o267",
+    "o218",
+    "o263",
+    "o332",
+    "o1121",
+    "o569",
+    "o599",
+    "o598",
+    "o568",
+    "o204",
+    "o228",
+    "o294"
+  ],
+  "results": {
+    "o8": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.043688,
+          "result": {
+            "rivals": true,
+            "choice": "Which training objective to use in place of a plain sparsity penalty to get interpretable latents without splitting, absorption or composition",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Supervised or anchored training signals",
+                "description": "Use labels, ontologies, known directions, token embeddings or factor supervision in the loss to tie latents to intended concepts.",
+                "children": [
+                  "o616",
+                  "o182",
+                  "o190",
+                  "o238",
+                  "c898",
+                  "c1483",
+                  "c1677",
+                  "c1824",
+                  "c1827",
+                  "c2072",
+                  "o278"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Nested and hierarchical objectives",
+                "description": "Train dictionaries with nested or hierarchical losses so that features at several granularities are captured without absorption.",
+                "children": [
+                  "o615",
+                  "o21"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Masking and modified sparsity mechanisms",
+                "description": "Keep a sparsity-style constraint but alter masking, selection rule, penalty form, structured groups or activation function.",
+                "children": [
+                  "o619",
+                  "c1061",
+                  "c1062",
+                  "c1172",
+                  "o26",
+                  "o199"
+                ],
+                "id": "a7"
+              },
+              {
+                "name": "Information-theoretic and probabilistic objectives",
+                "description": "Replace the sparsity penalty with entropy, InfoMax, monosemanticity-score, description-fidelity or dense and binary-continuous feature objectives.",
+                "children": [
+                  "o618",
+                  "c827",
+                  "c946",
+                  "c2059",
+                  "c2062",
+                  "o185",
+                  "o148",
+                  "o322"
+                ],
+                "id": "a6"
+              },
+              {
+                "name": "Decorrelation and orthogonality penalties",
+                "description": "Penalize overlap or correlation between latents or decoder directions so that features stay distinct and less redundant.",
+                "children": [
+                  "o1110",
+                  "o357"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Temporal and contextual structure",
+                "description": "Use the temporal and contextual structure of activations as an inductive bias or constraint on the decomposition.",
+                "children": [
+                  "o495"
+                ],
+                "id": "a8"
+              },
+              {
+                "name": "Changing reconstruction target or geometry",
+                "description": "Change what the dictionary reconstructs, or the loss and coordinates it trains in, for example transcoders or end-to-end objectives.",
+                "children": [
+                  "o1109",
+                  "o265"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Causal and gradient-aware objectives",
+                "description": "Train or select latents using causal effects or gradients of the downstream loss, so they reflect features the network actually uses.",
+                "children": [
+                  "o1108"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [
+              "o492",
+              "o493",
+              "o494",
+              "o614",
+              "o645",
+              "o57",
+              "o165",
+              "o378"
+            ],
+            "other": [
+              "o121",
+              "o52"
+            ],
+            "other_choice": null,
+            "id_seq": 8
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.042148000000000005,
+          "result": {
+            "rivals": true,
+            "choice": "Which training objective to use in place of a plain sparsity penalty to get interpretable, failure-free decompositions",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Supervised or anchored training signals",
+                "description": "Use concept labels, ontologies, known directions, token embeddings or factor supervision to tie latents to intended concepts.",
+                "children": [
+                  "o616",
+                  "o182",
+                  "o190",
+                  "o238",
+                  "c898",
+                  "o278",
+                  "c1483",
+                  "c1677",
+                  "c1824",
+                  "c1827",
+                  "c2072"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Nested and hierarchical objectives",
+                "description": "Train dictionaries with nested or hierarchical losses so features at several granularities are captured without splitting or absorption.",
+                "children": [
+                  "o615",
+                  "o21"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Masking and structured-sparsity variants",
+                "description": "Keep a sparsity-style mechanism but alter masking, grouping, activation function, selection rule or penalty form.",
+                "children": [
+                  "o619",
+                  "o26",
+                  "o199",
+                  "c1061",
+                  "c1062",
+                  "c1172"
+                ],
+                "id": "a7"
+              },
+              {
+                "name": "Information-theoretic and probabilistic objectives",
+                "description": "Replace the sparsity penalty with entropy, InfoMax, monosemanticity-score, description-fidelity, binary or dense-feature objectives.",
+                "children": [
+                  "o618",
+                  "o148",
+                  "o185",
+                  "c827",
+                  "c946",
+                  "o322",
+                  "c2059",
+                  "c2062"
+                ],
+                "id": "a6"
+              },
+              {
+                "name": "Orthogonality and decorrelation penalties",
+                "description": "Penalize overlap or correlation between latents or decoder directions to reduce redundancy and absorption.",
+                "children": [
+                  "o1110",
+                  "o357"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Changing reconstruction target or geometry",
+                "description": "Change what the dictionary reconstructs, or the loss and coordinates it trains in, for example transcoders or end-to-end objectives.",
+                "children": [
+                  "o1109",
+                  "o265"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Causal and gradient-aware objectives",
+                "description": "Train or select latents using causal effects or loss gradients so they reflect features the network actually uses.",
+                "children": [
+                  "o1108"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [
+              "o57",
+              "o121",
+              "o378",
+              "o492",
+              "o493",
+              "o494",
+              "o614",
+              "o645"
+            ],
+            "other": [
+              "o52",
+              "o165",
+              "o495"
+            ],
+            "other_choice": null,
+            "id_seq": 7
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.08913599999999999,
+          "result": {
+            "rivals": true,
+            "choice": "Which training objective to use in place of plain sparsity",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Supervised or anchored training",
+                "description": "Use concept labels, ontologies, routing or anchor directions in the loss so latents bind to intended concepts.",
+                "children": [
+                  "o616",
+                  "o182",
+                  "o238",
+                  "c898",
+                  "c1483",
+                  "c1677",
+                  "c1824",
+                  "c1827",
+                  "c2072",
+                  "o190",
+                  "o278"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Nested and hierarchical objectives",
+                "description": "Train dictionaries with nested or hierarchical losses, such as Matryoshka levels or group structure, to capture several granularities.",
+                "children": [
+                  "o21",
+                  "o615",
+                  "o121"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Reworked sparsity mechanism",
+                "description": "Keep sparsity but change its selection rule, penalty form, masking, activation function or latent form.",
+                "children": [
+                  "o619",
+                  "c1061",
+                  "c1062",
+                  "c1172",
+                  "o26",
+                  "o199",
+                  "o378"
+                ],
+                "id": "a7"
+              },
+              {
+                "name": "Non-sparsity objectives",
+                "description": "Use probabilistic, information-theoretic, binary, dense or description-fidelity objectives instead of a sparsity penalty.",
+                "children": [
+                  "o618",
+                  "c827",
+                  "c946",
+                  "c2059",
+                  "c2062",
+                  "o185",
+                  "o148",
+                  "o322"
+                ],
+                "id": "a6"
+              },
+              {
+                "name": "Decorrelation and overlap penalties",
+                "description": "Add penalties that decorrelate latents or push feature directions apart to cut redundancy and absorption.",
+                "children": [
+                  "o1110",
+                  "o357"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Temporal and contextual bias",
+                "description": "Use the temporal and contextual structure of activations as a constraint when decomposing them.",
+                "children": [
+                  "o495"
+                ],
+                "id": "a8"
+              },
+              {
+                "name": "Changed reconstruction target",
+                "description": "Change what the dictionary reconstructs, such as MLP input-output maps, or the loss and geometry it trains in.",
+                "children": [
+                  "o1109"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Causal and gradient-aware objectives",
+                "description": "Shape latents with causal effects, gradients or downstream loss rather than activation sparsity alone.",
+                "children": [
+                  "o1108",
+                  "o265"
+                ],
+                "id": "a4"
+              }
+            ],
+            "shared": [
+              "o645",
+              "o492",
+              "o493",
+              "o494",
+              "o614",
+              "o57",
+              "o165"
+            ],
+            "other": [
+              "o52"
+            ],
+            "other_choice": null,
+            "id_seq": 8
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.09357599999999999,
+          "result": {
+            "rivals": true,
+            "choice": "Which training objective to use in place of, or alongside, plain sparsity",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Supervised or anchored training",
+                "description": "Tie latents to known concepts through labels, ontologies, anchor directions, routing or paired data.",
+                "children": [
+                  "o616",
+                  "o182",
+                  "o238",
+                  "c898",
+                  "c1483",
+                  "c1677",
+                  "c1824",
+                  "c1827",
+                  "c2072",
+                  "o278"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Reworked sparsity mechanism",
+                "description": "Keep sparsity but change its selection rule, penalty form, level, masking or activation function.",
+                "children": [
+                  "o619",
+                  "c1061",
+                  "c1062",
+                  "c1172",
+                  "o26",
+                  "o378",
+                  "o165"
+                ],
+                "id": "a7"
+              },
+              {
+                "name": "Nested and hierarchical objectives",
+                "description": "Train dictionaries with nested or multi-level losses, such as Matryoshka, meta-SAEs or group lasso, so they hold several granularities.",
+                "children": [
+                  "o615",
+                  "o21"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Non-sparsity objectives",
+                "description": "Use information-theoretic, probabilistic, binary, dense or description-fidelity objectives instead of a sparsity penalty.",
+                "children": [
+                  "o618",
+                  "c827",
+                  "c946",
+                  "c2059",
+                  "c2062",
+                  "o185",
+                  "o148",
+                  "o322"
+                ],
+                "id": "a6"
+              },
+              {
+                "name": "Decorrelation and orthogonality",
+                "description": "Penalize correlation, co-activation or direction overlap between latents to cut redundancy and absorption.",
+                "children": [
+                  "o1110",
+                  "o357"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Temporal and contextual priors",
+                "description": "Use the temporal and contextual structure of activations across tokens as a constraint on the decomposition.",
+                "children": [
+                  "o495"
+                ],
+                "id": "a8"
+              },
+              {
+                "name": "Changed reconstruction target",
+                "description": "Change what the dictionary reconstructs, or the geometry and loss it trains in, for example with transcoders, whitening or end-to-end losses.",
+                "children": [
+                  "o1109",
+                  "o265"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Causal and gradient-aware losses",
+                "description": "Add terms built on causal effects, gradients, controllability or latent interactions so latents reflect features the network uses.",
+                "children": [
+                  "o1108",
+                  "o190",
+                  "o199"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [
+              "o492",
+              "o493",
+              "o494",
+              "o614",
+              "o645",
+              "o57"
+            ],
+            "other": [
+              "o52",
+              "o121"
+            ],
+            "other_choice": null,
+            "id_seq": 8
+          }
+        }
+      ]
+    },
+    "o480": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.024696,
+          "result": {
+            "rivals": true,
+            "choice": "Where the dictionary for vision-language activations comes from (reused, trained on multimodal data, or trained with alignment)",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Reuse a text-trained SAE",
+                "description": "Apply a sparse autoencoder trained on text to visual tokens, or adapt the visual side so it fits the frozen text dictionary.",
+                "children": [
+                  "c85",
+                  "c1281",
+                  "c1283",
+                  "c1284"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Train on multimodal data",
+                "description": "Train sparse autoencoders or transcoders directly on activations of vision-language models, using image and text tokens.",
+                "children": [
+                  "c103",
+                  "c388",
+                  "c969"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Train with cross-modal alignment",
+                "description": "Add an alignment constraint to the sparse autoencoder so text-side directions act on image tokens.",
+                "children": [
+                  "c1462",
+                  "c1465",
+                  "o943"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c670",
+              "c968",
+              "c970",
+              "c971",
+              "c1023",
+              "c1258",
+              "c1463",
+              "c1464",
+              "c1842"
+            ],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.025396000000000002,
+          "result": {
+            "rivals": true,
+            "choice": "Where the sparse dictionary for a vision-language model comes from",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Train per-layer transcoders",
+                "description": "Train transcoders on the MLP layers of a vision-language model and use them for attribution graphs, circuits and concept tracing.",
+                "children": [
+                  "c968",
+                  "c969",
+                  "c970",
+                  "c971",
+                  "c1258"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Reuse a text-trained SAE",
+                "description": "Apply or adapt a sparse autoencoder trained on text to visual tokens, for classification, localization, projector training and steering.",
+                "children": [
+                  "c85",
+                  "c1281",
+                  "c1283",
+                  "c1284"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Train cross-modal aligned SAEs",
+                "description": "Add a cross-modal alignment constraint during SAE training so that text-side directions steer generation from image tokens.",
+                "children": [
+                  "c1462",
+                  "c1465",
+                  "o943"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Train SAEs on multimodal data",
+                "description": "Train sparse autoencoders directly on multimodal or image-plus-text activations and test their reconstruction and faithfulness.",
+                "children": [
+                  "c103",
+                  "c388"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c670",
+              "c1023",
+              "c1463",
+              "c1464",
+              "c1842"
+            ],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.047512,
+          "result": {
+            "rivals": true,
+            "choice": "Which dictionary to use for a vision-language model's activations",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "SAEs trained on multimodal data",
+                "description": "Train sparse autoencoders directly on the vision-language model's image and text token activations.",
+                "children": [
+                  "c103",
+                  "c388",
+                  "c670",
+                  "c1023",
+                  "c1258",
+                  "c1462",
+                  "o943"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Cross-modally aligned SAEs",
+                "description": "Add an alignment constraint so text-side feature directions also act on image tokens, enabling cross-modal steering.",
+                "children": [
+                  "c1462",
+                  "c1463",
+                  "c1464",
+                  "c1465",
+                  "o943"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Multimodal transcoders",
+                "description": "Train per-layer transcoders on multimodal data to replace MLP layers and build attribution graphs of circuits.",
+                "children": [
+                  "c968",
+                  "c969",
+                  "c970",
+                  "c971",
+                  "c1258"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Reuse a text-trained SAE",
+                "description": "Apply a sparse autoencoder trained on the language model's text activations to visual tokens, sometimes fitting the projector to it.",
+                "children": [
+                  "c85",
+                  "c103",
+                  "c1281",
+                  "c1283",
+                  "c1284"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c1842"
+            ],
+            "other_choice": "How to steer the model with latent features",
+            "id_seq": 4
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.048611999999999995,
+          "result": {
+            "rivals": true,
+            "choice": "Where the dictionary for vision-language activations comes from",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Reuse a text-trained SAE",
+                "description": "Apply a sparse autoencoder trained on the language model's text activations to visual tokens, sometimes fitting the projector to it.",
+                "children": [
+                  "c85",
+                  "c1281",
+                  "c1283",
+                  "c1284",
+                  "c103",
+                  "c969"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Train on multimodal activations",
+                "description": "Train sparse autoencoders or transcoders directly on image and text token activations of the multimodal model.",
+                "children": [
+                  "c103",
+                  "c969",
+                  "c388"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Cross-modal alignment-constrained SAE",
+                "description": "Add an alignment constraint while training the autoencoder so text-side feature directions act on image tokens.",
+                "children": [
+                  "c1462",
+                  "c1465"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c670",
+              "c968",
+              "c970",
+              "c971",
+              "c1023",
+              "c1258",
+              "c1463",
+              "c1464",
+              "c1842",
+              "o943"
+            ],
+            "other_choice": "Whether transcoders or sparse autoencoders give more faithful attributions for circuit analysis",
+            "id_seq": 3
+          }
+        }
+      ]
+    },
+    "o540": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.02049,
+          "result": {
+            "rivals": true,
+            "choice": "Which similarity or interaction measure to use for grouping features into modules",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Decoder-vector similarity clustering",
+                "description": "Cluster features by how similar their decoder (dictionary) vectors are, then check whether groups share function or jointly encode a component.",
+                "children": [
+                  "c608",
+                  "o88"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Decoder latent correlations",
+                "description": "Use correlations between the decoder latents of a sparse autoencoder to reveal how the underlying model features relate.",
+                "children": [
+                  "o166"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Overlapping community detection",
+                "description": "Find communities in which one neuron can belong to several groups at once, rather than assigning each neuron to a single cluster.",
+                "children": [
+                  "o1032"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Pairwise interaction clustering",
+                "description": "Group crosscoder features by a pairwise interaction metric between them, using a clustering algorithm over those interactions.",
+                "children": [
+                  "c1380"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Semantic distance clustering",
+                "description": "Cluster features with an optimal-transport semantic distance so they merge into supernodes that compress a feature circuit.",
+                "children": [
+                  "c1299"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 5
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.01799,
+          "result": {
+            "rivals": true,
+            "choice": "Which similarity or interaction measure to use for grouping features into modules",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Decoder-vector similarity",
+                "description": "Cluster sparse autoencoder features whose dictionary (decoder) vectors point in similar directions, including to recover multidimensional components.",
+                "children": [
+                  "c608",
+                  "o88"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Decoder latent correlations",
+                "description": "Read the correlational structure between underlying features from correlations among decoder latents.",
+                "children": [
+                  "o166"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Overlapping community detection",
+                "description": "Find groups with overlapping membership so that a single neuron can belong to several groups.",
+                "children": [
+                  "o1032"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Pairwise interaction metric",
+                "description": "Cluster crosscoder features by a pairwise interaction measure of how the network uses them together.",
+                "children": [
+                  "c1380"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Semantic distance clustering",
+                "description": "Group features into supernodes using an optimal-transport semantic distance, to compress feature circuits.",
+                "children": [
+                  "c1299"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 5
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.03542,
+          "result": {
+            "rivals": true,
+            "choice": "Which similarity or interaction measure to group features by",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Decoder-latent correlations",
+                "description": "Use correlations between sparse autoencoder decoder latents to expose how underlying model features relate.",
+                "children": [
+                  "o166"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Decoder-vector similarity",
+                "description": "Group features whose dictionary (decoder) vectors point in similar directions.",
+                "children": [
+                  "c608"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Optimal-transport semantic distance",
+                "description": "Cluster circuit features by an optimal-transport semantic distance into interpretable supernodes.",
+                "children": [
+                  "c1299"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Pairwise feature interaction",
+                "description": "Cluster crosscoder features by a metric of how strongly pairs of features interact.",
+                "children": [
+                  "c1380"
+                ],
+                "id": "a4"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "o88",
+              "o1032"
+            ],
+            "other_choice": "Whether to recover multidimensional features by clustering SAE features or by extracting mutually sparse dense latents",
+            "id_seq": 4
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.038779999999999995,
+          "result": {
+            "rivals": true,
+            "choice": "Which measure or method to group features by",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Decoder-vector similarity",
+                "description": "Group features whose dictionary or decoder vectors are similar or correlated, then check for shared function.",
+                "children": [
+                  "c608",
+                  "o166"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Optimal-transport semantic distance",
+                "description": "Cluster circuit features by a semantic distance computed with optimal transport, compressing circuits into supernodes.",
+                "children": [
+                  "c1299"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Overlapping community detection",
+                "description": "Find groups with community detection that lets one neuron belong to several groups at once.",
+                "children": [
+                  "o1032"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Pairwise feature interaction",
+                "description": "Cluster features by a metric of how strongly pairs of features interact in the model's computation.",
+                "children": [
+                  "c1380"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "o88"
+            ],
+            "other_choice": "How to recover multidimensional component features: clustered SAE features, mutually sparse dense latents or standard SAEs",
+            "id_seq": 4
+          }
+        }
+      ]
+    },
+    "o471": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.029752,
+          "result": {
+            "rivals": true,
+            "choice": "How to decompose a diffusion model's representations into steerable, interpretable features",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Standard sparse autoencoders",
+                "description": "Train unsupervised sparse autoencoders on internal or text-encoder activations, then read, switch, add or suppress their latents.",
+                "children": [
+                  "c4",
+                  "c5",
+                  "c140",
+                  "c141",
+                  "c142",
+                  "c368",
+                  "c370",
+                  "c372",
+                  "c495",
+                  "c776",
+                  "c777",
+                  "c837",
+                  "c1141",
+                  "c1680",
+                  "c1745"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Gradient-based direction recovery",
+                "description": "Backpropagate differences between samples of a fixed prompt to recover local directions, then decompose them with PCA or sparse autoencoders.",
+                "children": [
+                  "c916",
+                  "c917",
+                  "c918"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Supervised sparse latents",
+                "description": "Align or learn sparse codes with concept labels so that individual latents map to named concept directions for editing.",
+                "children": [
+                  "c836",
+                  "c860"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Inference-time dictionary",
+                "description": "Build a dictionary directly from data-point activations and encode new activations with gradient pursuit instead of training an encoder.",
+                "children": [
+                  "c369"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c1422",
+              "o396"
+            ],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.030952,
+          "result": {
+            "rivals": true,
+            "choice": "How to build the sparse feature dictionary for diffusion-model activations",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Standard SAEs on activations",
+                "description": "Train ordinary sparse autoencoders on block updates or residual streams, with adaptations such as timestep modulation or input whitening.",
+                "children": [
+                  "c4",
+                  "c140",
+                  "c368",
+                  "c372"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Gradient-based decomposition",
+                "description": "Backpropagate differences between samples of a fixed prompt, then decompose the result with PCA or sparse autoencoders.",
+                "children": [
+                  "c916",
+                  "c917",
+                  "c918"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Supervised sparse latents",
+                "description": "Use labels or concept supervision to align the sparse latents or the sparse code with human-defined concepts.",
+                "children": [
+                  "c836",
+                  "c860"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Inference-time data dictionary",
+                "description": "Build the dictionary directly from data points and encode activations at inference time by gradient pursuit, with no trained autoencoder.",
+                "children": [
+                  "c369"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [
+              "c5"
+            ],
+            "other": [
+              "c141",
+              "c142",
+              "c370",
+              "c495",
+              "c776",
+              "c777",
+              "c837",
+              "c1141",
+              "c1422",
+              "c1680",
+              "c1745",
+              "o396"
+            ],
+            "other_choice": "How to steer, edit or erase concepts in generated images with the learned features",
+            "id_seq": 4
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.107804,
+          "result": {
+            "rivals": true,
+            "choice": "How to build the sparse decomposition of a diffusion model's internals",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Standard sparse autoencoders",
+                "description": "Train unsupervised sparse autoencoders on fixed-layer activations, then probe, visualize, steer or suppress their latents.",
+                "children": [
+                  "c4",
+                  "c5",
+                  "c141",
+                  "c142",
+                  "c368",
+                  "c369",
+                  "c370",
+                  "c372",
+                  "c495",
+                  "c837",
+                  "c1141",
+                  "c1680",
+                  "c1745"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Gradient-derived decomposition",
+                "description": "Recover directions by backpropagating differences between samples of one prompt, then decompose them with PCA or autoencoders.",
+                "children": [
+                  "c916",
+                  "c917",
+                  "c918"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Timestep-aware sparse autoencoders",
+                "description": "Make the dictionary depend on the denoising timestep, by modulation or per-noise-level training, and steer at matching steps.",
+                "children": [
+                  "c140",
+                  "c776",
+                  "c777"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Supervised sparse codes",
+                "description": "Align sparse latents or codes with labelled concepts so that each concept maps to a specific editable direction.",
+                "children": [
+                  "c836",
+                  "c860"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Inference-time data dictionary",
+                "description": "Build the dictionary from sampled data points and encode activations by gradient pursuit, with no autoencoder training.",
+                "children": [
+                  "c369"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [
+              "c1422"
+            ],
+            "other": [
+              "o396"
+            ],
+            "other_choice": null,
+            "id_seq": 5
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.055043999999999996,
+          "result": {
+            "rivals": true,
+            "choice": "How to obtain the sparse feature basis used to read and steer an image generator",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Standard SAEs on model activations",
+                "description": "Train ordinary sparse autoencoders on backbone or text-encoder activations and switch, add or suppress their latents.",
+                "children": [
+                  "c4",
+                  "c5",
+                  "c141",
+                  "c142",
+                  "c368",
+                  "c369",
+                  "c370",
+                  "c372",
+                  "c495",
+                  "c837",
+                  "c1141",
+                  "c1680",
+                  "c1745"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Directions from model gradients",
+                "description": "Backpropagate differences between samples of one prompt, then decompose the recovered directions with PCA or SAEs.",
+                "children": [
+                  "c916",
+                  "c917",
+                  "c918"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Timestep-aware sparse dictionaries",
+                "description": "Make the dictionary depend on noise level, by timestep modulation or separate SAEs per noise level linked into a concept graph.",
+                "children": [
+                  "c140",
+                  "c776",
+                  "c777"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Supervised sparse codes",
+                "description": "Align sparse latents or prompt-embedding codes to labelled concepts so each concept gets its own editing direction.",
+                "children": [
+                  "c836",
+                  "c860"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Inference-time data dictionary",
+                "description": "Build the dictionary from sampled data points and encode activations by gradient pursuit, with no autoencoder training.",
+                "children": [
+                  "c369"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c1422",
+              "o396"
+            ],
+            "other_choice": null,
+            "id_seq": 5
+          }
+        }
+      ]
+    },
+    "o567": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.008868000000000001,
+          "result": {
+            "rivals": false,
+            "why": "Each child tests a different side of making weights sparser or more modular — low-rank finetuning, merging separately finetuned models, pruning vision transformers, and pruning plus an adapter for circuits — and no one of them would answer the goal in place of the others.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.008768,
+          "result": {
+            "rivals": false,
+            "why": "Each child studies a different aspect of making weights sparser or more modular (low-rank finetuning, merging, pruning for modularity, pruning plus adapter for circuits), and none is a route to the same end that could replace another.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.031416,
+          "result": {
+            "rivals": true,
+            "choice": "How to concentrate a behavior into a smaller circuit after pretraining",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Edge pruning with an adapter",
+                "description": "Briefly post-train with iterative pruning of circuit edges plus a low-rank adapter to condense a behavior into fewer edges.",
+                "children": [
+                  "c1655"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Unstructured weight pruning",
+                "description": "Prune individual weights of a pretrained model after training, then check whether class circuits shrink or separate.",
+                "children": [
+                  "c1006"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c614",
+              "c705"
+            ],
+            "other_choice": null,
+            "id_seq": 2
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.027396,
+          "result": {
+            "rivals": true,
+            "choice": "How to shrink a pretrained model's behavior circuits after training",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Edge pruning with low-rank adapter",
+                "description": "Briefly post-train with iterative edge pruning plus a low-rank adapter so a behavior condenses into a smaller faithful circuit.",
+                "children": [
+                  "c1655"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Unstructured weight pruning",
+                "description": "Prune individual weights of a pretrained vision transformer after training, then check circuit size, sharing and weight modularity.",
+                "children": [
+                  "c1006"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c614",
+              "c705"
+            ],
+            "other_choice": null,
+            "id_seq": 2
+          }
+        }
+      ]
+    },
+    "o318": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.007896,
+          "result": {
+            "rivals": false,
+            "why": "The children address different sides of the goal: two cover attention superposition (a toy-model theory and its empirical check on real models) and one covers weight-superposition interference, so answering one fully still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.007866,
+          "result": {
+            "rivals": false,
+            "why": "The children address different sides of the goal: two cover attention superposition (a theory result and its empirical check on real models, which support one route) and one covers weight-superposition interference, so no two compete for the same end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.019272,
+          "result": {
+            "rivals": false,
+            "why": "The singular-vector studies (one theoretical, one empirical check of the same method) address attention superposition, while parameter decomposition addresses weight-superposition interference, so both remain needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.019652,
+          "result": {
+            "rivals": false,
+            "why": "The singular-vector work (theory and its check in real models) handles attention superposition, while parameter decomposition handles weight-superposition interference, so each is still needed if the other fully works.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o607": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.015902,
+          "result": {
+            "rivals": false,
+            "why": "Each child covers a different side of the goal (word-sense separation, detection and steering at scale, recovery against probe ground truth, single-feature backdoor isolation, and the labelling-quality gap), so fully answering one still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.016392,
+          "result": {
+            "rivals": true,
+            "choice": "How to measure whether SAE features separate the senses of a word",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Direct audit of pre-trained SAEs",
+                "description": "Inspect existing pre-trained SAEs on GPT-2 and Pythia-410M for features that fire similarly across different senses of one word.",
+                "children": [
+                  "c1033"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Word-in-Context benchmark",
+                "description": "Build a model-independent benchmark from polysemous words in varied contexts and score feature separation with a confusion-matrix metric.",
+                "children": [
+                  "c26"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c41",
+              "o34",
+              "c153",
+              "c1156"
+            ],
+            "other_choice": null,
+            "id_seq": 2
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.042824,
+          "result": {
+            "rivals": true,
+            "choice": "Where the ground-truth concept labels for scoring latents come from",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "LLM-generated concept data",
+                "description": "Generate labelled examples from natural-language concept descriptions, then score detection and steering on them.",
+                "children": [
+                  "c41",
+                  "o34"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Word senses in context",
+                "description": "Score latents against polysemous words whose meaning in each context is already known.",
+                "children": [
+                  "c26",
+                  "c1033"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Known trigger inputs",
+                "description": "Score one feature by its precision, recall and false positive rate on inputs with a known backdoor trigger.",
+                "children": [
+                  "c1156"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Supervised probe reference",
+                "description": "Compare features with concept posteriors from linear probes trained on counterfactual pairs.",
+                "children": [
+                  "c153"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.037323999999999996,
+          "result": {
+            "rivals": true,
+            "choice": "How to score whether sparse latents capture a known concept",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Synthetic data from concept text",
+                "description": "Generate labelled data from natural-language concept descriptions, then score latent detection and LLM-judged steering.",
+                "children": [
+                  "c41",
+                  "o34"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Probe-based ground truth",
+                "description": "Correlate latents with concept posteriors from supervised linear probes trained on counterfactual pairs.",
+                "children": [
+                  "c153"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Single-feature isolation metric",
+                "description": "Score one latent by combining precision, recall and false positive rate on activations with known labels.",
+                "children": [
+                  "c1156"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "c26",
+              "c1033"
+            ],
+            "other_choice": "How to test whether latents separate the senses of a polysemous word",
+            "id_seq": 3
+          }
+        }
+      ]
+    },
+    "o15": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.025112000000000002,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different necessary sides of the goal (empirical validity, capacity bounds, native computation, measurement, recovery, scaling, downstream effects), so answering one fully would still leave the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.029652,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different sides of the goal: empirical validity, capacity bounds, native computation, measurement, recovery methods, scaling and downstream consequences. Fully answering one still leaves the others needed, so there is no single shared choice.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.09496399999999999,
+          "result": {
+            "rivals": true,
+            "choice": "How to bound how many features a network of given width can hold",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Combinatorial packing and collisions",
+                "description": "Limit feature count by how many coding patterns can be packed into the weights before features collide.",
+                "children": [
+                  "o621",
+                  "c639"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Near-orthogonal direction packing",
+                "description": "Count how many near-orthogonal directions a representation space supports under a tolerated deviation from orthogonality.",
+                "children": [
+                  "o486"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Information-theoretic bit bounds",
+                "description": "Bound representation length in bits via the dual VC dimension of the readouts to be preserved, then translate to feature limits.",
+                "children": [
+                  "c1917",
+                  "c1918",
+                  "c1919",
+                  "c1921",
+                  "c1922",
+                  "o673"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Causal-intervention capacity",
+                "description": "Define capacity by counting features that pass an intervention test rather than features whose values can be recovered.",
+                "children": [
+                  "o387"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Sparsity-aware width bounds",
+                "description": "Predict a minimum width from feature sparsity and importance, and test which features drop out of narrower distilled students.",
+                "children": [
+                  "o281"
+                ],
+                "id": "a4"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "o81",
+              "c483",
+              "c484",
+              "o225",
+              "c788",
+              "c790",
+              "c1000",
+              "c1001",
+              "c1003",
+              "o268",
+              "c1125",
+              "c1203",
+              "o304",
+              "c1439",
+              "c1460",
+              "o351",
+              "o352",
+              "c1688",
+              "c1689",
+              "o485",
+              "o489",
+              "o620",
+              "o1105",
+              "o1106",
+              "o1107"
+            ],
+            "other_choice": "How to measure the amount of superposition in a layer without ground-truth features",
+            "id_seq": 5
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.072644,
+          "result": {
+            "rivals": true,
+            "choice": "How to measure the amount of superposition in a layer",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "SAE-based effective feature count",
+                "description": "Count effective features from the entropy of sparse autoencoder activations, then compare across layers, components or training.",
+                "children": [
+                  "o225",
+                  "c790",
+                  "c788"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Intervention-based causal count",
+                "description": "Count features as causally relevant only if an intervention test confirms them, rather than by recovering their values.",
+                "children": [
+                  "o387"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Random-code cross-talk baselines",
+                "description": "Compare a code's cross-talk under pseudoinverse readout with random codes of the same shape to tell learned structure apart.",
+                "children": [
+                  "c1125"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Recovery-based definition and packing",
+                "description": "Define superposition as overlapping directions a single decoder can recover, and count recoverable features per dimension.",
+                "children": [
+                  "c1688"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "o81",
+              "c483",
+              "c484",
+              "c639",
+              "c1000",
+              "c1001",
+              "c1003",
+              "o268",
+              "o281",
+              "c1203",
+              "o304",
+              "c1439",
+              "c1460",
+              "o351",
+              "o352",
+              "c1689",
+              "c1917",
+              "c1918",
+              "c1919",
+              "c1921",
+              "c1922",
+              "o485",
+              "o486",
+              "o489",
+              "o620",
+              "o621",
+              "o673",
+              "o1105",
+              "o1106",
+              "o1107"
+            ],
+            "other_choice": "Whether non-linear autoencoders on correlated data use interference constructively or filter it out with ReLU",
+            "id_seq": 4
+          }
+        }
+      ]
+    },
+    "o267": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.03647,
+          "result": {
+            "rivals": true,
+            "choice": "How to find and group hidden units by their causal contribution to the output",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Sparse-autoencoder contribution modes",
+                "description": "Split hidden units' contributions to the output into modes with sparse autoencoders, then interpret and perturb them.",
+                "children": [
+                  "c992",
+                  "c993",
+                  "c994",
+                  "c995",
+                  "c996"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Game-theoretic neuron coalitions",
+                "description": "Treat neurons as players in a hedonic game and form stable coalitions whose joint ablation effects are non-additive.",
+                "children": [
+                  "c2151",
+                  "c2152"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Class-reconstruction saliency and ranked ablation",
+                "description": "Rank channels by how their energy concentrates in class-relevant regions from class reconstructions, then ablate them.",
+                "children": [
+                  "c1123"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.017266,
+          "result": {
+            "rivals": true,
+            "choice": "How to find and decompose groups of hidden units by their causal contribution to the output",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Sparse-autoencoder contribution modes",
+                "description": "Decompose hidden-unit contributions to the output with sparse autoencoders into modes, then study and perturb those modes.",
+                "children": [
+                  "c992",
+                  "c993",
+                  "c994",
+                  "c995",
+                  "c996"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Game-theoretic neuron coalitions",
+                "description": "Treat neurons as players in a hedonic game and form stable coalitions whose joint ablation effects are non-additive.",
+                "children": [
+                  "c2151",
+                  "c2152"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Class-reconstruction region ranking",
+                "description": "Reconstruct class evidence to map image regions, then rank and ablate channels by how concentrated their energy is in those regions.",
+                "children": [
+                  "c1123"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.032872,
+          "result": {
+            "rivals": true,
+            "choice": "How to find groups of hidden units by their causal contribution",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Sparse decomposition of contributions",
+                "description": "Factor each hidden unit's contribution to the output into sparse modes instead of factoring raw activations.",
+                "children": [
+                  "c992",
+                  "c993",
+                  "c994",
+                  "c995",
+                  "c996"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Game-theoretic neuron coalitions",
+                "description": "Treat neurons as players in a hedonic game and form stable coalitions whose joint ablation effects are non-additive.",
+                "children": [
+                  "c2151",
+                  "c2152"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Region-ranked channel attribution",
+                "description": "Rank channels by regional energy from class-reconstruction saliency and ablate them to test their effect on predictions.",
+                "children": [
+                  "c1123"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.034752,
+          "result": {
+            "rivals": true,
+            "choice": "How to find groups of hidden units by their causal contribution",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Sparse decomposition of contributions",
+                "description": "Apply sparse autoencoders to hidden-unit contributions to the output, yielding modes that are tested by ablation or perturbation.",
+                "children": [
+                  "c992",
+                  "c994",
+                  "c995",
+                  "c996"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Game-theoretic neuron coalitions",
+                "description": "Treat neurons as players in a hedonic game and form stable coalitions whose joint ablation effects are non-additive.",
+                "children": [
+                  "c2151",
+                  "c2152"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Class-reconstruction channel ranking",
+                "description": "Use class-reconstruction saliency to locate driving regions, then rank channels by regional energy concentration for ablation.",
+                "children": [
+                  "c1123"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [
+              "c993"
+            ],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        }
+      ]
+    },
+    "o218": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.023667999999999998,
+          "result": {
+            "rivals": true,
+            "choice": "What kind of guarantee to use for bounding a surrogate's deviation from the network",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Solver-checked circuit claims",
+                "description": "Turn claims about a circuit or its edited version into solver queries that are checked against the original model.",
+                "children": [
+                  "o601"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Feature-based proof and statistical bounds",
+                "description": "Derive compact-proof or generalization-style certificates through sparse crosscoder or SAE features, and study what makes them tight.",
+                "children": [
+                  "o333",
+                  "c1436",
+                  "c1437"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Finite-trace certified extraction",
+                "description": "Extract surrogate blocks and certify their error, coverage and artifact hashes on evaluated prompts, then check the stitched model against the original.",
+                "children": [
+                  "c731",
+                  "c732"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Worst-case reachability verification",
+                "description": "Adapt neural-network verifiers with reachability analysis to upper-bound the surrogate's deviation under semantics-preserving adversarial inputs.",
+                "children": [
+                  "c1715"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [
+              "o600"
+            ],
+            "other": [
+              "o394"
+            ],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.024398,
+          "result": {
+            "rivals": true,
+            "choice": "Which kind of guarantee to use for bounding a surrogate's deviation from the original network",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Composed and compact-proof bounds",
+                "description": "Build a global deviation bound from per-block errors or from the error term of a compact proof over crosscoder features.",
+                "children": [
+                  "o600",
+                  "o333"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Solver-checked claims on a finite domain",
+                "description": "Encode circuit and edit claims as solver queries over a declared finite domain, to be checked against the original model.",
+                "children": [
+                  "o601"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Finite-trace certified extraction",
+                "description": "Extract surrogate blocks and certify error and coverage on evaluated traces, with hash-checked artifacts and stitched-model comparison.",
+                "children": [
+                  "c731",
+                  "c732"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Statistical certificate via SAE proxy",
+                "description": "Bound population-level risk through SAE-reconstructed activations, and study how the insertion layer affects the certificate.",
+                "children": [
+                  "c1436",
+                  "c1437"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Worst-case reachability verification",
+                "description": "Adapt neural network verifiers with reachability analysis to bound the surrogate gap under semantics-preserving adversarial inputs.",
+                "children": [
+                  "c1715"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "o394"
+            ],
+            "other_choice": null,
+            "id_seq": 5
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.042955999999999994,
+          "result": {
+            "rivals": true,
+            "choice": "Which kind of certificate bounds the surrogate's deviation",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Statistical certificate via SAE proxy",
+                "description": "Bound the frozen model's population risk post hoc through its SAE-reconstructed activations at practical sample sizes.",
+                "children": [
+                  "c1436",
+                  "c1437"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Trace-based extraction certificates",
+                "description": "Extract blocks as explicit surrogates with checkable error, coverage and hash certificates evaluated on finite prompt traces.",
+                "children": [
+                  "c731",
+                  "c732"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Compact proofs from crosscoders",
+                "description": "Build a compact proof of model performance from a sparse crosscoder and read its error term as feature interactions.",
+                "children": [
+                  "o333"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Worst-case reachability verification",
+                "description": "Adapt neural network verifiers with reachability analysis to bound the faithfulness gap under adversarial inputs.",
+                "children": [
+                  "c1715"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [
+              "o600"
+            ],
+            "other": [
+              "o394",
+              "o601"
+            ],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.047796,
+          "result": {
+            "rivals": true,
+            "choice": "Which kind of certificate to use to bound surrogate deviation",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Statistical bounds through an SAE",
+                "description": "Compute a post-hoc population-level generalization bound on the model through its SAE-reconstructed activations.",
+                "children": [
+                  "c1436",
+                  "c1437"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Trace-certified block extraction",
+                "description": "Extract residual blocks as explicit surrogates whose error, coverage and hashes a verifier re-checks on finite prompt traces.",
+                "children": [
+                  "c731",
+                  "c732"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Compact proofs from crosscoders",
+                "description": "Bound model performance with a compact proof built from crosscoder features, reading its error term as feature interactions.",
+                "children": [
+                  "o333"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Worst-case reachability verification",
+                "description": "Adapt neural network verifiers to give sound upper bounds on the surrogate's faithfulness gap under adversarial inputs.",
+                "children": [
+                  "c1715"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [
+              "o600"
+            ],
+            "other": [
+              "o601",
+              "o394"
+            ],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        }
+      ]
+    },
+    "o263": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.018208000000000002,
+          "result": {
+            "rivals": true,
+            "choice": "How to give sparse dictionary latents a granularity beyond single tokens",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Fixed coarser units",
+                "description": "Define latents over a fixed larger unit such as a reasoning step, text chunk or conversation turn, using averaged or span-level activations.",
+                "children": [
+                  "o633",
+                  "o356"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Learned feature timescales",
+                "description": "Let each feature learn its own persistence over time, giving a spectrum of fast and slow features instead of a preset unit.",
+                "children": [
+                  "c1538",
+                  "c1540",
+                  "o413"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "One dictionary, nested granularities",
+                "description": "Train a single autoencoder with a nested loss that learns turn-averaged and per-token features together.",
+                "children": [
+                  "c1487"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.020658,
+          "result": {
+            "rivals": true,
+            "choice": "How to define the units over which sparse latents operate beyond single tokens",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Fixed coarser-unit dictionaries",
+                "description": "Train a separate sparse autoencoder on a fixed larger unit such as a reasoning step, chunk or turn, and compare it with token-level latents.",
+                "children": [
+                  "o633"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Learned feature timescales",
+                "description": "Let each feature carry its own learned persistence, giving a spectrum of fast and slow features instead of a fixed unit.",
+                "children": [
+                  "c1538",
+                  "c1540",
+                  "o413"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Nested multi-granularity dictionary",
+                "description": "Learn turn-averaged and per-token features together in a single autoencoder using a nested loss.",
+                "children": [
+                  "c1487"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [
+              "o356"
+            ],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.037475999999999995,
+          "result": {
+            "rivals": true,
+            "choice": "How to set the span of input that sparse latents cover",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Fixed coarser units",
+                "description": "Train the dictionary on activations pooled over a chosen unit such as a reasoning step, text chunk or conversation turn.",
+                "children": [
+                  "o633"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Learned feature timescales",
+                "description": "Let each feature learn its own persistence over tokens, giving a spectrum of fast and slow features.",
+                "children": [
+                  "c1538",
+                  "c1540",
+                  "o413"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Nested multi-granularity dictionary",
+                "description": "Learn turn-averaged and per-token features together in one dictionary through a nested loss.",
+                "children": [
+                  "c1487"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [
+              "o356"
+            ],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.034616,
+          "result": {
+            "rivals": true,
+            "choice": "How to set the time span over which sparse latents are defined",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Fixed coarser units",
+                "description": "Train dictionaries on activations pooled over a set unit such as a reasoning step, text chunk or conversation turn.",
+                "children": [
+                  "o633",
+                  "o356"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Learned feature timescales",
+                "description": "Let each feature learn its own persistence, giving a spectrum from fast to slow timescales.",
+                "children": [
+                  "c1538",
+                  "c1540",
+                  "o413"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Nested multi-granularity dictionary",
+                "description": "Learn turn-averaged and per-token features together in one dictionary through a nested loss.",
+                "children": [
+                  "c1487"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        }
+      ]
+    },
+    "o332": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.016166,
+          "result": {
+            "rivals": true,
+            "choice": "How to build hierarchical structure into a sparse autoencoder's dictionary",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Cascaded two-level SAE",
+                "description": "Train a second SAE on the first SAE's decoder weights so that higher-level concepts group the lower-level ones.",
+                "children": [
+                  "c1429"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Stacked SAEs with taxonomy loss",
+                "description": "Stack several SAEs and train them with a taxonomic alignment loss so that concepts and their hypernyms can be read out.",
+                "children": [
+                  "c1936"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Tree-structured SAE (Haar loss)",
+                "description": "Organize the atoms in a tree and train with the Haar loss so that neighbouring atoms are semantically aligned.",
+                "children": [
+                  "c2085"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.015906,
+          "result": {
+            "rivals": true,
+            "choice": "How to build hierarchical structure into a sparse autoencoder's concept dictionary",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Cascaded two-level SAE",
+                "description": "Train a second SAE on the first SAE's decoder weights so that coarse concepts group the finer visual ones.",
+                "children": [
+                  "c1429"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Stacked SAEs with taxonomy loss",
+                "description": "Stack several SAEs and train them with a taxonomic alignment loss so that concepts and their hypernyms can be read out.",
+                "children": [
+                  "c1936"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Tree-structured SAE with Haar loss",
+                "description": "Organize the atoms in a tree during training with the Haar loss, rather than reordering a flat SAE afterwards.",
+                "children": [
+                  "c2085"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.032372,
+          "result": {
+            "rivals": true,
+            "choice": "How to give a sparse autoencoder's dictionary a hierarchical structure",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Cascaded two-level SAE",
+                "description": "Train a second sparse autoencoder on the first one's decoder weights so that higher-level concepts group lower-level ones.",
+                "children": [
+                  "c1429"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Post-hoc clustering of flat SAE",
+                "description": "Train an ordinary flat SAE, then reorder its atoms into correlation clusters after training.",
+                "children": [
+                  "c2085"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Taxonomy-aligned SAE stack",
+                "description": "Train a stack of sparse autoencoders with a taxonomic alignment loss so that levels match concepts and their hypernyms.",
+                "children": [
+                  "c1936"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Tree-structured SAE with Haar loss",
+                "description": "Train the dictionary with a Haar loss so that its atoms are arranged in a tree of related neighbourhoods.",
+                "children": [
+                  "c2085"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.031572,
+          "result": {
+            "rivals": true,
+            "choice": "How to give a sparse autoencoder a hierarchical organization",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Cascaded two-level SAE",
+                "description": "Train a second sparse autoencoder on the first one's decoder weights, so its features group lower-level concepts.",
+                "children": [
+                  "c1429"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Post-hoc clustering of flat SAE",
+                "description": "Train an ordinary flat dictionary, then reorder its atoms afterwards into clusters of correlated features.",
+                "children": [
+                  "c2085"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Taxonomy-aligned SAE stack",
+                "description": "Train a stack of sparse autoencoders with a loss that aligns their levels to a given concept taxonomy.",
+                "children": [
+                  "c1936"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Tree-structured SAE, Haar loss",
+                "description": "Train the dictionary with a Haar loss so that atoms are arranged in a tree of related neighbourhoods.",
+                "children": [
+                  "c2085"
+                ],
+                "id": "a3"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        }
+      ]
+    },
+    "o1121": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.018552,
+          "result": {
+            "rivals": true,
+            "choice": "Which part of a sparse autoencoder to make nonlinear to go beyond the standard linear one",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Low-rank polynomial decoder",
+                "description": "Keep a linear encoder and reconstruct with a low-rank polynomial decoder that captures interactions between features.",
+                "children": [
+                  "c861",
+                  "c862",
+                  "c863"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Nonlinear encoder",
+                "description": "Replace the linear-plus-ReLU encoder with a distance-based projection or learnable per-feature spline activations.",
+                "children": [
+                  "c131",
+                  "c1228"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Bilinear composite latents",
+                "description": "Use bilinear autoencoders whose latents are low-rank quadratic composites instead of rank-1 atomic directions.",
+                "children": [
+                  "c1168"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Joint feature-integration component",
+                "description": "Add a jointly trained nonlinear component to a TopK sparse autoencoder that integrates features during reconstruction.",
+                "children": [
+                  "c453"
+                ],
+                "id": "a4"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.034844,
+          "result": {
+            "rivals": true,
+            "choice": "Where and how to add nonlinearity to a sparse autoencoder beyond the standard linear ReLU design",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Low-rank polynomial decoder",
+                "description": "Keep a linear encoder and decode with a low-rank polynomial that captures feature interactions among active latents.",
+                "children": [
+                  "c861",
+                  "c862",
+                  "c863"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Composite quadratic latents",
+                "description": "Use bilinear autoencoders whose latents are low-rank quadratic compositions instead of rank-1 atomic latents.",
+                "children": [
+                  "c1168"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Distance-based sparsemax encoder",
+                "description": "Replace the linear encoder with distance-to-prototype scoring and a sparsemax projection to separate non-linearly-separable and mixed-dimension concepts.",
+                "children": [
+                  "c131"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Joint nonlinear feature integration",
+                "description": "Add a nonlinear feature-integration component trained jointly with a TopK sparse autoencoder.",
+                "children": [
+                  "c453"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Learnable B-spline activations",
+                "description": "Give each feature its own learnable B-spline activation function in place of a fixed ReLU in the encoder.",
+                "children": [
+                  "c1228"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 5
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.033044,
+          "result": {
+            "rivals": true,
+            "choice": "How to add nonlinearity to a sparse dictionary learner",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Low-rank polynomial decoder",
+                "description": "Keep a linear encoder but decode with a low-rank polynomial so that features can interact.",
+                "children": [
+                  "c861",
+                  "c862",
+                  "c863"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Bilinear composite latents",
+                "description": "Use bilinear autoencoders whose latents are low-rank quadratic composites rather than rank-1 atoms.",
+                "children": [
+                  "c1168"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Distance-based sparsemax encoder",
+                "description": "Encode by distance to dictionary atoms with a sparsemax projection to capture non-linearly-separable concepts.",
+                "children": [
+                  "c131"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Learnable B-spline activations",
+                "description": "Replace the fixed ReLU with a learnable B-spline activation function for each feature.",
+                "children": [
+                  "c1228"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Nonlinear feature integration",
+                "description": "Add a jointly trained nonlinear component to a TopK autoencoder that integrates features during reconstruction.",
+                "children": [
+                  "c453"
+                ],
+                "id": "a5"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 5
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.032124,
+          "result": {
+            "rivals": true,
+            "choice": "How to add nonlinearity to a sparse dictionary",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Low-rank polynomial decoder",
+                "description": "Keep a linear encoder but decode with a low-rank polynomial that models interactions between features.",
+                "children": [
+                  "c861",
+                  "c862",
+                  "c863"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Bilinear composite latents",
+                "description": "Use a bilinear autoencoder whose latents are low-rank quadratic composites rather than rank-1 atoms.",
+                "children": [
+                  "c1168"
+                ],
+                "id": "a5"
+              },
+              {
+                "name": "Distance-based sparsemax encoder",
+                "description": "Encode activations by distance to dictionary atoms, then project with sparsemax to capture nonlinearly separable concepts.",
+                "children": [
+                  "c131"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Jointly trained feature integration",
+                "description": "Add a nonlinear feature-integration component to a TopK autoencoder and train it jointly with the autoencoder.",
+                "children": [
+                  "c453"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Learnable B-spline activations",
+                "description": "Replace the ReLU with a learnable B-spline activation for each feature.",
+                "children": [
+                  "c1228"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 5
+          }
+        }
+      ]
+    },
+    "o569": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.008728,
+          "result": {
+            "rivals": false,
+            "why": "Each child covers a different side of the goal (a theoretical model of splitting, a test of a formal unit definition on real models, geometric conditions for concept alignment, and an empirical study of alignment), so fully answering one still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.008838,
+          "result": {
+            "rivals": false,
+            "why": "Each child covers a different side of the goal — a percolation account of splitting and absorption, a test of a formal unit definition on real models, exact geometric conditions for a concept, and how alignment depends on geometry, sparsity and width — so fully answering one still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.026036,
+          "result": {
+            "rivals": false,
+            "why": "Each question covers a different necessary side of the same aim: a data-geometry account of splitting, testing a formal unit definition on real models, exact geometric conditions for neurons to capture a concept, and how alignment varies empirically. Fully answering one still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.024376000000000002,
+          "result": {
+            "rivals": false,
+            "why": "Each question covers a different side of the goal: a data-geometry account of splitting, a test of recovered units, and the geometric conditions and measured behaviour of aligning neurons with concepts, so none replaces another.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o599": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.013948,
+          "result": {
+            "rivals": true,
+            "choice": "How to make vision foundation models more interpretable without losing downstream capability",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Local feature activation objectives",
+                "description": "Train with objectives that make features activate locally, aiming to close the interpretability gap while keeping downstream performance.",
+                "children": [
+                  "o310"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Robust versus non-robust feature trade-off",
+                "description": "Use adversarial robustness to trade off robust and non-robust features, reducing feature entanglement while retaining critical representations.",
+                "children": [
+                  "o377"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Choosing inherently interpretable architectures",
+                "description": "Explain why some architectures are inherently more interpretable by comparing a wider range of them, so that design choices can guide interpretability.",
+                "children": [
+                  "o385"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Human odd-one-out training signals",
+                "description": "Build training signals from human odd-one-out similarity judgments so that model features better match human notions of similarity.",
+                "children": [
+                  "o311"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.014178,
+          "result": {
+            "rivals": true,
+            "choice": "How to make vision model features more interpretable without losing downstream capability",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Local feature activation objectives",
+                "description": "Train with objectives that encourage localized, spatially clustered feature activations, so features are easier to interpret.",
+                "children": [
+                  "o310"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Robust vs non-robust feature trade-off",
+                "description": "Use adversarial robustness to shift the balance between robust and non-robust features and reduce feature entanglement in a controlled way.",
+                "children": [
+                  "o377"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Choosing more interpretable architectures",
+                "description": "Explain why some architectures are inherently more interpretable, then use those properties to guide model design.",
+                "children": [
+                  "o385"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Human similarity judgment signals",
+                "description": "Build training signals from human odd-one-out similarity judgments so that model features align with human notions of similarity.",
+                "children": [
+                  "o311"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.025696,
+          "result": {
+            "rivals": true,
+            "choice": "Which training signal to use to make vision model features more interpretable",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Adversarial robustness training",
+                "description": "Use the trade-off between robust and non-robust features to reduce polysemanticity in a controlled way.",
+                "children": [
+                  "o377"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Local-activation objectives",
+                "description": "Add training losses, such as topographic weight smoothness, that push units toward spatially local, clustered activations.",
+                "children": [
+                  "o310"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Human similarity judgments",
+                "description": "Build training signals from human odd-one-out similarity judgments so features align with human perception.",
+                "children": [
+                  "o311"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "o385"
+            ],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.024856,
+          "result": {
+            "rivals": true,
+            "choice": "Which training signal to use to make features interpretable",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Adversarial robustness training",
+                "description": "Use the trade-off between robust and non-robust features, via adversarial training, to reduce polysemanticity.",
+                "children": [
+                  "o377"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Local-activation objectives",
+                "description": "Add training losses, such as topographic weight smoothness, that make features activate in spatially local clusters.",
+                "children": [
+                  "o310"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Human similarity judgments",
+                "description": "Build training signals from human odd-one-out similarity judgments so learned features align with human concepts.",
+                "children": [
+                  "o311"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [
+              "o385"
+            ],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        }
+      ]
+    },
+    "o598": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.016342,
+          "result": {
+            "rivals": true,
+            "choice": "Which unsupervised decomposition to use in place of sparse autoencoders",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Sparse invertible rotation",
+                "description": "Rotate embeddings with an invertible, dimension-preserving transformation and keep only the top-k coordinates, including more flexible maps.",
+                "children": [
+                  "c1255",
+                  "c1257",
+                  "o313"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "GPU-parallel FastICA",
+                "description": "Fit independent component analysis to residual-stream activations with parallel FastICA and non-Gaussianity-based convergence monitoring.",
+                "children": [
+                  "c1393"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Leader clustering partition",
+                "description": "Partition model activations into units by leader clustering, then test concept detection and retained predictive information.",
+                "children": [
+                  "c1219"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.018751999999999998,
+          "result": {
+            "rivals": true,
+            "choice": "Which unsupervised decomposition of model activations to use in place of sparse autoencoders",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Sparse orthogonal rotation",
+                "description": "Apply an invertible, dimension-preserving orthogonal rotation with a top-k sparsity bottleneck to embeddings, then check reconstruction and decodability.",
+                "children": [
+                  "c1255",
+                  "c1257",
+                  "o313"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Flexible invertible maps",
+                "description": "Use more flexible invertible linear mappings or normalizing flows instead of orthogonal transformations to disentangle embeddings.",
+                "children": [
+                  "o313"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "GPU-parallel FastICA",
+                "description": "Fit independent component analysis to residual-stream activations with parallel FastICA, monitoring convergence through non-Gaussianity.",
+                "children": [
+                  "c1393"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Leader clustering partition",
+                "description": "Partition LLM activations into units by leader clustering, then use the units for concept detection and for retaining predictive information.",
+                "children": [
+                  "c1219"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.031344,
+          "result": {
+            "rivals": true,
+            "choice": "Which unsupervised decomposition to use in place of sparse autoencoders",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Sparse orthogonal rotation",
+                "description": "Rotate embeddings with an invertible, dimension-preserving orthogonal map, then apply a top-k sparsity bottleneck.",
+                "children": [
+                  "c1255",
+                  "c1257",
+                  "o313"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Flexible invertible maps or flows",
+                "description": "Replace orthogonal transformations with more flexible invertible linear maps or normalizing flows to disentangle embeddings.",
+                "children": [
+                  "o313"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Independent component analysis",
+                "description": "Fit ICA to residual-stream activations with GPU-parallel FastICA, monitoring convergence by non-Gaussianity.",
+                "children": [
+                  "c1393"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Leader clustering partition",
+                "description": "Partition LLM activations into units with leader clustering and use the clusters as concept units.",
+                "children": [
+                  "c1219"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.031944,
+          "result": {
+            "rivals": true,
+            "choice": "Which unsupervised decomposition to use in place of a sparse autoencoder",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Orthogonal rotation with top-k",
+                "description": "Apply an invertible, dimension-preserving orthogonal transformation to embeddings, then keep only the top-k coordinates.",
+                "children": [
+                  "c1255",
+                  "c1257"
+                ],
+                "id": "a2"
+              },
+              {
+                "name": "Flexible invertible maps or flows",
+                "description": "Replace orthogonal transformations with more general invertible linear maps or nonlinear normalizing flows.",
+                "children": [
+                  "o313"
+                ],
+                "id": "a4"
+              },
+              {
+                "name": "Independent component analysis",
+                "description": "Fit ICA to residual-stream activations using GPU-parallel FastICA, monitoring convergence by non-Gaussianity.",
+                "children": [
+                  "c1393"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Leader clustering partition",
+                "description": "Partition model activations into units by leader clustering, with no supervision and no trained dictionary.",
+                "children": [
+                  "c1219"
+                ],
+                "id": "a1"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 4
+          }
+        }
+      ]
+    },
+    "o568": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.008316,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different perturbation types (synonym swap, added modifiers, paraphrase) and follow-up questions on interpretation and source of the shift; each adds to the answer on persistence and none replaces another.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.008366,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different perturbation types (synonym swap, added modifiers, paraphrase), the interpretation of what is lost, and the source of the shift; each is a separate part of the robustness question, not a competing way to answer it.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.019032,
+          "result": {
+            "rivals": false,
+            "why": "The questions apply one method, perturbing the input and measuring latent overlap, to different kinds of change, and add interpretation and attribution of the loss; each is a needed part, not a rival route.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.019572,
+          "result": {
+            "rivals": false,
+            "why": "Each question covers a different part of the robustness picture: synonym swaps, added modifiers, paraphrase across models, what the lost features mean, and whether the shift comes from the model or the dictionary. Answering one fully still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o204": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.008568000000000001,
+          "result": {
+            "rivals": false,
+            "why": "Each child covers a different necessary part of the faithfulness question (how common neuron-aligned features are, whether they carry the MLP's computation, whether known behaviors map to neurons, and where the other features come from), so answering one fully still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.008528,
+          "result": {
+            "rivals": false,
+            "why": "Each child covers a different part of the faithfulness question (how common neuron-aligned features are, whether they match the MLP's computation, whether known behaviors map to neurons, and where the other features come from), so answering one fully still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.017256,
+          "result": {
+            "rivals": false,
+            "why": "Each question covers a different necessary part of judging faithfulness: how common neuron-aligned features are, whether they match the module's computation and recur across seeds, whether known behaviors map to neurons, and where the remaining features come from. Answering one fully still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.020416,
+          "result": {
+            "rivals": false,
+            "why": "Each question covers a different side of whether transcoder features are faithful: how common neuron-aligned features are, whether they match the module's computation and recur across seeds, whether known behaviors map to neurons, and what the remaining features are. Answering one fully still leaves the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o228": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.016642,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different sides of the goal: single-latent selectivity, theoretical accounts of spillover, composition of several interventions, independence measures, training methods and co-occurrence effects. Answering one fully would still leave the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.017492,
+          "result": {
+            "rivals": false,
+            "why": "The children cover different sides of the goal: single-latent selectivity, a formal definition of independence, measures, theoretical accounts of spillover, training methods for independence, composition of interventions, and the effect of concept co-occurrence. Fully answering one would still leave the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.035404000000000005,
+          "result": {
+            "rivals": false,
+            "why": "The questions cover different necessary sides of latent independence: definition, single-feature selectivity, composing several interventions, measures, causes of spillover, and fixes.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.037384,
+          "result": {
+            "rivals": false,
+            "why": "The questions cover different, all-needed sides of feature independence: single-intervention selectivity, combined interventions, measures, causes of spillover, and fixes.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ]
+    },
+    "o294": {
+      "place": [
+        {
+          "ok": true,
+          "cost": 0.008830000000000001,
+          "result": {
+            "rivals": false,
+            "why": "The four children cover different sides of the goal: a simplex-structure test in language-model latents, an orbit method for audio, and two theory results on conditioning and uniqueness. Each would still leave the others needed, so none is a rival route to the same end.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.008830000000000001,
+          "result": {
+            "rivals": false,
+            "why": "The four children cover different sides of the goal: a simplex-structure finding in language-model latents, an orbit-structure finding in audio models, and two theoretical results on conditioning and uniqueness. Fully answering one would still leave the others needed.",
+            "id_seq": 0,
+            "earlier_approaches": []
+          }
+        }
+      ],
+      "judge": [
+        {
+          "ok": true,
+          "cost": 0.0332,
+          "result": {
+            "rivals": true,
+            "choice": "How to extract geometric units from sparse autoencoder features",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Simplex search in latent clusters",
+                "description": "Search clusters of trained SAE latents for simplex-shaped subspaces and read features as barycentric coordinates.",
+                "children": [
+                  "c1040"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Symmetry-aligned SAE orbits",
+                "description": "Align SAEs trained on transformed views of the input so that features emerge as ordered orbits such as rings and chains.",
+                "children": [
+                  "c1792"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [
+              "c2247",
+              "c2248"
+            ],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 2
+          }
+        },
+        {
+          "ok": true,
+          "cost": 0.03334,
+          "result": {
+            "rivals": true,
+            "choice": "How to obtain geometric objects as the units of a featurization",
+            "kind": "approaches",
+            "approaches": [
+              {
+                "name": "Manifold dictionary decomposition",
+                "description": "Decompose data over a dictionary of nonlinear manifolds instead of linear spans, studying its conditioning and uniqueness.",
+                "children": [
+                  "c2247",
+                  "c2248"
+                ],
+                "id": "a3"
+              },
+              {
+                "name": "Simplices within SAE latent clusters",
+                "description": "Search clusters of sparse autoencoder latents for simplex-structured subspaces and read their barycentric coordinates.",
+                "children": [
+                  "c1040"
+                ],
+                "id": "a1"
+              },
+              {
+                "name": "Symmetry-aligned SAE orbits",
+                "description": "Align sparse autoencoders trained on transformed views of the data so ordered feature orbits like rings and chains emerge.",
+                "children": [
+                  "c1792"
+                ],
+                "id": "a2"
+              }
+            ],
+            "shared": [],
+            "other": [],
+            "other_choice": null,
+            "id_seq": 3
+          }
+        }
+      ]
+    }
+  }
+}
