@@ -50,6 +50,18 @@ node src/cli.js validate examples/fictional-corpus.stage2.json --stage 2
 
 ### Run mode (build a corpus from arXiv or OpenAlex)
 
+**Keep a graph up to date.** Once a graph has been built, an owner keeps it current
+from their own computer with one command. The graph's working files live in a GitHub
+project every owner can read and write. The first owner publishes it once
+(`node src/cli.js publish <run> <https-github-url>`); each new owner clones it once
+(`node src/cli.js get <https-github-url>`); and anyone runs `node src/cli.js go`
+whenever they want to add the papers that have appeared since the last run. `go`
+checks the setup, syncs with GitHub, makes sure no other owner is spending on the
+same graph, asks once with a cost estimate, runs the update (and a tidy-up when older
+papers are waiting) under one limit, and ends by naming an `orca-import.json` to
+import. Keys are never written to a file, a log or a commit. The full, non-technical
+guide is [`docs/RUN_A_GRAPH.md`](docs/RUN_A_GRAPH.md).
+
 A *run* collects a corpus of papers and extracts from all of them, keeping its
 state in `runs/<name>/`. All arXiv requests go through one rate-limited client
 (at most one request every three seconds), and every model call is logged with

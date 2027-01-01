@@ -5,7 +5,7 @@ import { readConfig, readGraph, runPaths } from './runs.js';
 import { readJson } from './paths.js';
 import { writeJsonAtomic, writeFileAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
-import { BudgetReachedError, readUsageLines } from './usage.js';
+import { BudgetReachedError, readUsageLines, stoppedBy } from './usage.js';
 import { getNode, childrenOf, isGap } from './graph.js';
 import { consolidateNotesRun, notesRun } from './notes.js';
 import { splitRun } from './split.js';
@@ -14,6 +14,7 @@ import { matchRun } from './match.js';
 import { reasonsRun } from './reasons.js';
 import { takeUpChoices } from './choices.js';
 import { keepFieldsCurrent, keepFieldsReportLines } from './keep-fields.js';
+import { estimateConsolidate } from './update-estimate.js';
 import { exportOrca } from './export-orca.js';
 import {
   updateConfig,
@@ -40,7 +41,7 @@ function activeNodeIds(graph) {
 
 // The late papers waiting for consolidation (T2): late, with a placement position
 // above `consolidated_through_seq` (default 0).
-function latePapersWaiting(graph) {
+export function latePapersWaiting(graph) {
   const through = Number.isInteger(graph.consolidated_through_seq) ? graph.consolidated_through_seq : 0;
   return (graph.papers || []).filter((p) => p.late && Number.isInteger(p.placed_seq) && p.placed_seq > through);
 }
@@ -308,7 +309,7 @@ export async function consolidateRun({
     const touched = touchedGoals(graph, latePaperIds);
     const fanOutMax = graph.run.shape.fan_out_max;
     const overFull = touched.filter((id) => childrenOf(graph, id).length > fanOutMax).length;
-    const estimate = estimateCost(dir, touched.length);
+    const estimate = estimateConsolidate(dir, { paperCount: latePapers.length, goalsCount: touched.length }).dollars;
     logger.log(`Consolidation (dry run) for "${graph.run.name}":`);
     logger.log(`  Late papers waiting: ${latePapers.length}`);
     for (const p of latePapers) logger.log(`    - ${p.title || p.id} (${p.published || 'date unknown'})`);
@@ -348,7 +349,7 @@ export async function consolidateRun({
     const limit = maxCost != null ? maxCost : settings.max_cost_usd;
     logger.log(
       `Consolidation ${number}: ${latePapers.length} late paper(s), ${touchedPreview.length} goal(s) to examine (${overFull} over-full). ` +
-        `Estimated cost about $${estimateCost(dir, touchedPreview.length).toFixed(2)}; limit $${limit}.`
+        `Estimated cost about $${estimateConsolidate(dir, { paperCount: latePapers.length, goalsCount: touchedPreview.length }).dollars.toFixed(2)}; limit $${limit}.`
     );
     if (!yes) {
       if (!interactive) {
@@ -388,7 +389,7 @@ export async function consolidateRun({
 
   const stopAtLimit = (step) => {
     writeUpdate(dir, record);
-    logger.log(`Consolidation ${number} stopped at its spending limit during "${step}". Re-run "qx consolidate" to resume, or raise --max-cost.`);
+    logger.log(`Consolidation ${number} stopped ${stoppedBy(usagePath, number, record.max_cost_usd)}, during "${step}". Re-run "qx consolidate" to resume, or raise --max-cost.`);
     return { stopped: true, number, step };
   };
 
@@ -538,7 +539,7 @@ export async function consolidateRun({
     if (err instanceof BudgetReachedError) {
       writeUpdate(dir, record);
       logger.error(err.message);
-      logger.log(`Consolidation ${number} stopped at its spending limit. Re-run "qx consolidate" to resume, or raise --max-cost.`);
+      logger.log(`Consolidation ${number} stopped ${stoppedBy(usagePath, number, record.max_cost_usd)}. Re-run "qx consolidate" to resume, or raise --max-cost.`);
       return { stopped: true, number };
     }
     throw err;

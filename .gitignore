@@ -3,6 +3,10 @@ node_modules/
 tmp-out/
 *.invalid.json
 .claude/settings.local.json
+# A graph's run folder is its own GitHub project (Phase Z); the tool's repository
+# ignores runs/. Miles takes the existing run's files out with
+# `git rm -r --cached runs/<run>` after `publish`, which leaves them on disk.
+runs/
 runs/*/cache/
 runs/*/structure-check/work/
 runs/**/*.tmp-*

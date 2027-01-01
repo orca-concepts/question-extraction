@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { readConfig, readGraph, readPapers, runPaths } from './runs.js';
 import { writeFileAtomic, writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
-import { BudgetReachedError, readUsageLines } from './usage.js';
+import { BudgetReachedError, readUsageLines, stoppedBy } from './usage.js';
 import { corpusSearch, corpusScreen, corpusFetch, arxivRedate } from './corpus.js';
 import { keepFieldsCurrent, keepFieldsReportLines } from './keep-fields.js';
 import { extractRun } from './extract-run.js';
@@ -17,7 +17,7 @@ import { splitRun, seedSplitExamined } from './split.js';
 import { reasonsRun } from './reasons.js';
 import { exportOrca, localDate } from './export-orca.js';
 import { getNode } from './graph.js';
-import { projectCost } from './cost.js';
+import { estimateUpdate } from './update-estimate.js';
 import {
   updateConfig,
   updatePaths,
@@ -195,6 +195,7 @@ export async function updateRun({
   yes = false,
   interactive = Boolean(process.stdin && process.stdin.isTTY),
   ask = defaultAsk,
+  askChoices = null, // the question about changed choices, when it needs another text than `ask`
   // injectables for tests (no real network or model)
   client,
   arxivClient,
@@ -224,7 +225,7 @@ export async function updateRun({
     dir,
     yes,
     interactive,
-    ask,
+    ask: askChoices || ask,
     resuming: resuming && Boolean(latest.confirmed),
     fetchImpl: orcaFetchImpl,
     now,
@@ -285,7 +286,7 @@ export async function updateRun({
   // Clean stop at the limit: save the record (open) and tell the user what to do.
   const stopAtLimit = (step) => {
     writeUpdate(dir, update);
-    logger.log(`Update ${number} stopped at its spending limit during "${step}". Re-run "qx update" to resume, or raise --max-cost.`);
+    logger.log(`Update ${number} stopped ${stoppedBy(usagePath, number, update.max_cost_usd)}, during "${step}". Re-run "qx update" to resume, or raise --max-cost.`);
     return { stopped: true, number, step };
   };
 
@@ -346,18 +347,14 @@ export async function updateRun({
       }
     }
 
-    // Estimate and confirm (R1).
-    const perPaper = (() => {
-      try {
-        return projectCost(dir).perPaper;
-      } catch {
-        return 0;
-      }
-    })();
-    const estimate = perPaper * chosen.length;
+    // Estimate and confirm (R1). The better estimate (Phase Z2) also counts the
+    // groups this update will split, from the graph's own finished records.
+    const est = estimateUpdate(dir, { graph, config, paperCount: chosen.length });
     logger.log(
       `Update ${number}: ${chosen.length} paper(s) to add, ${(update.deferred_paper_ids || []).length} deferred. ` +
-        `Estimated cost about $${estimate.toFixed(2)}; limit $${update.max_cost_usd}.`
+        `Estimated cost about $${est.dollars.toFixed(2)}` +
+        (est.groupsDue ? ` (about $${est.splitDollars.toFixed(2)} of it for ${est.groupsDue} group(s) due to split)` : '') +
+        `; limit $${update.max_cost_usd}.`
     );
 
     if (!chosen.length) {
@@ -523,7 +520,7 @@ export async function updateRun({
     if (err instanceof BudgetReachedError) {
       writeUpdate(dir, update);
       logger.error(err.message);
-      logger.log(`Update ${number} stopped at its spending limit. Re-run "qx update" to resume, or raise --max-cost.`);
+      logger.log(`Update ${number} stopped ${stoppedBy(usagePath, number, update.max_cost_usd)}. Re-run "qx update" to resume, or raise --max-cost.`);
       return { stopped: true, number };
     }
     throw err;

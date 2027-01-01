@@ -1,5 +1,5 @@
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-import { callModel } from './provider.js';
+import { callModel, providerGone } from './provider.js';
 import { QxError } from './errors.js';
 
 // Thrown when a run reaches its cost budget. The CLI catches it and stops
@@ -14,6 +14,22 @@ export class BudgetReachedError extends QxError {
     this.total = total;
     this.limit = limit;
   }
+}
+
+// Thrown when no further call can succeed (no credit left, a refused key, no
+// internet). Without it, each remaining paper would be tried and recorded as failed.
+// It is caught wherever the limit is, so a run stops as cleanly and can go on later.
+export class ProviderGoneError extends BudgetReachedError {
+  constructor(reason) {
+    super(0, 0);
+    this.name = 'ProviderGoneError';
+    this.message = reason;
+  }
+}
+
+// What stopped an update or a tidy-up, for its closing line.
+export function stoppedBy(usagePath, updateNumber, maxCostUsd) {
+  return readUpdateTotal(usagePath, updateNumber) >= maxCostUsd ? 'at its spending limit' : 'early, for the reason above';
 }
 
 // Cost in USD for one call, or null when the model has no configured price.
@@ -123,7 +139,15 @@ export function createRunModel({
       }
     }
     // Forward all call options (fetchImpl, cachePrefix, …) unchanged.
-    const { text, usage } = await callModelImpl(config, prompt, opts);
+    let answer;
+    try {
+      answer = await callModelImpl(config, prompt, opts);
+    } catch (err) {
+      const gone = providerGone(err);
+      if (gone) throw new ProviderGoneError(gone);
+      throw err;
+    }
+    const { text, usage } = answer;
     const cost = costFor(prices, config.model, usage.inputTokens, usage.outputTokens, usage.cacheWriteTokens, usage.cacheReadTokens);
     const entry = {
       timestamp: now().toISOString(),

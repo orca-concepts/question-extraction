@@ -33,6 +33,8 @@ import { choicesCommand } from './choices.js';
 import { codeRun } from './code-links.js';
 import { measuredRun } from './measured.js';
 import { exportOrca } from './export-orca.js';
+import { publishGraph, getGraph } from './graph-project.js';
+import { goRun } from './go.js';
 import { writeReport } from './report.js';
 import { writeRetro } from './retro.js';
 import { reportCost } from './cost.js';
@@ -70,6 +72,11 @@ Run mode (corpus in runs/<name>/):
   qx paper-summary <run> <paper-id> [--all]   plain-text summary for an author email (--all writes one file per paper)
   qx run <run> [--until <step>] [--steps a,b,c]   run every step in order, resuming and stopping at budgets
   qx update <run> [--max-cost <usd>] [--max-papers <n>] [--search-only] [--yes]   add newly found papers to a finished graph and write a new export
+
+Keep a graph up to date (see docs/RUN_A_GRAPH.md):
+  qx publish <run> <https-github-url>   the first owner: make the run folder the graph's GitHub project and push it (once)
+  qx get <https-github-url>             a new owner: clone a graph's project into runs/<run>/ (once)
+  qx go [<run>] [--max-cost <usd>] [--yes] [--stop] [take over]   add new papers and tidy up under one limit, then write an import file to send
   qx discover probe <run>        send one small request to every service; print ok/failed for each (free)
   qx discover search <run> --sample   a small LIVE run (8 papers, 2 conferences, LessWrong, Transformer Circuits, one held-out list); writes only to cache/discovery-sample/
   qx discover search <run> [--only citations|venues|sites|words] [--round <n>] [--refresh] [--sample] [--yes]   find what the search misses (--sample: a small live run)
@@ -306,6 +313,39 @@ async function main(argv) {
       maxPapers,
       searchOnly: Boolean(flags['search-only']),
       yes: Boolean(flags.yes)
+    });
+    return 0;
+  }
+
+  if (command === 'publish') {
+    const name = positionals[0];
+    const address = positionals[1];
+    if (!name) throw new QxError('publish needs a <run> name and a GitHub https address.');
+    if (!address) throw new QxError('publish needs the GitHub https address to publish to.');
+    await publishGraph({ run: name, address, yes: Boolean(flags.yes) });
+    return 0;
+  }
+
+  if (command === 'get') {
+    const address = positionals[0];
+    if (!address) throw new QxError('get needs a GitHub https address.');
+    await getGraph({ address });
+    return 0;
+  }
+
+  if (command === 'go') {
+    const takeOver = positionals.includes('take') && positionals.includes('over');
+    const name = positionals.find((p) => p !== 'take' && p !== 'over') || null;
+    const maxCost = flags['max-cost'] !== undefined ? Number(flags['max-cost']) : null;
+    if (maxCost !== null && !(Number.isFinite(maxCost) && maxCost >= 0)) {
+      throw new QxError(`Invalid --max-cost: "${flags['max-cost']}" (expected a non-negative number).`);
+    }
+    await goRun({
+      run: name,
+      maxCost,
+      yes: Boolean(flags.yes),
+      stop: Boolean(flags.stop),
+      takeOver
     });
     return 0;
   }

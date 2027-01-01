@@ -152,6 +152,28 @@ export function extractUsage(config, body) {
   };
 }
 
+// A plain hint for the owner when a paid call fails because the account has no
+// credit. Returns a sentence, or null when the error is not about credit.
+export function creditHint(err) {
+  const m = String((err && err.message) || '');
+  if (/credit balance|insufficient_quota|billing/i.test(m)) {
+    return 'Your account with the model provider has no credit left. Add some (for Anthropic: https://console.anthropic.com/settings/billing).';
+  }
+  return null;
+}
+
+// Why no further call can succeed: no credit, a key that is refused, no internet.
+// Null for an error that belongs to one call alone.
+export function providerGone(err) {
+  const m = String((err && err.message) || '');
+  if (creditHint(err)) return creditHint(err);
+  if (/failed with HTTP (401|403)\b/.test(m)) return 'The model provider does not accept your key (any more).';
+  if (/\((ENOTFOUND|EAI_AGAIN|ENETUNREACH|ENETDOWN|EHOSTUNREACH|ECONNREFUSED)\)/.test(m)) {
+    return 'The model provider cannot be reached. Check your internet connection.';
+  }
+  return null;
+}
+
 // Transient provider failures worth retrying (Phase R10): rate limiting (429),
 // server errors (500/502/503) and Anthropic's overloaded status (529). A dropped
 // connection shows up as a thrown fetch error and is retried too. Everything else
@@ -198,7 +220,8 @@ export async function callModel(
         await sleep(backoffMs(attempt));
         continue;
       }
-      throw new QxError(`Provider request failed: ${err.message}`.trim());
+      const code = (err.cause && err.cause.code) || err.code;
+      throw new QxError(`Provider request failed: ${err.message}${code ? ` (${code})` : ''}`.trim());
     }
 
     if (!res.ok) {

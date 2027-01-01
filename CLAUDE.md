@@ -149,6 +149,29 @@
   no-arXiv-restriction search option and a forward-citation lookup (`openAlexForwardCites`,
   a second source for works Semantic Scholar did not answer) on its existing
   functions; the configured search is unchanged.
+  Phase Z (docs/OWN_GRAPH.md) — a graph's run folder becomes its own GitHub project so
+  any owner can keep it current from their own computer with one command. All Git goes
+  through `git.js` (`execFile('git', …)`, never a shell). `graph-project.js` holds the
+  one `PROJECT_FILES` list (used by `publish` and `go`), `publish` (make the run folder
+  a GitHub project and push it, once) and `get` (clone a graph's project into
+  `runs/<run>/` for a new owner; stops for a non-graph, an existing folder or a newer
+  tool). `run-mark.js` holds the two concurrency marks (committed `running.json`;
+  git-ignored `cache/own-run.json`, status `looking`/`running`/`finished`) and the pure
+  `decideRunAction` table. `keys.js` reads keys from the environment or a hidden prompt
+  (never into `process.env`, a file, an argument or a log), checks them for free
+  (`GET /v1/models/<model>`; one OpenAlex request), redacts them in the logger and
+  scans files before every commit. `go.js` (`goRun`) is the one command: setup checks,
+  sync + the mark table, the single cost question, `updateRun`, a commit of its results
+  with the mark still there when a tidy-up follows, `consolidateRun` under what is left
+  of the one limit, then a commit that drops `running.json`, then the import
+  instructions. `cache/own-run.json` also holds the commit the run started from and
+  the numbers of the finished records, so a resumed run repeats neither. A failed call
+  that no later call can survive (no credit, a refused key, no internet; `providerGone`)
+  becomes a `ProviderGoneError`, caught wherever `BudgetReachedError` is. `update-estimate.js` (`estimateUpdate`,
+  `estimateConsolidate`, `groupsDueForSplit`) is the better estimate from the graph's
+  own finished `updates/` records (per paper, and the groups due to split), shared by
+  `go`, `qx update` and `qx consolidate`. Do not run `publish`/`get`/`go` on the real
+  run or against GitHub; tests use `git init --bare` folders and a copy of the run.
 - `tool-choices.json` (repository root) — the twelve changeable choices this tool
   makes, in the Orca page's order, with what can be changed of each (Phase X, the
   same for every run).
@@ -165,7 +188,11 @@
   `approaches-trial-<version>.json`/`approaches-trial-<version>.md` (the sample and its measures;
   Phase W), `code_links.json` (each paper's own code repository and its existence
   check; Phase Y3), `orca-import.json` (the export), and a git-ignored `cache/` of
-  downloaded paper text. Updates add `split_examined.json` (Phase R7) and a folder
+  downloaded paper text (including `cache/own-run.json`, this computer's run mark; Phase Z).
+  Once published (Phase Z), the folder also holds its own `.git`, `qx-graph.json`
+  (`format`/`run`/`name`/`orca`/`tool_version`), `.gitattributes` (`* -text`),
+  `.gitignore`, a `README.md`, and, while a `go` run is in flight, a committed
+  `running.json`. The tool's repository ignores `runs/`. Updates add `split_examined.json` (Phase R7) and a folder
   per update, `updates/<NNN>/` with `update.json`, its `report.md`, `not_fit.json`
   (what did not fit the graph this update; Phase S4) and its own
   resume files. A consolidation uses the same `updates/<NNN>/` folder with

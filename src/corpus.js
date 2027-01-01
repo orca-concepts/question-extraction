@@ -445,7 +445,10 @@ export async function corpusFetch({
   let manualTitleOnly = 0;
   // In an update (chosen ids given), a paper whose download failed before is tried
   // again; otherwise only pending papers are fetched (R12#4).
-  const fetchable = (p) => p.text_status === 'pending' || (only && p.text_status === 'failed');
+  // So is one whose text was fetched on another owner's computer and is not here:
+  // `cache/` never travels with the graph.
+  const textIsHere = (p) => Boolean(p.text_path) && existsSync(join(dir, p.text_path));
+  const fetchable = (p) => p.text_status === 'pending' || (only && (p.text_status === 'failed' || !textIsHere(p)));
   for (const paper of inScope) {
     if (!fetchable(paper)) {
       counts[paper.text_status] = (counts[paper.text_status] || 0) + 1;

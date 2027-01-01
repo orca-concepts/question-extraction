@@ -103,11 +103,22 @@ Two marks: **`running.json` in the GitHub project,** seen by all owners (`{ "id"
 
 ## Z5. The guide
 
-`docs/RUN_A_GRAPH.md`, one page, for someone who works with models and has never seen this tool. In this order: what you need (a computer with Git and Node; to be an owner in Orca and a collaborator of the graph's GitHub project; an Anthropic key with credit; a free OpenAlex key, and where to get both); once (the commands, for Windows, and for Mac and Linux where they differ); every time (`go`, what it asks, what to look at before the import, the import in Orca); what it costs (the real numbers: about $0.77 for a paper, about $0.90 more for a paper that is older than the last run; this graph gets about 30 papers a month); what you can change, and where (the choices in Orca; the rest in `config.json`); when something stops; several owners. No word about how the code works.
+`docs/RUN_A_GRAPH.md`, one page, for someone who works with models and has never seen this tool. In this order: what you need (a computer with Git and Node; to be an owner in Orca and a collaborator of the graph's GitHub project; an Anthropic key with credit; a free OpenAlex key, and where to get both); once (the commands, for Windows, and for Mac and Linux where they differ); every time (`go`, what it asks, what to look at before the import, the import in Orca); what it costs (the real numbers: about $0.65 to $0.80 for a paper, about $0.17 for each large group, about $0.90 more for a paper that is older than what is in the graph); what you can change, and where (the choices in Orca; the rest in `config.json`); when something stops; several owners. No word about how the code works.
 
 ## Z6. The tool's own repository
 
 `.gitignore` gets `runs/`. README.md: a short part "Keep a graph up to date" at the top of run mode, with the link to the guide. CLAUDE.md: the new files and rules. The run's files are taken out of the repository by Miles, after `publish` (`git rm -r --cached`, which leaves them on the disk).
+
+## What was decided while building (January 1, 2027)
+
+- **The project is saved twice in a run that also tidies up:** once after the update, with the mark still there, and once at the end. A failure in the tidy-up then never holds back the new papers.
+- **`cache/own-run.json` also holds** the commit the run started from, so that the numbers at the end compare with it after an interruption too, and the numbers of the finished update and tidy-up, so that neither runs twice.
+- **When nothing is added** (a no, no new papers, a mark that GitHub did not take), a mark that was set or taken over is taken off again, and the commit for a mark that was not taken is undone.
+- **Files changed by hand are committed and sent before the run starts.** A later no then does not set them aside.
+- **An empty account, a refused key and missing internet stop the run as the limit does.** Before this, every remaining paper was tried and recorded as failed, and a paper that failed three times is given up.
+- **The text of a paper that is not in the graph yet is fetched again** when it is not on this computer, because another owner may have fetched it in a run in which the paper failed.
+- **The cost of papers and of large groups** is worked out from all finished updates together: on January 1, $0.63 for a paper and $0.17 for a group. One average per paper would have mixed them, because two papers with 18 groups cost $4.80.
+- **`.gitignore` names what belongs to the project** and ignores the rest. `git stash` would otherwise have taken the first owner's trial files and reports out of the folder.
 
 ## Check
 
