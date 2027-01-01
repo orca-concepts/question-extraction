@@ -8,7 +8,7 @@ import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
-import { getNode, childrenOf, addAnswer, removeNode, removeAnswer } from './graph.js';
+import { getNode, childrenOf, addAnswer, removeNode, removeAnswer, placedByPerson, wordedByPerson, orcaAnswersShown } from './graph.js';
 import { resolveNamedWork } from './named-work.js';
 import { readRunChoices } from './choices.js';
 import { QxError } from './errors.js';
@@ -113,7 +113,9 @@ export async function linkNamedRun({ dir, env = process.env, budget, donePath = 
   const targets = [];
   for (const node of graph.nodes) {
     if (node.status !== 'active' || node.kind !== 'closed') continue;
+    if (placedByPerson(node) || wordedByPerson(node)) continue; // a person decided on it (AA3)
     for (const answer of node.answers || []) {
+      if (answer.orca) continue; // a person edited it in Orca (AA3)
       if (answer.answer_type !== 'replication' && answer.answer_type !== 'dispute') continue;
       const key = `${node.id}:${answer.paper_id}`;
       if (done.has(key)) continue;
@@ -314,8 +316,9 @@ export async function linkNamedRun({ dir, env = process.env, budget, donePath = 
       done.add(`${earlier.id}:${answer.paper_id}`);
       for (const p of earlier.parent_ids) changedGoals.add(p);
       for (const p of node.parent_ids) changedGoals.add(p);
-      // If the later question is now empty (no answers and no children), remove it.
-      if ((node.answers || []).length === 0 && childrenOf(graph, node.id).length === 0) {
+      // If the later question is now empty (no answers, also none that a person added
+      // in Orca, and no children), remove it.
+      if ((node.answers || []).length === 0 && !orcaAnswersShown(node).length && childrenOf(graph, node.id).length === 0) {
         removeNode(graph, node.id, { step: 'link_named', reason: `Emptied: its only answer moved to ${earlier.id}.` });
         stats.removed += 1;
       }

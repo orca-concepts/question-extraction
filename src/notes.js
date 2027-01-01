@@ -7,7 +7,7 @@ import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
-import { getNode, childrenOf, isGap, depthOf } from './graph.js';
+import { getNode, childrenOf, isGap, depthOf, answeredInOrca, gapAuthor } from './graph.js';
 import { QxError } from './errors.js';
 
 // The `notes` config with its defaults applied, so a run whose config omits the
@@ -111,7 +111,7 @@ function buildNoteContext(graph, goal, prevNote, marked, notes) {
     const p = graph.papers.find((x) => x.id === paperId);
     return p && p.published ? String(p.published).slice(0, 10) : 'n/d';
   };
-  const lines = [`goal (${goal.id}): ${goal.question}`];
+  const lines = [`goal (${goal.id}): ${goal.question}${answeredInOrca(goal)}`];
   if (goal.ideal) lines.push(`ideal: ${goal.ideal}`);
   const parent = goal.parent_ids[0] ? getNode(graph, goal.parent_ids[0]) : null;
   if (parent) lines.push(`its parent (${parent.id}): ${parent.question}`);
@@ -123,14 +123,13 @@ function buildNoteContext(graph, goal, prevNote, marked, notes) {
       if (k.kind === 'closed') {
         const types = (k.answers || []).map((a) => a.answer_type).join(', ');
         const date = (k.answers || []).map((a) => paperDate(a.paper_id)).sort()[0] || 'n/d';
-        lines.push(`  - (${k.id})${tag} ${k.question} [answers: ${types}; earliest: ${date}]${k.relation ? ` — relation: ${k.relation}` : ''}`);
+        lines.push(`  - (${k.id})${tag} ${k.question}${answeredInOrca(k)} [answers: ${types}; earliest: ${date}]${k.relation ? ` — relation: ${k.relation}` : ''}`);
       } else if (isGap(graph, k)) {
-        const gtag = k.origin === 'stated_in_paper' ? 'gap, stated' : 'gap, generated';
-        lines.push(`  - (${k.id})${tag} [${gtag}] ${k.question}${k.depends_on ? ` (depends on: ${k.depends_on})` : ''}`);
+        lines.push(`  - (${k.id})${tag} [gap, ${gapAuthor(k)}] ${k.question}${answeredInOrca(k)}${k.depends_on ? ` (depends on: ${k.depends_on})` : ''}`);
       } else {
         // A child goal: show its own note's aspects and its surprises since this
         // goal last saw it, so the parent can classify a changed child goal.
-        lines.push(`  - (${k.id})${tag} [open goal] ${k.question}`);
+        lines.push(`  - (${k.id})${tag} [open goal] ${k.question}${answeredInOrca(k)}`);
         const childNote = notes[k.id];
         if (childNote) {
           const aspectNames = (childNote.aspects || []).map((a) => a.aspect).join('; ');

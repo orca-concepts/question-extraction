@@ -7,7 +7,7 @@ import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
-import { getNode, childrenOf, isGap, depthOf, move, insertIntermediate, recordRejection } from './graph.js';
+import { getNode, childrenOf, isGap, depthOf, move, insertIntermediate, recordRejection, placedByPerson, answeredInOrca } from './graph.js';
 import { isStructuredRoot } from './place.js';
 import { reviewProposals } from './review.js';
 import { readRunChoices } from './choices.js';
@@ -135,6 +135,7 @@ function moveFailure(graph, goal, p, relocated, maxDepth) {
   const node = getNode(graph, p.node_id);
   const isChild = node && childrenOf(graph, goal.id).some((c) => c.id === p.node_id);
   if (!node || !isChild) return 'the node to move is not a child of this goal';
+  if (placedByPerson(node)) return 'a person placed this question';
   if (!p.relation || !String(p.relation).trim()) return 'a move must give a new relation to its new goal';
   if (relocated.has(p.node_id)) return 'a second move of the same node in one consolidation';
   const dest = getNode(graph, p.new_parent_id);
@@ -178,7 +179,7 @@ function intermediateFailure(graph, goal, p, relocated, maxDepth) {
 // sibling goals' note aspects; and every child with id, kind, question, relation,
 // answer types, date, and a [late] mark on children from late papers.
 export function buildGoalContext(graph, goal, notes, lateSet) {
-  const lines = [`goal (${goal.id}): ${goal.question}`];
+  const lines = [`goal (${goal.id}): ${goal.question}${answeredInOrca(goal)}`];
   if (goal.ideal) lines.push(`ideal: ${goal.ideal}`);
   const summary = noteSummary(notes[goal.id]);
   if (summary) lines.push('goal note:', summary);
@@ -218,7 +219,7 @@ export function buildGoalContext(graph, goal, notes, lateSet) {
     }
     const lateMark = childIsLate(graph, k, lateSet) ? ' [late]' : '';
     lines.push(
-      `  - (${k.id}) [${kind}${types ? `, answers: ${types}` : ''}; date: ${date}]${lateMark} ${k.question}` +
+      `  - (${k.id}) [${kind}${types ? `, answers: ${types}` : ''}; date: ${date}]${lateMark} ${k.question}${answeredInOrca(k)}` +
         (k.relation ? ` — relation: ${k.relation}` : '')
     );
   }
@@ -412,6 +413,9 @@ export async function tidyRun({
         }
 
         if (p.kind === 'intermediate') {
+          // What a person placed stays where it is: taken out first, so that every check
+          // counts only what would really be grouped (AA3).
+          p.member_ids = (p.member_ids || []).filter((id) => !placedByPerson(getNode(graph, id)));
           const reason = intermediateFailure(graph, goal, p, batchClaims(), maxDepth);
           if (reason) {
             rejectInCode(goal, p.question, reason);

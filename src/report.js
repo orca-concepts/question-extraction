@@ -1,7 +1,7 @@
 import { readConfig, readPapers, readGraph, readStage1, readNotes, readRootCandidates, readRestructureSkip, runPaths } from './runs.js';
 import { writeFileAtomic } from './atomic.js';
 import { summarizeUsage } from './usage.js';
-import { childrenOf, isGap, depthOf } from './graph.js';
+import { childrenOf, isGap, depthOf, gapAuthor } from './graph.js';
 import { surprisesSinceRestructure } from './notes.js';
 import { QxError } from './errors.js';
 
@@ -430,8 +430,7 @@ function renderOutline(graph) {
     const indent = '  '.repeat(depth);
     if (node.kind === 'open') {
       if (isGap(graph, node)) {
-        const tag = node.origin === 'stated_in_paper' ? '[gap, stated]' : '[gap, generated]';
-        lines.push(`${indent}- ${tag} ${node.question}`);
+        lines.push(`${indent}- [gap, ${gapAuthor(node)}] ${node.question}`);
         return;
       }
       const kids = childrenOf(graph, node.id);

@@ -8,7 +8,7 @@ import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
-import { getNode, childrenOf, isGap, depthOf, insertIntermediate, recordRejection } from './graph.js';
+import { getNode, childrenOf, isGap, depthOf, insertIntermediate, recordRejection, placedByPerson, answeredInOrca } from './graph.js';
 import { reviewProposals } from './review.js';
 import { readRunChoices } from './choices.js';
 import { violatesWriting } from './gaps.js';
@@ -82,7 +82,7 @@ function papersUnder(graph, node, seen = new Set()) {
 // parent, its goal note's aspects with their child ids and routes, and every
 // direct child as `(id) [kind, papers: ...] question`.
 function buildSplitContext(graph, goal, note) {
-  const lines = [`goal (${goal.id}): ${goal.question}`];
+  const lines = [`goal (${goal.id}): ${goal.question}${answeredInOrca(goal)}`];
   if (goal.ideal) lines.push(`ideal: ${goal.ideal}`);
   const parent = goal.parent_ids[0] ? getNode(graph, goal.parent_ids[0]) : null;
   if (parent) lines.push(`its parent (${parent.id}): ${parent.question}`);
@@ -101,7 +101,7 @@ function buildSplitContext(graph, goal, note) {
   for (const k of childrenOf(graph, goal.id)) {
     const kind = k.kind === 'closed' ? 'closed' : isGap(graph, k) ? 'gap' : 'open goal';
     const papers = (k.kind === 'closed' ? [...new Set((k.answers || []).map((a) => a.paper_id))] : papersUnder(graph, k)).join(', ');
-    lines.push(`  - (${k.id}) [${kind}, papers: ${papers || 'none'}] ${k.question}`);
+    lines.push(`  - (${k.id}) [${kind}, papers: ${papers || 'none'}] ${k.question}${answeredInOrca(k)}`);
   }
   return lines.join('\n');
 }
@@ -165,7 +165,10 @@ async function splitGoal(graph, { goal, config, choices, placeProvider, judgePro
   const reviewProps = [];
   const propByRef = new Map();
   intermediates.forEach((it, i) => {
-    const members = it.member_ids || [];
+    // What a person placed stays where it is: taken out first, so that every check
+    // below counts only what would really be grouped (AA3).
+    it.member_ids = (it.member_ids || []).filter((id) => !placedByPerson(getNode(graph, id)));
+    const members = it.member_ids;
     // Membership: every id must be a direct active child of this goal.
     if (members.length === 0 || members.some((id) => !childIdSet.has(id))) {
       reject(it.question, 'shape', 'An intermediate may only group this goal\'s own direct children.');

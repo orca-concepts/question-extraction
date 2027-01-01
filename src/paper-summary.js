@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { readGraph, readStage1, runPaths } from './runs.js';
 import { writeFileAtomic } from './atomic.js';
-import { getNode, childrenOf, isGap } from './graph.js';
+import { getNode, childrenOf, isGap, gapAuthor } from './graph.js';
 import { plainTitle } from './text.js';
 import { QxError } from './errors.js';
 
@@ -22,11 +22,11 @@ function pathAbove(graph, node) {
   return names;
 }
 
-// Gap questions (stated or generated) directly under a goal, tagged by origin.
+// Gap questions (stated, generated or asked by a person) directly under a goal, tagged by origin.
 function gapsUnder(graph, goalId) {
   return childrenOf(graph, goalId)
     .filter((k) => isGap(graph, k))
-    .map((k) => ({ question: k.question, origin: k.origin === 'stated_in_paper' ? 'stated' : 'generated' }));
+    .map((k) => ({ question: k.question, origin: gapAuthor(k) }));
 }
 
 // Build the plain-text summary of one placed paper, for an author email: its

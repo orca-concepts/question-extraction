@@ -129,7 +129,8 @@ re-running a command resumes where it left off. The PDF fallback needs the
 abstract fallbacks.
 
 `qx update <run>` keeps a finished graph current (`docs/UPDATE_COMMAND.md`, Phase
-R). It searches the same corpus definition up to today, adds only the in-scope
+R). It first takes over what people changed in Orca since the last import
+(`docs/FOLLOW_ORCA.md`, Phase AA). It searches the same corpus definition up to today, adds only the in-scope
 papers the graph does not yet hold, and writes a new `orca-import.json` that keeps
 every existing question id and wording. It never re-extracts old papers, never
 writes new gaps or runs the cross-branch `conflicts` step, and has its own cost and

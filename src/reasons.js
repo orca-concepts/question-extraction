@@ -6,7 +6,7 @@ import { createRunModel, BudgetReachedError, costFor } from './usage.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { parseModelJson } from './response.js';
 import { validateNamed } from './validate.js';
-import { getNode, childrenOf } from './graph.js';
+import { getNode, childrenOf, placedByPerson } from './graph.js';
 import { QxError } from './errors.js';
 
 // qx reasons <run>: reword, for readers, the note that was written when a question
@@ -66,15 +66,16 @@ function formAppearsIn(forms, ctxLower) {
 // decides: an `insert_intermediate` where it is the new question -> `group` (raw: the
 // node's rationale, or that entry's reason when empty); a `move` -> `move` (raw: the
 // entry's reason). Anything else — including being a question gathered by an
-// `insert_intermediate` — gets no reason. Returns [{ id, kind, raw, parentId }].
+// `insert_intermediate` — gets no reason. Nor does a question that a person placed in
+// Orca: nobody has to word why a person moved something (AA5). Returns [{ id, kind, raw, parentId }].
 export function reasonSources(graph) {
   const out = [];
   const history = graph.history || [];
   for (const node of graph.nodes) {
-    if (node.status !== 'active') continue;
+    if (node.status !== 'active' || placedByPerson(node)) continue;
     let last = null;
     for (const h of history) {
-      if (!PLACING_ACTIONS.has(h.action)) continue;
+      if (!PLACING_ACTIONS.has(h.action) || h.step === 'orca') continue;
       if ((h.node_ids || []).includes(node.id)) last = h;
     }
     if (!last) continue;

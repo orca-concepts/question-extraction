@@ -1,0 +1,123 @@
+{
+  "format": "orca-edits/1",
+  "source_key": "question-extraction:mechinterp-decomposition",
+  "last_import": {
+    "export_id": "68f74208-9396-48b8-a14a-6cd02ab82d47",
+    "update_number": 3,
+    "imported_on": "2027-01-01"
+  },
+  "questions": {
+    "reworded": [
+      {
+        "id": "o261",
+        "text": "Do nonlinear transport maps give different shearing and holonomy results than linear ones?"
+      }
+    ],
+    "moved": [
+      {
+        "id": "c91",
+        "parent": {
+          "id": "o422"
+        }
+      },
+      {
+        "id": "o101",
+        "parent": {
+          "orca": 13384
+        }
+      },
+      {
+        "id": "c1592",
+        "parent": {
+          "orca": 13384
+        }
+      },
+      {
+        "id": "o370",
+        "parent": {
+          "orca": 13384
+        }
+      }
+    ],
+    "removed": [
+      {
+        "id": "c166"
+      },
+      {
+        "id": "o204"
+      },
+      {
+        "id": "c1906"
+      },
+      {
+        "id": "c1907"
+      },
+      {
+        "id": "c1910"
+      },
+      {
+        "id": "c2182"
+      }
+    ],
+    "added": [
+      {
+        "orca": 13384,
+        "text": "How does the owner group these three questions?",
+        "parent": {
+          "id": "o16"
+        }
+      },
+      {
+        "orca": 13385,
+        "text": "Does a question that the owner added by hand stay known?",
+        "parent": {
+          "id": "o1059"
+        }
+      }
+    ]
+  },
+  "answers": {
+    "edited": [
+      {
+        "id": "c476:arxiv-2507.12990",
+        "question": {
+          "id": "c476"
+        },
+        "url": "https://arxiv.org/abs/2507.12990",
+        "title": "Teach Old SAEs New Domain Tricks with Boosting",
+        "published_on": "2025-07-17",
+        "publisher": "arXiv",
+        "text": "The owner corrected this answer."
+      }
+    ],
+    "removed": [
+      {
+        "id": "c477:arxiv-2507.12990"
+      }
+    ],
+    "added": [
+      {
+        "orca": 9101,
+        "question": {
+          "orca": 13385
+        },
+        "url": "https://arxiv.org/abs/2612.00001",
+        "title": "A paper that an owner added",
+        "published_on": "2026-12-20",
+        "publisher": "arXiv",
+        "text": "Yes, in two models."
+      },
+      {
+        "orca": 9102,
+        "question": {
+          "id": "o1059"
+        },
+        "url": "https://arxiv.org/abs/2612.00002",
+        "title": "A paper on the larger question",
+        "published_on": "2026-12-21",
+        "publisher": "arXiv",
+        "text": "Partly."
+      }
+    ]
+  }
+}

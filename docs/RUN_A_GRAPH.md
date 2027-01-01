@@ -66,6 +66,11 @@ awake until it says "Done."
 If an owner changed something on the graph's "How this graph is made" page in Orca, the
 change is shown first, with a question of its own.
 
+What people changed in the graph itself since the last import is shown first, and the run
+builds on it: new wordings and places, removed questions, and questions and answers that
+were added. There is nothing to answer, and a question that a person worded or placed
+stays that way.
+
 ### Before you import
 
 At the end you see how much was added, a few of the new questions with their answers,

@@ -5,7 +5,7 @@ import { createRunModel, BudgetReachedError } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
-import { getNode, childrenOf, isGap, addGap, recordRejection } from './graph.js';
+import { getNode, childrenOf, isGap, addGap, recordRejection, answeredInOrca } from './graph.js';
 import { reviewProposals } from './review.js';
 import { noteSummary } from './notes.js';
 import { QxError } from './errors.js';
@@ -86,7 +86,7 @@ export function violatesWriting(text) {
 // children with answer types, any gaps already placed there, and — when one has
 // been written — its goal note. Shared by gaps and sourcing.
 export function buildGoalContext(graph, goal, note = null) {
-  const lines = [`goal (${goal.id}): ${goal.question}`];
+  const lines = [`goal (${goal.id}): ${goal.question}${answeredInOrca(goal)}`];
   if (goal.ideal) lines.push(`ideal: ${goal.ideal}`);
   const parent = goal.parent_ids[0] ? getNode(graph, goal.parent_ids[0]) : null;
   if (parent) lines.push(`its parent (${parent.id}): ${parent.question}`);
@@ -97,11 +97,11 @@ export function buildGoalContext(graph, goal, note = null) {
       if (k.kind === 'closed') {
         const types = (k.answers || []).map((a) => a.answer_type).join(', ');
         const papers = [...new Set((k.answers || []).map((a) => a.paper_id))].join(', ');
-        lines.push(`  - (${k.id}) [closed, answers: ${types}] ${k.question}${papers ? ` [papers: ${papers}]` : ''}`);
+        lines.push(`  - (${k.id}) [closed, answers: ${types}] ${k.question}${answeredInOrca(k)}${papers ? ` [papers: ${papers}]` : ''}`);
       } else if (isGap(graph, k)) {
-        lines.push(`  - (${k.id}) [gap] ${k.question}${k.depends_on ? ` (depends on: ${k.depends_on})` : ''}`);
+        lines.push(`  - (${k.id}) [gap] ${k.question}${answeredInOrca(k)}${k.depends_on ? ` (depends on: ${k.depends_on})` : ''}`);
       } else {
-        lines.push(`  - (${k.id}) [open goal] ${k.question}`);
+        lines.push(`  - (${k.id}) [open goal] ${k.question}${answeredInOrca(k)}`);
       }
     }
   } else {

@@ -282,8 +282,12 @@ export function computeMeasures(dir, runChoices = null) {
     }
   })();
   const records = readAllStage1(dir);
+  // Questions that a person added in Orca count for the size of groups and for nothing
+  // else (AA5): they say how large a group is, not how this tool works.
   const active = graph.nodes.filter((n) => n.status === 'active');
   const childCount = childrenCountMap(graph);
+  const own = active.filter((n) => n.origin !== 'person');
+  const ownChildCount = childrenCountMap({ nodes: own });
   const out = {};
 
   // sources
@@ -304,14 +308,14 @@ export function computeMeasures(dir, runChoices = null) {
   out.split = splitSentence(splitRecords, Boolean(splitFollowed));
 
   // same
-  const activeClosed = active.filter((n) => n.kind === 'closed');
+  const activeClosed = own.filter((n) => n.kind === 'closed');
   const sameMulti = activeClosed.filter((n) => new Set((n.answers || []).map((a) => a.paper_id)).size > 1).length;
   out.same = `${grouped(sameMulti)} of ${grouped(activeClosed.length)} questions have answers from more than one paper.`;
 
   // raised
   const activeStated = active.filter((n) => n.kind === 'open' && n.origin === 'stated_in_paper');
   const raisedDenom = records.reduce((a, r) => a + (r.stated_open_questions || []).length, 0);
-  const takenUp = activeStated.filter((n) => (childCount.get(n.id) || 0) > 0).length;
+  const takenUp = activeStated.filter((n) => (ownChildCount.get(n.id) || 0) > 0).length;
   const scopeExt = records.reduce((a, r) => a + (r.stated_open_questions || []).filter((q) => q.kind === 'scope_extension').length, 0);
   out.raised =
     `${grouped(activeStated.length)} of ${grouped(raisedDenom)} kept, and later papers have taken up ${grouped(takenUp)} of them. ` +
@@ -437,7 +441,7 @@ function specVersion() {
 }
 
 // The export source key a run's graph carries (question-extraction:<run name>).
-function runSourceKey(dir) {
+export function runSourceKey(dir) {
   const graph = readGraph(dir);
   const name = (graph && graph.run && graph.run.name) || 'run';
   return `question-extraction:${name}`;
@@ -563,41 +567,49 @@ async function defaultAsk() {
   }
 }
 
-// The Orca "how" address for a community link. Returns { url, protocolOk }.
-function howAddress(orcaUrl) {
+// The address of one of a community's pages for this tool ("how" or "edits"), from
+// the community's link. Returns { url, protocolOk }.
+function orcaAddress(orcaUrl, page, query) {
   const u = new URL(orcaUrl);
   const slug = u.pathname.split('/').filter(Boolean).pop() || '';
   const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
   const protocolOk = u.protocol === 'https:' || (u.protocol === 'http:' && local);
-  return { url: `${u.origin}/api/communities/${slug}/how`, protocolOk };
+  return { url: `${u.origin}/api/communities/${slug}/${page}${query ? `?${new URLSearchParams(query)}` : ''}`, protocolOk };
 }
 
-// Read GET <origin>/api/communities/<slug>/how (X2 step 2). Never throws for a
-// network problem, a non-2xx status or non-JSON: returns { ok: false, message }
-// so the run goes on with what is stored. 20-second timeout, no key, no login.
-async function fetchHow(orcaUrl, fetchImpl, timeoutMs = 20000) {
+// Read GET <origin>/api/communities/<slug>/<page>, for the choices (X2 step 2) and for
+// what people changed (Phase AA). Never throws for a network problem, a non-2xx status
+// or non-JSON: returns { ok: false, problem } with, for a status, also `status` and the
+// answer's JSON as `data` (null when it has none), so the run can go on. 20-second
+// timeout, no key, no login.
+export async function fetchOrca(orcaUrl, page, { query = null, fetchImpl = globalThis.fetch, timeoutMs = 20000 } = {}) {
   let address;
   try {
-    address = howAddress(orcaUrl);
+    address = orcaAddress(orcaUrl, page, query);
   } catch {
-    return { ok: false, message: `Orca address "${orcaUrl}" is not a valid URL; using the stored choices.` };
+    return { ok: false, problem: `Orca address "${orcaUrl}" is not a valid URL` };
   }
-  if (!address.protocolOk) {
-    return { ok: false, message: `Orca address must be https (got "${orcaUrl}"); using the stored choices.` };
-  }
+  if (!address.protocolOk) return { ok: false, problem: `Orca address must be https (got "${orcaUrl}")` };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetchImpl(address.url, { signal: controller.signal, headers: { accept: 'application/json' } });
-    if (!res.ok) return { ok: false, message: `Orca page answered ${res.status}; using the stored choices.` };
+    const answer = async () => {
+      try {
+        return JSON.parse(await res.text());
+      } catch {
+        return null;
+      }
+    };
+    if (!res.ok) return { ok: false, status: res.status, data: await answer(), problem: `Orca page answered ${res.status}` };
     const text = await res.text();
     try {
       return { ok: true, data: JSON.parse(text) };
     } catch {
-      return { ok: false, message: 'Orca page did not answer with JSON; using the stored choices.' };
+      return { ok: false, problem: 'Orca page did not answer with JSON' };
     }
   } catch (err) {
-    return { ok: false, message: `Orca page could not be read (${err.message}); using the stored choices.` };
+    return { ok: false, problem: `Orca page could not be read (${err.message})` };
   } finally {
     clearTimeout(timer);
   }
@@ -677,9 +689,9 @@ export async function takeUpChoices({
 
   const tool = readToolChoices();
   const config = readRawConfig(dir);
-  const how = await fetchHow(stored.orca, fetchImpl);
+  const how = await fetchOrca(stored.orca, 'how', { fetchImpl });
   if (!how.ok) {
-    logger.log(how.message);
+    logger.log(`${how.problem}; using the stored choices.`);
     return { applied: [], reason: 'unreachable' };
   }
   const data = how.data || {};

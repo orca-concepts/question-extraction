@@ -6,7 +6,7 @@ import { readJson } from './paths.js';
 import { writeFileAtomic } from './atomic.js';
 import { latestUpdate, readUpdate, recordType } from './update-runs.js';
 import { readUpdateTotal } from './usage.js';
-import { updateRun } from './update.js';
+import { updateRun, orcaGroupCount } from './update.js';
 import { consolidateRun, latePapersWaiting, touchedGoals } from './consolidate.js';
 import { estimateUpdate, estimateConsolidate, wouldBeLate } from './update-estimate.js';
 import {
@@ -27,6 +27,7 @@ import {
   decideRunAction
 } from './run-mark.js';
 import { validateOrcaImport, diffExport } from './export-orca.js';
+import { orcaMarks } from './graph.js';
 import { QxError } from './errors.js';
 import * as Git from './git.js';
 
@@ -565,6 +566,7 @@ export async function goRun({
   }
 
   let updateResult;
+  let fromOrca = null; // what an update without new papers took over from Orca (Phase AA)
   if (doneNumber != null) {
     updateResult = resultOf(dir, doneNumber);
   } else {
@@ -591,6 +593,8 @@ export async function goRun({
         interactive: true,
         ask: goAsk,
         askChoices,
+        // `--yes` agrees to the cost, never to a graph that lost many of its questions.
+        askRemoved: interactive ? ask : null,
         fetchImpl,
         orcaFetchImpl: fetchImpl,
         now,
@@ -616,11 +620,14 @@ export async function goRun({
         const reached = atLimit(updateResult.number);
         await putBack('it stopped before the start');
         say(`${reached ? `The limit of $${limit} was reached while looking for papers. ` : ''}Nothing was added. Everything is as it was.`);
-        return { stopped: true, reason: reached ? 'limit' : 'provider' };
+        return { stopped: true, reason: reached ? 'limit' : updateResult.reason || 'provider' };
       }
       return paused(updateResult.number);
     }
-    if (updateResult && updateResult.added === 0 && !updateResult.failed) updateResult = null;
+    if (updateResult && updateResult.added === 0 && !updateResult.failed) {
+      fromOrca = (readUpdate(dir, updateResult.number) || {}).from_orca || null;
+      updateResult = null;
+    }
     if (updateResult) mark('running', { update: updateResult.number });
   }
 
@@ -661,7 +668,7 @@ export async function goRun({
       tidy = true;
     } else if (updateResult && !openTidy && tidy) {
       // The new papers are safe in the project before the tidy-up begins.
-      const problem = await saveResults({ dir, keys, message: updateMessage(updateResult, diffExport(beforeExport || EMPTY, readExport(dir) || EMPTY)), keepMark: true });
+      const problem = await saveResults({ dir, keys, message: updateMessage(updateResult, diffExport(beforeExport || EMPTY, readExport(dir) || EMPTY, orcaMarks(graph))), keepMark: true });
       if (problem) say(problem);
     }
 
@@ -675,6 +682,8 @@ export async function goRun({
           maxCost: left,
           yes: true,
           interactive: false,
+          askOrca: false, // one run works with one state (Phase AA)
+          fromOrca,
           fetchImpl,
           orcaFetchImpl: fetchImpl,
           now,
@@ -761,11 +770,12 @@ function buildAskBlock({ dir, config, limit }) {
     lines.push(`  - ${title.length > 80 ? `${title.slice(0, 79)}…` : title} (${date || 'date unknown'})${late ? ', older than what is here' : ''}`);
   }
 
-  const est = estimateUpdate(dir, { graph, config, paperCount: chosen.length });
+  const est = estimateUpdate(dir, { graph, config, paperCount: chosen.length, orcaGroups: orcaGroupCount(latestUpdate(dir)) });
   const waiting = latePapersWaiting(graph);
   const tidyPapers = older + waiting.length;
   lines.push(`Adding ${chosen.length === 1 ? 'it' : 'them'} costs about $${est.paperDollars.toFixed(2)}.`);
   if (est.groupsDue) lines.push(`${plural(est.groupsDue, 'group has', 'groups have')} grown large and may be divided: about $${est.splitDollars.toFixed(2)}.`);
+  if (est.orcaGroups) lines.push(`${plural(est.orcaGroups, 'group that people changed is', 'groups that people changed are')} looked at again: about $${est.orcaDollars.toFixed(2)}.`);
   let minutes = est.minutes;
   if (tidyPapers) {
     const tidy = estimateConsolidate(dir, { paperCount: tidyPapers, goalsCount: touchedGoals(graph, waiting.map((p) => p.id)).length });
@@ -806,7 +816,8 @@ async function saveAndSend({ dir, keys, beforeExport, mark, logger, updateResult
     return { stopped: true, reason: 'invalid-export' };
   }
 
-  const diff = diffExport(beforeExport || EMPTY, finalExport);
+  const fromOrca = orcaMarks(readGraph(dir) || {});
+  const diff = diffExport(beforeExport || EMPTY, finalExport, fromOrca);
   mark('finished', { tidy: consolidateResult ? consolidateResult.number : null }); // from here on, the next "go" only has to send
   let message = updateResult ? updateMessage(updateResult, diff) : null;
   if (consolidateResult) message = message ? `${message}, tidied up` : `Tidy-up ${consolidateResult.number}: ${plural(diff.movedQuestions, 'question')} moved`;
@@ -819,7 +830,7 @@ async function saveAndSend({ dir, keys, beforeExport, mark, logger, updateResult
   }
   if (!problem) clearOwnRun(dir);
 
-  reportToOwner({ dir, beforeExport, finalExport, diff, updateResult, consolidateResult, logger });
+  reportToOwner({ dir, beforeExport, finalExport, diff, fromOrca, updateResult, consolidateResult, logger });
   if (problem) {
     logger.log('');
     logger.log(problem);
@@ -829,7 +840,7 @@ async function saveAndSend({ dir, keys, beforeExport, mark, logger, updateResult
 }
 
 // The closing report (Z2 step 8).
-function reportToOwner({ dir, beforeExport, finalExport, diff, updateResult, consolidateResult, logger }) {
+function reportToOwner({ dir, beforeExport, finalExport, diff, fromOrca, updateResult, consolidateResult, logger }) {
   const say = (line = '') => logger.log(line);
   const records = [updateResult, consolidateResult].filter((r) => r && r.number != null).map((r) => readUpdate(dir, r.number)).filter(Boolean);
 
@@ -857,7 +868,7 @@ function reportToOwner({ dir, beforeExport, finalExport, diff, updateResult, con
     return seen.get(paper);
   };
   const fresh = (finalExport.questions || [])
-    .filter((q) => !beforeIds.has(q.id) && answers.has(q.id))
+    .filter((q) => !beforeIds.has(q.id) && !fromOrca.added.has(q.id) && !fromOrca.restored.has(q.id) && answers.has(q.id))
     .map((q) => ({ q, turn: turn(q) }))
     .sort((a, b) => a.turn - b.turn)
     .slice(0, 5)

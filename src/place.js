@@ -12,6 +12,7 @@ import {
   placementOrder,
   childrenOf,
   isGap,
+  answeredInOrca,
   addOpen,
   addGap,
   addClosed,
@@ -149,7 +150,7 @@ function buildAddedSince(graph, snapshot) {
     if (!snapshot.ids.has(n.id)) {
       if (n.kind === 'closed') {
         const types = (n.answers || []).map((a) => a.answer_type).join(', ');
-        lines.push(`${n.id} · closed · parent ${parent} · ${n.question}${types ? ` [answers: ${types}]` : ''}`);
+        lines.push(`${n.id} · closed · parent ${parent} · ${n.question}${answeredInOrca(n)}${types ? ` [answers: ${types}]` : ''}`);
       } else {
         let marker = '';
         if (n.origin === 'stated_in_paper') {
@@ -158,11 +159,11 @@ function buildAddedSince(graph, snapshot) {
         } else if (isGap(graph, n)) {
           marker = ' [gap]';
         }
-        lines.push(`${n.id} · open · parent ${parent} · ${n.question}${marker}`);
+        lines.push(`${n.id} · open · parent ${parent} · ${n.question}${answeredInOrca(n)}${marker}`);
       }
     } else if (n.kind === 'closed' && (n.answers || []).length > (snapshot.answerCounts.get(n.id) || 0)) {
       const types = (n.answers || []).map((a) => a.answer_type).join(', ');
-      lines.push(`${n.id} · closed · parent ${parent} · ${n.question} [now answers: ${types}] (gained an answer since the outline)`);
+      lines.push(`${n.id} · closed · parent ${parent} · ${n.question}${answeredInOrca(n)} [now answers: ${types}] (gained an answer since the outline)`);
     }
   }
   return lines.length ? lines.join('\n') : '(nothing has been added since the outline above)';
@@ -173,6 +174,10 @@ function buildAddedSince(graph, snapshot) {
 // failed test `writing`, like the one-question/one-sentence check elsewhere.
 const MAX_QUESTION_CHARS = 250;
 const overLong = (q) => String(q || '').length > MAX_QUESTION_CHARS;
+
+// A question something can be filed under. A decision that names one that is not
+// active any more (removed in Orca, for example) is not followed.
+const isOpenGoal = (node) => Boolean(node && node.status === 'active' && node.kind === 'open');
 
 function answerOf(paperId, q) {
   return {
@@ -287,7 +292,7 @@ async function placePaper(graph, { paper, stage1, config, choices, placeProvider
     const d = byRef.get(`C${i}`);
     if (!d || d.decision !== 'propose_open' || !d.question || !d.parent_id) return;
     const parent = getNode(graph, d.parent_id);
-    if (!parent || parent.kind !== 'open') return; // bad parent → handled as unplaced below
+    if (!isOpenGoal(parent)) return; // bad parent → handled as unplaced below
     // If an active open node under the same parent already states this goal,
     // place the question there instead of proposing a duplicate.
     const match = graph.nodes.find(
@@ -339,7 +344,7 @@ async function placePaper(graph, { paper, stage1, config, choices, placeProvider
     }
     if (d.target_id) {
       const t = getNode(graph, d.target_id);
-      if (t && t.kind === 'open') return { mode: 'direct', parentId: d.target_id };
+      if (isOpenGoal(t)) return { mode: 'direct', parentId: d.target_id };
     }
     return { mode: 'none' };
   };
@@ -575,7 +580,7 @@ async function placePaper(graph, { paper, stage1, config, choices, placeProvider
 
     if (d.decision === 'same_as') {
       const target = getNode(graph, d.target_id);
-      if (target && target.kind === 'closed') {
+      if (target && target.status === 'active' && target.kind === 'closed') {
         addAnswer(graph, d.target_id, answer, {
           step: 'place',
           reason: d.scope_comparison || d.reason || `Same as ${d.target_id}.`
@@ -587,7 +592,7 @@ async function placePaper(graph, { paper, stage1, config, choices, placeProvider
 
     if (d.decision === 'place_under') {
       const target = getNode(graph, d.target_id);
-      if (target && target.kind === 'open') {
+      if (isOpenGoal(target)) {
         // S1: a closed question is never placed directly under a structured root.
         closedIds.push(
           fileClosed(q, d.target_id, answer, {
@@ -616,7 +621,7 @@ async function placePaper(graph, { paper, stage1, config, choices, placeProvider
       }
       if (placement && placement.fallbackParent) {
         const parent = getNode(graph, placement.fallbackParent);
-        if (parent && parent.kind === 'open') {
+        if (isOpenGoal(parent)) {
           const reason = placement.raisedLate
             ? `Raised question was raised after this paper; placed under its parent goal ${placement.fallbackParent}.`
             : `Raised-question placement rejected; placed under ${placement.fallbackParent}.`;
@@ -636,7 +641,7 @@ async function placePaper(graph, { paper, stage1, config, choices, placeProvider
       // the target is an open node, file it there directly — unless it is a
       // structured root (S1).
       const target = getNode(graph, d.target_id);
-      if (target && target.kind === 'open') {
+      if (isOpenGoal(target)) {
         closedIds.push(
           fileClosed(q, d.target_id, answer, {
             relation: d.relation,
@@ -675,7 +680,7 @@ async function placePaper(graph, { paper, stage1, config, choices, placeProvider
       }
       if (placement && placement.fallbackParent) {
         const parent = getNode(graph, placement.fallbackParent);
-        if (parent && parent.kind === 'open') {
+        if (isOpenGoal(parent)) {
           // S1: the proposed goal was rejected, and its parent may be a structured
           // root; the held reason names the goal and why it was not added (S6.4).
           closedIds.push(

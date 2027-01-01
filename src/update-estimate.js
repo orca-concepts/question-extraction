@@ -90,9 +90,10 @@ function minutesOf(record) {
   return (b - a) / 60000;
 }
 
-// Estimate an update of `paperCount` papers. Returns
-// { dollars, paperDollars, splitDollars, minutes, perPaper, perSplit, groupsDue, fromRecords }.
-export function estimateUpdate(dir, { graph, config, paperCount }) {
+// Estimate an update of `paperCount` papers. `orcaGroups` is how many groups people
+// changed in Orca (Phase AA): each gets a new note. Returns
+// { dollars, paperDollars, splitDollars, orcaGroups, orcaDollars, minutes, perPaper, perSplit, groupsDue, fromRecords }.
+export function estimateUpdate(dir, { graph, config, paperCount, orcaGroups = 0 }) {
   const lines = readUsageLines(runPaths(dir).usage);
   const examined = readSplitExamined(dir);
   const fanOutMax = graph && graph.run && graph.run.shape ? graph.run.shape.fan_out_max : null;
@@ -129,6 +130,12 @@ export function estimateUpdate(dir, { graph, config, paperCount }) {
     }
   }
 
+  // The mean cost of one note in the finished updates, or in the whole run before one.
+  const finished = new Set(records.map((u) => u.number));
+  const notes = lines.filter((l) => l.step === 'notes');
+  const inUpdates = notes.filter((l) => finished.has(l.update));
+  const orcaDollars = orcaGroups ? orcaGroups * mean((inUpdates.length ? inUpdates : notes).map((l) => l.cost || 0)) : 0;
+
   const splitDollars = perSplit * groupsDue;
   const paperDollars = perPaper * paperCount;
 
@@ -137,7 +144,7 @@ export function estimateUpdate(dir, { graph, config, paperCount }) {
   const perPaperMin = timed.length ? timed.reduce((n, x) => n + x.m, 0) / timed.reduce((n, x) => n + x.p, 0) : 5;
   const minutes = Math.max(1, Math.round(perPaperMin * paperCount + groupsDue * 0.5));
 
-  return { dollars: paperDollars + splitDollars, paperDollars, splitDollars, minutes, perPaper, perSplit, groupsDue, fromRecords };
+  return { dollars: paperDollars + splitDollars + orcaDollars, paperDollars, splitDollars, orcaGroups, orcaDollars, minutes, perPaper, perSplit, groupsDue, fromRecords };
 }
 
 // Estimate a tidy-up (consolidation). `paperCount` is the late papers waiting;

@@ -1,0 +1,2799 @@
+{
+ "about": "A small part of a real graph: the questions that orca-edits.json names, what stands above and beside them, and their papers. Made for tests/phase-aa.test.js.",
+ "graph": {
+  "run": {
+   "name": "mechinterp-decomposition",
+   "field": "Mechanistic interpretability",
+   "seed_review": {
+    "id": "arXiv:2501.16496",
+    "title": "Open Problems in Mechanistic Interpretability",
+    "url": "https://arxiv.org/abs/2501.16496",
+    "section": "2.1.2 Reverse engineering step 1: Neural network decomposition"
+   },
+   "window": {
+    "from": "2025-01-01",
+    "to": "2026-12-31"
+   },
+   "shape": {
+    "fan_out_min": 3,
+    "fan_out_max": 10,
+    "max_depth": 6
+   },
+   "framework_version": "0.3.0"
+  },
+  "nodes": [
+   {
+    "id": "o1",
+    "kind": "open",
+    "question": "How can a neural network be decomposed into parts that carve it at its joints, so that each part can be studied in isolation to explain how the network generalizes?",
+    "parent_ids": [],
+    "origin": "seed_review",
+    "rationale": "Root goal from the seed review section.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arXiv:2501.16496",
+      "anchor": "2.1.2 Reverse engineering step 1: Neural network decomposition"
+     }
+    ],
+    "ideal": "A principled, scalable method that splits any network into faithful, interpretable units matching its true computational structure, so that how it generalizes can be explained part by part."
+   },
+   {
+    "id": "o2",
+    "kind": "open",
+    "question": "To what extent can a network's architectural components, such as neurons, attention heads or layers, serve as the units of decomposition?",
+    "parent_ids": [
+     "o1"
+    ],
+    "origin": "seed_review",
+    "rationale": "Open goal nested under its parent by the seed review.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arXiv:2501.16496",
+      "anchor": "2.1.2a Networks do not naturally decompose into architectural components"
+     }
+    ],
+    "ideal": "A clear account of when and why neurons, heads and layers fail or succeed as interpretable units, establishing which non-architectural units must replace them."
+   },
+   {
+    "id": "o3",
+    "kind": "open",
+    "question": "How well can unsupervised dimensionality reduction of hidden activations recover the basic units of neural network computation?",
+    "parent_ids": [
+     "o1"
+    ],
+    "origin": "seed_review",
+    "rationale": "Open goal nested under its parent by the seed review.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arXiv:2501.16496",
+      "anchor": "2.1.2b Decomposition by dimensionality reduction methods"
+     }
+    ],
+    "ideal": "A precise understanding of what structure methods like PCA, SVD and NMF can and cannot recover from activations, including their limits under superposition."
+   },
+   {
+    "id": "o4",
+    "kind": "open",
+    "question": "How can sparse dictionary learning be made into a faithful, scalable and conceptually sound method for decomposing network activations into interpretable latents?",
+    "parent_ids": [
+     "o1"
+    ],
+    "origin": "seed_review",
+    "rationale": "Open goal nested under its parent by the seed review.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arXiv:2501.16496",
+      "anchor": "2.1.2c Decomposition by sparse dictionary learning (SDL)"
+     }
+    ],
+    "ideal": "SDL methods that reconstruct activations nearly losslessly at affordable cost, rest on validated assumptions, and yield latents that reflect the network's true units of computation."
+   },
+   {
+    "id": "o9",
+    "kind": "open",
+    "question": "How can decomposition methods capture the geometric relationships among features rather than treating them as an unstructured bag of directions?",
+    "parent_ids": [
+     "o4"
+    ],
+    "origin": "seed_review",
+    "rationale": "Open goal nested under its parent by the seed review.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arXiv:2501.16496",
+      "anchor": "2.1.2c SDL leaves feature geometry unexplained"
+     }
+    ],
+    "ideal": "Decompositions that expose the local and global geometric structure among features and explain why the network treats certain features similarly or differently."
+   },
+   {
+    "id": "o12",
+    "kind": "open",
+    "question": "Why do sparse dictionaries often lack latents for concepts needed in downstream uses, and how can decompositions be made less dependent on their training data?",
+    "parent_ids": [
+     "o4"
+    ],
+    "origin": "seed_review",
+    "rationale": "Open goal nested under its parent by the seed review.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arXiv:2501.16496",
+      "anchor": "2.1.2c SDL latents may not contain the concepts needed for downstream use cases"
+     }
+    ],
+    "ideal": "Decompositions whose latents reliably include the concepts the model actually uses, independent of dictionary size or training distribution choices."
+   },
+   {
+    "id": "o13",
+    "kind": "open",
+    "question": "What theoretical foundations are needed to define what the correct atomic units of a neural network decomposition are?",
+    "parent_ids": [
+     "o1"
+    ],
+    "origin": "seed_review",
+    "rationale": "Open goal nested under its parent by the seed review.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arXiv:2501.16496",
+      "anchor": "2.1.2d Current decomposition methods lack solid theoretical foundations"
+     }
+    ],
+    "ideal": "A formal theory that defines features and mechanisms, justifies or replaces superposition, and directly yields principled decomposition methods."
+   },
+   {
+    "id": "o16",
+    "kind": "open",
+    "question": "How can formal theories of causality and of neural network generalization be connected to interpretability to yield canonical units for decomposition?",
+    "parent_ids": [
+     "o13"
+    ],
+    "origin": "seed_review",
+    "rationale": "Open goal nested under its parent by the seed review.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arXiv:2501.16496",
+      "anchor": "2.1.2d Mechanistic interpretability should ideally be built on more formal foundations"
+     }
+    ],
+    "ideal": "Theories of causality and generalization that produce usable mathematical objects defining canonical causal mediators on which decomposition can be based."
+   },
+   {
+    "id": "c87",
+    "kind": "closed",
+    "question": "How do residual stream activations in a transformer language model evolve across layers in magnitude, cross-layer correlation, mutual information and velocity?",
+    "parent_ids": [
+     "o1"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2502.12131",
+      "answer": "In Llama 3.1 8B, activations grow in magnitude and density, most units stay strongly correlated across layers despite the non-privileged basis, and velocity accelerates, most steeply in the last third. Mutual information drops sharply in early layers.",
+      "answer_type": "direct",
+      "evidence_anchor": "Section 3.1, Figure 1"
+     }
+    ],
+    "rationale": "No existing open question covers descriptive characterization of cross-layer activation dynamics, and the paper's motivation contrasts this approach with fragmentary circuit and SAE decomposition.",
+    "status": "active",
+    "relation": "Measuring magnitude, cross-layer correlation, mutual information and velocity of residual stream activations shows how the stream changes across depth, including that units stay correlated despite a non-privileged basis."
+   },
+   {
+    "id": "c88",
+    "kind": "closed",
+    "question": "Do individual residual stream units in a transformer follow rotational, periodic-orbit-like trajectories in activation-gradient phase space across layers?",
+    "parent_ids": [
+     "o1"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2502.12131",
+      "answer": "Most units showed rotational dynamics resembling unstable periodic orbits, averaging about 10.7 rotations versus roughly zero in layer-order-shuffled controls. Trajectories were not smooth and often spiraled outward.",
+      "answer_type": "direct",
+      "evidence_anchor": "Section 3.2, Figure 2"
+     }
+    ],
+    "rationale": "The question describes depth-wise dynamics of individual units, which fits the proposed activation-evolution goal rather than any decomposition goal.",
+    "status": "active",
+    "relation": "Showing that individual residual stream units follow rotational, periodic-orbit-like trajectories across layers describes the structure of per-unit evolution through depth."
+   },
+   {
+    "id": "c91",
+    "kind": "closed",
+    "question": "Can sparse autoencoders, compared with PCA, ICA and random directions, decompose MLP activations into units suited to studying factual knowledge in Gemma-2 models?",
+    "parent_ids": [
+     "o3"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2502.12483",
+      "answer": "Sparse autoencoders beat PCA, ICA and random directions on ablation impact and interpretability; in Gemma-2 9B they reach about 1.3 times and 2 times the strongest baseline, ICA. Feature distributions appear very similar across feature counts, though the paper only hypothesizes that SAE features are insensitive to this number.",
+      "answer_type": "direct",
+      "evidence_anchor": "Sections 3.1, 3.2; Figures 2-3; Appendix E, F"
+     }
+    ],
+    "rationale": "The question directly compares classic dimensionality-reduction methods (PCA, ICA) with SAEs as decomposers of activations.",
+    "status": "active",
+    "relation": "It shows that PCA, ICA and random directions recover less useful and less interpretable units from MLP activations than SAEs do, which narrows what unsupervised dimensionality reduction can recover.",
+    "relations": [
+     {
+      "id": "c1948",
+      "relation": "scope_gap",
+      "statement": "SAEs beat PCA, ICA and random directions on ablation impact and interpretability for Gemma-2 text MLP activations, but in voice-cloning TTS models PCA and random directions beat SAEs on recoverability of known acoustic concepts, with SAEs better only on sparse prediction."
+     }
+    ]
+   },
+   {
+    "id": "o62",
+    "kind": "open",
+    "question": "How do sparse coding methods perform when model inputs are shifted away from the training distribution?",
+    "parent_ids": [
+     "o12"
+    ],
+    "origin": "stated_in_paper",
+    "rationale": "Dependence on the training distribution is not yet covered as a gap in the graph.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arxiv-2503.01824",
+      "anchor": "Section 5.2 limitations"
+     }
+    ]
+   },
+   {
+    "id": "c166",
+    "kind": "closed",
+    "question": "Does a 33M-parameter model fine-tuned on basic text-to-SQL rely on the schema for table names and on the instruction for field names when names match?",
+    "parent_ids": [
+     "o1"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2503.12730",
+      "answer": "Input corruption showed the model uses schema context for table names and the instruction for field names, a shortcut when names coincide. This motivated synonym variants requiring term mapping.",
+      "answer_type": "direct",
+      "evidence_anchor": "Section 4.2"
+     }
+    ],
+    "rationale": "No more specific goal covers input-reliance and shortcut analysis, so it goes under the root goal.",
+    "status": "active",
+    "relation": "Identifying a shortcut mechanism (schema for table names, instruction for field names) is a partial explanation of how the model solves and generalizes on the task, in line with studying the network's parts to explain generalization."
+   },
+   {
+    "id": "o101",
+    "kind": "open",
+    "question": "Is a unique mechanistic explanation of a neural network's behavior necessary, or do predictive and manipulability standards suffice?",
+    "parent_ids": [
+     "o16"
+    ],
+    "origin": "stated_in_paper",
+    "rationale": "The graph does not already state this question, and it concerns what standard of explanation decomposition should meet.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arxiv-2502.20914",
+      "anchor": "Section 5.1"
+     }
+    ]
+   },
+   {
+    "id": "c476",
+    "kind": "closed",
+    "question": "Does training a secondary sparse autoencoder on the reconstruction error of a pretrained one improve reconstruction and LLM cross-entropy on domain-specific text, without hurting general-domain performance?",
+    "parent_ids": [
+     "o1059"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2507.12990",
+      "answer": "Yes. Summing the residual SAE with the pretrained SAE improved explained variance and cross-entropy on chemistry, Russian and UN debate text for Qwen-2.5-7B and Llama-3.1-8B, with under 1% change on general text. Undertrained residual SAEs degraded general performance.",
+      "answer_type": "direct",
+      "evidence_anchor": "Sections 4.2.1, 4.2.2, 4.2.5; Tables 1-2; Figure 4"
+     }
+    ],
+    "rationale": "The paper's motivation is SAEs missing rare or domain-specific features absent from their training data, which is the goal of o12.",
+    "status": "active",
+    "relation": "Shows that a pretrained SAE reconstructs domain-shifted text worse, and that a secondary SAE trained on its residual improves reconstruction and cross-entropy on those domains with under 1% change on general text."
+   },
+   {
+    "id": "c477",
+    "kind": "closed",
+    "question": "Does residual-error training adapt sparse autoencoders to a new domain better than extending the dictionary, stitching fine-tuned features, or full fine-tuning, including when several domain adapters are combined?",
+    "parent_ids": [
+     "o1059"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2507.12990",
+      "answer": "On UN Debates, residual training gave the best trade-off at modest sparsity; full fine-tuning reached higher domain variance but forgot general data. Extended dictionaries needed higher L0 and stitching adapted weakly; combining three adapters kept performance.",
+      "answer_type": "direct",
+      "evidence_anchor": "Sections 4.2.3, 4.2.4; Tables 3-4, 6-9; Figures 2-3"
+     }
+    ],
+    "rationale": "It is a comparison of strategies for adding missing domain concepts to an SAE, which falls under o12's aim of reducing dependence on training data.",
+    "status": "active",
+    "relation": "Compares ways of adapting SAEs to a new domain. Residual training gave the best trade-off, while full fine-tuning forgot general data."
+   },
+   {
+    "id": "c586",
+    "kind": "closed",
+    "question": "Are encoding directions estimated by subsampled signal vectors faithful to the direction along which features move when the concept is amplified by activation maximization?",
+    "parent_ids": [
+     "o3"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2509.23926",
+      "answer": "Yes: about 90% of signal vectors have cosine similarity above 0.7 with the direction features move during activation maximization, in ResNet18 and EfficientNet. Without positive-sample subsampling, agreement is clearly worse.",
+      "answer_type": "method",
+      "evidence_anchor": "Section 6.2, Figures 11-13"
+     }
+    ],
+    "rationale": "It validates the faithfulness of the unsupervised recovery method, which bears on how well such methods recover real units.",
+    "status": "active",
+    "relation": "It checks that directions estimated by an unsupervised method match the direction features actually move under activation maximization, supporting that the recovered units reflect the network's encoding."
+   },
+   {
+    "id": "c678",
+    "kind": "closed",
+    "question": "Are feed-forward key-value memory features in pretrained LLMs comparably interpretable to sparse autoencoder and transcoder features, under automatic benchmark and human evaluation?",
+    "parent_ids": [
+     "o576"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2510.22332",
+      "answer": "On middle layers of Gemma-2-2B and Llama-3.1-8B, FF-KV scores fell in a similar range to SAEs. SAEs were slightly better on auto-interpretation; FF features had better absorption. A human study on Gemma-2-2B layer 13 found similar conceptual feature counts.",
+      "answer_type": "direct",
+      "evidence_anchor": "Sections 4.3 and 5.2, Tables 1-3, Figures 1-2"
+     }
+    ],
+    "rationale": "It is a direct neuron-versus-SAE interpretability comparison, like c425, c90 and c497 under o2, but with different models and benchmarks, so it is filed as a sibling rather than a same_as.",
+    "status": "active",
+    "relation": "It shows whether feed-forward key-value vectors, an architectural component, are about as interpretable as SAE and transcoder features, so it bears on whether architectural units can serve as units of decomposition."
+   },
+   {
+    "id": "c679",
+    "kind": "closed",
+    "question": "How much do the features learned by a transcoder overlap with the feed-forward key-value features of the original layer in Gemma-2-2B?",
+    "parent_ids": [
+     "o576"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2510.22332",
+      "answer": "Under tentative cosine thresholds (aligned above 0.9, unaligned below 0.3), only 3-6% of features aligned; 41% of FF and 66% of transcoder features had no counterpart. Many unaligned features were conceptual, so the cause remains undetermined.",
+      "answer_type": "partial",
+      "evidence_anchor": "Section 6.2, Figure 3, Table 4"
+     }
+    ],
+    "rationale": "It compares the layer's native features with proxy-module features, which is part of the question of whether architectural components can be the units.",
+    "status": "active",
+    "relation": "It shows how little a transcoder's learned features overlap with the original feed-forward layer's key-value features, which helps decide whether the layer's own features or proxy-learned ones should serve as the units.",
+    "relations": [
+     {
+      "id": "c2079",
+      "relation": "qualifies",
+      "statement": "The later finding that a transcoder's local derivative poorly matches the native MLP derivative suggests that low feature alignment with the original layer reflects genuine functional divergence, not only differences in feature basis."
+     }
+    ]
+   },
+   {
+    "id": "o204",
+    "kind": "open",
+    "question": "Are features learned by transcoders faithful to the original feed-forward module, or are they invented by the proxy module?",
+    "parent_ids": [
+     "o576"
+    ],
+    "origin": "stated_in_paper",
+    "rationale": "The graph does not already state or answer it, and it follows directly from C1's alignment finding.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arxiv-2510.22332",
+      "anchor": "Section 6.2 Discussion; Limitations"
+     }
+    ]
+   },
+   {
+    "id": "c975",
+    "kind": "closed",
+    "question": "Do linear transports between context-cluster charts of mid-layer LLM activations show nonzero proxy mismatch and path-dependent holonomy, obstructing a single global feature account?",
+    "parent_ids": [
+     "o1122"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2603.00824",
+      "answer": "Yes, in Llama 3.2 3B at layer 16: mean normalised mismatch was about 0.20 and mean holonomy about 0.55. Holonomy stayed substantial after conditioning-based filtering. Mismatch is defined relative to a fixed proxy, not absolute semantics.",
+      "answer_type": "direct",
+      "evidence_anchor": "Sections 9.2-9.3 (Tables 1-3, Figure 1); appendix robustness experiments"
+     }
+    ],
+    "rationale": "The central claim concerns how local feature geometry relates to global structure across contexts, which fits geometric relationships among features better than any other goal.",
+    "status": "active",
+    "relation": "It shows that locally fitted feature charts do not glue into one global feature structure, because transports between context charts have nonzero mismatch and holonomy, which tells us what local and global geometry a decomposition must capture."
+   },
+   {
+    "id": "c976",
+    "kind": "closed",
+    "question": "Can cross-context mismatch and path-dependent holonomy of feature transports be computed in a gauge-invariant way and estimated stably from finite overlap samples of a frozen LLM?",
+    "parent_ids": [
+     "o1122"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2603.00824",
+      "answer": "Yes. Spanning-tree gauge fixing makes chord residuals match fundamental-cycle holonomy to numerical precision. Shearing lower-bounds a transfer mismatch energy, relative to a fixed proxy. Bootstrap estimates stabilise with overlap size, more so on well-conditioned edges.",
+      "answer_type": "method",
+      "evidence_anchor": "Theorems 4.2, 5.1; Sections 9.2, 9.3, 9.5 (Tables 1, 3, 6-10)"
+     }
+    ],
+    "rationale": "It is the measurement method for the obstruction diagnostics, so it serves the same goal as C0.",
+    "status": "active",
+    "relation": "It supplies a gauge-invariant, finite-sample-stable way to measure how feature transports between context charts disagree locally and around cycles, which is a tool for characterising the local-to-global geometry of features."
+   },
+   {
+    "id": "o261",
+    "kind": "open",
+    "question": "Do nonlinear transport maps between context charts give different shearing and holonomy results than the linear transports used here?",
+    "parent_ids": [
+     "o1122"
+    ],
+    "origin": "stated_in_paper",
+    "rationale": "The question is not yet in the graph and extends the local-to-global geometry diagnostics.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arxiv-2603.00824",
+      "anchor": "Section 11, Limitations (item 2)"
+     }
+    ]
+   },
+   {
+    "id": "c1108",
+    "kind": "closed",
+    "question": "Does unsupervised subspace partitioning scale to ~2B-parameter models, finding separate subspaces that mediate context-based versus parametric knowledge routing?",
+    "parent_ids": [
+     "o3"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2508.01916",
+      "answer": "Yes, in part. In Qwen2.5-1.5B and Gemma-2-2B, some subspaces affected only parametric or only context routing under patching, unlike baselines. Interpretation is cautious because the true circuits are unknown.",
+      "answer_type": "partial",
+      "evidence_anchor": "Sec. 5.3, Fig. 5, App. D.6, E.4"
+     }
+    ],
+    "rationale": "It extends the unsupervised unit-recovery question to larger models.",
+    "status": "active",
+    "relation": "Shows that unsupervised subspace partitioning partly scales to ~2B-parameter models and separates subspaces mediating context versus parametric routing, which bounds how far such recovery works at scale."
+   },
+   {
+    "id": "c1245",
+    "kind": "closed",
+    "question": "Can a closed-form, gradient-free adaptation of an ID-trained SAE or transcoder decoder, using only unlabeled OOD activations, match or exceed retraining baselines in causal faithfulness under distribution shift?",
+    "parent_ids": [
+     "o1059"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2605.21849",
+      "answer": "Yes, largely. The method led on all metrics on GPT-2 Small and on most Pythia-1.4B columns, for both transcoders and SAEs, and improved on Llama-3.1-8B for one OOD setting. It also beat generic subspace and covariance alignment, and took seconds rather than hours.",
+      "answer_type": "method",
+      "evidence_anchor": "Section 4; Section 5.2.2 (Tables 1-5); Section 5.2.4 step ablation"
+     }
+    ],
+    "rationale": "The stated motivation is faithfulness of dictionary explainers under OOD shift, and o12 covers reducing dependence on the training distribution. Its child gap o62 asks the same shift question.",
+    "status": "active",
+    "relation": "Shows that SAEs and transcoders trained in-distribution degrade under distribution shift, and that a closed-form, gradient-free decoder adaptation using unlabeled OOD activations matches or beats retraining baselines in causal faithfulness."
+   },
+   {
+    "id": "c1592",
+    "kind": "closed",
+    "question": "Is the algebra generated by the spectral projectors of a Koopman realisation complete for first-order interventions such as activation, path, attribution and mean-ablation patching?",
+    "parent_ids": [
+     "o16"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2608.10172",
+      "answer": "Proved for single additive perturbations propagated linearly through the lifted dynamics: each patching variant has a unique closed-form representative in the commutative algebra. It was not validated against measured patching effects, and composed perturbations are not covered.",
+      "answer_type": "theoretical",
+      "evidence_anchor": "Theorem 9.2, Corollary 9.3, Remark 9.4"
+     }
+    ],
+    "rationale": "It connects a formal algebraic structure to causal intervention (patching) analysis to give canonical units.",
+    "status": "active",
+    "relation": "Shows that spectral projectors give canonical closed-form representatives of first-order patching interventions, a mathematical object for defining causal mediators."
+   },
+   {
+    "id": "o370",
+    "kind": "open",
+    "question": "Do closed-form spectral representatives of first-order interventions predict measured patching effects on a real transformer?",
+    "parent_ids": [
+     "o16"
+    ],
+    "origin": "stated_in_paper",
+    "rationale": "It is the empirical validation gap for the first-order patching algebra of C5.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arxiv-2608.10172",
+      "anchor": "Remark 9.4; Section 12"
+     }
+    ]
+   },
+   {
+    "id": "c1906",
+    "kind": "closed",
+    "question": "What fraction of active features in open-source MLP transcoders have encoder and decoder weights strongly aligned with a single MLP neuron, and how does this vary with layer, model size and width?",
+    "parent_ids": [
+     "o204"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2610.24521",
+      "answer": "Across 13 open-source transcoders, neuron-aligned features are a small dictionary share but over half of activations in late layers. In Gemma, dictionary share rises with model size; early-layer prevalence is low.",
+      "answer_type": "direct",
+      "evidence_anchor": "Section 3.1–3.3, Figures 4–6, Table 4"
+     }
+    ],
+    "rationale": "The stated motivation asks what transcoders add beyond raw MLP neurons, which is the neuron-versus-learned-unit question under o2.",
+    "status": "active",
+    "relation": "It measures how many active transcoder features have encoder and decoder weights tied to a single MLP neuron. Such features are a small share of the dictionary but over half of activations in late layers, which narrows how much of a transcoder is anchored in the original module."
+   },
+   {
+    "id": "c1907",
+    "kind": "closed",
+    "question": "Are the transcoder features that match the MLP's first-order computation, recur across random seeds and move away from random initialization mainly those aligned with individual neurons?",
+    "parent_ids": [
+     "o204"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2610.24521",
+      "answer": "On Gemma 3 4B, neuron-aligned features supply nearly all Jacobian alignment with the MLP, and most seed-shared features are neuron-aligned in most training configurations. In TopK training, non-neuron features stay near initialization; wider dictionaries find few new stable features.",
+      "answer_type": "direct",
+      "evidence_anchor": "Sections 3.4–3.6, Figures 7–9, Table 1"
+     }
+    ],
+    "rationale": "It compares neurons with learned features as faithful units of the MLP computation.",
+    "status": "active",
+    "relation": "It tests which transcoder features match the original MLP's first-order (Jacobian) computation, recur across seeds and move away from random initialization. Neuron-aligned features supply nearly all the alignment, while non-neuron features stay near initialization, so the faithful part of a transcoder is largely neuron-aligned and the rest may be proxy artifacts.",
+    "relations": [
+     {
+      "id": "c855",
+      "relation": "qualifies",
+      "statement": "The later finding that transcoder features matching the MLP's computation are mostly neuron-aligned helps explain why the neuron basis can yield circuits as sparse and faithful as SAE-feature circuits."
+     },
+     {
+      "id": "c1063",
+      "relation": "qualifies",
+      "statement": "The later finding that transcoder features matching the MLP are mostly neuron-aligned suggests that neuron-basis weight analysis may capture much of the MLP's first-order computation, which reframes the earlier claim that neuron-weight components beat residual SAE decompositions."
+     }
+    ]
+   },
+   {
+    "id": "c1910",
+    "kind": "closed",
+    "question": "Are transcoder features matching previously studied behaviors, such as line-length tracking and base-10 addition, aligned with individual MLP neurons?",
+    "parent_ids": [
+     "o204"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "arxiv-2610.24521",
+      "answer": "In Gemma 3 4B layer 20, 7 of 8 clean line-position features track a single neuron's tuning curve. For arithmetic in Llama-3.1-8B, neuron-aligned features for the addition neurons are the only ones with strong causal effects; ablating them drops accuracy from 94.3% to 30.6%.",
+      "answer_type": "partial",
+      "evidence_anchor": "Sections 3.8–3.9, Figures 10–11"
+     }
+    ],
+    "rationale": "These case studies test whether transcoder features reflect individual neurons.",
+    "status": "active",
+    "relation": "It checks whether transcoder features for known behaviors (line-length tracking, base-10 addition) correspond to individual MLP neurons. Most do, and ablating them causally breaks the behavior, which is evidence that these features reflect the original MLP's computation."
+   },
+   {
+    "id": "o422",
+    "kind": "open",
+    "question": "Do low-gain (quiet) Jacobian directions carry semantic information that matters in specific contexts or at intermediate layers?",
+    "parent_ids": [
+     "o3"
+    ],
+    "origin": "stated_in_paper",
+    "rationale": "The gap asks what information a linear projection of activations drops, which is a question about the limits of dimensionality reduction.",
+    "status": "active",
+    "sources": [
+     {
+      "source_id": "arxiv-2610.27375",
+      "anchor": "Section 7 Limitations (Jacobian analysis)"
+     }
+    ]
+   },
+   {
+    "id": "o563",
+    "kind": "open",
+    "question": "Under what conditions can latent concepts and the causal relations among them be identified from a network's representations, so that they count as well-defined, canonical units?",
+    "parent_ids": [
+     "o16"
+    ],
+    "origin": "restructure",
+    "rationale": "Grouping shows that identifiability results are mostly proven in idealised settings, and the gap on misspecified assumptions is only visible once they sit together.",
+    "status": "active",
+    "relation": "Identifiability theory supplies conditions under which concept units are canonical rather than arbitrary, which is the causal half of the goal.",
+    "ideal": "Identifiability results that state precisely when latent concepts, and the causal relations among them, are uniquely recoverable from a network's representations, and that hold at realistic scale and when assumptions are only approximately met."
+   },
+   {
+    "id": "o564",
+    "kind": "open",
+    "question": "How can a theory of generalization identify which learned features or units a network relies on to perform well on and off the training distribution?",
+    "parent_ids": [
+     "o16"
+    ],
+    "origin": "restructure",
+    "rationale": "Grouping puts feature-based bounds and feature-learning theory side by side and shows that no theory yet links a task to the algorithm a network chooses.",
+    "status": "active",
+    "relation": "Generalization theory gives the second half of the goal by selecting units that matter for behaviour, beyond post-hoc interpretation.",
+    "ideal": "A generalization theory that picks out the units a network actually uses and ties their number and alignment to performance in and out of distribution, and links a task to the algorithm the network chooses."
+   },
+   {
+    "id": "o565",
+    "kind": "open",
+    "question": "How can alignment maps be constrained so that causal abstraction tests discriminate between candidate mediators instead of succeeding on almost any network?",
+    "parent_ids": [
+     "o16"
+    ],
+    "origin": "restructure",
+    "rationale": "Grouping shows that held-out generalization of alignment maps is observed but unexplained, and that stricter criteria are an open question.",
+    "status": "active",
+    "relation": "It addresses the validity of causal abstraction as the formal tool for deciding which internal variables count as mediators.",
+    "ideal": "Principled limits on the form or complexity of alignment maps, or other criteria such as generalization to held-out inputs, under which passing a causal abstraction test identifies a mediator."
+   },
+   {
+    "id": "o576",
+    "kind": "open",
+    "question": "How faithfully do learned replacement units reflect the computation of the original module they approximate, and how closely are they aligned with the module's own neuron basis?",
+    "parent_ids": [
+     "o638"
+    ],
+    "origin": "restructure",
+    "rationale": "Brings together the work on proxy-versus-original faithfulness and links it to the open faithfulness question.",
+    "status": "active",
+    "relation": "Tests whether replacement units are real parts of the network or inventions of the learning procedure.",
+    "ideal": "A clear account of which learned units reflect the original module's own computation and which are artifacts of the proxy, with a measure of their neuron alignment."
+   },
+   {
+    "id": "o638",
+    "kind": "open",
+    "question": "When and how do learned non-architectural units, such as sparse features, subspaces or split neurons, improve on architectural units, and how can they be validated?",
+    "parent_ids": [
+     "o2"
+    ],
+    "origin": "restructure",
+    "rationale": "Groups the comparisons of learned units with neurons, the splitting of entangled units and the validation of subspaces, showing how conclusions depend on the choice of basis.",
+    "status": "active",
+    "relation": "Identifies the non-architectural units that could replace neurons, heads and layers, and gives criteria and external tests for choosing between them.",
+    "ideal": "A clear account of which learned units beat neurons and by which criteria, how entangled units can be split, and how the units can be validated."
+   },
+   {
+    "id": "o652",
+    "kind": "open",
+    "question": "How far do current validity criteria for mechanistic explanations single out a unique explanation of a network's behaviour, rather than admitting many equally valid ones?",
+    "parent_ids": [
+     "o16"
+    ],
+    "origin": "restructure",
+    "rationale": "Grouping the enumeration studies, the constructive search for additional valid explanations and the identifiability sub-goal puts the evidence on multiplicity and its limits in one place, so the missing criteria become visible.",
+    "status": "active",
+    "relation": "It shows how far existing validity criteria fall short of defining canonical decomposition units, which sets the requirement that the causal and generalization theories must meet.",
+    "ideal": "A account of when and why validity criteria for mechanistic explanations leave multiple valid explanations, including how the count varies with network and training conditions and whether identification is achievable, so that criteria which fix canonical units can be stated."
+   },
+   {
+    "id": "o674",
+    "kind": "open",
+    "question": "Under what conditions do the units that causal identifiability results single out in a network coincide with the units that generalization theory shows the network relies on to perform well?",
+    "parent_ids": [
+     "o16"
+    ],
+    "origin": "generated",
+    "rationale": "The goal assumes the causal and generalization strands will converge on the same canonical units, but no child tests or compares whether the units each strand identifies actually agree.",
+    "status": "active",
+    "gap_type": "missing_comparison",
+    "grounds": [
+     "o563",
+     "o564",
+     "c578",
+     "c775",
+     "c928",
+     "c1624"
+    ]
+   },
+   {
+    "id": "c2182",
+    "kind": "closed",
+    "question": "Do transcoder features not aligned with single neurons mainly represent sparse combinations of neurons?",
+    "parent_ids": [
+     "o204"
+    ],
+    "origin": "extracted",
+    "answers": [
+     {
+      "paper_id": "gf-2026-neurons-interpretable-basis",
+      "answer": "Orthogonal matching pursuit on transcoders from Qwen3.6-35B-A3B found that many remaining features are sparse combinations of about 2-64 frequently co-firing neurons. Such combinations usually read as a semantic intersection of those neurons, while others echo earlier-layer neurons or fixed templates.",
+      "answer_type": "direct",
+      "evidence_anchor": "Appendix Transcoder Evidence for Sparsity; Table 10; Figure 16; Table 11"
+     }
+    ],
+    "rationale": "It directly addresses whether transcoder features are faithful to the original MLP's neuron basis.",
+    "status": "active",
+    "relation": "Showing that many transcoder features not aligned to a single neuron are sparse combinations of co-firing neurons suggests such features are rebuilt from the original module's own units rather than invented by the proxy."
+   },
+   {
+    "id": "o1059",
+    "kind": "open",
+    "question": "How can a sparse dictionary trained on one input distribution be adapted to a new domain so that it works well there, without needing full retraining or losing performance on the original domain?",
+    "parent_ids": [
+     "o62"
+    ],
+    "origin": "restructure",
+    "rationale": "Brings together residual-error training, dictionary extension and fine-tuning comparisons, and gradient-free decoder adaptation, so they can be compared as alternative routes to the same aim.",
+    "status": "active",
+    "relation": "Shows how far shifted-input failures of sparse coding can be repaired by adapting the dictionary, rather than accepting them or retraining from scratch.",
+    "ideal": "A clear account of which adaptation strategies restore reconstruction, downstream loss and causal faithfulness on a new domain, at what cost to the original domain and how much supervision they need."
+   },
+   {
+    "id": "o1122",
+    "kind": "open",
+    "question": "What determines the global shape of feature space, and how does it differ across layers and from the geometry of the underlying activations?",
+    "parent_ids": [
+     "o9"
+    ],
+    "origin": "restructure",
+    "rationale": "Puts empirical, theoretical and consistency-based work on global geometry together, and shows that nonlinear transport remains untested.",
+    "status": "active",
+    "relation": "Answers the global half of the goal by characterising the overall arrangement of features and the factors that shape it.",
+    "ideal": "An account of global feature-space geometry, covering its dependence on architecture, training and data and whether it supports a single consistent global description."
+   }
+  ],
+  "papers": [
+   {
+    "id": "arxiv-2502.12131",
+    "title": "Transformer Dynamics: A neuroscientific approach to interpretability of large language models",
+    "link": "https://arxiv.org/abs/2502.12131",
+    "published": "2025-02-17",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c87",
+     "c88"
+    ],
+    "placed_seq": 27,
+    "late": false
+   },
+   {
+    "id": "arxiv-2502.12483",
+    "title": "The Knowledge Microscope: Features as Better Analytical Lenses than Neurons",
+    "link": "https://arxiv.org/abs/2502.12483",
+    "published": "2025-02-18",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c91"
+    ],
+    "placed_seq": 28,
+    "late": false
+   },
+   {
+    "id": "arxiv-2503.01824",
+    "title": "From superposition to sparse codes: interpretable representations in neural networks",
+    "link": "https://arxiv.org/abs/2503.01824",
+    "published": "2025-03-03",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [],
+    "placed_seq": 38,
+    "late": false
+   },
+   {
+    "id": "arxiv-2503.12730",
+    "title": "TinySQL: A Progressive Text-to-SQL Dataset for Mechanistic Interpretability Research",
+    "link": "https://arxiv.org/abs/2503.12730",
+    "published": "2025-03-17",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c166"
+    ],
+    "placed_seq": 45,
+    "late": false
+   },
+   {
+    "id": "arxiv-2502.20914",
+    "title": "Everything, Everywhere, All at Once: Is Mechanistic Interpretability Identifiable?",
+    "link": "https://arxiv.org/abs/2502.20914",
+    "published": "2025-02-28",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [],
+    "placed_seq": 81,
+    "late": false,
+    "published_source": "2025-05-01"
+   },
+   {
+    "id": "arxiv-2507.12990",
+    "title": "Teach Old SAEs New Domain Tricks with Boosting",
+    "link": "https://arxiv.org/abs/2507.12990",
+    "published": "2025-07-17",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c476",
+     "c477"
+    ],
+    "placed_seq": 132,
+    "late": false
+   },
+   {
+    "id": "arxiv-2509.23926",
+    "title": "Learning Encoding-Decoding Direction Pairs to Unveil Concepts of Influence in Deep Vision Networks",
+    "link": "https://arxiv.org/abs/2509.23926",
+    "published": "2025-09-28",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c586"
+    ],
+    "placed_seq": 165,
+    "late": false
+   },
+   {
+    "id": "arxiv-2510.22332",
+    "title": "Transformer Key-Value Memories Are Nearly as Interpretable as Sparse Autoencoders",
+    "link": "https://arxiv.org/abs/2510.22332",
+    "published": "2025-10-25",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c678",
+     "c679"
+    ],
+    "placed_seq": 189,
+    "late": false
+   },
+   {
+    "id": "arxiv-2603.00824",
+    "title": "A Gauge Theory of Superposition: Toward a Sheaf-Theoretic Atlas of Neural Representations",
+    "link": "https://arxiv.org/abs/2603.00824",
+    "published": "2026-02-28",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c975",
+     "c976"
+    ],
+    "placed_seq": 271,
+    "late": false
+   },
+   {
+    "id": "arxiv-2508.01916",
+    "title": "Decomposing Representation Space into Interpretable Subspaces with Unsupervised Learning",
+    "link": "https://arxiv.org/abs/2508.01916",
+    "published": "2025-08-03",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c1108"
+    ],
+    "placed_seq": 305,
+    "late": false,
+    "published_source": "2026-04-20"
+   },
+   {
+    "id": "arxiv-2605.21849",
+    "title": "Geometry-Adaptive Explainer for Faithful Dictionary-Based Interpretability under Distribution Shift",
+    "link": "https://arxiv.org/abs/2605.21849",
+    "published": "2026-05-21",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c1245"
+    ],
+    "placed_seq": 343,
+    "late": false
+   },
+   {
+    "id": "arxiv-2608.10172",
+    "title": "Intrinsic Structure: Spectral Identifiability for Mechanistic Interpretability",
+    "link": "https://arxiv.org/abs/2608.10172",
+    "published": "2026-08-10",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c1592"
+    ],
+    "placed_seq": 429,
+    "late": false
+   },
+   {
+    "id": "arxiv-2610.24521",
+    "title": "Comparing Sparsified MLPs and Transcoders: Many Transcoder Features Are Neurons in Disguise",
+    "link": "https://arxiv.org/abs/2610.24521",
+    "published": "2026-10-17",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c1906",
+     "c1907",
+     "c1910"
+    ],
+    "placed_seq": 508,
+    "late": false
+   },
+   {
+    "id": "arxiv-2610.27375",
+    "title": "Shaped SAEs: Expanding the Toolkit for Mechanistic Interpretability",
+    "link": "https://arxiv.org/abs/2610.27375",
+    "published": "2026-10-19",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [],
+    "placed_seq": 511,
+    "late": false
+   },
+   {
+    "id": "gf-2026-neurons-interpretable-basis",
+    "title": "Neurons as an Interpretable Basis",
+    "link": "https://www.goodfire.com/research/neurons-as-an-interpretable-basis",
+    "published": "2026-11-10",
+    "screen": "in_scope",
+    "processed": true,
+    "closed_question_ids": [
+     "c2182"
+    ],
+    "placed_seq": 577,
+    "late": true
+   }
+  ],
+  "history": [
+   {
+    "step": "seed",
+    "action": "add_open",
+    "node_ids": [
+     "o1"
+    ],
+    "reason": "Root question from the seed review."
+   },
+   {
+    "step": "seed",
+    "action": "add_open",
+    "node_ids": [
+     "o2"
+    ],
+    "reason": "Open question stated by the seed review."
+   },
+   {
+    "step": "seed",
+    "action": "add_open",
+    "node_ids": [
+     "o3"
+    ],
+    "reason": "Open question stated by the seed review."
+   },
+   {
+    "step": "seed",
+    "action": "add_open",
+    "node_ids": [
+     "o4"
+    ],
+    "reason": "Open question stated by the seed review."
+   },
+   {
+    "step": "seed",
+    "action": "add_open",
+    "node_ids": [
+     "o9"
+    ],
+    "reason": "Open question stated by the seed review."
+   },
+   {
+    "step": "seed",
+    "action": "add_open",
+    "node_ids": [
+     "o12"
+    ],
+    "reason": "Open question stated by the seed review."
+   },
+   {
+    "step": "seed",
+    "action": "add_open",
+    "node_ids": [
+     "o13"
+    ],
+    "reason": "Open question stated by the seed review."
+   },
+   {
+    "step": "seed",
+    "action": "add_open",
+    "node_ids": [
+     "o16"
+    ],
+    "reason": "Open question stated by the seed review."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c87"
+    ],
+    "reason": "Proposed open question rejected; placed under o1."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c88"
+    ],
+    "reason": "Proposed open question rejected; placed under o1."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c91"
+    ],
+    "reason": "The question directly compares classic dimensionality-reduction methods (PCA, ICA) with SAEs as decomposers of activations."
+   },
+   {
+    "step": "place",
+    "action": "add_gap",
+    "node_ids": [
+     "o62"
+    ],
+    "reason": "Dependence on the training distribution is not yet covered as a gap in the graph."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c166"
+    ],
+    "reason": "No more specific goal covers input-reliance and shortcut analysis, so it goes under the root goal."
+   },
+   {
+    "step": "place",
+    "action": "add_gap",
+    "node_ids": [
+     "o101"
+    ],
+    "reason": "The graph does not already state this question, and it concerns what standard of explanation decomposition should meet."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c476"
+    ],
+    "reason": "The paper's motivation is SAEs missing rare or domain-specific features absent from their training data, which is the goal of o12."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c477"
+    ],
+    "reason": "It is a comparison of strategies for adding missing domain concepts to an SAE, which falls under o12's aim of reducing dependence on training data."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c586"
+    ],
+    "reason": "It validates the faithfulness of the unsupervised recovery method, which bears on how well such methods recover real units."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c678"
+    ],
+    "reason": "It is a direct neuron-versus-SAE interpretability comparison, like c425, c90 and c497 under o2, but with different models and benchmarks, so it is filed as a sibling rather than a same_as."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c679"
+    ],
+    "reason": "It compares the layer's native features with proxy-module features, which is part of the question of whether architectural components can be the units."
+   },
+   {
+    "step": "place",
+    "action": "add_gap",
+    "node_ids": [
+     "o204"
+    ],
+    "reason": "The graph does not already state or answer it, and it follows directly from C1's alignment finding."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c975"
+    ],
+    "reason": "The central claim concerns how local feature geometry relates to global structure across contexts, which fits geometric relationships among features better than any other goal."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c976"
+    ],
+    "reason": "It is the measurement method for the obstruction diagnostics, so it serves the same goal as C0."
+   },
+   {
+    "step": "place",
+    "action": "add_gap",
+    "node_ids": [
+     "o261"
+    ],
+    "reason": "The question is not yet in the graph and extends the local-to-global geometry diagnostics."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c1108"
+    ],
+    "reason": "It extends the unsupervised unit-recovery question to larger models."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c1245"
+    ],
+    "reason": "The stated motivation is faithfulness of dictionary explainers under OOD shift, and o12 covers reducing dependence on the training distribution. Its child gap o62 asks the same shift question."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c1592"
+    ],
+    "reason": "It connects a formal algebraic structure to causal intervention (patching) analysis to give canonical units."
+   },
+   {
+    "step": "place",
+    "action": "add_gap",
+    "node_ids": [
+     "o370"
+    ],
+    "reason": "It is the empirical validation gap for the first-order patching algebra of C5."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c1906"
+    ],
+    "reason": "The stated motivation asks what transcoders add beyond raw MLP neurons, which is the neuron-versus-learned-unit question under o2."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c1907"
+    ],
+    "reason": "It compares neurons with learned features as faithful units of the MLP computation."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c1910"
+    ],
+    "reason": "These case studies test whether transcoder features reflect individual neurons."
+   },
+   {
+    "step": "place",
+    "action": "add_gap",
+    "node_ids": [
+     "o422"
+    ],
+    "reason": "The gap asks what information a linear projection of activations drops, which is a question about the limits of dimensionality reduction."
+   },
+   {
+    "step": "match",
+    "action": "move",
+    "node_ids": [
+     "c1245"
+    ],
+    "reason": "Comparing gradient-free adaptation against unadapted and retrained SAEs and transcoders under OOD shift partly answers how sparse coders perform off-distribution and how that performance can be restored."
+   },
+   {
+    "step": "match",
+    "action": "move",
+    "node_ids": [
+     "c476"
+    ],
+    "reason": "It shows a pretrained SAE reconstructs domain-shifted text worse and that residual SAEs recover performance, which bears directly on performance under input shift."
+   },
+   {
+    "step": "match",
+    "action": "move",
+    "node_ids": [
+     "c477"
+    ],
+    "reason": "Comparing ways of adapting SAEs to a shifted input domain, including the forgetting trade-off, partly answers how sparse coders perform and can be made to perform off-distribution."
+   },
+   {
+    "step": "match",
+    "action": "move",
+    "node_ids": [
+     "c1907"
+    ],
+    "reason": "The candidate checks transcoder features against the MLP's Jacobian, across seeds and against initialization, and finds that non-neuron features stay near initialization; this partly answers whether transcoder features are faithful or invented by the proxy."
+   },
+   {
+    "step": "match",
+    "action": "move",
+    "node_ids": [
+     "c1906"
+    ],
+    "reason": "Features whose encoder and decoder weights match a single MLP neuron are directly anchored in the original module, so measuring how many there are (a small dictionary share but most late-layer activations) narrows how much of a transcoder is demonstrably faithful."
+   },
+   {
+    "step": "match",
+    "action": "move",
+    "node_ids": [
+     "c1910"
+    ],
+    "reason": "The candidate shows that features for known behaviors track single MLP neurons and are causally necessary for those behaviors, which is direct evidence that these transcoder features reflect the original module rather than proxy inventions."
+   },
+   {
+    "step": "gaps",
+    "action": "add_gap",
+    "node_ids": [
+     "o674"
+    ],
+    "reason": "Generated gap accepted in self-review."
+   },
+   {
+    "step": "place",
+    "action": "add_closed",
+    "node_ids": [
+     "c2182"
+    ],
+    "reason": "It directly addresses whether transcoder features are faithful to the original MLP's neuron basis."
+   },
+   {
+    "step": "split",
+    "action": "insert_intermediate",
+    "node_ids": [
+     "o1059",
+     "c476",
+     "c477",
+     "c1245"
+    ],
+    "reason": "Split along aspect \"Adapting dictionaries to a new domain\": Brings together residual-error training, dictionary extension and fine-tuning comparisons, and gradient-free decoder adaptation, so they can be compared as alternative routes to the same aim."
+   }
+  ],
+  "consolidated_through_seq": 577
+ },
+ "papers": {
+  "papers": [
+   {
+    "id": "arxiv-2502.12483",
+    "arxiv_id": "2502.12483",
+    "title": "The Knowledge Microscope: Features as Better Analytical Lenses than Neurons",
+    "abstract": "",
+    "authors": [
+     "Yuheng Chen",
+     "Pengfei Cao",
+     "Kang Liu",
+     "Jun Zhao"
+    ],
+    "published": "2025-02-18",
+    "primary_category": "cs.CL",
+    "url": "https://arxiv.org/abs/2502.12483",
+    "screen": "in_scope",
+    "screen_reason": "The paper compares SAE-decomposed features against MLP neurons as units of analysis, with original evidence on influence, interpretability and monosemanticity, which is an evaluation of decomposition and not just a downstream use; the privacy-erasure FeatureEdit part is application-oriented, but screening should be inclusive at the margin.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2502.12483.txt",
+    "char_count": 35746,
+    "processed": true
+   },
+   {
+    "id": "arxiv-2503.12730",
+    "arxiv_id": "2503.12730",
+    "title": "TinySQL: A Progressive Text-to-SQL Dataset for Mechanistic Interpretability Research",
+    "abstract": "",
+    "authors": [
+     "Abir Harrasse",
+     "Philip Quirke",
+     "Clement Neo",
+     "Dhruv Nathawani",
+     "Luke Marks",
+     "Amir Abdullah"
+    ],
+    "published": "2025-03-17",
+    "primary_category": "cs.LG",
+    "url": "https://arxiv.org/abs/2503.12730",
+    "screen": "in_scope",
+    "screen_reason": "The paper introduces a testbed dataset and models for comparing interpretability methods, including Sparse Autoencoders alongside circuit discovery, so it plausibly answers a closed question about evaluating or comparing decomposition methods; given the inclusive margin, it is retained even though much of the work is task-specific circuit analysis.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2503.12730.txt",
+    "char_count": 34433,
+    "processed": true
+   },
+   {
+    "id": "arxiv-2507.12990",
+    "arxiv_id": "2507.12990",
+    "title": "Teach Old SAEs New Domain Tricks with Boosting",
+    "abstract": "",
+    "authors": [
+     "Nikita Koriagin",
+     "Yaroslav Aksenov",
+     "Daniil Laptev",
+     "Gleb Gerasimov",
+     "Nikita Balagansky",
+     "Daniil Gavrilov"
+    ],
+    "published": "2025-07-17",
+    "primary_category": "cs.LG",
+    "url": "https://arxiv.org/abs/2507.12990",
+    "screen": "in_scope",
+    "screen_reason": "The paper proposes a new SAE training method (residual/boosting of a secondary SAE on reconstruction error) that addresses domain-specific feature blindness, evaluated with cross-entropy and explained variance, which is a substantive contribution to sparse dictionary learning methods.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2507.12990.txt",
+    "char_count": 31366,
+    "processed": true
+   },
+   {
+    "id": "arxiv-2510.22332",
+    "arxiv_id": "2510.22332",
+    "title": "Transformer Key-Value Memories Are Nearly as Interpretable as Sparse Autoencoders",
+    "abstract": "",
+    "authors": [
+     "Mengyu Ye",
+     "Jun Suzuki",
+     "Tatsuro Inaba",
+     "Tatsuki Kuribayashi"
+    ],
+    "published": "2025-10-25",
+    "primary_category": "cs.LG",
+    "url": "https://arxiv.org/abs/2510.22332",
+    "screen": "in_scope",
+    "screen_reason": "The paper benchmarks sparse autoencoders against feed-forward key-value parameter vectors on interpretability, which is an evaluation and comparison of decomposition methods and falls within the scope.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2510.22332.txt",
+    "char_count": 69010,
+    "processed": true
+   },
+   {
+    "id": "arxiv-2605.21849",
+    "arxiv_id": "2605.21849",
+    "title": "Geometry-Adaptive Explainer for Faithful Dictionary-Based Interpretability under Distribution Shift",
+    "abstract": "",
+    "authors": [
+     "Sungjun Lim",
+     "Heedong Kim",
+     "Andrew Lee",
+     "Kyungwoo Song"
+    ],
+    "published": "2026-05-21",
+    "primary_category": "cs.LG",
+    "url": "https://arxiv.org/abs/2605.21849",
+    "screen": "in_scope",
+    "screen_reason": "The paper's main contribution is a new method (Geometry-Adaptive Explainer) and accompanying theory (faithfulness gap bounds) for improving sparse autoencoder/transcoder dictionaries under distribution shift, which is a failure analysis and improvement of decomposition methods and falls within the scope.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2605.21849.txt",
+    "char_count": 47607,
+    "processed": true
+   },
+   {
+    "id": "arxiv-2608.10172",
+    "arxiv_id": "2608.10172",
+    "title": "Intrinsic Structure: Spectral Identifiability for Mechanistic Interpretability",
+    "abstract": "",
+    "authors": [
+     "Ashim Dhor",
+     "Pin-Yu Chen"
+    ],
+    "published": "2026-08-10",
+    "primary_category": "cs.LG",
+    "url": "https://arxiv.org/abs/2608.10172",
+    "screen": "in_scope",
+    "screen_reason": "The paper gives an identifiability theory for dictionary learning and decomposition in mechanistic interpretability, motivated by sparse autoencoder instability, and evaluates a Koopman-spectrum decomposition against principal components and random directions on GPT-2, Gemma and Qwen, so it falls under decomposition theory and evaluation.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2608.10172.txt",
+    "char_count": 190553,
+    "processed": true
+   },
+   {
+    "id": "arxiv-2610.27375",
+    "arxiv_id": "2610.27375",
+    "title": "Shaped SAEs: Expanding the Toolkit for Mechanistic Interpretability",
+    "abstract": "",
+    "authors": [
+     "Oveys Delafrooz Noroozi",
+     "Bhagyashree Puranik",
+     "Upamanyu Madhow"
+    ],
+    "published": "2026-10-19",
+    "primary_category": "cs.LG",
+    "url": "https://arxiv.org/abs/2610.27375",
+    "screen": "in_scope",
+    "screen_reason": "The paper proposes new SAE methods (Jacobian-based activation shaping and a Matched Filter SAE) and evaluates them against state-of-the-art SAEs on SAEBench and SAE Probes, which is a direct contribution to sparse dictionary learning for neural network decomposition.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2610.27375.txt",
+    "char_count": 38787,
+    "processed": true
+   },
+   {
+    "id": "arxiv-2610.24521",
+    "arxiv_id": "2610.24521",
+    "title": "Comparing Sparsified MLPs and Transcoders: Many Transcoder Features Are Neurons in Disguise",
+    "abstract": "",
+    "authors": [
+     "Stepan Shabalin",
+     "Mateusz Piotrowski"
+    ],
+    "published": "2026-10-17",
+    "primary_category": "cs.AI",
+    "url": "https://arxiv.org/abs/2610.24521",
+    "screen": "in_scope",
+    "screen_reason": "The paper empirically compares transcoders with sparsified MLPs and analyzes which transcoder features correspond to MLP neurons, including stability across training runs and alignment with the MLP's Jacobian, which is an evaluation and failure analysis of a core decomposition method.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2610.24521.txt",
+    "char_count": 48709,
+    "processed": true
+   },
+   {
+    "id": "arxiv-2503.01824",
+    "arxiv_id": "2503.01824",
+    "title": "From superposition to sparse codes: interpretable representations in neural networks",
+    "abstract": "",
+    "authors": [
+     "David Klindt",
+     "Charles O'Neill",
+     "Patrik Reizinger",
+     "Harald Maurer",
+     "Nina Miolane"
+    ],
+    "published": "2025-03-03",
+    "primary_category": "cs.LG",
+    "url": "https://arxiv.org/abs/2503.01824",
+    "screen": "in_scope",
+    "screen_reason": "The paper offers a theoretical framework for superposition and for extracting interpretable features from neural activations via sparse coding, with interpretability metrics to assess the result, which falls under theory of superposition/decomposition and sparse dictionary learning; it is a perspective piece, so it is included at the margin.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2503.01824.txt",
+    "char_count": 51330,
+    "processed": true
+   },
+   {
+    "id": "arxiv-2603.00824",
+    "arxiv_id": "2603.00824",
+    "title": "A Gauge Theory of Superposition: Toward a Sheaf-Theoretic Atlas of Neural Representations",
+    "abstract": "",
+    "authors": [
+     "Hossein Javidnia"
+    ],
+    "published": "2026-02-28",
+    "primary_category": "cs.LG",
+    "url": "https://arxiv.org/abs/2603.00824",
+    "screen": "in_scope",
+    "screen_reason": "The paper offers a theory of superposition and of decomposition, replacing a single global dictionary with a sheaf-theoretic atlas of local feature charts, and it measures obstructions to global decomposition on an LLM, which falls within the scope's coverage of superposition theory and decomposition methods.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2603.00824.txt",
+    "char_count": 59236,
+    "processed": true
+   },
+   {
+    "id": "arxiv-2509.23926",
+    "arxiv_id": "2509.23926",
+    "title": "Learning Encoding-Decoding Direction Pairs to Unveil Concepts of Influence in Deep Vision Networks",
+    "abstract": "",
+    "authors": [
+     "Alexandros Doumanoglou",
+     "Kurt Driessens",
+     "Dimitrios Zarpalas"
+    ],
+    "published": "2025-09-28",
+    "primary_category": "cs.CV",
+    "url": "https://arxiv.org/abs/2509.23926",
+    "screen": "in_scope",
+    "screen_reason": "The paper proposes a new unsupervised method that decomposes vision-network activations into concept directions (decoding directions via directional clustering, encoding directions via signal vectors), positions itself against dictionary learning, autoencoder and matrix decomposition methods, and evaluates it on synthetic and real data against baselines, so its main contribution is the decomposition method itself.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2509.23926.txt",
+    "char_count": 140700,
+    "processed": true
+   },
+   {
+    "id": "arxiv-2502.20914",
+    "arxiv_id": "2502.20914",
+    "title": "Everything, Everywhere, All at Once: Is Mechanistic Interpretability Identifiable?",
+    "abstract": "",
+    "authors": [
+     "Maxime Méloux",
+     "Silviu Maniu",
+     "François Portet",
+     "Maxime Peyrard"
+    ],
+    "published": "2025-02-28",
+    "primary_category": null,
+    "url": "https://arxiv.org/abs/2502.20914",
+    "screen": "in_scope",
+    "screen_reason": "The paper gives original experimental and theoretical evidence on whether mechanistic interpretability explanations (circuits and causal-alignment subspaces) are uniquely identifiable, which bears on the theory and failure modes of decomposing networks, and the screen is meant to be inclusive at the margin.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2502.20914.txt",
+    "char_count": 43318,
+    "processed": true,
+    "found_via": "openalex",
+    "published_source": "2025-05-01"
+   },
+   {
+    "id": "arxiv-2502.12131",
+    "arxiv_id": "2502.12131",
+    "title": "Transformer Dynamics: A neuroscientific approach to interpretability of large language models",
+    "abstract": "",
+    "authors": [
+     "Jesseba Fernando",
+     "Grigori Guitchounts"
+    ],
+    "published": "2025-02-17",
+    "primary_category": null,
+    "url": "https://arxiv.org/abs/2502.12131",
+    "screen": "in_scope",
+    "screen_reason": "The paper analyzes residual stream activations of transformers as a dynamical system, using dimensionality reduction to characterize their trajectories and structure, which plausibly falls under activation decomposition/dimensionality reduction analysis, and the screen is meant to be inclusive at the margin.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2502.12131.txt",
+    "char_count": 37058,
+    "processed": true,
+    "found_via": "openalex"
+   },
+   {
+    "id": "arxiv-2508.01916",
+    "arxiv_id": "2508.01916",
+    "title": "Decomposing Representation Space into Interpretable Subspaces with Unsupervised Learning",
+    "abstract": "",
+    "authors": [
+     "Xinting Huang",
+     "Michael Hahn"
+    ],
+    "published": "2025-08-03",
+    "primary_category": null,
+    "url": "https://arxiv.org/abs/2508.01916",
+    "screen": "in_scope",
+    "screen_reason": "The paper introduces a new unsupervised decomposition method (neighbor distance minimization) that splits a model's representation space into interpretable non-basis-aligned subspaces and evaluates it against known GPT-2 circuits, so its main contribution is a decomposition method.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/arxiv-2508.01916.txt",
+    "char_count": 41831,
+    "processed": true,
+    "found_via": "openalex",
+    "published_source": "2026-04-20"
+   },
+   {
+    "abstract": "",
+    "authors": [
+     "Curt Tigges",
+     "Matthew Kowal",
+     "Tom McGrath",
+     "Owen Lewis",
+     "Nick Cammarata"
+    ],
+    "published": "2026-11-10",
+    "primary_category": null,
+    "screen": "in_scope",
+    "screen_reason": "Hand-picked manual source.",
+    "text_status": "full_text",
+    "input_type": "full_text",
+    "text_path": "cache/gf-2026-neurons-interpretable-basis.txt",
+    "char_count": 423799,
+    "processed": true,
+    "venue": "Goodfire",
+    "id": "gf-2026-neurons-interpretable-basis",
+    "arxiv_id": null,
+    "title": "Neurons as an Interpretable Basis",
+    "url": "https://www.goodfire.com/research/neurons-as-an-interpretable-basis",
+    "found_via": "manual"
+   }
+  ]
+ },
+ "config": {
+  "name": "mechinterp-decomposition",
+  "field": "Mechanistic interpretability",
+  "scope": "Research whose main contribution is about decomposing a neural network's activations or parameters into more interpretable parts: new or improved decomposition methods (sparse autoencoders, transcoders, crosscoders and other sparse dictionary learning; dimensionality reduction; parameter decomposition); evaluations, comparisons, benchmarks, failure analyses and scaling studies of these methods; theory of superposition and of decomposition; and neural network architectures or training methods designed to make a network's internal mechanisms easier to decompose (intrinsic interpretability in the mechanistic sense, such as weight-sparse or monosemantic-by-design models). Out of scope: papers that use a decomposition method as a tool toward another goal, such as steering or editing a model, safety or deception monitoring, reducing hallucinations, data selection, or studying a particular model, domain or task (for example protein or chemistry models, vision tasks, multilingual representations), unless the paper also makes a substantial contribution to the decomposition method itself. Also out of scope: interpretability work that does not decompose the model, such as probing for a predefined concept or input attribution maps. Also out of scope: interpretable-by-design models for prediction tasks (for example interpretable time-series, tabular or clinical models), where interpretability means explaining predictions rather than decomposing a network's internal mechanisms.",
+  "seed_review": {
+   "id": "arXiv:2501.16496",
+   "title": "Open Problems in Mechanistic Interpretability",
+   "url": "https://arxiv.org/abs/2501.16496",
+   "section": "2.1.2 Reverse engineering step 1: Neural network decomposition"
+  },
+  "window": {
+   "from": "2025-01-01",
+   "to": "2026-12-31"
+  },
+  "search": {
+   "source": "openalex",
+   "categories": [
+    "cs.LG",
+    "cs.CL",
+    "cs.AI",
+    "cs.CV",
+    "stat.ML"
+   ],
+   "terms": [
+    "sparse autoencoder",
+    "sparse dictionary learning",
+    "transcoder",
+    "crosscoder",
+    "superposition",
+    "parameter decomposition",
+    "intrinsic interpretability",
+    "monosemanticity",
+    "mechanistic interpretability",
+    "weight sparsity",
+    "weight-sparse",
+    "loss landscape decomposition",
+    "features in superposition"
+   ],
+   "openalex_fields": [
+    "fields/17"
+   ],
+   "required_terms": [
+    "neural net",
+    "deep learning",
+    "deep neural",
+    "transformer",
+    "language model",
+    "llm",
+    "vlm",
+    "interpretab",
+    "autoencoder",
+    "machine learning",
+    "representation",
+    "embedding",
+    "dictionary learning",
+    "sparse coding",
+    "polysemant",
+    "monosemant",
+    "mlp",
+    "attention head",
+    "residual stream",
+    "vision model",
+    "foundation model",
+    "gpt"
+   ]
+  },
+  "shape": {
+   "fan_out_min": 3,
+   "fan_out_max": 10,
+   "max_depth": 6
+  },
+  "budgets": {
+   "max_papers": 700,
+   "max_sourcing_searches": 20,
+   "max_generated_gaps": 1,
+   "max_cost_usd": 450
+  },
+  "notes": {
+   "refresh_every_papers": 25,
+   "surprise_threshold": 3
+  },
+  "export": {
+   "include_relations": false
+  },
+  "models": {
+   "screen": "claude-sonnet-5-5",
+   "extract": "claude-sonnet-5-5",
+   "verify": "claude-haiku-5-5",
+   "place": "claude-sonnet-5-5",
+   "judge": "claude-opus-5-5"
+  },
+  "prices_usd_per_mtok": {
+   "claude-haiku-5-5": {
+    "input": 0.1,
+    "output": 0.5
+   },
+   "claude-sonnet-5-5": {
+    "input": 2,
+    "output": 10,
+    "cache_read": 0.1
+   },
+   "claude-opus-5-5": {
+    "input": 4,
+    "output": 20,
+    "cache_read": 0.2
+   }
+  }
+ },
+ "stage1": {
+  "arxiv-2502.12131": {
+   "paper_doi": "arXiv:2502.12131",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "vague",
+   "stated_motivation": {
+    "statement": "Mechanistic interpretability lacks an understanding of how transformers compute, since circuit and sparse autoencoder approaches give fragmentary insight, and the paper proposes a dynamical systems approach inspired by neuroscience.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "How do residual stream activations in a transformer language model evolve across layers in magnitude, cross-layer correlation, mutual information and velocity?",
+     "answer": "In Llama 3.1 8B, activations grow in magnitude and density, most units stay strongly correlated across layers despite the non-privileged basis, and velocity accelerates, most steeply in the last third. Mutual information drops sharply in early layers.",
+     "central": true,
+     "answer_type": "direct",
+     "scope": [
+      "Llama 3.1 8B",
+      "last token position",
+      "WikiText-2 samples"
+     ],
+     "evidence_anchor": "Section 3.1, Figure 1",
+     "suggested_open_questions": [
+      "How do representations change across layers of a transformer?",
+      "What computations does the residual stream perform?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    },
+    {
+     "question": "Do individual residual stream units in a transformer follow rotational, periodic-orbit-like trajectories in activation-gradient phase space across layers?",
+     "answer": "Most units showed rotational dynamics resembling unstable periodic orbits, averaging about 10.7 rotations versus roughly zero in layer-order-shuffled controls. Trajectories were not smooth and often spiraled outward.",
+     "central": false,
+     "answer_type": "direct",
+     "scope": [
+      "Llama 3.1 8B",
+      "4096 residual stream units",
+      "WikiText-2"
+     ],
+     "evidence_anchor": "Section 3.2, Figure 2",
+     "suggested_open_questions": [
+      "Can dynamical systems theory explain computation in transformers?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2502.12483": {
+   "paper_doi": "arXiv:2502.12483",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "explicit",
+   "stated_motivation": {
+    "statement": "Neurons used as units for analyzing factual knowledge in language models are polysemantic, which limits their influence on knowledge expression and their interpretability, so better analytical units are needed.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "Can sparse autoencoders, compared with PCA, ICA and random directions, decompose MLP activations into units suited to studying factual knowledge in Gemma-2 models?",
+     "answer": "Sparse autoencoders beat PCA, ICA and random directions on ablation impact and interpretability; in Gemma-2 9B they reach about 1.3 times and 2 times the strongest baseline, ICA. Feature distributions appear very similar across feature counts, though the paper only hypothesizes that SAE features are insensitive to this number.",
+     "central": false,
+     "answer_type": "direct",
+     "scope": [
+      "Gemma-2 2B and 9B",
+      "MLP activations",
+      "ParaRel"
+     ],
+     "evidence_anchor": "Sections 3.1, 3.2; Figures 2-3; Appendix E, F",
+     "suggested_open_questions": [
+      "Which decomposition method best recovers meaningful features from language model activations?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2503.01824": {
+   "paper_doi": "arXiv:2503.01824",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "explicit",
+   "stated_motivation": {
+    "statement": "The paper asks how distributed neural representations can be related back to human-interpretable concepts, given that networks appear to encode features in superposition.",
+    "cites_seed_review": false
+   },
+   "questions": [],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2503.12730": {
+   "paper_doi": "arXiv:2503.12730",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "explicit",
+   "stated_motivation": {
+    "statement": "Mechanistic interpretability lacks intermediate tasks that bridge simple toy-task circuit analysis and feature discovery in large models, limiting validation and comparison of interpretability methods.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "Does a 33M-parameter model fine-tuned on basic text-to-SQL rely on the schema for table names and on the instruction for field names when names match?",
+     "answer": "Input corruption showed the model uses schema context for table names and the instruction for field names, a shortcut when names coincide. This motivated synonym variants requiring term mapping.",
+     "central": false,
+     "answer_type": "direct",
+     "scope": [
+      "33M model",
+      "basic SELECT-FROM queries"
+     ],
+     "evidence_anchor": "Section 4.2",
+     "suggested_open_questions": [
+      "How do models use context to resolve schema references in structured generation?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2502.20914": {
+   "paper_doi": "arXiv:2502.20914",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "explicit",
+   "stated_motivation": {
+    "statement": "Mechanistic interpretability tacitly assumes a unique explanation exists for a fixed behavior, and the paper tests whether its own validity criteria actually guarantee uniqueness (identifiability).",
+    "cites_seed_review": false
+   },
+   "questions": [],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2507.12990": {
+   "paper_doi": "arXiv:2507.12990",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "explicit",
+   "stated_motivation": {
+    "statement": "Sparse autoencoders fail to capture rare or domain-specific features absent from their training data, and retraining them on domain data is costly and risks forgetting.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "Does training a secondary sparse autoencoder on the reconstruction error of a pretrained one improve reconstruction and LLM cross-entropy on domain-specific text, without hurting general-domain performance?",
+     "answer": "Yes. Summing the residual SAE with the pretrained SAE improved explained variance and cross-entropy on chemistry, Russian and UN debate text for Qwen-2.5-7B and Llama-3.1-8B, with under 1% change on general text. Undertrained residual SAEs degraded general performance.",
+     "central": true,
+     "answer_type": "direct",
+     "scope": [
+      "Qwen-2.5-7B layer 24",
+      "Llama-3.1-8B Llama Scope SAE",
+      "chemistry, Russian, UN debates domains"
+     ],
+     "evidence_anchor": "Sections 4.2.1, 4.2.2, 4.2.5; Tables 1-2; Figure 4",
+     "suggested_open_questions": [
+      "How can sparse autoencoders be adapted to capture domain-specific features missing from their training data?",
+      "How can SAE feature blindness to rare concepts be reduced?"
+     ],
+     "confidence": "high",
+     "review_status": "proposed"
+    },
+    {
+     "question": "Does residual-error training adapt sparse autoencoders to a new domain better than extending the dictionary, stitching fine-tuned features, or full fine-tuning, including when several domain adapters are combined?",
+     "answer": "On UN Debates, residual training gave the best trade-off at modest sparsity; full fine-tuning reached higher domain variance but forgot general data. Extended dictionaries needed higher L0 and stitching adapted weakly; combining three adapters kept performance.",
+     "central": false,
+     "answer_type": "direct",
+     "scope": [
+      "UN debates, chemistry, Russian domains",
+      "Qwen-2.5-7B",
+      "1B tokens per domain, 1024 added features"
+     ],
+     "evidence_anchor": "Sections 4.2.3, 4.2.4; Tables 3-4, 6-9; Figures 2-3",
+     "suggested_open_questions": [
+      "How can sparse autoencoders be adapted to new domains without catastrophic forgetting?",
+      "How can multiple specialized SAE extensions be composed modularly?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2509.23926": {
+   "paper_doi": "arXiv:2509.23926",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "explicit",
+   "stated_motivation": {
+    "statement": "The latent mechanism by which deep vision networks encode and decode concept information along directions is not directly accessible, and recovering it would help understand, debug and improve models.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "Are encoding directions estimated by subsampled signal vectors faithful to the direction along which features move when the concept is amplified by activation maximization?",
+     "answer": "Yes: about 90% of signal vectors have cosine similarity above 0.7 with the direction features move during activation maximization, in ResNet18 and EfficientNet. Without positive-sample subsampling, agreement is clearly worse.",
+     "central": false,
+     "answer_type": "method",
+     "scope": [
+      "ResNet18 on Places365",
+      "EfficientNet on ImageNet"
+     ],
+     "evidence_anchor": "Section 6.2, Figures 11-13",
+     "suggested_open_questions": [
+      "How can the faithfulness of learned concept directions be evaluated without ground truth?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2510.22332": {
+   "paper_doi": "arXiv:2510.22332",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "vague",
+   "stated_motivation": {
+    "statement": "It is unclear whether features learned by proxy modules such as sparse autoencoders are actually more interpretable than the feature vectors already present in a model's feed-forward layers, since few studies compare them systematically.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "Are feed-forward key-value memory features in pretrained LLMs comparably interpretable to sparse autoencoder and transcoder features, under automatic benchmark and human evaluation?",
+     "answer": "On middle layers of Gemma-2-2B and Llama-3.1-8B, FF-KV scores fell in a similar range to SAEs. SAEs were slightly better on auto-interpretation; FF features had better absorption. A human study on Gemma-2-2B layer 13 found similar conceptual feature counts.",
+     "central": true,
+     "answer_type": "direct",
+     "scope": [
+      "Gemma-2-2B",
+      "Llama-3.1-8B",
+      "SAEBench",
+      "single-annotator human evaluation"
+     ],
+     "evidence_anchor": "Sections 4.3 and 5.2, Tables 1-3, Figures 1-2",
+     "suggested_open_questions": [
+      "Do sparse autoencoders offer a real interpretability advantage over directly analyzing model components?",
+      "What baselines should feature-discovery methods be evaluated against?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    },
+    {
+     "question": "How much do the features learned by a transcoder overlap with the feed-forward key-value features of the original layer in Gemma-2-2B?",
+     "answer": "Under tentative cosine thresholds (aligned above 0.9, unaligned below 0.3), only 3-6% of features aligned; 41% of FF and 66% of transcoder features had no counterpart. Many unaligned features were conceptual, so the cause remains undetermined.",
+     "central": false,
+     "answer_type": "partial",
+     "scope": [
+      "Gemma-2-2B layer 13",
+      "transcoder",
+      "manual annotation of sampled pairs"
+     ],
+     "evidence_anchor": "Section 6.2, Figure 3, Table 4",
+     "suggested_open_questions": [
+      "Are features learned by sparse autoencoders and transcoders faithful to the computation of the original model?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2603.00824": {
+   "paper_doi": "arXiv:2603.00824",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "explicit",
+   "stated_motivation": {
+    "statement": "The premise that one global feature dictionary can explain a layer uniformly across contexts may fail under superposition, so interpretability needs measurable local-to-global obstructions.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "Do linear transports between context-cluster charts of mid-layer LLM activations show nonzero proxy mismatch and path-dependent holonomy, obstructing a single global feature account?",
+     "answer": "Yes, in Llama 3.2 3B at layer 16: mean normalised mismatch was about 0.20 and mean holonomy about 0.55. Holonomy stayed substantial after conditioning-based filtering. Mismatch is defined relative to a fixed proxy, not absolute semantics.",
+     "central": true,
+     "answer_type": "direct",
+     "scope": [
+      "Llama 3.2 3B Instruct, layer 16",
+      "context-cluster graph of 128 clusters",
+      "WikiText, C4 and code corpora",
+      "linear transports"
+     ],
+     "evidence_anchor": "Sections 9.2-9.3 (Tables 1-3, Figure 1); appendix robustness experiments",
+     "suggested_open_questions": [
+      "When and why does a single global feature dictionary fail to explain a model layer across contexts?",
+      "How does superposition make feature identities context-dependent?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    },
+    {
+     "question": "Can cross-context mismatch and path-dependent holonomy of feature transports be computed in a gauge-invariant way and estimated stably from finite overlap samples of a frozen LLM?",
+     "answer": "Yes. Spanning-tree gauge fixing makes chord residuals match fundamental-cycle holonomy to numerical precision. Shearing lower-bounds a transfer mismatch energy, relative to a fixed proxy. Bootstrap estimates stabilise with overlap size, more so on well-conditioned edges.",
+     "central": false,
+     "answer_type": "method",
+     "scope": [
+      "Llama 3.2 3B Instruct",
+      "frozen model",
+      "bootstrap resampling of overlap sets"
+     ],
+     "evidence_anchor": "Theorems 4.2, 5.1; Sections 9.2, 9.3, 9.5 (Tables 1, 3, 6-10)",
+     "suggested_open_questions": [
+      "How can the consistency of feature descriptions across contexts be measured reliably?",
+      "How can path dependence in learned representations be quantified?"
+     ],
+     "confidence": "high",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2508.01916": {
+   "paper_doi": "arXiv:2508.01916",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "vague",
+   "stated_motivation": {
+    "statement": "Representation spaces can encode many aspects of inputs, and it is unclear whether these aspects sit in separate subspaces that can be found without supervision to serve as basic units for circuit analysis.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "Does unsupervised subspace partitioning scale to ~2B-parameter models, finding separate subspaces that mediate context-based versus parametric knowledge routing?",
+     "answer": "Yes, in part. In Qwen2.5-1.5B and Gemma-2-2B, some subspaces affected only parametric or only context routing under patching, unlike baselines. Interpretation is cautious because the true circuits are unknown.",
+     "central": false,
+     "answer_type": "partial",
+     "scope": [
+      "Qwen2.5-1.5B",
+      "Gemma-2-2B",
+      "knowledge conflict prompts"
+     ],
+     "evidence_anchor": "Sec. 5.3, Fig. 5, App. D.6, E.4",
+     "suggested_open_questions": [
+      "Do interpretability methods scale to larger language models?",
+      "How do language models arbitrate between context and parametric knowledge?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2605.21849": {
+   "paper_doi": "arXiv:2605.21849",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "vague",
+   "stated_motivation": {
+    "statement": "The faithfulness of dictionary-based explainers such as sparse autoencoders and transcoders under out-of-distribution shift has received little systematic attention, and its mechanism and a principled correction remain unaddressed.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "Can a closed-form, gradient-free adaptation of an ID-trained SAE or transcoder decoder, using only unlabeled OOD activations, match or exceed retraining baselines in causal faithfulness under distribution shift?",
+     "answer": "Yes, largely. The method led on all metrics on GPT-2 Small and on most Pythia-1.4B columns, for both transcoders and SAEs, and improved on Llama-3.1-8B for one OOD setting. It also beat generic subspace and covariance alignment, and took seconds rather than hours.",
+     "central": true,
+     "answer_type": "method",
+     "scope": [
+      "GPT-2 Small",
+      "Pythia-1.4B",
+      "Llama-3.1-8B",
+      "transcoders and Top-K SAEs",
+      "temporal, domain and adversarial shift"
+     ],
+     "evidence_anchor": "Section 4; Section 5.2.2 (Tables 1-5); Section 5.2.4 step ablation",
+     "suggested_open_questions": [
+      "How can dictionary-based interpretability methods be made robust to distribution shift?",
+      "How can sparse autoencoders be adapted to new distributions cheaply?"
+     ],
+     "confidence": "high",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2608.10172": {
+   "paper_doi": "arXiv:2608.10172",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "explicit",
+   "stated_motivation": {
+    "statement": "Mechanistic interpretability has no way to tell whether a discovered circuit or feature is a property of the model or an artifact of the method that found it, so a primitive with a provable identifiability guarantee is needed.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "Is the algebra generated by the spectral projectors of a Koopman realisation complete for first-order interventions such as activation, path, attribution and mean-ablation patching?",
+     "answer": "Proved for single additive perturbations propagated linearly through the lifted dynamics: each patching variant has a unique closed-form representative in the commutative algebra. It was not validated against measured patching effects, and composed perturbations are not covered.",
+     "central": false,
+     "answer_type": "theoretical",
+     "scope": [
+      "first-order interventions",
+      "Koopman-invariant dictionary",
+      "simple spectrum"
+     ],
+     "evidence_anchor": "Theorem 9.2, Corollary 9.3, Remark 9.4",
+     "suggested_open_questions": [
+      "Can causal-intervention methods in mechanistic interpretability be unified under a single formal framework?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2610.24521": {
+   "paper_doi": "arXiv:2610.24521",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "vague",
+   "stated_motivation": {
+    "statement": "Since MLP neurons can recover sparse, interpretable circuits, the paper asks what transcoders contribute to circuit analysis that raw MLP neurons do not already provide.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "What fraction of active features in open-source MLP transcoders have encoder and decoder weights strongly aligned with a single MLP neuron, and how does this vary with layer, model size and width?",
+     "answer": "Across 13 open-source transcoders, neuron-aligned features are a small dictionary share but over half of activations in late layers. In Gemma, dictionary share rises with model size; early-layer prevalence is low.",
+     "central": true,
+     "answer_type": "direct",
+     "scope": [
+      "13 open-source transcoders",
+      "Gemma, Qwen, Llama models 1B–27B",
+      "dense models",
+      "per-layer transcoders"
+     ],
+     "evidence_anchor": "Section 3.1–3.3, Figures 4–6, Table 4",
+     "suggested_open_questions": [
+      "What do transcoders learn beyond the MLP neuron basis?",
+      "Are MLP neurons a sufficient basis for mechanistic interpretability?"
+     ],
+     "confidence": "high",
+     "review_status": "proposed"
+    },
+    {
+     "question": "Are the transcoder features that match the MLP's first-order computation, recur across random seeds and move away from random initialization mainly those aligned with individual neurons?",
+     "answer": "On Gemma 3 4B, neuron-aligned features supply nearly all Jacobian alignment with the MLP, and most seed-shared features are neuron-aligned in most training configurations. In TopK training, non-neuron features stay near initialization; wider dictionaries find few new stable features.",
+     "central": false,
+     "answer_type": "direct",
+     "scope": [
+      "Gemma 3 4B layer 22",
+      "TopK and JumpReLU transcoders",
+      "first-order Jacobian faithfulness only"
+     ],
+     "evidence_anchor": "Sections 3.4–3.6, Figures 7–9, Table 1",
+     "suggested_open_questions": [
+      "Which features learned by sparse dictionaries are faithful to the model's computation?",
+      "How stable are learned dictionary features across training runs?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    },
+    {
+     "question": "Are transcoder features matching previously studied behaviors, such as line-length tracking and base-10 addition, aligned with individual MLP neurons?",
+     "answer": "In Gemma 3 4B layer 20, 7 of 8 clean line-position features track a single neuron's tuning curve. For arithmetic in Llama-3.1-8B, neuron-aligned features for the addition neurons are the only ones with strong causal effects; ablating them drops accuracy from 94.3% to 30.6%.",
+     "central": false,
+     "answer_type": "partial",
+     "scope": [
+      "Gemma 3 4B line-breaking",
+      "arithmetic in three open-source transcoders on Llama-3.1-8B",
+      "case studies"
+     ],
+     "evidence_anchor": "Sections 3.8–3.9, Figures 10–11",
+     "suggested_open_questions": [
+      "Do prior circuit findings from transcoders and neurons describe the same underlying structure?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "arxiv-2610.27375": {
+   "paper_doi": "arXiv:2610.27375",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.7",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-17"
+   },
+   "goal_link": "vague",
+   "stated_motivation": {
+    "statement": "Sparse autoencoder features may not be semantically selective enough under tight feature budgets, and the paper asks whether shaping activations before learning an SAE can improve them.",
+    "cites_seed_review": false
+   },
+   "questions": [],
+   "stated_open_questions": [],
+   "verification": []
+  },
+  "gf-2026-neurons-interpretable-basis": {
+   "paper_doi": "https://www.goodfire.com/research/neurons-as-an-interpretable-basis",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2026-12-27"
+   },
+   "goal_link": "explicit",
+   "stated_motivation": {
+    "statement": "Neurons are widely assumed to be too polysemantic and complex to study directly, which pushes interpretability toward learned feature spaces; the paper tests whether neurons are instead an interpretable basis for computation.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "Do transcoder features not aligned with single neurons mainly represent sparse combinations of neurons?",
+     "answer": "Orthogonal matching pursuit on transcoders from Qwen3.6-35B-A3B found that many remaining features are sparse combinations of about 2-64 frequently co-firing neurons. Such combinations usually read as a semantic intersection of those neurons, while others echo earlier-layer neurons or fixed templates.",
+     "central": false,
+     "answer_type": "direct",
+     "scope": [
+      "Qwen3.6-35B-A3B transcoders",
+      "layers 4-39",
+      "several dictionary widths"
+     ],
+     "evidence_anchor": "Appendix Transcoder Evidence for Sparsity; Table 10; Figure 16; Table 11",
+     "suggested_open_questions": [
+      "Do SAE or transcoder features add structure beyond the neuron basis?",
+      "How are concepts composed across neurons?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  }
+ },
+ "update": {
+  "number": 1,
+  "type": "update",
+  "started": "2027-01-01T14:30:35.733Z",
+  "finished": "2027-01-01T14:57:15.661Z",
+  "status": "complete",
+  "search_end_date": "2027-01-01",
+  "chosen_paper_ids": [
+   "arxiv-2502.12131"
+  ],
+  "deferred_paper_ids": [],
+  "failed_papers": [],
+  "node_ids_at_start": [
+   "o1",
+   "o2",
+   "o3",
+   "o4",
+   "o9",
+   "o12",
+   "o13",
+   "o16",
+   "c87",
+   "c88",
+   "c91",
+   "o62",
+   "c166",
+   "o101",
+   "c476",
+   "c477",
+   "c586",
+   "c678",
+   "c679",
+   "o204",
+   "c975",
+   "c976",
+   "o261",
+   "c1108",
+   "c1245",
+   "c1592",
+   "o370",
+   "c1906",
+   "c1907",
+   "c1910",
+   "o422",
+   "o563",
+   "o564",
+   "o565",
+   "o576",
+   "o638",
+   "o652",
+   "o674",
+   "c2182"
+  ],
+  "counts": {
+   "added": 2,
+   "deferred": 0,
+   "failed": 0
+  },
+  "cost_by_step": {
+   "screen": 0.04086,
+   "extract": 0.30427000000000004,
+   "verify": 0.015202100000000001,
+   "place": 1.5307140000000001,
+   "review": 1.2594800000000002,
+   "split": 0.366624,
+   "notes": 0.8394079999999999,
+   "match": 0.06914799999999999,
+   "measured": 0.0003026,
+   "reasons": 0.045804
+  },
+  "export_id": "68f74208-9396-48b8-a14a-6cd02ab82d47",
+  "previous_export_id": "855d8650-c10b-4e9e-8121-aca35e12dced",
+  "max_cost_usd": 30,
+  "confirmed": true,
+  "matched_node_ids": []
+ },
+ "usage": [
+  {
+   "timestamp": "2027-01-01T14:30:37.130Z",
+   "step": "screen",
+   "id": "arxiv-2612.48374",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 1573,
+   "output_tokens": 113,
+   "cost": 0.004276,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:30:38.523Z",
+   "step": "screen",
+   "id": "arxiv-2612.42127",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 1428,
+   "output_tokens": 135,
+   "cost": 0.004206,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:30:39.741Z",
+   "step": "screen",
+   "id": "arxiv-2301.04709",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 1283,
+   "output_tokens": 121,
+   "cost": 0.003776,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:33:16.841Z",
+   "step": "extract",
+   "id": "arxiv-2301.04709",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 111794,
+   "output_tokens": 1591,
+   "cost": 0.23949800000000002,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:33:26.680Z",
+   "step": "extract",
+   "id": "arxiv-2612.42127",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 24876,
+   "output_tokens": 1502,
+   "cost": 0.064772,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:33:36.765Z",
+   "step": "verify",
+   "id": "arxiv-2301.04709",
+   "model": "claude-haiku-5-5",
+   "input_tokens": 108032,
+   "output_tokens": 2107,
+   "cost": 0.011856700000000001,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:33:48.333Z",
+   "step": "verify",
+   "id": "arxiv-2612.42127",
+   "model": "claude-haiku-5-5",
+   "input_tokens": 20954,
+   "output_tokens": 2500,
+   "cost": 0.0033454,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:34:04.837Z",
+   "step": "place",
+   "id": "arxiv-2301.04709",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 1760,
+   "output_tokens": 1603,
+   "cost": 0.71525,
+   "cache_write_tokens": 278280,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:34:23.950Z",
+   "step": "place",
+   "id": "arxiv-2612.42127",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 1737,
+   "output_tokens": 1713,
+   "cost": 0.048432,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 278280,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:43:28.721Z",
+   "step": "place",
+   "id": "arxiv-2301.04709",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 1760,
+   "output_tokens": 1869,
+   "cost": 0.71791,
+   "cache_write_tokens": 278280,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:34:09.949Z",
+   "step": "review",
+   "id": "o523",
+   "model": "claude-opus-5-5",
+   "input_tokens": 4333,
+   "output_tokens": 530,
+   "cost": 0.027932,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:34:34.283Z",
+   "step": "review",
+   "id": "o479",
+   "model": "claude-opus-5-5",
+   "input_tokens": 4666,
+   "output_tokens": 1042,
+   "cost": 0.039504,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:34:39.960Z",
+   "step": "review",
+   "id": "o507",
+   "model": "claude-opus-5-5",
+   "input_tokens": 4187,
+   "output_tokens": 624,
+   "cost": 0.029227999999999997,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:34:58.462Z",
+   "step": "split",
+   "id": "o480",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 3568,
+   "output_tokens": 2077,
+   "cost": 0.027905999999999997,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:45:49.053Z",
+   "step": "split",
+   "id": "o480",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 3568,
+   "output_tokens": 1997,
+   "cost": 0.027106,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:46:12.235Z",
+   "step": "split",
+   "id": "o478",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 3596,
+   "output_tokens": 1025,
+   "cost": 0.017442,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:44:13.805Z",
+   "step": "notes",
+   "id": "o24",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 3645,
+   "output_tokens": 1523,
+   "cost": 0.02252,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:44:24.596Z",
+   "step": "notes",
+   "id": "o479",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 5034,
+   "output_tokens": 1864,
+   "cost": 0.028708,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:44:37.586Z",
+   "step": "notes",
+   "id": "o1114",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 5619,
+   "output_tokens": 2305,
+   "cost": 0.034288,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:45:13.898Z",
+   "step": "match",
+   "id": "o24",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 937,
+   "output_tokens": 11,
+   "cost": 0.001984,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:45:14.703Z",
+   "step": "match",
+   "id": "o98",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 1117,
+   "output_tokens": 11,
+   "cost": 0.0023439999999999997,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:45:15.405Z",
+   "step": "match",
+   "id": "o48",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 1307,
+   "output_tokens": 11,
+   "cost": 0.002724,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:55:20.097Z",
+   "step": "measured",
+   "id": "tags-0",
+   "model": "claude-haiku-5-5",
+   "input_tokens": 1166,
+   "output_tokens": 372,
+   "cost": 0.0003026,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  },
+  {
+   "timestamp": "2027-01-01T14:57:12.352Z",
+   "step": "reasons",
+   "id": "o1140",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 9042,
+   "output_tokens": 2772,
+   "cost": 0.045804,
+   "cache_write_tokens": 0,
+   "cache_read_tokens": 0,
+   "update": 1
+  }
+ ],
+ "newPaper": {
+  "paper": {
+   "id": "arxiv-2612.42127",
+   "arxiv_id": "2612.42127",
+   "title": "Sparse Autoencoders Reveal Temporally Stable Medical Semantics During Diffusion Recovery",
+   "abstract": "",
+   "authors": [
+    "Ji Rao",
+    "Ye Luo",
+    "Tai Ning",
+    "Lu Wang"
+   ],
+   "published": "2026-12-25",
+   "primary_category": null,
+   "url": "https://arxiv.org/abs/2612.42127",
+   "screen": "in_scope",
+   "screen_reason": "Although applied to medical diffusion models, the paper's main contribution is a new SAE training recipe (P-DoD-SAE that reconstructs local deviation residuals) to make sparse decomposition stable across timesteps, with evaluations on multiple benchmarks and transfer to other denoisers, so it makes a substantial contribution to the decomposition method itself.",
+   "text_status": "full_text",
+   "input_type": "full_text",
+   "text_path": "cache/arxiv-2612.42127.txt",
+   "char_count": 38181,
+   "processed": true,
+   "found_via": "openalex",
+   "found_by_term": "sparse autoencoder"
+  },
+  "stage1": {
+   "paper_doi": "arXiv:2612.42127",
+   "input_type": "full_text",
+   "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2027-01-01"
+   },
+   "goal_link": "vague",
+   "stated_motivation": {
+    "statement": "Learning a single sparse autoencoder dictionary whose directions stay consistent across diffusion denoising timesteps, without adding trainable parameters, remains open.",
+    "cites_seed_review": false
+   },
+   "questions": [
+    {
+     "question": "Does training a sparse autoencoder to reconstruct scale-normalized local residuals between neighboring denoising states improve cross-timestep latent stability and steering consistency over raw-activation baselines in diffusion models on liver MRI?",
+     "answer": "On three liver MRI benchmarks, the piecewise residual target gave higher cross-timestep top-K latent overlap and steering consistency than standard, global-anchor and prior diffusion SAE baselines. Downstream classifiers trained on guided images also scored higher on average, though per-classifier winners varied on one dataset.",
+     "central": true,
+     "answer_type": "direct",
+     "scope": [
+      "liver MRI (LLD-MMRI, HCC-ZSH, HCC-WCH)",
+      "class-conditioned U-Net denoiser",
+      "single intermediate hook layer",
+      "comparison with SAeUron and DiffLens"
+     ],
+     "evidence_anchor": "Section 3.2, Tables 1-4, Figures 2-4",
+     "suggested_open_questions": [
+      "How can sparse autoencoders give stable feature dictionaries for models whose activations shift across timesteps or conditions?",
+      "How can diffusion model internals be interpreted mechanistically?"
+     ],
+     "confidence": "high",
+     "review_status": "proposed"
+    },
+    {
+     "question": "Which design components (random masking, analytic schedule normalization, interval length, hook layer) drive temporal stability, and does paired-state access alone explain the gain?",
+     "answer": "Masking and analytic schedule normalization improved overlap; z-score or whitening normalization collapsed it. Interval 500 beat 1000 at all three tested hook layers. Paired states raised a baseline's overlap only at K=5, so paired access alone does not explain the gain.",
+     "central": false,
+     "answer_type": "direct",
+     "scope": [
+      "LLD-MMRI",
+      "three hook layers",
+      "ablations and controls"
+     ],
+     "evidence_anchor": "Section 3.3, Tables 5-8",
+     "suggested_open_questions": [
+      "What aspects of the reconstruction target determine the temporal consistency of sparse autoencoder features in diffusion models?"
+     ],
+     "confidence": "medium",
+     "review_status": "proposed"
+    }
+   ],
+   "stated_open_questions": [],
+   "verification": []
+  }
+ }
+}

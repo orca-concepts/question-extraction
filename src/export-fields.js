@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { resolveNamedWork } from './named-work.js';
 import { plainTitle } from './text.js';
+import { placedByPerson } from './graph.js';
 
 // Phase Y2/Y4: the fields every export now carries, taken from the run's own
 // files without any model call (docs/NEW_FIELDS.md). Everything here is a pure
@@ -110,6 +111,7 @@ const TIDY_STEPS = new Set(['split', 'consolidate', 'seed']);
 export function causeByNode(graph) {
   const map = new Map();
   for (const h of graph.history || []) {
+    if (h.step === 'orca') continue; // what people did in Orca has no cause here (AA5)
     const cause = TIDY_STEPS.has(h.step) ? 'tidy_up' : 'new_work';
     if (h.action === 'insert_intermediate') {
       const newId = (h.node_ids || [])[0];
@@ -118,6 +120,8 @@ export function causeByNode(graph) {
       for (const id of h.node_ids || []) map.set(id, cause); // later wins
     }
   }
+  // A question stands where a person put it, whatever a step did before (AA5).
+  for (const n of graph.nodes || []) if (placedByPerson(n)) map.delete(n.id);
   return map;
 }
 

@@ -15,7 +15,9 @@ import {
   merge,
   mergeClosed,
   move,
-  recordRejection
+  recordRejection,
+  placedByPerson,
+  wordedByPerson
 } from './graph.js';
 import { reviewProposals } from './review.js';
 import { readRunChoices } from './choices.js';
@@ -99,6 +101,27 @@ function intermediatePaperIds(graph, p) {
   return papers;
 }
 
+// What a person decided in Orca stays (docs/FOLLOW_ORCA.md, AA3): a question they
+// placed is neither moved nor grouped, and one they placed or worded is not merged.
+// Takes such questions out of a grouping's members, and returns the reason when the
+// whole proposal has to be turned down, else null.
+function personDecided(graph, p) {
+  const placed = (id) => placedByPerson(getNode(graph, id));
+  const decided = (id) => placed(id) || wordedByPerson(getNode(graph, id));
+  const reason = 'a person placed this question';
+  if (p.kind === 'move') return placed(p.node_id) ? reason : null;
+  if (p.kind === 'merge') {
+    // A merge also moves everything beneath its source.
+    if (childrenOf(graph, p.source_id).some((n) => placedByPerson(n))) return 'a person placed a question beneath this one';
+    return [p.source_id, p.target_id].some(decided) ? 'a person placed or worded this question' : null;
+  }
+  const taken = p.kind === 'merge_closed' ? decided : placed;
+  const all = p.child_ids || [];
+  p.child_ids = all.filter((id) => !taken(id));
+  const tooFew = p.kind === 'merge_closed' ? p.child_ids.length < 2 : p.child_ids.length === 0;
+  return tooFew && p.child_ids.length < all.length ? reason : null;
+}
+
 // Turn a restructure proposal into a self-review proposal, or null if the ids it
 // references are not in the graph (such a proposal is skipped, not reviewed).
 function toReviewProposal(graph, p, ref) {
@@ -118,6 +141,7 @@ function toReviewProposal(graph, p, ref) {
     const source = getNode(graph, p.source_id);
     const target = getNode(graph, p.target_id);
     if (!source || !target || source.kind !== 'open' || target.kind !== 'open') return null;
+    if (source.status !== 'active' || target.status !== 'active') return null;
     const parentId = target.parent_ids[0] || target.id;
     const context = `merge open ${source.id} ${quote(source)} into ${target.id} ${quote(target)}; the source's children move to the target.`;
     return { ref, kind: 'merge', question: target.question, parentId, context };
@@ -136,7 +160,7 @@ function toReviewProposal(graph, p, ref) {
   if (p.kind === 'move') {
     const node = getNode(graph, p.node_id);
     const dest = getNode(graph, p.new_parent_id);
-    if (!node || !dest || dest.kind !== 'open') return null;
+    if (!node || !dest || dest.kind !== 'open' || dest.status !== 'active') return null;
     const context =
       `move ${node.id} from its current parent(s) [${node.parent_ids.join(', ') || 'none'}] to ${dest.id} ${quote(dest)}.` +
       (p.relation ? `\ncorrected relation to the new parent: ${p.relation}` : '');
@@ -270,6 +294,19 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
     const propByRef = new Map();
     proposals.forEach((p, i) => {
       const ref = `R${i}`;
+      const decided = personDecided(graph, p);
+      if (decided) {
+        recordRejection(graph, {
+          proposedQuestion: describeProposal(p),
+          failedTest: decided,
+          reason: decided,
+          nodeIds: nodeIdsOf(p).filter((id) => getNode(graph, id)),
+          step: 'restructure',
+          category: 'goal'
+        });
+        rejected += 1;
+        return;
+      }
       const rp = toReviewProposal(graph, p, ref);
       if (!rp) {
         logger.error(`Restructure proposal ${ref} (${p.kind}) references missing nodes; skipping.`);

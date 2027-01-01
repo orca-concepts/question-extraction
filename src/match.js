@@ -7,7 +7,7 @@ import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
-import { getNode, childrenOf, move } from './graph.js';
+import { getNode, childrenOf, move, placedByPerson } from './graph.js';
 import { reviewProposals } from './review.js';
 import { readRunChoices } from './choices.js';
 import { QxError } from './errors.js';
@@ -112,6 +112,7 @@ export function computeCandidates(graph, raised, raisingId, raisingMonth, paperI
     if (restrictIds && !restrictIds.has(id)) continue;
     const node = getNode(graph, id);
     if (!node || node.status !== 'active' || node.kind !== 'closed') continue;
+    if (placedByPerson(node)) continue; // it stays where a person put it (AA3)
     const ea = earliestAnswer(node, paperInfo);
     if (!ea) continue;
     if (ea.paperId === raisingId) continue;

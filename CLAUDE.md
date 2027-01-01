@@ -75,7 +75,21 @@
   `consolidate` re-date in-scope papers and, after the graph is final and inside the
   update's budget, run `code`, `measured` (`ensureTags`) and `approaches` for what they
   touched (a failure or the limit never stops the update). See `docs/NEW_FIELDS.md`.
-  Each discovery route
+  Phase AA (docs/FOLLOW_ORCA.md):
+  at the very start of `update`, `run` and `consolidate`, before the choices and the
+  search, `follow-orca.js` (`followOrca`) reads what people changed in Orca since the
+  last import (`GET /api/communities/<slug>/edits?source=…`, through the `fetchOrca`
+  that `choices.js` uses too) and takes it over into `graph.json` in one checked write:
+  questions added, removed, moved, reworded and brought back, answers removed, edited
+  and added. What a person decided is kept in `nodes[].orca` (`edge`, `text`, `placed`,
+  `removed`, `removed_answers`, `answers`) and `nodes[].answers[].orca` (`was`, `text`, …),
+  with history entries of step `orca`; a question a person added has `origin: "person"`.
+  **No step may move, group or merge a question with `orca.placed`, or reword one with
+  `orca.text`**, and that is checked in code, not in a prompt (`placedByPerson`,
+  `wordedByPerson` in `graph.js`): a new step that moves or rewords must check it too.
+  Answers in `orca.answers` are shown to the model (`answeredInOrca`) but never exported.
+  The export's two locks and every count leave out what came from Orca (`orcaMarks`, the
+  third argument of `diffExport`). Each discovery route
   caches its own results and screening verdicts live in a committed `screened.json`,
   so a `--only` rerun loses nothing and nothing is paid for twice.
   Supporting modules: provider selection and token usage (`provider.js`),

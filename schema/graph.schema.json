@@ -19,7 +19,34 @@
         },
         "evidence_anchor": { "type": "string" },
         "replicates": { "type": "string", "description": "For a `replication` answer: the earlier study it names." },
-        "disputes": { "type": "string", "description": "For a `dispute` answer: the earlier result it names as conflicting." }
+        "disputes": { "type": "string", "description": "For a `dispute` answer: the earlier result it names as conflicting." },
+        "orca": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["was", "text"],
+          "description": "The answer as a person edited it on Orca (docs/FOLLOW_ORCA.md). `was` is the text it had before its first change there; `answer` holds the new text.",
+          "properties": {
+            "was": { "type": "string" },
+            "url": { "type": "string" },
+            "title": { "type": "string" },
+            "published_on": { "type": "string" },
+            "publisher": { "type": "string" },
+            "text": { "type": "string" }
+          }
+        }
+      }
+    },
+    "orca_answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["orca"],
+      "description": "An answer a person added on Orca. It belongs to Orca and is never exported.",
+      "properties": {
+        "orca": { "type": "integer", "minimum": 1 },
+        "url": { "type": "string" },
+        "title": { "type": "string" },
+        "published_on": { "type": "string" },
+        "text": { "type": "string" }
       }
     },
     "source": {
@@ -61,8 +88,21 @@
         "parent_ids": { "type": "array", "items": { "type": "string" } },
         "origin": {
           "type": "string",
-          "enum": ["seed_review", "extracted", "stated_in_paper", "generated", "restructure"],
-          "description": "How the node entered the graph. `generated` covers any question written by the model and accepted in self-review: gap questions, and goal questions proposed during placement. `restructure` covers intermediate questions and merge results."
+          "enum": ["seed_review", "extracted", "stated_in_paper", "generated", "restructure", "person"],
+          "description": "How the node entered the graph. `generated` covers any question written by the model and accepted in self-review: gap questions, and goal questions proposed during placement. `restructure` covers intermediate questions and merge results. `person` is a question that a person added on Orca."
+        },
+        "orca": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What a person decided on Orca (docs/FOLLOW_ORCA.md): the question's number there, its wording, that it was placed or removed, and the answers removed and added there.",
+          "properties": {
+            "edge": { "type": "integer", "minimum": 1 },
+            "text": { "type": "string" },
+            "placed": { "type": "boolean" },
+            "removed": { "type": "boolean" },
+            "removed_answers": { "type": "array", "items": { "type": "string" } },
+            "answers": { "type": "array", "items": { "$ref": "#/$defs/orca_answer" } }
+          }
         },
         "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
         "answers": { "type": "array", "items": { "$ref": "#/$defs/answer" } },
@@ -176,7 +216,12 @@
             "move",
             "remove",
             "link_relation",
-            "reject"
+            "reject",
+            "reword",
+            "edit_answer",
+            "remove_answer",
+            "restore",
+            "hold"
           ]
         },
         "node_ids": { "type": "array", "items": { "type": "string" } },

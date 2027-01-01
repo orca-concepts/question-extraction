@@ -13,6 +13,7 @@ import { tidyRun } from './tidy.js';
 import { matchRun } from './match.js';
 import { reasonsRun } from './reasons.js';
 import { takeUpChoices } from './choices.js';
+import { followOrca, orcaReportLines, askOnTerminal } from './follow-orca.js';
 import { keepFieldsCurrent, keepFieldsReportLines } from './keep-fields.js';
 import { estimateConsolidate } from './update-estimate.js';
 import { exportOrca } from './export-orca.js';
@@ -178,6 +179,7 @@ function writeConsolidationReport(dir, number, { record, graph, latePapers, touc
   const lines = [];
   lines.push(`# Consolidation ${number}`);
   lines.push('');
+  lines.push(...orcaReportLines(record.from_orca));
 
   lines.push(`## Late papers handled (${latePapers.length})`);
   for (const p of latePapers) lines.push(`- **${p.title || p.id}** (${p.published || 'date unknown'})`);
@@ -276,6 +278,12 @@ export async function consolidateRun({
   dryRun = false,
   interactive = Boolean(process.stdin && process.stdin.isTTY),
   ask = defaultAsk,
+  askRemoved = interactive ? askOnTerminal : null, // as in `qx update`
+  // Phase AA: `go` sets this to false, because the update before it has asked Orca and
+  // one run works with one state. `fromOrca` is then what that update took over, when
+  // it had no report of its own.
+  askOrca = true,
+  fromOrca = null,
   fetchImpl,
   orcaFetchImpl,
   callModelImpl,
@@ -289,6 +297,15 @@ export async function consolidateRun({
   const resumingConfirmed = Boolean(
     latestForChoices && latestForChoices.status === 'open' && recordType(latestForChoices) === 'consolidation' && latestForChoices.confirmed
   );
+  // Before the choices: what people changed in the graph itself (Phase AA). Not while an
+  // update is open: that one keeps the state it began with, and is finished first (below).
+  const updateOpen = Boolean(latestForChoices && latestForChoices.status === 'open' && recordType(latestForChoices) !== 'consolidation');
+  let orcaChanges = fromOrca;
+  if (!dryRun && askOrca && !resumingConfirmed && !updateOpen) {
+    const followed = await followOrca({ dir, fetchImpl: orcaFetchImpl, askRemoved, logger });
+    if (followed.stopped) return { stopped: true, reason: 'removed-in-orca' };
+    orcaChanges = followed.changes;
+  }
   if (!dryRun) await takeUpChoices({ dir, yes, interactive, ask, resuming: resumingConfirmed, fetchImpl: orcaFetchImpl, now, logger });
 
   const graph = readGraph(dir);
@@ -371,6 +388,7 @@ export async function consolidateRun({
       nodeIdsAtStart: activeNodeIds(graph)
     });
     record.late_paper_ids = latePaperIds;
+    if (orcaChanges) record.from_orca = orcaChanges;
     record.through_seq = throughSeq;
     record.touched_goal_ids = touchedGoals(graph, latePaperIds);
     record.confirmed = true;

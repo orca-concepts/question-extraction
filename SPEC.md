@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.18. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.19. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -428,7 +428,7 @@ The graph is built in publication order so that each paper is checked against wh
 
 ## Exporting to Orca
 
-`qx export orca <run>` writes the graph in Orca's `orca-import/1` format: every active node as a question under its first parent, every paper's answer as an answer on its closed question (link, title, date, the answer as its comment, and the venue), and tags that let readers filter. A question raised in a paper carries `raised_by`, the link of that paper. A goal drawn from the seed review — the root and the review's goals — carries the review itself as `raised_by`: an item giving the review's URL and a title that names the section it was drawn from (the section's leading number, or the review's title alone when the section has no number).
+`qx export orca <run>` writes the graph in Orca's `orca-import/1` format: every active node as a question under its first parent, every paper's answer as an answer on its closed question (link, title, date, the answer as its comment, and the venue), and tags that let readers filter. A question raised in a paper carries `raised_by`, the link of that paper. A goal drawn from the seed review — the root and the review's goals — carries the review itself as `raised_by`: an item giving the review's URL and a title that names the section it was drawn from (the section's leading number, or the review's title alone when the section has no number). A question that a person added on Orca is exported with its number there, so that the import connects the two.
 
 Tags are for readers, so they follow three rules:
 
@@ -449,6 +449,7 @@ Papers are placed in publication order, except late papers (see "Late papers"), 
 A finished graph is kept current by updates. An update searches the same corpus definition up to the present day, adds the in-scope papers the graph does not yet hold, and leaves the rest of the graph as it is.
 
 - **Existing work is kept.** Papers already in the graph are not extracted again, even when the extraction rules have since changed, and existing questions keep their ids and their wording. Changing the rules for old papers is a deliberate, separate act.
+- **What people changed is followed.** Before it adds anything, an update takes over what people changed on Orca since the last import: new wordings and places, removed questions, edited and removed answers, and the questions and answers they added. A question that a person worded or placed stays that way in every later step. Answers that people added are shown to the model but never exported, because they belong to Orca.
 - **Late papers are added when found.** Within one update, papers are placed in publication order, and those that are late follow the rules in "Late papers". An update does not consolidate the goals they touch; that is a separate step. `qx go` runs both, one after the other, under one spending limit.
 - **New answers reach old questions.** Answers from the new papers are compared with every open question a paper raised, not only the new ones, and with earlier disputes and replications that name a newly added paper.
 - **Structure changes where evidence arrived.** Goal notes are refreshed only where children changed, and a goal is split only after it has gained enough children to change the answer. An AI-written gap with nothing beneath it is not evidence, so adding one does not make a note out of date.
@@ -566,17 +567,19 @@ One file holds the whole graph for a run and is updated in place as the run proc
 | `nodes[].kind` | `open` or `closed` |
 | `nodes[].question` | The question text |
 | `nodes[].parent_ids` | Parent node identifiers; empty for roots and unplaced questions |
-| `nodes[].origin` | `seed_review`, `extracted`, `stated_in_paper`, `generated` (any question written by the model and accepted in self-review: gap questions, and goal questions proposed during placement), `restructure` (intermediate questions and merge results) |
+| `nodes[].origin` | `seed_review`, `extracted`, `stated_in_paper`, `generated` (any question written by the model and accepted in self-review: gap questions, and goal questions proposed during placement), `restructure` (intermediate questions and merge results), `person` (added by a person on Orca) |
 | `nodes[].sources` | For open questions: where they were stated (paper or review identifier and anchor), if anywhere |
 | `nodes[].answers` | For closed questions: one entry per paper with `paper_id`, `answer`, `answer_type`, `evidence_anchor` |
+| `nodes[].answers[].orca` | The answer as a person edited it on Orca |
 | `nodes[].rationale` | One sentence on why the node is here (its goal, or the gap it exposes) |
 | `nodes[].relation` | For placed nodes: one sentence on what answering this node contributes to its parent (a partial answer) |
 | `nodes[].ideal` | For open questions: one sentence on what fully achieving the goal would look like |
 | `nodes[].gap_type`, `nodes[].grounds` | For generated gap questions: the gap type and the node or paper identifiers it rests on |
 | `nodes[].review` | Verdict (`machine_accepted`, `machine_rejected`, or a human status), the tests applied, and a one-sentence reason |
+| `nodes[].orca` | What a person decided on Orca: the number, the wording, that it was placed or removed, and the answers added there |
 | `nodes[].status` | `active`, `unplaced`, `merged_into:<id>`, `removed` |
 | `papers[]` | Identifier, title, link, publication date, `screen` result, `processed` flag, and the closed questions it answers |
-| `history[]` | Every change: step, action (`add_closed`, `add_answer`, `add_open`, `add_gap`, `insert_intermediate`, `merge`, `move`, `reject`), node identifiers, reason; for rejections also the proposed question, the tests applied and the failed test. An unplaced question is recorded as `add_closed` with the node's status `unplaced`. |
+| `history[]` | Every change: step, action (`add_closed`, `add_answer`, `add_open`, `add_gap`, `insert_intermediate`, `merge`, `move`, `remove`, `link_relation`, `reject`, `reword`, `edit_answer`, `remove_answer`, `restore`, `hold`), node identifiers, reason; the step is `orca` for what people changed there; for rejections also the proposed question, the tests applied and the failed test. An unplaced question is recorded as `add_closed` with the node's status `unplaced`. |
 
 Rejected proposals stay in `history` but not in `nodes`, so the graph stays clean and the reasons stay inspectable. Goal notes are kept in a separate file (`notes.json`), keyed by node identifier.
 

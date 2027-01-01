@@ -6,7 +6,7 @@ import { createRunModel, costFor } from './usage.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { parseModelJson } from './response.js';
 import { validateNamed } from './validate.js';
-import { getNode } from './graph.js';
+import { getNode, orcaAnswersShown, answeredInOrca } from './graph.js';
 import { reasonTextProblem } from './reasons.js';
 import { QxError } from './errors.js';
 
@@ -198,15 +198,17 @@ export function shownChildren(graph, pageId, { index = firstChildIndex(graph), e
 // "(not studied yet)" and shows no answer. No gap_type, grounds or rationale.
 function childLine(graph, index, node, excludeIds = new Set()) {
   const gen = node.origin === 'generated';
+  // Answers people added in Orca are shown like a paper's own (AA4).
+  const added = orcaAnswersShown(node).filter((a) => a.text).map((a) => `    answer in Orca: ${truncate(a.text, 200)}`);
   if (node.kind === 'closed') {
     const first = (node.answers || [])[0];
-    const base = `- ${node.id} (closed${gen ? '; not studied yet' : ''}): ${node.question}`;
-    if (!gen && first && first.answer) return `${base}\n    answer: ${truncate(first.answer, 200)}`;
-    return base;
+    const base = `- ${node.id} (closed${gen ? '; not studied yet' : ''}): ${node.question}${answeredInOrca(node)}`;
+    const own = !gen && first && first.answer ? [`    answer: ${truncate(first.answer, 200)}`] : [];
+    return [base, ...own, ...added].join('\n');
   }
   const beneath = descendantsOf(graph, index, node.id).length;
   const sitLabel = `${beneath} ${beneath === 1 ? 'question' : 'questions'} beneath`;
-  const lines = [`- ${node.id} (open, ${sitLabel}${gen ? '; not studied yet' : ''}): ${node.question}`];
+  const lines = [`- ${node.id} (open, ${sitLabel}${gen ? '; not studied yet' : ''}): ${node.question}${answeredInOrca(node)}`, ...added];
   const sub = (index.get(node.id) || []).filter((c) => !excludeIds.has(c.id)).slice(0, 4);
   for (const c of sub) lines.push(`    • ${truncate(c.question, 150)}`);
   return lines.join('\n');
@@ -240,6 +242,7 @@ function wordingContext(graph, index, pageId, children, notes = {}, excludeIds =
   }
   for (const c of children) {
     parts.push(c.question);
+    for (const a of orcaAnswersShown(c)) parts.push(a.title || '', a.text || '');
     if (c.kind === 'closed') {
       for (const an of c.answers || []) if (an.answer) parts.push(an.answer);
     } else if (c.kind === 'open') {
@@ -509,7 +512,7 @@ async function askPage({ graph, index, pageId, children, earlier, excludeIds = n
 // answer-key gaps without re-deriving them). Mirrors buildContext's layout.
 function buildContextFromChildren(graph, pageId, children, { index, notes, excludeIds = new Set() }) {
   const page = getNode(graph, pageId);
-  const lines = [`Goal question: ${page.question}`, ''];
+  const lines = [`Goal question: ${page.question}${answeredInOrca(page)}`, ''];
   const note = notes[pageId];
   const aspects = note && Array.isArray(note.aspects) ? note.aspects : [];
   if (aspects.length || (note && note.disputes)) {

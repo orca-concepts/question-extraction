@@ -15,6 +15,7 @@ import { gapsRun } from './gaps.js';
 import { rootsRun } from './roots.js';
 import { writeReport } from './report.js';
 import { takeUpChoices } from './choices.js';
+import { followOrca, askOnTerminal } from './follow-orca.js';
 import { QxError } from './errors.js';
 
 // The full pipeline in order (SPEC.md "Building a graph", K2). `notes` runs five
@@ -38,6 +39,7 @@ export async function runAll({
   until = null,
   steps = null,
   yes = false,
+  askRemoved = process.stdin && process.stdin.isTTY ? askOnTerminal : null, // as in `qx update`
   fetchImpl,
   orcaFetchImpl,
   client,
@@ -47,6 +49,11 @@ export async function runAll({
   now = () => new Date(),
   logger = console
 }) {
+  // Phase AA: build on what people changed in Orca since the last import. A run without
+  // a graph or an `orca` address has nothing to ask.
+  const followed = await followOrca({ dir, fetchImpl: orcaFetchImpl, askRemoved, logger });
+  if (followed.stopped) return { stopped: true, stoppedAt: 'orca' };
+
   // Phase X2: take up the owner's choices from Orca before the search, so changed
   // search phrases, dates, models and group size take effect this run. A network
   // problem never stops the run; a run with no `orca` address is a no-op here.

@@ -34,8 +34,73 @@ function requireNode(graph, id) {
   return node;
 }
 
+// --- What people decided in Orca (docs/FOLLOW_ORCA.md, Phase AA) ---------------
+
+// Whether a person placed this question. No step moves, groups or merges it then.
+export function placedByPerson(node) {
+  return Boolean(node && node.orca && node.orca.placed);
+}
+
+// Whether a person worded this question. No step rewords it then.
+export function wordedByPerson(node) {
+  return Boolean(node && node.orca && node.orca.text !== undefined);
+}
+
+const MAX_ORCA_ANSWERS_SHOWN = 3;
+
+// The answers people added to a question in Orca, at most three, for the lists the
+// model reads.
+export function orcaAnswersShown(node) {
+  return ((node && node.orca && node.orca.answers) || []).slice(0, MAX_ORCA_ANSWERS_SHOWN);
+}
+
+// The same as a marker right after a question: " [answered in Orca: <title>, <year-month>]"
+// for each. Empty for every other question.
+export function answeredInOrca(node) {
+  return orcaAnswersShown(node)
+    .map((a) => ` [answered in Orca: ${[a.title || a.url, a.published_on && a.published_on.slice(0, 7)].filter(Boolean).join(', ')}]`)
+    .join('');
+}
+
+// What the export has to know about Orca: which differences from the last export come
+// from there, so that the two locks let them through and the numbers leave them out.
+export function orcaMarks(graph) {
+  const marks = { added: new Set(), placed: new Set(), texts: new Map(), editedAnswers: new Set(), restored: new Map() };
+  const gone = new Set(); // removed in Orca, or set aside because the question above was
+  const removedAnswers = new Set();
+  const held = new Set();
+  for (const h of graph.history || []) {
+    if (h.step === 'orca' && h.action === 'hold') for (const id of h.node_ids) held.add(id);
+    // A question that was brought back never left Orca for good, nor did its answers:
+    // only the answers it got from papers since then are new. Kept as their number.
+    if (h.step === 'orca' && h.action === 'restore') for (const id of h.node_ids) marks.restored.set(id, 0);
+    else if (h.step !== 'orca' && h.action === 'add_answer') {
+      for (const id of h.node_ids || []) if (marks.restored.has(id)) marks.restored.set(id, marks.restored.get(id) + 1);
+    }
+  }
+  for (const n of graph.nodes || []) {
+    for (const a of n.answers || []) if (a.orca) marks.editedAnswers.add(`${n.id}:${a.paper_id}`);
+    if (n.status === 'unplaced' && held.has(n.id)) gone.add(n.id);
+    if (!n.orca) continue;
+    if (n.orca.edge) marks.added.add(n.id);
+    if (n.orca.placed) marks.placed.add(n.id);
+    if (n.orca.text !== undefined) marks.texts.set(n.id, n.orca.text);
+    if (n.orca.removed && n.status === 'removed') gone.add(n.id);
+    for (const paperId of n.orca.removed_answers || []) removedAnswers.add(`${n.id}:${paperId}`);
+  }
+  marks.questionGone = (id) => gone.has(id);
+  marks.answerGone = (answer) => gone.has(answer.question) || removedAnswers.has(answer.id);
+  return marks;
+}
+
+// How the lists name a gap: who asked it.
+export function gapAuthor(node) {
+  if (node.origin === 'stated_in_paper') return 'stated';
+  return node.origin === 'person' ? 'asked by a person' : 'generated';
+}
+
 // The next stable id for a kind: "o"/"c" + one past the current maximum.
-function nextId(graph, kind) {
+export function nextId(graph, kind) {
   const prefix = kind === 'open' ? 'o' : 'c';
   let max = 0;
   for (const node of graph.nodes) {
@@ -302,11 +367,12 @@ export function childrenOf(graph, id) {
   return graph.nodes.filter((n) => n.status === 'active' && n.parent_ids.includes(id));
 }
 
-// A gap question is a childless open node stated in a paper or generated.
+// A gap question is a childless open node stated in a paper, generated, or asked by a
+// person in Orca.
 export function isGap(graph, node) {
   return (
     node.kind === 'open' &&
-    (node.origin === 'stated_in_paper' || node.origin === 'generated') &&
+    (node.origin === 'stated_in_paper' || node.origin === 'generated' || node.origin === 'person') &&
     childrenOf(graph, node.id).length === 0
   );
 }
@@ -364,7 +430,7 @@ export function buildGraphOutline(graph, { asOfMonth = null } = {}) {
     const childCount = `${count} ${count === 1 ? 'child' : 'children'}`;
     if (node.kind === 'closed') {
       const types = (node.answers || []).map((a) => a.answer_type).join(', ');
-      return `${node.id} · closed · ${childCount} · ${node.question}${types ? ` [answers: ${types}]` : ''}`;
+      return `${node.id} · closed · ${childCount} · ${node.question}${answeredInOrca(node)}${types ? ` [answers: ${types}]` : ''}`;
     }
     let marker = '';
     if (node.origin === 'stated_in_paper') {
@@ -380,7 +446,7 @@ export function buildGraphOutline(graph, { asOfMonth = null } = {}) {
     } else if (isGap(graph, node)) {
       marker = ' [gap]';
     }
-    return `${node.id} · open · ${childCount} · ${node.question}${marker}`;
+    return `${node.id} · open · ${childCount} · ${node.question}${answeredInOrca(node)}${marker}`;
   };
 
   const lines = [];

@@ -33,8 +33,14 @@ import {
 import { choosePapers, givenUpPaperIds } from './update-choose.js';
 import { readNotFit } from './not-fit.js';
 import { takeUpChoices } from './choices.js';
+import { followOrca, mergeChanges, orcaReportLines, askOnTerminal } from './follow-orca.js';
 import { assertValidGraph } from './validate.js';
 import { QxError } from './errors.js';
+
+// How many groups people changed in Orca, for the estimate (Phase AA).
+export function orcaGroupCount(update) {
+  return ((update && update.from_orca && update.from_orca.groups) || []).length;
+}
 
 // The active node ids of a graph (for the update's node_ids_at_start baseline).
 function activeNodeIds(graph) {
@@ -96,6 +102,9 @@ function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, m
     }
     lines.push('');
   }
+
+  // Phase AA: what people changed in Orca, which this update builds on.
+  lines.push(...orcaReportLines(update.from_orca));
 
   const added = addedIds.map((id) => graph.papers.find((p) => p.id === id)).filter(Boolean);
   const goalQuestion = (closedId) => {
@@ -196,6 +205,7 @@ export async function updateRun({
   interactive = Boolean(process.stdin && process.stdin.isTTY),
   ask = defaultAsk,
   askChoices = null, // the question about changed choices, when it needs another text than `ask`
+  askRemoved = interactive ? askOnTerminal : null, // the question when many questions are gone in Orca; null: nobody is there
   // injectables for tests (no real network or model)
   client,
   arxivClient,
@@ -216,6 +226,16 @@ export async function updateRun({
     );
   }
   const resuming = Boolean(latest && latest.status === 'open');
+
+  // Phase AA: build on what people changed in Orca since the last import, before
+  // anything else. A confirmed update being resumed keeps the state it began with (the
+  // line about the choices says so for both), and --search-only changes no graph.
+  let orcaChanges = null;
+  if (!searchOnly && !(resuming && latest.confirmed)) {
+    const followed = await followOrca({ dir, fetchImpl: orcaFetchImpl, askRemoved, logger });
+    if (followed.stopped) return { stopped: true, reason: 'removed-in-orca' };
+    orcaChanges = followed.changes;
+  }
 
   // Phase X2: take up the owner's choices from Orca before anything else — before
   // preflight and the search — so changed search phrases, dates, models and group
@@ -279,6 +299,11 @@ export async function updateRun({
   // Kept in the record, so that the report of an update that was stopped and resumed
   // still names them (X8).
   if (choicesResult.applied.length) update.choices_applied = [...(update.choices_applied || []), ...choicesResult.applied];
+  if (orcaChanges) {
+    update.from_orca = mergeChanges(update.from_orca, orcaChanges);
+    // An update that was never confirmed has added nothing yet, so it begins from here.
+    update.node_ids_at_start = activeNodeIds(graph);
+  }
   writeUpdate(dir, update);
 
   const budget = { updateNumber: number, maxCostUsd: update.max_cost_usd };
@@ -349,11 +374,12 @@ export async function updateRun({
 
     // Estimate and confirm (R1). The better estimate (Phase Z2) also counts the
     // groups this update will split, from the graph's own finished records.
-    const est = estimateUpdate(dir, { graph, config, paperCount: chosen.length });
+    const est = estimateUpdate(dir, { graph, config, paperCount: chosen.length, orcaGroups: orcaGroupCount(update) });
     logger.log(
       `Update ${number}: ${chosen.length} paper(s) to add, ${(update.deferred_paper_ids || []).length} deferred. ` +
         `Estimated cost about $${est.dollars.toFixed(2)}` +
         (est.groupsDue ? ` (about $${est.splitDollars.toFixed(2)} of it for ${est.groupsDue} group(s) due to split)` : '') +
+        (est.orcaGroups ? ` (about $${est.orcaDollars.toFixed(2)} of it for ${est.orcaGroups} group(s) that people changed in Orca)` : '') +
         `; limit $${update.max_cost_usd}.`
     );
 

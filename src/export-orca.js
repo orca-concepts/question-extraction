@@ -6,7 +6,7 @@ import { readGraph, readPapers, readStage1, readConfig, readNotes, readReasons, 
 import { readJson } from './paths.js';
 import { writeJsonAtomic } from './atomic.js';
 import { plainTitle } from './text.js';
-import { childrenOf } from './graph.js';
+import { childrenOf, orcaMarks } from './graph.js';
 import { reasonSources, hashSource, newAngleFor } from './reasons.js';
 import { resolveNamedWork } from './named-work.js';
 import { exportSourceFields } from './update-runs.js';
@@ -175,15 +175,17 @@ function publisherFor(meta) {
 
 // Match a graph answer back to its stage 1 question, so the `central` and
 // `answer_check` tags can be read. The answer carries the (verified) answer text
-// and the evidence anchor the stage 1 question had, so match on both.
+// and the evidence anchor the stage 1 question had, so match on both. An answer that a
+// person edited in Orca is matched by the text it had before (`orca.was`).
 function matchStage1Question(stage1, answer) {
   if (!stage1 || !Array.isArray(stage1.questions)) return null;
   const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ');
+  const text = norm(answer.orca ? answer.orca.was : answer.answer);
   const byAnchorAndAnswer = stage1.questions.filter(
-    (q) => q.evidence_anchor === answer.evidence_anchor && norm(q.answer) === norm(answer.answer)
+    (q) => q.evidence_anchor === answer.evidence_anchor && norm(q.answer) === text
   );
   if (byAnchorAndAnswer.length === 1) return byAnchorAndAnswer[0];
-  const byAnswer = stage1.questions.filter((q) => norm(q.answer) === norm(answer.answer));
+  const byAnswer = stage1.questions.filter((q) => norm(q.answer) === text);
   if (byAnswer.length === 1) return byAnswer[0];
   const byAnchor = stage1.questions.filter((q) => q.evidence_anchor === answer.evidence_anchor);
   if (byAnchor.length === 1) return byAnchor[0];
@@ -295,10 +297,14 @@ export function buildOrcaImport({
     if (node.gap_type) tags.gap_type = [node.gap_type];
     // A closed question whose first parent is a root question fits no sub-goal
     // yet; tag it so Orca does not read it as a direct partial answer to the root.
-    if (node.kind === 'closed' && parent && isRoot(activeById.get(parent))) {
+    // Not so for a question a person added: they chose its place (AA5).
+    if (node.kind === 'closed' && node.origin !== 'person' && parent && isRoot(activeById.get(parent))) {
       tags.placement = ['no_subgoal'];
     }
     const q = { id: node.id, text, parent, tags };
+    // A question that a person added goes back with its number there, so that the import
+    // connects the two (AA5).
+    if (node.orca && node.orca.edge) q.orca = node.orca.edge;
 
     // A question stated in a paper records the paper that raised it as a plain
     // URL string; a goal drawn from the seed review records the review as a
@@ -360,6 +366,7 @@ export function buildOrcaImport({
       const measured = measuredFor(node, compareTags);
       if (measured.length) tags.measured = measured;
     }
+    if (node.origin === 'person' && !Object.keys(tags).length) delete q.tags;
 
     questions.push(q);
   }
@@ -493,6 +500,14 @@ export function buildOrcaImport({
       };
       const publisher = publisherFor(meta);
       if (publisher) entry.publisher = publisher;
+      // An answer that a person edited in Orca goes back word for word, with nothing
+      // added to its comment (AA5).
+      if (answer.orca) {
+        for (const k of ['url', 'title', 'published_on']) if (answer.orca[k]) entry[k] = answer.orca[k];
+        if (answer.orca.publisher) entry.publisher = answer.orca.publisher;
+        else delete entry.publisher;
+        entry.comment = answer.orca.text;
+      }
 
       // Phase Y2: `where` (the evidence anchor) and `names` (the earlier work a
       // replication/dispute names, from the stage 1 question).
@@ -656,6 +671,8 @@ export function validateOrcaImport(data) {
     if (typeof q.text !== 'string' || q.text.length < 1 || q.text.length > 255) {
       push(`question ${q.id} text must be 1–255 characters (got ${typeof q.text === 'string' ? q.text.length : 'none'}).`);
     }
+    // (Phase AA) `orca`, when present, is the question's number in Orca.
+    if (q.orca !== undefined && !(Number.isInteger(q.orca) && q.orca > 0)) push(`question ${q.id} orca must be a positive whole number.`);
     // A reader-facing reason is optional; when present it is a 1–300-character string (U4).
     if (q.reason !== undefined && (typeof q.reason !== 'string' || q.reason.length < 1 || q.reason.length > 300)) {
       push(`question ${q.id} reason must be a string of 1–300 characters.`);
@@ -818,7 +835,12 @@ export function validateOrcaImport(data) {
 // change counts and, crucially, any `textChanges`: question ids present in both
 // whose text differs. The export must stop without writing when there are any,
 // because an existing question's wording must never change under its id.
-export function diffExport(oldData, newData) {
+// `fromOrca` (Phase AA, `orcaMarks(graph)`) names what people changed in Orca. That is
+// there already, so it is no change that the import brings: it is allowed, and the
+// counts leave it out, as Orca's own preview does.
+export function diffExport(oldData, newData, fromOrca = null) {
+  const has = (set, id) => Boolean(fromOrca && fromOrca[set].has(id));
+  const gone = (kind, item) => Boolean(fromOrca) && fromOrca[kind](item);
   const oldQ = new Map((oldData.questions || []).map((q) => [q.id, q]));
   const newQ = new Map((newData.questions || []).map((q) => [q.id, q]));
   const oldA = new Map((oldData.answers || []).map((a) => [a.id, a]));
@@ -835,26 +857,35 @@ export function diffExport(oldData, newData) {
   let newAnglesChanged = 0;
   for (const [id, q] of newQ) {
     const prev = oldQ.get(id);
-    if (normReason(q) !== normReason(prev)) reasonsChanged += 1;
-    if (normAngle(q) !== normAngle(prev)) newAnglesChanged += 1;
+    const theirs = has('added', id) || has('placed', id);
+    if (!theirs && normReason(q) !== normReason(prev)) reasonsChanged += 1;
+    if (!theirs && normAngle(q) !== normAngle(prev)) newAnglesChanged += 1;
     if (!prev) continue;
-    if (prev.text !== q.text) textChanges.push({ id, from: prev.text, to: q.text });
-    if ((prev.parent ?? null) !== (q.parent ?? null)) movedQuestions += 1;
+    const wordedThere = has('texts', id) && q.text === shortenQuestion(fromOrca.texts.get(id));
+    if (prev.text !== q.text && !wordedThere) textChanges.push({ id, from: prev.text, to: q.text });
+    if (!theirs && (prev.parent ?? null) !== (q.parent ?? null)) movedQuestions += 1;
   }
   const answerDetails = (a) => JSON.stringify({ url: a.url, title: a.title, published_on: a.published_on, comment: a.comment, publisher: a.publisher, tags: a.tags });
   let changedAnswers = 0;
   for (const [id, a] of newA) {
     const prev = oldA.get(id);
-    if (prev && answerDetails(prev) !== answerDetails(a)) changedAnswers += 1;
+    if (prev && !has('editedAnswers', id) && answerDetails(prev) !== answerDetails(a)) changedAnswers += 1;
   }
+
+  // The answers of a question that was brought back in Orca are there already, except
+  // those that papers gave it since (`restored` holds their number).
+  const fresh = [...newA.values()].filter((a) => !oldA.has(a.id));
+  const back = new Map();
+  for (const a of fresh) if (has('restored', a.question)) back.set(a.question, (back.get(a.question) || 0) + 1);
+  const known = [...back].reduce((n, [id, count]) => n + Math.max(0, count - fromOrca.restored.get(id)), 0);
 
   return {
     textChanges,
-    newQuestions: [...newQ.keys()].filter((id) => !oldQ.has(id)).length,
-    newAnswers: [...newA.keys()].filter((id) => !oldA.has(id)).length,
+    newQuestions: [...newQ.keys()].filter((id) => !oldQ.has(id) && !has('added', id) && !has('restored', id)).length,
+    newAnswers: fresh.length - known,
     movedQuestions,
-    questionsGone: [...oldQ.keys()].filter((id) => !newQ.has(id)).length,
-    answersGone: [...oldA.keys()].filter((id) => !newA.has(id)).length,
+    questionsGone: [...oldQ.keys()].filter((id) => !newQ.has(id) && !gone('questionGone', id)).length,
+    answersGone: [...oldA.values()].filter((a) => !newA.has(a.id) && !gone('answerGone', a)).length,
     changedAnswers,
     reasonsChanged,
     newAnglesChanged
@@ -926,7 +957,7 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
   // under its id, and report what changed (R9).
   let diff = null;
   if (existsSync(outPath)) {
-    diff = diffExport(readJson(outPath), data);
+    diff = diffExport(readJson(outPath), data, orcaMarks(graph));
     if (diff.textChanges.length) {
       throw new QxError(
         `The export would change the text of ${diff.textChanges.length} existing question(s); no file was written. ` +
@@ -936,7 +967,7 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
     }
     // Consolidation only moves and groups — it never removes a question or answer —
     // so stop without writing if any id in the old file is missing from the new one
-    // (Phase T6). (A plain export after link-named may legitimately drop ids, so this
+    // (Phase T6), except for what was removed in Orca (Phase AA). (A plain export after link-named may legitimately drop ids, so this
     // check is opt-in.)
     if (requireAllPriorIds && (diff.questionsGone > 0 || diff.answersGone > 0)) {
       throw new QxError(

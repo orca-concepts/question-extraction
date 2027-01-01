@@ -269,6 +269,7 @@
     "Questions use the field’s plain terms, not names a paper made up for its own method.",
     "No group is named after one paper’s own method.",
     "AI-written open questions are always labelled.",
-    "A question moves only if the new place is clearly better."
+    "A question moves only if the new place is clearly better.",
+    "A question that a person worded or placed stays that way."
   ]
 }
