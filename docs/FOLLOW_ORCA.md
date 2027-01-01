@@ -169,6 +169,14 @@ Claude read the code and ran the whole chain: a local Orca with the full graph (
 
 With nothing changed in Orca, the version before this phase and this one sent the same 156 prompts and wrote the same questions and answers.
 
+**Run again the same day with both halves as they were pushed** (Orca's Phase 90, `c81c7d5`, and this one, `1a6d00b`), on a fresh local Orca. Every case above gave the same result. New:
+
+| Tried | `go` announced | Orca's preview |
+|---|---|---|
+| A reader's suggestions, accepted by an owner: a wording, a changed answer, two papers, a branch of three questions | 21 new questions, 7 new answers, 80 moved | the same, 3 connected |
+| Reworded, reworded a second time and removed in Orca while the run was going on | 5, 7, 0 | the same; people's versions stay (one of them is listed as a conflict, once), and the next run takes them over |
+| The live site's own answer, on a copy of the real graph | 0, 0, 0 | nothing to do; 3,339 questions in both |
+
 **One fix in the review:** a question that was brought back counted as new in `go`, but not in Orca.
 
 **Known, and left as it is:**
