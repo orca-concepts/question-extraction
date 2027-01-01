@@ -178,6 +178,83 @@ export function codeUrlFor(paperId, codeLinks = {}) {
 }
 
 // ---------------------------------------------------------------------------
+// AB1. `bears_on`: later work that changes how an earlier answer reads.
+// ---------------------------------------------------------------------------
+
+const MAX_BEARS_ON = 20; // IMPORT_FORMAT: bears_on is 1–20 items.
+const MAX_BEARS_ON_TEXT = 400; // IMPORT_FORMAT: bears_on[].text is 1–400 characters.
+const LATER_KINDS = new Set(['qualifies', 'scope_gap']);
+
+const answerText = (answer) => (answer.orca && answer.orca.text) || answer.answer || '';
+
+// What a reading covers: the sentence and both answers. When one of them changes, the
+// reading no longer counts and the link stays out until it is read again.
+export function laterWorkHash(statement, earlier, later) {
+  return createHash('sha1')
+    .update(JSON.stringify([statement, answerText(earlier), answerText(later)]))
+    .digest('hex')
+    .slice(0, 16);
+}
+
+// Every relation `qx conflicts` recorded between two active questions, once, with
+// the earliest dated answer of each side, the earlier side first. `dateOf(paperId)`
+// gives a date or ''. A pair without two different dates has no "later" and is left
+// out. Returns [{ key, kind, statement, earlier: {node, answer}, later: {…}, hash }].
+export function laterWorkPairs(graph, dateOf) {
+  const active = new Map(graph.nodes.filter((n) => n.status === 'active').map((n) => [n.id, n]));
+  const firstOf = (node) => {
+    let best = null;
+    for (const answer of node.answers || []) {
+      const date = dateOf(answer.paper_id);
+      if (date && (!best || date < best.date)) best = { node, answer, date };
+    }
+    return best;
+  };
+  const out = new Map();
+  for (const node of active.values()) {
+    for (const rel of node.relations || []) {
+      const other = active.get(rel.id);
+      if (!other || !LATER_KINDS.has(rel.relation)) continue;
+      const a = firstOf(node);
+      const b = firstOf(other);
+      if (!a || !b || a.date === b.date) continue;
+      const [earlier, later] = a.date < b.date ? [a, b] : [b, a];
+      const key = `${earlier.node.id}|${later.node.id}|${rel.relation}`;
+      if (out.has(key)) continue; // it is recorded on both questions
+      const statement = oneLine(rel.statement);
+      out.set(key, { key, kind: rel.relation, statement, earlier, later, hash: laterWorkHash(statement, earlier.answer, later.answer) });
+    }
+  }
+  return [...out.values()];
+}
+
+// `bears_on` by the later answer's id in the export, holding only the relations that
+// were read and held up (`show`). Returns { byAnswer, shown, unread }: `unread` is how
+// many have no reading, or one from before something changed.
+export function bearsOnFor(graph, dateOf, readings = {}) {
+  const byAnswer = new Map();
+  let shown = 0;
+  let unread = 0;
+  for (const p of laterWorkPairs(graph, dateOf)) {
+    const r = readings[p.key];
+    if (!r || r.hash !== p.hash) {
+      unread += 1;
+      continue;
+    }
+    if (!r.show) continue;
+    const text = cutAtWord(oneLine(r.text || p.statement), MAX_BEARS_ON_TEXT);
+    const id = `${p.later.node.id}:${p.later.answer.paper_id}`;
+    const items = byAnswer.get(id) || [];
+    const answer = `${p.earlier.node.id}:${p.earlier.answer.paper_id}`;
+    if (!text || items.length >= MAX_BEARS_ON || items.some((it) => it.answer === answer)) continue;
+    items.push({ answer, kind: p.kind, text });
+    byAnswer.set(id, items);
+    shown += 1;
+  }
+  return { byAnswer, shown, unread };
+}
+
+// ---------------------------------------------------------------------------
 // Y4. The "What was measured" tag group.
 // ---------------------------------------------------------------------------
 
@@ -246,12 +323,14 @@ export function measuredFor(node, compareTags = {}) {
 }
 
 // The `provides` array (Y2): where, names and drawn_from always; approaches when
-// approaches.json is present; code_url when code_links.json is present. For a kind
+// approaches.json is present; code_url when code_links.json is present; bears_on when
+// later_work.json is present (AB1). For a kind
 // listed here Orca treats the file as the whole truth, so a run without a file must
 // not list its kind.
-export function buildProvides({ hasApproaches = false, hasCodeLinks = false } = {}) {
+export function buildProvides({ hasApproaches = false, hasCodeLinks = false, hasLaterWork = false } = {}) {
   const provides = ['where', 'names', 'drawn_from'];
   if (hasApproaches) provides.push('approaches');
   if (hasCodeLinks) provides.push('code_url');
+  if (hasLaterWork) provides.push('bears_on');
   return provides;
 }

@@ -17,7 +17,7 @@ import {
   looksLikeAnthropicKey,
   creditHint
 } from './keys.js';
-import { toolVersion, compareVersions, PROJECT_FILES } from './graph-project.js';
+import { toolVersion, compareVersions, keepIgnoreList, PROJECT_FILES } from './graph-project.js';
 import {
   readOwnRun,
   writeOwnRun,
@@ -454,6 +454,7 @@ export async function goRun({
         say(`${key} seems to contain a key, so nothing was saved. Take the key out first.`);
         return { stopped: true, reason: 'key-in-file' };
       }
+      keepIgnoreList(dir);
       await Git.addAll(dir, PROJECT_FILES);
       await Git.commit(dir, 'Changes made by hand');
       ahead += 1;
@@ -801,6 +802,7 @@ async function saveResults({ dir, keys, message, keepMark }) {
   if (qx && qx.tool_version !== toolVersion()) writeFileAtomic(qxPath, `${JSON.stringify({ ...qx, tool_version: toolVersion() }, null, 2)}\n`);
 
   if (!keepMark) removeRunning(dir);
+  keepIgnoreList(dir);
   await Git.addAll(dir, keepMark ? PROJECT_FILES : [...PROJECT_FILES, 'running.json']);
   await Git.commit(dir, message);
   const pushed = await send(dir);

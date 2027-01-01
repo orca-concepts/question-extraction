@@ -37,6 +37,7 @@ export const PROJECT_FILES = [
   'reasons.json',
   'approaches.json',
   'code_links.json',
+  'later_work.json',
   'updates/',
   'usage.jsonl',
   'orca-import.json',
@@ -250,6 +251,22 @@ export function writePublishFiles(dir, { address, now = () => new Date() }) {
     writeFileAtomic(readmePath, readme);
   }
   return qxGraph;
+}
+
+// A project that was published before a file joined PROJECT_FILES ignores that file, and
+// Git then refuses to save anything. Add the missing names to its `.gitignore`, and
+// leave the rest of it as it is. Called right before the project's files are saved.
+export function keepIgnoreList(dir) {
+  const path = join(dir, '.gitignore');
+  if (!existsSync(path)) return false;
+  const lines = readFileSync(path, 'utf8').split('\n');
+  if (!lines.includes('/*')) return false; // not our list: nothing is ignored by it
+  const missing = PROJECT_FILES.map((p) => `!/${p}`).filter((l) => !lines.includes(l));
+  if (!missing.length) return false;
+  const last = lines.reduce((at, l, i) => (l.startsWith('!/') ? i : at), lines.indexOf('/*'));
+  lines.splice(last + 1, 0, ...missing);
+  writeFileAtomic(path, lines.join('\n'));
+  return true;
 }
 
 // The Orca address stored for a run (its choices.json), or null.

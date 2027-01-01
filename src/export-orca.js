@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { rootDir } from './paths.js';
 import { existsSync } from 'node:fs';
-import { readGraph, readPapers, readStage1, readConfig, readNotes, readReasons, readApproaches, readCompareTags, readCodeLinks, runPaths } from './runs.js';
+import { readGraph, readPapers, readStage1, readConfig, readNotes, readReasons, readApproaches, readCompareTags, readCodeLinks, readLaterWork, runPaths } from './runs.js';
 import { readJson } from './paths.js';
 import { writeJsonAtomic } from './atomic.js';
 import { plainTitle } from './text.js';
@@ -17,6 +17,7 @@ import {
   drawnFromFor,
   causeByNode,
   approachesFor,
+  bearsOnFor,
   codeUrlFor,
   measuredFor,
   buildProvides,
@@ -209,12 +210,15 @@ export function buildOrcaImport({
   // such file, so their kinds are left out of `provides` and never emitted.
   approaches = null,
   compareTags = {},
-  codeLinks = null
+  codeLinks = null,
+  // Phase AB: the readings of later_work.json, or null when the run has none.
+  laterWork = null
 }) {
   const runName = (graph.run && graph.run.name) || 'run';
   const warnings = [];
   const hasApproaches = approaches != null;
   const hasCodeLinks = codeLinks != null;
+  const hasLaterWork = laterWork != null;
   const approachesStore = approaches || {};
   const codeLinksStore = codeLinks || {};
 
@@ -372,6 +376,18 @@ export function buildOrcaImport({
   }
 
   // One answer per paper on each active closed node.
+  // Phase AB: later work that changes how an earlier answer reads, as a field of the
+  // later answer. It does not depend on `includeRelations`, which also lets through
+  // the questions an AI drew from the same relations.
+  const bearsOn = bearsOnFor(
+    graph,
+    (pid) => {
+      const m = metaById.get(pid) || {};
+      return m.published || m.published_on || '';
+    },
+    laterWork || {}
+  );
+
   const answers = [];
   const seenAnswerIds = new Set();
   for (const node of active) {
@@ -421,7 +437,7 @@ export function buildOrcaImport({
             const line = `Conflicts with: ${t} (elsewhere in the graph).`;
             if (!seenNotes.has(line)) { seenNotes.add(line); relationNotes.push(line); }
           }
-        } else if (rel.relation === 'qualifies') {
+        } else if (rel.relation === 'qualifies' && !hasLaterWork) { // with later_work.json it is a field of its own (AB1)
           const myDate = earliestDateOf(node);
           const otherDate = earliestDateOf(other);
           if (myDate && otherDate && myDate < otherDate) {
@@ -522,6 +538,9 @@ export function buildOrcaImport({
         if (codeUrl) entry.code_url = codeUrl;
       }
 
+      // Phase AB: `bears_on`, the earlier answers that this later one changes.
+      if (hasLaterWork && bearsOn.byAnswer.has(id)) entry.bears_on = bearsOn.byAnswer.get(id);
+
       answers.push(entry);
     }
   }
@@ -565,7 +584,7 @@ export function buildOrcaImport({
     format: FORMAT,
     source,
     // Phase Y2: which link/approach/code kinds this file carries in full.
-    provides: buildProvides({ hasApproaches, hasCodeLinks }),
+    provides: buildProvides({ hasApproaches, hasCodeLinks, hasLaterWork }),
     tag_groups: tagGroups,
     questions,
     answers
@@ -595,6 +614,8 @@ export function buildOrcaImport({
     names: answers.filter((a) => a.names != null).length,
     drawn_from: questions.filter((q) => q.drawn_from != null).length,
     code_url: answers.filter((a) => a.code_url != null).length,
+    bears_on: answers.reduce((n, a) => n + (a.bears_on || []).length, 0),
+    bears_on_unread: hasLaterWork ? bearsOn.unread : 0,
     cause: causeCounts,
     measured: questions.filter((q) => q.tags && q.tags.measured).length,
     measured_by_value: measuredByValue,
@@ -827,6 +848,25 @@ export function validateOrcaImport(data) {
     }
     checkTags(a.tags, 'answer', a.id);
   }
+  // (Phase AB / IMPORT_FORMAT 85a) bears_on: 1–20 items, each naming another answer in
+  // the file once.
+  for (const a of data.answers || []) {
+    if (a.bears_on === undefined) continue;
+    if (!Array.isArray(a.bears_on) || a.bears_on.length < 1 || a.bears_on.length > 20) {
+      push(`answer ${a.id} bears_on must be an array of 1–20 items.`);
+      continue;
+    }
+    const seen = new Set();
+    for (const it of a.bears_on) {
+      if (!it || typeof it !== 'object') { push(`answer ${a.id} a bears_on item must be an object.`); continue; }
+      if (it.answer === a.id) push(`answer ${a.id} bears_on names itself.`);
+      else if (!aIds.has(it.answer)) push(`answer ${a.id} bears_on names "${it.answer}", which is not an answer in the file.`);
+      else if (seen.has(it.answer)) push(`answer ${a.id} bears_on names "${it.answer}" more than once.`);
+      seen.add(it.answer);
+      if (it.kind !== 'qualifies' && it.kind !== 'scope_gap') push(`answer ${a.id} a bears_on item kind must be "qualifies" or "scope_gap".`);
+      if (typeof it.text !== 'string' || it.text.length < 1 || it.text.length > 400) push(`answer ${a.id} a bears_on item text must be 1–400 characters.`);
+    }
+  }
 
   return errors;
 }
@@ -920,6 +960,7 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
   const paths = runPaths(dir);
   const approaches = existsSync(paths.approaches) ? readApproaches(dir) : null;
   const codeLinks = existsSync(paths.codeLinks) ? readCodeLinks(dir) : null;
+  const laterWork = existsSync(paths.laterWork) ? readLaterWork(dir) : null;
 
   const { data, warnings, counts } = buildOrcaImport({
     graph,
@@ -933,7 +974,8 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
     notes: readNotes(dir),
     approaches,
     compareTags: readCompareTags(dir),
-    codeLinks
+    codeLinks,
+    laterWork
   });
 
   // Phase X6: when the run has a choices.json, carry the choices sheet so Orca's
@@ -987,6 +1029,10 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
   logger.log(`Questions: ${data.questions.length} (${byKind || 'none'})`);
   logger.log(`Answers: ${counts.answers}`);
   logger.log(`Reasons: ${counts.reasons}; new angles: ${counts.new_angles}`);
+  if (laterWork) {
+    const left = counts.bears_on_unread ? `; ${counts.bears_on_unread} more not read yet, so they stay out` : '';
+    logger.log(`Later work that changes an earlier answer: ${counts.bears_on}${left}`);
+  }
   if (counts.reasons_missing > 0) {
     logger.log(`${counts.reasons_missing} reason(s) are missing or out of date; run "qx reasons ${(graph.run && graph.run.name) || ''}" to fill them.`);
   }

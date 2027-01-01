@@ -34,6 +34,7 @@ export function runPaths(dir) {
     approaches: join(dir, 'approaches.json'),
     approachesExpected: join(dir, 'approaches-expected.json'),
     codeLinks: join(dir, 'code_links.json'),
+    laterWork: join(dir, 'later_work.json'),
     updatesDir: join(dir, 'updates'),
     orcaImport: join(dir, 'orca-import.json'),
     reportMd: join(dir, 'report.md'),
@@ -199,6 +200,16 @@ export function readCodeLinks(dir) {
   const { codeLinks } = runPaths(dir);
   if (!existsSync(codeLinks)) return {};
   const parsed = readJson(codeLinks);
+  return parsed && typeof parsed === 'object' ? parsed : {};
+}
+
+// Read later_work.json (Phase AB): "<earlier>|<later>|<relation>" -> { hash, show,
+// text?, why?, by, day } — whether a relation between an earlier and a later answer
+// held up when it was read one by one. Returns {} when absent.
+export function readLaterWork(dir) {
+  const { laterWork } = runPaths(dir);
+  if (!existsSync(laterWork)) return {};
+  const parsed = readJson(laterWork);
   return parsed && typeof parsed === 'object' ? parsed : {};
 }
 

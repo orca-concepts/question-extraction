@@ -101,5 +101,5 @@ For `mechinterp-decomposition` as it is today, before `qx corpus redate`, `qx co
 
 ## Later parts
 
-- **`bears_on`:** 165 relations are in the graph. Claude reads 30; they are exported only if 27 hold up. Until then `export.include_relations` stays as it is.
-- **Sentences for "What changed":** the style is chosen with Miles on examples written by hand first.
+- **`bears_on`:** done as Phase AB1 (`docs/LATER_WORK.md`): 20 of the 30 held up, so only the 104 of 165 that were read one by one and hold up are exported, from `later_work.json`. `export.include_relations` stays as it is.
+- **Sentences for "What changed":** specified as Phase AB3 in the same document.
