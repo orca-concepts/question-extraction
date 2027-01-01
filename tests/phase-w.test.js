@@ -31,6 +31,11 @@ const AT = () => new Date('2026-12-30T00:00:00Z');
 const USAGE = { inputTokens: 100, outputTokens: 50 };
 const ans = (pid) => [{ paper_id: pid, answer: 'Yes, clearly.', answer_type: 'direct', evidence_anchor: 'R1' }];
 const REAL = join(process.cwd(), 'runs', 'mechinterp-decomposition', 'graph.json');
+// The real graph has a GitHub project of its own, so a fresh copy of the tool has
+// neither it nor the first owner's trial files.
+const REAL_ONLY = {
+  skip: [REAL, join(process.cwd(), 'runs', 'mechinterp-decomposition', 'approaches-expected.json')].every((p) => existsSync(p)) ? false : 'needs the real graph and its trial files'
+};
 
 function temp(prefix = 'qx-w-') {
   const base = mkdtempSync(join(tmpdir(), prefix));
@@ -89,7 +94,7 @@ function split2(ids, { a = ids.slice(0, Math.ceil(ids.length / 2)), b = ids.slic
 // The context never reveals the answer key.
 // ---------------------------------------------------------------------------
 
-test('W1 the context never contains a gap_type, grounds or rationale, on every page of the real graph', () => {
+test('W1 the context never contains a gap_type, grounds or rationale, on every page of the real graph', REAL_ONLY, () => {
   const g = JSON.parse(readFileSync(REAL, 'utf8'));
   const notes = JSON.parse(readFileSync(join(process.cwd(), 'runs', 'mechinterp-decomposition', 'notes.json'), 'utf8'));
   const index = firstChildIndex(g);
@@ -347,7 +352,7 @@ test('W2 --dry-run makes no call and needs no API key', async () => {
 // The trial: fixed pages, no approaches.json, the answer-key exclusion.
 // ---------------------------------------------------------------------------
 
-test('W3 the trial always picks the same 20 pages, with o8 and o15 among them', () => {
+test('W3 the trial always picks the same 20 pages, with o8 and o15 among them', REAL_ONLY, () => {
   const g = JSON.parse(readFileSync(REAL, 'utf8'));
   const a = trialPages(g);
   const b = trialPages(g);
@@ -361,7 +366,7 @@ test('W3 the trial always picks the same 20 pages, with o8 and o15 among them', 
   assert.equal(keyChosen.length, 9, 'o8 plus eight more answer-key pages');
 });
 
-test('W3/W4 in the trial the answer-key gap is left out of the page; in a full run it is shown', () => {
+test('W3/W4 in the trial the answer-key gap is left out of the page; in a full run it is shown', REAL_ONLY, () => {
   const g = JSON.parse(readFileSync(REAL, 'utf8'));
   const notes = JSON.parse(readFileSync(join(process.cwd(), 'runs', 'mechinterp-decomposition', 'notes.json'), 'utf8'));
   const index = firstChildIndex(g);
@@ -745,7 +750,7 @@ test('W4a-1 the prompt names none of this field\'s words', () => {
 // W4b point 8: the trial's pages come from approaches-expected.json, in its order.
 // ---------------------------------------------------------------------------
 
-test('W4b --trial uses the expected pages in order, else the seeded 20, and stops on a non-qualifying page', () => {
+test('W4b --trial uses the expected pages in order, else the seeded 20, and stops on a non-qualifying page', REAL_ONLY, () => {
   const g = JSON.parse(readFileSync(REAL, 'utf8'));
   const index = firstChildIndex(g);
   const expected = JSON.parse(readFileSync(join(process.cwd(), 'runs', 'mechinterp-decomposition', 'approaches-expected.json'), 'utf8'));

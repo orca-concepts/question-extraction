@@ -17,6 +17,7 @@
       "here": "13 search phrases in one index, the rest by hand.",
       "way": {
         "path": "runs/mechinterp-decomposition/config.json",
+        "version": "58c7b172a79391948e66431f2b5c52928daca661",
         "name": "sources-search-phrases"
       },
       "change": {
@@ -50,6 +51,7 @@
       "here": "From one date on, with a review standing in for older work.",
       "way": {
         "path": "runs/mechinterp-decomposition/config.json",
+        "version": "58c7b172a79391948e66431f2b5c52928daca661",
         "name": "age-from-one-date"
       },
       "change": {

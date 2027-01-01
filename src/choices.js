@@ -490,7 +490,10 @@ function sheetWay(tool, choice, entry) {
   if (!w || !w.path) return undefined;
   const url = tool.tool && tool.tool.url;
   if (!url) return undefined;
-  return `${url}/blob/${wayCommit()}/${w.path}#${w.name}`;
+  // A `version` names the last one that holds the file: the graph's settings left this
+  // repository in January 2027. The address itself must stay, because Orca joins a
+  // choice with the other graphs' ways by its path and name.
+  return `${url}/blob/${w.version || wayCommit()}/${w.path}#${w.name}`;
 }
 
 // The `result` sentence for a choice in the sheet (X6): a measured choice shows the

@@ -591,6 +591,9 @@ test('a whole update takes up one worded and one setting change, adds two papers
     assert.ok(/^Since the change, 2 papers:/.test(byKey.length.result || ''), `length result is the since-change sentence (got "${byKey.length.result}")`);
     // An unchanged measured choice keeps its GitHub way.
     assert.ok(byKey.check.way && byKey.check.way.includes('verify.md'));
+    // The settings file left the tool's repository, so its link names the last version
+    // that holds it; the path and name, which Orca joins by, stay.
+    assert.match(byKey.sources.way, /\/blob\/58c7b17[0-9a-f]{33}\/runs\/mechinterp-decomposition\/config\.json#sources-search-phrases$/);
   } finally {
     await orca.close();
     rmSync(join(dir, '..'), { recursive: true, force: true });
