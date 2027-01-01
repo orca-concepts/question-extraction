@@ -82,6 +82,9 @@ node src/cli.js extract-run myrun      # extract every fetched, unprocessed pape
 
 node src/cli.js link-named myrun       # link replications/disputes to the papers they name
 node src/cli.js cost myrun             # recorded cost totals by step and model
+node src/cli.js corpus redate myrun    # fix year-only and conference dates from arXiv (free)
+node src/cli.js code myrun             # find each paper's own code repository (free; asks GitHub)
+node src/cli.js measured myrun         # tag answered questions with what they measured
 node src/cli.js export orca myrun      # write runs/myrun/orca-import.json for Orca
 node src/cli.js retro myrun            # look back over a finished run (retro.md, retro.json)
 
@@ -279,6 +282,28 @@ writes the file. An owner imports the file through a curated Orca community's
 whole file is validated against the format before anything is written; an
 over-long question is shortened with a warning, and any other violation stops the
 export with a clear list.
+
+Every export also carries, built from the run's own files without any model call
+(`docs/NEW_FIELDS.md`, Phase Y): `where` on each answer (its evidence anchor),
+`names` (the earlier work a dispute or replication points at, with a link only when
+it resolves to exactly one other corpus paper), `drawn_from` on an AI-written
+question (the questions it was drawn from), `cause` on every question (`new_work` or
+`tidy_up`, read from the history), a **What was measured** tag group (from
+`compare_tags.json`), `approaches` on a goal (from `approaches.json` — a page a
+person has held back is left out, an approach's removed children drop away, and the
+colours are the stored ids), `code_url` on an answer (from `code_links.json`), and a
+top-level `provides` array naming which of these the file carries in full (so Orca
+treats it as the whole truth for those kinds). `qx code <run>` finds each paper's own
+code repository in its saved text, free (it only asks GitHub whether each link still
+exists); a 404/410 link is kept in `code_links.json` but not exported. `qx measured
+<run>` tags answered questions with what they measured, behind its own `--max-cost`.
+`qx corpus redate <run>` now also corrects conference dates later than the arXiv id's
+month, from arXiv (free), writing the fix into `papers.json` and `graph.json` and
+keeping the old date in `published_source`. `qx update` and `qx consolidate` re-date
+in-scope papers before choosing and, once the graph has its final form and inside the
+update's own budget, run the code, measured and approaches steps for what they touched;
+a failure or the spending limit in any of these never stops the update — the export is
+written with what there is and the report says what is missing.
 
 ## Choices
 

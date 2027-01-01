@@ -13,6 +13,7 @@ import { tidyRun } from './tidy.js';
 import { matchRun } from './match.js';
 import { reasonsRun } from './reasons.js';
 import { takeUpChoices } from './choices.js';
+import { keepFieldsCurrent, keepFieldsReportLines } from './keep-fields.js';
 import { exportOrca } from './export-orca.js';
 import {
   updateConfig,
@@ -169,7 +170,7 @@ function preflight(dir, env, config) {
 }
 
 // Write the consolidation's plain-words report (T7).
-function writeConsolidationReport(dir, number, { record, graph, latePapers, touched, tidyState, matched, costSteps, startParents = {}, splitGoalIds = [], reasons = null }) {
+function writeConsolidationReport(dir, number, { record, graph, latePapers, touched, tidyState, matched, costSteps, startParents = {}, splitGoalIds = [], reasons = null, yResults = null }) {
   const { reportMd } = updatePaths(dir, number);
   const lines = [];
   lines.push(`# Consolidation ${number}`);
@@ -246,6 +247,8 @@ function writeConsolidationReport(dir, number, { record, graph, latePapers, touc
     if (reasons.error) lines.push(`- The wording step failed: ${reasons.error}; run "qx reasons ${graph.run && graph.run.name}" to finish.`);
     if (reasons.stopped) lines.push(`- The wording step stopped at the spending limit; some reasons are not in the export. Run "qx reasons ${graph.run && graph.run.name}" to finish them.`);
   }
+
+  for (const l of keepFieldsReportLines(yResults)) lines.push(l);
 
   lines.push('', `## Cost by step`);
   let total = 0;
@@ -460,6 +463,17 @@ export async function consolidateRun({
       return (d && d.parents) || {};
     })();
 
+    // Phase Y5: keep the new fields current for what this consolidation touched,
+    // inside its spending limit, before the reasons and the export. A failure or a
+    // limit in any step does not stop the consolidation.
+    const yResults = await keepFieldsCurrent({
+      dir, env, budget, number, usagePath, config, addedIds: handledLateIds,
+      fetchImpl, webFetchImpl: fetchImpl, callModelImpl, now, logger, runName: finalGraph.run && finalGraph.run.name
+    });
+    record.y_results = yResults;
+    record.cost_by_step = costByStep(usagePath, number);
+    writeUpdate(dir, record);
+
     // Word the reader-facing reasons for what this consolidation moved or grouped,
     // inside its spending limit, just before the export (U5). A failure or a limit
     // stop here does not stop the consolidation: the export still happens without the
@@ -490,7 +504,8 @@ export async function consolidateRun({
       costSteps: record.cost_by_step,
       startParents,
       splitGoalIds: record.split_goal_ids || [],
-      reasons: reasonsResult
+      reasons: reasonsResult,
+      yResults
     });
 
     // Export, chaining the version id; stop if any prior question/answer id is

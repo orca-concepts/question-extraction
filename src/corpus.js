@@ -1,11 +1,12 @@
 import { mkdirSync, writeFileSync, existsSync, unlinkSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { readConfig, readPapers, readSources, runPaths, arxivPaperId } from './runs.js';
+import { readConfig, readPapers, readSources, readGraph, runPaths, arxivPaperId } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import {
   createArxivClient,
   searchTerm,
   arxivMetaById,
+  arxivMetaByIds,
   ARXIV_HTML_BASE,
   ARXIV_PDF_BASE
 } from './arxiv.js';
@@ -516,24 +517,101 @@ export async function corpusRefetch({
   return { reset: resetIds };
 }
 
-// qx corpus redate: apply the year-only date fix (redateByArxivId) to an existing
-// papers.json, printing one line per change (id, old date, new date) and a total.
-// Running it again changes nothing, because a re-dated record carries
-// `published_source` and is skipped.
-export function corpusRedate({ dir, logger = console }) {
-  const { papers: papersPath } = runPaths(dir);
+// Phase Y1: whether a paper record needs an arXiv re-date — the index gave it a
+// date later than the month in its arXiv number (the conference date). An arXiv
+// number of the form YYMM.NNNNN whose `published` month is strictly later than
+// YYMM. A date in the month before is the normal submit/announce boundary and
+// stays (it is earlier, so not a candidate). A record already carrying
+// `published_source` is not asked again (Y1).
+export function needsArxivRedate(record) {
+  if (!record || record.published_source || !record.published || !record.arxiv_id) return false;
+  const m = /^(\d{2})(\d{2})\.\d{4,5}$/.exec(String(record.arxiv_id).replace(/v\d+$/, ''));
+  if (!m) return false;
+  const idMonth = `20${m[1]}-${m[2]}`;
+  const pubMonth = String(record.published).slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(pubMonth)) return false;
+  return pubMonth > idMonth;
+}
+
+// Phase Y1: re-date the records that carry a conference date, in place. The right
+// date is arXiv's own `published` (the first version's day), asked for with
+// `id_list` through the existing rate-limited client, free. The old date goes to
+// `published_source`; a paper arXiv does not answer for is left unchanged and
+// named. Returns { changed:[{id,from,to}], missing:[id], targets }. `client` is
+// injectable so tests make no real request.
+export async function arxivRedate({ records, client, fetchImpl, now = () => new Date(), logger = console }) {
+  const targets = (records || []).filter(needsArxivRedate);
+  if (!targets.length) return { changed: [], missing: [], targets: 0 };
+  const arxiv = client || createArxivClient({ fetchImpl, now: () => now().getTime(), logger });
+  const entries = await arxivMetaByIds(arxiv, targets.map((r) => r.arxiv_id), { logger, now: () => now().getTime() });
+  const byBare = new Map(entries.map((e) => [e.arxiv_id, e]));
+  const changed = [];
+  const missing = [];
+  for (const r of targets) {
+    const bare = String(r.arxiv_id).replace(/v\d+$/, '');
+    const e = byBare.get(bare);
+    if (!e || !e.published) {
+      missing.push(r.id);
+      continue;
+    }
+    const old = r.published;
+    r.published_source = old;
+    r.published = e.published;
+    changed.push({ id: r.id, from: old, to: e.published });
+  }
+  return { changed, missing, targets: targets.length };
+}
+
+// qx corpus redate: first the year-only (January 1) fix this command has always
+// done (redateByArxivId), then the Phase Y1 conference-date fix from arXiv. The
+// corrected date is written everywhere the run keeps it: papers.json and the
+// `papers` copies in graph.json. Running it again changes nothing, because a
+// re-dated record carries `published_source` and is skipped.
+export async function corpusRedate({ dir, client, fetchImpl, now = () => new Date(), logger = console }) {
+  const { papers: papersPath, graph: graphPath } = runPaths(dir);
   const state = readPapers(dir);
-  let changed = 0;
+
+  // 1. The year-only (Jan 1) OpenAlex fix (today's behaviour).
+  let janChanged = 0;
   for (const paper of state.papers) {
     const old = paper.published;
     if (redateByArxivId(paper)) {
-      changed += 1;
-      logger.log(`${paper.id}: ${old} -> ${paper.published}`);
+      janChanged += 1;
+      logger.log(`${paper.id}: ${old} -> ${paper.published} (January-1 fix)`);
     }
   }
-  if (changed) writeJsonAtomic(papersPath, state);
-  logger.log(`Redated ${changed} paper(s).`);
-  return { changed };
+
+  // 2. The conference-date fix from arXiv (Y1). Only in-scope papers are asked for:
+  // they are the ones whose date reaches the graph and the export (the 40 of 596
+  // in scope), so out-of-scope candidates are not worth an arXiv request.
+  const res = await arxivRedate({ records: state.papers.filter((p) => p.screen === 'in_scope'), client, fetchImpl, now, logger });
+  for (const c of res.changed) logger.log(`${c.id}: ${c.from} -> ${c.to}`);
+  for (const id of res.missing) logger.log(`${id}: arXiv did not answer; left unchanged.`);
+
+  if (janChanged || res.changed.length) writeJsonAtomic(papersPath, state);
+
+  // 3. Propagate every corrected date into graph.json's `papers` copies (Y1). The
+  // authoritative date is now in papers.json; placement is never touched.
+  let graphChanged = 0;
+  const graph = readGraph(dir);
+  if (graph && Array.isArray(graph.papers)) {
+    const newDate = new Map(state.papers.map((p) => [p.id, { published: p.published, published_source: p.published_source }]));
+    for (const gp of graph.papers) {
+      const nd = newDate.get(gp.id);
+      if (nd && nd.published && gp.published !== nd.published) {
+        gp.published_source = gp.published;
+        gp.published = nd.published;
+        graphChanged += 1;
+      }
+    }
+    if (graphChanged) writeJsonAtomic(graphPath, graph);
+  }
+
+  logger.log(
+    `Redated ${res.changed.length} paper(s) from arXiv, ${janChanged} January-1 fix(es); ` +
+      `updated ${graphChanged} graph paper copy(ies); ${res.missing.length} unanswered.`
+  );
+  return { changed: res.changed, missing: res.missing, janChanged, graphChanged };
 }
 
 // qx corpus status: counts by screen result and text status, plus the date range.

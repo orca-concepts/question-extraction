@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { rootDir } from './paths.js';
 import { existsSync } from 'node:fs';
-import { readGraph, readPapers, readStage1, readConfig, readNotes, readReasons, runPaths } from './runs.js';
+import { readGraph, readPapers, readStage1, readConfig, readNotes, readReasons, readApproaches, readCompareTags, readCodeLinks, runPaths } from './runs.js';
 import { readJson } from './paths.js';
 import { writeJsonAtomic } from './atomic.js';
 import { plainTitle } from './text.js';
@@ -11,6 +11,17 @@ import { reasonSources, hashSource, newAngleFor } from './reasons.js';
 import { resolveNamedWork } from './named-work.js';
 import { exportSourceFields } from './update-runs.js';
 import { buildChoicesSheet } from './choices.js';
+import {
+  whereFor,
+  namesFor,
+  drawnFromFor,
+  causeByNode,
+  approachesFor,
+  codeUrlFor,
+  measuredFor,
+  buildProvides,
+  MEASURED_GROUP
+} from './export-fields.js';
 import { QxError } from './errors.js';
 
 // qx export orca <run>: write runs/<run>/orca-import.json in the orca-import/1
@@ -85,7 +96,11 @@ export const TAG_GROUPS = [
     multi: false,
     show_on_cards: true,
     values: [{ key: 'no_subgoal', label: 'Not grouped yet' }]
-  }
+  },
+  // Y4: "What was measured", shipped with every export (its values come from
+  // compare_tags.json). Declared here so the "only values in use" filter keeps only
+  // the values at least one question carries.
+  MEASURED_GROUP
 ];
 
 // SPEC.md's version (the "Version X.Y." line near the top). Used for source.version.
@@ -178,9 +193,32 @@ function matchStage1Question(stage1, answer) {
 // Build the orca-import/1 object from the graph, papers.json and a stage-1 reader.
 // `getStage1(paperId)` returns a stage 1 record or null. Returns { data, warnings,
 // counts }; over-long questions are shortened here and each noted in `warnings`.
-export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, version, generatedOn, sourceFields = null, includeRelations = true, reasons = {}, notes = {} }) {
+export function buildOrcaImport({
+  graph,
+  papers = [],
+  getStage1 = () => null,
+  version,
+  generatedOn,
+  sourceFields = null,
+  includeRelations = true,
+  reasons = {},
+  notes = {},
+  // Phase Y side files. `approaches`/`codeLinks` being null means the run has no
+  // such file, so their kinds are left out of `provides` and never emitted.
+  approaches = null,
+  compareTags = {},
+  codeLinks = null
+}) {
   const runName = (graph.run && graph.run.name) || 'run';
   const warnings = [];
+  const hasApproaches = approaches != null;
+  const hasCodeLinks = codeLinks != null;
+  const approachesStore = approaches || {};
+  const codeLinksStore = codeLinks || {};
+
+  // Phase Y2: `cause` for every node, from history, and the set of question ids
+  // that will be exported (so drawn_from and approaches reference only real ones).
+  const causeMap = causeByNode(graph);
 
   // Reader-facing reasons (U2/U4): the question that each active node's wording
   // applies to, and whether reasons.json still holds an up-to-date, worded reason
@@ -213,6 +251,17 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
   const isRoot = (n) => Boolean(n) && n.kind === 'open' && !(n.parent_ids && n.parent_ids.length);
   // The "raised by" item for every goal drawn from the seed review.
   const seedRaisedBy = seedReviewRaisedBy(graph.run && graph.run.seed_review);
+
+  // Phase Y2: the active nodes that will be exported (the same held-back rule as
+  // the question loop below), and each one's first parent. `drawn_from` and
+  // `approaches` reference only questions that are really in the file.
+  const heldBack = (node) =>
+    !includeRelations && conflictsGapIds.has(node.id) && childrenOf(graph, node.id).length === 0;
+  const exportedQuestionIds = new Set(active.filter((n) => !heldBack(n)).map((n) => n.id));
+  const firstParentOf = (id) => {
+    const n = activeById.get(id);
+    return n && n.parent_ids && n.parent_ids.length ? n.parent_ids[0] : null;
+  };
 
   const questions = [];
   const kindCounts = {};
@@ -286,6 +335,30 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
         q.new_angle = { parent: na.parent, text: na.text };
         newAnglesEmitted += 1;
       }
+    }
+
+    // Phase Y2: `cause` (from history, always applied like `reason`) and
+    // `drawn_from` (a generated question's grounds, only ids in the file).
+    const cause = causeMap.get(node.id);
+    if (cause) q.cause = cause;
+    const drawnFrom = drawnFromFor(node, exportedQuestionIds);
+    if (drawnFrom) q.drawn_from = drawnFrom;
+
+    // Phase Y2: `approaches` for a goal with a stored, usable entry (gated by
+    // provides). Only children in the file under this page count; ids are the
+    // stored colours.
+    if (hasApproaches) {
+      const isExportedChild = (id) => exportedQuestionIds.has(id) && firstParentOf(id) === node.id;
+      const { approaches: app, warnings: aw } = approachesFor(approachesStore[node.id], isExportedChild);
+      for (const w of aw) warnings.push(`question ${node.id}: ${w}`);
+      if (app) q.approaches = app;
+    }
+
+    // Phase Y4: the "What was measured" tags for a closed question, while its
+    // compare_tags hash still fits the wording.
+    if (node.kind === 'closed') {
+      const measured = measuredFor(node, compareTags);
+      if (measured.length) tags.measured = measured;
     }
 
     questions.push(q);
@@ -420,6 +493,20 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
       };
       const publisher = publisherFor(meta);
       if (publisher) entry.publisher = publisher;
+
+      // Phase Y2: `where` (the evidence anchor) and `names` (the earlier work a
+      // replication/dispute names, from the stage 1 question).
+      const where = whereFor(answer);
+      if (where) entry.where = where;
+      const names = namesFor({ stage1Question: s1q, answerType: type, paperId: answer.paper_id, papers });
+      if (names) entry.names = names;
+
+      // Phase Y3: `code_url` for the paper (gated by provides; dead links excluded).
+      if (hasCodeLinks) {
+        const codeUrl = codeUrlFor(answer.paper_id, codeLinksStore);
+        if (codeUrl) entry.code_url = codeUrl;
+      }
+
       answers.push(entry);
     }
   }
@@ -462,6 +549,8 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
   const data = {
     format: FORMAT,
     source,
+    // Phase Y2: which link/approach/code kinds this file carries in full.
+    provides: buildProvides({ hasApproaches, hasCodeLinks }),
     tag_groups: tagGroups,
     questions,
     answers
@@ -473,6 +562,12 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
   // command to fill them.
   const reasonsMissing = reasonSrcById.size - reasonsEmitted;
 
+  // Phase Y: counts of the new fields, for the report and tests.
+  const causeCounts = { new_work: 0, tidy_up: 0 };
+  for (const q of questions) if (q.cause) causeCounts[q.cause] = (causeCounts[q.cause] || 0) + 1;
+  const measuredByValue = {};
+  for (const q of questions) for (const v of (q.tags && q.tags.measured) || []) measuredByValue[v] = (measuredByValue[v] || 0) + 1;
+
   const counts = {
     questions_by_kind: kindCounts,
     answers: answers.length,
@@ -480,7 +575,15 @@ export function buildOrcaImport({ graph, papers = [], getStage1 = () => null, ve
     relation_gaps_held_back: relationGapsHeldBack,
     reasons: reasonsEmitted,
     new_angles: newAnglesEmitted,
-    reasons_missing: reasonsMissing
+    reasons_missing: reasonsMissing,
+    where: answers.filter((a) => a.where != null).length,
+    names: answers.filter((a) => a.names != null).length,
+    drawn_from: questions.filter((q) => q.drawn_from != null).length,
+    code_url: answers.filter((a) => a.code_url != null).length,
+    cause: causeCounts,
+    measured: questions.filter((q) => q.tags && q.tags.measured).length,
+    measured_by_value: measuredByValue,
+    approaches: questions.filter((q) => q.approaches != null).length
   };
   return { data, warnings, counts };
 }
@@ -498,6 +601,14 @@ export function validateOrcaImport(data) {
   const key = data.source && data.source.key;
   if (typeof key !== 'string' || key.length === 0 || key.length > 255) {
     push('source.key must be a non-empty string of at most 255 characters.');
+  }
+
+  // (Phase Y / IMPORT_FORMAT Phase 85a) `provides`, when present, is an array of
+  // strings.
+  if (data.provides !== undefined) {
+    if (!Array.isArray(data.provides) || data.provides.some((p) => typeof p !== 'string')) {
+      push('provides must be an array of strings.');
+    }
   }
 
   // Tag groups: declared keys, value keys, limits, applies_to values.
@@ -548,6 +659,24 @@ export function validateOrcaImport(data) {
     // A reader-facing reason is optional; when present it is a 1–300-character string (U4).
     if (q.reason !== undefined && (typeof q.reason !== 'string' || q.reason.length < 1 || q.reason.length > 300)) {
       push(`question ${q.id} reason must be a string of 1–300 characters.`);
+    }
+    // (Phase Y2) `cause`, when present, is "new_work" or "tidy_up".
+    if (q.cause !== undefined && q.cause !== 'new_work' && q.cause !== 'tidy_up') {
+      push(`question ${q.id} cause must be "new_work" or "tidy_up" (got ${JSON.stringify(q.cause)}).`);
+    }
+    // (Phase Y2) `drawn_from`, when present, is 1–20 ids, each another question,
+    // with no duplicate and no self-reference.
+    if (q.drawn_from !== undefined) {
+      if (!Array.isArray(q.drawn_from) || q.drawn_from.length < 1 || q.drawn_from.length > 20) {
+        push(`question ${q.id} drawn_from must be an array of 1–20 question ids.`);
+      } else {
+        const seen = new Set();
+        for (const id of q.drawn_from) {
+          if (id === q.id) push(`question ${q.id} drawn_from references itself.`);
+          else if (seen.has(id)) push(`question ${q.id} drawn_from lists "${id}" more than once.`);
+          seen.add(id);
+        }
+      }
     }
     // A new angle is optional; when present it names a question in the file, above
     // this one, and holds a 1–200-character text (U4).
@@ -604,6 +733,46 @@ export function validateOrcaImport(data) {
     if (!found) push(`question ${q.id} new_angle.parent "${target}" is not above it in the question tree.`);
   }
 
+  // (Phase Y2 / IMPORT_FORMAT Phase 85a) drawn_from ids must name questions in the
+  // file, and approaches must be well-formed with questions that are sub-questions
+  // of the bearing question.
+  const childrenInFile = new Map(); // parent id -> Set of child ids
+  for (const q of data.questions || []) {
+    if (q.parent == null) continue;
+    if (!childrenInFile.has(q.parent)) childrenInFile.set(q.parent, new Set());
+    childrenInFile.get(q.parent).add(q.id);
+  }
+  for (const q of data.questions || []) {
+    for (const id of q.drawn_from || []) {
+      if (!qIds.has(id)) push(`question ${q.id} drawn_from "${id}" is not a question in the file.`);
+    }
+    if (q.approaches !== undefined) {
+      const ap = q.approaches;
+      if (!ap || typeof ap !== 'object' || Array.isArray(ap)) {
+        push(`question ${q.id} approaches must be an object.`);
+        continue;
+      }
+      if (ap.kind !== 'approaches' && ap.kind !== 'positions') push(`question ${q.id} approaches.kind must be "approaches" or "positions".`);
+      if (typeof ap.choice !== 'string' || ap.choice.length < 1 || ap.choice.length > 160) push(`question ${q.id} approaches.choice must be a string of 1–160 characters.`);
+      const items = Array.isArray(ap.items) ? ap.items : null;
+      if (!items || items.length < 2 || items.length > 8) {
+        push(`question ${q.id} approaches.items must have 2–8 entries.`);
+      } else {
+        const ids = new Set();
+        const kids = childrenInFile.get(q.id) || new Set();
+        for (const it of items) {
+          if (typeof it.id !== 'string' || it.id.length < 1 || it.id.length > 20) push(`question ${q.id} an approach id must be 1–20 characters.`);
+          else if (ids.has(it.id)) push(`question ${q.id} approach id "${it.id}" is not unique.`);
+          else ids.add(it.id);
+          if (typeof it.name !== 'string' || it.name.length < 1 || it.name.length > 50) push(`question ${q.id} approach "${it.id}" name must be 1–50 characters.`);
+          if (typeof it.description !== 'string' || it.description.length < 1 || it.description.length > 160) push(`question ${q.id} approach "${it.id}" description must be 1–160 characters.`);
+          if (!Array.isArray(it.questions) || it.questions.length < 1) push(`question ${q.id} approach "${it.id}" must list at least one question.`);
+          else for (const cid of it.questions) if (!kids.has(cid)) push(`question ${q.id} approach "${it.id}" lists "${cid}", which is not a sub-question of ${q.id}.`);
+        }
+      }
+    }
+  }
+
   // Answers.
   const aIds = new Set();
   const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -618,6 +787,27 @@ export function validateOrcaImport(data) {
     if (!isDate(a.published_on)) push(`answer ${a.id} published_on "${a.published_on}" is not a valid YYYY-MM-DD date.`);
     else if (Date.parse(a.published_on) > oneYearAhead) push(`answer ${a.id} published_on "${a.published_on}" is more than a year in the future.`);
     if (a.publisher !== undefined && (typeof a.publisher !== 'string' || a.publisher.length > 200)) push(`answer ${a.id} publisher must be a string of at most 200 characters.`);
+    // (Phase Y2/Y3 / IMPORT_FORMAT 85a, 85e) where, names, code_url.
+    if (a.where !== undefined) {
+      const w = typeof a.where === 'string' ? a.where.trim() : null;
+      if (w == null || w.length < 1 || w.length > 200) push(`answer ${a.id} where must be a string of 1–200 characters after trimming.`);
+    }
+    if (a.code_url !== undefined && (typeof a.code_url !== 'string' || !/^https?:\/\//.test(a.code_url) || a.code_url.length > 2048)) {
+      push(`answer ${a.id} code_url must be an http(s) URL of at most 2048 characters.`);
+    }
+    if (a.names !== undefined) {
+      if (!Array.isArray(a.names) || a.names.length < 1 || a.names.length > 5) {
+        push(`answer ${a.id} names must be an array of 1–5 items.`);
+      } else {
+        for (const it of a.names) {
+          if (!it || typeof it !== 'object') { push(`answer ${a.id} a names item must be an object.`); continue; }
+          if (it.kind !== 'disputes' && it.kind !== 'replicates') push(`answer ${a.id} a names item kind must be "disputes" or "replicates".`);
+          if (typeof it.text !== 'string' || it.text.length < 1 || it.text.length > 400) push(`answer ${a.id} a names item text must be 1–400 characters.`);
+          if (it.url !== undefined && (typeof it.url !== 'string' || !/^https?:\/\//.test(it.url) || it.url.length > 2048)) push(`answer ${a.id} a names item url must be an http(s) URL of at most 2048 characters.`);
+          if (it.title !== undefined && (typeof it.title !== 'string' || it.title.length < 1 || it.title.length > 255)) push(`answer ${a.id} a names item title must be 1–255 characters.`);
+        }
+      }
+    }
     checkTags(a.tags, 'answer', a.id);
   }
 
@@ -694,6 +884,12 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
       ? includeRelations
       : (config.export && typeof config.export.include_relations === 'boolean' ? config.export.include_relations : true);
 
+  // Phase Y side files. An absent approaches.json / code_links.json means the run
+  // carries no such kind, so pass null (not {}) to keep it out of `provides`.
+  const paths = runPaths(dir);
+  const approaches = existsSync(paths.approaches) ? readApproaches(dir) : null;
+  const codeLinks = existsSync(paths.codeLinks) ? readCodeLinks(dir) : null;
+
   const { data, warnings, counts } = buildOrcaImport({
     graph,
     papers,
@@ -703,7 +899,10 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
     sourceFields: resolvedSourceFields,
     includeRelations: relations,
     reasons: readReasons(dir),
-    notes: readNotes(dir)
+    notes: readNotes(dir),
+    approaches,
+    compareTags: readCompareTags(dir),
+    codeLinks
   });
 
   // Phase X6: when the run has a choices.json, carry the choices sheet so Orca's

@@ -28,9 +28,9 @@
   `verify`, `notes`, `match`, `split`, `restructure`, `gaps`, `source-queries`,
   `tidy`, `reasons`, `approaches`).
 - `src/` — the `qx` CLI and modules. Batch mode: `extract`, `group`, `validate`.
-  Run mode: `init`, `corpus search|screen|fetch|status`, `extract-run`, `verify`,
+  Run mode: `init`, `corpus search|screen|fetch|redate|status`, `extract-run`, `verify`,
   `seed`, `place`, `notes`, `match`, `split`, `source`, `restructure`, `gaps`, `report`,
-  `paper-summary`, `cost`, `run` (every step in order, resuming and stopping at
+  `paper-summary`, `cost`, `code`, `measured`, `run` (every step in order, resuming and stopping at
   budgets), and `update` (add newly found papers to a finished graph under a
   per-update spending limit, then write a new export; see `docs/UPDATE_COMMAND.md`,
   Phase R) and `consolidate` (tidy the goals late papers touched — move and group
@@ -56,7 +56,26 @@
   cost the graph structure; the real graph is never written; Phase V) and `choices`
   (take up the owner's changes from the Orca "How this graph is made" page and write
   `runs/<run>/orca-choices.json`; this also runs at the very start of `update`, `run`
-  and `consolidate`, before the search; see `docs/CHOICES.md`, Phase X). Each route
+  and `consolidate`, before the search; see `docs/CHOICES.md`, Phase X) and, Phase Y
+  (docs/NEW_FIELDS.md), `code` (find each paper's own code repository in its saved
+  text without AI — host/owner/repo, `.git` trimmed, not huggingface.co or
+  anonymous.4open.science; the first link a code word precedes within 110 chars, or
+  in the first 5% of the text; one no-login existence request, a 404/410 kept but not
+  exported — into `code_links.json`, free) and `measured` (`ensureTags` only, behind
+  its own `--max-cost`: tag every answered question with what it measured, for the
+  "What was measured" group). `qx export orca` now also writes, from the run's own
+  files without AI, `where` (an answer's evidence anchor), `names` (the earlier work a
+  dispute/replication names), `drawn_from` (a generated question's grounds), `cause`
+  (`new_work`/`tidy_up`, from history), the `measured` tag group (from
+  `compare_tags.json`), `approaches` (from `approaches.json`; a `held` page is not
+  exported, an approach's gone children drop out, ids are the stored colours), `code_url`
+  (from `code_links.json`) and a `provides` array naming which of these kinds the file
+  carries in full; `qx corpus redate` also re-dates conference dates later than the
+  arXiv id's month from arXiv (into `papers.json` and `graph.json`), and `update`/
+  `consolidate` re-date in-scope papers and, after the graph is final and inside the
+  update's budget, run `code`, `measured` (`ensureTags`) and `approaches` for what they
+  touched (a failure or the limit never stops the update). See `docs/NEW_FIELDS.md`.
+  Each discovery route
   caches its own results and screening verdicts live in a committed `screened.json`,
   so a `--only` rerun loses nothing and nothing is paid for twice.
   Supporting modules: provider selection and token usage (`provider.js`),
@@ -82,7 +101,17 @@
   `reasonSources`, `hashSource`, `newAngleFor` and the `reasonTextProblem` wording
   check for the exporter and `approaches.js`), and the rival-approaches trial step
   (`approaches.js`, which reuses that wording check; it never writes the graph,
-  notes or export), and the
+  notes or export), and the Phase Y steps: the export-field functions
+  (`export-fields.js`, pure: `whereFor`, `namesFor`, `drawnFromFor`, `causeByNode`,
+  `approachesFor`, `codeUrlFor`, `measuredFor`, `buildProvides`, `MEASURED_GROUP`,
+  `hashQuestion`), the code-link finder and `qx code` (`code-links.js`, pure
+  `normalizeCodeUrl`/`findCodeLinks`/`chooseCodeLink` plus `checkExists`/`codeRun`),
+  the `qx measured` command (`measured.js`, `ensureTags` behind its own limit), the
+  shared keep-current step run by `update`/`consolidate` (`keep-fields.js`,
+  `keepFieldsCurrent`/`keepFieldsReportLines`), the arXiv conference-date re-dater in
+  `corpus.js` (`needsArxivRedate`/`arxivRedate`, and `corpusRedate` now async), and
+  `ensureTags` in `conflicts.js` taking a `budget` (the update's, the trap being that
+  the lifetime limit is already passed), and the
   discovery step (Phase V): the Semantic Scholar, OpenReview, ACL Anthology,
   LessWrong and generic-site clients (`semantic-scholar.js`, `openreview.js`,
   `acl-anthology.js`, `lesswrong.js`, `sites.js`, all on the shared rate-limited
@@ -134,7 +163,8 @@
   `approaches-expected.json` (the `--trial` pages and their `rivals`/`none`/`unclear`
   labels) and, from `--trial`,
   `approaches-trial-<version>.json`/`approaches-trial-<version>.md` (the sample and its measures;
-  Phase W), `orca-import.json` (the export), and a git-ignored `cache/` of
+  Phase W), `code_links.json` (each paper's own code repository and its existence
+  check; Phase Y3), `orca-import.json` (the export), and a git-ignored `cache/` of
   downloaded paper text. Updates add `split_examined.json` (Phase R7) and a folder
   per update, `updates/<NNN>/` with `update.json`, its `report.md`, `not_fit.json`
   (what did not fit the graph this update; Phase S4) and its own

@@ -30,6 +30,8 @@ import { paperSummary } from './paper-summary.js';
 import { reasonsRun } from './reasons.js';
 import { approachesRun } from './approaches.js';
 import { choicesCommand } from './choices.js';
+import { codeRun } from './code-links.js';
+import { measuredRun } from './measured.js';
 import { exportOrca } from './export-orca.js';
 import { writeReport } from './report.js';
 import { writeRetro } from './retro.js';
@@ -48,7 +50,7 @@ Run mode (corpus in runs/<name>/):
   qx corpus screen <run>         judge each candidate in/out of scope
   qx corpus fetch <run>          fetch full text (HTML, then PDF, then abstract)
   qx corpus refetch <run> [--all]  re-fetch short (or all) cached papers; reset them for extraction
-  qx corpus redate <run>         fix year-only (Jan 1) dates against the arXiv id's month
+  qx corpus redate <run>         fix year-only (Jan 1) dates, and conference dates later than the arXiv id's month, from arXiv (free); updates papers.json and graph.json
   qx corpus status <run>         counts by screen result and text status
   qx extract-run <run> [--re-extract]   extract every fetched, unprocessed paper (--re-extract also redoes older-prompt records)
   qx verify <run>                check each extracted answer against the paper text
@@ -80,6 +82,8 @@ Run mode (corpus in runs/<name>/):
   qx reasons <run> [--max-cost <usd>] [--dry-run] [--yes] [--retry-failed]   reword, for readers, why each question was moved or grouped (--retry-failed also re-words entries recorded as failed)
   qx approaches <run> [--trial] [--model place|judge] [--max-cost <usd>] [--dry-run] [--yes] [--retry-failed]   group each goal's children into rival approaches (--trial runs a fixed 20-question sample with both models and measures it; a trial, not yet in the graph or export)
   qx choices <run> [--link <orca-url>] [--no-fetch] [--yes]   take up the owner's choices from Orca and write runs/<run>/orca-choices.json
+  qx code <run>                  find each paper's own code repository in its saved text; write runs/<run>/code_links.json (free; asks GitHub)
+  qx measured <run> [--max-cost <usd>] [--dry-run] [--yes]   tag every answered question with what it measured (for the "What was measured" group)
   qx export orca <run>           write runs/<run>/orca-import.json in the orca-import/1 format
   qx cost <run> [--project]      recorded cost totals by step and model (--project estimates remaining)
 
@@ -176,7 +180,7 @@ async function main(argv) {
     } else if (sub === 'refetch') {
       await corpusRefetch({ dir, all: Boolean(flags.all) });
     } else if (sub === 'redate') {
-      corpusRedate({ dir });
+      await corpusRedate({ dir });
     } else if (sub === 'status') {
       corpusStatus({ dir });
     } else {
@@ -429,6 +433,29 @@ async function main(argv) {
       dir: runDirFor(name),
       link: typeof flags.link === 'string' ? flags.link : null,
       noFetch: Boolean(flags['no-fetch']),
+      yes: Boolean(flags.yes)
+    });
+    return 0;
+  }
+
+  if (command === 'code') {
+    const name = positionals[0];
+    if (!name) throw new QxError('code needs a <run> name.');
+    await codeRun({ dir: runDirFor(name) });
+    return 0;
+  }
+
+  if (command === 'measured') {
+    const name = positionals[0];
+    if (!name) throw new QxError('measured needs a <run> name.');
+    const maxCost = flags['max-cost'] !== undefined ? Number(flags['max-cost']) : 5;
+    if (!(Number.isFinite(maxCost) && maxCost >= 0)) {
+      throw new QxError(`Invalid --max-cost: "${flags['max-cost']}" (expected a non-negative number).`);
+    }
+    await measuredRun({
+      dir: runDirFor(name),
+      maxCost,
+      dryRun: Boolean(flags['dry-run']),
       yes: Boolean(flags.yes)
     });
     return 0;

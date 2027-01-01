@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readConfig, readGraph, readPapers, readNotes, readConflictsDone, readCompareTags, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
-import { createRunModel, BudgetReachedError } from './usage.js';
+import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
@@ -163,8 +163,21 @@ export function computeConflictPairs(graph, tagsById = new Map()) {
 // (SPEC.md "Conflicts across branches > Candidates"; Q2b). One `verify`-model call
 // per batch of 20 questions. Returns the tagsById map for computeConflictPairs.
 // Throws BudgetReachedError up to the caller.
-export async function ensureTags({ graph, config, dir, env, fetchImpl, callModelImpl, now, logger }) {
+//
+// `budget` (Phase Y5): `undefined` uses the run's lifetime `budgets.max_cost_usd`
+// (as `qx conflicts` always has); an update's `{ updateNumber, maxCostUsd }` makes
+// the limit that update's own, counting only that update's usage lines (the trap:
+// this run has passed its lifetime limit, so without the update's budget every
+// call would stop at once); `null` imposes no internal limit (the caller — `qx
+// measured` — limits itself). `step` labels the usage lines.
+export async function ensureTags({ graph, config, dir, env, fetchImpl, callModelImpl, now, logger, budget, step = 'conflicts' }) {
   const { compareTags: tagsPath, usage: usagePath } = runPaths(dir);
+  const resolved =
+    budget === undefined
+      ? { maxCostUsd: config.budgets ? config.budgets.max_cost_usd : null, updateNumber: null }
+      : budget === null
+        ? { maxCostUsd: null, updateNumber: null }
+        : resolveBudget(config, budget);
   const cache = readCompareTags(dir);
   const closed = graph.nodes.filter(
     (n) => n.status === 'active' && n.kind === 'closed' && (n.answers || []).length > 0
@@ -191,9 +204,10 @@ export async function ensureTags({ graph, config, dir, env, fetchImpl, callModel
       const runModel = createRunModel({
         usagePath,
         prices: config.prices_usd_per_mtok,
-        step: 'conflicts',
+        step,
         id: `tags-${i / TAG_BATCH}`,
-        maxCostUsd: config.budgets.max_cost_usd,
+        maxCostUsd: resolved.maxCostUsd,
+        updateNumber: resolved.updateNumber,
         now,
         callModelImpl
       });

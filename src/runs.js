@@ -33,6 +33,7 @@ export function runPaths(dir) {
     reasonsMd: join(dir, 'reasons.md'),
     approaches: join(dir, 'approaches.json'),
     approachesExpected: join(dir, 'approaches-expected.json'),
+    codeLinks: join(dir, 'code_links.json'),
     updatesDir: join(dir, 'updates'),
     orcaImport: join(dir, 'orca-import.json'),
     reportMd: join(dir, 'report.md'),
@@ -189,6 +190,16 @@ export function readApproachesTrial(dir, version) {
   if (!existsSync(json)) return null;
   const parsed = readJson(json);
   return parsed && typeof parsed === 'object' ? parsed : null;
+}
+
+// Read code_links.json (Phase Y3): paper id -> { url, context, day, status,
+// dead, text_hash, ... } — the code repository `qx code` found for each paper, and
+// the result of the existence check. Returns {} when absent.
+export function readCodeLinks(dir) {
+  const { codeLinks } = runPaths(dir);
+  if (!existsSync(codeLinks)) return {};
+  const parsed = readJson(codeLinks);
+  return parsed && typeof parsed === 'object' ? parsed : {};
 }
 
 // Read split_examined.json (Phase R7): goal id -> the number of direct children

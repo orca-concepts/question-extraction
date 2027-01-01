@@ -73,7 +73,7 @@ test('newPaperRecord applies the rule to an OpenAlex entry with a year-only date
   assert.equal('published_source' in ok, false);
 });
 
-test('qx corpus redate fixes an existing papers.json and is idempotent', () => {
+test('qx corpus redate fixes an existing papers.json and is idempotent', async () => {
   const base = mkdtempSync(join(tmpdir(), 'qx-redate-'));
   const dir = join(base, 'run');
   try {
@@ -90,8 +90,11 @@ test('qx corpus redate fixes an existing papers.json and is idempotent', () => {
       ]
     });
 
-    const first = corpusRedate({ dir, logger: silent });
-    assert.equal(first.changed, 2);
+    // No paper needs the arXiv conference-date fix here (all are year-only), so only
+    // the January-1 fix fires and no client is needed (Phase Y1).
+    const first = await corpusRedate({ dir, logger: silent });
+    assert.equal(first.janChanged, 2);
+    assert.equal(first.changed.length, 0);
     const papers = readPapers(dir).papers;
     assert.equal(papers[0].published, '2025-07-01');
     assert.equal(papers[0].published_source, '2025-01-01');
@@ -103,8 +106,9 @@ test('qx corpus redate fixes an existing papers.json and is idempotent', () => {
 
     // Running it again changes nothing, and leaves the file byte-identical.
     const before = readFileSync(papersPath);
-    const second = corpusRedate({ dir, logger: silent });
-    assert.equal(second.changed, 0);
+    const second = await corpusRedate({ dir, logger: silent });
+    assert.equal(second.janChanged, 0);
+    assert.equal(second.changed.length, 0);
     assert.deepEqual(readFileSync(papersPath), before);
   } finally {
     rmSync(base, { recursive: true, force: true });

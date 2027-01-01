@@ -1,10 +1,11 @@
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readConfig, readGraph, readPapers, runPaths } from './runs.js';
-import { writeFileAtomic } from './atomic.js';
+import { writeFileAtomic, writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
 import { BudgetReachedError, readUsageLines } from './usage.js';
-import { corpusSearch, corpusScreen, corpusFetch } from './corpus.js';
+import { corpusSearch, corpusScreen, corpusFetch, arxivRedate } from './corpus.js';
+import { keepFieldsCurrent, keepFieldsReportLines } from './keep-fields.js';
 import { extractRun } from './extract-run.js';
 import { verifyRun } from './verify.js';
 import { placeRun } from './place.js';
@@ -77,7 +78,7 @@ function costByStep(usagePath, number) {
 
 // Write the update's plain-words report (Phase R10; S4 adds "Did not fit the
 // graph").
-function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, matched, disputesLinked, movedQuestions, notFit = { heldAnswers: [], raisedNotAdded: [], flaggedAnswers: [] }, reasons = null, choicesApplied = [] }) {
+function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, matched, disputesLinked, movedQuestions, notFit = { heldAnswers: [], raisedNotAdded: [], flaggedAnswers: [] }, reasons = null, choicesApplied = [], yResults = null }) {
   const { reportMd } = updatePaths(dir, number);
   const lines = [];
   lines.push(`# Update ${number}`);
@@ -152,6 +153,9 @@ function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, m
     if (reasons.error) lines.push(`- The wording step failed: ${reasons.error}; run "qx reasons ${graph.run && graph.run.name}" to finish.`);
     if (reasons.stopped) lines.push(`- The wording step stopped at the spending limit; some reasons are not in the export. Run "qx reasons ${graph.run && graph.run.name}" to finish them.`);
   }
+
+  // Phase Y5: a line for each of the three keep-current steps.
+  for (const l of keepFieldsReportLines(yResults)) lines.push(l);
 
   const deferred = update.deferred_paper_ids || [];
   const failed = update.failed_papers || [];
@@ -287,6 +291,27 @@ export async function updateRun({
     const sr = await corpusScreen({ dir, env, budget, fetchImpl, callModelImpl, now, logger });
     if (sr.stopped) return stopAtLimit('screen');
 
+    // Phase Y1: re-date in-scope papers not yet in the graph whose index date lies
+    // later than their arXiv id's month (the conference date), before choosing, so
+    // placement sees the corrected date. Free (arXiv API); a network problem never
+    // stops the update.
+    try {
+      const ps = readPapers(dir);
+      const inGraph = new Set((graph.papers || []).filter((p) => p.processed).map((p) => p.id));
+      const records = ps.papers.filter((p) => p.screen === 'in_scope' && !inGraph.has(p.id));
+      // Look papers up through the arXiv client (the same one corpus search uses for
+      // arXiv metadata). In a normal run both are absent and arxivRedate builds a
+      // real arXiv client; tests inject one of them.
+      const rd = await arxivRedate({ records, client: arxivClient || client, fetchImpl, now, logger });
+      if (rd.changed.length) {
+        writeJsonAtomic(runPaths(dir).papers, ps);
+        logger.log(`Redated ${rd.changed.length} in-scope paper(s) from arXiv before choosing.`);
+      }
+      if (rd.missing.length) logger.log(`arXiv did not answer for ${rd.missing.length} paper(s) during re-dating; left unchanged.`);
+    } catch (err) {
+      logger.error(`Re-dating from arXiv failed (${err.message}); carrying on.`);
+    }
+
     // Choose in-scope, not-yet-in-graph papers; defer the rest (R4). Only papers
     // with a processed record count as in the graph, so a failed placement is
     // retried (R12#3). The choice is re-made every rerun until it is confirmed
@@ -419,6 +444,19 @@ export async function updateRun({
     update.counts = { added: addedIds.length, deferred: (update.deferred_paper_ids || []).length, failed: failed.length };
     update.cost_by_step = costByStep(usagePath, number);
 
+    // Phase Y5: keep the new fields current for what this update touched, each
+    // inside the update's own spending limit, before the reasons and the export. A
+    // failure or a limit in any of these does not stop the update — the export is
+    // written with what there is, and the report says what is missing. A resumed
+    // update repeats nothing already done.
+    const yResults = await keepFieldsCurrent({
+      dir, env, budget, number, usagePath, config, addedIds,
+      fetchImpl, webFetchImpl, callModelImpl, now, logger, runName: finalGraph.run && finalGraph.run.name
+    });
+    update.y_results = yResults;
+    update.cost_by_step = costByStep(usagePath, number);
+    writeUpdate(dir, update);
+
     // Word the reader-facing reasons for what this update moved or grouped, inside
     // this update's spending limit, just before the export (U5). A failure or a
     // limit stop here does not stop the update: the export still happens without the
@@ -445,7 +483,8 @@ export async function updateRun({
       movedQuestions: mr.accepted || 0,
       notFit,
       reasons: reasonsResult,
-      choicesApplied: update.choices_applied || []
+      choicesApplied: update.choices_applied || [],
+      yResults
     });
 
     // Export, chaining the version id (R9).
