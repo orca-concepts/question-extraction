@@ -9,6 +9,7 @@ import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
 import { getNode, childrenOf, move } from './graph.js';
 import { reviewProposals } from './review.js';
+import { readRunChoices } from './choices.js';
 import { QxError } from './errors.js';
 
 const MAX_CANDIDATES = 40;
@@ -135,6 +136,7 @@ export async function matchRun({ dir, env = process.env, budget, donePath = null
   const { graph: graphPath, notes: notesPath, matchDone: matchDonePath, usage: usagePath } = runPaths(dir);
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
+  const choices = readRunChoices(dir);
   const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
   // In an update (Phase R8), re-examine every raised question — including ones the
   // base run already matched — but only against closed questions added in this
@@ -175,7 +177,7 @@ export async function matchRun({ dir, env = process.env, budget, donePath = null
     )
     .sort((a, b) => raisingDateOf(a).localeCompare(raisingDateOf(b)) || a.id.localeCompare(b.id));
 
-  const { text: template } = loadPromptByName('match');
+  const { text: template } = loadPromptByName('match', { choices });
   let examined = 0;
   let skipped = 0;
   let matched = 0;
@@ -310,6 +312,7 @@ export async function matchRun({ dir, env = process.env, budget, donePath = null
           fetchImpl,
           callModelImpl,
           now,
+          choices,
           budget
         });
         const vByRef = new Map(verdicts.map((v) => [v.ref, v]));

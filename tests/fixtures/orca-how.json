@@ -1,0 +1,411 @@
+{
+  "community": {
+    "name": "Mechanistic Interpretability: Network Decomposition",
+    "slug": "mechanistic-interpretability-network-decomposition"
+  },
+  "tool": {
+    "url": "https://github.com/orca-concepts/question-extraction",
+    "display": "github.com/orca-concepts/question-extraction"
+  },
+  "toolName": "question-extraction",
+  "differs": null,
+  "isOwner": false,
+  "isCopy": false,
+  "sourceKey": "question-extraction:mechinterp-decomposition",
+  "lastImport": "2027-01-01T03:43:22.823Z",
+  "sourceLocationCoverage": 0,
+  "hasImport": true,
+  "hasToolLink": true,
+  "state": "full",
+  "choicesAsOf": "2026-12-31",
+  "basics": [
+    "When in doubt about a paper, it is kept.",
+    "Only questions the paper answers with its own evidence count. What it cites or mentions in passing does not.",
+    "An answer is marked as a dispute or a repeat only if the paper names the earlier work.",
+    "Every question must make sense to someone who has never seen the paper.",
+    "A question never gives away its answer.",
+    "Questions use the field’s plain terms, not names a paper made up for its own method.",
+    "No group is named after one paper’s own method.",
+    "AI-written open questions are always labelled.",
+    "A question moves only if the new place is clearly better."
+  ],
+  "choices": [
+    {
+      "key": "sources",
+      "group": "Which papers are in the graph",
+      "question": "Where do the papers come from?",
+      "here": "13 search phrases in one index, the rest by hand.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/runs/mechinterp-decomposition/config.json#sources-search-phrases",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "list",
+        "note": "One phrase on each line. Papers added by hand are not affected.",
+        "text": "{count} search phrases in one index, the rest by hand.",
+        "value": [
+          "sparse autoencoder",
+          "sparse dictionary learning",
+          "transcoder",
+          "crosscoder",
+          "superposition",
+          "parameter decomposition",
+          "intrinsic interpretability",
+          "monosemanticity",
+          "mechanistic interpretability",
+          "weight sparsity",
+          "weight-sparse",
+          "loss landscape decomposition",
+          "features in superposition"
+        ],
+        "applies": "Papers that the new phrases find are offered at the next update.",
+        "changedInOrca": false
+      },
+      "pending": {
+        "id": 100,
+        "words": null,
+        "value": [
+          "sparse autoencoder",
+          "sparse dictionary learning",
+          "transcoder",
+          "crosscoder",
+          "superposition",
+          "parameter decomposition",
+          "intrinsic interpretability",
+          "monosemanticity",
+          "mechanistic interpretability",
+          "weight sparsity",
+          "weight-sparse",
+          "loss landscape decomposition",
+          "features in superposition",
+          "circuit tracing"
+        ],
+        "reset": false,
+        "here": "14 search phrases in one index, the rest by hand.",
+        "since": "2026-12-31"
+      }
+    },
+    {
+      "key": "reach",
+      "group": "Which papers are in the graph",
+      "question": "How far does the topic reach?",
+      "here": "Only papers whose main contribution is about the topic.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/screen.md#reach-main-contribution",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "words",
+        "note": "Say what should count, and what should not.",
+        "applies": "Papers that were judged before are not judged again.",
+        "changedInOrca": false
+      },
+      "pending": null
+    },
+    {
+      "key": "age",
+      "group": "Which papers are in the graph",
+      "question": "How old may a paper be?",
+      "here": "From one date on, with a review standing in for older work.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/runs/mechinterp-decomposition/config.json#age-from-one-date",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "date",
+        "text": "From {value} on, with a review standing in for older work.",
+        "value": "2025-01-01",
+        "applies": "An earlier date brings in older papers at the next update, and every paper added costs money.",
+        "changedInOrca": false
+      },
+      "pending": {
+        "id": 102,
+        "words": null,
+        "value": "2024-06-01",
+        "reset": false,
+        "here": "From June 1, 2024 on, with a review standing in for older work.",
+        "since": "2026-12-31"
+      }
+    },
+    {
+      "key": "split",
+      "group": "What is taken from a paper",
+      "question": "How finely is a paper split into questions?",
+      "here": "One question for each larger question the paper helps with.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/stage1.md#split-by-larger-question",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "words",
+        "applies": "Papers already in the graph stay as they are.",
+        "changedInOrca": false
+      },
+      "pending": null
+    },
+    {
+      "key": "same",
+      "group": "What is taken from a paper",
+      "question": "When do two papers answer the same question?",
+      "here": "Only when they tested the same thing in comparable settings.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/place.md#same-comparable-settings",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "words",
+        "applies": "Papers already in the graph stay as they are.",
+        "changedInOrca": false
+      },
+      "pending": {
+        "id": 104,
+        "words": "When they ask the same thing, whatever the model.",
+        "value": null,
+        "reset": false,
+        "here": "When they ask the same thing, whatever the model.",
+        "since": "2026-12-31"
+      }
+    },
+    {
+      "key": "raised",
+      "group": "What is taken from a paper",
+      "question": "Which of the authors’ own open questions are kept?",
+      "here": "Those that someone outside the team could take up.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/stage1.md#raised-open-to-others",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "code",
+        "changedInOrca": false
+      },
+      "pending": null
+    },
+    {
+      "key": "length",
+      "group": "What is taken from a paper",
+      "question": "How long may an answer be?",
+      "here": "Two sentences and about 40 words.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/stage1.md#length-40-words",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "words",
+        "applies": "Papers already in the graph stay as they are.",
+        "changedInOrca": false
+      },
+      "pending": {
+        "id": 106,
+        "words": "An answer is one sentence of at most 25 words.",
+        "value": null,
+        "reset": false,
+        "here": "An answer is one sentence of at most 25 words.",
+        "since": "2026-12-31"
+      }
+    },
+    {
+      "key": "check",
+      "group": "What is taken from a paper",
+      "question": "How are answers checked?",
+      "here": "A second AI compares each answer with the paper.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/verify.md#check-second-ai",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "pick",
+        "text": "{value} compares each answer with the paper.",
+        "value": "claude-haiku-5-5",
+        "applies": "Answers that were checked before are not checked again.",
+        "options": [
+          {
+            "label": "Claude Haiku 5.5",
+            "value": "claude-haiku-5-5"
+          },
+          {
+            "label": "Claude Sonnet 5.5",
+            "value": "claude-sonnet-5-5"
+          },
+          {
+            "label": "Claude Opus 5.5",
+            "value": "claude-opus-5-5"
+          }
+        ],
+        "changedInOrca": false
+      },
+      "pending": {
+        "id": 107,
+        "words": null,
+        "value": "claude-opus-5-5",
+        "reset": false,
+        "here": "Claude Opus 5.5 compares each answer with the paper.",
+        "since": "2026-12-31"
+      }
+    },
+    {
+      "key": "under",
+      "group": "Where a question goes",
+      "question": "When does a question belong under a larger one?",
+      "here": "When answering it helps answer the larger one.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/place.md#under-helps-answer",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "words",
+        "applies": "Questions already placed stay where they are, unless a later tidying up moves them.",
+        "changedInOrca": false
+      },
+      "pending": null
+    },
+    {
+      "key": "size",
+      "group": "Where a question goes",
+      "question": "How large may a group become?",
+      "here": "A group is split when it passes ten questions.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/split.md#size-split-above-ten",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "max": 50,
+        "min": 4,
+        "kind": "number",
+        "text": "A group is split when it passes {value} questions.",
+        "value": 10,
+        "applies": "Groups already in the graph are split only when they grow further or are tidied up.",
+        "changedInOrca": false
+      },
+      "pending": {
+        "id": 109,
+        "words": null,
+        "value": 15,
+        "reset": false,
+        "here": "A group is split when it passes 15 questions.",
+        "since": "2026-12-31"
+      }
+    },
+    {
+      "key": "top",
+      "group": "Where a question goes",
+      "question": "Where do the largest questions come from?",
+      "here": "One section of one review.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/seed.md#top-one-review",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "start",
+        "changedInOrca": false
+      },
+      "pending": null
+    },
+    {
+      "key": "order",
+      "group": "Where a question goes",
+      "question": "In which order are papers read?",
+      "here": "In the order they were published.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/src/place.js#order-by-date",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "code",
+        "changedInOrca": false
+      },
+      "pending": null
+    },
+    {
+      "key": "gaps",
+      "group": "What AI adds on its own",
+      "question": "When does AI write an open question?",
+      "here": "One for each group, after three answered questions from two papers.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/gaps.md#gaps-one-per-group",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "max": 5,
+        "min": 0,
+        "kind": "number",
+        "text": "At most {value} for each group, after three answered questions from two papers.",
+        "value": 1,
+        "applies": "This takes effect the next time AI-written questions are made, which is a step of its own.",
+        "text_zero": "Never. The graph gets no questions written by AI.",
+        "changedInOrca": false
+      },
+      "pending": {
+        "id": 112,
+        "words": null,
+        "value": 0,
+        "reset": false,
+        "here": "Never. The graph gets no questions written by AI.",
+        "since": "2026-12-31"
+      }
+    },
+    {
+      "key": "conflict",
+      "group": "What AI adds on its own",
+      "question": "When are two answers linked to each other?",
+      "here": "Also when one changes how the other should be read.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/conflicts.md#conflict-changes-reading",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "words",
+        "applies": "This takes effect the next time answers are compared across the graph, which is a step of its own.",
+        "changedInOrca": false
+      },
+      "pending": null
+    },
+    {
+      "key": "judge",
+      "group": "What AI adds on its own",
+      "question": "Who judges what the AI decides?",
+      "here": "A second AI, told to be willing to say no.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/review.md#judge-second-ai",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "pick",
+        "text": "{value} judges each proposal, and is told to be willing to say no.",
+        "value": "claude-opus-5-5",
+        "applies": "Decisions already made stay.",
+        "options": [
+          {
+            "label": "Claude Haiku 5.5",
+            "value": "claude-haiku-5-5"
+          },
+          {
+            "label": "Claude Sonnet 5.5",
+            "value": "claude-sonnet-5-5"
+          },
+          {
+            "label": "Claude Opus 5.5",
+            "value": "claude-opus-5-5"
+          }
+        ],
+        "changedInOrca": false
+      },
+      "pending": null
+    },
+    {
+      "key": "reword",
+      "group": "What a later run may change",
+      "question": "May a later run reword a question that is already here?",
+      "here": "No, only a person may.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/docs/UPDATE_COMMAND.md#reword-only-a-person",
+      "wayDisplay": "github.com/orca-concepts/question-extraction",
+      "version": 1,
+      "since": null,
+      "change": {
+        "kind": "code",
+        "changedInOrca": false
+      },
+      "pending": null
+    }
+  ]
+}

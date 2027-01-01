@@ -28,7 +28,7 @@ the paper answers; remove only when the paper does not answer it.
 A correction **changes only what was wrong** and keeps the answer within the
 answer writing rules:
 
-- **At most two sentences and about 40 words**, in the field's **plain terms**.
+- <!-- choice:length -->**At most two sentences and about 40 words**<!-- /choice -->, in the field's **plain terms**.
 - **No abbreviations or labels the paper coined** for its own method, model or
   benchmark.
 - **No internal identifiers** (such as latent or neuron numbers).

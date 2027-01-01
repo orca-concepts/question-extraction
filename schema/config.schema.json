@@ -118,7 +118,7 @@
       "properties": {
         "max_papers": { "type": "integer", "minimum": 0 },
         "max_sourcing_searches": { "type": "integer", "minimum": 0 },
-        "max_generated_gaps": { "type": "integer", "minimum": 1, "description": "A cap on accepted generated gap questions per parent (SPEC.md \"Building a graph\" step 11). Optional; with no cap set, every gap that passes self-review is kept." },
+        "max_generated_gaps": { "type": "integer", "minimum": 0, "description": "A cap on accepted generated gap questions per parent (SPEC.md \"Building a graph\" step 11). Optional; with no cap set, every gap that passes self-review is kept. 0 turns AI-written gap questions off (Phase X, the gaps choice's \"Never\")." },
         "max_cost_usd": { "type": "number", "minimum": 0 }
       }
     },

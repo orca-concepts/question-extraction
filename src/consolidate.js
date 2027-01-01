@@ -12,6 +12,7 @@ import { splitRun } from './split.js';
 import { tidyRun } from './tidy.js';
 import { matchRun } from './match.js';
 import { reasonsRun } from './reasons.js';
+import { takeUpChoices } from './choices.js';
 import { exportOrca } from './export-orca.js';
 import {
   updateConfig,
@@ -270,10 +271,20 @@ export async function consolidateRun({
   interactive = Boolean(process.stdin && process.stdin.isTTY),
   ask = defaultAsk,
   fetchImpl,
+  orcaFetchImpl,
   callModelImpl,
   now = () => new Date(),
   logger = console
 }) {
+  // Phase X2: take up the owner's choices from Orca before anything else. Skip it
+  // on a confirmed consolidation being resumed (its choices are already fixed), and
+  // in a dry run, which writes nothing.
+  const latestForChoices = latestUpdate(dir);
+  const resumingConfirmed = Boolean(
+    latestForChoices && latestForChoices.status === 'open' && recordType(latestForChoices) === 'consolidation' && latestForChoices.confirmed
+  );
+  if (!dryRun) await takeUpChoices({ dir, yes, interactive, ask, resuming: resumingConfirmed, fetchImpl: orcaFetchImpl, now, logger });
+
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json. `qx consolidate` tidies a finished graph; build one first.');
   const config = readConfig(dir);

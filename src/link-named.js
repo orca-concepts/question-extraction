@@ -10,6 +10,7 @@ import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
 import { getNode, childrenOf, addAnswer, removeNode, removeAnswer } from './graph.js';
 import { resolveNamedWork } from './named-work.js';
+import { readRunChoices } from './choices.js';
 import { QxError } from './errors.js';
 
 // Match a graph answer back to its stage 1 question (by evidence anchor and answer
@@ -58,6 +59,7 @@ export async function linkNamedRun({ dir, env = process.env, budget, donePath = 
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
   const { graph: graphPath, notes: notesPath, usage: usagePath, linkNamedDone: defaultDonePath, stage1Dir } = runPaths(dir);
+  const choices = readRunChoices(dir);
   const sonnet = getRunProviderConfig(env, config.models.place);
   const judge = getRunProviderConfig(env, config.models.judge);
   const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
@@ -232,7 +234,7 @@ export async function linkNamedRun({ dir, env = process.env, budget, donePath = 
       }
 
       // The link call: which candidate (if any) is the same closed question.
-      const { text: linkTemplate } = loadPromptByName('link-named');
+      const { text: linkTemplate } = loadPromptByName('link-named', { choices });
       const linkPrompt = fillPlaceholders(linkTemplate, {
         ANSWER_TYPE: answerType,
         NAMED_WORK: namedWork,

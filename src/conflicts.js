@@ -8,6 +8,7 @@ import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
 import { getNode, addGap, linkRelation, recordRejection } from './graph.js';
 import { reviewProposals } from './review.js';
+import { readRunChoices } from './choices.js';
 import { contentWords } from './match.js';
 import { violatesWriting } from './gaps.js';
 import { QxError } from './errors.js';
@@ -366,6 +367,7 @@ export async function conflictsRun({
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json yet. Run "qx seed" and "qx place" first.');
   const papersState = readPapers(dir);
+  const choices = readRunChoices(dir);
 
   const paperInfo = new Map();
   for (const p of papersState.papers) paperInfo.set(p.id, { title: p.title, published: p.published });
@@ -424,7 +426,7 @@ export async function conflictsRun({
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
   const notes = readNotes(dir);
-  const { text: template, version: promptVersion } = loadPromptByName('conflicts');
+  const { text: template, version: promptVersion } = loadPromptByName('conflicts', { choices });
   // conflicts_done maps pair key -> the prompt version it was examined under (Q2d).
   // A plain run skips a pair only if it was examined under the CURRENT version, so
   // it re-examines pairs seen under an older prompt; --recheck re-examines all.
@@ -572,7 +574,8 @@ export async function conflictsRun({
           fetchImpl,
           callModelImpl,
           now,
-          notes
+          notes,
+          choices
         });
         const vByRef = new Map(verdicts2.map((v) => [v.ref, v]));
         for (const [ref, ctx] of ctxByRef) {

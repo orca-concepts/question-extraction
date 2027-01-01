@@ -14,6 +14,7 @@ import { conflictsRun } from './conflicts.js';
 import { gapsRun } from './gaps.js';
 import { rootsRun } from './roots.js';
 import { writeReport } from './report.js';
+import { takeUpChoices } from './choices.js';
 import { QxError } from './errors.js';
 
 // The full pipeline in order (SPEC.md "Building a graph", K2). `notes` runs five
@@ -36,7 +37,9 @@ export async function runAll({
   env = process.env,
   until = null,
   steps = null,
+  yes = false,
   fetchImpl,
+  orcaFetchImpl,
   client,
   webFetchImpl,
   extractImpl,
@@ -44,6 +47,11 @@ export async function runAll({
   now = () => new Date(),
   logger = console
 }) {
+  // Phase X2: take up the owner's choices from Orca before the search, so changed
+  // search phrases, dates, models and group size take effect this run. A network
+  // problem never stops the run; a run with no `orca` address is a no-op here.
+  await takeUpChoices({ dir, yes, fetchImpl: orcaFetchImpl, now, logger });
+
   let selected;
   if (steps && steps.length) {
     const unknown = steps.filter((s) => !STEP_NAMES.includes(s));

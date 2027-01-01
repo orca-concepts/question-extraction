@@ -18,6 +18,7 @@ import {
   recordRejection
 } from './graph.js';
 import { reviewProposals } from './review.js';
+import { readRunChoices } from './choices.js';
 import { noteSummary, notesConfig, surprisesSinceRestructure } from './notes.js';
 import { QxError } from './errors.js';
 
@@ -211,8 +212,9 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
   const notes = readNotes(dir);
   const shape = graph.run.shape;
   const { surprise_threshold: surpriseThreshold } = notesConfig(config);
+  const choices = readRunChoices(dir);
 
-  const { text: template } = loadPromptByName('restructure');
+  const { text: template } = loadPromptByName('restructure', { choices });
   const prompt = fillPlaceholders(template, {
     FIELD: config.field,
     SHAPE: `fan-out ${shape.fan_out_min}–${shape.fan_out_max}, max depth ${shape.max_depth}`,
@@ -319,7 +321,8 @@ export async function restructureRun({ dir, env = process.env, fetchImpl, callMo
       callModelImpl,
       now,
       feedbackText: feedback,
-      notes
+      notes,
+      choices
     });
     const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
 

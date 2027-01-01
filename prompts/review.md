@@ -49,15 +49,15 @@ its place only if it exposes something the graph did not already show.
 
 Apply each test that applies to the proposal's kind, and mark it pass or fail:
 
-- **Fit** (goals, gaps, moves, matches) — **part-of, not kind-of.** Answering
+- **Fit** (goals, gaps, moves, matches) — <!-- choice:under -->**part-of, not kind-of.** Answering
   questions under the proposal must *contribute to* the parent's goal — a partial
   answer that rules out some possibilities or narrows how the goal could be met —
-  not merely share a topic with it. For a **match**, the candidate must give a
+  not merely share a topic with it.<!-- /choice --> For a **match**, the candidate must give a
   partial answer to the **raised question**; a candidate that only shares the topic
   (the same method or area) is not a match. **When a `relation` is shown** (and, for a goal,
-  the member questions with their relations), judge Fit from it: a **shared topic
+  the member questions with their relations), judge Fit from it<!-- choice:under |  and the rule above. -->: a **shared topic
   is not fit**, so reject a relation that only says the child and parent are about
-  the same subject rather than naming a genuine partial answer. **When no relation
+  the same subject rather than naming a genuine partial answer.<!-- /choice --> **When no relation
   is shown** (restructure proposals, and generated gaps), judge Fit directly from
   the parent and its children shown in the context. **Never reject a proposal only
   because the `relation` field is absent** — judge the fit itself.
@@ -66,7 +66,7 @@ Apply each test that applies to the proposal's kind, and mark it pass or fail:
   actually show what the gap claims. Reject a generated gap whose grounds do not
   support it. For a **match**, the candidate's **answer must actually address what
   the raised question asked**; reject a match whose answer does not bear on the
-  raised question. For a **conflict**, the two answers must **really conflict on the
+  raised question. <!-- choice:conflict | For a **conflict**, a **qualifies** or a **scope_gap**: {rule} Reject it when the two answers do not meet this rule. -->For a **conflict**, the two answers must **really conflict on the
   same comparison**; reject a conflict where the questions test different things or
   the answers do not actually disagree. For a **qualifies**, the **later** paper's
   result must really **bear on the earlier** one (explaining, narrowing or
@@ -74,7 +74,7 @@ Apply each test that applies to the proposal's kind, and mark it pass or fail:
   result does not actually change how the earlier should be read. For a
   **scope_gap**, the two answers must really **differ between settings** and no
   study in the pair may already test what changes between them; reject it when a
-  study already bridges the settings or the answers do not differ.
+  study already bridges the settings or the answers do not differ.<!-- /choice -->
 - **Gap gain** (goals, intermediates, merges, merge_closed, moves) — the change
   makes at least one gap visible that was **not** visible before. For an
   intermediate: grouping the named children exposes something the full list hid.
@@ -82,12 +82,12 @@ Apply each test that applies to the proposal's kind, and mark it pass or fail:
   test), so one question is more honest than several. For a move: the question fits
   the new goal better.
 - **Scope** (same_as, conflicts) — when a `same_as` is shown with a scope comparison,
-  accept it only if the two questions share meaning **and** compatible scope. If the
+  <!-- choice:same | judge it by this rule: {rule} Accept it only if it meets the rule; otherwise reject it so the paper is filed as a separate sibling instead. -->accept it only if the two questions share meaning **and** compatible scope. If the
   scopes differ in a way the wording hides (different model families, scales or
-  settings), reject it so the paper is filed as a separate sibling instead. For a
+  settings), reject it so the paper is filed as a separate sibling instead.<!-- /choice --><!-- choice:conflict | --> For a
   **conflict**, reject it when the difference between the two answers is **explained
   by the questions' scopes** (different model family, scale or measure) rather than
-  a genuine disagreement.
+  a genuine disagreement.<!-- /choice -->
 - **Breadth** (goals, intermediates) — the goal is an aim that **work beyond one
   paper could serve**. Its wording names **no method, model, dataset or testbed
   that only one paper uses**, and an intermediate does **not** gather closed

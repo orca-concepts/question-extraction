@@ -11,7 +11,13 @@ files *closed questions* (concrete questions a paper answers) under *open
 questions* (goals). You decide, for each of this paper's questions, where it
 belongs.
 
-## Part-of, not kind-of (SPEC.md "Goals as categories")
+<!-- choice:under |## When a question belongs under a larger one
+
+{rule}
+
+For every `place_under` and `propose_open` decision, state the **`relation`**: one
+sentence on how this question meets that rule. If you cannot say it, reconsider the
+placement.-->## Part-of, not kind-of (SPEC.md "Goals as categories")
 
 A closed question sits under an open question because **answering it contributes
 to achieving that goal** — a partial answer that rules out some possibilities for
@@ -29,21 +35,21 @@ the two share a topic.
 For every `place_under` and `propose_open` decision, state the **`relation`**: one
 sentence naming the partial answer this question gives to its parent's goal. If
 you cannot state a partial-answer relation, the placement is kind-of, not part-of
-— reconsider it.
+— reconsider it.<!-- /choice -->
 
 ## Placement order (SPEC.md "Building a graph", step 4)
 
 For each **closed question**, in this order:
 
-1. **Same question already in the graph?** If an existing closed question has the
-   same meaning **and compatible scope**, do not duplicate it — attach this paper
+1. **Same question already in the graph?** If an existing closed question <!-- choice:same | is the same question by the rule below -->has the
+   same meaning **and compatible scope**<!-- /choice -->, do not duplicate it — attach this paper
    as another answer. Decision `same_as` with its id, plus a one-sentence
    **`scope_comparison`** comparing this paper's scope with the existing node's.
-   **If the scopes differ in a way the question's wording hides** (different model
-   families, scales or settings), they are **not** the same: use `place_under`
+   <!-- choice:same | {rule} When it is **not** the same question by this rule, -->**If the scopes differ in a way the question's wording hides** (different model
+   families, scales or settings), they are **not** the same:<!-- /choice --> use `place_under`
    instead to file this paper as a separate sibling under the existing node's
-   parent. (This is how replications and disputes collect on one node, while
-   genuinely different-scope results stay separate.)
+   parent.<!-- choice:same | --> (This is how replications and disputes collect on one node, while
+   genuinely different-scope results stay separate.)<!-- /choice -->
 2. **Does it answer a question a paper raised?** The graph marks some open
    questions `[raised by <paper>, <date>]` — these are questions a paper posed as
    still open. If this closed question **answers one of them, fully or in part**,
@@ -58,12 +64,12 @@ For each **closed question**, in this order:
    every raised question, so treat one raised *after* this paper as an ordinary gap
    and do not `answer_raised` it. If no raised question is answered, go on.
 3. **Otherwise place it under the most specific open question it fits.** Decision
-   `place_under` with that open question's id. It fits when answering the closed
+   `place_under` with that open question's id. It fits when <!-- choice:under | it meets the rule above (the **Fit** test), -->answering the closed
    question advances that open question's goal (the **Fit** test — part-of, not
-   kind-of), which you state in `relation`. **Do not place a closed question
-   directly under a root that already has sub-goals of its own.** A closed question
+   kind-of),<!-- /choice --> which you state in `relation`. **Do not place a closed question
+   directly under a root that already has sub-goals of its own.** <!-- choice:under | Choose the most specific sub-goal it fits by that rule -->A closed question
    under a goal reads as a partial answer to it, so choose the most specific
-   sub-goal it gives a partial answer to; if none fits, propose a new goal (step 4);
+   sub-goal it gives a partial answer to<!-- /choice -->; if none fits, propose a new goal (step 4);
    if that cannot be done either, use `unplaced` (step 5). Do not stretch a sub-goal
    to fit.
 4. **If no open question fits,** propose a new open question under the most
@@ -71,7 +77,7 @@ For each **closed question**, in this order:
    `question`, its `parent_id` (an existing open node), a one-sentence `rationale`,
    an `ideal` (one sentence on what fully achieving the proposed goal would look
    like), a **`parent_relation`** (one sentence on the partial answer the **new
-   goal** gives to its own parent's goal — part-of, not kind-of), and the
+   goal** gives to its own parent's goal<!-- choice:under | --> — part-of, not kind-of<!-- /choice -->), and the
    `relation` for **this closed question** under the new goal. The new open
    question must be a genuine goal (not a topic, not a conjunction) and must make a
    gap visible that its siblings did not (the **Gap-gain** and **Meaningfulness**

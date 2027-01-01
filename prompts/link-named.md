@@ -11,11 +11,11 @@ earlier study. That earlier study is in this corpus, and its own closed question
 are listed below as candidates. Your job: decide whether **one** candidate is the
 **same closed question** as this one, so the two answers should sit together on it.
 
-"Same" means the **same meaning and compatible scope** (SPEC.md "Building a graph",
+"Same" means <!-- choice:same | what this rule says. {rule} If no candidate is the same question by this rule, return none. -->the **same meaning and compatible scope** (SPEC.md "Building a graph",
 step 4.1): a replication repeats the *same* test, and a dispute reports a
 conflicting result on the *same* question. If the earlier study tested a different
 model family, scale or setting in a way the wording would hide, it is **not** the
-same question — return none. A candidate that merely shares the topic is not the
+same question — return none.<!-- /choice --> A candidate that merely shares the topic is not the
 same question.
 
 ## This answer

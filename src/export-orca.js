@@ -10,6 +10,7 @@ import { childrenOf } from './graph.js';
 import { reasonSources, hashSource, newAngleFor } from './reasons.js';
 import { resolveNamedWork } from './named-work.js';
 import { exportSourceFields } from './update-runs.js';
+import { buildChoicesSheet } from './choices.js';
 import { QxError } from './errors.js';
 
 // qx export orca <run>: write runs/<run>/orca-import.json in the orca-import/1
@@ -704,6 +705,13 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
     reasons: readReasons(dir),
     notes: readNotes(dir)
   });
+
+  // Phase X6: when the run has a choices.json, carry the choices sheet so Orca's
+  // "How this graph is made" page and its numbers stay up to date. A run without
+  // that file exports exactly as before. Orca ignores unknown top-level fields.
+  if (existsSync(join(dir, 'choices.json'))) {
+    data.choices_sheet = buildChoicesSheet({ dir, now: () => now });
+  }
 
   const errors = validateOrcaImport(data);
   if (errors.length) {

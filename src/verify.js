@@ -6,6 +6,7 @@ import { getRunProviderConfig } from './provider.js';
 import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
+import { readRunChoices } from './choices.js';
 import { validateNamed, validateRecord } from './validate.js';
 import { QxError } from './errors.js';
 
@@ -93,7 +94,7 @@ export async function verifyRun({
   const { stage1Dir, usage: usagePath } = runPaths(dir);
   const state = readPapers(dir);
   const providerConfig = getRunProviderConfig(env, config.models.verify);
-  const { text: template } = loadPromptByName('verify');
+  const { text: template } = loadPromptByName('verify', { choices: readRunChoices(dir) });
   const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
   const only = onlyPaperIds ? new Set(onlyPaperIds) : null;
 

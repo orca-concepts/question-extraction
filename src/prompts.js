@@ -1,22 +1,30 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { rootDir } from './paths.js';
+import { applyChoiceMarks } from './choices.js';
 import { QxError } from './errors.js';
 
 // Read prompts/<name>.md and pull the prompt_version from its front matter.
-export function loadPromptByName(name) {
+//
+// A prompt may carry choice marks (Phase X, docs/CHOICES.md X3) around passages
+// that state the tool's own way. `options.choices` (a run's choices, from
+// readRunChoices) resolves them: an unchanged choice's mark disappears and its
+// passage stays byte for byte; a changed worded choice's passage is replaced by the
+// owner's rule. Without `options.choices` the marks are only stripped, so every
+// other caller is unchanged.
+export function loadPromptByName(name, { choices = null } = {}) {
   const path = join(rootDir, 'prompts', `${name}.md`);
   const text = readFileSync(path, 'utf8');
   const version = parsePromptVersion(text);
   if (!version) {
     throw new QxError(`Prompt ${path} is missing prompt_version in its front matter.`);
   }
-  return { text, version };
+  return { text: applyChoiceMarks(text, choices, `${name}.md`), version };
 }
 
 // Read prompts/stage<N>.md.
-export function loadPrompt(stage) {
-  return loadPromptByName(`stage${stage}`);
+export function loadPrompt(stage, options) {
+  return loadPromptByName(`stage${stage}`, options);
 }
 
 export function parsePromptVersion(text) {

@@ -140,10 +140,11 @@ export async function reviewProposals({
   now = () => new Date(),
   feedbackText = '',
   notes = {},
+  choices = null,
   budget
 }) {
   if (proposals.length === 0) return [];
-  const { text: template } = loadPromptByName('review');
+  const { text: template } = loadPromptByName('review', { choices });
   const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
 
   // Batch proposals for the same parent into one review call.

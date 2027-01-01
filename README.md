@@ -279,3 +279,26 @@ writes the file. An owner imports the file through a curated Orca community's
 whole file is validated against the format before anything is written; an
 over-long question is shortened with a warning, and any other violation stops the
 export with a clear list.
+
+## Choices
+
+An owner changes *how the graph is made* on Orca's "How this graph is made" page
+(`docs/CHOICES.md`, Phase X). `tool-choices.json` in the repository root lists the
+twelve changeable choices — search phrases, date window, answer length, how finely
+a paper is split, when two papers answer the same question, how far the topic
+reaches, group size, the verify and judge models, when AI writes a gap question,
+and when two answers are linked — in the order the page shows them. A run's own
+state lives in `runs/<run>/choices.json` (its Orca address and any changes the
+owner has made); a run without that file behaves exactly as before.
+
+At the start of `qx update`, `qx run` and `qx consolidate` the tool reads the
+owner's changes from Orca, shows the old and new wording of each, asks once, and
+stores them: a worded change is woven into the prompts (each passage that states
+the tool's own way carries a `<!-- choice:… -->` mark, replaced by the owner's
+rule), a setting change is written to `config.json` (group size to `graph.json`
+too). Papers, answers and placements already in the graph are never rewritten; a
+changed answer-length or split rule is recorded on the papers read since, so the
+numbers can count only those. The export carries a `choices_sheet` that keeps
+Orca's page — its wording, its GitHub links, and its counted numbers — up to date.
+`qx choices <run>` does the same on its own and writes `runs/<run>/orca-choices.json`
+(`--link <url>` stores the address first, `--no-fetch` only rewrites the file).

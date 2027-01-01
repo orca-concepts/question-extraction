@@ -4,6 +4,7 @@ import { getRunProviderConfig } from './provider.js';
 import { BudgetReachedError, createRunModel, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
+import { readRunChoices } from './choices.js';
 import { validateNamed } from './validate.js';
 import {
   getNode,
@@ -185,7 +186,7 @@ function answerOf(paperId, q) {
 // Apply one paper's placement decisions to the graph (mutates it). Makes the
 // place call and the self-review call; throws BudgetReachedError if a budget is
 // hit (the caller discards the partial graph for this paper).
-async function placePaper(graph, { paper, stage1, config, placeProvider, judgeProvider, usagePath, notes, papers, budget, paperTemplate, fixedPart, snapshot, fetchImpl, callModelImpl, now, logger }) {
+async function placePaper(graph, { paper, stage1, config, choices, placeProvider, judgeProvider, usagePath, notes, papers, budget, paperTemplate, fixedPart, snapshot, fetchImpl, callModelImpl, now, logger }) {
   const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
   // The placing paper's month gates which raised questions are valid targets
   // (SPEC.md "Late papers", step 4.2). The outline (the cached fixed part) now
@@ -480,6 +481,7 @@ async function placePaper(graph, { paper, stage1, config, placeProvider, judgePr
     callModelImpl,
     now,
     notes,
+    choices,
     budget
   });
   const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
@@ -799,12 +801,13 @@ export async function placeRun({
   }
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
+  const choices = readRunChoices(dir);
   let notes = readNotes(dir);
   const { refresh_every_papers: refreshEvery } = notesConfig(config);
   const only = onlyPaperIds ? new Set(onlyPaperIds) : null;
   // Split the place prompt into a cached fixed part (through the outline) and a
   // per-paper part; the fixed part is re-taken only at a refresh or split (R6).
-  const { fixedTemplate, paperTemplate } = splitPlaceTemplate(loadPromptByName('place').text);
+  const { fixedTemplate, paperTemplate } = splitPlaceTemplate(loadPromptByName('place', { choices }).text);
 
   // Backfill placement positions on a pre-v0.11 graph before placing anything new
   // (SPEC.md v0.11 "Late papers > Recording order"): the existing placed papers
@@ -864,6 +867,7 @@ export async function placeRun({
         paper,
         stage1,
         config,
+        choices,
         placeProvider,
         judgeProvider,
         usagePath,

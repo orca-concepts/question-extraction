@@ -1,0 +1,307 @@
+{
+  "format": "orca-choices/1",
+  "source": {
+    "key": "question-extraction:mechinterp-decomposition",
+    "name": "question-extraction",
+    "version": "0.17",
+    "generated_on": "2026-12-31"
+  },
+  "tool": {
+    "name": "question-extraction",
+    "url": "https://github.com/orca-concepts/question-extraction"
+  },
+  "choices": [
+    {
+      "key": "sources",
+      "group": "Which papers are in the graph",
+      "question": "Where do the papers come from?",
+      "here": "13 search phrases in one index, the rest by hand.",
+      "result": "4,856 works found, 596 kept. A test against one survey of the field: 81 of its 99 recent references had been seen. All 14 works that are not on arXiv were added by hand.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/runs/mechinterp-decomposition/config.json#sources-search-phrases",
+      "change": {
+        "kind": "list",
+        "text": "{count} search phrases in one index, the rest by hand.",
+        "applies": "Papers that the new phrases find are offered at the next update.",
+        "note": "One phrase on each line. Papers added by hand are not affected.",
+        "value": [
+          "sparse autoencoder",
+          "sparse dictionary learning",
+          "transcoder",
+          "crosscoder",
+          "superposition",
+          "parameter decomposition",
+          "intrinsic interpretability",
+          "monosemanticity",
+          "mechanistic interpretability",
+          "weight sparsity",
+          "weight-sparse",
+          "loss landscape decomposition",
+          "features in superposition"
+        ]
+      }
+    },
+    {
+      "key": "reach",
+      "group": "Which papers are in the graph",
+      "question": "How far does the topic reach?",
+      "here": "Only papers whose main contribution is about the topic.",
+      "result": "2,034 papers were left out after an AI read the title and abstract, roughly 500 of them because they only use these methods for something else, such as steering a model.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/screen.md#reach-main-contribution",
+      "change": {
+        "kind": "words",
+        "applies": "Papers that were judged before are not judged again.",
+        "note": "Say what should count, and what should not."
+      }
+    },
+    {
+      "key": "age",
+      "group": "Which papers are in the graph",
+      "question": "How old may a paper be?",
+      "here": "From one date on, with a review standing in for older work.",
+      "result": "Papers from January 2025 on: 589 of the 596. Older work comes in through the review that the graph started from.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/runs/mechinterp-decomposition/config.json#age-from-one-date",
+      "change": {
+        "kind": "date",
+        "text": "From {value} on, with a review standing in for older work.",
+        "applies": "An earlier date brings in older papers at the next update, and every paper added costs money.",
+        "value": "2025-01-01"
+      }
+    },
+    {
+      "key": "split",
+      "group": "What is taken from a paper",
+      "question": "How finely is a paper split into questions?",
+      "here": "One question for each larger question the paper helps with.",
+      "result": "3.8 questions a paper on average, from 1 to 11. Further results are told inside the answer.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/stage1.md#split-by-larger-question",
+      "change": {
+        "kind": "words",
+        "applies": "Papers already in the graph stay as they are."
+      }
+    },
+    {
+      "key": "same",
+      "group": "What is taken from a paper",
+      "question": "When do two papers answer the same question?",
+      "here": "Only when they tested the same thing in comparable settings.",
+      "example": {
+        "note": "Two studies with nearly the same question, kept apart",
+        "questions": [
+          "c941",
+          "c1427"
+        ]
+      },
+      "result": "8 of 2,255 questions have answers from more than one paper.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/place.md#same-comparable-settings",
+      "change": {
+        "kind": "words",
+        "applies": "Papers already in the graph stay as they are."
+      }
+    },
+    {
+      "key": "raised",
+      "group": "What is taken from a paper",
+      "question": "Which of the authors’ own open questions are kept?",
+      "here": "Those that someone outside the team could take up.",
+      "example": {
+        "note": "Kept, with answers since",
+        "questions": [
+          "o36"
+        ]
+      },
+      "result": "439 of 2,043 kept, and later papers have taken up 116 of them. Left out, among others: 441 that ask whether the paper’s result holds more widely.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/stage1.md#raised-open-to-others",
+      "change": {
+        "kind": "code"
+      }
+    },
+    {
+      "key": "length",
+      "group": "What is taken from a paper",
+      "question": "How long may an answer be?",
+      "here": "Two sentences and about 40 words.",
+      "result": "37 words on average. 486 of 2,263 answers go over 40.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/stage1.md#length-40-words",
+      "change": {
+        "kind": "words",
+        "applies": "Papers already in the graph stay as they are."
+      }
+    },
+    {
+      "key": "check",
+      "group": "What is taken from a paper",
+      "question": "How are answers checked?",
+      "here": "A second AI compares each answer with the paper.",
+      "result": "947 of 2,275 answers corrected. In a sample of 59 corrections, about a third fixed a real error and the rest put back a condition.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/verify.md#check-second-ai",
+      "change": {
+        "kind": "pick",
+        "text": "{value} compares each answer with the paper.",
+        "applies": "Answers that were checked before are not checked again.",
+        "value": "claude-haiku-5-5",
+        "options": [
+          {
+            "value": "claude-haiku-5-5",
+            "label": "Claude Haiku 5.5"
+          },
+          {
+            "value": "claude-sonnet-5-5",
+            "label": "Claude Sonnet 5.5"
+          },
+          {
+            "value": "claude-opus-5-5",
+            "label": "Claude Opus 5.5"
+          }
+        ]
+      }
+    },
+    {
+      "key": "under",
+      "group": "Where a question goes",
+      "question": "When does a question belong under a larger one?",
+      "here": "When answering it helps answer the larger one.",
+      "result": "A shared topic is not enough: 456 proposals turned down for that. Ten answered questions fit nowhere and are held back.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/place.md#under-helps-answer",
+      "change": {
+        "kind": "words",
+        "applies": "Questions already placed stay where they are, unless a later tidying up moves them."
+      }
+    },
+    {
+      "key": "size",
+      "group": "Where a question goes",
+      "question": "How large may a group become?",
+      "here": "A group is split when it passes ten questions.",
+      "example": {
+        "note": "The largest group",
+        "questions": [
+          "o33"
+        ]
+      },
+      "result": "82 of 473 groups are larger than ten, the largest has 71. A new group needs three questions from two papers.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/split.md#size-split-above-ten",
+      "change": {
+        "kind": "number",
+        "text": "A group is split when it passes {value} questions.",
+        "min": 4,
+        "max": 50,
+        "applies": "Groups already in the graph are split only when they grow further or are tidied up.",
+        "value": 10
+      }
+    },
+    {
+      "key": "top",
+      "group": "Where a question goes",
+      "question": "Where do the largest questions come from?",
+      "here": "One section of one review.",
+      "result": "20 questions, from “Open Problems in Mechanistic Interpretability”. Papers are placed below them.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/seed.md#top-one-review",
+      "change": {
+        "kind": "start"
+      }
+    },
+    {
+      "key": "order",
+      "group": "Where a question goes",
+      "question": "In which order are papers read?",
+      "here": "In the order they were published.",
+      "result": "A paper can then answer a question that an earlier one raised. Papers found later are added afterwards, and the groups they touch are tidied up.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/src/place.js#order-by-date",
+      "change": {
+        "kind": "code"
+      }
+    },
+    {
+      "key": "gaps",
+      "group": "What AI adds on its own",
+      "question": "When does AI write an open question?",
+      "here": "One for each group, after three answered questions from two papers.",
+      "example": {
+        "note": "Written by AI",
+        "questions": [
+          "o664"
+        ]
+      },
+      "result": "260 in the graph. In the first run the second AI turned down 5% of them, 39% of the proposed groups, and 65% of the authors’ questions.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/gaps.md#gaps-one-per-group",
+      "change": {
+        "kind": "number",
+        "text": "At most {value} for each group, after three answered questions from two papers.",
+        "text_zero": "Never. The graph gets no questions written by AI.",
+        "min": 0,
+        "max": 5,
+        "applies": "This takes effect the next time AI-written questions are made, which is a step of its own.",
+        "value": 1
+      }
+    },
+    {
+      "key": "conflict",
+      "group": "What AI adds on its own",
+      "question": "When are two answers linked to each other?",
+      "here": "Also when one changes how the other should be read.",
+      "example": {
+        "note": "The second changes how the first should be read",
+        "questions": [
+          "c120",
+          "c379"
+        ]
+      },
+      "result": "165 links found, which this graph does not show yet. 1,610 other proposals turned down because the answers did not support them.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/conflicts.md#conflict-changes-reading",
+      "change": {
+        "kind": "words",
+        "applies": "This takes effect the next time answers are compared across the graph, which is a step of its own."
+      }
+    },
+    {
+      "key": "judge",
+      "group": "What AI adds on its own",
+      "question": "Who judges what the AI decides?",
+      "here": "A second AI, told to be willing to say no.",
+      "result": "3,186 proposals turned down. $146 of the $476 that the graph has cost so far.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/prompts/review.md#judge-second-ai",
+      "change": {
+        "kind": "pick",
+        "text": "{value} judges each proposal, and is told to be willing to say no.",
+        "applies": "Decisions already made stay.",
+        "value": "claude-opus-5-5",
+        "options": [
+          {
+            "value": "claude-haiku-5-5",
+            "label": "Claude Haiku 5.5"
+          },
+          {
+            "value": "claude-sonnet-5-5",
+            "label": "Claude Sonnet 5.5"
+          },
+          {
+            "value": "claude-opus-5-5",
+            "label": "Claude Opus 5.5"
+          }
+        ]
+      }
+    },
+    {
+      "key": "reword",
+      "group": "What a later run may change",
+      "question": "May a later run reword a question that is already here?",
+      "here": "No, only a person may.",
+      "result": "Wording and links stay the same with each new run.",
+      "way": "https://github.com/orca-concepts/question-extraction/blob/289a0e173e2639c117947cf1b39446980cf0b3a0/docs/UPDATE_COMMAND.md#reword-only-a-person",
+      "change": {
+        "kind": "code"
+      }
+    }
+  ],
+  "basics": [
+    "When in doubt about a paper, it is kept.",
+    "Only questions the paper answers with its own evidence count. What it cites or mentions in passing does not.",
+    "An answer is marked as a dispute or a repeat only if the paper names the earlier work.",
+    "Every question must make sense to someone who has never seen the paper.",
+    "A question never gives away its answer.",
+    "Questions use the field’s plain terms, not names a paper made up for its own method.",
+    "No group is named after one paper’s own method.",
+    "AI-written open questions are always labelled.",
+    "A question moves only if the new place is clearly better."
+  ]
+}

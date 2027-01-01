@@ -30,6 +30,7 @@ import {
 } from './update-runs.js';
 import { choosePapers, givenUpPaperIds } from './update-choose.js';
 import { readNotFit } from './not-fit.js';
+import { takeUpChoices } from './choices.js';
 import { QxError } from './errors.js';
 
 // The active node ids of a graph (for the update's node_ids_at_start baseline).
@@ -76,11 +77,21 @@ function costByStep(usagePath, number) {
 
 // Write the update's plain-words report (Phase R10; S4 adds "Did not fit the
 // graph").
-function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, matched, disputesLinked, movedQuestions, notFit = { heldAnswers: [], raisedNotAdded: [], flaggedAnswers: [] }, reasons = null }) {
+function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, matched, disputesLinked, movedQuestions, notFit = { heldAnswers: [], raisedNotAdded: [], flaggedAnswers: [] }, reasons = null, choicesApplied = [] }) {
   const { reportMd } = updatePaths(dir, number);
   const lines = [];
   lines.push(`# Update ${number}`);
   lines.push('');
+
+  // Phase X8: the owner's choices this update took up from Orca, when there are any.
+  if (choicesApplied.length) {
+    lines.push('## Choices changed with this update');
+    for (const c of choicesApplied) {
+      lines.push('', `- **${c.question}**`, `  - now: ${c.now}`, `  - new: ${c.new}`);
+      if (c.applies) lines.push(`  - ${c.applies}`);
+    }
+    lines.push('');
+  }
 
   const added = addedIds.map((id) => graph.papers.find((p) => p.id === id)).filter(Boolean);
   const goalQuestion = (closedId) => {
@@ -181,17 +192,13 @@ export async function updateRun({
   client,
   arxivClient,
   fetchImpl,
+  orcaFetchImpl,
   webFetchImpl,
   extractImpl,
   callModelImpl,
   now = () => new Date(),
   logger = console
 }) {
-  const { config, graph } = preflight(dir, env);
-  const { usage: usagePath } = runPaths(dir);
-  const settings = updateConfig(config);
-  const today = localDate(now());
-
   const latest = latestUpdate(dir);
   // A consolidation left open must be finished with `qx consolidate` before a new
   // update starts; stop and say so (Phase T1).
@@ -201,6 +208,26 @@ export async function updateRun({
     );
   }
   const resuming = Boolean(latest && latest.status === 'open');
+
+  // Phase X2: take up the owner's choices from Orca before anything else — before
+  // preflight and the search — so changed search phrases, dates, models and group
+  // size all take effect this update. A confirmed update being resumed keeps its
+  // one set of choices. A network problem never stops the update.
+  const choicesResult = await takeUpChoices({
+    dir,
+    yes,
+    interactive,
+    ask,
+    resuming: resuming && Boolean(latest.confirmed),
+    fetchImpl: orcaFetchImpl,
+    now,
+    logger
+  });
+
+  const { config, graph } = preflight(dir, env);
+  const { usage: usagePath } = runPaths(dir);
+  const settings = updateConfig(config);
+  const today = localDate(now());
 
   // Search the configured terms from window.from up to today (R4). Only a
   // *confirmed* resumed update keeps its original search end date and choice; an
@@ -241,6 +268,9 @@ export async function updateRun({
   const effMaxPapers = maxPapers != null ? maxPapers : settings.max_papers;
   // Until confirmed, the search window tracks today (R12#7).
   if (!update.confirmed) update.search_end_date = searchEndDate;
+  // Kept in the record, so that the report of an update that was stopped and resumed
+  // still names them (X8).
+  if (choicesResult.applied.length) update.choices_applied = [...(update.choices_applied || []), ...choicesResult.applied];
   writeUpdate(dir, update);
 
   const budget = { updateNumber: number, maxCostUsd: update.max_cost_usd };
@@ -414,7 +444,8 @@ export async function updateRun({
       disputesLinked: lr.accepted || 0,
       movedQuestions: mr.accepted || 0,
       notFit,
-      reasons: reasonsResult
+      reasons: reasonsResult,
+      choicesApplied: update.choices_applied || []
     });
 
     // Export, chaining the version id (R9).

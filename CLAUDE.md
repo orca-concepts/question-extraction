@@ -53,7 +53,10 @@
   service first, free; no change to the graph; see `docs/MISSING_SOURCES.md`,
   Phase V) and `structure-check` (place the most-cited pre-window papers, including
   web-only ones, into a copy of the graph to test whether leaving older work out
-  cost the graph structure; the real graph is never written; Phase V). Each route
+  cost the graph structure; the real graph is never written; Phase V) and `choices`
+  (take up the owner's changes from the Orca "How this graph is made" page and write
+  `runs/<run>/orca-choices.json`; this also runs at the very start of `update`, `run`
+  and `consolidate`, before the search; see `docs/CHOICES.md`, Phase X). Each route
   caches its own results and screening verdicts live in a committed `screened.json`,
   so a `--only` rerun loses nothing and nothing is paid for twice.
   Supporting modules: provider selection and token usage (`provider.js`),
@@ -71,7 +74,11 @@
   `paper-summary.js`, `run-all.js`), the update command with its update records
   and paper-choosing (`update.js`, `update-runs.js`, `update-choose.js`), and the
   consolidate command and its one-goal-at-a-time tidy step (`consolidate.js`,
-  `tidy.js`), and the reader-facing reasons step (`reasons.js`, which also exports
+  `tidy.js`), and the choices module (`choices.js`, Phase X: `readRunChoices`,
+  `applyChoiceMarks` — used by the prompt loader to resolve `<!-- choice:… -->`
+  marks — the eight counted measures, `takeUpChoices`, `buildChoicesSheet` and the
+  `qx choices` command; `readConfig` adds a changed `reach` choice to `scope` in
+  memory only), and the reader-facing reasons step (`reasons.js`, which also exports
   `reasonSources`, `hashSource`, `newAngleFor` and the `reasonTextProblem` wording
   check for the exporter and `approaches.js`), and the rival-approaches trial step
   (`approaches.js`, which reuses that wording check; it never writes the graph,
@@ -113,8 +120,15 @@
   no-arXiv-restriction search option and a forward-citation lookup (`openAlexForwardCites`,
   a second source for works Semantic Scholar did not answer) on its existing
   functions; the configured search is unchanged.
+- `tool-choices.json` (repository root) — the twelve changeable choices this tool
+  makes, in the Orca page's order, with what can be changed of each (Phase X, the
+  same for every run).
 - `runs/<name>/` — one corpus run: `config.json`, `papers.json`,
-  `stage1/<id>.stage1.json`, `graph.json`, `report.md`/`report.json`,
+  `stage1/<id>.stage1.json` (a stage 1 record's `provenance.owner_choices` names the
+  changed `length`/`split` choice it was read by; Phase X5), `graph.json`,
+  `report.md`/`report.json`,
+  `choices.json` (the run's Orca address and the owner's changes; Phase X) and,
+  from `qx choices`, `orca-choices.json` (the choices sheet on its own),
   `usage.jsonl`, `reasons.json`/`reasons.md` (reader-facing reasons; Phase U),
   `approaches.json` (rival approaches per goal), an optional hand-set
   `approaches-expected.json` (the `--trial` pages and their `rivals`/`none`/`unclear`

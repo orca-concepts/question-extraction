@@ -209,7 +209,30 @@ export function readStage1(dir, paperId) {
   return readJson(path);
 }
 
+// The scope sentence a changed `reach` choice adds (Phase X3). When the run's
+// choices.json records a changed `reach`, readConfig appends it to config.scope in
+// memory — a blank line and the owner's rule — so the screen step honours it
+// without a change to the screen prompt or the discovery code. It is never written
+// back: seed re-reads the raw config before it writes. Returns null when reach is
+// unchanged or there is no choices.json.
+function reachScopeAddition(dir) {
+  const file = join(dir, 'choices.json');
+  if (!existsSync(file)) return null;
+  let stored;
+  try {
+    stored = JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+  const reach = stored && stored.choices && stored.choices.reach;
+  if (!reach || typeof reach.words !== 'string') return null;
+  const plain = reach.words.replace(/\{\{/g, '{').replace(/\}\}/g, '}').replace(/[\r\n]+/g, ' ');
+  return `The owner of this graph has decided how far the topic reaches. Where this differs from the text above, this counts: “${plain}”`;
+}
+
 // Read and validate a run's config.json, failing clearly if it is absent or bad.
+// A changed `reach` choice is added to `scope` in memory only (see
+// reachScopeAddition); the file on disk is never touched here.
 export function readConfig(dir) {
   const { config } = runPaths(dir);
   if (!existsSync(config)) {
@@ -220,7 +243,19 @@ export function readConfig(dir) {
   if (!valid) {
     throw new QxError(`config.json is invalid:\n${errors.map((e) => `  - ${e}`).join('\n')}`);
   }
+  const add = reachScopeAddition(dir);
+  if (add) parsed.scope = `${parsed.scope || ''}\n\n${add}`;
   return parsed;
+}
+
+// Read the raw config.json without the reach addition (for the rare writer that
+// persists config — seed — so the in-memory scope addition never reaches the file).
+export function readConfigRaw(dir) {
+  const { config } = runPaths(dir);
+  if (!existsSync(config)) {
+    throw new QxError(`No config.json in ${dir} (did you run "qx init" for this run?).`);
+  }
+  return readJson(config);
 }
 
 // Read papers.json, returning its { papers: [...] } shape.

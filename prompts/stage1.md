@@ -57,17 +57,17 @@ in the corpus.
 
 ## Granularity: how many questions
 
-Extract as many closed questions as pass **all three** tests below. The divergence
-test is the core rule, and it decides how finely to split.
+Extract as many closed questions as pass **all three** tests below.<!-- choice:split | --> The divergence
+test is the core rule, and it decides how finely to split.<!-- /choice -->
 
 1. **Evidence test.** The paper contains specific evidence or argument for this
    question, and an evidence anchor can point to it (a section, figure or table).
 2. **Search test.** A researcher could plausibly look for this question on its
    own, without knowing this paper exists.
-3. **Divergence test.** This question would plausibly be filed under a *different*
-   open question (goal) than every other question you extract from the paper.
+3. <!-- choice:split -->**Divergence test.** This question would plausibly be filed under a *different*
+   open question (goal) than every other question you extract from the paper.<!-- /choice -->
 
-**Apply the divergence test by listing, then merging.** First, for each candidate
+<!-- choice:split | -->**Apply the divergence test by listing, then merging.** First, for each candidate
 question, write down the one goal it serves. Then **merge every candidate that
 serves the same goal** into a single question — broad enough to cover their shared
 evidence, yet still scoped to what the paper tested. Output only the merged
@@ -91,9 +91,9 @@ serve**. If you cannot name two distinct goals, the two are one question.
 The reason to split a paper into several questions is that its parts advance
 **different** goals. If two candidates would always be filed under the same goal,
 splitting them adds clutter without making the paper reachable from anywhere new,
-so merge them.
+so merge them.<!-- /choice -->
 
-Avoid both failures:
+<!-- choice:split | -->Avoid both failures:
 
 - **Too coarse:** one question restating the paper's title, which hides
   contributions that serve other goals (often a new method or a secondary finding).
@@ -101,7 +101,7 @@ Avoid both failures:
   turns the paper into a list of claims.
 
 This is a rule, not a number: **no count is set, expected or targeted.** A paper
-that serves one goal yields one question; a paper that serves three yields three.
+that serves one goal yields one question; a paper that serves three yields three.<!-- /choice -->
 
 ## Writing rules
 
@@ -135,9 +135,9 @@ Further conventions:
 Each `answer` states what the paper found, in the field's plain terms and within a
 strict length:
 
-- **At most two sentences and about 40 words.** Keep the result's conditions and
+- <!-- choice:length -->**At most two sentences and about 40 words.** Keep the result's conditions and
   hedges; cut everything else. An answer that runs to three or four sentences is
-  too long.
+  too long.<!-- /choice -->
 - **Spell out abbreviations and labels the paper coined** for its own method,
   model, benchmark or metric. Write "sparse autoencoders specialized to a
   subdomain", not "SSAEs"; write out a coined measure in words rather than its
@@ -148,8 +148,8 @@ strict length:
 
 ## Worked example
 
-A hypothetical paper on sleep restriction in adolescent mice yields three closed
-questions, because its findings serve three different goals.
+<!-- choice:split | These closed questions, from a hypothetical paper on sleep restriction in adolescent mice, show how a question and its type are written. They do not show how many a paper gets: the owner’s rule above decides that. -->A hypothetical paper on sleep restriction in adolescent mice yields three closed
+questions, because its findings serve three different goals.<!-- /choice -->
 
 | Closed question | Answer type | Would be filed under |
 | --- | --- | --- |
@@ -157,12 +157,12 @@ questions, because its findings serve three different goals.
 | Q2. Does sleep restriction change hippocampal sharp-wave ripple rates in adolescent mice? | direct | What neural mechanisms link sleep to memory consolidation? |
 | Q3. Can ripple rate be measured reliably with a new electrode method in freely moving mice? | method | How can hippocampal activity be recorded in natural behavior? |
 
-Q1 and Q2 both report effects, but one serves a goal about development and the
+<!-- choice:split | -->Q1 and Q2 both report effects, but one serves a goal about development and the
 other a goal about mechanism, so they stay separate. Q3 is a method contribution
 that would be lost if the paper were reduced to a single question. A fourth
 candidate, "Does sleep restriction slow maze learning in adolescent mice?", would
 be filed under the same open question as Q1, so the divergence test merges it into
-Q1.
+Q1.<!-- /choice -->
 
 ## Stated open questions
 
@@ -245,8 +245,8 @@ above) and `stated_open_questions` (a list, possibly empty) as above.
 For each closed question, provide:
 
 - `question` — the closed question, following the writing rules above.
-- `answer` — what the paper found, following the answer-writing rules above (at
-  most two sentences and about 40 words, coined abbreviations and labels spelled
+- `answer` — what the paper found, following the answer-writing rules above (<!-- choice:length | -->at
+  most two sentences and about 40 words, <!-- /choice -->coined abbreviations and labels spelled
   out).
 - `central` — `true` for exactly one question (listed first), `false` otherwise.
 - `answer_type` — one of: `direct`, `partial`, `null`, `method`, `replication`,
@@ -281,8 +281,8 @@ Paper text:
 
 ## Final check before returning
 
-Before you return, reread **each** `answer` against the limits above: at most two
-sentences and about 40 words, with abbreviations and labels the paper coined
+Before you return, reread **each** `answer` against the limits above: <!-- choice:length | -->at most two
+sentences and about 40 words, <!-- /choice -->with abbreviations and labels the paper coined
 spelled out. Shorten any answer that exceeds them, keeping its conditions and
 hedges intact.
 

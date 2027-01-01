@@ -40,10 +40,11 @@ const ENOUGH_PAPERS = 2;
 // The run's generated-gap cap (SPEC.md v0.12 "Building a graph" step 11). A run
 // may cap gaps with `budgets.max_generated_gaps`; with no cap set, every gap that
 // passes self-review is kept, so the cap is Infinity. Optional in the config, like
-// the notes object, so older runs still work.
+// the notes object, so older runs still work. 0 means none at all: every goal is
+// then already at its cap, so no model is called.
 export function maxGeneratedGaps(config) {
   const n = config && config.budgets && config.budgets.max_generated_gaps;
-  return Number.isInteger(n) && n >= 1 ? n : Infinity;
+  return Number.isInteger(n) && n >= 0 ? n : Infinity;
 }
 
 // The stable key for a goal's current children: their active child ids, sorted,

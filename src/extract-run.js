@@ -6,6 +6,7 @@ import { getRunProviderConfig } from './provider.js';
 import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
 import { loadPrompt, fillPlaceholders } from './prompts.js';
+import { readRunChoices, ownerChoiceStamp } from './choices.js';
 import { buildStage1Record, todayIso } from './extract.js';
 import { pointsAtPaper } from './wording.js';
 
@@ -89,7 +90,11 @@ export async function extractRun({
   const { papers: papersPath, stage1Dir, usage: usagePath } = runPaths(dir);
   const state = readPapers(dir);
   const providerConfig = getRunProviderConfig(env, config.models.extract);
-  const { text: template, version: promptVersion } = loadPrompt(1);
+  // The run's choices resolve the stage 1 prompt's length/split marks, and stamp
+  // owner_choices on the papers read under a changed worded choice (Phase X3, X5).
+  const choices = readRunChoices(dir);
+  const ownerChoices = ownerChoiceStamp(choices);
+  const { text: template, version: promptVersion } = loadPrompt(1, { choices });
   const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
   const only = onlyPaperIds ? new Set(onlyPaperIds) : null;
   const runDate = todayIso(now());
@@ -160,7 +165,8 @@ export async function extractRun({
             inputType: paper.input_type,
             model: providerConfig.model,
             promptVersion,
-            runDate
+            runDate,
+            ownerChoices
           }),
         // S3: if the first valid response has questions that point back at the
         // paper, spend the one retry asking the model to rewrite only those.

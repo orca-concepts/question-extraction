@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { readConfig, readPapers, readGraph, runPaths } from './runs.js';
+import { readConfig, readConfigRaw, readPapers, readGraph, runPaths } from './runs.js';
 import { writeJsonAtomic } from './atomic.js';
 import { getRunProviderConfig } from './provider.js';
 import { createRunModel } from './usage.js';
@@ -150,9 +150,12 @@ export async function seedRun({
   for (const root of roots) collectCited(root);
   const shape = computeShape(config.shape, { citedCounts, nPapers, nRoots: roots.length });
 
-  // Persist any newly computed shape values back to config.json.
-  config.shape = shape;
-  writeJsonAtomic(configPath, config);
+  // Persist any newly computed shape values back to config.json. Re-read the raw
+  // config so a changed `reach` choice's in-memory scope addition (readConfig) is
+  // never written to the file (Phase X3).
+  const rawConfig = readConfigRaw(dir);
+  rawConfig.shape = shape;
+  writeJsonAtomic(configPath, rawConfig);
 
   const graph = createGraph({
     name: config.name,

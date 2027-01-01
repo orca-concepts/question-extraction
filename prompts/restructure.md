@@ -39,11 +39,11 @@ Shape bounds for this run: **{{SHAPE}}**
 - **Near-duplicate goals.** When two open questions state the same goal in
   different words, propose a **merge** of one into the other.
 - **Same-paper siblings.** When several closed questions from the **same paper**
-  sit together under one parent, either **merge** them into one closed question
+  sit together under one parent, <!-- choice:split | **leave them where they are**: the owner of this graph has decided how finely a paper is split. -->either **merge** them into one closed question
   (`merge_closed`) when they serve one goal (the divergence test, applied against
   the actual graph — the merged question is broad enough to cover their shared
   evidence and still scoped to what the paper tested), or **leave them where they
-  are**. **Never propose an intermediate for them**: an intermediate that gathers
+  are**.<!-- /choice --> **Never propose an intermediate for them**: an intermediate that gathers
   closed questions from only one paper is a goal named after that one paper, which
   fails the **Breadth** test. An **intermediate must gather closed questions from
   at least two papers**.
@@ -55,8 +55,8 @@ Shape bounds for this run: **{{SHAPE}}**
 ## Tests (applied again in self-review)
 
 Gap gain and shape come first: a change must expose a gap that was not visible
-before, and must keep the graph within its bounds or move it toward them. A merge
-of closed siblings must satisfy the divergence test (they truly share one goal).
+before, and must keep the graph within its bounds or move it toward them.<!-- choice:split | --> A merge
+of closed siblings must satisfy the divergence test (they truly share one goal).<!-- /choice -->
 An intermediate must pass **Breadth**: it gathers closed questions from at least
 two papers, and names no method, model, dataset or testbed that only one paper
 uses. An intermediate question must also be **at most 250 characters**: state the

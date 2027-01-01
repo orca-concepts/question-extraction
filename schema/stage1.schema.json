@@ -52,7 +52,12 @@
         "model": { "type": "string" },
         "prompt_version": { "type": "string" },
         "framework_version": { "type": "string" },
-        "run_date": { "type": "string" }
+        "run_date": { "type": "string" },
+        "owner_choices": {
+          "type": "object",
+          "description": "Phase X5: the changed worded choices (length, split) this paper was read by, each mapped to the number of the change in Orca. Absent on a paper read without a change.",
+          "additionalProperties": { "type": "integer" }
+        }
       }
     },
     "questions": {

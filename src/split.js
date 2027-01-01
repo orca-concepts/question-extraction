@@ -10,6 +10,7 @@ import { loadPromptByName, fillPlaceholders } from './prompts.js';
 import { validateNamed } from './validate.js';
 import { getNode, childrenOf, isGap, depthOf, insertIntermediate, recordRejection } from './graph.js';
 import { reviewProposals } from './review.js';
+import { readRunChoices } from './choices.js';
 import { violatesWriting } from './gaps.js';
 import { QxError } from './errors.js';
 
@@ -108,10 +109,10 @@ function buildSplitContext(graph, goal, note) {
 // Propose intermediates for one over-full goal, run the code checks, self-review
 // the survivors, and apply the accepted ones. Mutates the graph. Returns the
 // counts for this goal and whether it changed. Throws BudgetReachedError up.
-async function splitGoal(graph, { goal, config, placeProvider, judgeProvider, usagePath, notes, budget, fetchImpl, callModelImpl, now, logger }) {
+async function splitGoal(graph, { goal, config, choices, placeProvider, judgeProvider, usagePath, notes, budget, fetchImpl, callModelImpl, now, logger }) {
   const shape = graph.run.shape;
   const { maxCostUsd, updateNumber } = resolveBudget(config, budget);
-  const { text: template } = loadPromptByName('split');
+  const { text: template } = loadPromptByName('split', { choices });
   const prompt = fillPlaceholders(template, {
     FIELD: config.field,
     SHAPE: `fan-out ${shape.fan_out_min}–${shape.fan_out_max}, max depth ${shape.max_depth}`,
@@ -214,6 +215,7 @@ async function splitGoal(graph, { goal, config, placeProvider, judgeProvider, us
     callModelImpl,
     now,
     notes,
+    choices,
     budget
   });
   const verdictByRef = new Map(verdicts.map((v) => [v.ref, v]));
@@ -259,6 +261,7 @@ export async function splitRun({ dir, env = process.env, budget, onlyGoals = nul
   const usagePath = runPaths(dir).usage;
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
+  const choices = readRunChoices(dir);
   const notes = readNotes(dir);
   const fanOutMax = graph.run.shape.fan_out_max;
   const onlySet = onlyGoals ? new Set(onlyGoals) : null;
@@ -318,6 +321,7 @@ export async function splitRun({ dir, env = process.env, budget, onlyGoals = nul
         const { counts, changed } = await splitGoal(graph, {
           goal,
           config,
+          choices,
           placeProvider,
           judgeProvider,
           usagePath,

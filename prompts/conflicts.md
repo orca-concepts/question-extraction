@@ -25,7 +25,12 @@ Give each pair **one** `relation`:
   versus real data, model families, or measures) and **no study in the pair** tests
   what changes between them.
 - **`agree`** — the answers point the same way; nothing to record.
-- **`unrelated`** — they do not actually bear on each other; nothing to record.
+- **`unrelated`** — they do not actually bear on each other; nothing to record.<!-- choice:conflict |
+
+**Which pairs are linked is decided by this rule, and it comes before the
+descriptions above.** {rule} Give a pair that meets the rule the closest of the
+first three relations. Give every other pair `agree` or `unrelated`, also when one
+of the first three descriptions fits it.--><!-- /choice -->
 
 Most pairs are `agree` or `unrelated`: they share words or a topic but their
 answers do not bear on each other. Returning those is the common, expected outcome.

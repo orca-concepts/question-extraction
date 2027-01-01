@@ -10,6 +10,7 @@ import { validateNamed } from './validate.js';
 import { getNode, childrenOf, isGap, depthOf, move, insertIntermediate, recordRejection } from './graph.js';
 import { isStructuredRoot } from './place.js';
 import { reviewProposals } from './review.js';
+import { readRunChoices } from './choices.js';
 import { noteSummary } from './notes.js';
 import { QxError } from './errors.js';
 
@@ -264,6 +265,7 @@ export async function tidyRun({
   const { graph: graphPath, usage: usagePath } = runPaths(dir);
   const placeProvider = getRunProviderConfig(env, config.models.place);
   const judgeProvider = getRunProviderConfig(env, config.models.judge);
+  const choices = readRunChoices(dir);
   const notes = readNotes(dir);
   const shape = graph.run.shape;
   const maxDepth = shape.max_depth;
@@ -282,7 +284,7 @@ export async function tidyRun({
   // The fixed part (through the all-goals list) is taken once and reused byte-for-
   // byte so the provider can cache it; goals this step creates are listed in the
   // per-goal part instead (T4).
-  const { fixedTemplate, goalTemplate } = splitTidyTemplate(loadPromptByName('tidy').text);
+  const { fixedTemplate, goalTemplate } = splitTidyTemplate(loadPromptByName('tidy', { choices }).text);
   const fixedPart = fillPlaceholders(fixedTemplate, {
     FIELD: config.field,
     SHAPE: `fan-out ${shape.fan_out_min}–${shape.fan_out_max}, max depth ${shape.max_depth}`,
@@ -445,6 +447,7 @@ export async function tidyRun({
           callModelImpl,
           now,
           notes,
+          choices,
           budget
         });
         const vByRef = new Map(verdicts.map((v) => [v.ref, v]));

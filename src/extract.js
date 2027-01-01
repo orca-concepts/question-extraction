@@ -16,16 +16,21 @@ export function todayIso(now) {
 // the tool owns. The model fills goal_link, stated_motivation, questions (with the
 // central flag) and stated_open_questions; the tool fills paper_doi, input_type and
 // provenance. Shared by `extract` (loose files) and `extract-run` (a corpus run).
-export function buildStage1Record(parsed, { doi, inputType, model, promptVersion, runDate }) {
+export function buildStage1Record(parsed, { doi, inputType, model, promptVersion, runDate, ownerChoices = null }) {
+  const provenance = {
+    model,
+    prompt_version: promptVersion,
+    framework_version: frameworkVersion(),
+    run_date: runDate
+  };
+  // Phase X5: record which changed worded choices (length, split) this paper was
+  // read by, so the length/split numbers can count only papers read since a change.
+  // A paper read without a change gets no owner_choices field.
+  if (ownerChoices && Object.keys(ownerChoices).length) provenance.owner_choices = { ...ownerChoices };
   return {
     paper_doi: doi,
     input_type: inputType,
-    provenance: {
-      model,
-      prompt_version: promptVersion,
-      framework_version: frameworkVersion(),
-      run_date: runDate
-    },
+    provenance,
     goal_link: parsed.goal_link,
     stated_motivation: parsed.stated_motivation,
     questions: Array.isArray(parsed.questions) ? parsed.questions : [],

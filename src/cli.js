@@ -29,6 +29,7 @@ import { consolidateRun } from './consolidate.js';
 import { paperSummary } from './paper-summary.js';
 import { reasonsRun } from './reasons.js';
 import { approachesRun } from './approaches.js';
+import { choicesCommand } from './choices.js';
 import { exportOrca } from './export-orca.js';
 import { writeReport } from './report.js';
 import { writeRetro } from './retro.js';
@@ -78,6 +79,7 @@ Run mode (corpus in runs/<name>/):
   qx consolidate <run> [--max-cost <usd>] [--dry-run] [--yes]   tidy the goals late papers touched (move and group only), then write a new export
   qx reasons <run> [--max-cost <usd>] [--dry-run] [--yes] [--retry-failed]   reword, for readers, why each question was moved or grouped (--retry-failed also re-words entries recorded as failed)
   qx approaches <run> [--trial] [--model place|judge] [--max-cost <usd>] [--dry-run] [--yes] [--retry-failed]   group each goal's children into rival approaches (--trial runs a fixed 20-question sample with both models and measures it; a trial, not yet in the graph or export)
+  qx choices <run> [--link <orca-url>] [--no-fetch] [--yes]   take up the owner's choices from Orca and write runs/<run>/orca-choices.json
   qx export orca <run>           write runs/<run>/orca-import.json in the orca-import/1 format
   qx cost <run> [--project]      recorded cost totals by step and model (--project estimates remaining)
 
@@ -279,7 +281,7 @@ async function main(argv) {
     if (!name) throw new QxError('run needs a <run> name.');
     const steps = typeof flags.steps === 'string' ? flags.steps.split(',').map((s) => s.trim()).filter(Boolean) : null;
     const until = typeof flags.until === 'string' ? flags.until : null;
-    await runAll({ dir: runDirFor(name), until, steps });
+    await runAll({ dir: runDirFor(name), until, steps, yes: Boolean(flags.yes) });
     return 0;
   }
 
@@ -417,6 +419,18 @@ async function main(argv) {
     const paperId = positionals[1];
     if (!all && !paperId) throw new QxError('paper-summary needs a <paper-id> (or --all).');
     paperSummary({ dir: runDirFor(name), paperId, all });
+    return 0;
+  }
+
+  if (command === 'choices') {
+    const name = positionals[0];
+    if (!name) throw new QxError('choices needs a <run> name.');
+    await choicesCommand({
+      dir: runDirFor(name),
+      link: typeof flags.link === 'string' ? flags.link : null,
+      noFetch: Boolean(flags['no-fetch']),
+      yes: Boolean(flags.yes)
+    });
     return 0;
   }
 
