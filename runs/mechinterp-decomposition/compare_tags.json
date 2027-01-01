@@ -21211,5 +21211,1650 @@
     "criteria": [
       "interpretability or monosemanticity"
     ]
+  },
+  "c2104": {
+    "hash": "27716216955c0bb9",
+    "objects": [
+      "crosscoder",
+      "model-exclusive feature"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2105": {
+    "hash": "5bc15109b62f4e7d",
+    "objects": [
+      "model-exclusive feature",
+      "shared feature"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity",
+      "sparsity"
+    ]
+  },
+  "c2106": {
+    "hash": "925243680fa81d25",
+    "objects": [
+      "model-exclusive feature",
+      "crosscoder"
+    ],
+    "criteria": [
+      "stability across seeds, layers or models"
+    ]
+  },
+  "c2107": {
+    "hash": "1f5b6bb4652bbf80",
+    "objects": [
+      "cross-layer transcoder",
+      "multilayer perceptron"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2108": {
+    "hash": "be379a6473479b74",
+    "objects": [
+      "cross-layer transcoder",
+      "per-layer transcoder",
+      "mlp neuron"
+    ],
+    "criteria": [
+      "reconstruction or fidelity",
+      "sparsity",
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2109": {
+    "hash": "35920d45ae252592",
+    "objects": [
+      "attribution graph",
+      "replacement model"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2110": {
+    "hash": "01e96e7863bbbd77",
+    "objects": [
+      "cross-layer transcoder",
+      "language model"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2111": {
+    "hash": "f7667e30c8104de6",
+    "objects": [
+      "cross-layer transcoder",
+      "feature-to-feature weight"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2112": {
+    "hash": "5a6fc49a65781f29",
+    "objects": [
+      "attribution graph",
+      "attention pattern"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2113": {
+    "hash": "d91339355278156e",
+    "objects": [
+      "sparse autoencoder",
+      "linear probe"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)",
+      "generalization across settings or modalities"
+    ]
+  },
+  "c2114": {
+    "hash": "27ce8a5174c645ba",
+    "objects": [
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2115": {
+    "hash": "f3eeb77420cf9fed",
+    "objects": [
+      "sparse autoencoder",
+      "linear probe"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2116": {
+    "hash": "bf147575ae927781",
+    "objects": [
+      "jumprelu sparse autoencoder"
+    ],
+    "criteria": [
+      "reconstruction or fidelity",
+      "sparsity"
+    ]
+  },
+  "c2117": {
+    "hash": "9e73fa3af81c4dce",
+    "objects": [
+      "autointerp score",
+      "sparse autoencoder latent"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2118": {
+    "hash": "701e59ecaa088784",
+    "objects": [
+      "attention feature",
+      "attention head"
+    ],
+    "criteria": [
+      "feature splitting, absorption or composition"
+    ]
+  },
+  "c2119": {
+    "hash": "8cdfb0f1b11ae153",
+    "objects": [
+      "query-key circuit",
+      "output-value circuit"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2120": {
+    "hash": "e1ddfbe34bd8ffdc",
+    "objects": [
+      "attention feature",
+      "output-value circuit"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2121": {
+    "hash": "3b6e5f4bec7e29b2",
+    "objects": [
+      "multi-token transcoder",
+      "attention replacement layer"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2122": {
+    "hash": "0aef59359f556e11",
+    "objects": [
+      "sparse autoencoder",
+      "cross-layer transcoder"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2123": {
+    "hash": "180029b32c0fcef2",
+    "objects": [
+      "attention pattern",
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "reconstruction or fidelity"
+    ]
+  },
+  "c2124": {
+    "hash": "827c4fa8be05b88a",
+    "objects": [
+      "sparse mixture of low-rank linear transform",
+      "transcoder"
+    ],
+    "criteria": [
+      "reconstruction or fidelity",
+      "faithfulness to model computation"
+    ]
+  },
+  "c2125": {
+    "hash": "f6d8b8f74d9d977b",
+    "objects": [
+      "sparsely active linear transform",
+      "transcoder"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2126": {
+    "hash": "11aac347fcab2b18",
+    "objects": [
+      "linear transform",
+      "sparse autoencoder feature",
+      "attribution graph"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2127": {
+    "hash": "704aba9aeb699acf",
+    "objects": [
+      "interference weight",
+      "sparse autoencoder feature"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2128": {
+    "hash": "b32b3aead3b672f6",
+    "objects": [
+      "weight magnitude heuristic",
+      "expected attribution heuristic",
+      "interference weight",
+      "real weight"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2129": {
+    "hash": "0870b75ba1e616a3",
+    "objects": [
+      "interference weight definition",
+      "finetuned ideal weight deviation",
+      "per-weight los contribution"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2130": {
+    "hash": "dbbb362a256c3ead",
+    "objects": [
+      "weight superposition"
+    ],
+    "criteria": [
+      "theory or optimization behavior"
+    ]
+  },
+  "c2131": {
+    "hash": "8d558f3a039e1d36",
+    "objects": [
+      "transcoder",
+      "absolute-value model"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2132": {
+    "hash": "dc2c885a2c9cc602",
+    "objects": [
+      "transcoder",
+      "jacobian mismatch penalty"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2133": {
+    "hash": "1bb867003d301012",
+    "objects": [
+      "transcoder feature",
+      "ideal circuit"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2134": {
+    "hash": "03858d2a74402343",
+    "objects": [
+      "transcoder",
+      "jacobian"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2135": {
+    "hash": "d4ca45288f960770",
+    "objects": [
+      "query-key feature interaction",
+      "attention head contribution"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2136": {
+    "hash": "7cac260b77ed19f4",
+    "objects": [
+      "query-key feature interaction",
+      "hypothesized attention mechanism"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2137": {
+    "hash": "136fc6563049785e",
+    "objects": [
+      "attention mechanism"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2138": {
+    "hash": "0bc7b27201a2b04f",
+    "objects": [
+      "character count representation"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2139": {
+    "hash": "f883573d1b3b7198",
+    "objects": [
+      "ordinal quantity embedding"
+    ],
+    "criteria": [
+      "theory or optimization behavior"
+    ]
+  },
+  "c2140": {
+    "hash": "9ace1f3014ab7087",
+    "objects": [
+      "attention head",
+      "token embedding"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2141": {
+    "hash": "24403dc7c45bbb3d",
+    "objects": [
+      "character sequence insertion",
+      "character counting attention head"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2142": {
+    "hash": "af6285c66f2e1f5e",
+    "objects": [
+      "sparse autoencoder feature",
+      "attribution graph",
+      "geometric manifold"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2143": {
+    "hash": "8e1b9d3d16715fc0",
+    "objects": [
+      "cross-layer transcoder",
+      "per-layer transcoder"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2144": {
+    "hash": "acda027055c64452",
+    "objects": [
+      "cross-layer transcoder"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2145": {
+    "hash": "6363bc9b54bb9a0a",
+    "objects": [
+      "cross-layer transcoder",
+      "per-layer transcoder"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2146": {
+    "hash": "6c22b46c1bdd4664",
+    "objects": [
+      "layer normalization",
+      "gpt-2 model"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2147": {
+    "hash": "ddd41eecd9125803",
+    "objects": [
+      "layer normalization",
+      "gpt-2 model"
+    ],
+    "criteria": [
+      "stability across seeds, layers or models",
+      "scaling and compute cost"
+    ]
+  },
+  "c2148": {
+    "hash": "b1acd286d8024d26",
+    "objects": [
+      "direct logit attribution",
+      "attribution patching"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2149": {
+    "hash": "55b7143998747fe8",
+    "objects": [
+      "layer normalization",
+      "attention sink"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2150": {
+    "hash": "00792f442a3b1061",
+    "objects": [
+      "layer normalization",
+      "entropy neuron"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2151": {
+    "hash": "d85aa63eb68e973c",
+    "objects": [
+      "hedonic game",
+      "clustering method"
+    ],
+    "criteria": [
+      "faithfulness to model computation",
+      "other"
+    ]
+  },
+  "c2152": {
+    "hash": "60985e17375a04df",
+    "objects": [
+      "stable coalition formation",
+      "neuron group"
+    ],
+    "criteria": [
+      "causal effect",
+      "scaling and compute cost"
+    ]
+  },
+  "c2153": {
+    "hash": "91eb30f30c9d8282",
+    "objects": [
+      "neuron coalition"
+    ],
+    "criteria": [
+      "stability across seeds, layers or models"
+    ]
+  },
+  "c2154": {
+    "hash": "84fadb201e0cf846",
+    "objects": [
+      "block-sparse featurizer",
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "sparsity",
+      "reconstruction or fidelity"
+    ]
+  },
+  "c2155": {
+    "hash": "a3b36f41db999c03",
+    "objects": [
+      "block-sparse featurizer"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2156": {
+    "hash": "9e8d40bacb5bde76",
+    "objects": [
+      "concept block"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2157": {
+    "hash": "470d353d3cfe104e",
+    "objects": [
+      "curve detector neuron",
+      "sparse autoencoder feature"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2158": {
+    "hash": "043e5cc95b827288",
+    "objects": [
+      "block-sparse code",
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2159": {
+    "hash": "b468c58a26502a7e",
+    "objects": [
+      "concept block",
+      "vision transformer"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2160": {
+    "hash": "3adba3fdab7346f6",
+    "objects": [
+      "block subspace",
+      "stable diffusion xl"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2161": {
+    "hash": "32e248e4ac4f2788",
+    "objects": [
+      "interference weight",
+      "virtual weight"
+    ],
+    "criteria": [
+      "causal effect",
+      "other"
+    ]
+  },
+  "c2162": {
+    "hash": "2737d52522610734",
+    "objects": [
+      "virtual weight"
+    ],
+    "criteria": [
+      "causal effect",
+      "other"
+    ]
+  },
+  "c2163": {
+    "hash": "8a3e6933b92609f8",
+    "objects": [
+      "virtual weight"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2164": {
+    "hash": "55ac77ad73c727e8",
+    "objects": [
+      "virtual weight",
+      "transcoder feature"
+    ],
+    "criteria": [
+      "sparsity",
+      "faithfulness to model computation"
+    ]
+  },
+  "c2165": {
+    "hash": "64fb6776788171ef",
+    "objects": [
+      "virtual weight",
+      "transcoder feature"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2166": {
+    "hash": "de92d34463666f53",
+    "objects": [
+      "superposition",
+      "polysemantic neuron"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2167": {
+    "hash": "fc0341bbc1f32559",
+    "objects": [
+      "inceptionv1 neuron"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2168": {
+    "hash": "983d7813b85ac0ce",
+    "objects": [
+      "language model neuron",
+      "automated interpretability"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2169": {
+    "hash": "a2e85bc86b5551fc",
+    "objects": [
+      "sparse autoencoder",
+      "neuron"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2170": {
+    "hash": "88128ec4187df637",
+    "objects": [
+      "neuron activation"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2171": {
+    "hash": "59365462f82c86ce",
+    "objects": [
+      "attribution graph",
+      "transcoder feature"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2172": {
+    "hash": "743b40a486a76a73",
+    "objects": [
+      "neuron explanation",
+      "language model agent"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2173": {
+    "hash": "4f7127eeb23f11d5",
+    "objects": [
+      "residual stream",
+      "superposition"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2174": {
+    "hash": "dba992f1bc8b8370",
+    "objects": [
+      "vision network feature",
+      "neural circuit"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2175": {
+    "hash": "20372d2c48b43e70",
+    "objects": [
+      "toy model",
+      "superposition"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2176": {
+    "hash": "78cceb7b21116f99",
+    "objects": [
+      "swiglu neuron"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2177": {
+    "hash": "93a27d0ea94934f9",
+    "objects": [
+      "mlp neuron",
+      "ablation"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2178": {
+    "hash": "a8d997bf73e6984b",
+    "objects": [
+      "mlp neuron"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2179": {
+    "hash": "628d427c0c68fda5",
+    "objects": [
+      "mlp neuron",
+      "context neuron"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2180": {
+    "hash": "4903752f8dd3f3c3",
+    "objects": [
+      "neuron description",
+      "language model neuron"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2181": {
+    "hash": "9dabc180bb01723a",
+    "objects": [
+      "swiglu neuron",
+      "double-negative activation"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2182": {
+    "hash": "1699aec66b429eb5",
+    "objects": [
+      "transcoder feature",
+      "neuron"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2183": {
+    "hash": "71b03e5146883a31",
+    "objects": [
+      "mlp neuron"
+    ],
+    "criteria": [
+      "sparsity"
+    ]
+  },
+  "c2184": {
+    "hash": "5344313b6bfb1825",
+    "objects": [
+      "neuron community",
+      "mlp neuron"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2185": {
+    "hash": "cc39b24648dd2e77",
+    "objects": [
+      "neuron community"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2186": {
+    "hash": "6ef9ed4ee9f54eac",
+    "objects": [
+      "neuron community"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2187": {
+    "hash": "ca7363657d3106a0",
+    "objects": [
+      "neuron community"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2188": {
+    "hash": "ffe2f8ddae2b8307",
+    "objects": [
+      "sparse autoencoder",
+      "sparse autoencoder latent"
+    ],
+    "criteria": [
+      "reconstruction or fidelity",
+      "faithfulness to model computation"
+    ]
+  },
+  "c2189": {
+    "hash": "4c83723f6298ca98",
+    "objects": [
+      "sparse autoencoder",
+      "sparse autoencoder latent"
+    ],
+    "criteria": [
+      "reconstruction or fidelity",
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2190": {
+    "hash": "0ce92d3ce41db3d4",
+    "objects": [
+      "sparse autoencoder latent"
+    ],
+    "criteria": [
+      "feature splitting, absorption or composition"
+    ]
+  },
+  "c2191": {
+    "hash": "51d4ecf07953bc77",
+    "objects": [
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2192": {
+    "hash": "e7d279b83fdccde3",
+    "objects": [
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "reconstruction or fidelity"
+    ]
+  },
+  "c2193": {
+    "hash": "22832231c9fb4a9f",
+    "objects": [
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2194": {
+    "hash": "92df009d35f14e9f",
+    "objects": [
+      "sparse autoencoder feature",
+      "probing"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2195": {
+    "hash": "3b4e493b49b2aad1",
+    "objects": [
+      "sparse autoencoder feature"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2196": {
+    "hash": "b55aaae6f6d24885",
+    "objects": [
+      "sparse autoencoder decoder direction"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2197": {
+    "hash": "842a7fe81ac4b89c",
+    "objects": [
+      "sparse autoencoder feature",
+      "activation-based feature selection"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2198": {
+    "hash": "253a3a96d3402789",
+    "objects": [
+      "ising model",
+      "sparse autoencoder feature"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2199": {
+    "hash": "7b81199bf9219145",
+    "objects": [
+      "sparse autoencoder",
+      "predictive objective"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2200": {
+    "hash": "472d343f05e2102e",
+    "objects": [
+      "sparse autoencoder",
+      "predictive objective"
+    ],
+    "criteria": [
+      "reconstruction or fidelity",
+      "faithfulness to model computation"
+    ]
+  },
+  "c2201": {
+    "hash": "07ace8ac3e7a1f8a",
+    "objects": [
+      "sparse autoencoder",
+      "predictive objective"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2202": {
+    "hash": "f4e3f13e20b31cab",
+    "objects": [
+      "sparse autoencoder evaluation benchmark",
+      "time-serie foundation model"
+    ],
+    "criteria": [
+      "generalization across settings or modalities"
+    ]
+  },
+  "c2203": {
+    "hash": "3819c52be37352d9",
+    "objects": [
+      "predictive objective",
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2204": {
+    "hash": "d2e5299519cc2bd3",
+    "objects": [
+      "sparse autoencoder",
+      "looped transformer",
+      "non-looped transformer"
+    ],
+    "criteria": [
+      "stability across seeds, layers or models"
+    ]
+  },
+  "c2205": {
+    "hash": "201ef775bb19aa68",
+    "objects": [
+      "feature ablation",
+      "looped transformer"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2206": {
+    "hash": "e45c26674f231ceb",
+    "objects": [
+      "attention sublayer",
+      "mlp sublayer"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2207": {
+    "hash": "77d075cc43072267",
+    "objects": [
+      "looped transformer"
+    ],
+    "criteria": [
+      "theory or optimization behavior"
+    ]
+  },
+  "c2208": {
+    "hash": "ac308c159cfb37eb",
+    "objects": [
+      "looped protein language model",
+      "non-looped protein language model",
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "feature splitting, absorption or composition"
+    ]
+  },
+  "c2209": {
+    "hash": "72bf337eb92de2e3",
+    "objects": [
+      "sparse autoencoder",
+      "protein language model"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2210": {
+    "hash": "97ace2103ae506a0",
+    "objects": [
+      "matryoshka transcoder",
+      "matryoshka sparse autoencoder"
+    ],
+    "criteria": [
+      "feature splitting, absorption or composition"
+    ]
+  },
+  "c2211": {
+    "hash": "b6d312760d64bf2b",
+    "objects": [
+      "matryoshka transcoder",
+      "matryoshka sparse autoencoder"
+    ],
+    "criteria": [
+      "feature splitting, absorption or composition"
+    ]
+  },
+  "c2212": {
+    "hash": "06453a803b815e90",
+    "objects": [
+      "matryoshka transcoder",
+      "batchtopk transcoder"
+    ],
+    "criteria": [
+      "feature splitting, absorption or composition"
+    ]
+  },
+  "c2213": {
+    "hash": "38c16282098b28e0",
+    "objects": [
+      "matryoshka transcoder",
+      "topk transcoder",
+      "batchtopk transcoder",
+      "jumprelu transcoder"
+    ],
+    "criteria": [
+      "reconstruction or fidelity",
+      "interpretability or monosemanticity",
+      "feature splitting, absorption or composition"
+    ]
+  },
+  "c2214": {
+    "hash": "a61a0c6894298c48",
+    "objects": [
+      "low-rank weight slice",
+      "vision encoder"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2215": {
+    "hash": "21355abbc047565c",
+    "objects": [
+      "weight-space concept localization",
+      "toy superposition model",
+      "vision transformer"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2216": {
+    "hash": "159aa9087bad28c9",
+    "objects": [
+      "concept localization objective",
+      "vision transformer"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2217": {
+    "hash": "98177cea4843a909",
+    "objects": [
+      "weight-space concept component",
+      "predefined unit"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)",
+      "generalization across settings or modalities"
+    ]
+  },
+  "c2218": {
+    "hash": "992e96fe33f2096d",
+    "objects": [
+      "monotone linear threshold annotation",
+      "large language model description"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2219": {
+    "hash": "88e44040f8659fcb",
+    "objects": [
+      "sparse autoencoder feature"
+    ],
+    "criteria": [
+      "scaling and compute cost"
+    ]
+  },
+  "c2220": {
+    "hash": "e5ba0a74424170e0",
+    "objects": [
+      "sparse autoencoder feature"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2221": {
+    "hash": "2873277a5243cc36",
+    "objects": [
+      "sparse autoencoder feature",
+      "protein language model"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2222": {
+    "hash": "5a77f1af6a0187d2",
+    "objects": [
+      "sparse autoencoder feature",
+      "linear probe"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2223": {
+    "hash": "d8177ca7dc44a422",
+    "objects": [
+      "mlp neuron",
+      "graded activation profile"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2224": {
+    "hash": "5ec7cad31b03717c",
+    "objects": [
+      "single neuron",
+      "random basi",
+      "linear direction",
+      "sparse dictionary feature"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)",
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2225": {
+    "hash": "e1c10b818484054d",
+    "objects": [
+      "mlp neuron"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2226": {
+    "hash": "beab33d2826f1a84",
+    "objects": [
+      "mlp neuron",
+      "linear direction"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2227": {
+    "hash": "1d222148b452d6a2",
+    "objects": [
+      "vision-language model annotation",
+      "maximally activating image"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2228": {
+    "hash": "4b5aaa368c12c3e0",
+    "objects": [
+      "mixture-of-expert neuron"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2229": {
+    "hash": "1e0d9413a85addb7",
+    "objects": [
+      "mixture-of-expert neuron",
+      "mixture-of-expert expert"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2230": {
+    "hash": "ba04e86323695ca8",
+    "objects": [
+      "residual stream"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2231": {
+    "hash": "c0efc3fefdad2885",
+    "objects": [
+      "sparse autoencoder",
+      "random direction"
+    ],
+    "criteria": [
+      "causal effect"
+    ]
+  },
+  "c2232": {
+    "hash": "20f6f35c1874a100",
+    "objects": [
+      "solved game",
+      "interpretability validation test"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2233": {
+    "hash": "2656b8383d079da4",
+    "objects": [
+      "interpretability validation test"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2234": {
+    "hash": "32f0ff6405cb9258",
+    "objects": [
+      "linear probe",
+      "network computation"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2235": {
+    "hash": "2108ca729e9815b7",
+    "objects": [
+      "top-k sparse autoencoder"
+    ],
+    "criteria": [
+      "sparsity",
+      "reconstruction or fidelity"
+    ]
+  },
+  "c2236": {
+    "hash": "0321b1c744adc00b",
+    "objects": [
+      "sparse autoencoder",
+      "norm-weighted training"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2237": {
+    "hash": "621981c46fcb5d60",
+    "objects": [
+      "end-to-end sparse autoencoder",
+      "cleaning-based sparse autoencoder"
+    ],
+    "criteria": [
+      "reconstruction or fidelity"
+    ]
+  },
+  "c2238": {
+    "hash": "325c100212106557",
+    "objects": [
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)",
+      "sparsity"
+    ]
+  },
+  "c2239": {
+    "hash": "b6f41dafcbae8cb7",
+    "objects": [
+      "sparse autoencoder",
+      "vision-language model"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2240": {
+    "hash": "761cff46eca1bb2e",
+    "objects": [
+      "matryoshka sparse autoencoder"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2241": {
+    "hash": "b3033a23af0f1e91",
+    "objects": [
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "stability across seeds, layers or models",
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2242": {
+    "hash": "34840e3f4a2dcebf",
+    "objects": [
+      "patch-level sparse autoencoder"
+    ],
+    "criteria": [
+      "reconstruction or fidelity"
+    ]
+  },
+  "c2243": {
+    "hash": "4da67b1a535ac352",
+    "objects": [
+      "semantically supervised sparse autoencoder",
+      "unsupervised sparse autoencoder"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2244": {
+    "hash": "74268ac902686c95",
+    "objects": [
+      "sparse autoencoder",
+      "block-sparse featurizer",
+      "subspace-aware sparse autoencoder"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2245": {
+    "hash": "cce00ecf9a750b6e",
+    "objects": [
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "feature splitting, absorption or composition"
+    ]
+  },
+  "c2246": {
+    "hash": "5c92b4e88ec45aa2",
+    "objects": [
+      "linear featurizer"
+    ],
+    "criteria": [
+      "reconstruction or fidelity"
+    ]
+  },
+  "c2247": {
+    "hash": "8dd2de1710734ae5",
+    "objects": [
+      "nonlinear manifold feature representation",
+      "linear subspace feature representation"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2248": {
+    "hash": "f09fb2258fdf6c67",
+    "objects": [
+      "generically embedded smooth manifold dictionary"
+    ],
+    "criteria": [
+      "theory or optimization behavior"
+    ]
+  },
+  "c2249": {
+    "hash": "2785523166c6ad6a",
+    "objects": [
+      "contrastive sparse autoencoder",
+      "topk sparse autoencoder"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2250": {
+    "hash": "8216aef557925edc",
+    "objects": [
+      "sparse autoencoder latent"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2251": {
+    "hash": "522398fbd371d574",
+    "objects": [
+      "contrastive sparse autoencoder",
+      "topk sparse autoencoder"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2252": {
+    "hash": "be6e6c642f5b89e7",
+    "objects": [
+      "tied regularized autoencoder",
+      "untied regularized autoencoder",
+      "sparse autoencoder"
+    ],
+    "criteria": [
+      "theory or optimization behavior"
+    ]
+  },
+  "c2253": {
+    "hash": "b6b218a8de2f6418",
+    "objects": [
+      "principal component analysi",
+      "independent component analysi"
+    ],
+    "criteria": [
+      "theory or optimization behavior"
+    ]
+  },
+  "c2254": {
+    "hash": "2db561a0566cdc41",
+    "objects": [
+      "tied regularized autoencoder",
+      "untied regularized autoencoder"
+    ],
+    "criteria": [
+      "theory or optimization behavior"
+    ]
+  },
+  "c2255": {
+    "hash": "41169e5d68b3464e",
+    "objects": [
+      "tied regularized autoencoder"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2256": {
+    "hash": "aaf7b5179c029e84",
+    "objects": [
+      "sparse autoencoder",
+      "time serie foundation model"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2257": {
+    "hash": "a7585018fd6b4c60",
+    "objects": [
+      "sparse autoencoder",
+      "time serie foundation model"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity",
+      "reconstruction or fidelity"
+    ]
+  },
+  "c2258": {
+    "hash": "a6f6cb5a9da813b4",
+    "objects": [
+      "sparse autoencoder",
+      "time serie foundation model"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity",
+      "reconstruction or fidelity",
+      "stability across seeds, layers or models"
+    ]
+  },
+  "c2259": {
+    "hash": "5c63bff2670777b9",
+    "objects": [
+      "sparse autoencoder feature direction",
+      "raw hidden state direction",
+      "principal component direction"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)",
+      "causal effect"
+    ]
+  },
+  "c2260": {
+    "hash": "9624256925a85e28",
+    "objects": [
+      "language model",
+      "attention neuron"
+    ],
+    "criteria": [
+      "other"
+    ]
+  },
+  "c2261": {
+    "hash": "93b18fa778ec8af7",
+    "objects": [
+      "attention neuron",
+      "induction head"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity",
+      "feature splitting, absorption or composition"
+    ]
+  },
+  "c2262": {
+    "hash": "fe1fdcc24c5cb03c",
+    "objects": [
+      "attention neuron"
+    ],
+    "criteria": [
+      "sparsity",
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2263": {
+    "hash": "10d0fc2f4c9a5c3b",
+    "objects": [
+      "per-head neuron layer",
+      "sparse query-key dictionary"
+    ],
+    "criteria": [
+      "faithfulness to model computation",
+      "reconstruction or fidelity",
+      "stability across seeds, layers or models"
+    ]
+  },
+  "c2264": {
+    "hash": "98cd18891dee705b",
+    "objects": [
+      "linear attention layer",
+      "gated deltanet"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity"
+    ]
+  },
+  "c2265": {
+    "hash": "a16d43a8d184829b",
+    "objects": [
+      "sparse autoencoder",
+      "music transformer residual stream"
+    ],
+    "criteria": [
+      "feature splitting, absorption or composition"
+    ]
+  },
+  "c2266": {
+    "hash": "69c8df682a82c410",
+    "objects": [
+      "sparse autoencoder feature",
+      "musical tradition"
+    ],
+    "criteria": [
+      "interpretability or monosemanticity",
+      "generalization across settings or modalities"
+    ]
+  },
+  "c2267": {
+    "hash": "22dfcc5636192077",
+    "objects": [
+      "sparse autoencoder feature direction",
+      "residual stream steering"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)",
+      "causal effect"
+    ]
   }
 }

@@ -1,0 +1,4450 @@
+{
+  "arxiv-2409.14507": {
+    "text_hash": "fb6a8bf7fcb1e114",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/lasr-spelling/sae-spelling",
+    "context": "can be found at https://feature-absorption.streamlit.app . Code is available at ⟦https://github.com/lasr-spelling/sae-spelling⟧ . ## 2 Background ##### Hierarchical features. We say features f 1 f_{1} an",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2410.22366": {
+    "text_hash": "54624c62ee3c612d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/surkovv/sdxl-unbox",
+    "context": "le SAEs for each transformer block. We open-source the code of SDLens. 2 2 2 ⟦https://github.com/surkovv/sdxl-unbox⟧ SAEPaint. To qualitatively assess the role and the impact of features learned",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2410.21508": {
+    "text_hash": "d13dc30f4759414e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ghidav/group-sae",
+    "context": "E, and the code to replicate the experiments are all released as open source at ⟦https://github.com/ghidav/group-sae⟧ ## 2 Background and Related Work ### 2.1 Sparse Autoencoders sae Bricken",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2410.11767": {
+    "text_hash": "f9f1c246b3a55267",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2411.00743": {
+    "text_hash": "2c0af75c90a3a05d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2411.10397": {
+    "text_hash": "55a4c9ab080aecb2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2411.00786": {
+    "text_hash": "05b701dd6c56b0cf",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/cxcscmu/embedding-scope",
+    "context": "rieval. Our source code and extracted features are available at GitHub 1 1 1 ⟦https://github.com/cxcscmu/embedding-scope⟧ . ## 2 Methodology In this section, we describe the methodology used to trai",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2501.06254": {
+    "text_hash": "213359e0130df432",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/gouki510/PS-Eval",
+    "context": "ective and contributes to the development of more practical SAEs 1 1 1 Code: ⟦https://github.com/gouki510/PS-Eval⟧ , Dataset: https://huggingface.co/datasets/gouki510/Wic_data_for_SAE-Eval . ##",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2501.07108": {
+    "text_hash": "435d4bc43e297442",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2501.16374": {
+    "text_hash": "f452a885f304e5c9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/chili-lab/SAFR",
+    "context": "on allocation within the intermediate layers. 2 2 2 The code can be found in ⟦https://github.com/chili-lab/SAFR⟧ . Figure 1: Basic structure of SAFR . i) Promote monosemanticity for importan",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2501.14926": {
+    "text_hash": "98526032b42bd95f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2501.16615": {
+    "text_hash": "6271d082e604df82",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2501.17148": {
+    "text_hash": "0c6eeaef6b35bbd4",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/stanfordnlp/axbench",
+    "context": "d publicly release SAE-scale feature dictionaries for ReFT-r1 and DiffMean. ⟦https://github.com/stanfordnlp/axbench⟧ ###### Keywords: language models, interpretability † † affiliationnotice: E",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2501.17727": {
+    "text_hash": "a4ea097f0d202c86",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2501.18823": {
+    "text_hash": "30e8924d741de992",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2501.18838": {
+    "text_hash": "b1062b5359f129f8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2501.19406": {
+    "text_hash": "3770ee186fe8d957",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/matchten/LoRA-Models-for-SAEs",
+    "context": "be achieved by directly optimizing the model itself. 1 1 1 Code available at ⟦https://github.com/matchten/LoRA-Models-for-SAEs⟧ ###### Keywords: Machine Learning, ICML † † affiliationnotice: Equal contri",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2502.00127": {
+    "text_hash": "012f332fbd52fa54",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.16994": {
+    "text_hash": "7bfa4f9de6d3c22e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.03032": {
+    "text_hash": "69181cc193fa2eb9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.03714": {
+    "text_hash": "72bcc881cc74160f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.04878": {
+    "text_hash": "bcc14bdd602c275c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.05407": {
+    "text_hash": "ddb2c6c1eb6e078f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/akashkumar-d/learnsparsefeatureswithfeedback",
+    "context": "nformation. We validate our theoretical findings through experiments 1 1 1 ( ⟦https://github.com/akashkumar-d/learnsparsefeatureswithfeedback.git⟧ ) on two distinct applications: feature recovery from Recursive Feature Machine",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2502.06755": {
+    "text_hash": "0fc37e2c02fab13d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.12179": {
+    "text_hash": "d227c2f32cfeb9a7",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.11367": {
+    "text_hash": "33e17b59a09c5cee",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/shan23chen/MOSAIC",
+    "context": "xtraction from LLMs in safety-critical classification tasks 1 1 1 Full repo: ⟦https://github.com/shan23chen/MOSAIC⟧ . Our framework evaluates (1) model-layer selection and scaling properties, (2)",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2502.12131": {
+    "text_hash": "671ad9445eac2743",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.12483": {
+    "text_hash": "4d65f2fe9d9bb013",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.12892": {
+    "text_hash": "f81b45e9ef4eb554",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.15576": {
+    "text_hash": "0c871eb6260c477c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.17514": {
+    "text_hash": "0f69ebda92f76639",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.16681": {
+    "text_hash": "364bcf93a31291ee",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.18147": {
+    "text_hash": "e2e4185f26e5dd2c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/lucyfarnik/jacobian-saes",
+    "context": "MLP) is approximately linear (Section 5.4 ). Our source code can be found at ⟦https://github.com/lucyfarnik/jacobian-saes⟧ . ## 2 Related work ### 2.1 Sparse autoencoders SAEs have been widely appli",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2502.19964": {
+    "text_hash": "a080be1d3f34b3b5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2502.20578": {
+    "text_hash": "1536928fa5db11dd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/WolodjaZ/MSAE",
+    "context": "ias analysis in downstream tasks like CelebA. We make the codebase available at ⟦https://github.com/WolodjaZ/MSAE⟧ . ###### Keywords: sparse autoencoders, Matryoshka representation learning, i",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2410.14670": {
+    "text_hash": "790069ac0d461ce3",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2503.01822": {
+    "text_hash": "d6c11d494ddf898a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Sai-Sumedh/SaeConceptDuality-SpaDE",
+    "context": "erred to App. E . The code to replicate synthetic experiments is available at: ⟦https://github.com/Sai-Sumedh/SaeConceptDuality-SpaDE⟧ , formal language experiments is at: https://github.com/EkdeepSLubana/spadeForm",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2503.01824": {
+    "text_hash": "1ac1dcee0114bd0b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2503.07639": {
+    "text_hash": "f8c7228f56c47c2a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2503.07050": {
+    "text_hash": "29d1356aa6ddc61f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2503.08200": {
+    "text_hash": "388423818c9840e3",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2503.08764": {
+    "text_hash": "141078501a88d0de",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2503.08980": {
+    "text_hash": "d6e2c89451ac7175",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2503.09532": {
+    "text_hash": "074ee43e55ed37e4",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2503.12730": {
+    "text_hash": "61ac8a793235c353",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2503.17272": {
+    "text_hash": "597f8ee7f50b8d20",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2503.17547": {
+    "text_hash": "4639179b754c4c8a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2410.19750": {
+    "text_hash": "254397794850227f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ejmichaud/feature-geometry",
+    "context": "y to understanding language model feature structure. We provide project code at ⟦https://github.com/ejmichaud/feature-geometry⟧ (accessed on 24 March 2025). This paper is organized as follows. In Section",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2503.24277": {
+    "text_hash": "57744415a6f8f270",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/SewoongLee/top-afa-sae",
+    "context": "h current state-of-the-art k k -sparse autoencoders. Our code is available at: ⟦https://github.com/SewoongLee/top-afa-sae⟧ . ## 1 Introduction Language models pack meaning into dense vectors, but wha",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2504.00194": {
+    "text_hash": "3baaed56fe76757c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/briannachrisman/eigenestimation",
+    "context": "program (MATS). ## 6 Code Availability Code for this project can be found at ⟦https://github.com/briannachrisman/eigenestimation⟧.",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2504.02821": {
+    "text_hash": "093d8165b8bbeb91",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ExplainableML/sae-for-vlm",
+    "context": "interpretability and control of VLMs. Code and benchmark data are available at ⟦https://github.com/ExplainableML/sae-for-vlm⟧ . ## 1 Introduction In recent years, Vision-Language Models (VLMs) like CLIP",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2504.02922": {
+    "text_hash": "91367b81d5245de5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2504.02667": {
+    "text_hash": "20e147b9205cdbfe",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2501.10165": {
+    "text_hash": "48bf43f7454d815c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2504.08842": {
+    "text_hash": "c882623e9f403105",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2504.08729": {
+    "text_hash": "b58bbed87a57fd71",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2408.07413": {
+    "text_hash": "4a87e3f12933e286",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ChenhuiHu/knowledge_in_superposition",
+    "context": "of superposition across numerous real-world language models. Code available at ⟦https://github.com/ChenhuiHu/knowledge_in_superposition⟧. 1 The Laboratory of Cognition and Decision Intelligence for Complex Systems,",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2504.11489": {
+    "text_hash": "0eb1406ab5bca7e4",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2504.11695": {
+    "text_hash": "089dc096e1a0ac63",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2504.12359": {
+    "text_hash": "0ee5fddfed684956",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2504.13151": {
+    "text_hash": "8b29a280d4db16c0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2504.19475": {
+    "text_hash": "adec58284b7bbbcb",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Prisma-Multimodal/ViT-Prisma",
+    "context": "s and pre-trained weights. We present Prisma 1 1 1 Access the codebase here: ⟦https://github.com/Prisma-Multimodal/ViT-Prisma⟧ , an open-source framework designed to accelerate vision mechanistic interpreta",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2504.20197": {
+    "text_hash": "f11eb749e81bf569",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2504.20938": {
+    "text_hash": "4e71830a25b15d22",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/OpenMOSS/Lorsa",
+    "context": "on architectural design ablation, Lorsa scaling law and error analysis. Code: ⟦https://github.com/OpenMOSS/Lorsa⟧ Lorsa Weights: https://huggingface.co/fnlp/Lorsa Figure 1 : ( A ) Lo w- R a",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.00190": {
+    "text_hash": "cc95ded3adc951d2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2505.07831": {
+    "text_hash": "31e5a00b710ee44f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2406.04093": {
+    "text_hash": "eb981eedbd34c8be",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/openai/sparse_autoencoder",
+    "context": "odels , as well as a visualizer . 1 1 1 Our open source code can be found at ⟦https://github.com/openai/sparse_autoencoder⟧ and our visualizer is hosted at https://openaipublic.blob.core.windows.net/spar",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2405.08366": {
+    "text_hash": "f337c182aac35594",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2410.08201": {
+    "text_hash": "ed237c2daefaed7d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/amudide/switch_sae",
+    "context": "al. (2024) (see Section A.1 for details). 1 1 1 Our code can be found at ⟦https://github.com/amudide/switch_sae⟧ The TopK SAE enforces sparsity via its activation function and thus directly",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2412.05276": {
+    "text_hash": "55c6519251ba6eba",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/dynamical-inference/patchsae",
+    "context": "t classification ( link ). Code, model weights and raw results are available at ⟦https://github.com/dynamical-inference/patchsae⟧ . We only used publicly available datasets following the official implementatio",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2405.14860": {
+    "text_hash": "7af5469a979ef4c9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/JoshEngels/MultiDimensionalFeatures",
+    "context": "etic irreducible multi-dimensional features; see Appendix D . 3 3 3 Code: ⟦https://github.com/JoshEngels/MultiDimensionalFeatures⟧ We apply this method to language models using GPT-2 ( Radford et al., 2019 ) S",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2410.07656": {
+    "text_hash": "47439ab58161c3c9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2412.04139": {
+    "text_hash": "f0441ccc7f4d8541",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/dmis-lab/Monet",
+    "context": "st model behavior. The source code and pretrained checkpoints are available at ⟦https://github.com/dmis-lab/Monet⟧ . 1 1 footnotetext: † \\dagger Equal contribution. 2 2 footnotetext: ⋆ \\star C",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2409.04185": {
+    "text_hash": "88f70575dcc3dad9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/tim-lawson/mlsae",
+    "context": "y flow through transformers. We release our code to train and analyze MLSAEs at ⟦https://github.com/tim-lawson/mlsae⟧ . ## 1 Introduction Sparse autoencoders (SAEs) learn interpretable direction",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2410.21869": {
+    "text_hash": "12e22c827d46675d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/klindtlab/csi",
+    "context": "Idrissi et al., 2022 ) . We made our code publicly available on GitHub 1 1 1 ⟦https://github.com/klindtlab/csi⟧ . ### 4.1 Synthetic data ##### Setup. We consider N N latent samples of dim",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2412.07992": {
+    "text_hash": "8e030e68f77d80bf",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Trustworthy-ML-Lab/CB-LLMs",
+    "context": "pabilities notably absent in existing language models. Our code is available at ⟦https://github.com/Trustworthy-ML-Lab/CB-LLMs⟧ . ### 1 Introduction Large Language Models (LLMs) have become pivotal in adv",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2410.21331": {
+    "text_hash": "13b48da630196e63",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/PKU-ML/Beyond_Interpretability",
+    "context": "ing hypothesis of linking interpretability and robustness. Code is available at ⟦https://github.com/PKU-ML/Beyond_Interpretability⟧ . ## 1 Introduction A long-standing problem of deep learning is the so-calle",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2502.20914": {
+    "text_hash": "937dec61c2cd3167",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2410.08417": {
+    "text_hash": "630330b8f34f12b8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/tdooms/bilinear-decomposition",
+    "context": "interpretability research ( Elhage et al., 2021 ) . 0 0 footnotetext: Code at: ⟦https://github.com/tdooms/bilinear-decomposition⟧ While early mechanistic interpretability literature explored neural network w",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2503.10894": {
+    "text_hash": "6bff28d20d789fba",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/jiudingsun01/HyperDAS",
+    "context": "nto the target model rather than faithfully interpreting it. Code available at: ⟦https://github.com/jiudingsun01/HyperDAS⟧ ## 1 Introduction Mechanistic interpretability methods promise to demystify",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2407.00886": {
+    "text_hash": "84e240763f91a44e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/adelaidehsu/CD_Circuit",
+    "context": "e for using CD-T and reproducing results is made available on Github. 1 1 1 ⟦https://github.com/adelaidehsu/CD_Circuit⟧ ## 1 Introduction Transformers ( Vaswani et al., 2017 ) have recently demon",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2405.15756": {
+    "text_hash": "4ef49ad861a0dba6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Shavit-Lab/Sparse-Expansion",
+    "context": "tion. Author order determined by coin toss. 1 1 footnotetext: Code available at ⟦https://github.com/Shavit-Lab/Sparse-Expansion⟧ . ## 1 Introduction Disentangling polysemantic neurons into their component,",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.08080": {
+    "text_hash": "32fbfeb836695a44",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Tizzzzy/sae_gradient",
+    "context": "nts by incorporating output-side gradient information. Our code is available at ⟦https://github.com/Tizzzzy/sae_gradient⟧ . Figure 1: Methodology overview in the perturbation experiment. Subfigure (a",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.10465": {
+    "text_hash": "70d9925d78e1ea95",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/liuyz0/SuperpositionScaling",
+    "context": "ws can be improved and when they will break down. 1 1 1 Code is available at ⟦https://github.com/liuyz0/SuperpositionScaling⟧ ## 1 Introduction Figure 1: Superposition leads to robust and fast power-law",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.11611": {
+    "text_hash": "c034dc595b69ee30",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2505.11756": {
+    "text_hash": "63fea0e22e14495c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/chanind/feature-hedging-paper",
+    "context": "r: narrow SAEs suffer more from hedging than wider SAEs. Code is available at ⟦https://github.com/chanind/feature-hedging-paper⟧ . ## 2 Background ##### Sparse autoencoders (SAEs). An SAE decomposes an in",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.11836": {
+    "text_hash": "2649e537038c9ae9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/splInterp2025/splInterp",
+    "context": "and (in the LLM setting) improved sparsity of codes. All code is available at: ⟦https://github.com/splInterp2025/splInterp⟧ ## 1 Introduction Figure 1 : Key ideas in this work. Left: Sparse autoencode",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.12421": {
+    "text_hash": "b51878a9bea2d4f1",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/EmanueleLM/fixed-point-explainability",
+    "context": "1 The code to replicate all the experiments in the paper is available here: ⟦https://github.com/EmanueleLM/fixed-point-explainability⟧ . ## 1 Introduction The broad adoption of AI solutions in safety critical do",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.16004": {
+    "text_hash": "0ad1f61c867b8b91",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/AI4LIFE-GROUP/sae_robustness",
+    "context": "cations in model monitoring and oversight. 1 1 1 Code and data available at: ⟦https://github.com/AI4LIFE-GROUP/sae_robustness⟧ . ## 1 Introduction As large language models (LLMs) become widely used acros",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.16077": {
+    "text_hash": "db7a33206211f0eb",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2505.17769": {
+    "text_hash": "5c2b72e606546b2a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2505.18235": {
+    "text_hash": "a6aef805665f4129",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2505.18441": {
+    "text_hash": "e0a336ec11af34c6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/romeov/ksvd.jl",
+    "context": "avenue for further research. We make an implementation of DB-KSVD available at ⟦https://github.com/romeov/ksvd.jl⟧ . ###### Keywords: Dictionary Learning, Sparse Coding, Mechanistic Interpreta",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.19440": {
+    "text_hash": "16b222102ae3562c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2505.20063": {
+    "text_hash": "4ba0906d811b511b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/technion-cs-nlp/saes-are-good-for-steering",
+    "context": "ing them competitive with supervised methods. 1 1 1 Our code is available at ⟦https://github.com/technion-cs-nlp/saes-are-good-for-steering⟧ . Figure 1: Selecting features for steering. (1) Given a concept to steer (”a",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.20254": {
+    "text_hash": "d19224a1ccbad084",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/xiangchensong/sae-feature-consistency",
+    "context": "tency to foster robust cumulative progress in MI. 1 1 1 Code is available at ⟦https://github.com/xiangchensong/sae-feature-consistency⟧ . ## 1 Introduction Mechanistic Interpretability (MI) seeks to reverse-engin",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.20132": {
+    "text_hash": "23edb5895ac5af5a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2505.21364": {
+    "text_hash": "9ada2ba9c7244658",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/james-oldfield/MxD",
+    "context": "r designing interpretable yet faithful decompositions. Our code is included at: ⟦https://github.com/james-oldfield/MxD/⟧ . ### 1 Introduction One strategy for addressing concerns about large langua",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.22255": {
+    "text_hash": "2a0374b502bb4ab3",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/corl-team/kronsae",
+    "context": "duces encoder computational cost as an additional benefit. Code is available at ⟦https://github.com/corl-team/kronsae⟧ . ## 1 Introduction Figure 1: UMAP projection illustrating the relationship",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.22506": {
+    "text_hash": "fe80a50cb142863c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/wenjie1835/SAERepGeo",
+    "context": "developing new interpretable tools and improving SAEs. The code is available at ⟦https://github.com/wenjie1835/SAERepGeo⟧ . ## 1 Introduction Mechanistic Interpretability (MI) aims to break down neu",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2505.24360": {
+    "text_hash": "696be3bc920a1347",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2505.24473": {
+    "text_hash": "e8542dce19a5138c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.01197": {
+    "text_hash": "45db16c91a7d2ce4",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.03093": {
+    "text_hash": "eae2ba15c9c86d41",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.04373": {
+    "text_hash": "eefd5c5601b2da3c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.04706": {
+    "text_hash": "e3d853dc0d0f0279",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/multimodal-interpretability/multimodal-saes",
+    "context": "quite disjoint, they become increasingly shared in deeper layers. Project page: ⟦https://github.com/multimodal-interpretability/multimodal-saes⟧ Figure 1 : Linear Representations of Image Information A schematic diagram of",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2506.04859": {
+    "text_hash": "ed4b31f30d2eaa99",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.05239": {
+    "text_hash": "cdda24d9c5fb7e83",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.06609": {
+    "text_hash": "8467a08ace540872",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.07691": {
+    "text_hash": "34fb12d4f623aade",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.07985": {
+    "text_hash": "1f8153694a92a37a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Trustworthy-ML-Lab/Efficient-Interpretability-Eval",
+    "context": "valuation of automated interpretability. 1 1 1 Our code will be available at ⟦https://github.com/Trustworthy-ML-Lab/Efficient-Interpretability-Eval⟧ In summary, our contributions are: • 1. Model-Guided Importance Sampling (M",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2504.12939": {
+    "text_hash": "0243aaae73f31e05",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.10920": {
+    "text_hash": "25441f37ea8c9e44",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ordavid-s/snmf-mlp-decomposition",
+    "context": "sitionality constructs features in MLP layers. We publicly release the code at ⟦https://github.com/ordavid-s/snmf-mlp-decomposition⟧ . ## 2 Related Work #### Analyzing Neurons in Transformers Geva et al. (202",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2506.14002": {
+    "text_hash": "53aab3b863c4ed87",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.15679": {
+    "text_hash": "34a96201ede71b44",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.15538": {
+    "text_hash": "13c3114919e1ab55",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/lkopf/prism",
+    "context": "language models. Our code is made publicly available to the community. 1 1 1 ⟦https://github.com/lkopf/prism⟧ Figure 1 : Overview of the PRISM framework. PRISM captures multiple concepts",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2506.15963": {
+    "text_hash": "80f5adab8a03b0d2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.17673": {
+    "text_hash": "1445db2dbf405c14",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.18141": {
+    "text_hash": "eb22016c62cdf345",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/shanestorks/SAE-Semantic-Modules",
+    "context": "ce methods for efficient, targeted LLM manipulation. 1 1 1 Code available at ⟦https://github.com/shanestorks/SAE-Semantic-Modules⟧ . Figure 1: (A) We construct inter-layer feature networks from SAE coactivati",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2506.19382": {
+    "text_hash": "aafe235c96b7920f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ml-research/measuring-and-guiding-monosemanticity",
+    "context": "ng mechanistic interpretability and control of LLMs. 1 1 1 Code available at ⟦https://github.com/ml-research/measuring-and-guiding-monosemanticity⟧ ## 1 Introduction Large Language Models (LLMs) have become widely used due t",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2506.20040": {
+    "text_hash": "f9526baa61c6422e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/agarg-dev/CLVQVAE",
+    "context": "zations with 78% accuracy versus 54% for clustering. 1 1 1 Code repository: ⟦https://github.com/agarg-dev/CLVQVAE/tree/main⟧ Reviewed on OpenReview: https://openreview.net/forum?id=XbBvGKSoEG ## 1 Intr",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2506.20790": {
+    "text_hash": "7580e4aaf3b6d0bc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/goodfire-ai/spd",
+    "context": "models. We release a library for running SPD and reproducing our experiments at ⟦https://github.com/goodfire-ai/spd/tree/spd-paper⟧ . ## 1 Introduction We have little understanding of the internal mechanisms",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2506.21468": {
+    "text_hash": "63d8ce7eeabbe09e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.23951": {
+    "text_hash": "6bf7122bc8b81c09",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/orailix/ClassifSAE",
+    "context": "causality and interpretability of the extracted features. 1 1 1 See code at: ⟦https://github.com/orailix/ClassifSAE⟧ ## 1 Introduction (a) Business: Airlines (b) Sci/tech: Science–Nature (c",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2507.00269": {
+    "text_hash": "718fae89b3db57f0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/omarclaflin/LLM_Intrepreta-",
+    "context": "computational design, establishing foundations for next-generation SAEs. Code — ⟦https://github.com/omarclaflin/LLM_Intrepreta-⟧ bility_Integration_Features_v2 Datasets — WikiText-103 (publicly available) Ext",
+    "status": 404,
+    "dead": true,
+    "recheck": false
+  },
+  "arxiv-2507.08802": {
+    "text_hash": "31dbb4bb4d057699",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2507.06265": {
+    "text_hash": "a31219a78f70acf8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/AtlasAnalyticsLab/SPARC",
+    "context": "models and cross-model/cross-modal retrieval. Code and models are available at ⟦https://github.com/AtlasAnalyticsLab/SPARC/⟧ . Reviewed on OpenReview: https://openreview.net/forum?id=IJfvoc2GbZ ## 1 In",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2507.08473": {
+    "text_hash": "8805b6a47407275a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2507.09816": {
+    "text_hash": "7b203b0f5ba4a713",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2507.16836": {
+    "text_hash": "d8d023134542428a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2507.12070": {
+    "text_hash": "31a0a3f3824c0b15",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/GeorgeBird1/Spotlight-Resonance-Method",
+    "context": "s discussed in App. E . A code repository for the PPP method is available at ⟦https://github.com/GeorgeBird1/Spotlight-Resonance-Method⟧ . Additionally, a small disclaimer: in the extended results of App. B , a n",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2507.12990": {
+    "text_hash": "4ad81c5599072b13",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2507.22918": {
+    "text_hash": "db4c99564e8fee83",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2507.15977": {
+    "text_hash": "993121c27a649788",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/osu-srml/sae-compression",
+    "context": "sive training costs of SAEs. For reproducibility, we make our code available at ⟦https://github.com/osu-srml/sae-compression.git⟧ ## 1 Introduction Modern transformer-based language models ( Vaswani et al.,",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2507.15798": {
+    "text_hash": "8701d5f017f0aeb8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2507.18512": {
+    "text_hash": "309b9fb037520a8f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/CEA-LIST/SAEshareConcepts",
+    "context": "encoders, highlighting the impact of text pretraining. The code is available at ⟦https://github.com/CEA-LIST/SAEshareConcepts⟧ ## 1 Introduction Sparse autoencoders offer promising insights for concept-b",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2508.09363": {
+    "text_hash": "8cc488feaee21303",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2508.11277": {
+    "text_hash": "a8f759bf0a281658",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2508.15094": {
+    "text_hash": "f3dff542a309c021",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2508.16560": {
+    "text_hash": "f164a076c49182ad",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/chanind/sparse-but-wrong-paper",
+    "context": "ve too low an L0. Code for experiments is available on Github 3 3 3 Code: ⟦https://github.com/chanind/sparse-but-wrong-paper⟧ . ## 2 Background #### Sparse autoencoders (SAEs). An SAE decomposes an inp",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2508.16929": {
+    "text_hash": "f9aa9e780fec968a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2508.17320": {
+    "text_hash": "3b29bb6e4064f396",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/hiyukie/adaptiveK",
+    "context": "nating the burden of extensive hyperparameter tuning. Our code is available at: ⟦https://github.com/hiyukie/adaptiveK⟧ . † † footnotetext: Accepted by ACL 2026. ## 1 Introduction As large langu",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2508.17540": {
+    "text_hash": "1feba52141f3d783",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/marek357/activation-transport-operators",
+    "context": "picture of where computation in LLMs behaves linearly. Our code is available at ⟦https://github.com/marek357/activation-transport-operators⟧ . ## 1 Introduction Transformer layers modify token-wise residual stream sta",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2508.17456": {
+    "text_hash": "257af08ec2ef1be2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.05309": {
+    "text_hash": "08bf0ef88cb8c1f9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2508.21324": {
+    "text_hash": "1913001428ca9c74",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.00691": {
+    "text_hash": "31fa7c3fe6ee0b05",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.00749": {
+    "text_hash": "16b822f030613250",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.00928": {
+    "text_hash": "87f0c95d911b8f52",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.02565": {
+    "text_hash": "bf91c74ee1a9a77c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.01874": {
+    "text_hash": "5682e63105eed43d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.03738": {
+    "text_hash": "34427a2408190726",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.05291": {
+    "text_hash": "1c83f76f25937787",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/bayazitdeniz/crosscoding-through-time",
+    "context": "pretraining. 1 1 1 The code, crosscoders, and annotations are available at ⟦https://github.com/bayazitdeniz/crosscoding-through-time⟧ ## 1 Introduction Figure 1: Capturing the evolution of features. Given a tas",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2509.18127": {
+    "text_hash": "680b9de0d3b81a70",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.17196": {
+    "text_hash": "b64f031c5c14c9fc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/OpenMOSS/Language-Model-SAEs",
+    "context": "tion progress during language model learning dynamics. Our code is available at ⟦https://github.com/OpenMOSS/Language-Model-SAEs⟧ . ## 1 Introduction Pre-training ( Radford et al., 2018 ; Devlin et al., 201",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2509.17401": {
+    "text_hash": "3173056a5a516e44",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/rubato-yeong/RRM",
+    "context": "Affiliation: {jinyeong1324, timespt, seongjae}@yonsei.ac.kr Affiliation: ⟦https://github.com/rubato-yeong/RRM⟧ ###### Abstract How do vision transformers (ViTs) represent and process the",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2509.21379": {
+    "text_hash": "9c1526d2d131c2cb",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/EIDOSLAB/SAEmnesia",
+    "context": "P benchmark and remains robust to adversarial attacks. Source code available at ⟦https://github.com/EIDOSLAB/SAEmnesia⟧ ###### Keywords: Mechanistic interpretability, Sparse autoencoders, Unlearnin",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2509.20784": {
+    "text_hash": "a83eb65f90fd7748",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ChenhuiHu/towards_atoms",
+    "context": "Us in LLMs that satisfy the criteria of ideal atoms. 1 1 1 Code available at ⟦https://github.com/ChenhuiHu/towards_atoms⟧ . Further analysis shows that these atoms align with theoretical expectations a",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2509.20997": {
+    "text_hash": "b6a5fefe9eef8816",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.22015": {
+    "text_hash": "5cc0f65b438f3460",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/RafaDD/Concept-SAE",
+    "context": "uating, probing, and diagnosing user-defined concepts. The code is available at ⟦https://github.com/RafaDD/Concept-SAE⟧ . ###### Keywords: Interpretability Sparse autoencoder ## 1 Introduction T",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2509.22033": {
+    "text_hash": "ee36ee5a3b0efd69",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.22994": {
+    "text_hash": "93cf45dfc8cdb14b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ZachData/SPAR-Variational-Sparse-Autoencoders",
+    "context": "nstruction, the rest is due to sampling. † † footnotetext: Code available at ⟦https://github.com/ZachData/SPAR-Variational-Sparse-Autoencoders⟧ . ## 1 Introduction Sparse autoencoders (SAEs) decompose language-model acti",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2509.23323": {
+    "text_hash": "bbed6479b9cb2b61",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.23717": {
+    "text_hash": "05c0c680f112022f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/nathanhu0/sae-sensitivity",
+    "context": "rg , kattian@alumni.harvard.edu , nathu@cs.stanford.edu † † footnotetext: Code: ⟦https://github.com/nathanhu0/sae-sensitivity⟧ ## 1 Introduction Sparse Autoencoders (SAEs) have emerged as a powerful tech",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2509.23926": {
+    "text_hash": "abf414e4c8bd3ab2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.24793": {
+    "text_hash": "46b862751a61ed20",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/theomariotte/sae_audio_ssl",
+    "context": "hat SAEs enhance disentanglement in terms of completeness. Code is available at ⟦https://github.com/theomariotte/sae_audio_ssl⟧ . Figure 1 : (left) Models probing accuracy on VocalSet test subset using lin",
+    "status": 404,
+    "dead": true,
+    "recheck": false
+  },
+  "arxiv-2509.25045": {
+    "text_hash": "54442af4c3042454",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.25596": {
+    "text_hash": "c50c2a3f7bdc20af",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2412.12101": {
+    "text_hash": "f3daedaee08cc3ab",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.26507": {
+    "text_hash": "72d8d7ed9fcd14bd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/pathwaycom/bdh",
+    "context": "echnical blog entry: https://pathway.com/research/bdh . ⊳ \\rhd Code listings: ⟦https://github.com/pathwaycom/bdh⟧ . ## 1 Introduction Long reasoning and long context inference pose a severe",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2510.00404": {
+    "text_hash": "feeba3a0e251457c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.18462": {
+    "text_hash": "c353b400bf7f613b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/TsinghuaC3I/Decomposed-Forward-Pass",
+    "context": "ational tool for broader applications in interpretability. Code is available at ⟦https://github.com/TsinghuaC3I/Decomposed-Forward-Pass⟧ ## 1 Introduction Mechanistic interpretability is the foundation to monitor,",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2510.00468": {
+    "text_hash": "f2dc7474cb4adabb",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.03186": {
+    "text_hash": "76307c8d97cc3506",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.03659": {
+    "text_hash": "6b7bb0a4c0c7b58c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.04128": {
+    "text_hash": "c81481a01e33ec11",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.04500": {
+    "text_hash": "8df62e7d56a9fd4c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2410.13928": {
+    "text_hash": "118fb587ade43e93",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2412.16247": {
+    "text_hash": "6077f29469f10362",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2506.05774": {
+    "text_hash": "c28d2a29deefcd2a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Trustworthy-ML-Lab/Neuron_Eval",
+    "context": "ot be relied on by themselves. Our code and results are publicly available at ⟦https://github.com/Trustworthy-ML-Lab/Neuron_Eval⟧ . Figure 1: An overview of contributions. We first unify many existing explan",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2510.07364": {
+    "text_hash": "3e0a3d5e41fe0a79",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/cvenhoff/thinking-llms-interp",
+    "context": "rch, we publish our codebase and results in a public GitHub repository 1 1 1 ⟦https://github.com/cvenhoff/thinking-llms-interp⟧ . ## 2 Taxonomy of Reasoning Mechanisms Recent work on thinking models has p",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2510.08855": {
+    "text_hash": "f5b9a5022b9526f6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.11709": {
+    "text_hash": "8f85a7e781d187c5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Stevinson/adversarial-mechinterp",
+    "context": "flicts of interest. ## Reproducibility statement Source code is available at ⟦https://github.com/Stevinson/adversarial-mechinterp⟧ . Sec. 4 includes architectural details, training procedures, evaluation metr",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2510.14936": {
+    "text_hash": "7dcf28c9d6fb037a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.16820": {
+    "text_hash": "4bec59a807b2af03",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/tdooms/bae",
+    "context": "y.app/ . 1 1 footnotetext: The code and models for this paper can be found at ⟦https://github.com/tdooms/bae⟧ . ## 1 Introduction Neural networks are highly nonlinear systems shaped by e",
+    "status": 404,
+    "dead": true,
+    "recheck": false
+  },
+  "arxiv-2411.14982": {
+    "text_hash": "d011dceab7c83447",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.18148": {
+    "text_hash": "042dcbdf1e6b3593",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/princeton-nlp/AttentionRules",
+    "context": "nomy of some of the behaviors they represent. 1 1 1 Our code is available at ⟦https://github.com/princeton-nlp/AttentionRules⟧ . ## 1 Introduction Figure 1: SAE features are usually explained via exampla",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2510.21323": {
+    "text_hash": "c1c15d63394014d6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.22332": {
+    "text_hash": "daa838f7694c77cd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.23671": {
+    "text_hash": "60d75de8a02b8f2a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.26411": {
+    "text_hash": "ca61b50b900d75c6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/EIDOSLAB/MedSAE",
+    "context": "ntations. The source code supporting the findings of this study is available at ⟦https://github.com/EIDOSLAB/MedSAE⟧ . ###### Index Terms: Medical imaging, Artificial Intelligence, Mechanistic I",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2511.05541": {
+    "text_hash": "0ce969ce5193db6d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/AI4LIFE-GROUP/temporal-saes",
+    "context": "our code, trained T-SAEs, and interpreted latents for reproducibility 2 2 2 ⟦https://github.com/AI4LIFE-GROUP/temporal-saes⟧ . ## 2 Related Work #### Sparse Autoencoders. In recent years, SAEs have em",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2510.27413": {
+    "text_hash": "f62ab12b66ca518f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2511.18409": {
+    "text_hash": "cf130a2b746d2afd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2511.20273": {
+    "text_hash": "6af536f4b7596c51",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Exploration-Lab/Beyond-Components",
+    "context": "e models. We release our codebase for the experiments and additional results at ⟦https://github.com/Exploration-Lab/Beyond-Components⟧ . ## 2 A Unified Linear View of Transformer Components To operationalize our",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2511.01836": {
+    "text_hash": "c65a9106dc1b2b7b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/eslubana/TemporalFeatureAnalysis",
+    "context": "at match the data in designing robust interpretability tools. Code available at ⟦https://github.com/eslubana/TemporalFeatureAnalysis⟧ . ### 1 Introduction Given the success of Language Models (LMs) ( Bubeck et",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2511.05745": {
+    "text_hash": "ff167eca050b8c05",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2511.06048": {
+    "text_hash": "951f13610f5d5bc8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/tdavislab/SAEExploration",
+    "context": "of SAEs. The code, datasets, and video demonstration are publicly available at ⟦https://github.com/tdavislab/SAEExploration.git⟧ . ## 2 Related Works ### Foundations, evaluation, and analysis of SAEs. Spa",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2511.06739": {
+    "text_hash": "99cf47116fcd821e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/jnward/reasoning-lora-interp",
+    "context": "nior author contribution. † † footnotetext: Code for this paper is available at ⟦https://github.com/jnward/reasoning-lora-interp⟧ ## 1 Introduction Current frontier LLMs increasingly rely on chain-of-though",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2511.07572": {
+    "text_hash": "6386824438bdb7a4",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2511.09432": {
+    "text_hash": "7a8a050984ceb102",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ege-erdogan/equivariant-sae",
+    "context": "symmetries, cautioning against its use as a key measure of interpretability. ⟦https://github.com/ege-erdogan/equivariant-sae⟧ University of Amsterdam e.erdogan@uva.nl ## 1 Introduction Figure 1: Ov",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2511.11711": {
+    "text_hash": "e8670ef1b2d25d77",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/WesternDundrey/Model-X-for-SAEs",
+    "context": "ments use random seed 2025 for reproducibility. Code and data are available at [⟦https://github.com/WesternDundrey/Model-X-for-SAEs⟧]. ### 4.2 Results #### 4.2.1 Discovery Statistics Our method identified 129",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2511.08854": {
+    "text_hash": "17afe3fb1a7f8f1d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2511.10094": {
+    "text_hash": "6341cc36693bb413",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2511.13981": {
+    "text_hash": "118cfaec358ea26f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2511.16309": {
+    "text_hash": "afff36a71a4dea1c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2511.17645": {
+    "text_hash": "d8f30d77292e4436",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2511.17735": {
+    "text_hash": "9bd57beb2ffc8cb0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Imageomics/saev",
+    "context": ", and Appendix E . Additionally, code used for all experiments is provided at ⟦https://github.com/Imageomics/saev⟧ .",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2511.18024": {
+    "text_hash": "7264eb60fe7bada1",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/DeltaLabTLV/Monosemanticity4Rec",
+    "context": "nd controllable personalization. Code and evaluation resources are available at ⟦https://github.com/DeltaLabTLV/Monosemanticity4Rec⟧ . 1 Tel Aviv University, Israel 2 The Open University, Israel ## Introduct",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2511.20820": {
+    "text_hash": "cf08ceeead183889",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/jiujiubuhejiu/SAGE",
+    "context": "ctive accuracy compared to state-of-the-art baselines. The code is available at ⟦https://github.com/jiujiubuhejiu/SAGE⟧ . ## 1 Introduction Large language models (LLMs) have achieved remarkable pr",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2512.02004": {
+    "text_hash": "7fc4e07a14258575",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.02194": {
+    "text_hash": "b20dbdf044d60ae4",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.05534": {
+    "text_hash": "578474e44e887edf",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.05794": {
+    "text_hash": "8f184d2717e99be5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.05865": {
+    "text_hash": "93105cc9e33b162d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.06655": {
+    "text_hash": "a2f9284816b5d5f8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.07355": {
+    "text_hash": "fd90c8f9edd62b2d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.10547": {
+    "text_hash": "c016a614a2da3450",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.10720": {
+    "text_hash": "469b5de1aab340b4",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.10805": {
+    "text_hash": "d485800006b32f2c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.11263": {
+    "text_hash": "0a65081de486a2f0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.13568": {
+    "text_hash": "1fb9f2814b77478c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.15134": {
+    "text_hash": "a62c37b775591fbc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/aaronmueller/IdentifiableLanguage",
+    "context": "aluations in interpretability research. 1 1 1 Data and code are available at ⟦https://github.com/aaronmueller/IdentifiableLanguage⟧ . ## 1 Introduction Interpretability centers on understanding and controllin",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2512.19734": {
+    "text_hash": "f5c9aaec3430bc8f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ClementCornet/Deleuzian-Hypothesis",
+    "context": "ation of the identified concepts. Code is publicly available on GitHub 1 1 1 ⟦https://github.com/ClementCornet/Deleuzian-Hypothesis⟧ . ## 2 Methods ### 2.1 Criteria and Conceptual Grounding Our aim is to extr",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2512.15987": {
+    "text_hash": "044757ac58ac91b9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2512.18452": {
+    "text_hash": "238726417ec2b35b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/eboix/secret_moe",
+    "context": "itional experiments Code for the experiments can be found in this repository: ⟦https://github.com/eboix/secret_moe⟧ . We now report results from several ablations. ### A.1 Ablation experiment sh",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2512.24975": {
+    "text_hash": "635d709804ae8565",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2410.11468": {
+    "text_hash": "35daf73c324b234b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.03047": {
+    "text_hash": "54d4cfabf85f6bd7",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.05679": {
+    "text_hash": "c0190409a22030af",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/GeorgeMLP/reasoning-probing",
+    "context": "tributing high-level behaviors to individual SAE features. Code is available at ⟦https://github.com/GeorgeMLP/reasoning-probing⟧ . ###### Keywords: Mechanistic Interpretability, Sparse Autoencoders, Reasoni",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2601.05770": {
+    "text_hash": "4a5a6b4db489b12f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.06478": {
+    "text_hash": "3f4b78e553e50b79",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.12703": {
+    "text_hash": "5c1a59389461c87c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.12879": {
+    "text_hash": "36426f05fad26d94",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.15441": {
+    "text_hash": "882e14f071a671e0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.20028": {
+    "text_hash": "f6ded6699124812a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.20075": {
+    "text_hash": "e0008de95a3683ec",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.20420": {
+    "text_hash": "d8813431086328a1",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.22447": {
+    "text_hash": "f57ebacbc8b5d8c3",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ArkciaTheDragon/what-sae-features-do",
+    "context": "gated feature analysis. The code to reproduce the experiments is available at ⟦https://github.com/ArkciaTheDragon/what-sae-features-do⟧ . ## 2 Related Work As discussed, the predominant approach to SAE interpreta",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2601.22594": {
+    "text_hash": "ec993f61c92a8451",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.00924": {
+    "text_hash": "c6a5b12385261f1e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ouns972/decoder-only-ssae",
+    "context": "PyTorch with CUDA 12.4. The code to reproduce the experiments can be found at ⟦https://github.com/ouns972/decoder-only-ssae⟧ . #### Training set. We constructed a concept dictionary of visual attribute",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.01322": {
+    "text_hash": "a044cac343b56063",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.01045": {
+    "text_hash": "c298108a9299c936",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.02464": {
+    "text_hash": "e3b5a85429797afe",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ordavid-s/decomposing-activations-local-geometry",
+    "context": "standing how LMs organize information. We release our code and trained MFAs at: ⟦https://github.com/ordavid-s/decomposing-activations-local-geometry⟧ . ## 2 Preliminaries and Notation #### Factor Analysis (FA) FA is a statist",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.02726": {
+    "text_hash": "709293dafc34ca93",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.01695": {
+    "text_hash": "816f7977884e3fb2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.02224": {
+    "text_hash": "a63c647c4dc3a020",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.05027": {
+    "text_hash": "17a6ad9e74b45557",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/audiosae/audiosae_demo",
+    "context": "ignment with human neural processing. The code and checkpoints are available at ⟦https://github.com/audiosae/audiosae_demo⟧ . ### 1 Introduction Audio and speech representation learning has evolved si",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.04718": {
+    "text_hash": "8a6aa7c0b7bc7762",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/mrtzmllr/sae-icm",
+    "context": "soning concepts while preserving model performance. Our code is available under ⟦https://github.com/mrtzmllr/sae-icm⟧ . ⬇ Question: Mike writes a 3- page letter to 2 different friends twice a",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.05859": {
+    "text_hash": "61d12336fb564be0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.06218": {
+    "text_hash": "364ad990ccafe2c2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Parabrele/IsoEnergy",
+    "context": "Affiliation: d Kempner Institute, Harvard University e CNRS Affiliation: ⟦https://github.com/Parabrele/IsoEnergy⟧ ###### Abstract Vision–language models (VLMs) align images and text with rem",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.06964": {
+    "text_hash": "c9c9a07cb3db006e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.07311": {
+    "text_hash": "c621c11cad195434",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.09783": {
+    "text_hash": "e41cb5f2886d11b2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.10216": {
+    "text_hash": "2a6e9bee96311082",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.10371": {
+    "text_hash": "b55c031081b9bfcc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/eliaskempf/model-diffing",
+    "context": "t desiderata (see Figure 1(b) ). Code will be available on GitHub. 1 1 1 ⟦https://github.com/eliaskempf/model-diffing⟧ (a) API-only model diffing pipeline. (b) Evaluation results. Figure 1: M",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.10496": {
+    "text_hash": "98b3d93a46a50ce4",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/skydancerosel/bubble-modadd",
+    "context": "rithmetic Tasks Yongzhong Xu † † thanks: abbyxu@gmail.com. Code available at ⟦https://github.com/skydancerosel/bubble-modadd⟧ ###### Abstract We investigate the geometric structure of learning dynamics",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.11388": {
+    "text_hash": "ff0441e52b3a727c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/newcodevelop/sparse-semantic-dimension",
+    "context": "epistemic uncertainty through learned feature violation. Code is available at: ⟦https://github.com/newcodevelop/sparse-semantic-dimension⟧ . ## 1 Introduction The precipitous rise of Large Language Models (LLMs) has",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.11246": {
+    "text_hash": "7b443068adfcea01",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.11881": {
+    "text_hash": "7595b690908bef0e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.12026": {
+    "text_hash": "618635414adc0612",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/amirgroup-codes/ProtoMech",
+    "context": "and provide accompanying visualization tools. 1 1 1 Our code can be found at ⟦https://github.com/amirgroup-codes/ProtoMech⟧ , and our visualizer is available at https://protmech.github.io/ . ## 2 The Pr",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.11729": {
+    "text_hash": "6cc0deb1f14f3277",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.12403": {
+    "text_hash": "256fefafbd67e2d1",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.13483": {
+    "text_hash": "3a15bfe1f78f6414",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/gaabrielfranco/finding-interpretable-circuits",
+    "context": "it. To trace such circuits, we introduce ACC++ 1 1 1 Code is available at ⟦https://github.com/gaabrielfranco/finding-interpretable-circuits⟧ . , a circuit-tracing method that builds on attention-causal communication (ACC",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.14111": {
+    "text_hash": "230d2278f8a3f910",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/AntonKorznikov/sanity-checks-saes",
+    "context": "SAEs to ensure full reproducibility; the public repository will be available at ⟦https://github.com/AntonKorznikov/sanity-checks-saes⟧ . Extended results for all layers and models (Gemma-2-2B layers 12 and 19, and",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.14687": {
+    "text_hash": "e9286e1735a6aed5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/decoderesearch/synth-sae-bench-experiments",
+    "context": "K, and JumpReLU SAEs on SynthSAEBench. 2 2 2 Experiment code is available at ⟦https://github.com/decoderesearch/synth-sae-bench-experiments⟧ . These SAEs have width 4096 and are trained on 200M samples, as recommended in",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2603.04426": {
+    "text_hash": "6ceba64f3c4754db",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.17867": {
+    "text_hash": "9b9f678df7ec980e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2602.20330": {
+    "text_hash": "3715f8304580c1c5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/UIUC-MONET/vlm-circuit-tracing",
+    "context": "rk for more explainable and reliable VLMs. Our code and models are available at ⟦https://github.com/UIUC-MONET/vlm-circuit-tracing⟧ . † † footnotetext: * Jingcheng and Tianhu contributed equally. † † footnotet",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.20904": {
+    "text_hash": "8e76ccb3e4bcbccb",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2603.00824": {
+    "text_hash": "e02ef65075bd0cdd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/hosseinjavidnia/gauge_superposition",
+    "context": "match (shearing), and intrinsically path-dependent transport (holonomy). Code: ⟦https://github.com/hosseinjavidnia/gauge_superposition⟧ ## 1 Introduction Mechanistic interpretability often assumes that a single f",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2603.19460": {
+    "text_hash": "32ac3d0bfde3559a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2603.03031": {
+    "text_hash": "ce9cd3c07ddd6af3",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Miaow-Lab/SSAE",
+    "context": "foundation for the self-verification ability of LLMs. Our code is available at ⟦https://github.com/Miaow-Lab/SSAE⟧ . ###### Keywords: Large Language Models, Sparse Autoencoder, Reasoning Steer",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2603.04198": {
+    "text_hash": "2fe2475eab75a2da",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/oxPJ/sae-weight-regularization",
+    "context": "ional controllability. Code including for training and analysis is available at ⟦https://github.com/oxPJ/sae-weight-regularization⟧ , trained SAE’s and result data is available at https://huggingface.co/anonsaer",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2603.05805": {
+    "text_hash": "71e27a374150fd3b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2603.06557": {
+    "text_hash": "a40b6e26c6bbe087",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/baccuslab/CODEC_ICLR_2026",
+    "context": "y, containing scripts to reproduce each figure of this manuscript, available at ⟦https://github.com/baccuslab/CODEC_ICLR_2026⟧ . Here, we also provide the sparse autoencoder decomposition algorithms and vis",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2603.08869": {
+    "text_hash": "118713778c69d2dc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2603.09972": {
+    "text_hash": "1d2af3f037667d21",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/LucasPrietoAl/correlations-feature-geometry",
+    "context": "by the standard picture of superposition. Code for this paper can be found at: ⟦https://github.com/LucasPrietoAl/correlations-feature-geometry⟧ . ## 1 Introduction The field of mechanistic interpretability (MI) aims to u",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2603.10377": {
+    "text_hash": "77454a2c3476b4ec",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2603.15919": {
+    "text_hash": "f83c4a960378ece0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2603.18056": {
+    "text_hash": "1391a1e0f062da5e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2603.20381": {
+    "text_hash": "894c5cebcdc73a33",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2603.21014": {
+    "text_hash": "b647aea3b507122b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/LLM-Interp/CLT-Forge",
+    "context": "on for scaling CLT-based mechanistic interpretability. Our code is available at ⟦https://github.com/LLM-Interp/CLT-Forge⟧ . ## 1 Introduction Figure 1: Overview of the CLT-Forge framework. Underst",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2603.25075": {
+    "text_hash": "8316296ca4b91803",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2603.28744": {
+    "text_hash": "2687b4f202973e30",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.00208": {
+    "text_hash": "cbc6c63970ddcd55",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.00443": {
+    "text_hash": "b6846b1315b57f57",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.02178": {
+    "text_hash": "f5dc903393eed713",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/jerryy33/MoE_analysis",
+    "context": "a clearer path toward large-scale model interpretability. Code is available at: ⟦https://github.com/jerryy33/MoE_analysis⟧ . ###### Keywords: Mechanistic Interpretability, MoE, Mixture-of-Experts, Exp",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2604.02685": {
+    "text_hash": "2de5db6299438df9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/good-epic/finding-belief-geometries",
+    "context": "nal layers and model families. ## 9 Reproducibility The code is available at ⟦https://github.com/good-epic/finding-belief-geometries⟧ . Submit issues on github or email the author with questions or problems. The",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2604.03436": {
+    "text_hash": "a9c6667ed4e5cc47",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/good-epic/MetaSAE",
+    "context": "sentations. ## 9 Reproducibility and LLM Disclosure The code is available at ⟦https://github.com/good-epic/MetaSAE⟧ . Submit issues on github or email the author with questions or problems. The",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2604.03919": {
+    "text_hash": "2c90e82e2dd055dc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/atahandokme/spatio-temporal-sparse-autoencoders-video",
+    "context": "ementary material, code, configurations and evaluation scripts are available at ⟦https://github.com/atahandokme/spatio-temporal-sparse-autoencoders-video⟧ . ###### Keywords: Sparse Autoencoders, Video Understanding, Mechanistic Inte",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2604.04037": {
+    "text_hash": "99554cd3f1b234d0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.06256": {
+    "text_hash": "d8f7298f6b0fccb9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/skydancerosel/grokking-integrability",
+    "context": "ctional Modes of Learning Yongzhong Xu † † thanks: abbyxu@gmail.com; code at ⟦https://github.com/skydancerosel/grokking-integrability⟧ ###### Abstract We study the geometry of training dynamics during grokking t",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2604.06495": {
+    "text_hash": "26d1031299237aef",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.06005": {
+    "text_hash": "5163304e9a763409",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/AsafAvr/rotating-neurons",
+    "context": "tions than common automated interpretability approaches. We release our code at ⟦https://github.com/AsafAvr/rotating-neurons⟧ . Figure 1: We propose to disentangle MLP neuron weights ( Left ) using ROTAT",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2604.05724": {
+    "text_hash": "cbceab5804e2e7bc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.11061": {
+    "text_hash": "6c86bc4cdc27c0e5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.04072": {
+    "text_hash": "609b284a659670ed",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/csainsbury/ascend-flat",
+    "context": "e, sparse autoencoder infrastructure, and outcome validation code are hosted at ⟦https://github.com/csainsbury/ascend-flat⟧ (currently private; contact the corresponding author for collaborator access).",
+    "status": 404,
+    "dead": true,
+    "recheck": false
+  },
+  "arxiv-2604.13304": {
+    "text_hash": "615f7ad5adf31e0d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.14434": {
+    "text_hash": "65d4672b39afd042",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.14925": {
+    "text_hash": "007c7a17768a92b6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/qyj-bkjx/Sparsemax-SAE",
+    "context": "ch can serve as tuning guidance to improve existing SAEs. The code is available ⟦https://github.com/qyj-bkjx/Sparsemax-SAE⟧ . ## 1 Introduction The impressive gains in reasoning and accuracy of recent",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2604.16042": {
+    "text_hash": "1c3124c2a93948b5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.05223": {
+    "text_hash": "7a021dd6a5d3e211",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.16889": {
+    "text_hash": "5844313c85a562eb",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Qinhao-Chen/PIE-Pipeline",
+    "context": "5 fidelity while reducing interpretation costs by 33%. Our code is available at ⟦https://github.com/Qinhao-Chen/PIE-Pipeline⟧ . ## 1 Introduction Mechanistic interpretability seeks to explain model beha",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2604.17837": {
+    "text_hash": "cf2737ee8419afcb",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.19208": {
+    "text_hash": "99a028c502473bf8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2508.01916": {
+    "text_hash": "68cff966fd349468",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/huangxt39/SubspacePartition",
+    "context": "t and parametric knowledge routing. 1 1 1 Link for code and trained matrices ⟦https://github.com/huangxt39/SubspacePartition⟧ Viewed more broadly, our findings offer a new perspective on understanding mode",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2604.23829": {
+    "text_hash": "a3b24ae6e838f2d1",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.24936": {
+    "text_hash": "b87892188a7dbe2c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.28119": {
+    "text_hash": "0a99a6218f914c91",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/goodfire-ai/sae-manifold",
+    "context": "versity b Northeastern University c Technion IIT d Stanford University ⟦https://github.com/goodfire-ai/sae-manifold⟧ ###### Abstract Sparse autoencoders (SAEs) are widely used to extract interp",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2604.27529": {
+    "text_hash": "4104078d61836888",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.01192": {
+    "text_hash": "a94c01c310b88c3f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/hecboar/linear-readout-threshold-recovery",
+    "context": "cords, raw results and the sources of this manuscript are publicly available at ⟦https://github.com/hecboar/linear-readout-threshold-recovery⟧ , together with a single entry point that reproduces every experiment, table an",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.01555": {
+    "text_hash": "91c39127e5c6a70d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/arnaumarin/InterpAgent",
+    "context": "icipates in model computation. ## Code Availability The code is available at ⟦https://github.com/arnaumarin/InterpAgent⟧ . ## Acknowledgments A.ML. acknowledges the support from the RCC-Fellowship",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.01829": {
+    "text_hash": "901ae1af6e39fb07",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/favour-nerrise/GeoSAE",
+    "context": "nt cohorts, and localize to neuroanatomically plausible regions. † † † Code: ⟦https://github.com/favour-nerrise/GeoSAE⟧ ## 2 Related Works Interpreting neural network representations. The problem",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.08218": {
+    "text_hash": "65bbac2e7e9b7b4d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.05151": {
+    "text_hash": "64724ad592b22591",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/AlperYildirim1/TS-MechInterp",
+    "context": "codebase for reproducing the experiments in this study is publicly available at ⟦https://github.com/AlperYildirim1/TS-MechInterp⟧ .",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.05341": {
+    "text_hash": "e3f5d31202032364",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.06494": {
+    "text_hash": "45a3cb62e744f08c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.06610": {
+    "text_hash": "1b41f14ec322ba9a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/St0pien/SoftSAE",
+    "context": "the right number of features for each concept. The source code is available at: ⟦https://github.com/St0pien/SoftSAE⟧ . Figure 1 : Overview of the SoftSAE framework for adaptive mechanistic inter",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.07324": {
+    "text_hash": "584fcbfde495b9ee",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/techsachinkr/diff-sae-backdoor-detection",
+    "context": "not represent the views or endorsement of LexisNexisThanks: Code available at: ⟦https://github.com/techsachinkr/diff-sae-backdoor-detection⟧ Sachin Kumar Affiliation: LexisNexis * Raleigh, USA sachinkumar.ait@live",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.07922": {
+    "text_hash": "d3f6e5f4c89f4529",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.08740": {
+    "text_hash": "2e404b79b535e772",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.08891": {
+    "text_hash": "07b7763a1b9d24a2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/tdooms/bae",
+    "context": "models. We make three contributions 1 1 1 The code is publicly available at ⟦https://github.com/tdooms/bae⟧ . • Architecture. We adapt bilinear autoencoders to dictionary learning, w",
+    "status": 404,
+    "dead": true,
+    "recheck": false
+  },
+  "arxiv-2605.09224": {
+    "text_hash": "c8424c1e364e5a24",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2510.03799": {
+    "text_hash": "dbddcff23a9f7227",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/hadiasghari/Frames24",
+    "context": "researchers. 1 1 1 The dataset and code used in this paper are available at: ⟦https://github.com/hadiasghari/Frames24⟧ ## 2 Background ### 2.1 Frames in Cognitive Linguistics and NLP Frames are",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.08934": {
+    "text_hash": "010fdfdc05aadbcf",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.09438": {
+    "text_hash": "67c75ac5164d7280",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.09887": {
+    "text_hash": "4027b0d0c0f0bad6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/eszaher/The-Geometric-Wall-in-SAEs",
+    "context": "hed scaling (Appendix H ). Full source code for our experiments is released at ⟦https://github.com/eszaher/The-Geometric-Wall-in-SAEs⟧ . #### Disjoint geometry/error data. Geometry estimation and error measureme",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.11887": {
+    "text_hash": "d528f725638ea720",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.12122": {
+    "text_hash": "df513ea6ae426048",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/khyeonjin/SAEParate",
+    "context": "e between target and non-target concepts. † † footnotetext: Code available at ⟦https://github.com/khyeonjin/SAEParate⟧ ## 1 Introduction Diffusion-based text-to-image (T2I) models have recently a",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.12770": {
+    "text_hash": "6101094ed837f433",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/JackYoung27/writesae",
+    "context": "shift, rank-2 atoms, and Mamba-2 generation edits. Code and checkpoints are at ⟦https://github.com/JackYoung27/writesae⟧ . ## 2 Method For Gated DeltaNet, suppose we add a small rank-1 matrix ε ​ \ud835",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.12426": {
+    "text_hash": "f4334d6ccf4a2172",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.12671": {
+    "text_hash": "61e422d7ab60d666",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.12874": {
+    "text_hash": "0a2a2d9adfdfd0c1",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.14694": {
+    "text_hash": "af9cadc368b0e5d3",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.14347": {
+    "text_hash": "2c76504675b73d16",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/jessicarumbelow/exemplar-partitioning",
+    "context": "times fewer construction tokens than comparable SAEs. We release all code at ⟦https://github.com/jessicarumbelow/exemplar-partitioning⟧ . ## 1 Introduction Figure 1 : An Exemplar Partitioning dictionary built fro",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.15183": {
+    "text_hash": "437afdc54278a260",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/tdooms/tensor-similarity",
+    "context": "ational tool for mechanistic interpretability 1 1 1 Our code is available at ⟦https://github.com/tdooms/tensor-similarity⟧ . ## 2 Theory This paper studies polynomial (or multilinear) variants of sta",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.17493": {
+    "text_hash": "9be81e4cca239e09",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.18229": {
+    "text_hash": "2704b457fe1fb515",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/decoderesearch/saebench-reliability-audit",
+    "context": "rd for the rest of the suite. Our code is available via Github 1 1 1 Code: ⟦https://github.com/decoderesearch/saebench-reliability-audit⟧ , and SAE panels are available on Huggingface 2 2 2 SAE panels: https://hugg",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.18629": {
+    "text_hash": "12b2a2b706ab7b9b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.18537": {
+    "text_hash": "a7d007debb239e14",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.20337": {
+    "text_hash": "b1a39b92d9076f13",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.21849": {
+    "text_hash": "651c40ab41486ef8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/MLAI-Yonsei/GAE",
+    "context": "fulness across multiple models and OOD settings. 1 1 1 Code is available at: ⟦https://github.com/MLAI-Yonsei/GAE/⟧ * * footnotetext: Corresponding authors: andrewlee@g.harvard.edu , kyungwoo.",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.22462": {
+    "text_hash": "67f8a5a481f7b370",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.22679": {
+    "text_hash": "b5ff70a63b638bd8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.22902": {
+    "text_hash": "205ad61bc6747365",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.24033": {
+    "text_hash": "493b41d2d7e9c698",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.24057": {
+    "text_hash": "13d7ff674f9d640d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2412.19847": {
+    "text_hash": "31db1ce597152f23",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.24577": {
+    "text_hash": "9f27c9768085e196",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.24946": {
+    "text_hash": "b0b63bea7284ebfc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.27813": {
+    "text_hash": "8a2a9bd4ad538655",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.27819": {
+    "text_hash": "dc0b443305d7930e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.28149": {
+    "text_hash": "d429513f801b2776",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.28896": {
+    "text_hash": "0e1bb5613f214cdc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.28567": {
+    "text_hash": "287b1bbd22c1faf6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/tue147/semantic-optimal-transport",
+    "context": "presses large feature circuits into interpretable supernodes. Code available at ⟦https://github.com/tue147/semantic-optimal-transport⟧ . ## 1 Introduction Sparse Autoencoder (SAE) has shown great promises in und",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.27989": {
+    "text_hash": "2658a67bf218861d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.29358": {
+    "text_hash": "ba35c0735cc68dca",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.29507": {
+    "text_hash": "4f675d1755e5f8e4",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Hihiczx/Xetrieval",
+    "context": "ce attribution and retrieval steering. 1 1 1 The source code is available at ⟦https://github.com/Hihiczx/Xetrieval⟧ . † † footnotetext: ⋆ Equal contribution. † Corresponding author. ## 1 Intro",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.31183": {
+    "text_hash": "df1978336ec2806a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/MikkelGodsk/SAE-labelling",
+    "context": "ntrast to the earlier findings in Wang et al. (2025) . Our code is available at ⟦https://github.com/MikkelGodsk/SAE-labelling⟧ . ## 1 Introduction Sparse Autoencoders have recently attracted a wave of at",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2605.31245": {
+    "text_hash": "c70be2609273284a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.31304": {
+    "text_hash": "876e8c4f21d216db",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2605.31518": {
+    "text_hash": "1b3cc2f66075ae71",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.00356": {
+    "text_hash": "d81ff0f5f3f0e39d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Sripadkarne/auto-interp-cross-lingual-eval",
+    "context": "ds and released to support future work. 1 1 1 Dataset and code available at ⟦https://github.com/Sripadkarne/auto-interp-cross-lingual-eval⟧ . ## 2 Related Work #### Sparse autoencoders and feature interpretation. Sp",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.07617": {
+    "text_hash": "1c6eee2418619991",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/HYU-NLP/query-lens",
+    "context": "eature readout is mediated by layer-specific channels. Our code is available at ⟦https://github.com/HYU-NLP/query-lens⟧ . ## 2 Background ### 2.1 Residual Stream View of Transformers We adopt the",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.02061": {
+    "text_hash": "9e5e1bf1fbfcabb0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/MichalBrzozowski91/ablating-archetypes",
+    "context": "initialization rather than encoder weight randomness. Our code is available at ⟦https://github.com/MichalBrzozowski91/ablating-archetypes⟧ . The repository provides two notebooks: one replicating the original Colab’s p",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.02385": {
+    "text_hash": "8701634fd2a22c2c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/WilburDoz/SAE_Identifiability",
+    "context": "n the appendix. Code to run experiments can be found in the following git repo: ⟦https://github.com/WilburDoz/SAE_Identifiability.git⟧ ### Acknowledgements I’d like to thank a large crowd of people for talking w",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2607.22570": {
+    "text_hash": "6d5c4d45e4bfa78d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.02765": {
+    "text_hash": "b2c0a9501a01c5c1",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Alex-Guha/representational-capacity",
+    "context": "rall model scale) that we leave open for future work. † † footnotetext: Code: ⟦https://github.com/Alex-Guha/representational-capacity⟧ ## 1 Introduction Model dimension ( d m ​ o ​ d ​ e ​ l d_{model} ) is one o",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2310.04649": {
+    "text_hash": "4fb3f2436d73f177",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/mmatena/npeff_torch",
+    "context": "F to study in-context learning. We release the code used in this work. 1 1 1 ⟦https://github.com/mmatena/npeff_torch⟧ Reviewed on OpenReview: https://openreview.net/forum?id=UjeDVujI8q ## 1 Intr",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.06333": {
+    "text_hash": "8d48f91da08c5051",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.06664": {
+    "text_hash": "3bf9bc0c9d3ebb0b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/deep-real/ViSAE",
+    "context": "aterBirds by 48.2%, outperforming existing methods by 23.8%. Our data and code: ⟦https://github.com/deep-real/ViSAE⟧ . ###### Keywords: Machine Learning, ICML ## 1 Introduction Machine learni",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.07007": {
+    "text_hash": "b16281cc1f8bd8dd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.08496": {
+    "text_hash": "f551059b58e9ddde",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/he-jingyi/SAEExplainer",
+    "context": "ly in causal triggering and discriminative activation. The code is available at ⟦https://github.com/he-jingyi/SAEExplainer⟧ . ## 1 Introduction Recently, Sparse Autoencoders (SAEs) have attracted sign",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.09940": {
+    "text_hash": "cf6483d85902b985",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/chainik1125/crosscoders-feature-interactions",
+    "context": "finally that sleeper agents have significant interactions. Code is available at ⟦https://github.com/chainik1125/crosscoders-feature-interactions/tree/arxiv⟧ . ## 1 Introduction Mechanistic interpretability aims to explain the perform",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.09607": {
+    "text_hash": "a68eeaf225d2423d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/skydancerosel/coactivation-closure",
+    "context": "Yongzhong Xu † † thanks: Code, full results, and a self-contained writeup: ⟦https://github.com/skydancerosel/coactivation-closure⟧ . Correspondence: abbyxu@gmail.com . May 2026 ###### Abstract Interpretab",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.09653": {
+    "text_hash": "e1c52251d49fc2a6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Parabrele/CoSAE",
+    "context": "ty Correspondence to: gregoire.dhimoila@ens-paris-saclay.fr Source code: ⟦https://github.com/Parabrele/CoSAE⟧ Grégoire Dhimoïla a,b † † thanks: Correspondence to: gregoire.dhimoila@ens-p",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.11722": {
+    "text_hash": "fc87b82f6b1ef6d7",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.12138": {
+    "text_hash": "fe66284ffdf353cc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.12629": {
+    "text_hash": "94d048aba5030dec",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.14040": {
+    "text_hash": "54012ee13abdaa27",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.14990": {
+    "text_hash": "60844847f6f4f441",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.14673": {
+    "text_hash": "c3c6cbcd67b2492b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.15054": {
+    "text_hash": "db6c2226b9d4e34c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.15796": {
+    "text_hash": "642746e7fab32d68",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Artalmaz31/DifFRACT",
+    "context": "or state-of-the-art multimodal diffusion transformers. The code is available at ⟦https://github.com/Artalmaz31/DifFRACT⟧ . ## 1 Introduction Diffusion models Ho et al. (2020) ; Dhariwal and Nichol",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.16044": {
+    "text_hash": "26861d47271ea24d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/amirgroup-codes/ProGenMech",
+    "context": ", a sparse Mixture-of-Experts generative pLM 1 1 1 Our code can be found at ⟦https://github.com/amirgroup-codes/ProGenMech⟧ , and our visualizer is available at https://protmech.github.io/ . . We develop",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.16193": {
+    "text_hash": "5536a48abdcadd8f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Wang-ML-Lab/sae-plus-plus",
+    "context": "pport effective group-level interventions in MLLM outputs. Code is available at ⟦https://github.com/Wang-ML-Lab/sae-plus-plus⟧ . † † footnotetext: 1 University of Illinois Urbana-Champaign. 2 Rutgers Un",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.18322": {
+    "text_hash": "445bd253a88b685c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.18383": {
+    "text_hash": "2264dad3b0015b5a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/newcodevelop/sparse-lens-certification",
+    "context": "behavior to support certification of the original model. Code is available at: ⟦https://github.com/newcodevelop/sparse-lens-certification⟧ . ## 1 Introduction Sparse autoencoders (SAEs) ( Huben et al., 2024 ) are i",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.18538": {
+    "text_hash": "6e027d078bf16d4b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.21197": {
+    "text_hash": "4accd87c11d932f8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/PHDLanza/Multidata_SAE",
+    "context": "uish between visual, textual, and multimodal concepts. The code is available at ⟦https://github.com/PHDLanza/Multidata_SAE⟧ . ## 1 Introduction Vision Language Models (VLMs) have achieved remarkable r",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2607.13047": {
+    "text_hash": "f8a29433c9b6b250",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Antovigo/targeted-parameter-decomposition",
+    "context": "by MATS. ## Code availability Source code for this project can be found at: ⟦https://github.com/Antovigo/targeted-parameter-decomposition⟧ .",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.22994": {
+    "text_hash": "49df5378ea25b401",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/nlsgrndn/eval-HSAEs",
+    "context": "hors share equal contribution. 1 1 1 The code for this work is available at: ⟦https://github.com/nlsgrndn/eval-HSAEs⟧ ## 1 Introduction A central challenge in deep learning is balancing model ex",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.23939": {
+    "text_hash": "be4c27f0697c6128",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.24716": {
+    "text_hash": "f7837814d6ed8b1b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/JonasKlotz/sae-concept-eval",
+    "context": "e-off, yielding the most interpretable SAEs. Code and datasets are available at ⟦https://github.com/JonasKlotz/sae-concept-eval⟧ . ###### Keywords: Sparse Autoencoders Interpretability ## 1 Introduction",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.24964": {
+    "text_hash": "cbdb73485676eb54",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/FranciscoHS/fsec-paper",
+    "context": "d 2 2 as we rotate away from them. † †\\dagger † †\\dagger † \\dagger Code: ⟦https://github.com/FranciscoHS/fsec-paper⟧ ###### Keywords: Feature Geometry, Error Correction, Computation in Superposi",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.25657": {
+    "text_hash": "fec2c79f4d927bfd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.26620": {
+    "text_hash": "5f8b6d05d77cc64c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.26136": {
+    "text_hash": "dd8ace77c8e4752c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.27321": {
+    "text_hash": "6573c578769901f5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.27440": {
+    "text_hash": "b8b033317f418c5f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.26474": {
+    "text_hash": "921e5f3658caa923",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.27941": {
+    "text_hash": "0592485cddb7f62b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.28548": {
+    "text_hash": "ddbc42ee497d9823",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.29341": {
+    "text_hash": "4b0d06558484f53b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.29888": {
+    "text_hash": "b093c94ec5bce9ea",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.30609": {
+    "text_hash": "46feb176b8d4075f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/hr-jin/Cross-sample-Consistency-Regularization",
+    "context": "tability without degrading model performance. Source code is available * * * ⟦https://github.com/hr-jin/Cross-sample-Consistency-Regularization⟧ . ###### Keywords: Machine Learning, ICML ## 1 Introduction SAE Constraint",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2606.31394": {
+    "text_hash": "d4da48e6836afe44",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/jijihihi/Bio_superposition",
+    "context": "s, establishing a scalable foundation for spatial biology. Code is available at ⟦https://github.com/jijihihi/Bio_superposition⟧ ## 1 Introduction and Related Work ### 1.1 Limitation of Feature Attribution",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2607.19386": {
+    "text_hash": "6a72da769db76788",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2607.01799": {
+    "text_hash": "c8499b8f338e93ac",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/rodrgo/expander-sae",
+    "context": "h the assistance of Claude Code (Anthropic Claude Opus 4.7) and is available at ⟦https://github.com/rodrgo/expander-sae⟧ . We extract residual-stream activations from a fixed pre-trained language mode",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2607.02964": {
+    "text_hash": "0b5e5c65608479ff",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2607.04800": {
+    "text_hash": "da5839ab7b2bdaf7",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/FranciscoHS/toy-model-cis-code",
+    "context": "designed codes. † †\\dagger † †\\dagger † \\dagger Source code available at ⟦https://github.com/FranciscoHS/toy-model-cis-code⟧ . ###### Keywords: Machine Learning, ICML, superposition, computation in supe",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2607.08499": {
+    "text_hash": "1c2b241467acd07e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2607.08605": {
+    "text_hash": "18864cb225829623",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2607.16295": {
+    "text_hash": "b9e5d8f375a1ffd4",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2607.12166": {
+    "text_hash": "bf3dc5c65f5e8a0c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/mohamed-bal/superposition-to-monosemanticity",
+    "context": "rcher, Algiers, Algeria Email: mohamed.bal@devupdz.com Affiliation: Code: ⟦https://github.com/mohamed-bal/superposition-to-monosemanticity⟧ Affiliation: Code: https://github.com/mohamed-bal/sae-causal-audit July 20",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2607.11990": {
+    "text_hash": "7ba710f90756d280",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2607.17117": {
+    "text_hash": "0b52fb8c98a32c34",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2607.17425": {
+    "text_hash": "87529f91366fb7e0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2607.17770": {
+    "text_hash": "edc70302c1421d52",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2607.20596": {
+    "text_hash": "2481580dba373fbd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2607.20652": {
+    "text_hash": "a9994f4e7ad647cc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2607.24645": {
+    "text_hash": "d708a634b9333c60",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/UKPLab/FEGA",
+    "context": "measuring and classifying downstream effect clouds 3 3 3 Project repository: ⟦https://github.com/UKPLab/FEGA⟧ . FEGA treats each feature’s intervention effects as a cloud rather than a sing",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2607.27404": {
+    "text_hash": "ac913163a87be76b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2603.21236": {
+    "text_hash": "31b73ed978a94b57",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.03913": {
+    "text_hash": "f10c8cf1f25e2944",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.06969": {
+    "text_hash": "41f94b400a494767",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.09928": {
+    "text_hash": "a3c570ef979e1ba0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.10172": {
+    "text_hash": "9497735ec86aa6f3",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.10537": {
+    "text_hash": "d8f66d838d248deb",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/lccqqqqq/sae-feature-nonlocality",
+    "context": "s for an AI coding agent. The reader is welcome to open our repository 1 1 1 ⟦https://github.com/lccqqqqq/sae-feature-nonlocality⟧ with such an agent, and interact with the agent for explaining technicalities a",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2608.11197": {
+    "text_hash": "8e83767f71ad1078",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.13337": {
+    "text_hash": "789e5d92045ddbd6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.13538": {
+    "text_hash": "7c392400ca684905",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.14922": {
+    "text_hash": "858d04981b8aeb31",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.20117": {
+    "text_hash": "509a35573f46fed6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/eceo-epfl/SAE-Xplainers",
+    "context": "g.xu, theo.gnassounou, devis.tuia}@epfl.ch, emanuele.dalsasso@inria.fr Code — ⟦https://github.com/eceo-epfl/SAE-Xplainers⟧ ## Introduction Human-induced climate change is causing a widespread increas",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2608.22007": {
+    "text_hash": "b05e1118b74b93cf",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/richardzhewang/communication-map",
+    "context": "elease the map, the statistical machinery, and the intervention suite. 1 1 1 ⟦https://github.com/richardzhewang/communication-map⟧ ## 1 Introduction A transformer ( Vaswani et al., 2017 ) connects all of its",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2608.22155": {
+    "text_hash": "caa7480abe05c82a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.23809": {
+    "text_hash": "0df66c2268509538",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.24007": {
+    "text_hash": "ba4ed9848ca8c171",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.29551": {
+    "text_hash": "87d261f578f15440",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.03655": {
+    "text_hash": "d6928c99aa92f54f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.25941": {
+    "text_hash": "8eacd617f6611144",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.27515": {
+    "text_hash": "2a51e1b00ece4f68",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.27754": {
+    "text_hash": "70f6cadd80e021f3",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.27540": {
+    "text_hash": "07f2d361f4a72edf",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2608.27254": {
+    "text_hash": "027f0d4ba015b27b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/SAI-ADITH/circuit-condensation",
+    "context": "mpare, or verify exhaustively. We introduce Circuit Condensation 1 1 1 Code: ⟦https://github.com/SAI-ADITH/circuit-condensation⟧ , which post-trains models to concentrate behaviors into smaller causal graphs.",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2608.29034": {
+    "text_hash": "c6ff9594a36e70e9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Rock-Z/Unifying-Interp-TPRs",
+    "context": "y an explanation of the connections between them. 1 1 1 Code is available at ⟦https://github.com/Rock-Z/Unifying-Interp-TPRs⟧ ## 1 Introduction In a classic story, several people are sent into a complet",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2609.22197": {
+    "text_hash": "f370c92cdd3b9c14",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/LeoRodrigues05/HRM",
+    "context": "ence to: {Leo.Rodrigues,Jian.Kang}@mbzuai.ac.ae. Github repository for code: ⟦https://github.com/LeoRodrigues05/HRM⟧ ## 1 Introduction Reasoning can help solve problems whose solutions cannot b",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2611.18599": {
+    "text_hash": "2dcb7c9be051b469",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2411.03993": {
+    "text_hash": "7e0b2bf8bfcd973b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.04276": {
+    "text_hash": "32523b6b3f8365d6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.03629": {
+    "text_hash": "4702ea482287230c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/HiDream-ai/EraseSAE",
+    "context": "substantially outperforming state-of-the-art methods. The code is available at ⟦https://github.com/HiDream-ai/EraseSAE⟧ . ###### Keywords: Concept Erasure Sparse Autoencoders Diffusion Models 1 1",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2609.04344": {
+    "text_hash": "163c76fac20e46f6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.06862": {
+    "text_hash": "64aa243a031f93b2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.07037": {
+    "text_hash": "ca78c3290137e92e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.07876": {
+    "text_hash": "9cb8c603f70b2694",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/arjunpat/transformer-correction",
+    "context": ". 1 1 1 Correspondence to arjunpatrawala@berkeley.edu . Code is available at ⟦https://github.com/arjunpat/transformer-correction⟧ ## 1 Introduction Mechanistic interpretability aims to understand large lang",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2609.09055": {
+    "text_hash": "ea518698e6d16e75",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/deep-real/VisionCLT",
+    "context": "upervision paradigms shape representational structure. Our code is available at ⟦https://github.com/deep-real/VisionCLT⟧ ###### Keywords: Vision Transformer Concept Circuit Interpretability ## 1 In",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2609.09556": {
+    "text_hash": "10512da93fd8f90c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.10299": {
+    "text_hash": "2ef3340ab3ca94b8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.12591": {
+    "text_hash": "f9dfcfaffd5bfceb",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2604.14477": {
+    "text_hash": "01fb57b77b16dbfe",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.15533": {
+    "text_hash": "f018b85f9ca90235",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.24379": {
+    "text_hash": "4b89c82892b8aeff",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/IvLabs/toposae",
+    "context": "ethodological contribution. ## 5 Code The code repository can be accessed at ⟦https://github.com/IvLabs/toposae⟧ .",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2609.24370": {
+    "text_hash": "61b909b906fac52f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.28809": {
+    "text_hash": "add4e327dc28ace8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.29362": {
+    "text_hash": "f9bec490b85c474f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/colinglab/pos-sae-latents",
+    "context": "han through atomic grammatical features. 1 1 1 Code and Data available here: ⟦https://github.com/colinglab/pos-sae-latents⟧ . ## 1 Introduction Large language models (LLMs) encode a wide range of ling",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2609.31056": {
+    "text_hash": "5d18b7104dcfa8b2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.32355": {
+    "text_hash": "3440b971fd256000",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.32966": {
+    "text_hash": "02c99a2d2995f701",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.13997": {
+    "text_hash": "1db063710c442728",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.35890": {
+    "text_hash": "13000acefe4af6d1",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.35351": {
+    "text_hash": "06c757a5ef923424",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.35367": {
+    "text_hash": "a4d43805657dbad9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/THUAIS-Lab/DAFI",
+    "context": "es steering-feature selection over output-score filtering. Code is available at ⟦https://github.com/THUAIS-Lab/DAFI⟧ . ## 1 Introduction Figure 1: Overview of DAFI’s three-component interpretat",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2609.35521": {
+    "text_hash": "cc86c17d639a7ee8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Xu0615/ChunkLevelSAEgithub.com",
+    "context": "ong Kong Affiliation: Hunyuan Team, Tencent Email: [0pt][l]-14pt[0pt][0pt]⟦https://github.com/Xu0615/ChunkLevelSAEgithub.com/Xu0615/ChunkLevelSAEmailto:sunny615@connect.hku.hksunny615@connect.hku.hk⟧ Yifan Yang Affiliation: Hunyuan Team, Tencent Email: mailto:dzou@hku.hk",
+    "status": 404,
+    "dead": true,
+    "recheck": false
+  },
+  "arxiv-2609.36294": {
+    "text_hash": "669c30dc46429430",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.35210": {
+    "text_hash": "d1292cc1ad6cd182",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.35020": {
+    "text_hash": "ccdf588c42aa906a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.37857": {
+    "text_hash": "4aa5d45ff1f7e2f5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.36455": {
+    "text_hash": "287276808fad5083",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2609.37731": {
+    "text_hash": "be641bed2e85f026",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/tue147/weights-read-write",
+    "context": "race semantic transformations through model weights. 1 1 1 Code available at ⟦https://github.com/tue147/weights-read-write⟧ . ## 1 Introduction Understanding model computation requires reasoning about",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2511.13653": {
+    "text_hash": "1af40ec4ef31ce99",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/openai/circuit_sparsity",
+    "context": "in the experiments in this paper, as well as code for visualizing circuits, at ⟦https://github.com/openai/circuit_sparsity/⟧ . Figure 4: The string closing circuit. We omit no detail, showing all 12 nod",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2602.13524": {
+    "text_hash": "bd44767c03c3cee5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/gaabrielfranco/svf-alignment",
+    "context": "els (GPT-2 and Pythia). 2 2 2 Code to reproduce all results is available at: ⟦https://github.com/gaabrielfranco/svf-alignment⟧ We summarize our contributions as follows. Our base assumptions are that feat",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2609.39625": {
+    "text_hash": "86cf67b59a641291",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.01864": {
+    "text_hash": "e96776009e3af21c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Kikyo-16/sae-alignment",
+    "context": "rbits. Our contributions are as follows: 2 2 2 Source code is available at ⟦https://github.com/Kikyo-16/sae-alignment⟧ . • Conceptually, we extend SAE interpretability from the identification of",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.01821": {
+    "text_hash": "8e8a4028e18b6160",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.04112": {
+    "text_hash": "7e942cd7aea2e634",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.04020": {
+    "text_hash": "36d35a825d61e7f7",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/St0pien/ClasSAE",
+    "context": ", but also to shape the dictionary itself during learning. Code is available at ⟦https://github.com/St0pien/ClasSAE⟧ . Figure 1: ClasSAE jointly learns a sparse dictionary and a class affinity m",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.04905": {
+    "text_hash": "dc0a2d3c4985ba61",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Mechanical-Interpretability/ScopeSAE",
+    "context": "eful and behaviorally meaningful features. Open code is available here 1 1 1 ⟦https://github.com/Mechanical-Interpretability/ScopeSAE⟧ . * * footnotetext: Equal contribution. $\\dagger$ $\\dagger$ footnotetext: Cor",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.04925": {
+    "text_hash": "b492f7fad02558e5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.07389": {
+    "text_hash": "45f7f4cd8586ec96",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/hadivafaii/BeFOND",
+    "context": "## Code and data Our code, data, and model checkpoints are available here: ⟦https://github.com/hadivafaii/BeFOND⟧ ### AI use statement We used generative AI tools to assist with mathematical",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.10865": {
+    "text_hash": "78c445d5fd3d1ba5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.11775": {
+    "text_hash": "92276afb89da01d6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ilyalasy/routerinterp",
+    "context": "usly uninterpretable component of foundation models. 1 1 1 Code available at ⟦https://github.com/ilyalasy/routerinterp⟧ . ## 1 Introduction Sparse Mixture-of-Experts (MoE) transformers have emerge",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.11744": {
+    "text_hash": "88685d18efd788ae",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.14190": {
+    "text_hash": "40faf0deb60c15b5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.12842": {
+    "text_hash": "8563ccff5531f7a2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/NeuroML-Lab/Disentangling-representations",
+    "context": "logical and artificial neural systems. † † All code is publicly available at: ⟦https://github.com/NeuroML-Lab/Disentangling-representations⟧ ## 1 Introduction The idea that complex systems decompose into functionally",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.15850": {
+    "text_hash": "776f636dc5ee6083",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.17898": {
+    "text_hash": "9c0dc60860db4ee8",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/froge79/shap-sae",
+    "context": "as a Candidate Attribution Method for SAE FeaturesThanks: Code is available at ⟦https://github.com/froge79/shap-sae⟧ Samuel Xie Affiliation: Independent Noura Al-Moubayed Affiliation: Du",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.18462": {
+    "text_hash": "6b0287ac818e4f34",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.19907": {
+    "text_hash": "bcfc5b40b8c2ea6a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.20139": {
+    "text_hash": "81dfef127665c425",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.20680": {
+    "text_hash": "437bc57c4b7238dd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.20851": {
+    "text_hash": "b4b68460b9787640",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/klindtlab/complete-or-sparse",
+    "context": "Code for reproducing the experiments and figures in this paper is available at ⟦https://github.com/klindtlab/complete-or-sparse⟧ . ## Acknowledgments and Disclosure of Funding We would like to thank Luc Le",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.21025": {
+    "text_hash": "45a24bbbdbeea752",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/hematteo/learning-to-read-out",
+    "context": "ridge. 2 Flower Labs. 3 Ace Labs. Correspondence: mh2274@cantab.ac.uk . Code: ⟦https://github.com/hematteo/learning-to-read-out⟧ . Dictionaries and checkpoints: https://huggingface.co/hematteo . ## 1 Introd",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.20748": {
+    "text_hash": "366942871221c150",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/goodfire-ai/param-decomp",
+    "context": "ses. We release a library for reproducing our experiments and running VPD at ⟦https://github.com/goodfire-ai/param-decomp⟧ . ## 2 The core method: adVersarial Parameter Decomposition In this section,",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.21261": {
+    "text_hash": "0915650acdc9328c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.23801": {
+    "text_hash": "4391fc1a373ac752",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.24118": {
+    "text_hash": "8cc84a3510db8d67",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.24908": {
+    "text_hash": "ec114f623b387cdf",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/csabibme/blind_spot_reduction_SAE_TMLR",
+    "context": "uation data, machine-readable results, and provenance manifest are archived at ⟦https://github.com/csabibme/blind_spot_reduction_SAE_TMLR⟧ , with a fixed camera-ready snapshot as release v1.0.0 . ## AI Declaration D",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.24521": {
+    "text_hash": "1cd224c40be163bd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.26489": {
+    "text_hash": "b744a1111e4b4c9a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.27375": {
+    "text_hash": "fcfb55472fdb809d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.27402": {
+    "text_hash": "b29f308a7645ce40",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/tcs-ml/Feature-Representations",
+    "context": "explore its connection to neural sparse autoencoders. 0 0 footnotetext: Code: ⟦https://github.com/tcs-ml/Feature-Representations⟧ Keywords: feature learning, dual VC dimension, one-way communication complexi",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.27421": {
+    "text_hash": "f358e1fc30f9f0ab",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.33072": {
+    "text_hash": "87b2ba63804f36a0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2610.30474": {
+    "text_hash": "1bbf209ff76e2c7e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ritengzhang/SAE-AIU",
+    "context": "t LLMs to systematically explore the hyperparameter space. Code is available at ⟦https://github.com/ritengzhang/SAE-AIU⟧ and the checkpoints of our newly trained SAEs at https://huggingface.co/ritengz",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.31894": {
+    "text_hash": "6b4d5c4a6385547b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.33182": {
+    "text_hash": "bed22054099c1496",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/DenisLim95/sparse-autoencoder-stability-project",
+    "context": "s of the unit sphere more likely to be stable than isolated ones. #### Code: ⟦https://github.com/DenisLim95/sparse-autoencoder-stability-project⟧ ###### keywords sparse autoencoders, mechanistic interpretability, feature st",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.38326": {
+    "text_hash": "61f742ad1eb5db09",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/King-s-Knowledge-Graph-Lab/MIOE",
+    "context": "ohui.zhang@kcl.ac.uk, albert.merono@kcl.ac.uk, elena.simperl@kcl.ac.uk Code — ⟦https://github.com/King-s-Knowledge-Graph-Lab/MIOE⟧ ## Introduction Formal ontologies provide schema-level knowledge for many kn",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2610.40505": {
+    "text_hash": "86657b4cd751e13c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ajd12342/voice-cloning-interp",
+    "context": "t https://anonymous.4open.science/w/tts_interp_demo/ . Code will be released at ⟦https://github.com/ajd12342/voice-cloning-interp⟧ . In summary, our contributions are: • We introduce a feature-based inter",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2601.02063": {
+    "text_hash": "21b52cb110331867",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.00606": {
+    "text_hash": "5ec057942cc89e8e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.00786": {
+    "text_hash": "d256bc14968fd129",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/subthaumic/neural-dsc",
+    "context": "data X = { x b } b = 1 B X=\\{x_{b}\\}_{b=1}^{B} . 3 3 3 Code is available at ⟦https://github.com/subthaumic/neural-dsc⟧ ( Bleher, 2026 ) . Its vertices are the internal neurons V V , while its direct",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2611.01513": {
+    "text_hash": "d2abc6e0d978bded",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.03420": {
+    "text_hash": "be0567adf8f376af",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/MuhanY/TI-SAE",
+    "context": "explanations in both LLM-judge and clinician evaluations. Code is available at ⟦https://github.com/MuhanY/TI-SAE⟧ . Figure 1 : Overview of the Temporal Island SAE (TI-SAE). A frozen backbone",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2611.05655": {
+    "text_hash": "0a6e92c08459644f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.05522": {
+    "text_hash": "e2ed8b34e3bb93cd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.07756": {
+    "text_hash": "c18be5a387452887",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.08551": {
+    "text_hash": "1797752664b9b428",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.08089": {
+    "text_hash": "e70a2b28baacbd99",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.08487": {
+    "text_hash": "1fa68e26f982f679",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.09233": {
+    "text_hash": "11ba86eac3cd8dd2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.10503": {
+    "text_hash": "370c6c6d84cbf692",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/trustAIoT/GB-SAE_NeurIPS",
+    "context": "generalization to unseen models and downstream tasks. The code is available at ⟦https://github.com/trustAIoT/GB-SAE_NeurIPS⟧. ## 1 Introduction Different neural networks trained on sufficiently rich da",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2611.11398": {
+    "text_hash": "b0cf90dd2a4b9eb1",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/EarthyScience/geosae",
+    "context": "rustworthy geospatial applications. Code and the dataset recipe are released at ⟦https://github.com/EarthyScience/geosae⟧ . ## 1 Introduction Earth embeddings compress petabytes of satellite imagery",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2611.13548": {
+    "text_hash": "a46886009d992d1b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/nathandelisle/massive-saes",
+    "context": "reduces content reconstruction error by up to 33.9%. † † footnotetext: Code: ⟦https://github.com/nathandelisle/massive-saes⟧ . SAEs: https://huggingface.co/nathandelisle/massive-saes . ## 1 Introduction",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2611.14168": {
+    "text_hash": "336541b89e32056f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.17856": {
+    "text_hash": "2cb64431c23dcd1e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.18179": {
+    "text_hash": "757d3a0b6c3d457b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.21348": {
+    "text_hash": "45688888f561e1f0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.25165": {
+    "text_hash": "2480200f5084db6c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.26711": {
+    "text_hash": "ee5203bda55ea5b6",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.33252": {
+    "text_hash": "9b1bdee8dcdd3bee",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/ThomasNorr/MonoQPM",
+    "context": "iness. Our main contributions are as follows 1 1 1 The code is published: ⟦https://github.com/ThomasNorr/MonoQPM⟧ : • Studying Polysemanticity in Isolation ( Section 4 ): We propose utili",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2611.33640": {
+    "text_hash": "b0823ac9b43738a9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.34637": {
+    "text_hash": "da444aba19c65838",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.35253": {
+    "text_hash": "14cc638b1a7ef73a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/amartyahatua/EACL_2027",
+    "context": "ce. Results 1 1 1 All the evaluation source code and data can be accessed in ⟦https://github.com/amartyahatua/EACL_2027⟧ show that dictionary size has a scale-dependent effect: larger dictionaries sub",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2611.36612": {
+    "text_hash": "d42561950c1ea529",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/itaybenou/LG-SAE",
+    "context": "udy; and (iv) facilitates intuitive and effective model steering. Project code: ⟦https://github.com/itaybenou/LG-SAE⟧ . ## 1 Introduction Visual understanding is inherently hierarchical, as high",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2611.36866": {
+    "text_hash": "e2173eb983a3c613",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/AlaaLab/MA-SAE",
+    "context": "ding, offering an alternative to LLM-as-Judge supervision. Code is available at ⟦https://github.com/AlaaLab/MA-SAE⟧ . ### 1 Introduction Multimodal large language models (MLLMs) achieve strong",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2611.39151": {
+    "text_hash": "1bf3ea2a6ebf89ea",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.38535": {
+    "text_hash": "5d11ee569db3d797",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/damingli09/transformer-connectomics",
+    "context": "ctural and Functional Connectivity as a Network-Level Lens on Attention Heads ⟦https://github.com/damingli09/transformer-connectomics⟧ Daming Li † † thanks: Corresponding authors: damingliyale22@gmail.com, jialu",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2611.41523": {
+    "text_hash": "3b6243667b528af2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.00242": {
+    "text_hash": "7d298245d8fd14ca",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/Daniel-Vennemeyer/Natural-Language-Dictionary",
+    "context": "my at every dictionary size. We also release our code for replication. 1 1 1 ⟦https://github.com/Daniel-Vennemeyer/Natural-Language-Dictionary⟧ Our contributions are: • We introduce Natural Language Dictionaries, an i",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2612.00222": {
+    "text_hash": "62a5b9b052fc6922",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.00458": {
+    "text_hash": "a594abe49a203470",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/aisilab/spd-circuitry",
+    "context": "does not entail a sparse decomposition, and only the check reveals it. Code: ⟦https://github.com/aisilab/spd-circuitry⟧ ## 1 Introduction Mechanistic interpretability seeks to reverse-engineer neu",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2612.01593": {
+    "text_hash": "95d9bfbb7be0202a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.04671": {
+    "text_hash": "0c86efb19ee223c9",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.06206": {
+    "text_hash": "81b1c872c22816dc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.07792": {
+    "text_hash": "7f9a570be9e76fa5",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/gmum/HaarSAE",
+    "context": "and detail our method in Sec. 3 . #### Contributions11 1 Code is available at ⟦https://github.com/gmum/HaarSAE⟧.. • A concept is a neighbourhood, not an atom. We show that in a trained SA",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2612.06811": {
+    "text_hash": "06f2b95c4c621538",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.08557": {
+    "text_hash": "04ff22ff1552d231",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.09091": {
+    "text_hash": "ac4c5bad25f6f54b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.09835": {
+    "text_hash": "be4d46be60e1fd9f",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/k-Jayus/CLB",
+    "context": "ses Kaixiang Shu Affiliation: Independent Researcher Affiliation: Code: ⟦https://github.com/k-Jayus/CLB⟧ ###### Abstract Across GPT-2 Small, Gemma-2-2B, and Llama-3.1-8B, replacing",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2612.17128": {
+    "text_hash": "a6db876a3428fc91",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "tc-2025-crosscoder-diffing": {
+    "text_hash": "f75d5b1ae85eba57",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "tc-2025-circuit-tracing-methods": {
+    "text_hash": "d0e2a510dd3c7b63",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "af-2025-gdm-negative-results-saes": {
+    "text_hash": "cb4173fd7c8602ca",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "tc-2025-progress-on-attention": {
+    "text_hash": "0cff838ac754a6fb",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "tc-2025-sparse-mixtures-linear-transforms": {
+    "text_hash": "9e33c789ddd3109a",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "tc-2025-interference-weights-toy-model": {
+    "text_hash": "a30c35d5746a3b96",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "tc-2025-faithfulness-toy-model": {
+    "text_hash": "710ac070b3179000",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "tc-2025-attention-qk-tracing": {
+    "text_hash": "83358df0aa78602c",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2601.04480": {
+    "text_hash": "ac4bddc441ca96cb",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "lw-2026-clt-unfaithful-circuits": {
+    "text_hash": "c6b3bf6262dff9ed",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2507.02559": {
+    "text_hash": "94946f900431e11d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2509.23684": {
+    "text_hash": "e2a3f3c6ff70e637",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2606.25234": {
+    "text_hash": "cf8696b6705f8f58",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/goodfire-ai/block-sparse-featurizer",
+    "context": ",∙ Atticus Geiger †,∙ ⋆ Equal contribution † Equal senior contribution ⟦https://github.com/goodfire-ai/block-sparse-featurizer⟧ ∙ Goodfire a Harvard University b Stanford University c Brown University",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "tc-2026-interference-weights-tiny-lm": {
+    "text_hash": "fdda60e7e3e4a05e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "gf-2026-already-clean": {
+    "text_hash": "ea67231694fa2256",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "gf-2026-neurons-interpretable-basis": {
+    "text_hash": "79aef700729abfcc",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2611.23112": {
+    "text_hash": "6f640814d954ef39",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.18644": {
+    "text_hash": "33a9152fd4e58f41",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.19410": {
+    "text_hash": "ee8b7e6b8dccba3b",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/cmcnamee-crisp/sae-coactivation-graphs",
+    "context": "riments use publicly available models and SAE checkpoints. Code is available at ⟦https://github.com/cmcnamee-crisp/sae-coactivation-graphs⟧ . #### Acknowledgments This work has been made possible in part by a gift fr",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2612.19921": {
+    "text_hash": "5799d308d96def7e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.21288": {
+    "text_hash": "8fce9e647047ba44",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.21282": {
+    "text_hash": "f3943e59e6b61ec0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/qdng0/matryoshka-transcoders",
+    "context": ", but what geometry that hierarchy is trained to organize. Code is available at ⟦https://github.com/qdng0/matryoshka-transcoders⟧ . ## 1 Introduction Mechanistic interpretability is moving from identifying",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "arxiv-2612.22145": {
+    "text_hash": "54dffda958dea3c2",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.29416": {
+    "text_hash": "afd86ef53c3c1e29",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.31026": {
+    "text_hash": "3855ed38989eba72",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": "https://github.com/punktiert/latent-earth-one-block",
+    "context": "on request and, where hosting allows, with the published paper. The code is at ⟦https://github.com/punktiert/latent-earth-one-block⟧ ; the tables of the census and the explorers of this block are at https://huggi",
+    "status": 200,
+    "dead": false,
+    "recheck": false
+  },
+  "tc-2026-birth-year-neurons": {
+    "text_hash": "9743beda0835acd0",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.35534": {
+    "text_hash": "1a8d4dd457f8ef8e",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.35258": {
+    "text_hash": "1af815e5eea4f417",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.34516": {
+    "text_hash": "7d747a02a0eab479",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.35140": {
+    "text_hash": "9420476591188d21",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.36745": {
+    "text_hash": "b27a60f74d31aa75",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.39595": {
+    "text_hash": "983eb2a6a690870d",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.39630": {
+    "text_hash": "6670c91744f3b933",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "gf-2026-neuron-based-attention": {
+    "text_hash": "0a8556f33e7cecdd",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.41246": {
+    "text_hash": "9ec128edd059e455",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  }
+}

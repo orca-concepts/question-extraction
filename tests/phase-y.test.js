@@ -29,7 +29,7 @@ import {
   MEASURED_GROUP
 } from '../src/export-fields.js';
 import { buildOrcaImport, validateOrcaImport } from '../src/export-orca.js';
-import { normalizeCodeUrl, findCodeLinks, chooseCodeLink, checkExists, codeRun } from '../src/code-links.js';
+import { normalizeCodeUrl, findCodeLinks, chooseCodeLink, checkExists, codeRun, CODE_RULE } from '../src/code-links.js';
 import { needsArxivRedate, arxivRedate, corpusRedate } from '../src/corpus.js';
 
 const silent = { log() {}, error() {} };
@@ -211,6 +211,45 @@ test('Y3 chooseCodeLink: code the paper built on is not taken, even beside a cod
   assert.equal(chooseCodeLink(adapted).taken.url, 'https://github.com/me/ours');
   const mine = 'x'.repeat(4000) + ' An implementation of our method is available at https://github.com/me/method .';
   assert.equal(chooseCodeLink(mine).taken.url, 'https://github.com/me/method');
+});
+
+test('Y3 chooseCodeLink: work the paper only used is not taken (the five real cases)', () => {
+  const pad = 'x'.repeat(4000);
+  for (const before of [
+    'we use the default hyperparameter values provided in the code repository. 5 5 5 ',
+    'Our implementation extends the dictionary learning codebase from Marks et al. [2024b] 1 1 1 ',
+    'We trained TopK Sparse Autoencoders (SAEs) from the EleutherAI/sparsify GitHub repository ( ',
+    'UCI Machine Learning Repository [29–32]. The dSprites dataset is publicly available at ',
+    'the released setup and implementation, 5 5 5 We follow the released ICA baseline at '
+  ]) {
+    assert.equal(chooseCodeLink(`${pad} ${before}https://github.com/other/theirs . ${pad}`).taken, null, before);
+  }
+  const own = `${pad} Code and the dataset recipe are released at https://github.com/me/ours . ${pad}`;
+  assert.equal(chooseCodeLink(own).taken.url, 'https://github.com/me/ours');
+});
+
+test('Y3 codeRun: a record of an older rule is looked at again, without asking about the same link twice', async () => {
+  const dir = codeRunDir([
+    { id: 'arxiv-own', text: 'x'.repeat(400) + ' Our code is released at https://github.com/me/mine for review.' },
+    { id: 'arxiv-used', text: 'x'.repeat(400) + ' the default values provided in the code repository. 5 https://github.com/other/theirs We observe.' }
+  ]);
+  const now = () => new Date('2026-12-31');
+  await codeRun({ dir, fetchImpl: async () => ({ status: 200 }), now, logger: silent });
+  const p = join(dir, 'code_links.json');
+  const store = readCodeLinks(dir);
+  delete store['arxiv-own'].rule;
+  delete store['arxiv-used'].rule;
+  store['arxiv-used'] = { ...store['arxiv-used'], url: 'https://github.com/other/theirs', status: 200, dead: false, recheck: false };
+  writeFileSync(p, JSON.stringify(store));
+  let asked = 0;
+  const res = await codeRun({ dir, fetchImpl: async () => { asked += 1; return { status: 200 }; }, now, logger: silent });
+  const after = readCodeLinks(dir);
+  assert.equal(res.looked, 2);
+  assert.equal(asked, 0);
+  assert.equal(after['arxiv-own'].url, 'https://github.com/me/mine');
+  assert.equal(after['arxiv-own'].status, 200);
+  assert.equal(after['arxiv-used'].url, null);
+  assert.equal(after['arxiv-own'].rule, CODE_RULE);
 });
 
 test('Y3 checkExists: 404/410 dead, 200 live, other trouble and network errors ask again', async () => {

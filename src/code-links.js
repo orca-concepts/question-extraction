@@ -20,12 +20,44 @@ const HOST_RE = /^https?:\/\/(?:www\.)?(github\.com|gitlab\.com|bitbucket\.org)\
 // their own.
 const OWN_CODE_RE = /\b(?:source\s+code|codebase|code|repository|repo|implementation)\b/i;
 
-// The words that, near a link, mark it as somebody else's code the paper built on
-// ("based on the implementation of OpenAI"). They win over the words above: a
-// missing link costs a reader nothing, a wrong one shows another group's code as
-// this paper's.
-const OTHERS_CODE_RE =
-  /\b(?:based\s+(?:up)?on|adapted\s+from|modified\s+from|borrowed\s+from|forked\s+from|taken\s+from|buil(?:t|ds?|ding)\s+(?:up)?on|(?:official|original|public|existing|open-source)\s+implementation|implementation\s+(?:by|from|provided)|(?:code|repository|implementation)\s+(?:provided|released)\s+by)\b/i;
+// The words that, close before a link, mark it as somebody else's work the paper
+// used ("based on the implementation of OpenAI", "extends the codebase from Marks et
+// al.", "the default values provided in the code repository", "the dSprites dataset is
+// publicly available at"). They win over the words above: a missing link costs a
+// reader nothing, a wrong one shows another group's work as this paper's.
+const OTHERS_CODE_RE = new RegExp(
+  [
+    'based (?:up)?on',
+    '(?:adapted|modified|borrowed|forked|taken|obtained) from',
+    'buil(?:t|ds?|ding) (?:up)?on',
+    'extend(?:s|ed|ing)? the',
+    'we follow(?:ed)?|following the',
+    '(?:official|original|public|existing|open-source) implementation',
+    'implementation (?:by|from|provided)',
+    '(?:code|codebase|repository|implementation) (?:provided|released) by',
+    'codebase from|code from',
+    'provided in the (?:code ?base|(?:code |github )?repository)',
+    'from the \\S+ (?:github )?repository',
+    'dataset is (?:publicly |freely )?available'
+  ]
+    .map((w) => `\\b(?:${w})\\b`)
+    .join('|'),
+  'i'
+);
+// A citation right before the link ("Marks et al. [2024b] 1 1 1 https://…").
+const CITED_RE = /\bet al\b.{0,30}$/i;
+// How far before a link those words may stand. The saved context is as long, so what
+// the rule saw can always be read back from code_links.json.
+const OTHERS_WINDOW = 80;
+
+// The version of the ownership rule. A record made under another version is looked at
+// again, even when the paper's text is unchanged.
+export const CODE_RULE = 2;
+
+function isOthersCode(text, index) {
+  const near = text.slice(Math.max(0, index - OTHERS_WINDOW), index).replace(/\s+/g, ' ');
+  return OTHERS_CODE_RE.test(near) || CITED_RE.test(near);
+}
 
 // How far before a link an ownership word may stand (Y3).
 const WINDOW = 110;
@@ -79,7 +111,7 @@ export function findCodeLinks(text) {
     const url = normalizeCodeUrl(raw);
     if (!url) continue;
     const before = src.slice(Math.max(0, index - WINDOW), index);
-    const counts = !OTHERS_CODE_RE.test(before) && (OWN_CODE_RE.test(before) || index < headCutoff);
+    const counts = !isOthersCode(src, index) && (OWN_CODE_RE.test(before) || index < headCutoff);
     links.push({ url, counts, context: contextAround(src, index, raw.length), index });
   }
   return links;
@@ -164,15 +196,21 @@ export async function codeRun({ dir, onlyPaperIds = null, fetchImpl, now = () =>
     const textHash = hashText(text);
     const prev = store[id];
     // Skip a paper whose text is unchanged, unless its link's check is pending (Y3).
-    if (prev && prev.text_hash === textHash && !prev.recheck) { skipped += 1; continue; }
+    // A record made under an older ownership rule is looked at again.
+    const current = prev && prev.text_hash === textHash && prev.rule === CODE_RULE;
+    if (current && !prev.recheck) { skipped += 1; continue; }
 
     looked += 1;
     const { taken: chosen, links } = chooseCodeLink(text);
     for (const l of links) if (!chosen || l.url !== chosen.url || l.index !== chosen.index) notTaken.push({ id, url: l.url, counts: l.counts, context: l.context });
 
-    const record = { text_hash: textHash, checked_on: day };
+    const record = { text_hash: textHash, rule: CODE_RULE, checked_on: day };
     if (chosen) {
-      const check = await checkExists(chosen.url, fetchImpl);
+      // The same link, already checked: no need to ask again only because the rule changed.
+      const known = prev && prev.url === chosen.url && !prev.recheck && typeof prev.status === 'number';
+      const check = known
+        ? { status: prev.status, dead: Boolean(prev.dead), recheck: false }
+        : await checkExists(chosen.url, fetchImpl);
       record.url = chosen.url;
       record.context = chosen.context;
       record.status = check.status;

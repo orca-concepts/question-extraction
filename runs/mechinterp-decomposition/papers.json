@@ -32813,7 +32813,7 @@
         "Jan Leike",
         "Jeffrey Wu"
       ],
-      "published": "2025-05-01",
+      "published": "2024-06-06",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2406.04093",
       "screen": "in_scope",
@@ -32823,7 +32823,8 @@
       "text_path": "cache/arxiv-2406.04093.txt",
       "char_count": 41081,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2409.14507",
@@ -32861,7 +32862,7 @@
         "Logan Riggs",
         "Max Tegmark"
       ],
-      "published": "2025-03-01",
+      "published": "2024-10-18",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2410.14670",
       "screen": "in_scope",
@@ -32871,7 +32872,8 @@
       "text_path": "cache/arxiv-2410.14670.txt",
       "char_count": 39899,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-03-01"
     },
     {
       "id": "arxiv-2410.19750",
@@ -32886,7 +32888,7 @@
         "Xiaoqing Sun",
         "Max Tegmark"
       ],
-      "published": "2025-03-27",
+      "published": "2024-10-10",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2410.19750",
       "screen": "in_scope",
@@ -32896,7 +32898,8 @@
       "text_path": "cache/arxiv-2410.19750.txt",
       "char_count": 40984,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-03-27"
     },
     {
       "id": "arxiv-2405.08366",
@@ -32908,7 +32911,7 @@
         "George Lange",
         "Neel Nanda"
       ],
-      "published": "2025-05-01",
+      "published": "2024-05-14",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2405.08366",
       "screen": "in_scope",
@@ -32918,7 +32921,8 @@
       "text_path": "cache/arxiv-2405.08366.txt",
       "char_count": 61775,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2411.07618",
@@ -32961,7 +32965,7 @@
         "Max Tegmark",
         "Christian Schroeder de Witt"
       ],
-      "published": "2025-05-01",
+      "published": "2024-10-10",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2410.08201",
       "screen": "in_scope",
@@ -32971,7 +32975,8 @@
       "text_path": "cache/arxiv-2410.08201.txt",
       "char_count": 31213,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2412.12101",
@@ -32982,7 +32987,7 @@
         "Elana P. Simon",
         "James Zou"
       ],
-      "published": "2025-09-29",
+      "published": "2024-11-13",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2412.12101",
       "screen": "in_scope",
@@ -32992,7 +32997,8 @@
       "text_path": "cache/arxiv-2412.12101.txt",
       "char_count": 70091,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-09-29"
     },
     {
       "id": "arxiv-2412.02605",
@@ -33032,7 +33038,7 @@
         "Jaegul Choo",
         "Steffen Schneider"
       ],
-      "published": "2025-05-01",
+      "published": "2024-12-06",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2412.05276",
       "screen": "in_scope",
@@ -33042,7 +33048,8 @@
       "text_path": "cache/arxiv-2412.05276.txt",
       "char_count": 42408,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2410.22366",
@@ -33247,7 +33254,7 @@
       "authors": [
         "Viktoria Schuster"
       ],
-      "published": "2025-12-31",
+      "published": "2024-10-15",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2410.11468",
       "screen": "in_scope",
@@ -33257,7 +33264,8 @@
       "text_path": "cache/arxiv-2410.11468.txt",
       "char_count": 31506,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-12-31"
     },
     {
       "id": "arxiv-2601.11182",
@@ -33501,7 +33509,7 @@
         "Wes Gurnee",
         "Max Tegmark"
       ],
-      "published": "2025-05-01",
+      "published": "2024-05-23",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2405.14860",
       "screen": "in_scope",
@@ -33511,7 +33519,8 @@
       "text_path": "cache/arxiv-2405.14860.txt",
       "char_count": 44053,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2606.29341",
@@ -33672,7 +33681,7 @@
         "Juang, Caden",
         "Nora Belrose"
       ],
-      "published": "2025-10-06",
+      "published": "2024-10-17",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2410.13928",
       "screen": "in_scope",
@@ -33682,7 +33691,8 @@
       "text_path": "cache/arxiv-2410.13928.txt",
       "char_count": 36829,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-10-06"
     },
     {
       "id": "arxiv-2608.25697",
@@ -33774,7 +33784,7 @@
         "Bo Li",
         "Ziwei Liu"
       ],
-      "published": "2025-10-19",
+      "published": "2024-11-22",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2411.14982",
       "screen": "in_scope",
@@ -33784,7 +33794,8 @@
       "text_path": "cache/arxiv-2411.14982.txt",
       "char_count": 32689,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-10-19"
     },
     {
       "id": "arxiv-2406.11624",
@@ -33840,7 +33851,7 @@
         "Ian Maksimov",
         "Daniil Gavrilov"
       ],
-      "published": "2025-05-01",
+      "published": "2024-10-10",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2410.07656",
       "screen": "in_scope",
@@ -33850,7 +33861,8 @@
       "text_path": "cache/arxiv-2410.07656.txt",
       "char_count": 31851,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2611.23723",
@@ -34000,7 +34012,7 @@
         "Michael S Matena",
         "Colin Raffel"
       ],
-      "published": "2026-06-01",
+      "published": "2023-10-07",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2310.04649",
       "screen": "in_scope",
@@ -34010,7 +34022,8 @@
       "text_path": "cache/arxiv-2310.04649.txt",
       "char_count": 63864,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2026-06-01"
     },
     {
       "id": "arxiv-2608.25780",
@@ -34078,7 +34091,7 @@
         "Kim, Kee-Eung",
         "Jaewoo Kang"
       ],
-      "published": "2025-05-01",
+      "published": "2024-12-05",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2412.04139",
       "screen": "in_scope",
@@ -34088,7 +34101,8 @@
       "text_path": "cache/arxiv-2412.04139.txt",
       "char_count": 49841,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2611.10400",
@@ -34245,7 +34259,7 @@
         "Conor J Houghton",
         "Laurence Aitchison"
       ],
-      "published": "2025-05-01",
+      "published": "2024-09-06",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2409.04185",
       "screen": "in_scope",
@@ -34255,7 +34269,8 @@
       "text_path": "cache/arxiv-2409.04185.txt",
       "char_count": 34103,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2411.03993",
@@ -34270,7 +34285,7 @@
         "Thomas Serre",
         "Nuria M Oliver"
       ],
-      "published": "2026-09-01",
+      "published": "2024-11-06",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2411.03993",
       "screen": "in_scope",
@@ -34280,7 +34295,8 @@
       "text_path": "cache/arxiv-2411.03993.txt",
       "char_count": 42696,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2026-09-01"
     },
     {
       "id": "arxiv-2610.25632",
@@ -34582,7 +34598,7 @@
         "Cian Eastwood",
         "Hartford, Jason"
       ],
-      "published": "2025-10-06",
+      "published": "2024-12-20",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2412.16247",
       "screen": "in_scope",
@@ -34592,7 +34608,8 @@
       "text_path": "cache/arxiv-2412.16247.txt",
       "char_count": 47799,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-10-06"
     },
     {
       "id": "arxiv-2601.07210",
@@ -37480,7 +37497,7 @@
         "Kang Liu",
         "Zhao Jun"
       ],
-      "published": "2025-04-11",
+      "published": "2024-08-14",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2408.07413",
       "screen": "in_scope",
@@ -37490,7 +37507,8 @@
       "text_path": "cache/arxiv-2408.07413.txt",
       "char_count": 39373,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-04-11"
     },
     {
       "id": "arxiv-2612.00033",
@@ -70690,7 +70708,7 @@
         "Wieland Brendel",
         "David Alexander Klindt"
       ],
-      "published": "2025-05-01",
+      "published": "2024-10-29",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2410.21869",
       "screen": "in_scope",
@@ -70700,7 +70718,8 @@
       "text_path": "cache/arxiv-2410.21869.txt",
       "char_count": 60962,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2602.19749",
@@ -88362,7 +88381,7 @@
         "Alexey K. Kovalev",
         "Aleksandr I. Panov"
       ],
-      "published": "2026-05-22",
+      "published": "2024-12-25",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2412.19847",
       "screen": "in_scope",
@@ -88372,7 +88391,8 @@
       "text_path": "cache/arxiv-2412.19847.txt",
       "char_count": 64267,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2026-05-22"
     },
     {
       "id": "arxiv-2505.14676",
@@ -95193,7 +95213,7 @@
         "Berk Ustun",
         "Tsui-Wei Weng"
       ],
-      "published": "2025-05-01",
+      "published": "2024-12-11",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2412.07992",
       "screen": "in_scope",
@@ -95203,7 +95223,8 @@
       "text_path": "cache/arxiv-2412.07992.txt",
       "char_count": 44306,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2312.17584",
@@ -95630,7 +95651,7 @@
         "Stefanie Jegelka",
         "Yisen Wang"
       ],
-      "published": "2025-05-01",
+      "published": "2024-10-27",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2410.21331",
       "screen": "in_scope",
@@ -95640,7 +95661,8 @@
       "text_path": "cache/arxiv-2410.21331.txt",
       "char_count": 43928,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2503.23298",
@@ -95844,7 +95866,7 @@
         "François Portet",
         "Maxime Peyrard"
       ],
-      "published": "2025-05-01",
+      "published": "2025-02-28",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2502.20914",
       "screen": "in_scope",
@@ -95854,7 +95876,8 @@
       "text_path": "cache/arxiv-2502.20914.txt",
       "char_count": 43318,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2605.14347",
@@ -95953,7 +95976,7 @@
         "Jose Oramas M.",
         "Lee Sharkey"
       ],
-      "published": "2025-05-01",
+      "published": "2024-10-10",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2410.08417",
       "screen": "in_scope",
@@ -95963,7 +95986,8 @@
       "text_path": "cache/arxiv-2410.08417.txt",
       "char_count": 41186,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2503.10894",
@@ -95979,7 +96003,7 @@
         "Michael Sklar",
         "Atticus Geiger"
       ],
-      "published": "2025-05-01",
+      "published": "2025-03-13",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2503.10894",
       "screen": "in_scope",
@@ -95989,7 +96013,8 @@
       "text_path": "cache/arxiv-2503.10894.txt",
       "char_count": 39188,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2501.10165",
@@ -96002,7 +96027,7 @@
         "Carsten Eickhoff",
         "Sean MacAvaney"
       ],
-      "published": "2025-04-03",
+      "published": "2025-01-17",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2501.10165",
       "screen": "in_scope",
@@ -96012,7 +96037,8 @@
       "text_path": "cache/arxiv-2501.10165.txt",
       "char_count": 12694,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-04-03"
     },
     {
       "id": "arxiv-2611.14483",
@@ -96582,7 +96608,7 @@
         "Bernt Schiele",
         "Jonas Fischer"
       ],
-      "published": "2026-09-11",
+      "published": "2026-04-15",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2604.14477",
       "screen": "in_scope",
@@ -96592,7 +96618,8 @@
       "text_path": "cache/arxiv-2604.14477.txt",
       "char_count": 38771,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2026-09-11"
     },
     {
       "id": "arxiv-2602.01247",
@@ -96718,7 +96745,7 @@
         "Hadi Asghari",
         "Sami Nenno"
       ],
-      "published": "2026-05-09",
+      "published": "2025-10-04",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2510.03799",
       "screen": "in_scope",
@@ -96728,7 +96755,8 @@
       "text_path": "cache/arxiv-2510.03799.txt",
       "char_count": 33289,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2026-05-09"
     },
     {
       "id": "arxiv-2606.18924",
@@ -97766,7 +97794,7 @@
         "Zhen Fang",
         "Sharon Li"
       ],
-      "published": "2026-04-20",
+      "published": "2026-01-27",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2601.19208",
       "screen": "in_scope",
@@ -97776,7 +97804,8 @@
       "text_path": "cache/arxiv-2601.19208.txt",
       "char_count": 47975,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2026-04-20"
     },
     {
       "id": "arxiv-2608.08976",
@@ -99019,7 +99048,7 @@
         "Simone Schaub-Meyer",
         "Stefan Roth"
       ],
-      "published": "2025-06-11",
+      "published": "2025-04-17",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2504.12939",
       "screen": "in_scope",
@@ -99029,7 +99058,8 @@
       "text_path": "cache/arxiv-2504.12939.txt",
       "char_count": 22444,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-06-11"
     },
     {
       "id": "arxiv-2409.10245",
@@ -99280,7 +99310,7 @@
         "Baker, Bowen",
         "Dan Mossing"
       ],
-      "published": "2026-09-29",
+      "published": "2025-11-17",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2511.13653",
       "screen": "in_scope",
@@ -99290,7 +99320,8 @@
       "text_path": "cache/arxiv-2511.13653.txt",
       "char_count": 41471,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2026-09-29"
     },
     {
       "id": "arxiv-2506.22740",
@@ -99561,7 +99592,7 @@
         "Ge Yan",
         "Tsui-Wei Weng"
       ],
-      "published": "2025-10-06",
+      "published": "2025-06-06",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2506.05774",
       "screen": "in_scope",
@@ -99571,7 +99602,8 @@
       "text_path": "cache/arxiv-2506.05774.txt",
       "char_count": 43954,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-10-06"
     },
     {
       "id": "arxiv-2502.03618",
@@ -100929,7 +100961,7 @@
         "James C. R. Whittington",
         "William Dorrell"
       ],
-      "published": "2026-10-29",
+      "published": "2026-01-05",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2601.02063",
       "screen": "in_scope",
@@ -100939,7 +100971,8 @@
       "text_path": "cache/arxiv-2601.02063.txt",
       "char_count": 22086,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2026-10-29"
     },
     {
       "id": "arxiv-2610.27790",
@@ -101319,7 +101352,7 @@
         "Carson Loughridge",
         "Mark E. Crovella"
       ],
-      "published": "2026-09-29",
+      "published": "2026-02-13",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2602.13524",
       "screen": "in_scope",
@@ -101329,7 +101362,8 @@
       "text_path": "cache/arxiv-2602.13524.txt",
       "char_count": 47533,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2026-09-29"
     },
     {
       "id": "arxiv-2507.08017",
@@ -102216,7 +102250,7 @@
         "Xinting Huang",
         "Michael Hahn"
       ],
-      "published": "2026-04-20",
+      "published": "2025-08-03",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2508.01916",
       "screen": "in_scope",
@@ -102226,7 +102260,8 @@
       "text_path": "cache/arxiv-2508.01916.txt",
       "char_count": 41831,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2026-04-20"
     },
     {
       "id": "arxiv-2605.20988",
@@ -106370,7 +106405,7 @@
         "Carroll, Peter R.",
         "Bin Yu"
       ],
-      "published": "2025-05-01",
+      "published": "2024-07-01",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2407.00886",
       "screen": "in_scope",
@@ -106380,7 +106415,8 @@
       "text_path": "cache/arxiv-2407.00886.txt",
       "char_count": 46307,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2504.12585",
@@ -108408,7 +108444,7 @@
         "Sanjay Kumar Singh",
         "Anisha Roy"
       ],
-      "published": "2026-08-01",
+      "published": "2026-03-22",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2603.21236",
       "screen": "in_scope",
@@ -108418,7 +108454,8 @@
       "text_path": "cache/arxiv-2603.21236.txt",
       "char_count": 65402,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2026-08-01"
     },
     {
       "id": "arxiv-2602.17532",
@@ -108789,7 +108826,7 @@
         "Dan Alistarh",
         "Nir Shavit"
       ],
-      "published": "2025-05-01",
+      "published": "2024-05-24",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2405.15756",
       "screen": "in_scope",
@@ -108799,7 +108836,8 @@
       "text_path": "cache/arxiv-2405.15756.txt",
       "char_count": 40506,
       "processed": true,
-      "found_via": "openalex"
+      "found_via": "openalex",
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2508.02128",
@@ -110874,7 +110912,7 @@
         "Subkhankulov, Marat",
         "Stefan Heimersheim"
       ],
-      "published": "2026-04-20",
+      "published": "2025-07-03",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2507.02559",
       "screen": "in_scope",
@@ -110885,7 +110923,8 @@
       "char_count": 34926,
       "processed": true,
       "found_via": "openalex",
-      "found_by_term": "mechanistic interpretability"
+      "found_by_term": "mechanistic interpretability",
+      "published_source": "2026-04-20"
     },
     {
       "id": "arxiv-2612.19611",
@@ -111057,7 +111096,7 @@
         "Yair Zick",
         "James Allan"
       ],
-      "published": "2026-04-20",
+      "published": "2025-09-28",
       "primary_category": null,
       "url": "https://arxiv.org/abs/2509.23684",
       "screen": "in_scope",
@@ -111068,7 +111107,8 @@
       "char_count": 43779,
       "processed": true,
       "found_via": "openalex",
-      "found_by_term": "mechanistic interpretability"
+      "found_by_term": "mechanistic interpretability",
+      "published_source": "2026-04-20"
     },
     {
       "id": "arxiv-2612.36559",

@@ -84402,7 +84402,7 @@
       "id": "arxiv-2410.14670",
       "title": "Decomposing The Dark Matter of Sparse Autoencoders",
       "link": "https://arxiv.org/abs/2410.14670",
-      "published": "2025-03-01",
+      "published": "2024-10-18",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -84412,7 +84412,8 @@
         "c128"
       ],
       "placed_seq": 36,
-      "late": false
+      "late": false,
+      "published_source": "2025-03-01"
     },
     {
       "id": "arxiv-2503.01822",
@@ -84596,7 +84597,7 @@
       "id": "arxiv-2410.19750",
       "title": "The Geometry of Concepts: Sparse Autoencoder Feature Structure",
       "link": "https://arxiv.org/abs/2410.19750",
-      "published": "2025-03-27",
+      "published": "2024-10-10",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -84605,7 +84606,8 @@
         "c177"
       ],
       "placed_seq": 48,
-      "late": false
+      "late": false,
+      "published_source": "2025-03-27"
     },
     {
       "id": "arxiv-2503.24277",
@@ -84689,7 +84691,7 @@
       "id": "arxiv-2501.10165",
       "title": "MechIR: A Mechanistic Interpretability Framework for Information Retrieval",
       "link": "https://arxiv.org/abs/2501.10165",
-      "published": "2025-04-03",
+      "published": "2025-01-17",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -84697,7 +84699,8 @@
         "c197"
       ],
       "placed_seq": 51,
-      "late": false
+      "late": false,
+      "published_source": "2025-04-03"
     },
     {
       "id": "arxiv-2504.08842",
@@ -84736,7 +84739,7 @@
       "id": "arxiv-2408.07413",
       "title": "Knowledge in Superposition: Unveiling the Failures of Lifelong Knowledge Editing for Large Language Models",
       "link": "https://arxiv.org/abs/2408.07413",
-      "published": "2025-04-11",
+      "published": "2024-08-14",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -84744,7 +84747,8 @@
         "c208"
       ],
       "placed_seq": 56,
-      "late": false
+      "late": false,
+      "published_source": "2025-04-11"
     },
     {
       "id": "arxiv-2504.11489",
@@ -84887,7 +84891,7 @@
       "id": "arxiv-2406.04093",
       "title": "Scaling and evaluating sparse autoencoders",
       "link": "https://arxiv.org/abs/2406.04093",
-      "published": "2025-05-01",
+      "published": "2024-06-06",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -84899,13 +84903,14 @@
         "c242"
       ],
       "placed_seq": 70,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2405.08366",
       "title": "Towards Principled Evaluations of Sparse Autoencoders for Interpretability and Control",
       "link": "https://arxiv.org/abs/2405.08366",
-      "published": "2025-05-01",
+      "published": "2024-05-14",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -84914,13 +84919,14 @@
         "c245"
       ],
       "placed_seq": 67,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2410.08201",
       "title": "Efficient Dictionary Learning with Switch Sparse Autoencoders",
       "link": "https://arxiv.org/abs/2410.08201",
-      "published": "2025-05-01",
+      "published": "2024-10-10",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -84929,13 +84935,14 @@
         "c248"
       ],
       "placed_seq": 74,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2412.05276",
       "title": "Sparse autoencoders reveal selective remapping of visual concepts during adaptation",
       "link": "https://arxiv.org/abs/2412.05276",
-      "published": "2025-05-01",
+      "published": "2024-12-06",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -84944,13 +84951,14 @@
         "c251"
       ],
       "placed_seq": 79,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2405.14860",
       "title": "Not All Language Model Features Are One-Dimensionally Linear",
       "link": "https://arxiv.org/abs/2405.14860",
-      "published": "2025-05-01",
+      "published": "2024-05-23",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -84959,13 +84967,14 @@
         "c254"
       ],
       "placed_seq": 68,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2410.07656",
       "title": "Mechanistic Permutability: Match Features Across Layers",
       "link": "https://arxiv.org/abs/2410.07656",
-      "published": "2025-05-01",
+      "published": "2024-10-10",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -84975,13 +84984,14 @@
         "c258"
       ],
       "placed_seq": 73,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2412.04139",
       "title": "Monet: Mixture of Monosemantic Experts for Transformers",
       "link": "https://arxiv.org/abs/2412.04139",
-      "published": "2025-05-01",
+      "published": "2024-12-05",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -84991,13 +85001,14 @@
         "c262"
       ],
       "placed_seq": 78,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2409.04185",
       "title": "Residual Stream Analysis with Multi-Layer SAEs",
       "link": "https://arxiv.org/abs/2409.04185",
-      "published": "2025-05-01",
+      "published": "2024-09-06",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -85007,13 +85018,14 @@
         "c266"
       ],
       "placed_seq": 72,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2410.21869",
       "title": "Cross-Entropy Is All You Need To Invert the Data Generating Process",
       "link": "https://arxiv.org/abs/2410.21869",
-      "published": "2025-05-01",
+      "published": "2024-10-29",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -85025,13 +85037,14 @@
         "c272"
       ],
       "placed_seq": 77,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2412.07992",
       "title": "Concept Bottleneck Large Language Models",
       "link": "https://arxiv.org/abs/2412.07992",
-      "published": "2025-05-01",
+      "published": "2024-12-11",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -85042,13 +85055,14 @@
         "c277"
       ],
       "placed_seq": 80,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2410.21331",
       "title": "Beyond Interpretability: The Gains of Feature Monosemanticity on Model Robustness",
       "link": "https://arxiv.org/abs/2410.21331",
-      "published": "2025-05-01",
+      "published": "2024-10-27",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -85058,13 +85072,14 @@
         "c281"
       ],
       "placed_seq": 76,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2502.20914",
       "title": "Everything, Everywhere, All at Once: Is Mechanistic Interpretability Identifiable?",
       "link": "https://arxiv.org/abs/2502.20914",
-      "published": "2025-05-01",
+      "published": "2025-02-28",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -85073,13 +85088,14 @@
         "c284"
       ],
       "placed_seq": 81,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2410.08417",
       "title": "Bilinear MLPs enable weight-based mechanistic interpretability",
       "link": "https://arxiv.org/abs/2410.08417",
-      "published": "2025-05-01",
+      "published": "2024-10-10",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -85088,13 +85104,14 @@
         "c287"
       ],
       "placed_seq": 75,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2503.10894",
       "title": "HyperDAS: Towards Automating Mechanistic Interpretability with Hypernetworks",
       "link": "https://arxiv.org/abs/2503.10894",
-      "published": "2025-05-01",
+      "published": "2025-03-13",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -85104,13 +85121,14 @@
         "c291"
       ],
       "placed_seq": 82,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2407.00886",
       "title": "Efficient Automated Circuit Discovery in Transformers using Contextual Decomposition",
       "link": "https://arxiv.org/abs/2407.00886",
-      "published": "2025-05-01",
+      "published": "2024-07-01",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -85120,13 +85138,14 @@
         "c295"
       ],
       "placed_seq": 71,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2405.15756",
       "title": "Wasserstein Distances, Neuronal Entanglement, and Sparsity",
       "link": "https://arxiv.org/abs/2405.15756",
-      "published": "2025-05-01",
+      "published": "2024-05-24",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -85136,7 +85155,8 @@
         "c299"
       ],
       "placed_seq": 69,
-      "late": false
+      "late": false,
+      "published_source": "2025-05-01"
     },
     {
       "id": "arxiv-2505.08080",
@@ -85597,7 +85617,7 @@
       "id": "arxiv-2504.12939",
       "title": "Disentangling Polysemantic Channels in Convolutional Neural Networks",
       "link": "https://arxiv.org/abs/2504.12939",
-      "published": "2025-06-11",
+      "published": "2025-04-17",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -85606,7 +85626,8 @@
         "c409"
       ],
       "placed_seq": 112,
-      "late": false
+      "late": false,
+      "published_source": "2025-06-11"
     },
     {
       "id": "arxiv-2506.10920",
@@ -86477,7 +86498,7 @@
       "id": "arxiv-2412.12101",
       "title": "InterPLM: discovering interpretable features in protein language models via sparse autoencoders",
       "link": "https://arxiv.org/abs/2412.12101",
-      "published": "2025-09-29",
+      "published": "2024-11-13",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -86489,7 +86510,8 @@
         "c608"
       ],
       "placed_seq": 166,
-      "late": false
+      "late": false,
+      "published_source": "2025-09-29"
     },
     {
       "id": "arxiv-2509.26507",
@@ -86623,7 +86645,7 @@
       "id": "arxiv-2410.13928",
       "title": "Automatically Interpreting Millions of Features in Large Language Models",
       "link": "https://arxiv.org/abs/2410.13928",
-      "published": "2025-10-06",
+      "published": "2024-10-17",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -86634,13 +86656,14 @@
         "c645"
       ],
       "placed_seq": 177,
-      "late": false
+      "late": false,
+      "published_source": "2025-10-06"
     },
     {
       "id": "arxiv-2412.16247",
       "title": "Towards scientific discovery with dictionary learning: Extracting biological concepts from microscopy foundation models",
       "link": "https://arxiv.org/abs/2412.16247",
-      "published": "2025-10-06",
+      "published": "2024-12-20",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -86649,13 +86672,14 @@
         "c648"
       ],
       "placed_seq": 178,
-      "late": false
+      "late": false,
+      "published_source": "2025-10-06"
     },
     {
       "id": "arxiv-2506.05774",
       "title": "Evaluating Neuron Explanations: A Unified Framework with Sanity Checks",
       "link": "https://arxiv.org/abs/2506.05774",
-      "published": "2025-10-06",
+      "published": "2025-06-06",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -86664,7 +86688,8 @@
         "c651"
       ],
       "placed_seq": 179,
-      "late": false
+      "late": false,
+      "published_source": "2025-10-06"
     },
     {
       "id": "arxiv-2510.07364",
@@ -86745,7 +86770,7 @@
       "id": "arxiv-2411.14982",
       "title": "Large Multi-modal Models Can Interpret Features in Large Multi-modal Models",
       "link": "https://arxiv.org/abs/2411.14982",
-      "published": "2025-10-19",
+      "published": "2024-11-22",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -86755,7 +86780,8 @@
         "c670"
       ],
       "placed_seq": 185,
-      "late": false
+      "late": false,
+      "published_source": "2025-10-19"
     },
     {
       "id": "arxiv-2510.18148",
@@ -87389,7 +87415,7 @@
       "id": "arxiv-2410.11468",
       "title": "Can sparse autoencoders make sense of gene expression latent variable models?",
       "link": "https://arxiv.org/abs/2410.11468",
-      "published": "2025-12-31",
+      "published": "2024-10-15",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -87399,7 +87425,8 @@
         "c810"
       ],
       "placed_seq": 227,
-      "late": false
+      "late": false,
+      "published_source": "2025-12-31"
     },
     {
       "id": "arxiv-2601.03047",
@@ -88621,7 +88648,7 @@
       "id": "arxiv-2601.19208",
       "title": "How Do Transformers Learn to Associate Tokens: Gradient Leading Terms Bring Mechanistic Interpretability",
       "link": "https://arxiv.org/abs/2601.19208",
-      "published": "2026-04-20",
+      "published": "2026-01-27",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -88630,13 +88657,14 @@
         "c1104"
       ],
       "placed_seq": 306,
-      "late": false
+      "late": false,
+      "published_source": "2026-04-20"
     },
     {
       "id": "arxiv-2508.01916",
       "title": "Decomposing Representation Space into Interpretable Subspaces with Unsupervised Learning",
       "link": "https://arxiv.org/abs/2508.01916",
-      "published": "2026-04-20",
+      "published": "2025-08-03",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -88646,7 +88674,8 @@
         "c1108"
       ],
       "placed_seq": 305,
-      "late": false
+      "late": false,
+      "published_source": "2026-04-20"
     },
     {
       "id": "arxiv-2604.23829",
@@ -88924,7 +88953,7 @@
       "id": "arxiv-2510.03799",
       "title": "Mechanistic Interpretability of Socio-Political Frames in Language Models: An Exploration",
       "link": "https://arxiv.org/abs/2510.03799",
-      "published": "2026-05-09",
+      "published": "2025-10-04",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -88933,17 +88962,19 @@
         "c1178"
       ],
       "placed_seq": 322,
-      "late": false
+      "late": false,
+      "published_source": "2026-05-09"
     },
     {
       "id": "arxiv-2510.03799",
       "title": "Mechanistic Interpretability of Socio-Political Frames in Language Models: An Exploration",
       "link": "https://arxiv.org/abs/2510.03799",
-      "published": "2026-05-09",
+      "published": "2025-10-04",
       "screen": "in_scope",
       "processed": false,
       "closed_question_ids": [],
-      "place_error": "Provider request failed with HTTP 502. <html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>cloudflare</center>\r\n</body>\r\n</html>"
+      "place_error": "Provider request failed with HTTP 502. <html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>cloudflare</center>\r\n</body>\r\n</html>",
+      "published_source": "2026-05-09"
     },
     {
       "id": "arxiv-2605.08934",
@@ -89316,7 +89347,7 @@
       "id": "arxiv-2412.19847",
       "title": "Symbolic Disentangled Representations for Images",
       "link": "https://arxiv.org/abs/2412.19847",
-      "published": "2026-05-22",
+      "published": "2024-12-25",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -89327,7 +89358,8 @@
         "c1274"
       ],
       "placed_seq": 348,
-      "late": false
+      "late": false,
+      "published_source": "2026-05-22"
     },
     {
       "id": "arxiv-2605.24577",
@@ -89651,7 +89683,7 @@
       "id": "arxiv-2310.04649",
       "title": "Uncovering Model Processing Strategies with Non-Negative Per-Example Fisher Factorization",
       "link": "https://arxiv.org/abs/2310.04649",
-      "published": "2026-06-01",
+      "published": "2023-10-07",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -89662,7 +89694,8 @@
         "c1357"
       ],
       "placed_seq": 366,
-      "late": false
+      "late": false,
+      "published_source": "2026-06-01"
     },
     {
       "id": "arxiv-2606.06333",
@@ -90538,7 +90571,7 @@
       "id": "arxiv-2603.21236",
       "title": "Posterior-calibrated causal circuits in variational autoencoders: why image-domain interpretability fails on tabular data",
       "link": "https://arxiv.org/abs/2603.21236",
-      "published": "2026-08-01",
+      "published": "2026-03-22",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -90550,7 +90583,8 @@
         "c1574"
       ],
       "placed_seq": 425,
-      "late": false
+      "late": false,
+      "published_source": "2026-08-01"
     },
     {
       "id": "arxiv-2608.03913",
@@ -90942,7 +90976,7 @@
       "id": "arxiv-2411.03993",
       "title": "Choosing the right basis for interpretability: Psychophysical comparison between neuron-based and dictionary-based representations",
       "link": "https://arxiv.org/abs/2411.03993",
-      "published": "2026-09-01",
+      "published": "2024-11-06",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -90951,7 +90985,8 @@
         "c1675"
       ],
       "placed_seq": 449,
-      "late": false
+      "late": false,
+      "published_source": "2026-09-01"
     },
     {
       "id": "arxiv-2609.04276",
@@ -91113,7 +91148,7 @@
       "id": "arxiv-2604.14477",
       "title": "Seeing Through Circuits: Faithful Mechanistic Interpretability for Vision Transformers",
       "link": "https://arxiv.org/abs/2604.14477",
-      "published": "2026-09-11",
+      "published": "2026-04-15",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -91122,7 +91157,8 @@
         "c1714"
       ],
       "placed_seq": 460,
-      "late": false
+      "late": false,
+      "published_source": "2026-09-11"
     },
     {
       "id": "arxiv-2609.15533",
@@ -91423,7 +91459,7 @@
       "id": "arxiv-2511.13653",
       "title": "Weight-sparse transformers have interpretable circuits",
       "link": "https://arxiv.org/abs/2511.13653",
-      "published": "2026-09-29",
+      "published": "2025-11-17",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -91434,13 +91470,14 @@
         "c1786"
       ],
       "placed_seq": 478,
-      "late": false
+      "late": false,
+      "published_source": "2026-09-29"
     },
     {
       "id": "arxiv-2602.13524",
       "title": "Singular Vectors of Attention Heads Align with Features",
       "link": "https://arxiv.org/abs/2602.13524",
-      "published": "2026-09-29",
+      "published": "2026-02-13",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -91448,7 +91485,8 @@
         "c1788"
       ],
       "placed_seq": 479,
-      "late": false
+      "late": false,
+      "published_source": "2026-09-29"
     },
     {
       "id": "arxiv-2609.39625",
@@ -92061,7 +92099,7 @@
       "id": "arxiv-2601.02063",
       "title": "How much neuroscience does a neuroscientist need to know?",
       "link": "https://arxiv.org/abs/2601.02063",
-      "published": "2026-10-29",
+      "published": "2026-01-05",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -92069,7 +92107,8 @@
         "c1952"
       ],
       "placed_seq": 519,
-      "late": false
+      "late": false,
+      "published_source": "2026-10-29"
     },
     {
       "id": "arxiv-2611.00606",
@@ -92881,7 +92920,7 @@
       "id": "arxiv-2507.02559",
       "title": "Transformers Don't Need LayerNorm at Inference Time: Scaling LayerNorm Removal to GPT-2 XL and the Implications for Mechanistic Interpretability",
       "link": "https://arxiv.org/abs/2507.02559",
-      "published": "2026-04-20",
+      "published": "2025-07-03",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -92892,13 +92931,14 @@
         "c2150"
       ],
       "placed_seq": 572,
-      "late": true
+      "late": true,
+      "published_source": "2026-04-20"
     },
     {
       "id": "arxiv-2509.23684",
       "title": "Hedonic Neurons: A Mechanistic Mapping of Latent Coalitions in Transformer MLPs",
       "link": "https://arxiv.org/abs/2509.23684",
-      "published": "2026-04-20",
+      "published": "2025-09-28",
       "screen": "in_scope",
       "processed": true,
       "closed_question_ids": [
@@ -92907,7 +92947,8 @@
         "c2153"
       ],
       "placed_seq": 573,
-      "late": true
+      "late": true,
+      "published_source": "2026-04-20"
     },
     {
       "id": "arxiv-2606.25234",
