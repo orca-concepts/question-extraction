@@ -147,6 +147,10 @@
           "type": "boolean",
           "description": "True when the paper was placed while the graph already held a paper published in a later calendar month (SPEC.md \"Late papers\")."
         },
+        "published_source": {
+          "type": ["string", "null"],
+          "description": "The date the index gave, kept when `published` was corrected (docs/NEW_FIELDS.md Y1)."
+        },
         "place_error": {
           "type": "string",
           "description": "Present when placement failed after its retry; the paper is retried on the next `qx place`."

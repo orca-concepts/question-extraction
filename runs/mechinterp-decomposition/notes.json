@@ -130,15 +130,15 @@
           "o508"
         ],
         "routes": [
-          "Dictionaries across denoising timesteps and blocks",
+          "Dictionaries across denoising timesteps and blocks, including temporal stability of latents, steering and concept erasure, and multimodal diffusion transformers",
           "Per-expert dictionary partitioning for mixture-of-experts"
         ]
       }
     ],
-    "thread": "Early children (2025) probed which layers and components give useful SAE features and how residual features are distributed by origin. Mid-2025 work added cross-layer grouping and steering or ablation tests. Later work moved to cross-layer transcoders as replacement models (ESM2, CLIP, open-source replication), attention keys and values, and layer-interaction accounts. Sub-goals now cover attention (including attention-score attribution to query-key feature interactions), diffusion, mixture-of-experts, persistence, causal testing, multi-layer dictionaries, feature matching and cross-layer components.",
+    "thread": "Early children (2025) probed which layers and components give useful SAE features and how residual features are distributed by origin. Mid-2025 work added cross-layer grouping and steering or ablation tests. Later work moved to cross-layer transcoders as replacement models (ESM2, CLIP, open-source replication), attention keys and values, and layer-interaction accounts. Sub-goals now cover attention, diffusion (now also asking what makes latents stable across timesteps), mixture-of-experts, persistence, causal testing, multi-layer dictionaries, feature matching and cross-layer components.",
     "disputes": "Cross-layer transcoders clearly beat per-layer ones on ESM2 (c939) but only match them on CLIP ViT-B/32 (c1082); the gap o668 asks why.",
     "dependencies": "c711 checks that the weight-sharing route of c708 keeps feature interpretability. c1081 validates the attribution scores behind c1080.",
-    "revision": 31,
+    "revision": 32,
     "surprises": [
       {
         "child": "c27",
@@ -984,7 +984,7 @@
       }
     ],
     "check_counts": {
-      "expected": 45,
+      "expected": 46,
       "new_route": 61,
       "new_aspect": 17,
       "conflict": 3,
@@ -1003,7 +1003,7 @@
       "o98": 3,
       "o227": 1,
       "o506": 6,
-      "o507": 2,
+      "o507": 3,
       "o508": 1,
       "o509": 3,
       "o510": 4,
@@ -1020,7 +1020,7 @@
       }
     ],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
         "c1020",
         "c1079",
@@ -9129,12 +9129,14 @@
         "routes": [
           "entropy-trained binary autoencoder",
           "log-sum-exp plus InfoMax with variance and decorrelation terms",
+          "information-theoretic objectives that avoid dense and dead latents",
           "monosemanticity-score training loss",
           "description-fidelity objective with natural-language soft prompts",
           "dense or mixed binary and continuous features",
           "probabilistic objectives with recovery guarantees",
           "unmixing-based concept extraction aligned with supervised estimates",
-          "binary activation constraints"
+          "binary activation constraints",
+          "reweighted objectives checked for causal meaningfulness of latents"
         ]
       },
       {
@@ -9188,14 +9190,14 @@
         ],
         "routes": [
           "metrics for absorption, hedging, splitting and interpretability",
-          "head-to-head ranking of alternative objectives (not yet done)"
+          "head-to-head ranking of alternative objectives (not yet done; o618 also lists it as an open gap for non-sparsity objectives)"
         ]
       }
     ],
-    "thread": "Early children (late 2024) tested causal and gradient-aware targets and showed that loss sensitivity is directional. In 2025 transcoders and Matryoshka SAEs changed the target or its structure, with mixed effects on absorption, followed by orthogonality, entropy and supervised variants. From 2026 the work diversified into log-sum-exp, masking, structured sparsity, supervised or anchored and multimodal objectives, alongside theory and measurement sub-goals. The goals on nested, supervised, non-sparsity and sparsity-mechanism objectives have since gained their own sub-aspects: per-level weighting, multi-dimensional concepts, probabilistic and unmixing objectives, and dead-latent trade-offs.",
+    "thread": "Early children (late 2024) tested causal and gradient-aware targets and showed that loss sensitivity is directional. In 2025 transcoders and Matryoshka SAEs changed the target or its structure, with mixed effects on absorption, followed by orthogonality, entropy and supervised variants. From 2026 the work diversified into log-sum-exp, masking, structured sparsity, supervised or anchored and multimodal objectives, alongside theory and measurement sub-goals. The goals on nested, supervised, non-sparsity and sparsity-mechanism objectives have since gained their own sub-aspects: per-level weighting, multi-dimensional concepts, probabilistic and unmixing objectives, and dead-latent trade-offs. The non-sparsity goal o618 has most recently refined its aspects without leaving the sides already listed here.",
     "disputes": "Skip transcoders match SAEs on absorption (c47), so changing the target alone does not fix it, whereas transcoders improve interpretability (c45) and Matryoshka and masking are reported to reduce degradation or absorption (c174, c1062), at some cost in reconstruction. The child goal o615 notes a conflict over whether nested objectives help absorption outside SAEs: KSVD reportedly benefits, but Matryoshka transcoders show no absorption advantage. o616 also questions the one-concept-one-latent premise of supervised binding, since some concepts need more than one dimension.",
     "dependencies": "o21, o57, o137, o165, o182, o190, o492 to o495, o614 to o619 and o1108 to o1110 are child goals that gather more specific sub-questions. o667 is a generated gap asking for a same-benchmark comparison of the alternative objectives, which depends on the measurement work in o645.",
-    "revision": 32,
+    "revision": 33,
     "surprises": [
       {
         "child": "c3",
@@ -10270,7 +10272,7 @@
       }
     ],
     "check_counts": {
-      "expected": 62,
+      "expected": 63,
       "new_route": 83,
       "new_aspect": 14,
       "conflict": 4,
@@ -10298,7 +10300,7 @@
       "o614": 1,
       "o615": 3,
       "o616": 4,
-      "o618": 2,
+      "o618": 3,
       "o619": 6,
       "o645": 1,
       "o1108": 1,
@@ -10312,7 +10314,7 @@
       }
     ],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
         "c1061",
         "c1062",
@@ -43519,7 +43521,9 @@
           "Case studies clamping or amplifying single SAE latents to induce a concept or refusal",
           "Robustness checks over layer, coefficient, sparsity and feature description, including replication in open-source setups and refusal steering across model families",
           "Null results against random or non-SAE controls, including code-role steering",
-          "Feature selection by nonlocality tested against random and token-cue controls"
+          "Feature selection by nonlocality tested against random and token-cue controls",
+          "Measuring fluency, text-quality and capability costs and edit precision of latent steering",
+          "Combining SAE-derived directions with other steering methods or applying them to other modalities"
         ]
       },
       {
@@ -43552,7 +43556,9 @@
           "Domain-specific feature selection by contrastive statistics",
           "Unsupervised concept finding by graph and statistical tests",
           "Comparison against lexical or n-gram baselines",
-          "Diagnosing causes of sparse-feature probing shortfalls (hedging, absorption)"
+          "Diagnosing causes of sparse-feature probing shortfalls (hedging, absorption)",
+          "Safety-relevant binary text classification with SAE features under varied configurations",
+          "Testing whether the SAE probe advantage survives stronger baselines, and few-shot/OOD probing"
         ]
       },
       {
@@ -43580,7 +43586,8 @@
           "Varying architecture, objective, size and ensembling",
           "Adapting the model around the SAE",
           "Identifiable or temporally trained dictionaries",
-          "Relating interpretability scores to steering utility"
+          "Relating interpretability scores to steering utility",
+          "Measuring the gap to supervised baselines and combining design choices"
         ]
       },
       {
@@ -43729,10 +43736,10 @@
         ]
       }
     ],
-    "thread": "Early work in early 2025 set strong non-SAE baselines (rank-1 supervised methods, probes) and tested SAE steering and detection on language, jailbreak and multimodal tasks, mostly with partial or positive results. Later children broadened to many modalities and workflows, then to critical comparisons showing SAE latents often trail or match simple baselines, fragile steering, and null results; synthesis work on why conclusions differ followed. Sub-goals on steering, detection, erasure, workflows, vision-language uses and jailbreak defense have since gained new routes (feature selection against random controls, diagnosing probing shortfalls, supervised dictionary training for erasure, inference-time answer selection, diagnostic VLM uses, backdoor detection) without changing the overall aspect structure.",
+    "thread": "Early work in early 2025 set strong non-SAE baselines (rank-1 supervised methods, probes) and tested SAE steering and detection on language, jailbreak and multimodal tasks, mostly with partial or positive results. Later children broadened to many modalities and workflows, then to critical comparisons showing SAE latents often trail or match simple baselines, fragile steering, and null results; synthesis work on why conclusions differ followed. The steering and detection sub-goals have most recently added routes on fluency cost, edit precision, combining SAE directions with other methods, safety classification and baseline-strength checks, while the dictionary-design, vision-language and jailbreak sub-goals were refined without changing the aspect structure.",
     "disputes": "Conflicting results on whether SAE latents beat simple baselines: c40, c904, c1858, c1898 and c1469 find simple or supervised baselines match or beat SAE latents, while c899, c940, c1048 and c1916 find decomposition latents beat baselines. c1319 disputes that high sparsity is needed for steering. c811 and c817 report fragile or null steering, while c1307 and c812 report interpretation-consistent steering.",
-    "dependencies": "c101 depends on the feature explanations used in c100. c106 compares against the IFD filter in the same pipeline as c102. c1737, c1738 and c1739 build on c1734. c2098 builds on c2097. c1808 builds on c1807's class-aligned SAE. Parent goal o463 and its sibling goals aggregate steering, detection, robustness and design comparisons; o1092, o1093 and o1094 are sub-goals refining steering robustness, vision-language uses and safety defense.",
-    "revision": 30,
+    "dependencies": "c101 depends on the feature explanations used in c100. c106 compares against the IFD filter in the same pipeline as c102. c1737, c1738 and c1739 build on c1734. c2098 builds on c2097. c1808 builds on c1807's class-aligned SAE. Sub-goals o463, o464, o465, o466, o467 and others aggregate steering, detection, robustness, design and erasure comparisons; o1092, o1093 and o1094 refine steering robustness, vision-language uses and safety defense.",
+    "revision": 31,
     "surprises": [
       {
         "child": "c83",
@@ -45552,11 +45559,66 @@
           "arxiv-2604.14477"
         ],
         "date": "2026-12-28"
+      },
+      {
+        "child": "o463",
+        "outcome": "new_route",
+        "aspect": "Steering versus prompting, finetuning and representation baselines",
+        "reason": "Its AxBench comparison and non-SAE baseline strength were expected, but fluency cost, edit precision and combining SAE directions with other steering methods are routes not previously listed.",
+        "paper_ids": [
+          "arxiv-2605.31304",
+          "arxiv-2506.19382",
+          "arxiv-2509.20997",
+          "arxiv-2510.00404",
+          "arxiv-2511.05541",
+          "arxiv-2602.01322",
+          "arxiv-2602.02464",
+          "arxiv-2602.12026",
+          "arxiv-2608.09928",
+          "arxiv-2608.10537",
+          "arxiv-2609.32355",
+          "arxiv-2610.04905",
+          "arxiv-2610.24118",
+          "arxiv-2610.31894",
+          "arxiv-2501.17148",
+          "arxiv-2505.20063",
+          "arxiv-2605.29358",
+          "arxiv-2605.31183"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "child": "o464",
+        "outcome": "new_route",
+        "aspect": "Concept detection and probing versus supervised probes and raw activations",
+        "reason": "Detection against supervised probes was expected, but safety-classification configuration effects and tests of SAE advantage against stronger baselines are new routes.",
+        "paper_ids": [
+          "arxiv-2501.17148",
+          "arxiv-2502.12179",
+          "arxiv-2502.11367",
+          "arxiv-2502.16681",
+          "arxiv-2509.23926",
+          "arxiv-2610.01864",
+          "arxiv-2602.09783",
+          "arxiv-2605.11887",
+          "arxiv-2612.00242",
+          "arxiv-2601.20420",
+          "arxiv-2602.06964",
+          "arxiv-2603.28744",
+          "arxiv-2606.11722",
+          "arxiv-2604.03919",
+          "arxiv-2611.18599",
+          "arxiv-2609.29362",
+          "arxiv-2610.04020",
+          "arxiv-2610.24118",
+          "arxiv-2612.17128"
+        ],
+        "date": "2027-01-01"
       }
     ],
     "check_counts": {
-      "expected": 60,
-      "new_route": 119,
+      "expected": 63,
+      "new_route": 121,
       "new_aspect": 40,
       "conflict": 5,
       "unchecked": 0
@@ -45574,10 +45636,10 @@
       "o39": 1,
       "o110": 17,
       "o409": 1,
-      "o463": 3,
-      "o464": 2,
+      "o463": 4,
+      "o464": 3,
       "o465": 4,
-      "o466": 2,
+      "o466": 3,
       "o467": 5,
       "o468": 1,
       "o469": 1,
@@ -45587,12 +45649,12 @@
       "o605": 2,
       "o606": 2,
       "o1092": 1,
-      "o1093": 2,
-      "o1094": 2
+      "o1093": 3,
+      "o1094": 3
     },
     "sources": [],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
         "c108",
         "c1110",
@@ -51892,21 +51954,29 @@
       {
         "aspect": "Formal definition of explanation quality (faithfulness and complexity)",
         "children": [
-          "c1179"
+          "c1179",
+          "c2269",
+          "c2270",
+          "o1157"
         ],
         "routes": [
-          "Category-theoretic framework: explanations as commuting syntax-semantics mappings, scored by compositional faithfulness and a description length that upper-bounds minimal description length"
+          "Category-theoretic framework: explanations as commuting syntax-semantics mappings, scored by compositional faithfulness and a description length that upper-bounds minimal description length",
+          "Causal abstraction generalised from hard and soft interventions to arbitrary mechanism transformations (interventionals), keeping exact abstraction well-defined",
+          "Causal definitions of modular features, the linear representation hypothesis, polysemantic neurons and graded faithfulness via approximate transformation"
         ]
       },
       {
         "aspect": "Comparability of existing methods under one framework",
         "children": [
           "c1181",
-          "c1686"
+          "c1686",
+          "c2268",
+          "o1158"
         ],
         "routes": [
           "Treat neuron analysis, sparse dictionaries and cross-layer circuits as syntactic refinements of differing strictness",
-          "Rank feature-recovery methods (probes, sparse autoencoders, transcoders, parameter decomposition) by the strength of claim each supports, from presence to mechanistic faithfulness"
+          "Rank feature-recovery methods (probes, sparse autoencoders, transcoders, parameter decomposition) by the strength of claim each supports, from presence to mechanistic faithfulness",
+          "Express activation and path patching, mediation, ablation, scrubbing, sparse autoencoders, alignment search and steering as special cases of causal abstraction"
         ]
       },
       {
@@ -51922,11 +51992,14 @@
         "aspect": "Empirical verification and measurement of a mechanistic description (faithfulness evidence)",
         "children": [
           "c1279",
-          "c1863"
+          "c1863",
+          "c2271",
+          "o1159"
         ],
         "routes": [
           "Pre-registered four-threshold test (behavioural KL, weight MSE, patch-effect and ablation-effect correlation) with a decoy check on a trained transformer",
-          "Evidence criteria separating a semantically interpretable or behaviourally useful SAE feature from a faithful account of the computation the model actually uses"
+          "Evidence criteria separating a semantically interpretable or behaviourally useful SAE feature from a faithful account of the computation the model actually uses",
+          "Constructive causal abstraction check: a hand-built network for hierarchical equality verified against a tree-structured algorithm under an explicit alignment"
         ]
       },
       {
@@ -51935,10 +52008,10 @@
         "routes": []
       }
     ],
-    "thread": "On 2026-05-09 three theoretical children set out a category-theoretic definition of explanation quality, a condition for when restructuring pays off, and a unification of existing methods as syntactic refinements. On 2026-05-23 a method child added a pre-registered empirical verification protocol, a practical measurement route not tied to the formal framework. On 2026-09-06 a theoretical child added a graded ladder of claim strengths comparing feature-recovery methods. On 2026-10-14 a theoretical child added an evidential distinction between interpretable or useful SAE features and faithful accounts of computation, which sharpens what faithfulness evidence must show. A stated gap (o403) still flags that no child defines a metric that tracks human-understandability better than compact circuit size.",
+    "thread": "Causal-abstraction children carry the earliest dates (2023-01-01): a unification of methods as special cases, a generalisation to interventionals, causal definitions of polysemanticity, linear representations and graded faithfulness, and a worked constructive verification. On 2026-05-09 theoretical children gave a category-theoretic definition of explanation quality, a condition for when restructuring pays off, and a unification of methods as syntactic refinements. A pre-registered empirical verification protocol followed on 2026-05-23, a graded ladder of claim strengths on 2026-09-06, and an evidential distinction between interpretable or useful SAE features and faithful accounts of computation on 2026-10-14. Three sub-goals (o1157 on definition, o1158 on comparison, o1159 on verification) now group these children by side of the goal, and their notes reflect the same aspects. Gaps o403 (a metric for human-understandability beyond circuit size) and o716 (computing the scores on real networks for direct optimisation) remain open.",
     "disputes": "",
-    "dependencies": "c1180 and c1181 appear to build on the refinement and complexity notions defined in c1179. c1279 is stated as a separate, empirical route and has no stated dependency on the formal framework. c1686 is a separate comparison route with no stated dependency on c1179 or c1181. c1863 has no stated dependency on the other children, though it is conceptually close to the claim-strength ladder in c1686.",
-    "revision": 4,
+    "dependencies": "c1180 and c1181 appear to build on the refinement and complexity notions defined in c1179. c2269, c2270 and c2271 appear to build on the causal abstraction framework whose unifying role is shown in c2268. c1279 is a separate empirical route with no stated dependency on the formal frameworks. c1686 is a separate comparison route with no stated dependency on c1179 or c1181. c1863 has no stated dependency on the other children, though it is conceptually close to the claim-strength ladder in c1686. o1157, o1158 and o1159 are sub-goals that organise the definition, comparison and verification aspects respectively.",
+    "revision": 6,
     "surprises": [
       {
         "child": "c1686",
@@ -51959,31 +52032,85 @@
           "arxiv-2610.20139"
         ],
         "date": "2026-12-17"
+      },
+      {
+        "child": "c2268",
+        "outcome": "new_route",
+        "aspect": "Comparability of existing methods under one framework",
+        "reason": "Unifying methods under one formal framework was already an aspect; causal abstraction is a new route alongside syntactic refinement and the claim-strength ladder.",
+        "paper_ids": [
+          "arxiv-2301.04709"
+        ],
+        "date": "2027-01-01",
+        "late": true
+      },
+      {
+        "child": "c2269",
+        "outcome": "new_route",
+        "aspect": "Formal definition of explanation quality (faithfulness and complexity)",
+        "reason": "It extends causal abstraction as a formal account of faithful explanation, a new route to the already-listed formal-definition aspect.",
+        "paper_ids": [
+          "arxiv-2301.04709"
+        ],
+        "date": "2027-01-01",
+        "late": true
+      },
+      {
+        "child": "c2270",
+        "outcome": "new_route",
+        "aspect": "Formal definition of explanation quality (faithfulness and complexity)",
+        "reason": "Causal definitions of modular features, polysemanticity and graded faithfulness give a new formal route to measurable faithfulness, within an existing aspect.",
+        "paper_ids": [
+          "arxiv-2301.04709"
+        ],
+        "date": "2027-01-01",
+        "late": true
+      },
+      {
+        "child": "c2271",
+        "outcome": "new_route",
+        "aspect": "Empirical verification and measurement of a mechanistic description (faithfulness evidence)",
+        "reason": "Checking a hand-built network against an algorithm under an explicit alignment is a new verification route for an aspect already listed, not a new side of the goal.",
+        "paper_ids": [
+          "arxiv-2301.04709"
+        ],
+        "date": "2027-01-01",
+        "late": true
       }
     ],
     "check_counts": {
-      "expected": 0,
+      "expected": 3,
       "new_route": 2,
       "new_aspect": 0,
       "conflict": 0,
       "unchecked": 0
     },
-    "surprise_load": 2,
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 4,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
     "needs_refresh": false,
-    "child_goal_revisions": {},
+    "child_goal_revisions": {
+      "o1157": 1,
+      "o1158": 1,
+      "o1159": 1
+    },
     "sources": [],
     "updated": {
-      "date": "2026-12-17",
+      "date": "2027-01-01",
       "child_ids": [
-        "c1179",
         "c1180",
-        "c1181",
-        "c1279",
-        "c1686",
-        "c1863",
-        "o403"
+        "o1157",
+        "o1158",
+        "o1159",
+        "o403",
+        "o716"
       ],
-      "children_covered": 7
+      "children_covered": 6
     }
   },
   "o28": {
@@ -55207,11 +55334,13 @@
         "aspect": "Linking features across denoising timesteps",
         "children": [
           "c1285",
-          "c1743"
+          "c1743",
+          "c2272"
         ],
         "routes": [
           "SAE trained on linearly residualized activation trajectories (SD1.5), giving latents that follow one feature across timesteps",
-          "Single SAE dictionary shared across all 50 denoising steps (SDXL)"
+          "Single SAE dictionary shared across all 50 denoising steps (SDXL)",
+          "SAE trained on scale-normalized local residuals between neighboring denoising states (liver MRI diffusion model), giving cross-timestep stable latents and consistent steering"
         ]
       },
       {
@@ -55238,22 +55367,26 @@
         "aspect": "Fidelity, cost and stability tradeoffs",
         "children": [
           "c1285",
-          "c1743"
+          "c1743",
+          "c2272"
         ],
         "routes": [
           "Residualization trades away some raw-activation fidelity",
-          "Shared dictionary gives better reconstruction at lower parameter cost, but localization is less stable across seeds"
+          "Shared dictionary gives better reconstruction at lower parameter cost, but localization is less stable across seeds",
+          "Scale-normalized local residuals improve cross-timestep latent stability and steering consistency over raw-activation baselines"
         ]
       },
       {
-        "aspect": "Generality across model families and scale",
+        "aspect": "Generality across model families, domains and scale",
         "children": [
           "c1285",
           "c1420",
-          "c1743"
+          "c1743",
+          "c2272"
         ],
         "routes": [
-          "Tested on SD1.5 (U-Net), FLUX.1[schnell] (MMDiT) and SDXL (U-Net) separately, with no cross-model comparison yet"
+          "Tested on SD1.5 (U-Net), FLUX.1[schnell] (MMDiT) and SDXL (U-Net) separately, with no cross-model comparison yet",
+          "Residual-trajectory SAE applied in a medical imaging domain (liver MRI diffusion model)"
         ]
       },
       {
@@ -55267,14 +55400,25 @@
         ]
       }
     ],
-    "thread": "In May 2026 an SAE on residualized trajectories showed that features can be linked across denoising steps in SD1.5. In June, timestep-conditioned transcoders extended circuit tracing to FLUX. In September, a shared SAE dictionary across SDXL blocks and steps took a crosscoder-like route to cross-component and cross-step linking.",
+    "thread": "In May 2026 an SAE on residualized trajectories showed that features can be linked across denoising steps in SD1.5. In June, timestep-conditioned transcoders extended circuit tracing to FLUX. In September, a shared SAE dictionary across SDXL blocks and steps took a crosscoder-like route. In December, an SAE on scale-normalized local residuals between neighboring denoising states returned to the residual-trajectory idea in a liver MRI diffusion model, with more stable latents and steering.",
     "disputes": "",
     "dependencies": "",
-    "revision": 2,
-    "surprises": [],
+    "revision": 3,
+    "surprises": [
+      {
+        "child": "c2272",
+        "outcome": "new_route",
+        "aspect": "Linking features across denoising timesteps",
+        "reason": "It targets the already-listed cross-timestep linking aspect, using a residual-based SAE like c1285 but with scale-normalized local residuals between neighboring states, and it reports stability and steering gains without conflicting with earlier answers.",
+        "paper_ids": [
+          "arxiv-2612.42127"
+        ],
+        "date": "2027-01-01"
+      }
+    ],
     "check_counts": {
       "expected": 0,
-      "new_route": 0,
+      "new_route": 1,
       "new_aspect": 0,
       "conflict": 0,
       "unchecked": 0
@@ -55296,15 +55440,16 @@
       }
     ],
     "updated": {
-      "date": "2026-12-27",
+      "date": "2027-01-01",
       "child_ids": [
         "c1285",
         "c1420",
         "c1743",
+        "c2272",
         "o681",
         "o986"
       ],
-      "children_covered": 5
+      "children_covered": 6
     }
   },
   "o245": {
@@ -61604,13 +61749,15 @@
           "c38",
           "c345",
           "c1317",
-          "c1312"
+          "c1312",
+          "o1145"
         ],
         "routes": [
           "AxBench open-vocabulary concept steering of Gemma-2 2B/9B against prompting, finetuning, LoRA, ReFT-r1 and difference-in-means",
           "output-based feature selection for SAE steering",
           "supervised feature labelling matched to labelled datasets instead of LLM-generated labels",
-          "few-shot head-to-head of SAE features against linear probe and contrastive directions built from a few examples"
+          "few-shot head-to-head of SAE features against linear probe and contrastive directions built from a few examples",
+          "sub-goal synthesising shared-benchmark comparisons of SAE steering with prompting, finetuning and representation baselines"
         ]
       },
       {
@@ -61653,11 +61800,13 @@
         "aspect": "Strength of non-SAE steering signals as baselines",
         "children": [
           "c1735",
-          "c38"
+          "c38",
+          "o1145"
         ],
         "routes": [
           "contrastive-mean steering with activation gradients versus activation values",
-          "difference-in-means as a baseline that beats SAEs"
+          "difference-in-means as a baseline that beats SAEs",
+          "SAE steering compared with other representation-based baselines (e.g. ReFT-r1, difference-in-means) on a shared benchmark"
         ]
       },
       {
@@ -61685,10 +61834,12 @@
       {
         "aspect": "Which features to select for steering and whether task gains exceed random controls",
         "children": [
-          "c1596"
+          "c1596",
+          "o1145"
         ],
         "routes": [
-          "steering highest-nonlocality SAE features on MATH-500 with reasoning-distilled LLMs, against low-nonlocality, random and token-cue-selected features"
+          "steering highest-nonlocality SAE features on MATH-500 with reasoning-distilled LLMs, against low-nonlocality, random and token-cue-selected features",
+          "dependence of steering results on how latents are selected and labelled"
         ]
       },
       {
@@ -61701,10 +61852,10 @@
         ]
       }
     ],
-    "thread": "Early work (Jan 2025) on AxBench found SAEs lagging prompting, finetuning and difference-in-means. Later work (2025-2026) narrowed the gap through output-based feature selection and supervised labelling, while newer architectures (concept-conditioned, binary, AbsTopK, factor-analyzer centroids, temporally consistent, interacting-feature and gradient-selected-layer SAEs) tried to improve on standard SAE steering. From 2026, work extended to protein models, multimodal models and few-shot probe comparisons, alongside stronger non-SAE baselines (activation gradients), taxonomy-aligned editing, and results showing marginal or null steering gains (nonlocality selection, code roles). No shared benchmark yet ranks the newer designs against each other and against prompting and finetuning.",
+    "thread": "Early work (Jan 2025) on AxBench found SAEs lagging prompting, finetuning and difference-in-means. Later work (2025-2026) narrowed the gap through output-based feature selection and supervised labelling, while newer architectures (concept-conditioned, binary, AbsTopK, factor-analyzer centroids, temporally consistent, interacting-feature and gradient-selected-layer SAEs) tried to improve on standard SAE steering. From 2026, work extended to protein models, multimodal models and few-shot probe comparisons, alongside stronger non-SAE baselines (activation gradients), taxonomy-aligned editing, and results showing marginal or null steering gains (nonlocality selection, code roles). A sub-goal (o1145) now gathers the shared-benchmark comparison against prompting, finetuning and representation baselines, and how latent selection and labelling affect it, but no shared benchmark yet ranks the newer designs against each other and against prompting and finetuning.",
     "disputes": "AxBench results differ on how far SAEs trail: c38 finds SAEs behind simple baselines, whereas c345 and c1317 find them comparable to LoRA and ReFT-r1 or close to LoRA once features are selected by output or labelled with supervision, although still below prompting. c618 is also marked as disputing, on whether AbsTopK SAE steering trails or matches difference-in-means. Positive steering gains from newer designs (c687, c865, c940, c1813) contrast with the marginal gain in c1596 and the null result in c1899, though these use different tasks and models.",
     "dependencies": "",
-    "revision": 3,
+    "revision": 4,
     "surprises": [
       {
         "child": "o76",
@@ -61788,7 +61939,7 @@
       }
     ],
     "check_counts": {
-      "expected": 0,
+      "expected": 1,
       "new_route": 6,
       "new_aspect": 2,
       "conflict": 0,
@@ -61801,24 +61952,22 @@
       "conflict": 0,
       "unchecked": 0
     },
-    "surprise_load": 2,
+    "surprise_load": 0,
     "needs_refresh": false,
     "child_goal_revisions": {
-      "o76": 1
+      "o76": 1,
+      "o1145": 1
     },
     "sources": [],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
-        "c1312",
-        "c1317",
         "c1583",
         "c1596",
         "c1735",
         "c1813",
         "c1899",
         "c1937",
-        "c38",
         "c438",
         "c566",
         "c618",
@@ -61826,11 +61975,12 @@
         "c865",
         "c874",
         "c940",
+        "o1145",
         "o740",
         "o76",
         "o930"
       ],
-      "children_covered": 19
+      "children_covered": 17
     }
   },
   "o464": {
@@ -61874,6 +62024,7 @@
       {
         "aspect": "Sparse probing and few-shot/OOD probing with decomposition latents",
         "children": [
+          "o1143",
           "c850",
           "c1028",
           "c1394",
@@ -61883,12 +62034,14 @@
           "Compare sparse unsupervised concept unmixing with SAE features on few-shot and out-of-distribution linear probing",
           "Per-sample sparse inference with a learned dictionary versus raw-activation linear probes and Top-K SAEs on Pythia-70M and Gemma-2-2B",
           "ICA coordinates versus public SAEs on sparse probing, targeted probe perturbation and RAVEL causal intervention",
-          "Internal neurons of an activation diffusion model versus SAE features and raw LLM neurons on one-dimensional probing tasks"
+          "Internal neurons of an activation diffusion model versus SAE features and raw LLM neurons on one-dimensional probing tasks",
+          "Sub-goal o1143 synthesizes these routes: few-shot/OOD probing, k-feature sparse probing, single-unit one-dimensional detection, and causal/probe-perturbation uses"
         ]
       },
       {
         "aspect": "Domain-specific recoverability versus raw-activation or task-specific baselines",
         "children": [
+          "o1144",
           "c1729",
           "c1793",
           "c1898",
@@ -61904,7 +62057,8 @@
           "Detect regime transitions from SAE feature geometry or selective-gate spikes in a financial Mamba against a circular-shift chance baseline",
           "SAE features from frozen video-model representations versus raw backbone features on linear action classification and text-video retrieval",
           "Class-aligned SAE with a learned feature-class matrix that predicts image classes directly, compared with probe baselines",
-          "Decision trees over vision-language-model SAE activations to predict Boolean-rule image labels with interpretable splits"
+          "Decision trees over vision-language-model SAE activations to predict Boolean-rule image labels with interpretable splits",
+          "Sub-goal o1144 groups syntax/code-role, perception/media and financial-regime recovery against raw-feature or task-specific baselines"
         ]
       },
       {
@@ -61926,10 +62080,10 @@
         ]
       }
     ],
-    "thread": "Early work (Jan-Feb 2025) tested SAEs against supervised linear and hidden-state probes in language models, with mixed findings: SAEs lost at open-vocabulary detection, won on some safety classification tasks, and lost their edge against attention-pooled baselines. Later work widened to alternative decompositions (unmixing, sparse inference, ICA, diffusion-model neurons), other modalities and models (ResNet18, music, video, vision-language), narrow domain tasks (POS, code variable roles, toxicity, finance) and learned behavioral dictionaries, and began asking why sparse features fail on some probing tasks.",
+    "thread": "Early work (Jan-Feb 2025) tested SAEs against supervised linear and hidden-state probes in language models, with mixed findings: SAEs lost at open-vocabulary detection, won on some safety classification tasks, and lost their edge against attention-pooled baselines. Later work widened to alternative decompositions (unmixing, sparse inference, ICA, diffusion-model neurons), other modalities and models (ResNet18, music, video, vision-language), narrow domain tasks (POS, code variable roles, toxicity, finance) and learned behavioral dictionaries, and began asking why sparse features fail on some probing tasks; the probing and domain-recovery strands are now consolidated under sub-goals o1143 and o1144.",
     "disputes": "c39 finds SAEs significantly outperformed by supervised linear methods at detection, while c83 finds SAE features often beat hidden-state probes and TF-IDF on safety classification; c109 further undercuts the claimed multi-token SAE probe advantage over properly pooled baselines, whereas c1729 finds SAE probes match raw probes with far fewer features. c904 finds diffusion-model neurons beat SAE features at probing, and c1672 finds SAE geometry at chance for regime detection, both against any SAE advantage.",
-    "dependencies": "c109 directly re-tests the earlier reported advantage of multi-token SAE probes over baselines. o194 asks why sparse-feature probing drops on some tasks, which bears on the other probing children.",
-    "revision": 2,
+    "dependencies": "c109 directly re-tests the earlier reported advantage of multi-token SAE probes over baselines. o194 asks why sparse-feature probing drops on some tasks, which bears on the other probing children. o1143 and o1144 subsume the earlier probing and domain-specific children.",
+    "revision": 3,
     "surprises": [
       {
         "child": "c82",
@@ -62023,7 +62177,7 @@
       }
     ],
     "check_counts": {
-      "expected": 1,
+      "expected": 3,
       "new_route": 8,
       "new_aspect": 1,
       "conflict": 0,
@@ -62036,38 +62190,31 @@
       "conflict": 0,
       "unchecked": 0
     },
-    "surprise_load": 1,
+    "surprise_load": 0,
     "needs_refresh": false,
     "child_goal_revisions": {
-      "o194": 1
+      "o194": 1,
+      "o1143": 1,
+      "o1144": 1
     },
     "sources": [],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
-        "c1028",
-        "c1048",
         "c109",
         "c1191",
-        "c1394",
-        "c1672",
-        "c1729",
-        "c1793",
-        "c1807",
-        "c1898",
         "c2061",
-        "c2102",
         "c39",
         "c587",
         "c82",
         "c83",
-        "c850",
-        "c904",
         "c913",
+        "o1143",
+        "o1144",
         "o194",
         "o741"
       ],
-      "children_covered": 21
+      "children_covered": 12
     }
   },
   "o465": {
@@ -62201,6 +62348,7 @@
       {
         "aspect": "Architecture",
         "children": [
+          "o1153",
           "c110",
           "c172",
           "c599",
@@ -62214,12 +62362,14 @@
           "Binary vs continuous skip-transcoders on sparse probing (c599)",
           "Allowing negative activations via hard thresholding, compared with TopK and JumpReLU, on probing and steering (c616)",
           "Encoder-decoder alignment constraint on spurious correlation removal (c1237)",
-          "Matched-filter SAE with a learned affine transform and tied TopK atoms for selection and reconstruction, compared with TopK, JumpReLU and Matryoshka on sparse probing in Gemma-2-2B (c1916)"
+          "Matched-filter SAE with a learned affine transform and tied TopK atoms for selection and reconstruction, compared with TopK, JumpReLU and Matryoshka on sparse probing in Gemma-2-2B (c1916)",
+          "Architecture sub-goal synthesising probing, activation function, concept removal/steering and encoder-decoder or nested structure comparisons (o1153)"
         ]
       },
       {
         "aspect": "Training objective",
         "children": [
+          "o1154",
           "c170",
           "c574",
           "c1237"
@@ -62227,7 +62377,8 @@
         "routes": [
           "KL+MSE fine-tuning of pretrained ReLU and TopK SAEs, evaluated on SAEBench (c170)",
           "Orthogonality penalty on spurious correlation removal, probing and concept disentanglement (c574)",
-          "Encoder-decoder alignment constraint (c1237)"
+          "Encoder-decoder alignment constraint (c1237)",
+          "Training-objective sub-goal covering reconstruction-oriented fine-tuning and geometry penalties or constraints (o1154)"
         ]
       },
       {
@@ -62262,12 +62413,21 @@
         "routes": [
           "Comparing SAE variants with Difference-in-Means on probing and steering"
         ]
+      },
+      {
+        "aspect": "Combining design choices",
+        "children": [
+          "o743"
+        ],
+        "routes": [
+          "Gap question: whether gains from Matryoshka nesting, KL fine-tuning, orthogonality penalties and ensembling combine when applied together (o743, unanswered)"
+        ]
       }
     ],
-    "thread": "Early SAEBench-style work (Feb–Mar 2025) compared architectures and fine-tuning objectives on probing and concept removal, including Matryoshka SAEs and KL fine-tuning. Later work (May–Oct 2025) added ensembling, orthogonality penalties, binary skip-transcoders and negative activations, a 2026 child tested an encoder-decoder alignment constraint, and a later Oct 2026 child proposed a matched-filter SAE that beat TopK, JumpReLU and Matryoshka on sparse probing, while the size sub-goal studied how the best width depends on task and model.",
+    "thread": "Early SAEBench-style work (Feb–Mar 2025) compared architectures and fine-tuning objectives on probing and concept removal, including Matryoshka SAEs and KL fine-tuning. Later work (May–Oct 2025) added ensembling, orthogonality penalties, binary skip-transcoders and negative activations, a 2026 child tested an encoder-decoder alignment constraint, and an Oct 2026 child proposed a matched-filter SAE; the size sub-goal studied how the best width depends on task and model, and the architecture and training-objective sub-goals now group these children.",
     "disputes": "",
-    "dependencies": "c599 builds on KL finetuning, as in c170. o46 relates the best dictionary size to the SAE training method and model scale. c1916 compares against Matryoshka SAEs as in c172.",
-    "revision": 2,
+    "dependencies": "c599 builds on KL finetuning, as in c170. o46 relates the best dictionary size to the SAE training method and model scale. c1916 compares against Matryoshka SAEs as in c172. o1153 and o1154 group the architecture and training-objective children respectively.",
+    "revision": 3,
     "surprises": [
       {
         "child": "c1916",
@@ -62281,7 +62441,7 @@
       }
     ],
     "check_counts": {
-      "expected": 0,
+      "expected": 2,
       "new_route": 1,
       "new_aspect": 0,
       "conflict": 0,
@@ -62297,25 +62457,21 @@
     "surprise_load": 0,
     "needs_refresh": false,
     "child_goal_revisions": {
-      "o46": 2
+      "o46": 2,
+      "o1153": 1,
+      "o1154": 1
     },
     "sources": [],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
-        "c110",
-        "c1237",
-        "c170",
-        "c172",
-        "c1916",
         "c328",
-        "c574",
-        "c599",
-        "c616",
+        "o1153",
+        "o1154",
         "o46",
         "o743"
       ],
-      "children_covered": 11
+      "children_covered": 5
     }
   },
   "o467": {
@@ -63591,43 +63747,73 @@
           "Gromov-Wasserstein optimal transport aligning image representations with scRNA-seq",
           "probing which layer of a contrastive CNN encodes cell death rate (baseline)"
         ]
+      },
+      {
+        "aspect": "Latent steering in generative medical models and expert (physician) review",
+        "children": [
+          "c2274"
+        ],
+        "routes": [
+          "steering SAE latents in a liver MRI diffusion model to edit lesion appearance, with illustrative physician review of consistency with known imaging features"
+        ]
       }
     ],
-    "thread": "From October 2025, work started with SDL on cell microscopy models and a MedCLIP chest X-ray study, then moved in November 2025 to DINOv3 SAEs for scientific concepts (fish anatomy, Heliconius traits). Later work looked at layer-wise clinical content in brain MRI (May 2026) and at CNN-based neuron-image pipelines linking SAE latents to scRNA-seq (June 2026).",
+    "thread": "From December 2024, work started with SDL on cell microscopy models, followed by a MedCLIP chest X-ray study (October 2025) and, in November 2025, DINOv3 SAEs for scientific concepts (fish anatomy, Heliconius traits). Later work looked at layer-wise clinical content in brain MRI (May 2026), CNN-based neuron-image pipelines linking SAE latents to scRNA-seq (June 2026), and finally SAE-latent steering of a liver MRI diffusion model judged by physicians (December 2026).",
     "disputes": "",
-    "dependencies": "c1501 and c1502 build on SAE representations of neuron images (c1500), and c1503 supplies the baseline signal on cell death that those SAE analyses must recover. o206 is an open child goal about architecture choices on medical image embeddings, in the setting of c683.",
-    "revision": 1,
-    "surprises": [],
+    "dependencies": "c1501 and c1502 build on SAE representations of neuron images (c1500), and c1503 supplies the baseline signal on cell death that those SAE analyses must recover. o206 is an open child goal about architecture choices on medical image embeddings, in the setting of c683. c2274 gives only illustrative physician review; the gaps o755 (causal effect of latents on downstream predictions) and o1138 (blinded multi-reader audits of steering) concern what it leaves open.",
+    "revision": 2,
+    "surprises": [
+      {
+        "child": "c2274",
+        "outcome": "new_aspect",
+        "aspect": "Latent steering in generative medical models and expert (physician) review",
+        "reason": "The previous note covered recovery, monosemanticity, localization, layer-wise content and downstream biology, but not steering latents in a generative diffusion model or checking the edits against physician judgement.",
+        "paper_ids": [
+          "arxiv-2612.42127"
+        ],
+        "date": "2027-01-01"
+      }
+    ],
     "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 1,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
       "expected": 0,
       "new_route": 0,
       "new_aspect": 0,
       "conflict": 0,
       "unchecked": 0
     },
-    "surprise_load": 0,
+    "surprise_load": 1,
     "needs_refresh": false,
     "child_goal_revisions": {
       "o206": 1
     },
     "sources": [],
     "updated": {
-      "date": "2026-12-18",
+      "date": "2027-01-01",
       "child_ids": [
         "c1138",
         "c1500",
         "c1501",
         "c1502",
         "c1503",
+        "c2274",
         "c646",
         "c648",
         "c683",
         "c735",
         "c738",
         "c739",
-        "o206"
+        "o1138",
+        "o206",
+        "o755"
       ],
-      "children_covered": 12
+      "children_covered": 15
     }
   },
   "o480": {
@@ -63636,6 +63822,7 @@
       {
         "aspect": "Reusing text-trained SAEs on visual inputs",
         "children": [
+          "o1140",
           "c85",
           "c1281",
           "c1283",
@@ -63664,6 +63851,7 @@
       {
         "aspect": "Interpretation of what VLM latents represent",
         "children": [
+          "o1141",
           "c670",
           "c970",
           "c1842"
@@ -63677,6 +63865,7 @@
       {
         "aspect": "Circuit analysis with transcoders",
         "children": [
+          "o1142",
           "c968",
           "c971",
           "c1258"
@@ -63707,10 +63896,10 @@
         ]
       }
     ],
-    "thread": "Early work in 2025 showed that text-trained or multimodal-trained SAEs give useful, faithful features on VLM activations, and found many low-level perception features. In 2026 the work shifted to transcoder circuit tracing and causal tests, then to reusing text SAEs on visual tokens, with steering and cross-modal alignment checked on other architectures; later work added layer-depth analyses of steering, a probe-versus-steering comparison, and training-influence analysis of latents.",
+    "thread": "Early work in 2025 showed that text-trained or multimodal-trained SAEs give useful, faithful features on VLM activations, and found many low-level perception features. In 2026 the work shifted to transcoder circuit tracing and causal tests, then to reusing text SAEs on visual tokens, with steering and cross-modal alignment checked on other architectures; later work added layer-depth analyses of steering, a probe-versus-steering comparison, and training-influence analysis of latents. The three sub-goals on text-SAE reuse, latent content and transcoder circuits now organise much of this work.",
     "disputes": "",
     "dependencies": "c1465 extends the aligned-SAE steering of c1462 to other VLM architectures. c1284 and c1283 build on the text-SAE reuse setup of c1281. c1463 and c1464 study steering layer dependence in the same setup as c1462.",
-    "revision": 2,
+    "revision": 3,
     "surprises": [
       {
         "child": "c1463",
@@ -63744,7 +63933,7 @@
       }
     ],
     "check_counts": {
-      "expected": 0,
+      "expected": 3,
       "new_route": 3,
       "new_aspect": 0,
       "conflict": 0,
@@ -63759,33 +63948,31 @@
     },
     "surprise_load": 0,
     "needs_refresh": false,
-    "child_goal_revisions": {},
+    "child_goal_revisions": {
+      "o1140": 1,
+      "o1141": 1,
+      "o1142": 1
+    },
     "sources": [],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
         "c1023",
         "c103",
-        "c1258",
-        "c1281",
-        "c1283",
         "c1284",
         "c1462",
         "c1463",
         "c1464",
         "c1465",
-        "c1842",
         "c388",
-        "c670",
-        "c85",
-        "c968",
         "c969",
-        "c970",
-        "c971",
+        "o1140",
+        "o1141",
+        "o1142",
         "o756",
         "o943"
       ],
-      "children_covered": 20
+      "children_covered": 14
     }
   },
   "o481": {
@@ -66864,20 +67051,24 @@
         "aspect": "Dictionary design across timesteps",
         "children": [
           "c1287",
-          "c1744"
+          "c1744",
+          "c2273"
         ],
         "routes": [
           "trajectory-level residualized SAE compared with per-timestep, shared-dictionary and timestep-conditioned SAEs",
-          "shared SAE with a timestep conditioning module"
+          "shared SAE with a timestep conditioning module",
+          "ablating design components (random masking, analytic schedule normalization, interval length, hook layer) of a trajectory-level SAE"
         ]
       },
       {
         "aspect": "Dictionary design across blocks",
         "children": [
-          "c1744"
+          "c1744",
+          "c2273"
         ],
         "routes": [
-          "shared SAE with a block-specific low-rank input adapter"
+          "shared SAE with a block-specific low-rank input adapter",
+          "varying the hook layer to see its effect on temporal stability"
         ]
       },
       {
@@ -66903,6 +67094,15 @@
         ]
       },
       {
+        "aspect": "Temporal stability of latents and what drives it",
+        "children": [
+          "c2273"
+        ],
+        "routes": [
+          "component ablations testing masking, schedule normalization, interval length and hook layer, plus a control testing whether paired-state access alone explains the gain"
+        ]
+      },
+      {
         "aspect": "Steering and concept erasure",
         "children": [
           "c1287",
@@ -66920,7 +67120,7 @@
         ],
         "routes": [
           "circuits or crosscoders applied to larger multi-step diffusion models",
-          "linking features across denoising timesteps and across architectural components, with circuit tracing and exact attribution (open child goal, still with open gaps)"
+          "linking features across denoising timesteps and across architectural components, with circuit tracing and exact attribution (open child goal, still with open gaps on fidelity/cost/stability tradeoffs, generality, and head-to-head comparison)"
         ]
       },
       {
@@ -66931,17 +67131,37 @@
         "routes": [
           "not yet tried; gap question on text and image streams"
         ]
+      },
+      {
+        "aspect": "Trajectory-level interpretation without a clean anchor image",
+        "children": [
+          "o1139"
+        ],
+        "routes": [
+          "not yet tried; gap question on unconditional generation from pure noise"
+        ]
       }
     ],
-    "thread": "On 2026-05-27, work on Stable Diffusion 1.5 compared trajectory-level SAEs with other dictionary designs and tested whether latents recover the timestep at which a change was introduced. On 2026-09-27, SDXL work followed, covering the design of a shared SAE across blocks and timesteps and how concept features shift across blocks and time. The open goal o24 now has its own note, which organizes the circuit and crosscoder route into time-linking, component-linking, tracing, tradeoff and generality sides.",
+    "thread": "On 2026-05-27, work on Stable Diffusion 1.5 compared trajectory-level SAEs with other dictionary designs and tested whether latents recover the timestep at which a change was introduced. On 2026-09-27, SDXL work followed, covering the design of a shared SAE across blocks and timesteps and how concept features shift across blocks and time. On 2026-12-25, an ablation study identified which design components drive temporal stability of trajectory-level latents, while the open goal o24 has developed its own note on circuits and crosscoders.",
     "disputes": "",
-    "dependencies": "The open goal o24 asks whether circuits or crosscoders can build on this kind of cross-timestep decomposition in larger models. The gap o135 on multimodal diffusion transformers is still unanswered, and gap o782 asks for a head-to-head comparison of trajectory-level and shared block-adapter SAEs.",
-    "revision": 2,
-    "surprises": [],
+    "dependencies": "The open goal o24 asks whether circuits or crosscoders can build on this kind of cross-timestep decomposition in larger models. The gap o135 on multimodal diffusion transformers is still unanswered, gap o782 asks for a head-to-head comparison of trajectory-level and shared block-adapter SAEs, and gap o1139 asks whether trajectory-level SAEs work without a clean anchor image (the paired-state access examined in c2273 is relevant to it).",
+    "revision": 3,
+    "surprises": [
+      {
+        "child": "c2273",
+        "outcome": "new_aspect",
+        "aspect": "Temporal stability of latents and what drives it",
+        "reason": "The previous note listed no aspect on which design components make latents stable across timesteps, and c2273 shows paired-state access alone does not explain the gain.",
+        "paper_ids": [
+          "arxiv-2612.42127"
+        ],
+        "date": "2027-01-01"
+      }
+    ],
     "check_counts": {
-      "expected": 1,
+      "expected": 2,
       "new_route": 0,
-      "new_aspect": 0,
+      "new_aspect": 1,
       "conflict": 0,
       "unchecked": 0
     },
@@ -66952,24 +67172,26 @@
       "conflict": 0,
       "unchecked": 0
     },
-    "surprise_load": 0,
+    "surprise_load": 1,
     "needs_refresh": false,
     "child_goal_revisions": {
-      "o24": 2
+      "o24": 3
     },
     "sources": [],
     "updated": {
-      "date": "2026-12-27",
+      "date": "2027-01-01",
       "child_ids": [
         "c1286",
         "c1287",
         "c1744",
         "c1746",
+        "c2273",
+        "o1139",
         "o135",
         "o24",
         "o782"
       ],
-      "children_covered": 7
+      "children_covered": 9
     }
   },
   "o508": {
@@ -74959,16 +75181,14 @@
       {
         "aspect": "Information-theoretic objectives that avoid dense and dead latents",
         "children": [
-          "c562",
-          "c563",
-          "c826",
-          "c825"
+          "o1155"
         ],
         "routes": [
           "Binarized hidden activations with a minibatch entropy penalty on LLM hidden states",
           "Estimating the entropy of hidden-state sets from the binary activations of an entropy-trained autoencoder",
           "Decoder-free encoder trained with log-sum-exp and InfoMax terms, tested on MNIST",
-          "Variance and decorrelation terms added to the log-sum-exp objective to prevent collapse into dead or redundant components"
+          "Variance and decorrelation terms added to the log-sum-exp objective to prevent collapse into dead or redundant components",
+          "Sub-goal o1155 now groups this work and also aims to match or exceed SAEs (earlier children c562, c563, c826, c825 sit under it)"
         ]
       },
       {
@@ -74999,15 +75219,24 @@
         "routes": [
           "Strong KL reweighting (beta-VAE, beta=4) and its effect on the causal influence of latents on decoder output, tabular data versus images"
         ]
+      },
+      {
+        "aspect": "Head-to-head ranking of non-sparsity objectives on a shared benchmark",
+        "children": [
+          "o880"
+        ],
+        "routes": [
+          "None tried yet (gap): compare variational, binary, information-theoretic and unmixing objectives on ground-truth feature recovery"
+        ]
       }
     ],
-    "thread": "Work began with a theoretical identifiability result for a variance-gated VAE (2025-06), paired with an empirical test showing sparser latents than SAEs at matched reconstruction. Binarization and entropy objectives on LLM activations followed (2025-09), with one showing gains, a companion method for estimating hidden-state entropy, and another showing no interpretability gain after frequency adjustment. In 2026 the work moved to decoder-free log-sum-exp/InfoMax encoders (including the need for variance and decorrelation terms against collapse), unmixing into concept log-posteriors, and tests of whether reweighted VAE objectives keep latents causally meaningful.",
-    "disputes": "Partial tension between c562, where binary activations with an entropy penalty give more active and no dense features, and c597, where binary activations give no interpretability gain once firing frequency is adjusted. The two use different penalties and baselines, so this is not a direct conflict.",
-    "dependencies": "o237 is a gap that extends c849 by asking whether non-sparsity regularizers can replace the exponentiated-feature sparsity in unmixing. c563 supports the entropy objective of c562, and c825 adds collapse-prevention terms to the log-sum-exp encoder of c826. c392 gives empirical support for the result in c390.",
-    "revision": 2,
+    "thread": "Work began with a theoretical identifiability result for a variance-gated VAE (2025-06), paired with an empirical test showing sparser latents than SAEs at matched reconstruction. Binarization and entropy objectives on LLM activations followed (2025-09), with one showing gains, a companion method for estimating hidden-state entropy, and another showing no interpretability gain after frequency adjustment. In 2026 the work moved to decoder-free log-sum-exp/InfoMax encoders (including variance and decorrelation terms against collapse), now gathered under the information-theoretic sub-goal o1155, plus unmixing into concept log-posteriors and tests of whether reweighted VAE objectives keep latents causally meaningful.",
+    "disputes": "Partial tension between c562 (under o1155), where binary activations with an entropy penalty give more active and no dense features, and c597, where binary activations give no interpretability gain once firing frequency is adjusted. The two use different penalties and baselines, so this is not a direct conflict.",
+    "dependencies": "o237 is a gap that extends c849 by asking whether non-sparsity regularizers can replace the exponentiated-feature sparsity in unmixing. Within o1155, c563 supports the entropy objective of c562, and c825 adds collapse-prevention terms to the log-sum-exp encoder of c826. c392 gives empirical support for the result in c390. o880 is a gap that would compare the objectives across the aspects above.",
+    "revision": 3,
     "surprises": [],
     "check_counts": {
-      "expected": 3,
+      "expected": 4,
       "new_route": 0,
       "new_aspect": 0,
       "conflict": 0,
@@ -75022,24 +75251,23 @@
     },
     "surprise_load": 0,
     "needs_refresh": false,
-    "child_goal_revisions": {},
+    "child_goal_revisions": {
+      "o1155": 1
+    },
     "sources": [],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
         "c1570",
         "c390",
         "c392",
-        "c562",
-        "c563",
         "c597",
-        "c825",
-        "c826",
         "c849",
+        "o1155",
         "o237",
         "o880"
       ],
-      "children_covered": 11
+      "children_covered": 8
     }
   },
   "o619": {
@@ -78788,6 +79016,7 @@
       {
         "aspect": "Labeling and decoding expert function",
         "children": [
+          "o1156",
           "c1038",
           "c1084",
           "c1829"
@@ -78837,10 +79066,10 @@
         ]
       }
     ],
-    "thread": "Early work (Oct 2025) defined expert specialization in toy models by feature representation. In April 2026 work labeled and decoded experts, tested their causal roles, found routing separates tokens by syntactic class with a depth gradient, compared router types, and found single experts polysemantic while multi-layer paths are coherent. In October 2026, work argued experts are unions of unrelated micro-domains, gave a theory for it, and explained routing from SAE features. In November 2026 SAE-latent analyses found experts specialized at a coarse level with concentrated contributions.",
+    "thread": "Early work (Oct 2025) defined expert specialization in toy models by feature representation. In April 2026 work labeled and decoded experts, tested their causal roles, found routing separates tokens by syntactic class with a depth gradient, compared router types, and found single experts polysemantic while multi-layer paths are coherent. In October 2026, work argued experts are unions of unrelated micro-domains, gave a theory for it, and explained routing from SAE features. In November 2026 SAE-latent analyses found experts specialized at a coarse level with concentrated contributions. The labeling and decoding work is now collected under the sub-goal o1156, which covers whole-expert labels, output-vector decoding and feature-based routing explanations.",
     "disputes": "c1830 and c1831 say experts at the deepest layers are unions of unrelated fine-grained features, so not clean units. c1983 and c1985 say experts dominate SAE latents with largely disjoint dominant sets, so they are meaningful units. c1099 says single experts are polysemantic and the path is the better unit. c1039 says experts specialize in fine-grained task operations rather than broad domains, while c1983 reports coarse domain clusters and c1085 reports syntactic-class routing. The differences may come from the layer, the model, or the measurement method (gap o848).",
     "dependencies": "",
-    "revision": 2,
+    "revision": 3,
     "surprises": [
       {
         "child": "c1086",
@@ -78864,7 +79093,7 @@
       }
     ],
     "check_counts": {
-      "expected": 1,
+      "expected": 2,
       "new_route": 1,
       "new_aspect": 1,
       "conflict": 0,
@@ -78877,29 +79106,29 @@
       "conflict": 0,
       "unchecked": 0
     },
-    "surprise_load": 1,
+    "surprise_load": 0,
     "needs_refresh": false,
-    "child_goal_revisions": {},
+    "child_goal_revisions": {
+      "o1156": 1
+    },
     "sources": [],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
-        "c1038",
         "c1039",
         "c1083",
-        "c1084",
         "c1085",
         "c1086",
         "c1099",
-        "c1829",
         "c1830",
         "c1831",
         "c1983",
         "c1985",
         "c682",
+        "o1156",
         "o848"
       ],
-      "children_covered": 14
+      "children_covered": 12
     }
   },
   "o581": {
@@ -85712,7 +85941,8 @@
           "c1443",
           "c2101",
           "c1929",
-          "c1025"
+          "c1025",
+          "o1147"
         ],
         "routes": [
           "Intervene on a single SAE neuron in the CLIP encoder and compare with Difference-in-Means (c187)",
@@ -85720,7 +85950,8 @@
           "Clamp a neuron with and without an image for visual, textual and multimodal concepts (c1443)",
           "Add or suppress decoder directions of cross-modal SAE latents to add or remove object mentions (c2101)",
           "Vary residual visual steering strength and measure the grounding versus fluency trade-off (c1929)",
-          "Localize task-type information to a decoder layer with linear probes and test SAE-feature steering stability there (c1025)"
+          "Localize task-type information to a decoder layer with linear probes and test SAE-feature steering stability there (c1025)",
+          "Sub-goal o1147 compares SAE steering with simple intervention baselines across concept types, layers and strengths"
         ]
       },
       {
@@ -85739,12 +85970,14 @@
         "children": [
           "c899",
           "c900",
-          "c124"
+          "c124",
+          "o1148"
         ],
         "routes": [
           "Remove unimodal SAE atoms to close the modality gap and compare with mean-shift baselines (c899)",
           "Restrict embedding arithmetic to bimodal atoms for composed image retrieval (c900)",
-          "Use SAE concepts to steer CLIP similarity search (c124)"
+          "Use SAE concepts to steer CLIP similarity search (c124)",
+          "Sub-goal o1148 collects retrieval steering, modality-gap closing and bimodal-latent arithmetic against non-decomposition baselines"
         ]
       },
       {
@@ -85762,13 +85995,15 @@
           "c668",
           "c1443",
           "c1929",
-          "c1025"
+          "c1025",
+          "o1147"
         ],
         "routes": [
           "Report the fraction of features that change outputs when clamped (c668)",
           "Compare effects across concept types and image presence (c1443)",
           "Measure the grounding versus fluency trade-off as steering strength rises (c1929)",
-          "Locate the layer where task information sits and where steering is stable (c1025)"
+          "Locate the layer where task information sits and where steering is stable (c1025)",
+          "Analyze reliability and failure of feature clamping, layer choice and strength trade-offs (o1147)"
         ]
       },
       {
@@ -85776,19 +86011,21 @@
         "children": [
           "c124",
           "c104",
-          "c105"
+          "c105",
+          "o1148"
         ],
         "routes": [
           "Reveal concept biases in a CLIP-embedding gender classifier on CelebA using SAE concepts (c124)",
           "Predict multimodal benchmark performance from average cross-modal SAE feature similarity (c104)",
-          "Select key image patches for ImageNet classification using SAE activation counts and cross-modal scores (c105)"
+          "Select key image patches for ImageNet classification using SAE activation counts and cross-modal scores (c105)",
+          "Expose bias through SAE concepts in retrieval (o1148)"
         ]
       }
     ],
-    "thread": "Early work (Feb 2025) used SAE features for multimodal data filtering, compared with random and difficulty-based filters, and also used cross-modal feature similarity to predict benchmark performance, locate key image patches, and steer CLIP search and expose biases. Steering studies followed in 2025 (single CLIP neurons in LLaVA, then clamping in LLaVA-NeXT), alongside a zero-shot classification test. Work in 2026 extended to retrieval and embedding editing through modality-gap closing and bimodal-atom arithmetic, then to layer localization for stable steering, concept types, steering strength and object add/remove with cross-modal latents.",
+    "thread": "Early work (Feb 2025) used SAE features for multimodal data filtering, compared with random and difficulty-based filters, and also used cross-modal feature similarity to predict benchmark performance, locate key image patches, and steer CLIP search and expose biases. Steering studies followed in 2025 (single CLIP neurons in LLaVA, then clamping in LLaVA-NeXT), alongside a zero-shot classification test. Later work extended to retrieval and embedding editing through modality-gap closing and bimodal-atom arithmetic, then to layer localization for stable steering, concept types, steering strength and object add/remove with cross-modal latents; these steering and retrieval strands are now organized under sub-goals o1147 and o1148.",
     "disputes": "c899 is marked as a dispute: it reports that decomposition latents beat mean-shift baselines on closing the modality gap. Its dispute framing is not detailed here, and no direct conflict with another child's answer is evident.",
     "dependencies": "",
-    "revision": 2,
+    "revision": 3,
     "surprises": [
       {
         "child": "c104",
@@ -85832,7 +86069,7 @@
       }
     ],
     "check_counts": {
-      "expected": 0,
+      "expected": 2,
       "new_route": 1,
       "new_aspect": 3,
       "conflict": 0,
@@ -85845,29 +86082,25 @@
       "conflict": 0,
       "unchecked": 0
     },
-    "surprise_load": 3,
+    "surprise_load": 0,
     "needs_refresh": false,
-    "child_goal_revisions": {},
+    "child_goal_revisions": {
+      "o1147": 1,
+      "o1148": 1
+    },
     "sources": [],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
         "c102",
-        "c1025",
         "c104",
         "c105",
         "c106",
-        "c124",
-        "c1443",
-        "c187",
-        "c1929",
-        "c2101",
-        "c668",
         "c676",
-        "c899",
-        "c900"
+        "o1147",
+        "o1148"
       ],
-      "children_covered": 14
+      "children_covered": 7
     }
   },
   "o1094": {
@@ -85876,6 +86109,7 @@
       {
         "aspect": "Jailbreak defense by SAE feature steering",
         "children": [
+          "o1149",
           "c100",
           "c101",
           "c767",
@@ -85902,6 +86136,7 @@
       {
         "aspect": "Do latents encode harmful intent or surface cues",
         "children": [
+          "o1150",
           "c1595",
           "c768",
           "c544"
@@ -85915,6 +86150,7 @@
       {
         "aspect": "Locating and causally validating safety-relevant features or directions",
         "children": [
+          "o1151",
           "c1132",
           "c1308",
           "c1637"
@@ -85944,10 +86180,10 @@
         ]
       }
     ],
-    "thread": "Early work (Feb 2025) showed SAE feature steering can reduce jailbreak success on Mistral-7B at a small helpfulness cost, and that explanation quality matters. Sep 2025 work began probing whether features track specific harmful entities. Dec 2025 work added gated multi-direction steering compared with Llama Guard and activation-steering baselines, robustness across architectures and attacks, and tests of whether steering truly raises refusal. In 2026 the work turned to feature discovery, causal validation and safety-concept coverage (Claude 3 Sonnet, agent-found directions), then crosscoder detection of sleeper-agent triggers (Jun), anchor-word sign-agreement flagging against probes (Jun), whether the features recognize intent or surface position (Aug), native-coordinate detection and steering, and a CLIP circuit-deactivation defense.",
+    "thread": "Early work (Feb 2025) showed SAE feature steering can reduce jailbreak success on Mistral-7B at a small helpfulness cost, and that explanation quality matters. Sep 2025 work began probing whether features track specific harmful entities. Dec 2025 work added gated multi-direction steering compared with Llama Guard and activation-steering baselines, robustness across architectures and attacks, and tests of whether steering truly raises refusal. In 2026 the work turned to feature discovery, causal validation and safety-concept coverage (Claude 3 Sonnet, agent-found directions), then crosscoder detection of sleeper-agent triggers (Jun), anchor-word sign-agreement flagging against probes (Jun), whether the features recognize intent or surface position (Aug), native-coordinate detection and steering, and a CLIP circuit-deactivation defense. The jailbreak-steering, intent-versus-surface and locate-and-validate lines are now organized under three sub-goals (o1149, o1150, o1151).",
     "disputes": "Mild tension: c100, c766 and c767 report SAE steering reducing jailbreak success, but c767 finds gains degrade under adaptive white-box attacks and c1595 finds most of the gain comes from surface positional features rather than harmful-intent recognition.",
     "dependencies": "",
-    "revision": 2,
+    "revision": 3,
     "surprises": [
       {
         "child": "c1381",
@@ -85971,7 +86207,7 @@
       }
     ],
     "check_counts": {
-      "expected": 1,
+      "expected": 4,
       "new_route": 1,
       "new_aspect": 1,
       "conflict": 0,
@@ -85984,28 +86220,26 @@
       "conflict": 0,
       "unchecked": 0
     },
-    "surprise_load": 1,
+    "surprise_load": 0,
     "needs_refresh": false,
-    "child_goal_revisions": {},
+    "child_goal_revisions": {
+      "o1149": 1,
+      "o1150": 1,
+      "o1151": 1
+    },
     "sources": [],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
-        "c100",
-        "c101",
-        "c1132",
-        "c1308",
         "c1381",
         "c1403",
-        "c1595",
-        "c1637",
         "c1714",
-        "c544",
         "c766",
-        "c767",
-        "c768"
+        "o1149",
+        "o1150",
+        "o1151"
       ],
-      "children_covered": 13
+      "children_covered": 7
     }
   },
   "o1095": {
@@ -86469,6 +86703,7 @@
       {
         "aspect": "Fixed-k selection (TopK) and its refinements",
         "children": [
+          "o1146",
           "c17",
           "c241",
           "c1531",
@@ -86557,10 +86792,10 @@
         ]
       }
     ],
-    "thread": "Early work (c17, Nov 2024) improved TopK selection, and later work explained why TopK beats L1 through avoided shrinkage (c241, c1531). From mid-2025 the children examined TopK's weaknesses under L0 changes (c375) and removed hand-tuned sparsity (c415). Next came input-adaptive sparsity (c178, c508, c1087, c1152, now gathered under sub-goal o1132) and noisy stochastic gating, which failed (c575, c577). In 2026 the work turned to signed latents (c1291, c1293), a cluster on trainable rational encoder activations (c1409–c1413) and robustness to k (c1473). Most recently c1991 (Nov 2026) returned to selection-rule design with a pooled top-K across layers in cross-layer transcoders.",
+    "thread": "Early work (c17, Nov 2024) improved TopK selection, and later work explained why TopK beats L1 through avoided shrinkage (c241, c1531). From mid-2025 the children examined TopK's weaknesses under L0 changes (c375) and removed hand-tuned sparsity (c415). Next came input-adaptive sparsity (c178, c508, c1087, c1152, gathered under sub-goal o1132) and noisy stochastic gating, which failed (c575, c577). In 2026 the work turned to signed latents (c1291, c1293), a cluster on trainable rational encoder activations (c1409–c1413) and robustness to k (c1473). Most recently c1991 (Nov 2026) returned to selection-rule design with a pooled top-K across layers; the fixed-k selection work (c17, c241, c1531, c1991) is now gathered under sub-goal o1146.",
     "disputes": "",
-    "dependencies": "The rational-activation cluster (c1409–c1413) shares one method: c1411 and c1412 analyze the gain from c1409, c1413 packages it, and c1410 gives its theory. c1293 qualifies the signed-latent approach of c1291. o1132 is a sub-goal that collects the input-adaptive sparsity children.",
-    "revision": 2,
+    "dependencies": "The rational-activation cluster (c1409–c1413) shares one method: c1411 and c1412 analyze the gain from c1409, c1413 packages it, and c1410 gives its theory. c1293 qualifies the signed-latent approach of c1291. o1132 is a sub-goal that collects the input-adaptive sparsity children, and o1146 is a sub-goal that collects the fixed-k selection children.",
+    "revision": 3,
     "surprises": [
       {
         "child": "c1991",
@@ -86574,7 +86809,7 @@
       }
     ],
     "check_counts": {
-      "expected": 1,
+      "expected": 2,
       "new_route": 1,
       "new_aspect": 0,
       "conflict": 0,
@@ -86590,11 +86825,12 @@
     "surprise_load": 0,
     "needs_refresh": false,
     "child_goal_revisions": {
-      "o1132": 1
+      "o1132": 1,
+      "o1146": 1
     },
     "sources": [],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
         "c1291",
         "c1293",
@@ -86604,17 +86840,14 @@
         "c1412",
         "c1413",
         "c1473",
-        "c1531",
-        "c17",
-        "c1991",
-        "c241",
         "c375",
         "c415",
         "c575",
         "c577",
-        "o1132"
+        "o1132",
+        "o1146"
       ],
-      "children_covered": 17
+      "children_covered": 14
     }
   },
   "o1100": {
@@ -87944,6 +88177,7 @@
       {
         "aspect": "Causal steering and ablation with features",
         "children": [
+          "o1152",
           "c894",
           "c1202",
           "c1661",
@@ -87992,10 +88226,10 @@
         ]
       }
     ],
-    "thread": "In February 2026 papers examined diffusion language models: SAE reconstruction and interpretability, spliced-in loss, per-step steering, and feature dynamics across remasking orders. In May 2026 the work turned to recurrent state, with rank-1 SAE atoms on Gated DeltaNet for cache replacement and steering, then tests of transfer to Mamba-2 and RWKV-7. In late August and September 2026 it moved to a hierarchical reasoning model and to Mamba in a financial domain, where several causal and regime-recovery tests came out null and features were compared with a Transformer and with external stress indicators.",
+    "thread": "In February 2026 papers examined diffusion language models: SAE reconstruction and interpretability, spliced-in loss, per-step steering, and feature dynamics across remasking orders. In May 2026 the work turned to recurrent state, with rank-1 SAE atoms on Gated DeltaNet for cache replacement and steering, then tests of transfer to Mamba-2 and RWKV-7. In late August and September 2026 it moved to a hierarchical reasoning model and to Mamba in a financial domain, where several causal and regime-recovery tests came out null and features were compared with a Transformer and with external stress indicators. The intervention sub-goal (o1152) now collects the steering and ablation results across these families.",
     "disputes": "Causal meaningfulness of SAE features is mixed. Steering works in diffusion LMs (c894) and modestly on Gated DeltaNet state (c1202). Ablating top-ranked features in a hierarchical reasoning model is no more impactful than random ablation (c1661), and ablation in a financial Mamba is not regime-specific (c1668). The models and tasks differ, so these results are not directly comparable.",
     "dependencies": "",
-    "revision": 2,
+    "revision": 3,
     "surprises": [
       {
         "child": "c893",
@@ -88049,7 +88283,7 @@
       }
     ],
     "check_counts": {
-      "expected": 0,
+      "expected": 1,
       "new_route": 3,
       "new_aspect": 0,
       "conflict": 2,
@@ -88062,28 +88296,27 @@
       "conflict": 0,
       "unchecked": 0
     },
-    "surprise_load": 2,
+    "surprise_load": 0,
     "needs_refresh": false,
-    "child_goal_revisions": {},
+    "child_goal_revisions": {
+      "o1152": 1
+    },
     "sources": [],
     "updated": {
-      "date": "2026-12-28",
+      "date": "2027-01-01",
       "child_ids": [
         "c1198",
         "c1201",
-        "c1202",
-        "c1661",
         "c1665",
-        "c1668",
         "c1670",
         "c1671",
         "c892",
         "c893",
-        "c894",
         "c895",
+        "o1152",
         "o239"
       ],
-      "children_covered": 13
+      "children_covered": 10
     }
   },
   "o1114": {
@@ -88149,7 +88382,8 @@
           "o479"
         ],
         "routes": [
-          "Concept recovery in cell microscopy, medical imaging and vision foundation models, and CNN-based biological imaging (child goal o479)"
+          "Concept recovery in cell microscopy, medical imaging and vision foundation models, and CNN-based biological imaging (child goal o479)",
+          "Monosemanticity versus raw dimensions, label-free concept discovery, localization and layer-wise clinical content in imaging models (child goal o479)"
         ]
       },
       {
@@ -88168,13 +88402,15 @@
           "c1478",
           "o380",
           "o484",
-          "o482"
+          "o482",
+          "o479"
         ],
         "routes": [
           "Steering cells toward programs",
           "Predicting model outputs from SAE features (binding affinity)",
           "Causal tests of whether Boltz models use SAE features (stated gap)",
-          "Causal effects of latents on forecasts and on protein outputs (child goals)"
+          "Causal effects of latents on forecasts and on protein outputs (child goals)",
+          "Steering latents in generative medical (diffusion) models (child goal o479)"
         ]
       },
       {
@@ -88184,24 +88420,43 @@
           "c1564",
           "c1565",
           "c1998",
-          "o477"
+          "o477",
+          "o479"
         ],
         "routes": [
           "Comparison with raw neurons and PCA, ICA, NMF baselines",
           "Alignment with residue annotations and clinical concepts",
           "External-cohort replication",
-          "Independent clinical or biological measures"
+          "Independent clinical or biological measures",
+          "Physician review of latent-steered edits in medical generative models (child goal o479)"
         ]
       }
     ],
-    "thread": "Early work showed SAEs on single-cell expression embeddings give some steerable biological features (Dec 2025). Clinical event-sequence transformers followed (Apr 2026), then Boltz-2 and pairformer co-folding models (Jun 2026), then ECG foundation model comparisons with external replication (Jul 2026). Earth observation embeddings came last (Nov 2026). Child goals now cover protein, imaging, weather and clinical-validation work, and stated gaps ask about neural operators, ligand-specific features and causal use in Boltz.",
+    "thread": "Early work showed SAEs on single-cell expression embeddings give some steerable biological features (Oct 2024). Clinical event-sequence transformers followed (Apr 2026), then Boltz-2 and pairformer co-folding models (Jun 2026), then ECG foundation model comparisons with external replication (Jul 2026). Earth observation embeddings came last (Nov 2026). Child goals now cover protein, imaging, weather and clinical-validation work; the imaging goal has since added steering of generative medical models checked by physicians. Stated gaps ask about neural operators, ligand-specific features and causal use in Boltz.",
     "disputes": "",
     "dependencies": "c1565 replicates the metric-specific leaders found in c1564 on an external cohort. c1477 and c1478 use Boltz-2 SAE features, which c1476's SAE architecture supports. o380 and o355 are gaps on the same Boltz line of work.",
-    "revision": 1,
-    "surprises": [],
+    "revision": 2,
+    "surprises": [
+      {
+        "child": "o479",
+        "outcome": "new_route",
+        "aspect": "Causal use of latents by the model",
+        "reason": "The previous note already listed imaging concept recovery, causal use of latents and validation against domain measures, so steering latents in generative medical models with physician review is a new route to those existing aspects, not a new side of the goal.",
+        "paper_ids": [
+          "arxiv-2412.16247",
+          "arxiv-2510.26411",
+          "arxiv-2606.06664",
+          "arxiv-2511.17735",
+          "arxiv-2605.01829",
+          "arxiv-2606.31394",
+          "arxiv-2612.42127"
+        ],
+        "date": "2027-01-01"
+      }
+    ],
     "check_counts": {
       "expected": 0,
-      "new_route": 0,
+      "new_route": 1,
       "new_aspect": 0,
       "conflict": 0,
       "unchecked": 0
@@ -88217,13 +88472,13 @@
     "needs_refresh": false,
     "child_goal_revisions": {
       "o477": 1,
-      "o479": 1,
+      "o479": 2,
       "o482": 2,
       "o484": 1
     },
     "sources": [],
     "updated": {
-      "date": "2026-12-27",
+      "date": "2027-01-01",
       "child_ids": [
         "c1074",
         "c1476",
@@ -90217,6 +90472,1390 @@
         "c567",
         "c598",
         "c600"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1140": {
+    "ideal": "A clear account of when a text-trained dictionary can be applied to visual tokens, what is needed to align visual activations with it, and how the choice of vision encoder affects the result.",
+    "aspects": [
+      {
+        "aspect": "Direct transfer of text-trained SAE features to image activations",
+        "children": [
+          "c85"
+        ],
+        "routes": [
+          "Apply an SAE trained on text to a vision-language model's image activations and use its features to classify images (preliminary evidence, partial answer)"
+        ]
+      },
+      {
+        "aspect": "Aligning visual tokens with a text-trained SAE",
+        "children": [
+          "c1281"
+        ],
+        "routes": [
+          "Add an SAE reconstruction loss from a frozen LLM's text-trained SAE to projector training in a LLaVA-style model"
+        ]
+      },
+      {
+        "aspect": "Effect of vision encoder on patch-level concept localization",
+        "children": [
+          "c1283"
+        ],
+        "routes": [
+          "Compare CLIP, I-JEPA and DINOv2 encoders for patch-level spatial localization of concepts read out through a language SAE"
+        ]
+      }
+    ],
+    "thread": "An early (Feb 2025) preliminary result showed text-trained SAE features remain useful on a VLM's image activations. In May 2026 two works followed: one adds an SAE reconstruction loss to projector training to align visual tokens with the text dictionary, and one compares vision encoders for patch-level localization through the language SAE.",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1281",
+        "c1283",
+        "c85"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1141": {
+    "ideal": "A layer-by-layer account of what dictionary latents encode in vision-language models, from low-level perception to semantic concepts, and of how this depends on the image input.",
+    "aspects": [
+      {
+        "aspect": "Low-level visual perception content of latents",
+        "children": [
+          "c670"
+        ],
+        "routes": [
+          "Inspect SAE features of a large multimodal model and count low-level color, shape and texture features, in contrast to language-model SAEs"
+        ]
+      },
+      {
+        "aspect": "Layer-wise emergence and merging of visual and semantic concepts",
+        "children": [
+          "c970"
+        ],
+        "routes": [
+          "Interpret transcoder latents across the layers of a VLM (Gemma-3-4B-it) to see where visual and semantic concepts appear and are integrated"
+        ]
+      },
+      {
+        "aspect": "Dependence of latents and their influence on the image input",
+        "children": [
+          "c1842"
+        ],
+        "routes": [
+          "Remove the image input and compare which training examples are most influential with the latents carrying that influence (training-data attribution through latents)"
+        ]
+      }
+    ],
+    "thread": "An early SAE study (Nov 2024) showed that a multimodal model's latents include many low-level perceptual features. A Feb 2026 transcoder study then followed visual and semantic concepts across the layers of a VLM. An Oct 2026 study asked how removing the image changes training-example influence versus the latents carrying it.",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1842",
+        "c670",
+        "c970"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1142": {
+    "ideal": "A validated method for building circuits in vision-language models with transcoders, with known faithfulness relative to sparse autoencoders and other dictionary types, and worked explanations of multimodal behaviours.",
+    "aspects": [
+      {
+        "aspect": "Method: transcoder circuit tracing in a VLM",
+        "children": [
+          "c968"
+        ],
+        "routes": [
+          "per-layer transcoders with attribution graphs, partly validated by steering and patching"
+        ]
+      },
+      {
+        "aspect": "Worked case studies of multimodal behaviours",
+        "children": [
+          "c971"
+        ],
+        "routes": [
+          "transcoder circuits for image-based arithmetic and a six-finger hallucination"
+        ]
+      },
+      {
+        "aspect": "Faithfulness relative to sparse autoencoders",
+        "children": [
+          "c1258"
+        ],
+        "routes": [
+          "patch ablation and image-region alignment, comparing transcoder and SAE attributions on image-patch-to-token pathways"
+        ]
+      }
+    ],
+    "thread": "In February 2026, c968 showed that transcoder-based circuit tracing carries over to a vision-language model, and c971 used it for case studies of image arithmetic and a hallucination. In May 2026, c1258 compared transcoder and SAE attributions directly and found transcoders more faithful.",
+    "disputes": "",
+    "dependencies": "c971 applies the transcoder circuit-tracing method shown in c968, and c1258 builds on the transfer of transcoder attributions to a VLM.",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1258",
+        "c968",
+        "c971"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1143": {
+    "ideal": "A common benchmark shows on which sparse, few-shot and shifted-distribution probing tasks decomposition features beat, match or trail raw-activation probes and standard sparse autoencoders.",
+    "aspects": [
+      {
+        "aspect": "Few-shot and out-of-distribution linear probing with decomposition features",
+        "children": [
+          "c850"
+        ],
+        "routes": [
+          "Latents from sparse unsupervised concept unmixing compared with SAE latents on few-shot and out-of-distribution linear probes"
+        ]
+      },
+      {
+        "aspect": "Sparse (k-feature) probing against raw-activation probes and standard SAEs",
+        "children": [
+          "c1028",
+          "c1394"
+        ],
+        "routes": [
+          "Per-sample sparse inference with a learned dictionary versus linear probes and Top-K SAEs on Pythia-70M and Gemma-2-2B",
+          "ICA coordinates versus public SAEs on sparse concept probing"
+        ]
+      },
+      {
+        "aspect": "One-dimensional concept detection by single units from non-SAE decompositions",
+        "children": [
+          "c904"
+        ],
+        "routes": [
+          "Internal neurons of an activation diffusion model versus SAE features and raw LLM neurons on one-dimensional probing tasks"
+        ]
+      },
+      {
+        "aspect": "Downstream causal and probe-perturbation uses beyond probing accuracy",
+        "children": [
+          "c1394"
+        ],
+        "routes": [
+          "Targeted probe perturbation and RAVEL causal intervention with ICA coordinates versus public SAEs"
+        ]
+      }
+    ],
+    "thread": "In early 2026 the children tested alternative decompositions on probing: unsupervised concept unmixing was compared on few-shot and out-of-distribution probes (Jan), and diffusion-model neurons on one-dimensional probing (Feb). Per-sample sparse inference with a learned dictionary followed on sparse probing of real LLM activations (Mar). ICA coordinates (Jun) extended the comparison to sparse probing, probe perturbation and causal intervention. No child yet offers a common benchmark across all three regimes.",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1028",
+        "c1394",
+        "c850",
+        "c904"
+      ],
+      "children_covered": 4
+    }
+  },
+  "o1144": {
+    "ideal": "Across specialized domains, controlled comparisons show when sparse dictionary latents retain task-relevant information beyond lexical or surface cues and beyond raw activations or purpose-built models.",
+    "aspects": [
+      {
+        "aspect": "Language syntax and code-role recovery beyond lexical cues",
+        "children": [
+          "c1729",
+          "c1898"
+        ],
+        "routes": [
+          "SAE probes compared with raw residual-stream probes, with lexical memorisation controls, for part-of-speech",
+          "SAE features compared with supervised residual probes and lexical baselines for variable roles, tested under role-changing edits and renaming"
+        ]
+      },
+      {
+        "aspect": "Perception and media domains (video, music, vision) against raw features, probes or task-specific models",
+        "children": [
+          "c1048",
+          "c1793",
+          "c1807",
+          "c2102"
+        ],
+        "routes": [
+          "SAE features on frozen video backbones compared with raw features for linear action classification and retrieval",
+          "SAE-derived chord rings compared with supervised linear probes and a task-specific chord recognizer",
+          "Class-aligned SAE with a learned feature-class matrix that classifies images without a fitted classifier",
+          "Decision trees over vision-language SAE activations for Boolean image-label rules"
+        ]
+      },
+      {
+        "aspect": "Financial regime and transition detection from latent geometry",
+        "children": [
+          "c1672"
+        ],
+        "routes": [
+          "SAE feature geometry and selective-gate spikes in a financial Mamba, compared with a circular-shift chance baseline"
+        ]
+      }
+    ],
+    "thread": "Children span many domains with little building on one another. The video SAE comparison (Apr 2026) and the null financial-regime result (Sep 2026) come first. The language and code work follows (POS in Sep, variable roles in Oct), alongside music and image classification (Oct). A Boolean-rule decision-tree method for vision-language SAEs arrives last (Dec).",
+    "disputes": "Not a direct conflict, but results diverge by domain: probes on SAE latents match raw probes in POS (c1729), SAE features give partial gains in video and music (c1048, c1793), and SAE geometry performs at chance for financial regime transitions (c1672).",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1048",
+        "c1672",
+        "c1729",
+        "c1793",
+        "c1807",
+        "c1898",
+        "c2102"
+      ],
+      "children_covered": 7
+    }
+  },
+  "o1145": {
+    "ideal": "A standardized benchmark shows when latent-based steering beats, matches or trails prompting, finetuning and activation-based baselines, and how the answer depends on how latents are selected and labelled.",
+    "aspects": [
+      {
+        "aspect": "SAE steering versus prompting and finetuning on a shared benchmark",
+        "children": [
+          "c38",
+          "c1317"
+        ],
+        "routes": [
+          "Evaluate SAE steering against prompting, finetuning and other baselines on a shared concept-steering benchmark (AxBench) with Gemma-2 2B and 9B",
+          "Compare SAE steering on AxBench with LoRA and prompting"
+        ]
+      },
+      {
+        "aspect": "SAE steering versus other representation-based baselines",
+        "children": [
+          "c38",
+          "c1312"
+        ],
+        "routes": [
+          "Compare SAEs with difference-in-means and other representation-based steering methods",
+          "Compare SAE features with few-shot linear probe and contrastive directions for steering effectiveness and interpretability"
+        ]
+      },
+      {
+        "aspect": "Dependence on how latents are selected and labelled",
+        "children": [
+          "c1317"
+        ],
+        "routes": [
+          "Replace LLM-generated feature labels with supervised matching to labelled datasets and re-run SAE steering on AxBench"
+        ]
+      }
+    ],
+    "thread": "c38 (January 2025) introduced the shared benchmark result that prompting, finetuning and difference-in-means beat SAE steering. In late May 2026, c1312 compared SAE features with few-shot probe and contrastive directions, and c1317 showed that supervised feature labelling brings SAE steering on AxBench close to LoRA, though still below prompting.",
+    "disputes": "c38 finds SAE steering clearly lags prompting, finetuning and difference-in-means, while c1317 finds that with supervised labelling SAE steering approaches LoRA on some forums. Both agree SAEs stay below prompting. The gap to finetuning depends on how features are labelled. c1312's results on steering effectiveness are only partial.",
+    "dependencies": "c1317 builds on the AxBench setup and baselines from c38 and changes only the feature-labelling step.",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1312",
+        "c1317",
+        "c38"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1146": {
+    "ideal": "A fixed-k selection rule that reaches the lowest reconstruction error at each k, with its advantage over penalty-based sparsity explained and with no shrinkage bias.",
+    "aspects": [
+      {
+        "aspect": "Avoiding shrinkage bias of penalty-based sparsity",
+        "children": [
+          "c241",
+          "c1531"
+        ],
+        "routes": [
+          "Compare TopK against an L1 penalty and measure activation shrinkage",
+          "Replicate TopK vs L1 at matched sparsity on toy superposed activations to test whether L1 shrinkage is the cause"
+        ]
+      },
+      {
+        "aspect": "Making the selection step gradient-aware",
+        "children": [
+          "c17"
+        ],
+        "routes": [
+          "Add loss gradients to the TopK selection step and measure the cross-entropy loss added by reconstructions in GPT-2"
+        ]
+      },
+      {
+        "aspect": "Pooling the selection across structure (layers)",
+        "children": [
+          "c1991"
+        ],
+        "routes": [
+          "Select one pooled top-K of latents across all layers in cross-layer transcoders, compared with JumpReLU and per-layer or batch-wise TopK"
+        ]
+      }
+    ],
+    "thread": "TopK was first shown (2024-06) to avoid the shrinkage of L1, which explains part of its lower error. Later work (2024-11) made TopK selection gradient-aware to lower the loss added by reconstructions. A 2026-07 replication on toy superposed data tested whether L1 shrinkage is the cause, and a 2026-11 study pooled the top-K across layers in cross-layer transcoders.",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1531",
+        "c17",
+        "c1991",
+        "c241"
+      ],
+      "children_covered": 4
+    }
+  },
+  "o1147": {
+    "ideal": "Steering with sparse dictionary latents is benchmarked against simple baselines across concept types, strengths, layers and image conditions, showing when it adds or removes content reliably and why it sometimes misses.",
+    "aspects": [
+      {
+        "aspect": "Steering efficacy versus simple baselines",
+        "children": [
+          "c187",
+          "c2101"
+        ],
+        "routes": [
+          "Intervening on single SAE neurons in a CLIP vision encoder to steer LLaVA, compared with Difference-in-Means",
+          "Adding or suppressing decoder directions of cross-modal SAE latents to add or remove an object category in generated descriptions"
+        ]
+      },
+      {
+        "aspect": "Reliability and failure of feature clamping",
+        "children": [
+          "c668"
+        ],
+        "routes": [
+          "Clamping SAE features in LLaVA-NeXT-8B to induce emotional or greed-themed outputs, with only 11 of 100 object features changing outputs"
+        ]
+      },
+      {
+        "aspect": "Concept type and image condition",
+        "children": [
+          "c1443"
+        ],
+        "routes": [
+          "Clamping an SAE neuron and comparing visual, textual and multimodal concepts, with and without an image (weak, qualitative test)"
+        ]
+      },
+      {
+        "aspect": "Layer choice and stability",
+        "children": [
+          "c1025"
+        ],
+        "routes": [
+          "Localizing task-type information to a decoder layer with linear probes and testing whether that layer gives stable SAE-feature steering"
+        ]
+      },
+      {
+        "aspect": "Steering strength trade-offs",
+        "children": [
+          "c1929"
+        ],
+        "routes": [
+          "Varying the strength of residual-stream visual steering and measuring grounding against fluency in image descriptions"
+        ]
+      }
+    ],
+    "thread": "Early work (c668, Nov 2024; c187, Apr 2025) tested SAE-feature clamping and single-neuron steering in LLaVA-style models, with mixed success. Later work (2026) looked at why steering is unstable and what limits it: layer choice (c1025), concept type and image presence (c1443), and strength trade-offs (c1929). c2101 (Dec 2026) tested cross-modal SAE decoder directions for adding or removing object categories.",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1025",
+        "c1443",
+        "c187",
+        "c1929",
+        "c2101",
+        "c668"
+      ],
+      "children_covered": 6
+    }
+  },
+  "o1148": {
+    "ideal": "Latent-based edits to joint embeddings are compared with simple baselines on retrieval and zero-shot tasks, showing which edits help and which harm performance.",
+    "aspects": [
+      {
+        "aspect": "Steering retrieval and exposing bias with SAE concepts",
+        "children": [
+          "c124"
+        ],
+        "routes": [
+          "Use SAE concepts to steer CLIP similarity search and to probe concept biases in a downstream gender classifier trained on CLIP embeddings (CelebA)"
+        ]
+      },
+      {
+        "aspect": "Closing the modality gap by filtering latents",
+        "children": [
+          "c899"
+        ],
+        "routes": [
+          "Remove unimodal SAE atoms from vision-language embeddings and compare with mean-shift baselines on retrieval and zero-shot performance"
+        ]
+      },
+      {
+        "aspect": "Embedding arithmetic restricted to bimodal latents (composed image retrieval)",
+        "children": [
+          "c900"
+        ],
+        "routes": [
+          "Restrict vector arithmetic to bimodal atoms so edited queries stay in-distribution, compared with classical unrestricted arithmetic"
+        ]
+      }
+    ],
+    "thread": "The earliest child (c124, Feb 2025) showed that SAE concepts can steer CLIP similarity search and expose classifier biases. Two later children (c899 and c900, Feb 2026) compared latent-based edits with non-decomposition baselines: unimodal-atom filtering for the modality gap, and bimodal-restricted arithmetic for composed image retrieval.",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c124",
+        "c899",
+        "c900"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1149": {
+    "ideal": "Feature-steering defenses are shown to resist diverse jailbreak attacks across model families while preserving helpfulness, with clarity on which design choices drive the protection.",
+    "aspects": [
+      {
+        "aspect": "Basic efficacy and helpfulness cost on a single model",
+        "children": [
+          "c100"
+        ],
+        "routes": [
+          "Steer Mistral-7B-Instruct hidden representations with SAE features selected via their explanations; attack success rate fell from 81.6 to about 73 at a small helpfulness cost"
+        ]
+      },
+      {
+        "aspect": "Feature selection and explanation quality",
+        "children": [
+          "c101"
+        ],
+        "routes": [
+          "Compare vocabulary-based and span-based feature explanations as the basis for selecting steering features; vocabulary-based explanations gave a larger attack-success reduction"
+        ]
+      },
+      {
+        "aspect": "Generality across model families and attack settings (black-box, gray-box, white-box)",
+        "children": [
+          "c767"
+        ],
+        "routes": [
+          "Graph-regularized SAE steering evaluated on four model families under black-, gray- and white-box jailbreak attacks; gains hold across families but degrade under adaptive white-box attacks"
+        ]
+      }
+    ],
+    "thread": "In February 2025 the first two children showed that SAE-feature steering chosen via explanations modestly reduces jailbreak success on Mistral-7B-Instruct, and that explanation quality affects how well it works. In December 2025 a later child extended this to graph-regularized steering across four model families and three attack access levels, finding gains that hold broadly but degrade under adaptive white-box attacks.",
+    "disputes": "",
+    "dependencies": "c101 builds on the explanation-based feature selection setup of c100. c767 extends steering to more models and attack settings, building on the basic SAE steering approach.",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c100",
+        "c101",
+        "c767"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1150": {
+    "ideal": "Features used for safety are shown by ablation and behavioural checks to track harmful intent or content, and defenses that only shift activations or exploit surface cues are told apart from real ones.",
+    "aspects": [
+      {
+        "aspect": "Recognition of harmful content or entities",
+        "children": [
+          "c544"
+        ],
+        "routes": [
+          "Relating SAE feature activations to how the model recognizes specific real-world harmful entities (e.g. pornographic websites) in Qwen2.5-3B-Instruct"
+        ]
+      },
+      {
+        "aspect": "Steering raises real refusal rather than shifting activations",
+        "children": [
+          "c768"
+        ],
+        "routes": [
+          "Testing whether SAE-based steering increases refusal behaviour in a base LLM versus only moving hidden states toward a benign-looking region"
+        ]
+      },
+      {
+        "aspect": "Harmful intent versus surface positional or wording cues in jailbreak defense",
+        "children": [
+          "c1595"
+        ],
+        "routes": [
+          "Probing whether SAE features selected to mitigate wrapper-style jailbreaks in DeepSeek-R1-Distill-Llama-8B recognize harmful intent or act as positional features, with comparison to non-decomposition baselines"
+        ]
+      }
+    ],
+    "thread": "Work under this goal starts in 2025-09 with a check of whether SAE features track a model's recognition of harmful entities (c544, partial answer). It moves in 2025-12 to whether SAE steering produces real refusal rather than a shift in hidden states (c768). It reaches the direct intent-versus-surface test in 2026-08, where most of the jailbreak-defense gain from steered latents comes from surface positional features (c1595).",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1595",
+        "c544",
+        "c768"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1151": {
+    "ideal": "Safety-relevant features or directions for hazards and related behaviors are found reliably and shown by intervention to causally control refusal and other safety behavior.",
+    "aspects": [
+      {
+        "aspect": "Locating safety-relevant features or directions",
+        "children": [
+          "c1132",
+          "c1308",
+          "c1637"
+        ],
+        "routes": [
+          "Agent-driven search for a hazardous-content direction in a language model (c1132)",
+          "Sparse autoencoder features in Claude 3 Sonnet for safety-relevant concepts such as unsafe code, bias, sycophancy, deception, power-seeking and dangerous content (c1308)",
+          "Native coordinates that detect hazardous requests in a disjoint-write model, compared with a dense model (c1637)"
+        ]
+      },
+      {
+        "aspect": "Causal validation by suppression or steering",
+        "children": [
+          "c1132",
+          "c1308",
+          "c1637"
+        ],
+        "routes": [
+          "Suppressing a discovered hazardous-content direction to reduce refusal on a safety-sensitive prompt (c1132)",
+          "Steering on located SAE features to change model behavior (c1308)",
+          "Writing a fixed stored activation pattern to steer the next token toward refusal (c1637)"
+        ]
+      },
+      {
+        "aspect": "Coverage of safety behaviors beyond refusal",
+        "children": [
+          "c1308"
+        ],
+        "routes": [
+          "Feature inventory across several safety concepts (unsafe code, bias, sycophancy, deception, power-seeking) rather than refusal alone"
+        ]
+      },
+      {
+        "aspect": "Comparison of decomposed versus dense representations for detection and steering",
+        "children": [
+          "c1637"
+        ],
+        "routes": [
+          "Disjoint-write model versus dense model comparison of hazard detection and refusal steering"
+        ]
+      }
+    ],
+    "thread": "The children run from an agent-based demonstration that suppressing a hazardous-content direction reduces refusal (c1132, May 2026), to a broad SAE feature study in Claude 3 Sonnet covering many safety concepts (c1308, May 2026), to a later native-coordinate comparison of detection and refusal steering against a dense model (c1637, Aug 2026).",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1132",
+        "c1308",
+        "c1637"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1152": {
+    "ideal": "A clear account of when feature-level steering and ablation change the outputs of non-autoregressive or recurrent models in the intended way, compared with controls and with autoregressive baselines, and when they have no specific effect.",
+    "aspects": [
+      {
+        "aspect": "Steering diffusion language models with SAE features",
+        "children": [
+          "c894"
+        ],
+        "routes": [
+          "Apply SAE feature steering at every denoising step and compare concept and fluency scores with single-pass steering of autoregressive LLMs"
+        ]
+      },
+      {
+        "aspect": "Amplifying features of recurrent-state SAEs",
+        "children": [
+          "c1202"
+        ],
+        "routes": [
+          "Amplify sentence-boundary features of a rank-1 SAE on Gated DeltaNet state and measure newline rate in Qwen3.5-4B-Base generations against random-feature controls"
+        ]
+      },
+      {
+        "aspect": "Ablating top-ranked features in recurrent reasoning models versus random controls",
+        "children": [
+          "c1661"
+        ],
+        "routes": [
+          "Ablate top-ranked SAE features in a hierarchical latent reasoning model and compare with random feature subsets on Sudoku, Maze and ARC-AGI-2"
+        ]
+      },
+      {
+        "aspect": "Regime-specific ablation effects in state-space models",
+        "children": [
+          "c1668"
+        ],
+        "routes": [
+          "Ablate SAE features in a financial Mamba, with features selected independently of regime labels, and test for regime-specific effects"
+        ]
+      }
+    ],
+    "thread": "Diffusion language model steering (Feb 2026) showed that feature steering works, and can beat autoregressive steering, when applied at every denoising step. Later work on recurrent and state-space models gave weaker results: a modest effect on newline rate for a rank-1 SAE on Gated DeltaNet state (May 2026), then null results for hierarchical reasoning model ablations (Aug 2026) and for a financial Mamba (Sep 2026).",
+    "disputes": "Not a direct conflict on one aspect. Diffusion LM steering is reported as causally effective, while the recurrent and state-space results are weak or null (c1661, c1668), with only a modest effect in c1202. The models, tasks and interventions differ, so these results are not directly comparable.",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1202",
+        "c1661",
+        "c1668",
+        "c894"
+      ],
+      "children_covered": 4
+    }
+  },
+  "o1153": {
+    "ideal": "Controlled comparisons across architectures show which architectural choices (activation function, encoder-decoder structure) improve downstream performance for each task, and whether the ranking holds across tasks and models.",
+    "aspects": [
+      {
+        "aspect": "Probing performance across SAE architectures",
+        "children": [
+          "c110",
+          "c172",
+          "c599",
+          "c1916"
+        ],
+        "routes": [
+          "Benchmark newer SAE architectures against earlier ones on probing tasks (c110)",
+          "Compare Matryoshka SAEs with standard SAEs on sparse probing on Gemma-2-2B (c172)",
+          "Compare binary and continuous skip-transcoder latents on sparse probing, with and without KL finetuning (c599)",
+          "Matched-filter SAE with a learned affine transform and tied TopK atoms, compared with TopK, JumpReLU and Matryoshka on sparse probing (c1916)"
+        ]
+      },
+      {
+        "aspect": "Activation function design (sparsity and sign of activations)",
+        "children": [
+          "c616",
+          "c599"
+        ],
+        "routes": [
+          "Hard thresholding on largest-magnitude activations, allowing negative activations, compared with TopK and JumpReLU (c616)",
+          "Binary versus continuous latent activations in skip-transcoders (c599)"
+        ]
+      },
+      {
+        "aspect": "Concept removal and steering performance",
+        "children": [
+          "c172",
+          "c616"
+        ],
+        "routes": [
+          "Targeted concept removal, spurious-correlation removal and targeted probe perturbation for Matryoshka SAEs (c172)",
+          "Steering evaluation of SAEs that allow negative activations, compared with Difference-in-Means baselines (c616)"
+        ]
+      },
+      {
+        "aspect": "Encoder-decoder structure and hierarchical or nested dictionaries",
+        "children": [
+          "c172",
+          "c599",
+          "c1916"
+        ],
+        "routes": [
+          "Nested Matryoshka dictionaries (c172)",
+          "Skip-transcoder structure (c599)",
+          "Learned affine transform with tied encoder and decoder matched-filter atoms (c1916)"
+        ]
+      }
+    ],
+    "thread": "Work began with a survey of whether newer SAE architectures improve probing (Feb 2025), then moved to a direct Matryoshka comparison on sparse probing and concept removal (Mar 2025). Later work varied the activation function and latent type through binary skip-transcoders (Sep 2025) and negative activations (Oct 2025). A matched-filter SAE design that beats TopK, JumpReLU and Matryoshka on sparse probing followed (Oct 2026).",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c110",
+        "c172",
+        "c1916",
+        "c599",
+        "c616"
+      ],
+      "children_covered": 5
+    }
+  },
+  "o1154": {
+    "ideal": "Controlled comparisons show which objective modifications improve downstream performance, on which tasks, and whether the benefit depends on the base architecture.",
+    "aspects": [
+      {
+        "aspect": "Reconstruction-oriented fine-tuning (KL+MSE) and its transfer to downstream metrics",
+        "children": [
+          "c170"
+        ],
+        "routes": [
+          "KL+MSE fine-tuning of pretrained ReLU and TopK SAEs, evaluated on SAEBench probing, RAVEL and spurious correlation removal"
+        ]
+      },
+      {
+        "aspect": "Added penalties or constraints on the dictionary geometry (orthogonality, encoder-decoder alignment)",
+        "children": [
+          "c574",
+          "c1237"
+        ],
+        "routes": [
+          "Orthogonality penalty on SAE latents, compared on spurious correlation removal, probing and concept disentanglement",
+          "Encoder-decoder alignment constraint (SDL), compared against standard SAEs on SAEBench spurious correlation removal"
+        ]
+      }
+    ],
+    "thread": "An early SAEBench study (2025-03) showed that KL+MSE fine-tuning changes downstream performance in ways that depend on architecture and metric. Later work (2025-09 onward) moved to geometric constraints on the dictionary, first an orthogonality penalty and then an encoder-decoder alignment constraint, both evaluated largely on SAEBench downstream tasks.",
+    "disputes": "",
+    "dependencies": "c170, c574 and c1237 all rely on SAEBench as the common evaluation suite. The c1237 comparison is against standard SAEs.",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1237",
+        "c170",
+        "c574"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1155": {
+    "ideal": "An information-theoretic objective that reliably yields diverse, active and interpretable features, with estimates of information content that can be trusted and performance matching or exceeding sparse autoencoders.",
+    "aspects": [
+      {
+        "aspect": "Avoiding dense and dead latents via an entropy objective",
+        "children": [
+          "c562"
+        ],
+        "routes": [
+          "Autoencoder with binarized hidden activations and a minibatch entropy penalty in place of per-sample sparsity"
+        ]
+      },
+      {
+        "aspect": "Trustworthy estimation of information content",
+        "children": [
+          "c563"
+        ],
+        "routes": [
+          "Estimate the entropy of a set of hidden states from the binary hidden activations of an entropy-trained autoencoder"
+        ]
+      },
+      {
+        "aspect": "Preventing collapse into dead or redundant components",
+        "children": [
+          "c825"
+        ],
+        "routes": [
+          "Add variance and decorrelation penalties to a log-sum-exp objective"
+        ]
+      },
+      {
+        "aspect": "Matching or exceeding sparse autoencoders",
+        "children": [
+          "c562",
+          "c826"
+        ],
+        "routes": [
+          "Compare the binary entropy autoencoder against SAE variants on LLM hidden states (active and dense feature counts)",
+          "Compare a decoder-free log-sum-exp plus InfoMax encoder with a standard sparse autoencoder on MNIST (linear-probe accuracy, sparsity, interpretability)"
+        ]
+      }
+    ],
+    "thread": "In September 2025 the binary-activation entropy autoencoder was introduced together with a way to estimate hidden-state entropy from its binary activations. In January 2026 work moved to a decoder-free log-sum-exp/InfoMax encoder, showing which terms prevent collapse and giving a limited MNIST comparison with sparse autoencoders.",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c562",
+        "c563",
+        "c825",
+        "c826"
+      ],
+      "children_covered": 4
+    }
+  },
+  "o1156": {
+    "ideal": "Reliable, scalable ways to describe what each expert or its routing does, with descriptions that hold up under held-out scoring and causal tests and beat simple baselines.",
+    "aspects": [
+      {
+        "aspect": "Labeling whole experts with natural-language descriptions",
+        "children": [
+          "c1038"
+        ],
+        "routes": [
+          "automatic whole-expert labeling validated by held-out scoring and causal attribution"
+        ]
+      },
+      {
+        "aspect": "Decoding expert function from output vectors",
+        "children": [
+          "c1084"
+        ],
+        "routes": [
+          "projecting rank-1 expert output vectors through the unembedding matrix to classify experts as monosemantic, polysemantic or garbage-collector"
+        ]
+      },
+      {
+        "aspect": "Explaining expert routing via features",
+        "children": [
+          "c1829"
+        ],
+        "routes": [
+          "generating natural-language routing explanations from sparse autoencoder features, compared against token co-occurrence and expert-impact baselines"
+        ]
+      }
+    ],
+    "thread": "Whole-expert labeling validated by held-out scoring and causal attribution came first (April 2026), followed by a logit-lens-style decoding of rank-1 expert output vectors (April 2026), and later by SAE-feature-based explanations of routing that are compared against token-statistics and expert-impact baselines (October 2026).",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1038",
+        "c1084",
+        "c1829"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1157": {
+    "ideal": "A rigorous formal framework defines what counts as an explanation of a network and scores it on faithfulness and complexity. It also gives precise definitions of the concepts explanations use, such as features, modularity and polysemanticity.",
+    "aspects": [
+      {
+        "aspect": "Formal definition of explanation and its faithfulness/complexity scores",
+        "children": [
+          "c1179"
+        ],
+        "routes": [
+          "Category-theoretic framework in which explanations are commuting syntax-semantics mappings, scored by compositional faithfulness and a description length that upper-bounds the minimal description length"
+        ]
+      },
+      {
+        "aspect": "Abstraction and faithfulness via causal abstraction",
+        "children": [
+          "c2269"
+        ],
+        "routes": [
+          "Generalize causal abstraction from hard and soft interventions to interventionals (arbitrary mechanism transformations) and identify the class where exact abstraction remains well-defined"
+        ]
+      },
+      {
+        "aspect": "Precise definitions of explanatory concepts (features, modularity, polysemanticity) and graded faithfulness",
+        "children": [
+          "c2270"
+        ],
+        "routes": [
+          "Causal-framework definitions of modular features, the linear representation hypothesis, polysemantic neurons, and graded faithfulness via approximate transformation"
+        ]
+      }
+    ],
+    "thread": "The two causal-abstraction children (both dated 2023-01-01) first widened the formal notion of abstraction to arbitrary mechanism transformations and gave causal definitions of concepts such as polysemanticity and graded faithfulness. The category-theoretic framework (2026-05-09) then offered an alternative, unifying formalisation of explanation with faithfulness and complexity scores. All three are early and none yet reconciles the others.",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1179",
+        "c2269",
+        "c2270"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1158": {
+    "ideal": "All major interpretability methods can be placed in one framework, so that their assumptions and the strength of the claims they support can be compared directly.",
+    "aspects": [
+      {
+        "aspect": "Unifying formalism for methods (what each method assumes)",
+        "children": [
+          "c1181",
+          "c2268"
+        ],
+        "routes": [
+          "Treat neuron analysis, sparse dictionaries and cross-layer circuits as syntactic refinements of a model, differing in strictness",
+          "Express patching, mediation, ablation, scrubbing, sparse autoencoders, alignment search and steering as special cases of causal abstraction"
+        ]
+      },
+      {
+        "aspect": "Strength of claim each method supports",
+        "children": [
+          "c1686"
+        ],
+        "routes": [
+          "Rank claim strength on a ladder (presence, access, identification, substitution, causal use, mechanistic faithfulness) for probes, SAEs, transcoders and parameter decomposition"
+        ]
+      }
+    ],
+    "thread": "Causal abstraction (c2268, 2023) was offered as a common formal framework for intervention-based and feature-based methods. Syntactic refinement (c1181, 2026-05) then gave a second unification covering neuron analysis, sparse dictionaries and cross-layer circuits. The claim-strength ladder (c1686, 2026-09) shifts from unifying what methods are to grading what claims each feature-recovery method supports.",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1181",
+        "c1686",
+        "c2268"
+      ],
+      "children_covered": 3
+    }
+  },
+  "o1159": {
+    "ideal": "There are agreed tests and evidence criteria that reliably tell a faithful mechanistic description from one that is merely interpretable or behaviourally useful.",
+    "aspects": [
+      {
+        "aspect": "Quantitative pre-registered verification thresholds",
+        "children": [
+          "c1279"
+        ],
+        "routes": [
+          "Four pre-registered thresholds (behavioural KL, weight MSE, patch-effect correlation, ablation-effect correlation) with a decoy check on a trained transformer"
+        ]
+      },
+      {
+        "aspect": "Evidence separating faithfulness from interpretability or usefulness",
+        "children": [
+          "c1863"
+        ],
+        "routes": [
+          "Theoretical account of what evidence distinguishes an interpretable or useful SAE feature from a faithful account of the computation the model uses"
+        ]
+      },
+      {
+        "aspect": "Formal faithfulness criterion via causal abstraction",
+        "children": [
+          "c2271"
+        ],
+        "routes": [
+          "Constructive causal abstraction of a hand-built network under an explicit alignment to a tree-structured algorithm"
+        ]
+      }
+    ],
+    "thread": "The earliest child (c2271, 2023) applies a formal causal-abstraction criterion to a hand-built network where the ground truth is known. A later child (c1279, 2026-05) gives a pre-registered thresholded framework for a trained transformer. The latest (c1863, 2026-10) sets out theoretically what evidence separates interpretable SAE features from faithful accounts.",
+    "disputes": "",
+    "dependencies": "",
+    "revision": 1,
+    "surprises": [],
+    "check_counts": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "check_counts_late": {
+      "expected": 0,
+      "new_route": 0,
+      "new_aspect": 0,
+      "conflict": 0,
+      "unchecked": 0
+    },
+    "surprise_load": 0,
+    "needs_refresh": false,
+    "child_goal_revisions": {},
+    "sources": [],
+    "updated": {
+      "date": "2027-01-01",
+      "child_ids": [
+        "c1279",
+        "c1863",
+        "c2271"
       ],
       "children_covered": 3
     }

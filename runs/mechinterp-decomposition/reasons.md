@@ -1,6 +1,6 @@
 # Reasons shown to readers
 
-574 reason(s): 259 group, 315 move.
+576 reason(s): 279 group, 297 move.
 
 ## (c15) Does replacing a general sparse autoencoder with a subdomain-specialized one improve removal of spurious gender information from a Bias in Bios profession classifier using feature circuit editing?
 - kind: move
@@ -51,11 +51,6 @@
 - kind: move
 - shown to readers: It shows that SAE features picked in-domain, even combined up to five, do not improve out-of-distribution performance, which bears directly on classifier behavior under dataset shift.
 - raw reason: The answer shows that SAE features selected in domain, and combinations of up to five of them, do not improve out-of-distribution performance, which bears directly on how SAE-feature classifiers behave under dataset shift.
-
-## (c124) Can sparse autoencoder concepts be used to steer CLIP similarity search and to reveal concept biases in a downstream gender classifier trained on CLIP embeddings from CelebA?
-- kind: move
-- shown to readers: Steering CLIP similarity search and exposing classifier biases are retrieval and error-detection uses in a vision-language model, matching this group better than general downstream uses.
-- raw reason: Steering CLIP similarity search and exposing classifier biases are retrieval and error-detection uses in a vision-language model, which matches o1093's stated aims more precisely than o33.
 
 ## (c151) Under a discrete latent-concept generative model with possibly non-invertible latent-to-text mapping, are next-token-prediction representations approximately a linear transformation of the log posterior over concepts?
 - kind: move
@@ -202,11 +197,6 @@
 - shown to readers: A signed, shrunk quadratic gated activation stays tensor-representable while converging fast and matching GELU and SwiGLU, partly showing stable, efficient activations can keep tensor form.
 - raw reason: A polynomial (signed, shrunk quadratic) gated activation that stays tensor-representable while converging fast and matching GELU/SwiGLU partially answers how to design activations that keep tensor form without instability or inefficiency.
 
-## (c544) Do sparse autoencoder feature activations reflect how an LLM recognizes specific real-world harmful entities, such as pornographic websites, in Qwen2.5-3B-Instruct?
-- kind: move
-- shown to readers: Whether SAE features track a model's recognition of harmful entities like pornographic websites belongs with other work asking if latents encode harmful content, within safety defense.
-- raw reason: Whether SAE features track a model's recognition of harmful entities belongs with the parent's aspect on whether latents encode harmful content, alongside c1308 and c1595, so it fits the safety goal more specifically than the general downstream-uses goal.
-
 ## (c552) Do vision transformers contain curve detectors and position detectors like those in CNNs and language models, and how are they built from lower-level features?
 - kind: move
 - shown to readers: Curve and position detectors recovered from early vision-transformer features are direct evidence that sparse dictionaries give interpretable, concept-recovering latents in ViTs.
@@ -216,11 +206,6 @@
 - kind: move
 - shown to readers: It compares whole per-image feature circuits and finds same-class circuits converge in deeper layers, bearing on whether circuit structure itself carries analyzable information.
 - raw reason: The candidate treats whole per-image feature circuits as units of comparison and finds that same-class circuits converge in deeper layers, a genuine partial answer that graph-level structure carries analyzable information, though the evidence is qualitative and from vision.
-
-## (c563) Can the entropy of a set of hidden states be reliably estimated from the binary hidden activations of an autoencoder trained with an entropy objective?
-- kind: move
-- shown to readers: Showing that entropy can be estimated from binary activations supports the binary, entropy-penalty autoencoder, so it fits among objectives that extract features without a sparsity penalty.
-- raw reason: Showing that entropy can be estimated from binary activations directly supports the information-theoretic, binary objective already filed under o618 (c562), so o618 is clearly a better home than the broader o8, and the move stays within depth and fan-out limits.
 
 ## (c568) Can a sparse autoencoder for vision models be augmented with supervised concept tokens and unsupervised free tokens that give localized, disentangled representations of user-defined concepts?
 - kind: move
@@ -332,11 +317,6 @@
 - shown to readers: Adversarial training gave robustness yet sometimes increased superposition, bearing on whether vulnerability really comes from feature interference or from other weaknesses.
 - raw reason: Adversarial training gave robustness while expanding superposition in some regimes, across MLPs, CNNs and ResNet-18 on real datasets, so robustness does not simply track less superposition; this partly answers whether vulnerability depends on feature interference or on other weaknesses.
 
-## (c825) Are variance and decorrelation penalties needed to stop an encoder trained with a log-sum-exp objective from collapsing into dead or redundant components?
-- kind: move
-- shown to readers: Needing variance and decorrelation terms to avoid dead components partly answers which non-sparsity objectives work, and sits beside a related information-theoretic encoder study.
-- raw reason: The finding that a log-sum-exp objective needs variance and decorrelation terms to avoid dead or redundant components partly answers which non-sparsity objectives can work, sits naturally beside c826 under o618's information-theoretic aspect, and is better placed there than under the generic o8.
-
 ## (c833) Can sparse circuits be extracted from language models of 117M to 70B parameters at tractable cost, with high behavioral preservation, using hierarchical decomposition of transcoder attribution graphs?
 - kind: move
 - shown to readers: It gives a concrete runtime and memory comparison: the hierarchical transcoder attribution-graph method reaches high preservation in under 30 hours at 70B, while ACDC runs out of memory at 1.4B.
@@ -371,11 +351,6 @@
 - kind: move
 - shown to readers: Autoencoder splicing loss in diffusion language models fits beside other diffusion-model autoencoder and steering studies, a closer fit than the broad question on other model families.
 - raw reason: SAE splicing loss in diffusion language models belongs beside c892 and c894 under the narrower diffusion and recurrent goal, which is a clearly better home than the broad parent o23.
-
-## (c904) Do the internal neurons of an activation diffusion model isolate human-interpretable concepts better than sparse autoencoder features or raw LLM neurons on one-dimensional probing tasks?
-- kind: move
-- shown to readers: Comparing diffusion-model neurons with SAE features and raw neurons on probing tasks matches other comparisons of alternative decompositions against SAEs on probing.
-- raw reason: Comparing diffusion-model neurons with SAE features and raw neurons on probing tasks sits alongside the existing alternative-decomposition probing comparisons (c850, c1028, c1394), so o464 is clearly the better home.
 
 ## (c913) Can class-token directions be used to classify implicit instances of a class without labeled instances, using zero-shot, contrastive unsupervised, or SAE-based probes on attention heads?
 - kind: move
@@ -427,11 +402,6 @@
 - shown to readers: Circular and map-like features stay linearly accessible through linearly decodable coordinates and sine/cosine values, a concrete case of when nonlinear representations remain linearly readable.
 - raw reason: The paper shows that features with nonlinear circular or map-like geometry stay linearly accessible through linearly decodable coordinates and sine/cosine values, which is a concrete case of the condition the raised question asks about.
 
-## (c1025) Can task-type information be localized to a specific decoder layer of a vision-language model with linear probes, and is that layer the best place for stable SAE-feature steering?
-- kind: move
-- shown to readers: Finding the layer where SAE-feature steering is stable in a vision-language model bears directly on steering with sparse latents and why steering is imprecise.
-- raw reason: Locating where SAE-feature steering is stable in a vision-language model speaks directly to o1093's steering aspect and its question of why steering is imprecise, so the move clearly improves placement.
-
 ## (c1026) Is the out-of-distribution compositional failure of sparse autoencoders under superposition caused by the learned dictionary rather than the amortised encoder, in synthetic sparse-latent data?
 - kind: move
 - shown to readers: It shows sparse autoencoders fail on out-of-distribution compositional inputs and traces the cause to the learned dictionary, directly informing how sparse coding behaves under distribution shift.
@@ -471,11 +441,6 @@
 - kind: move
 - shown to readers: It shows the similarity space changes monosemanticity scores: a 2.7x own-space gap shrinks to near parity in a shared CLIP space, bearing on sensitivity to the similarity model.
 - raw reason: The candidate measures how much the choice of similarity space changes monosemanticity scores (a 2.7x own-space gap that shrinks to near parity under a shared CLIP space), which partly answers whether a different similarity estimate reduces sensitivity to the similarity model.
-
-## (c1048) Do sparse autoencoder features from frozen video-model representations improve linear action classification and text-video retrieval over raw backbone features?
-- kind: move
-- shown to readers: Comparing linear probes on SAE features with probes on raw backbone features is exactly the latent-versus-raw-activation comparison used to judge concept detection and probing.
-- raw reason: Linear probing of SAE features against raw backbone features is exactly the latent-versus-raw-activation comparison o464 targets.
 
 ## (c1050) Can the distillation loss floor of a narrow student language model be predicted from the teacher's sparse-autoencoder feature statistics and the student's hidden width, with a width-independent baseline?
 - kind: move
@@ -671,11 +636,6 @@
 - kind: move
 - shown to readers: Recovery guarantees for groupings under a distributional distance extend cross-layer matching from one-to-one pairs to group-level matches, partly answering what goes beyond one-to-one matching.
 - raw reason: Recovery guarantees for supernode groupings under a distributional distance extend cross-layer correspondence beyond one-to-one pairs to group-level matches, a partial answer to the raised question.
-
-## (c1312) Are sparse autoencoder features more interpretable and more effective for steering than linear probe or contrastive directions built from a few examples?
-- kind: move
-- shown to readers: Comparing SAE features head-to-head with contrastive and probe directions for steering is the very comparison against other representation-based steering baselines that this question asks for.
-- raw reason: A head-to-head of SAE features against contrastive and probe directions for steering is the comparison o463 asks for, so o463 is clearly the better home.
 
 ## (c1318) Can sparse autoencoder features be labelled with a supervised pipeline based on single-feature probes and a calibrated F1 match against multi-label datasets such as Stack Exchange tags?
 - kind: move
@@ -1002,25 +962,10 @@
 - shown to readers: Hidden states of trained networks fit filler-role tensor-product bindings well, a scheme that keeps relational structure unlike plain summation, though shown on sentences, not visual objects.
 - raw reason: The candidate shows that trained networks' hidden states are well approximated by tensor-product filler-role bindings, a binding scheme other than plain summation that keeps relational structure, so it partially answers the raised question even though its evidence comes from linguistic rather than visual objects.
 
-## (c1661) Does ablating top-ranked sparse autoencoder features change the behavior of a hierarchical latent reasoning model more than ablating random feature subsets, on Sudoku, Maze and ARC-AGI-2?
-- kind: move
-- shown to readers: Testing whether ablating sparse autoencoder features changes a recurrent reasoning model's behavior, with a null result, speaks to how these methods carry over to recurrent models in particular.
-- raw reason: A null causal result for SAE features in a recurrent hierarchical reasoning model narrows how sparse dictionaries carry over to recurrent-state models, which matches o1113's stated ideal more specifically than o23.
-
 ## (c1665) Can sparse autoencoder features of a six-layer Mamba trained on S&P 500 stock data recover market regimes better than baselines once label-defining inputs and auxiliary supervision are removed?
 - kind: move
 - shown to readers: Recovering market regimes from a financial Mamba's sparse autoencoder features sits with the other Mamba studies on state-space models, a closer fit than a broad question about other model families.
 - raw reason: Regime recovery by SAE features of a financial Mamba belongs with c1670 and c1671 under the state-space aspect of o1113, a better home than the broad o23.
-
-## (c1668) Does ablating sparse autoencoder features in a financial Mamba produce regime-specific effects when features are selected independently of regime labels?
-- kind: move
-- shown to readers: Ablating features in a financial Mamba completes the set of state-space model studies, fitting there more specifically than under a broad question about other model families.
-- raw reason: Ablation causality of SAE features in a financial Mamba completes the state-space cluster under o1113 and fits there more specifically than under o23.
-
-## (c1672) Can regime transitions be detected in real time from sparse autoencoder feature geometry or selective-gate spikes in a financial Mamba, better than a circular-shift chance baseline?
-- kind: move
-- shown to readers: Detecting regime transitions from sparse autoencoder features came out at chance level, a negative detection result that belongs with the other comparisons of how well latents detect concepts.
-- raw reason: A chance-level result for detecting regime transitions from SAE features is a negative detection result that belongs with the other detection comparisons under o464.
 
 ## (c1684) Do latents of a shared sparse autoencoder dictionary trained across four language models get selected by the same models, fire with correlated magnitudes, and carry the same meaning across those models?
 - kind: move
@@ -1152,11 +1097,6 @@
 - shown to readers: Using known class labels during sparse autoencoder training ties latents to intended concepts, so it fits with work on label supervision in the training objective.
 - raw reason: A label-agreement term that uses known class labels during SAE training is a direct case of label supervision binding latents to intended concepts, so o616 is clearly the better home.
 
-## (c1807) Can a class-aligned sparse autoencoder and its learned feature-class matrix predict image classes directly, without a separately fitted classifier?
-- kind: move
-- shown to readers: Predicting image classes straight from class-aligned sparse autoencoder latents, against probe baselines, tests how well dictionary latents detect concepts.
-- raw reason: Classifying images directly from class-aligned SAE latents, compared with probe baselines, is a detection result that belongs under o464.
-
 ## (c1809) What is the reconstruction cost of adding a class-agreement objective to a sparse autoencoder at matched sparsity, compared with other SAE architectures?
 - kind: move
 - shown to readers: Measuring how much reconstruction quality a class-agreement objective costs at matched sparsity speaks directly to adding concept supervision without losing fidelity.
@@ -1182,11 +1122,6 @@
 - shown to readers: Comparing routed sparse autoencoder representations with subtracting an affine speaker component is a concept-erasure test against a non-decomposition baseline.
 - raw reason: Selectively removing speaker information with routed SAE representations versus an affine-subtraction baseline is concept erasure against a non-decomposition method, so it fits o467's erasure comparison better than the generic downstream-use goal.
 
-## (c1829) Can natural-language explanations of expert routing in Mixture-of-Experts language models be generated from sparse autoencoder features more accurately than from token co-occurrence statistics or expert-impact methods?
-- kind: move
-- shown to readers: Explaining expert routing through the autoencoder features that predict it helps show what experts specialize in, alongside other autoencoder-based studies of expert behavior.
-- raw reason: Explaining expert routing through the SAE features that predict it partly answers what experts specialize in, and it sits alongside the SAE-based results c1983 and c1985 in o580's dispute, making o580 the clearly better home.
-
 ## (c1833) Does computing a Boolean conjunction directly from a superposed random code need more dimensions than recovering every individual feature from the same code, with the same dictionary, input law and error criterion?
 - kind: move
 - shown to readers: A single threshold layer can compute feature conjunctions straight from a superposed code at a measured extra dimension cost, partly showing how layers do more than read out features.
@@ -1206,11 +1141,6 @@
 - kind: move
 - shown to readers: An exact sampler for how reliably a threshold layer works on a Gaussian dictionary fits the existing work on what limits the accuracy of computing on superposed features.
 - raw reason: An exact sampler for threshold-layer reliability on Gaussian dictionaries serves the same threshold-layer error-limit line already gathered under o620.
-
-## (c1842) Does removing the image input change which training examples are most influential for a vision-language model's prediction more than it changes the latent features carrying that influence?
-- kind: move
-- shown to readers: Showing how training-example influence and its latents behave in a vision-language model informs interpreting such models' latents, so it suits the multimodal sparse dictionary topic better.
-- raw reason: The result shows how latents carrying training-example influence behave in a vision-language model, which bears on interpreting VLM latents, so it fits the VLM-specific goal o480 better than the broader parent.
 
 ## (c1843) Do neural networks that lack unit-level modularity still contain functionally independent linear subspaces, shown by double dissociation or selective separation, in RNNs, vision models and language models?
 - kind: move
@@ -1252,11 +1182,6 @@
 - shown to readers: Per-sample sparse coding recovers ground truth where SAE encoders fail, pointing to optimization over capacity as the cause of instability, though only on synthetic data.
 - raw reason: Per-sample sparse coding recovers ground truth at the same dictionary sizes where SAE encoders fail, so the result points to optimization rather than capacity, though only on synthetic data, which still narrows the raised question.
 
-## (c1898) Can variable-role distinctions be recovered from LLM residual activations and SAE features beyond lexical baselines, and how well do SAE readouts retain them under role-changing edits and renaming?
-- kind: move
-- shown to readers: Comparing SAE features with residual probes and lexical baselines for variable roles parallels the part-of-speech probing study and fits the work on concept detection versus probes.
-- raw reason: Comparing SAE features with residual probes and lexical baselines for variable-role recovery directly parallels c1729 and fits o464 better than the broad parent.
-
 ## (c1899) Does adding or removing SAE-feature directions associated with variable roles change role-related behavior in generated code while preserving functional correctness on MBPP?
 - kind: move
 - shown to readers: A steering test against random directions, with its correctness cost measured, shows when SAE steering trails baselines, so it fits the steering-comparison topic.
@@ -1286,11 +1211,6 @@
 - kind: move
 - shown to readers: Features for known behaviors track single MLP neurons and are causally needed for them, direct evidence that these transcoder features reflect the original module.
 - raw reason: The candidate shows that features for known behaviors track single MLP neurons and are causally necessary for those behaviors, which is direct evidence that these transcoder features reflect the original module rather than proxy inventions.
-
-## (c1916) Does an SAE with a learned affine transform and tied TopK matched-filter atoms for selection and reconstruction outperform existing SAEs on sparse probing in Gemma-2-2B?
-- kind: move
-- shown to readers: A matched-filter SAE compared with TopK, JumpReLU and Matryoshka on sparse probing is an architecture comparison, so it sits with other dictionary design studies.
-- raw reason: A matched-filter SAE compared against TopK, JumpReLU and Matryoshka on sparse probing is an architecture comparison, so it belongs beside c172 and c616 under o466 rather than in o33's comparison with non-decomposition baselines.
 
 ## (c1924) Does a grouped implementation of expert-addressed dictionaries train faster than a wide rank-addressed dictionary with the same stored features, despite scoring far fewer candidates?
 - kind: move
@@ -1331,11 +1251,6 @@
 - kind: move
 - shown to readers: Measuring how much of an attribution graph carries across seeds via sparse combinations shows how much instability shared-subspace recombination explains, and that it is not all of it.
 - raw reason: Sparse cross-seed maps recover 0.57 of the graph against 0.22 for one-to-one matching, and the remaining loss is localized near the selection cutoff, so the answer directly measures how much instability recombination within shared subspaces explains and shows it is not all of it.
-
-## (c1991) Does selecting one pooled top-K of latents across all layers reconstruct MLP outputs better than JumpReLU or per-layer and batch-wise TopK in cross-layer transcoders on Qwen3-8B-Base?
-- kind: move
-- shown to readers: Comparing pooled cross-layer TopK with per-layer, batch-wise TopK and JumpReLU varies only the latent-selection rule, bearing directly on which rule lowers reconstruction error.
-- raw reason: The question varies only the latent-selection rule (pooled cross-layer TopK versus per-layer TopK, batch-wise TopK and JumpReLU), with transcoders merely the setting, so it gives a direct partial answer to o1099's selection-rule goal and sits naturally beside its TopK and JumpReLU children, which makes o1099 clearly the better home than the broad transcoder-design goal.
 
 ## (c2003) In sparse autoencoders trained on language-model residual streams dominated by massive activations, are the features with the largest ablation importance less reproducible across training seeds than typical features?
 - kind: move
@@ -1441,11 +1356,6 @@
 - kind: move
 - shown to readers: It compares a tree-structured sparse autoencoder against a clustered flat one on semantic alignment of neighbourhoods, with mixed results on whether structure beats flat dictionaries.
 - raw reason: It directly compares a tree-structured SAE with a clustered flat SAE on semantic alignment of neighbourhoods and gives mixed results, which is a genuine partial answer on whether structure beats flat dictionaries.
-
-## (c2102) Can decision trees over sparse autoencoder activations from a vision-language model predict image labels defined by Boolean rules over object categories, with interpretable splits?
-- kind: move
-- shown to readers: Decision-tree classification over sparse autoencoder activations is a concept-detection and probing use of latents, which fits this narrower question about detection and probing.
-- raw reason: Decision-tree classification over SAE activations is a concept-detection and probing use of latents, which fits the detection-specific goal better than the broad parent.
 
 ## (o446) How can the causal influence of individual SAE latents on a model's output be scored cheaply, without running a separate intervention for every latent?
 - kind: group
@@ -2871,3 +2781,103 @@
 - kind: group
 - shown to readers: All three concern binary or low-precision sparse coders, looking at how to train and decode them so that reconstruction error stays low.
 - raw reason: These three closed questions from at least two papers all concern the reconstruction cost and training of binary sparse coders, and together form a coherent narrower aim.
+
+## (o1140) How far can sparse autoencoders trained on text be reused to interpret visual inputs to vision-language models, and what determines how well their features apply to image activations and localize concepts in patches?
+- kind: group
+- shown to readers: Together these studies show how far a text-trained sparse autoencoder can be reused on images, from classifying and aligning visual tokens to localizing concepts in patches.
+- raw reason: Groups the work on applying a text SAE to image activations, aligning visual tokens to it, and checking patch-level localization, which shows how much reuse has been tested and under what conditions.
+
+## (o1141) What do the latents of sparse dictionaries represent in vision-language models, and how do visual and semantic content appear, merge and depend on the image input across layers?
+- kind: group
+- shown to readers: These studies read out what vision-language model latents encode, comparing feature types, layers and the presence or absence of the image input.
+- raw reason: Groups the studies that read out what latents encode, across feature types, layers and image presence.
+
+## (o1142) How can transcoders be used to trace circuits in vision-language models, and how faithful are the resulting attributions compared with those from sparse autoencoders?
+- kind: group
+- shown to readers: Transcoder circuit tracing in vision-language models, its case studies and its faithfulness comparison with sparse autoencoders sit together, showing how circuit analysis is validated.
+- raw reason: Groups the circuit-tracing method, its case studies and the comparison of attribution faithfulness, showing how circuit analysis has been validated.
+
+## (o1143) How well do features from sparse decompositions support sparse, few-shot and out-of-distribution probing compared with raw-activation linear probes and standard sparse autoencoders?
+- kind: group
+- shown to readers: Side by side, these compare alternative sparse decompositions on shared sparse, few-shot and out-of-distribution probing tasks, so differences between methods become visible.
+- raw reason: Grouping these compares alternative decompositions on shared sparse, few-shot and OOD probing tasks, so differences between decomposition methods become visible.
+
+## (o1144) How well do sparse dictionary latents recover domain-specific information, such as syntax, code roles, music, vision, video or financial regimes, compared with raw-activation or task-specific baselines?
+- kind: group
+- shown to readers: Domain-specific tests, from syntax to music and finance, sit together to show which were checked against raw-activation or task baselines and which lack lexical or chance controls.
+- raw reason: Grouping these shows which specialized domains have been tested against raw-activation or task-specific baselines and which lack controls such as lexical or chance baselines.
+
+## (o1145) How does steering with sparse dictionary latents compare with prompting, finetuning and other representation-based baselines when all are evaluated on a shared steering benchmark?
+- kind: group
+- shown to readers: Benchmark comparisons of sparse-feature steering with prompting, finetuning and other baselines show results hinge on feature selection and labelling, with few-example comparisons still thin.
+- raw reason: Grouping these shows that the benchmark evidence depends on feature selection and labelling choices, and that the comparison with few-example probes and contrastive directions is still thin.
+
+## (o1146) How can a fixed-k (top-k) selection rule for active latents be designed so that sparse dictionaries reconstruct better than penalty-based sparsity at the same number of active latents?
+- kind: group
+- shown to readers: Studies testing top-k selection against penalty-based sparsity, or against other selection scopes, sit together to show the shrinkage explanation and refinements to the selection step.
+- raw reason: Four papers test top-k selection against penalty-based sparsity or against other selection scopes, so grouping them shows both the shrinkage explanation and the refinements to the selection step.
+
+## (o1147) How well can sparse dictionary latents steer the generated outputs of vision-language models, and what limits the precision and stability of that steering compared with simpler intervention baselines?
+- kind: group
+- shown to readers: Steering studies for vision-language models sit together: most test whether it works, while few probe its limits such as strength, concept type and layer, leaving imprecision unexplained.
+- raw reason: Putting the six steering children side by side shows that most test whether steering works, while only a few examine its limits (strength, concept type, layer), which exposes the gap on explaining imprecision.
+
+## (o1148) How well can sparse dictionary latents support retrieval and editing in the joint embedding space of vision-language models, compared with non-decomposition baselines?
+- kind: group
+- shown to readers: Embedding-space uses such as closing the modality gap, composed retrieval and concept-guided search are tested in different settings, and not always against non-decomposition baselines.
+- raw reason: Grouping these shows that embedding-space uses (closing the modality gap, composed retrieval, concept-steered search) are tested in different settings and not all against non-decomposition baselines.
+
+## (o1149) How effectively can steering with sparse autoencoder features defend language models against jailbreak attacks across models and attack settings, without harming helpfulness?
+- kind: group
+- shown to readers: These tests of steering defenses against jailbreaks vary models, attack access levels and feature-explanation quality, showing how far the defense has been checked.
+- raw reason: Grouping shows how far steering defenses have been tested across models, attack access levels and feature-selection quality, separately from the questions about what the features encode.
+
+## (o1150) To what extent do sparse autoencoder features involved in handling harmful requests encode harmful intent or content, rather than surface cues such as position or wording?
+- kind: group
+- shown to readers: These checks ask whether features and steering reflect real recognition of harm rather than surface cues like position or wording, or a mere shift toward benign-looking states.
+- raw reason: Brings together the checks on whether steering and feature activations reflect real harm recognition, which the flat list spread among defense and detection children.
+
+## (o1151) How can safety-relevant features or directions in language models be located and causally validated through suppression or steering?
+- kind: group
+- shown to readers: Work on locating safety-relevant features and directions and validating them by suppression or steering sits together, showing how methods and coverage differ.
+- raw reason: Exposes how the work on finding and intervening on safety features differs in method and coverage, apart from the defense evaluations.
+
+## (o1152) How well do interventions on sparse dictionary features, such as amplifying or ablating them, produce targeted, causally meaningful changes in the behavior of diffusion, recurrent and state-space sequence models?
+- kind: group
+- shown to readers: Intervention studies on diffusion, recurrent and state-space models address the same question, with positive steering and null ablation results and different handling of controls.
+- raw reason: Putting the four intervention studies together shows that the positive steering results and the null ablation results address the same question across different architectures, and that controls are handled differently in each.
+
+## (o1153) How does the architecture of a sparse dictionary, including its activation function and encoder-decoder structure, affect how useful its latents are for downstream tasks such as probing, concept removal and steering?
+- kind: group
+- shown to readers: Architecture comparisons sit together because each paper uses different baselines, making it unclear whether gains from new activation functions or structures hold across tasks.
+- raw reason: Putting the architecture comparisons together shows that each paper benchmarks against a different set of baselines, so it is unclear whether the gains are consistent across architectures or tasks.
+
+## (o1154) How do training objective choices, such as added loss terms or constraints on the dictionary, affect how useful its latents are for downstream tasks?
+- kind: group
+- shown to readers: Training-objective changes such as extra losses or constraints are tested on different benchmarks and base autoencoders, so their effects cannot yet be compared directly.
+- raw reason: Grouping the objective modifications shows they are tested on different benchmarks and base SAEs, so their effects cannot yet be compared directly.
+
+## (o1155) How can information-theoretic training objectives extract interpretable features from network activations while avoiding dense, dead or redundant latents?
+- kind: group
+- shown to readers: Entropy-based and InfoMax-style objectives sit together, revealing shared failure modes of dense, dead or redundant units and a shared need for reliable entropy estimation.
+- raw reason: Grouping these four children from two papers puts the entropy-based and InfoMax-based approaches side by side, so shared failure modes (dense, dead or redundant units) and the shared question of reliable entropy estimation show up, which the flat list hid.
+
+## (o1156) How can the function of individual experts in mixture-of-experts language models be labeled or decoded in natural language, and how can those labels be validated?
+- kind: group
+- shown to readers: Different ways to label or decode what experts in mixture-of-experts models do sit together, so their validation standards and baselines can be compared.
+- raw reason: Three papers propose different labeling or decoding methods, and grouping them allows their validation standards and baselines to be compared.
+
+## (o1157) How can the faithfulness and complexity of a mechanistic explanation be given a precise formal definition, including the notions of explanation and abstraction on which those scores rest?
+- kind: group
+- shown to readers: Two lines of work give formal definitions of explanation, abstraction and faithfulness from different mathematical starting points, which invites checking whether the definitions agree.
+- raw reason: Grouping the children shows that two separate papers build formal definitions of explanation and faithfulness from different mathematical starting points, which invites comparing how well those definitions agree.
+
+## (o1158) How can existing mechanistic interpretability methods be compared within a single framework, in terms of what each method assumes and what kind of claim about a network it supports?
+- kind: group
+- shown to readers: Methods are unified in three ways (as refinements, by strength of claim, or as special cases of causal abstraction), and these strategies have not been reconciled.
+- raw reason: Grouping these children shows three different unification strategies (refinement, claim strength and special-case reductions) that have not been reconciled with each other.
+
+## (o1159) How can a mechanistic description of a neural network be empirically verified as a faithful account of the computation the model actually performs?
+- kind: group
+- shown to readers: These separate what evidence shows a mechanistic description is faithful from how faithfulness is defined, covering both trained and hand-built networks.
+- raw reason: Grouping these children separates the question of what evidence establishes faithfulness from the question of how faithfulness is defined, and it covers both trained and hand-built networks.

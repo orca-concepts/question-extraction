@@ -959,7 +959,7 @@
       "kind": "closed",
       "question": "Does adding loss gradients to the TopK selection step of sparse autoencoders reduce the cross-entropy loss added by reconstructed activations at a given sparsity and dictionary size in GPT-2?",
       "parent_ids": [
-        "o1099"
+        "o1146"
       ],
       "origin": "extracted",
       "answers": [
@@ -1667,7 +1667,7 @@
       "kind": "closed",
       "question": "How do sparse autoencoders and other representation-based steering methods compare with prompting and finetuning at steering long-form outputs of Gemma-2 2B and 9B models toward open-vocabulary concepts?",
       "parent_ids": [
-        "o463"
+        "o1145"
       ],
       "origin": "extracted",
       "answers": [
@@ -3019,7 +3019,7 @@
       "kind": "closed",
       "question": "Can features from a sparse autoencoder trained on text be used to classify images when applied to activations of a vision-language model?",
       "parent_ids": [
-        "o480"
+        "o1140"
       ],
       "origin": "extracted",
       "answers": [
@@ -3418,7 +3418,7 @@
       "kind": "closed",
       "question": "Can steering LLM hidden representations with sparse autoencoder features selected by their explanations defend Mistral-7B-Instruct against jailbreak attacks without harming helpfulness?",
       "parent_ids": [
-        "o1094"
+        "o1149"
       ],
       "origin": "extracted",
       "answers": [
@@ -3438,7 +3438,7 @@
       "kind": "closed",
       "question": "Does the quality of feature explanations affect jailbreak defense when steering with sparse autoencoder features chosen from those explanations?",
       "parent_ids": [
-        "o1094"
+        "o1149"
       ],
       "origin": "extracted",
       "answers": [
@@ -3642,7 +3642,7 @@
       "kind": "closed",
       "question": "Have newer sparse autoencoder architectures improved probing performance relative to earlier architectures?",
       "parent_ids": [
-        "o466"
+        "o1153"
       ],
       "origin": "extracted",
       "answers": [
@@ -4038,7 +4038,7 @@
       "kind": "closed",
       "question": "Can sparse autoencoder concepts be used to steer CLIP similarity search and to reveal concept biases in a downstream gender classifier trained on CLIP embeddings from CelebA?",
       "parent_ids": [
-        "o1093"
+        "o1148"
       ],
       "origin": "extracted",
       "answers": [
@@ -5155,7 +5155,7 @@
       "kind": "closed",
       "question": "Does KL+MSE fine-tuning of pretrained SAEs improve supervised downstream interpretability metrics on SAEBench for ReLU and TopK SAEs?",
       "parent_ids": [
-        "o466"
+        "o1154"
       ],
       "origin": "extracted",
       "answers": [
@@ -5224,7 +5224,7 @@
       "kind": "closed",
       "question": "Do Matryoshka sparse autoencoders outperform standard SAE architectures on sparse probing and targeted concept removal benchmarks on Gemma-2-2B?",
       "parent_ids": [
-        "o466"
+        "o1153"
       ],
       "origin": "extracted",
       "answers": [
@@ -5621,7 +5621,7 @@
       "kind": "closed",
       "question": "Can intervening on a single sparse autoencoder neuron in a CLIP vision encoder steer the outputs of a multimodal LLM such as LLaVA to insert or suppress a concept?",
       "parent_ids": [
-        "o1093"
+        "o1147"
       ],
       "origin": "extracted",
       "answers": [
@@ -7152,7 +7152,7 @@
       "kind": "closed",
       "question": "Does the TopK activation avoid the activation shrinkage that an L1 penalty causes in sparse autoencoders?",
       "parent_ids": [
-        "o1099"
+        "o1146"
       ],
       "origin": "extracted",
       "answers": [
@@ -15287,7 +15287,7 @@
       "kind": "closed",
       "question": "Do sparse autoencoder feature activations reflect how an LLM recognizes specific real-world harmful entities, such as pornographic websites, in Qwen2.5-3B-Instruct?",
       "parent_ids": [
-        "o1094"
+        "o1150"
       ],
       "origin": "extracted",
       "answers": [
@@ -15753,7 +15753,7 @@
       "kind": "closed",
       "question": "Does an autoencoder with binarized hidden activations and a minibatch entropy penalty extract more active interpretable features from LLM hidden states, with fewer dense features, than SAE variants?",
       "parent_ids": [
-        "o618"
+        "o1155"
       ],
       "origin": "extracted",
       "answers": [
@@ -15773,7 +15773,7 @@
       "kind": "closed",
       "question": "Can the entropy of a set of hidden states be reliably estimated from the binary hidden activations of an autoencoder trained with an entropy objective?",
       "parent_ids": [
-        "o618"
+        "o1155"
       ],
       "origin": "extracted",
       "answers": [
@@ -16041,7 +16041,7 @@
       "kind": "closed",
       "question": "Do SAEs trained with an orthogonality penalty perform differently on downstream benchmarks such as spurious correlation removal, probing and concept disentanglement?",
       "parent_ids": [
-        "o466"
+        "o1154"
       ],
       "origin": "extracted",
       "answers": [
@@ -16575,7 +16575,7 @@
       "kind": "closed",
       "question": "Do binary skip-transcoders perform better than continuous ones on sparse probing tasks, with and without KL-divergence finetuning?",
       "parent_ids": [
-        "o466"
+        "o1153"
       ],
       "origin": "extracted",
       "answers": [
@@ -16932,7 +16932,7 @@
       "kind": "closed",
       "question": "Does allowing negative activations (hard thresholding on largest-magnitude activations) improve sparse autoencoders over TopK and JumpReLU on reconstruction, probing and steering tasks in LLMs?",
       "parent_ids": [
-        "o466"
+        "o1153"
       ],
       "origin": "extracted",
       "answers": [
@@ -18266,7 +18266,7 @@
       "kind": "closed",
       "question": "Can clamping sparse autoencoder features steer the outputs of LLaVA-NeXT-8B, for example inducing emotional expression or related concepts such as greed?",
       "parent_ids": [
-        "o1093"
+        "o1147"
       ],
       "origin": "extracted",
       "answers": [
@@ -18313,7 +18313,7 @@
       "kind": "closed",
       "question": "Do sparse autoencoder features of a large multimodal model include many low-level visual perception features, unlike those found in language models?",
       "parent_ids": [
-        "o480"
+        "o1141"
       ],
       "origin": "extracted",
       "answers": [
@@ -20713,7 +20713,7 @@
       "kind": "closed",
       "question": "Does graph-regularized SAE steering remain effective across model architectures and under black-box, gray-box and white-box jailbreak attacks?",
       "parent_ids": [
-        "o1094"
+        "o1149"
       ],
       "origin": "extracted",
       "answers": [
@@ -20733,7 +20733,7 @@
       "kind": "closed",
       "question": "Does SAE-based steering increase refusal behavior in a base LLM, or merely move hidden states toward a benign-looking region of activation space?",
       "parent_ids": [
-        "o1094"
+        "o1150"
       ],
       "origin": "extracted",
       "answers": [
@@ -22180,7 +22180,7 @@
       "kind": "closed",
       "question": "Are variance and decorrelation penalties needed to stop an encoder trained with a log-sum-exp objective from collapsing into dead or redundant components?",
       "parent_ids": [
-        "o618"
+        "o1155"
       ],
       "origin": "extracted",
       "answers": [
@@ -22200,7 +22200,7 @@
       "kind": "closed",
       "question": "Does a decoder-free encoder trained with log-sum-exp and InfoMax terms match a standard sparse autoencoder on MNIST in linear-probe accuracy, sparsity and feature interpretability?",
       "parent_ids": [
-        "o618"
+        "o1155"
       ],
       "origin": "extracted",
       "answers": [
@@ -22748,7 +22748,7 @@
       "kind": "closed",
       "question": "Do features from sparse unsupervised concept unmixing give better few-shot and out-of-distribution linear probing performance than sparse autoencoder features?",
       "parent_ids": [
-        "o464"
+        "o1143"
       ],
       "origin": "extracted",
       "answers": [
@@ -23706,7 +23706,7 @@
       "kind": "closed",
       "question": "Does steering with sparse autoencoder features at every denoising step of a diffusion language model outperform single-pass steering of autoregressive LLMs on concept and fluency scores?",
       "parent_ids": [
-        "o1113"
+        "o1152"
       ],
       "origin": "extracted",
       "answers": [
@@ -23830,7 +23830,7 @@
       "kind": "closed",
       "question": "Does removing unimodal sparse-autoencoder atoms close the modality gap in vision–language embeddings without harming retrieval or zero-shot performance, compared with mean-shift baselines?",
       "parent_ids": [
-        "o1093"
+        "o1148"
       ],
       "origin": "extracted",
       "answers": [
@@ -23850,7 +23850,7 @@
       "kind": "closed",
       "question": "Does restricting embedding vector arithmetic to bimodal atoms keep edited queries in-distribution and preserve retrieval in composed image retrieval with vision–language models?",
       "parent_ids": [
-        "o1093"
+        "o1148"
       ],
       "origin": "extracted",
       "answers": [
@@ -23930,7 +23930,7 @@
       "kind": "closed",
       "question": "Do the internal neurons of an activation diffusion model isolate human-interpretable concepts better than sparse autoencoder features or raw LLM neurons on one-dimensional probing tasks?",
       "parent_ids": [
-        "o464"
+        "o1143"
       ],
       "origin": "extracted",
       "answers": [
@@ -25627,7 +25627,7 @@
       "kind": "closed",
       "question": "Can circuit tracing with per-layer transcoders and attribution graphs be applied to a vision–language model to produce interpretable, causally validated circuits for multimodal tasks?",
       "parent_ids": [
-        "o480"
+        "o1142"
       ],
       "origin": "extracted",
       "answers": [
@@ -25667,7 +25667,7 @@
       "kind": "closed",
       "question": "How do visual and semantic concepts get represented and integrated across layers of a vision–language model such as Gemma-3-4B-it?",
       "parent_ids": [
-        "o480"
+        "o1141"
       ],
       "origin": "extracted",
       "answers": [
@@ -25687,7 +25687,7 @@
       "kind": "closed",
       "question": "What internal circuit mechanisms underlie image-based arithmetic and the six-finger hallucination in a vision–language model?",
       "parent_ids": [
-        "o480"
+        "o1142"
       ],
       "origin": "extracted",
       "answers": [
@@ -27159,7 +27159,7 @@
       "kind": "closed",
       "question": "Can task-type information be localized to a specific decoder layer of a vision-language model with linear probes, and is that layer the best place for stable SAE-feature steering?",
       "parent_ids": [
-        "o1093"
+        "o1147"
       ],
       "origin": "extracted",
       "answers": [
@@ -27236,7 +27236,7 @@
       "kind": "closed",
       "question": "Does per-sample sparse inference with a learned dictionary match or exceed linear probes and SAEs on sparse probing of real LLM activations (Pythia-70M, Gemma-2-2B)?",
       "parent_ids": [
-        "o464"
+        "o1143"
       ],
       "origin": "extracted",
       "answers": [
@@ -27477,7 +27477,7 @@
       "kind": "closed",
       "question": "Can whole experts in Mixture-of-Experts language models be automatically labeled with natural-language descriptions that are validated by held-out scoring and causal attribution?",
       "parent_ids": [
-        "o580"
+        "o1156"
       ],
       "origin": "extracted",
       "answers": [
@@ -27695,7 +27695,7 @@
       "kind": "closed",
       "question": "Do sparse autoencoder features from frozen video-model representations improve linear action classification and text-video retrieval over raw backbone features?",
       "parent_ids": [
-        "o464"
+        "o1144"
       ],
       "origin": "extracted",
       "answers": [
@@ -28547,7 +28547,7 @@
       "kind": "closed",
       "question": "Can the semantic function of rank-1 experts in a mixture-of-experts language model be decoded by projecting their output vectors through the unembedding matrix?",
       "parent_ids": [
-        "o580"
+        "o1156"
       ],
       "origin": "extracted",
       "answers": [
@@ -29728,7 +29728,7 @@
       "kind": "closed",
       "question": "Can an agent find a hazardous-content direction in a language model and causally validate that suppressing it reduces refusal behavior?",
       "parent_ids": [
-        "o1094"
+        "o1151"
       ],
       "origin": "extracted",
       "answers": [
@@ -30850,7 +30850,7 @@
       "kind": "closed",
       "question": "Can mechanistic interpretability of neural models be formalised as a category-theoretic framework in which explanations are syntax-semantics mappings that commute and are scored by faithfulness and complexity?",
       "parent_ids": [
-        "o302"
+        "o1157"
       ],
       "origin": "extracted",
       "answers": [
@@ -30890,7 +30890,7 @@
       "kind": "closed",
       "question": "Can prominent mechanistic interpretability methods such as neuron analysis, sparse dictionaries and cross-layer circuits be unified as special cases of syntactic refinement of a model?",
       "parent_ids": [
-        "o302"
+        "o1158"
       ],
       "origin": "extracted",
       "answers": [
@@ -31341,7 +31341,7 @@
       "kind": "closed",
       "question": "Does amplifying sentence-boundary features of a rank-1 sparse autoencoder on Gated DeltaNet state change newline rate in generations from Qwen3.5-4B-Base?",
       "parent_ids": [
-        "o1113"
+        "o1152"
       ],
       "origin": "extracted",
       "answers": [
@@ -32147,7 +32147,7 @@
       "kind": "closed",
       "question": "Does the encoder-decoder alignment constraint improve downstream feature disentanglement on the spurious correlation removal benchmark compared with standard sparse autoencoders?",
       "parent_ids": [
-        "o466"
+        "o1154"
       ],
       "origin": "extracted",
       "answers": [
@@ -32684,7 +32684,7 @@
       "kind": "closed",
       "question": "Do transcoder-based attributions identify image-patch-to-token pathways in a vision-language model more faithfully than sparse autoencoder attributions, as measured by patch ablation and image-region alignment?",
       "parent_ids": [
-        "o480"
+        "o1142"
       ],
       "origin": "extracted",
       "answers": [
@@ -33184,7 +33184,7 @@
       "kind": "closed",
       "question": "Can a four-threshold pre-registered framework (behavioural KL, weight MSE, patch-effect and ablation-effect correlation) verify a mechanistic description of a trained transformer?",
       "parent_ids": [
-        "o302"
+        "o1159"
       ],
       "origin": "extracted",
       "answers": [
@@ -33241,7 +33241,7 @@
       "kind": "closed",
       "question": "Can a text-trained sparse autoencoder of a frozen LLM be reused to interpret visual tokens in a LLaVA-style model by adding an SAE reconstruction loss to the projector training?",
       "parent_ids": [
-        "o480"
+        "o1140"
       ],
       "origin": "extracted",
       "answers": [
@@ -33281,7 +33281,7 @@
       "kind": "closed",
       "question": "How well do different vision encoders (CLIP, I-JEPA, DINOv2) preserve patch-level spatial localization of concepts read out through a language SAE in a vision-language model?",
       "parent_ids": [
-        "o480"
+        "o1140"
       ],
       "origin": "extracted",
       "answers": [
@@ -33788,7 +33788,7 @@
       "kind": "closed",
       "question": "Do sparse autoencoder features in Claude 3 Sonnet represent safety-relevant concepts such as unsafe code, bias, sycophancy, deception, power-seeking and dangerous content?",
       "parent_ids": [
-        "o1094"
+        "o1151"
       ],
       "origin": "extracted",
       "answers": [
@@ -33868,7 +33868,7 @@
       "kind": "closed",
       "question": "Are sparse autoencoder features more interpretable and more effective for steering than linear probe or contrastive directions built from a few examples?",
       "parent_ids": [
-        "o463"
+        "o1145"
       ],
       "origin": "extracted",
       "answers": [
@@ -34002,7 +34002,7 @@
       "kind": "closed",
       "question": "Can sparse autoencoder feature steering on AxBench approach LoRA performance when features are labelled by supervised matching to labelled datasets instead of LLM-generated labels?",
       "parent_ids": [
-        "o463"
+        "o1145"
       ],
       "origin": "extracted",
       "answers": [
@@ -35903,7 +35903,7 @@
       "kind": "closed",
       "question": "Are ICA coordinates competitive with public SAEs for sparse reconstruction, sparse concept probing, targeted probe perturbation and causal intervention in language models?",
       "parent_ids": [
-        "o464"
+        "o1143"
       ],
       "origin": "extracted",
       "answers": [
@@ -37141,7 +37141,7 @@
       "kind": "closed",
       "question": "Does clamping the activation of a sparse autoencoder neuron in a vision language model change generated text differently for visual, textual and multimodal concepts, with and without an image input?",
       "parent_ids": [
-        "o1093"
+        "o1147"
       ],
       "origin": "extracted",
       "answers": [
@@ -39292,7 +39292,7 @@
       "kind": "closed",
       "question": "Does a TopK sparse autoencoder outperform an L1-penalized one at matched sparsity on toy superposed activations, and is L1 shrinkage the cause?",
       "parent_ids": [
-        "o1099"
+        "o1146"
       ],
       "origin": "extracted",
       "answers": [
@@ -40786,7 +40786,7 @@
       "kind": "closed",
       "question": "Do the SAE features that mitigate wrapper-style jailbreaks in DeepSeek-R1-Distill-Llama-8B recognize harmful intent, or act as surface positional features?",
       "parent_ids": [
-        "o1094"
+        "o1150"
       ],
       "origin": "extracted",
       "answers": [
@@ -41827,7 +41827,7 @@
       "kind": "closed",
       "question": "Can native coordinates detect hazardous requests and, with a fixed stored activation pattern, steer the next token toward refusal in a disjoint-write model compared with a dense model?",
       "parent_ids": [
-        "o1094"
+        "o1151"
       ],
       "origin": "extracted",
       "answers": [
@@ -42379,7 +42379,7 @@
       "kind": "closed",
       "question": "Does ablating top-ranked sparse autoencoder features change the behavior of a hierarchical latent reasoning model more than ablating random feature subsets, on Sudoku, Maze and ARC-AGI-2?",
       "parent_ids": [
-        "o1113"
+        "o1152"
       ],
       "origin": "extracted",
       "answers": [
@@ -42540,7 +42540,7 @@
       "kind": "closed",
       "question": "Does ablating sparse autoencoder features in a financial Mamba produce regime-specific effects when features are selected independently of regime labels?",
       "parent_ids": [
-        "o1113"
+        "o1152"
       ],
       "origin": "extracted",
       "answers": [
@@ -42620,7 +42620,7 @@
       "kind": "closed",
       "question": "Can regime transitions be detected in real time from sparse autoencoder feature geometry or selective-gate spikes in a financial Mamba, better than a circular-shift chance baseline?",
       "parent_ids": [
-        "o464"
+        "o1144"
       ],
       "origin": "extracted",
       "answers": [
@@ -42946,7 +42946,7 @@
       "kind": "closed",
       "question": "What strength of claim about a feature (presence, access, identification, substitution, causal use, mechanistic faithfulness) do probes, sparse autoencoders, transcoders and parameter decomposition each support?",
       "parent_ids": [
-        "o302"
+        "o1158"
       ],
       "origin": "extracted",
       "answers": [
@@ -43981,7 +43981,7 @@
       "kind": "closed",
       "question": "Is part-of-speech recoverability from SAE activations explained by lexical memorisation, and how does an SAE probe compare with probes on raw residual stream activations?",
       "parent_ids": [
-        "o464"
+        "o1144"
       ],
       "origin": "extracted",
       "answers": [
@@ -45486,7 +45486,7 @@
       "kind": "closed",
       "question": "Do recovered chord rings from aligned sparse autoencoders support chord recognition competitive with supervised linear probes and a task-specific model, in MuQ and MusicFM?",
       "parent_ids": [
-        "o464"
+        "o1144"
       ],
       "origin": "extracted",
       "answers": [
@@ -45766,7 +45766,7 @@
       "kind": "closed",
       "question": "Can a class-aligned sparse autoencoder and its learned feature-class matrix predict image classes directly, without a separately fitted classifier?",
       "parent_ids": [
-        "o464"
+        "o1144"
       ],
       "origin": "extracted",
       "answers": [
@@ -46220,7 +46220,7 @@
       "kind": "closed",
       "question": "Can natural-language explanations of expert routing in Mixture-of-Experts language models be generated from sparse autoencoder features more accurately than from token co-occurrence statistics or expert-impact methods?",
       "parent_ids": [
-        "o580"
+        "o1156"
       ],
       "origin": "extracted",
       "answers": [
@@ -46561,7 +46561,7 @@
       "kind": "closed",
       "question": "Does removing the image input change which training examples are most influential for a vision-language model's prediction more than it changes the latent features carrying that influence?",
       "parent_ids": [
-        "o480"
+        "o1141"
       ],
       "origin": "extracted",
       "answers": [
@@ -47051,7 +47051,7 @@
       "kind": "closed",
       "question": "What evidence distinguishes a semantically interpretable or behaviorally useful sparse autoencoder feature from a faithful account of the computation a language model actually uses?",
       "parent_ids": [
-        "o302"
+        "o1159"
       ],
       "origin": "extracted",
       "answers": [
@@ -47925,7 +47925,7 @@
       "kind": "closed",
       "question": "Can variable-role distinctions be recovered from LLM residual activations and SAE features beyond lexical baselines, and how well do SAE readouts retain them under role-changing edits and renaming?",
       "parent_ids": [
-        "o464"
+        "o1144"
       ],
       "origin": "extracted",
       "answers": [
@@ -48350,7 +48350,7 @@
       "kind": "closed",
       "question": "Does an SAE with a learned affine transform and tied TopK matched-filter atoms for selection and reconstruction outperform existing SAEs on sparse probing in Gemma-2-2B?",
       "parent_ids": [
-        "o466"
+        "o1153"
       ],
       "origin": "extracted",
       "answers": [
@@ -48678,7 +48678,7 @@
       "kind": "closed",
       "question": "How does the strength of residual visual steering change the grounding and fluency of image descriptions in vision-language models?",
       "parent_ids": [
-        "o1093"
+        "o1147"
       ],
       "origin": "extracted",
       "answers": [
@@ -50191,7 +50191,7 @@
       "kind": "closed",
       "question": "Does selecting one pooled top-K of latents across all layers reconstruct MLP outputs better than JumpReLU or per-layer and batch-wise TopK in cross-layer transcoders on Qwen3-8B-Base?",
       "parent_ids": [
-        "o1099"
+        "o1146"
       ],
       "origin": "extracted",
       "answers": [
@@ -52745,7 +52745,7 @@
       "kind": "closed",
       "question": "Can adding or suppressing the decoder directions of cross-modal sparse autoencoder latents make a vision-language model introduce or remove mentions of an object category in generated descriptions?",
       "parent_ids": [
-        "o1093"
+        "o1147"
       ],
       "origin": "extracted",
       "answers": [
@@ -52765,7 +52765,7 @@
       "kind": "closed",
       "question": "Can decision trees over sparse autoencoder activations from a vision-language model predict image labels defined by Boolean rules over object categories, with interpretable splits?",
       "parent_ids": [
-        "o464"
+        "o1144"
       ],
       "origin": "extracted",
       "answers": [
@@ -83851,6 +83851,892 @@
         ],
         "reason": "Grouping the three binary-coder results, which appear to come from related but separate papers (c600 builds on c598), pulls them out of an over-full parent where they were misfiled under training procedure; this exposes a distinct line of work on recovering reconstruction under low-precision activations, with open trade-offs between bit count, feature count and training stability."
       }
+    },
+    {
+      "id": "c2268",
+      "kind": "closed",
+      "question": "Can the major mechanistic interpretability methods (activation and path patching, mediation, ablation, scrubbing, sparse autoencoders, alignment search, steering) be expressed as special cases of causal abstraction?",
+      "parent_ids": [
+        "o1158"
+      ],
+      "origin": "extracted",
+      "answers": [
+        {
+          "paper_id": "arxiv-2301.04709",
+          "answer": "Yes, by formal construction: each method is recast as a causal abstraction analysis, often with a small high-level model or a bijective translation. Some, such as causal scrubbing and activation steering, need adaptations or caveats, and the paper gives no empirical evaluation.",
+          "answer_type": "theoretical",
+          "evidence_anchor": "Section 3 (3.3-3.7), Table 1"
+        }
+      ],
+      "rationale": "A unifying formalization of methods via causal abstraction is a partial answer to defining explanation quality formally; the paper's motivation is the lack of a common formal language.",
+      "status": "active",
+      "relation": "Showing that activation patching, ablation, scrubbing, sparse autoencoders, alignment search and steering are all special cases of causal abstraction gives a common formal framework in which explanation faithfulness can be stated and methods compared."
+    },
+    {
+      "id": "c2269",
+      "kind": "closed",
+      "question": "Can causal abstraction be generalized from hard and soft interventions to arbitrary mechanism transformations (interventionals) while keeping a well-defined notion of exact abstraction?",
+      "parent_ids": [
+        "o1157"
+      ],
+      "origin": "extracted",
+      "answers": [
+        {
+          "paper_id": "arxiv-2301.04709",
+          "answer": "Partly. Generalization holds for interventionals that form intervention algebras (commutative and left-annihilative), not arbitrary ones, which generally lack left-annihilativity. For those classes the paper generalizes exact transformation, bijective translation and constructive abstraction, and decomposes alignments.",
+          "answer_type": "theoretical",
+          "evidence_anchor": "Section 2.1-2.3, Theorems 21, 22, 32, Proposition 43"
+        }
+      ],
+      "rationale": "It develops the formal theory of what makes an explanation faithful.",
+      "status": "active",
+      "relation": "Extending causal abstraction from hard and soft interventions to intervention algebras of mechanism transformations widens the formal notion of faithful explanation and identifies the class for which exact abstraction stays well-defined."
+    },
+    {
+      "id": "c2270",
+      "kind": "closed",
+      "question": "Can polysemantic neurons, the linear representation hypothesis, modular features and graded faithfulness be given precise, flexible definitions in a causal framework?",
+      "parent_ids": [
+        "o1157"
+      ],
+      "origin": "extracted",
+      "answers": [
+        {
+          "paper_id": "arxiv-2301.04709",
+          "answer": "Yes. Modular features are variables forming an intervention algebra reached through a bijective translation; rotations suffice only if the linear representation hypothesis holds. Graded faithfulness uses approximate transformation, with interchange intervention accuracy as a special case.",
+          "answer_type": "theoretical",
+          "evidence_anchor": "Sections 2.4, 3.1, 3.2"
+        }
+      ],
+      "rationale": "The definitions serve a formal, graded faithfulness framework for mechanistic explanations.",
+      "status": "active",
+      "relation": "Giving causal definitions of modular features, the linear representation hypothesis, polysemantic neurons and graded faithfulness (via approximate transformation) supplies formal, measurable notions for scoring and comparing explanations."
+    },
+    {
+      "id": "c2271",
+      "kind": "closed",
+      "question": "Does a hand-built fully connected network for hierarchical equality have a tree-structured algorithm as a constructive causal abstraction under an explicit alignment?",
+      "parent_ids": [
+        "o1159"
+      ],
+      "origin": "extracted",
+      "answers": [
+        {
+          "paper_id": "arxiv-2301.04709",
+          "answer": "Yes. Code in a companion notebook verifies that interchange interventions on the handcrafted network match the algorithm's counterfactual behavior. The paper states that a trained network's translation via distributed alignment search is replicated there, without reporting details.",
+          "answer_type": "method",
+          "evidence_anchor": "Section 2.6, Figures 1-4"
+        }
+      ],
+      "rationale": "It is a worked instance of testing an algorithm as a faithful explanation of a network under the formal framework.",
+      "status": "active",
+      "relation": "Verifying that a hand-built network realizes a tree-structured algorithm as a constructive causal abstraction under an explicit alignment demonstrates how the formal faithfulness criterion is applied and checked."
+    },
+    {
+      "id": "c2272",
+      "kind": "closed",
+      "question": "Does training a sparse autoencoder to reconstruct scale-normalized local residuals between neighboring denoising states improve cross-timestep latent stability and steering consistency over raw-activation baselines in diffusion models on liver MRI?",
+      "parent_ids": [
+        "o24"
+      ],
+      "origin": "extracted",
+      "answers": [
+        {
+          "paper_id": "arxiv-2612.42127",
+          "answer": "On three liver MRI benchmarks, the piecewise residual target gave higher cross-timestep top-K latent overlap and steering consistency than standard, global-anchor and prior diffusion SAE baselines. Downstream classifiers trained on guided images also scored higher on average, though per-classifier winners varied on one dataset.",
+          "answer_type": "direct",
+          "evidence_anchor": "Section 3.2, Tables 1-4, Figures 2-4"
+        }
+      ],
+      "rationale": "It is a technique that links SAE features across denoising steps, the question o24 raises, and it sits beside the trajectory-level residualized SAE c1285.",
+      "status": "active",
+      "relation": "Shows that training an SAE on scale-normalized residuals between neighboring denoising states is one way to capture connections across denoising steps, giving more stable latents and more consistent steering in a multi-step diffusion model."
+    },
+    {
+      "id": "c2273",
+      "kind": "closed",
+      "question": "Which design components (random masking, analytic schedule normalization, interval length, hook layer) drive temporal stability, and does paired-state access alone explain the gain?",
+      "parent_ids": [
+        "o507"
+      ],
+      "origin": "extracted",
+      "answers": [
+        {
+          "paper_id": "arxiv-2612.42127",
+          "answer": "Masking and analytic schedule normalization improved overlap; z-score or whitening normalization collapsed it. Interval 500 beat 1000 at all three tested hook layers. Paired states raised a baseline's overlap only at K=5, so paired access alone does not explain the gain.",
+          "answer_type": "direct",
+          "evidence_anchor": "Section 3.3, Tables 5-8"
+        }
+      ],
+      "rationale": "The ablations bear on how sparse dictionary learning can represent features that unfold across denoising timesteps.",
+      "status": "active",
+      "relation": "Identifies which design choices (masking, schedule normalization, interval length, hook layer) make SAE latents stable across denoising timesteps, and shows that paired-state access alone does not explain the gain."
+    },
+    {
+      "id": "c2274",
+      "kind": "closed",
+      "question": "Can sparse autoencoder latents be steered to produce concept-level edits of lesion appearance in liver MRI that physicians judge consistent with known imaging features?",
+      "parent_ids": [
+        "o479"
+      ],
+      "origin": "extracted",
+      "answers": [
+        {
+          "paper_id": "arxiv-2612.42127",
+          "answer": "Two physicians qualitatively reviewed case studies in which steering modulated intratumoral texture (mosaic appearance) and lesion contrast while preserving surrounding liver anatomy. This is illustrative only, not a blinded quantitative reader study.",
+          "answer_type": "partial",
+          "evidence_anchor": "Section 3.2, Figure 5 and Appendix G"
+        }
+      ],
+      "rationale": "It applies sparse dictionary latents to a medical imaging model and checks them against expert judgment.",
+      "status": "active",
+      "relation": "Gives an illustrative physician review that SAE-latent steering in a liver MRI diffusion model edits lesion texture and contrast in line with known imaging features, a partial check that latents match expert-recognised concepts."
+    },
+    {
+      "id": "o1138",
+      "kind": "open",
+      "question": "Can sparse autoencoder steering of diffusion models be audited by blinded multi-reader clinical studies to validate medical concept features?",
+      "parent_ids": [
+        "o479"
+      ],
+      "origin": "stated_in_paper",
+      "rationale": "The graph has no node for rigorous reader-study validation of SAE concepts in medical imaging models.",
+      "status": "active",
+      "sources": [
+        {
+          "source_id": "arxiv-2612.42127",
+          "anchor": "Section 5, Conclusion"
+        }
+      ]
+    },
+    {
+      "id": "o1139",
+      "kind": "open",
+      "question": "Can sparse autoencoder interpretation of diffusion models be performed at the trajectory level without a clean anchor image, such as in unconditional generation from pure noise?",
+      "parent_ids": [
+        "o507"
+      ],
+      "origin": "stated_in_paper",
+      "rationale": "The graph's trajectory-level diffusion SAEs do not address the setting with no anchor image, so this is a new gap.",
+      "status": "active",
+      "sources": [
+        {
+          "source_id": "arxiv-2612.42127",
+          "anchor": "Section 5, Limitations and Conclusion"
+        }
+      ]
+    },
+    {
+      "id": "o1140",
+      "kind": "open",
+      "question": "How far can sparse autoencoders trained on text be reused to interpret visual inputs to vision-language models, and what determines how well their features apply to image activations and localize concepts in patches?",
+      "parent_ids": [
+        "o480"
+      ],
+      "origin": "restructure",
+      "rationale": "Groups the work on applying a text SAE to image activations, aligning visual tokens to it, and checking patch-level localization, which shows how much reuse has been tested and under what conditions.",
+      "status": "active",
+      "relation": "Answers the part of the goal about reusing existing text dictionaries on visual inputs rather than training new ones.",
+      "ideal": "A clear account of when a text-trained dictionary can be applied to visual tokens, what is needed to align visual activations with it, and how the choice of vision encoder affects the result.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Grouping c85, c1281 and c1283 from more than one paper under a text-SAE reuse goal at depth 6 shows what reuse depends on, namely projector alignment and encoder choice, which the 20-item list hid."
+      }
+    },
+    {
+      "id": "o1141",
+      "kind": "open",
+      "question": "What do the latents of sparse dictionaries represent in vision-language models, and how do visual and semantic content appear, merge and depend on the image input across layers?",
+      "parent_ids": [
+        "o480"
+      ],
+      "origin": "restructure",
+      "rationale": "Groups the studies that read out what latents encode, across feature types, layers and image presence.",
+      "status": "active",
+      "relation": "Answers the part of the goal about interpreting what multimodal latents stand for.",
+      "ideal": "A layer-by-layer account of what dictionary latents encode in vision-language models, from low-level perception to semantic concepts, and of how this depends on the image input.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Gathering three interpretation results from different papers shows how thin and scattered the account of what VLM latents encode across layers still is, and it stays within max_depth."
+      }
+    },
+    {
+      "id": "o1142",
+      "kind": "open",
+      "question": "How can transcoders be used to trace circuits in vision-language models, and how faithful are the resulting attributions compared with those from sparse autoencoders?",
+      "parent_ids": [
+        "o480"
+      ],
+      "origin": "restructure",
+      "rationale": "Groups the circuit-tracing method, its case studies and the comparison of attribution faithfulness, showing how circuit analysis has been validated.",
+      "status": "active",
+      "relation": "Answers the part of the goal about supporting circuit analysis with dictionary-based latents.",
+      "ideal": "A validated method for building circuits in vision-language models, with known faithfulness relative to other dictionary types and worked explanations of multimodal behaviours.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Grouping the transcoder circuit work with the transcoder-versus-SAE faithfulness comparison from another paper shows that circuit validation in VLMs rests on few case studies, and it adds no level past max_depth."
+      }
+    },
+    {
+      "id": "o1143",
+      "kind": "open",
+      "question": "How well do features from sparse decompositions support sparse, few-shot and out-of-distribution probing compared with raw-activation linear probes and standard sparse autoencoders?",
+      "parent_ids": [
+        "o464"
+      ],
+      "origin": "restructure",
+      "rationale": "Grouping these compares alternative decompositions on shared sparse, few-shot and OOD probing tasks, so differences between decomposition methods become visible.",
+      "status": "active",
+      "relation": "Gives the part of the goal about probing efficiency and robustness of decomposition features against raw-activation and standard-SAE baselines.",
+      "ideal": "A common benchmark shows on which sparse, few-shot and shifted-distribution probing tasks decomposition features beat, match or trail raw-activation probes and standard sparse autoencoders.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Grouping four separate papers' alternative decompositions (unmixing, sparse inference, ICA, diffusion neurons) that each claim to beat standard SAEs on sparse, few-shot or OOD probing shows that no common benchmark compares them with each other or with raw-activation probes."
+      }
+    },
+    {
+      "id": "o1144",
+      "kind": "open",
+      "question": "How well do sparse dictionary latents recover domain-specific information, such as syntax, code roles, music, vision, video or financial regimes, compared with raw-activation or task-specific baselines?",
+      "parent_ids": [
+        "o464"
+      ],
+      "origin": "restructure",
+      "rationale": "Grouping these shows which specialized domains have been tested against raw-activation or task-specific baselines and which lack controls such as lexical or chance baselines.",
+      "status": "active",
+      "relation": "Gives the part of the goal about whether latent-based detection and probing carries over to specialized domains and modalities.",
+      "ideal": "Across specialized domains, controlled comparisons show when latents retain task-relevant information beyond lexical or surface cues and beyond raw activations or purpose-built models.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Gathering seven single-domain tests from different papers, with mixed results from matching raw probes to chance-level detection, shows that it is unknown what makes latents carry over to specialized domains and modalities, and it relieves a parent far over the fan-out band."
+      }
+    },
+    {
+      "id": "o1145",
+      "kind": "open",
+      "question": "How does steering with sparse dictionary latents compare with prompting, finetuning and other representation-based baselines when all are evaluated on a shared steering benchmark?",
+      "parent_ids": [
+        "o463"
+      ],
+      "origin": "restructure",
+      "rationale": "Grouping these shows that the benchmark evidence depends on feature selection and labelling choices, and that the comparison with few-example probes and contrastive directions is still thin.",
+      "status": "active",
+      "relation": "Gives the head-to-head, same-benchmark part of the goal's comparison of latent steering with prompting, finetuning and representation baselines.",
+      "ideal": "A standardized benchmark shows when latent-based steering beats, matches or trails prompting, finetuning and activation-based baselines, and how the answer depends on how latents are selected and labelled.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Grouping the head-to-head baseline comparisons from three different papers, under an over-full parent, exposes that these comparisons disagree on how far SAEs trail prompting and finetuning, and that the answer depends on how features are selected and labelled, which the flat list of 19 children hid."
+      }
+    },
+    {
+      "id": "o1146",
+      "kind": "open",
+      "question": "How can a fixed-k (top-k) selection rule for active latents be designed so that sparse dictionaries reconstruct better than penalty-based sparsity at the same number of active latents?",
+      "parent_ids": [
+        "o1099"
+      ],
+      "origin": "restructure",
+      "rationale": "Four papers test top-k selection against penalty-based sparsity or against other selection scopes, so grouping them shows both the shrinkage explanation and the refinements to the selection step.",
+      "status": "active",
+      "relation": "Gives the goal one family of selection rules, those that fix the number of active latents, and asks which refinements and explanations account for their reconstruction advantage.",
+      "ideal": "A fixed-k selection rule that reaches the lowest reconstruction error at each k, with the advantage over penalty-based sparsity explained and with no shrinkage bias.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "The four members come from different papers and share the aim of refining the fixed-k rule and explaining its edge over L1, so grouping them under the over-full parent (17 children against a 3–10 band, depth 5 within max 6) exposes a gap: that edge is explained only by shrinkage, and the refinements (gradient-aware selection, cross-layer pooling) are each tested in a single setting and never compared with each other."
+      }
+    },
+    {
+      "id": "o1147",
+      "kind": "open",
+      "question": "How well can sparse dictionary latents steer the generated outputs of vision-language models, and what limits the precision and stability of that steering compared with simpler intervention baselines?",
+      "parent_ids": [
+        "o1093"
+      ],
+      "origin": "restructure",
+      "rationale": "Putting the six steering children side by side shows that most test whether steering works, while only a few examine its limits (strength, concept type, layer), which exposes the gap on explaining imprecision.",
+      "status": "active",
+      "relation": "Gives the goal its steering half: how well latent-based steering works in vision-language models, and where and why it is imprecise.",
+      "ideal": "Steering with latents is benchmarked against simple baselines across concept types, strengths, layers and image conditions, showing when it adds or removes content reliably and why it sometimes misses.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "The proposal groups six steering studies from several papers under a parent with 14 children, which is over the 3–10 band. Together these studies expose a gap the full list hid: few of them compare against simple baselines like Difference-in-Means, and none explain why steering is imprecise across layers, strengths and concept types."
+      }
+    },
+    {
+      "id": "o1148",
+      "kind": "open",
+      "question": "How well can sparse dictionary latents support retrieval and editing in the joint embedding space of vision-language models, compared with non-decomposition baselines?",
+      "parent_ids": [
+        "o1093"
+      ],
+      "origin": "restructure",
+      "rationale": "Grouping these shows that embedding-space uses (closing the modality gap, composed retrieval, concept-steered search) are tested in different settings and not all against non-decomposition baselines.",
+      "status": "active",
+      "relation": "Gives the goal its retrieval half: whether latents improve similarity search and embedding arithmetic over simple baselines.",
+      "ideal": "Latent-based edits to joint embeddings are compared with simple baselines on retrieval and zero-shot tasks, showing which edits help and which harm performance.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "The proposal groups retrieval and embedding-editing studies from more than one paper, leaving the parent with other children and within band. It makes visible that only some of these studies compare latent edits against non-decomposition baselines such as mean-shift or unrestricted arithmetic, while the CLIP search-steering work does not."
+      }
+    },
+    {
+      "id": "o1149",
+      "kind": "open",
+      "question": "How effectively can steering with sparse autoencoder features defend language models against jailbreak attacks across models and attack settings, without harming helpfulness?",
+      "parent_ids": [
+        "o1094"
+      ],
+      "origin": "restructure",
+      "rationale": "Grouping shows how far steering defenses have been tested across models, attack access levels and feature-selection quality, separately from the questions about what the features encode.",
+      "status": "active",
+      "relation": "Gives the goal's direct evidence on whether latent-based steering works as a jailbreak defense and how robust it is.",
+      "ideal": "Feature-steering defenses are shown to resist diverse jailbreak attacks across model families while preserving helpfulness, with clarity on which design choices drive the protection.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Grouping the jailbreak-steering results from two papers shows that evidence beyond Mistral-7B is thin and that gains degrade under adaptive white-box attacks, which the flat list of 13 children hid."
+      }
+    },
+    {
+      "id": "o1150",
+      "kind": "open",
+      "question": "To what extent do sparse autoencoder features involved in handling harmful requests encode harmful intent or content, rather than surface cues such as position or wording?",
+      "parent_ids": [
+        "o1094"
+      ],
+      "origin": "restructure",
+      "rationale": "Brings together the checks on whether steering and feature activations reflect real harm recognition, which the flat list spread among defense and detection children.",
+      "status": "active",
+      "relation": "Answers the goal's requirement that safety uses of latents be checked for encoding harmful intent rather than surface cues.",
+      "ideal": "Features used for safety are shown by ablation and behavioural checks to track harmful intent or content, and defenses that only shift activations or exploit surface cues are told apart from real ones.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Gathering three papers that test whether safety features track harmful intent or only surface cues brings forward the parent's main dispute (the positional-feature finding) and its required check as a visible open sub-goal."
+      }
+    },
+    {
+      "id": "o1151",
+      "kind": "open",
+      "question": "How can safety-relevant features or directions in language models be located and causally validated through suppression or steering?",
+      "parent_ids": [
+        "o1094"
+      ],
+      "origin": "restructure",
+      "rationale": "Exposes how the work on finding and intervening on safety features differs in method and coverage, apart from the defense evaluations.",
+      "status": "active",
+      "relation": "Gives the goal a causal basis for safety uses by showing which latents or directions actually control safety behavior.",
+      "ideal": "Safety-relevant features or directions for hazards and related behaviors are found reliably and shown by intervention to causally control refusal and other safety behavior.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Grouping three separate papers on locating and causally validating safety features or directions shows that causal validation has few, scattered results across model types, and together with I0 and I1 it brings the over-full parent back within the fan-out band."
+      }
+    },
+    {
+      "id": "o1152",
+      "kind": "open",
+      "question": "How well do interventions on sparse dictionary features, such as amplifying or ablating them, produce targeted, causally meaningful changes in the behavior of diffusion, recurrent and state-space sequence models?",
+      "parent_ids": [
+        "o1113"
+      ],
+      "origin": "restructure",
+      "rationale": "Putting the four intervention studies together shows that the positive steering results and the null ablation results address the same question across different architectures, and that controls are handled differently in each.",
+      "status": "active",
+      "relation": "Gives the causal side of the goal: whether the features of sparse dictionaries in these model families are used by the model, not only interpretable.",
+      "ideal": "A clear account of when feature-level steering and ablation change the outputs of non-autoregressive or recurrent models in the intended way, compared with controls and with autoregressive baselines, and when they have no specific effect.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "writing",
+            "pass": true
+          },
+          {
+            "test": "meaningfulness",
+            "pass": true
+          },
+          {
+            "test": "novelty",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Grouping the four steering and ablation results from four papers under an over-full parent shows that causal evidence in non-autoregressive and recurrent models is mixed and rests on models and tasks that cannot be compared, which exposes the gap of no common causal test across these families, and it adds a level within max_depth while the parent keeps other children."
+      }
+    },
+    {
+      "id": "o1153",
+      "kind": "open",
+      "question": "How does the architecture of a sparse dictionary, including its activation function and encoder-decoder structure, affect how useful its latents are for downstream tasks such as probing, concept removal and steering?",
+      "parent_ids": [
+        "o466"
+      ],
+      "origin": "restructure",
+      "rationale": "Putting the architecture comparisons together shows that each paper benchmarks against a different set of baselines, so it is unclear whether the gains are consistent across architectures or tasks.",
+      "status": "active",
+      "relation": "Answers the architecture side of the goal by showing how far changing the dictionary's structure alone changes downstream usefulness.",
+      "ideal": "Controlled comparisons across architectures show which architectural choices improve downstream performance for each task, and whether the ranking holds across tasks and models.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Grouping the five architecture comparisons from different papers under an over-full parent shows they are mostly sparse-probing tests on Gemma-2-2B with no shared head-to-head ranking, exposing a gap on whether architecture rankings hold across tasks such as steering and across models."
+      }
+    },
+    {
+      "id": "o1154",
+      "kind": "open",
+      "question": "How do training objective choices, such as added loss terms or constraints on the dictionary, affect how useful its latents are for downstream tasks?",
+      "parent_ids": [
+        "o466"
+      ],
+      "origin": "restructure",
+      "rationale": "Grouping the objective modifications shows they are tested on different benchmarks and base SAEs, so their effects cannot yet be compared directly.",
+      "status": "active",
+      "relation": "Answers the training-objective side of the goal by separating what the loss design contributes from what the architecture contributes.",
+      "ideal": "Controlled comparisons show which objective modifications improve downstream performance, on which tasks, and whether the benefit depends on the base architecture.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Separating the three loss- and constraint-based changes from architecture shows these objectives are tested mostly on spurious-correlation removal and probing, with only KL fine-tuning checked across base architectures, which exposes a gap about steering and architecture dependence; the parent keeps enough other children for the level to be meaningful."
+      }
+    },
+    {
+      "id": "o1155",
+      "kind": "open",
+      "question": "How can information-theoretic training objectives extract interpretable features from network activations while avoiding dense, dead or redundant latents?",
+      "parent_ids": [
+        "o618"
+      ],
+      "origin": "restructure",
+      "rationale": "Grouping these four children from two papers puts the entropy-based and InfoMax-based approaches side by side, so shared failure modes (dense, dead or redundant units) and the shared question of reliable entropy estimation show up, which the flat list hid.",
+      "status": "active",
+      "relation": "Gives a partial answer to the goal by showing whether entropy and InfoMax-style objectives can replace a sparsity penalty, and what safeguards stop them from collapsing.",
+      "ideal": "An information-theoretic objective that reliably yields diverse, active and interpretable features, with estimates of information content that can be trusted and performance matching or exceeding sparse autoencoders.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "The four members from two papers form a real sub-goal of the parent, and grouping them reduces an over-full parent (11 children against a band of 3–10) at a depth within max_depth. It also shows what the flat list hid: the log-sum-exp/InfoMax encoder is tested only on MNIST while the entropy objective is tested on LLM activations, and collapse safeguards were studied for only one of the two."
+      }
+    },
+    {
+      "id": "o1156",
+      "kind": "open",
+      "question": "How can the function of individual experts in mixture-of-experts language models be labeled or decoded in natural language, and how can those labels be validated?",
+      "parent_ids": [
+        "o580"
+      ],
+      "origin": "restructure",
+      "rationale": "Three papers propose different labeling or decoding methods, and grouping them allows their validation standards and baselines to be compared.",
+      "status": "active",
+      "relation": "Gives the goal a route to reading expert function, which tests whether experts are interpretable units.",
+      "ideal": "Reliable, scalable ways to describe what each expert or its routing does, with descriptions that hold up under held-out scoring and causal tests and beat simple baselines.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Grouping the three labeling and decoding methods from different papers lightens an over-full parent and shows a new gap: the methods have never been compared with each other or held to a shared validation standard."
+      }
+    },
+    {
+      "id": "o1157",
+      "kind": "open",
+      "question": "How can the faithfulness and complexity of a mechanistic explanation be given a precise formal definition, including the notions of explanation and abstraction on which those scores rest?",
+      "parent_ids": [
+        "o302"
+      ],
+      "origin": "restructure",
+      "rationale": "Grouping the children shows that two separate papers build formal definitions of explanation and faithfulness from different mathematical starting points, which invites comparing how well those definitions agree.",
+      "status": "active",
+      "relation": "This supplies the formal core of the goal: the definitions that make explanation quality measurable in the first place.",
+      "ideal": "A rigorous formal framework defines what counts as an explanation of a network and scores it on faithfulness and complexity. It also gives precise definitions of the concepts explanations use, such as features, modularity and polysemanticity.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Grouping the category-theoretic definition with the causal-abstraction generalisation and definitions (two papers) shows that two rival formalisms exist with no reconciliation, and that the causal side gives no complexity score, a gap the flat list of twelve children hid."
+      }
+    },
+    {
+      "id": "o1158",
+      "kind": "open",
+      "question": "How can existing mechanistic interpretability methods be compared within a single framework, in terms of what each method assumes and what kind of claim about a network it supports?",
+      "parent_ids": [
+        "o302"
+      ],
+      "origin": "restructure",
+      "rationale": "Grouping these children shows three different unification strategies (refinement, claim strength and special-case reductions) that have not been reconciled with each other.",
+      "status": "active",
+      "relation": "This addresses the goal's requirement that explanation quality be comparable across methods, by showing how current methods relate to one another.",
+      "ideal": "All major interpretability methods can be placed in one framework, so that their assumptions and the strength of the claims they support can be compared directly.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Placing the syntactic-refinement unification, the causal-abstraction unification and the claim-strength ladder (three papers) side by side shows competing unifying frameworks that no child relates to one another, which serves the parent's comparability aim."
+      }
+    },
+    {
+      "id": "o1159",
+      "kind": "open",
+      "question": "How can a mechanistic description of a neural network be empirically verified as a faithful account of the computation the model actually performs?",
+      "parent_ids": [
+        "o302"
+      ],
+      "origin": "restructure",
+      "rationale": "Grouping these children separates the question of what evidence establishes faithfulness from the question of how faithfulness is defined, and it covers both trained and hand-built networks.",
+      "status": "active",
+      "relation": "This addresses the goal's requirement that explanation quality be measurable in practice, by supplying the tests and evidence that put faithfulness scores into use.",
+      "ideal": "There are agreed tests and evidence criteria that reliably tell a faithful mechanistic description from one that is merely interpretable or behaviourally useful.",
+      "review": {
+        "verdict": "machine_accepted",
+        "tests": [
+          {
+            "test": "fit",
+            "pass": true
+          },
+          {
+            "test": "gap_gain",
+            "pass": true
+          },
+          {
+            "test": "breadth",
+            "pass": true
+          },
+          {
+            "test": "shape",
+            "pass": true
+          }
+        ],
+        "reason": "Grouping three papers' verification routes shows that faithfulness checks so far cover only a hand-built network, a single pre-registered protocol and evidential criteria, with no agreed test that works at scale; the parent keeps enough other children for the level to be justified."
+      }
     }
   ],
   "papers": [
@@ -93338,6 +94224,37 @@
         "c2267"
       ],
       "placed_seq": 596,
+      "late": false
+    },
+    {
+      "id": "arxiv-2301.04709",
+      "title": "Causal Abstraction: A Theoretical Foundation for Mechanistic Interpretability",
+      "link": "https://arxiv.org/abs/2301.04709",
+      "published": "2023-01-01",
+      "screen": "in_scope",
+      "processed": true,
+      "closed_question_ids": [
+        "c2268",
+        "c2269",
+        "c2270",
+        "c2271"
+      ],
+      "placed_seq": 597,
+      "late": true
+    },
+    {
+      "id": "arxiv-2612.42127",
+      "title": "Sparse Autoencoders Reveal Temporally Stable Medical Semantics During Diffusion Recovery",
+      "link": "https://arxiv.org/abs/2612.42127",
+      "published": "2026-12-25",
+      "screen": "in_scope",
+      "processed": true,
+      "closed_question_ids": [
+        "c2272",
+        "c2273",
+        "c2274"
+      ],
+      "placed_seq": 598,
       "late": false
     }
   ],
@@ -217300,6 +218217,791 @@
         "c2161"
       ],
       "reason": "The later paper applies the principled output-effect and loss-change definitions to individual weights in a trained transformer and uses them to check the effectiveness-filtering heuristic, which partly answers the raised question even though it only tests a one-layer model rather than a large one."
+    },
+    {
+      "step": "place",
+      "action": "add_closed",
+      "node_ids": [
+        "c2268"
+      ],
+      "reason": "A unifying formalization of methods via causal abstraction is a partial answer to defining explanation quality formally; the paper's motivation is the lack of a common formal language."
+    },
+    {
+      "step": "place",
+      "action": "add_closed",
+      "node_ids": [
+        "c2269"
+      ],
+      "reason": "It develops the formal theory of what makes an explanation faithful."
+    },
+    {
+      "step": "place",
+      "action": "add_closed",
+      "node_ids": [
+        "c2270"
+      ],
+      "reason": "The definitions serve a formal, graded faithfulness framework for mechanistic explanations."
+    },
+    {
+      "step": "place",
+      "action": "add_closed",
+      "node_ids": [
+        "c2271"
+      ],
+      "reason": "It is a worked instance of testing an algorithm as a faithful explanation of a network under the formal framework."
+    },
+    {
+      "step": "place",
+      "action": "reject",
+      "node_ids": [
+        "o523"
+      ],
+      "reason": "The gap asks whether one method family (linear bijective translations for finding modular features) needs a nonlinear extension, which shares the linearity topic with the parent but would not reveal which concepts are represented nonlinearly or what their geometry is, so the relation's claimed partial answer is not genuine.",
+      "proposed_question": "Are linear bijective translations sufficient for finding modular features in deep learning models, or are non-linear translations needed for features that are not linearly accessible?",
+      "failed_test": "fit",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": false
+        },
+        {
+          "test": "writing",
+          "pass": true
+        },
+        {
+          "test": "meaningfulness",
+          "pass": true
+        },
+        {
+          "test": "novelty",
+          "pass": true
+        },
+        {
+          "test": "actionability",
+          "pass": true
+        }
+      ],
+      "category": "stated_gap"
+    },
+    {
+      "step": "place",
+      "action": "add_closed",
+      "node_ids": [
+        "c2272"
+      ],
+      "reason": "It is a technique that links SAE features across denoising steps, the question o24 raises, and it sits beside the trajectory-level residualized SAE c1285."
+    },
+    {
+      "step": "place",
+      "action": "add_closed",
+      "node_ids": [
+        "c2273"
+      ],
+      "reason": "The ablations bear on how sparse dictionary learning can represent features that unfold across denoising timesteps."
+    },
+    {
+      "step": "place",
+      "action": "add_closed",
+      "node_ids": [
+        "c2274"
+      ],
+      "reason": "It applies sparse dictionary latents to a medical imaging model and checks them against expert judgment."
+    },
+    {
+      "step": "place",
+      "action": "add_gap",
+      "node_ids": [
+        "o1138"
+      ],
+      "reason": "The graph has no node for rigorous reader-study validation of SAE concepts in medical imaging models."
+    },
+    {
+      "step": "place",
+      "action": "add_gap",
+      "node_ids": [
+        "o1139"
+      ],
+      "reason": "The graph's trajectory-level diffusion SAEs do not address the setting with no anchor image, so this is a new gap."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1140",
+        "c85",
+        "c1281",
+        "c1283"
+      ],
+      "reason": "Split along aspect \"Reusing text-trained SAEs on visual inputs\": Groups the work on applying a text SAE to image activations, aligning visual tokens to it, and checking patch-level localization, which shows how much reuse has been tested and under what conditions."
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o480"
+      ],
+      "reason": "Moving the open goal o756 under this depth-6 intermediate pushes it to depth 7, past max_depth 6, and the intermediate largely restates o756's own comparison of multimodal training against reused text dictionaries.",
+      "proposed_question": "How well do sparse dictionaries and transcoders trained on multimodal data reconstruct vision-language model activations and yield faithful latents, compared with text-only training and with reusing text-trained dictionaries?",
+      "failed_test": "shape",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": false
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": false
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1141",
+        "c670",
+        "c970",
+        "c1842"
+      ],
+      "reason": "Split along aspect \"Interpretation of what VLM latents represent\": Groups the studies that read out what latents encode, across feature types, layers and image presence."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1142",
+        "c968",
+        "c971",
+        "c1258"
+      ],
+      "reason": "Split along aspect \"Circuit analysis with transcoders\": Groups the circuit-tracing method, its case studies and the comparison of attribution faithfulness, showing how circuit analysis has been validated."
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o480"
+      ],
+      "reason": "Moving the open goal o943 under this depth-6 intermediate pushes it to depth 7, past max_depth 6, and the intermediate mostly restates o943's question about what steering success depends on.",
+      "proposed_question": "How reliably can sparse-autoencoder latents be used to causally change the behaviour of vision-language models through ablation and steering, and what does success depend on?",
+      "failed_test": "shape",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": false
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": false
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o478"
+      ],
+      "reason": "The parent sits at depth 5, so this intermediate would be at depth 6 and its members at depth 7, past max_depth 6; grouping the six concept-recovery results would also only restate an aspect already in the parent's goal note, without exposing a new gap.",
+      "proposed_question": "How well do sparse dictionary latents in vision transformers recover meaningful concepts and semantic structure, from low-level visual features to object classes, class hierarchies and scene properties?",
+      "failed_test": "shape",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": false
+        },
+        {
+          "test": "shape",
+          "pass": false
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o464"
+      ],
+      "reason": "The wording stitches together open-vocabulary detection, behavioral concepts and label scarcity to cover a mixed set: c82 compares SAE variants on labeled concepts and c913 is a zero-shot probing method, and the label-regime angle already sits in sibling o741, so the grouping exposes no gap the list did not already show.",
+      "proposed_question": "How well do sparse dictionary latents and other learned concept directions detect open-ended or behavioral concepts, including when labels are scarce or absent, compared with supervised linear detectors?",
+      "failed_test": "gap_gain",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": false
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": true
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1143",
+        "c850",
+        "c1028",
+        "c1394",
+        "c904"
+      ],
+      "reason": "Split along aspect \"Sparse probing and few-shot/OOD probing with decomposition latents\": Grouping these compares alternative decompositions on shared sparse, few-shot and OOD probing tasks, so differences between decomposition methods become visible."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1144",
+        "c1729",
+        "c1793",
+        "c1898",
+        "c1672",
+        "c1048",
+        "c1807",
+        "c2102"
+      ],
+      "reason": "Split along aspect \"Domain-specific recoverability versus raw-activation or task-specific baselines\": Grouping these shows which specialized domains have been tested against raw-activation or task-specific baselines and which lack controls such as lexical or chance baselines."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1145",
+        "c38",
+        "c1317",
+        "c1312"
+      ],
+      "reason": "Split along aspect \"Benchmark comparison of SAE steering against prompting, finetuning and representation baselines (AxBench)\": Grouping these shows that the benchmark evidence depends on feature selection and labelling choices, and that the comparison with few-example probes and contrastive directions is still thin."
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o463"
+      ],
+      "reason": "The proposed question restates what the existing open goal o740 already asks, and it gathers only part of the newer-design results, since c438, c618, c874 and c687 go elsewhere, so it exposes no gap that o740 does not already show.",
+      "proposed_question": "How much do newer sparse dictionary or latent designs improve steering effectiveness over standard sparse autoencoders and simple difference-based steering vectors?",
+      "failed_test": "gap_gain",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": false
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": true
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o463"
+      ],
+      "reason": "The proposed open question joins two questions with 'and' (what steering costs, and how that cost compares with baselines), which breaks the one-question rule even though the grouping itself is sound.",
+      "proposed_question": "What does steering with sparse dictionary latents cost in fluency, text quality and general capability, and how does that cost compare with baseline steering methods?",
+      "failed_test": "writing",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": true
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": true
+        },
+        {
+          "test": "writing",
+          "pass": false
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1146",
+        "c17",
+        "c241",
+        "c1531",
+        "c1991"
+      ],
+      "reason": "Split along aspect \"Fixed-k selection (TopK) and its refinements\": Four papers test top-k selection against penalty-based sparsity or against other selection scopes, so grouping them shows both the shrinkage explanation and the refinements to the selection step."
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o620"
+      ],
+      "reason": "The grouping only restates the parent's existing 'Learned circuits' aspect: three closed questions from one pairwise-AND line already linked by the parent's dependency note, plus o247, which already carries the multilayer question. It exposes no new gap, and its wording also joins two questions with 'and'.",
+      "proposed_question": "What circuits do trained networks learn to compute Boolean functions, such as conjunctions, directly on sparse features held in superposition, and how do shallow and multilayer circuits compare?",
+      "failed_test": "gap_gain",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": false
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": true
+        },
+        {
+          "test": "writing",
+          "pass": false
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o1114"
+      ],
+      "reason": "The clinical grouping is coherent, but at depth 5 it pushes the open goal o477 to depth 6, so any answers filed under o477 would exceed max_depth 6.",
+      "proposed_question": "How well do sparse dictionary latents from models of clinical sequences and physiological signals match clinical concepts and hold up against independent clinical or biological measures?",
+      "failed_test": "shape",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": true
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": false
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o1114"
+      ],
+      "reason": "Placing the populated protein goal o482 and the Boltz gaps under a depth-5 intermediate puts their own children at depth 7, past max_depth 6.",
+      "proposed_question": "How well do sparse dictionary latents from protein, antibody and structure-prediction models match biological annotations and predict or causally shape the model's outputs?",
+      "failed_test": "shape",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": true
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": false
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o1114"
+      ],
+      "reason": "Moving the populated weather/climate goal o484 under a depth-5 intermediate pushes its answers past max_depth 6, and the wording also joins a second question with 'and how do they compare'.",
+      "proposed_question": "How well do sparse dictionary latents from Earth observation and weather or climate models correspond to physical and land-surface concepts, and how do they compare with simpler decompositions?",
+      "failed_test": "shape",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": true
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": false
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o621"
+      ],
+      "reason": "The intermediate just joins its two member open goals (o143, o330) into one two-part question and adds c1051, a toy-model loss-floor result that belongs with c1050 rather than with 'beyond-theory regimes', so the grouping exposes no gap the parent's list did not already show.",
+      "proposed_question": "How does the number of features a network can learn and process depend on its architecture, and which learnable regimes lie beyond those that current theory predicts?",
+      "failed_test": "gap_gain",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": false
+        },
+        {
+          "test": "gap_gain",
+          "pass": false
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "writing",
+          "pass": false
+        },
+        {
+          "test": "shape",
+          "pass": false
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1147",
+        "c187",
+        "c668",
+        "c1443",
+        "c2101",
+        "c1929",
+        "c1025"
+      ],
+      "reason": "Split along aspect \"Steering generation with SAE latents (together with the related aspect 'Why steering is imprecise')\": Putting the six steering children side by side shows that most test whether steering works, while only a few examine its limits (strength, concept type, layer), which exposes the gap on explaining imprecision."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1148",
+        "c899",
+        "c900",
+        "c124"
+      ],
+      "reason": "Split along aspect \"Retrieval and embedding-space editing\": Grouping these shows that embedding-space uses (closing the modality gap, composed retrieval, concept-steered search) are tested in different settings and not all against non-decomposition baselines."
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o616"
+      ],
+      "reason": "The proposed intermediate restates the parent's own goal minus the splitting clause and gathers the parent's core concept-supervision results under it, so it adds a level without exposing any gap the full list hid.",
+      "proposed_question": "How can supervision from concept labels or annotations during dictionary training make individual latents correspond to intended concepts, so that they are monosemantic and localized across different models and data types?",
+      "failed_test": "gap_gain",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": false
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": false
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1149",
+        "c100",
+        "c101",
+        "c767"
+      ],
+      "reason": "Split along aspect \"Jailbreak defense by SAE feature steering\": Grouping shows how far steering defenses have been tested across models, attack access levels and feature-selection quality, separately from the questions about what the features encode."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1150",
+        "c1595",
+        "c768",
+        "c544"
+      ],
+      "reason": "Split along aspect \"Do latents encode harmful intent or surface cues\": Brings together the checks on whether steering and feature activations reflect real harm recognition, which the flat list spread among defense and detection children."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1151",
+        "c1132",
+        "c1308",
+        "c1637"
+      ],
+      "reason": "Split along aspect \"Locating and causally validating safety-relevant features or directions\": Exposes how the work on finding and intervening on safety features differs in method and coverage, apart from the defense evaluations."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1152",
+        "c894",
+        "c1202",
+        "c1661",
+        "c1668"
+      ],
+      "reason": "Split along aspect \"Causal steering and ablation with features\": Putting the four intervention studies together shows that the positive steering results and the null ablation results address the same question across different architectures, and that controls are handled differently in each."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1153",
+        "c110",
+        "c172",
+        "c599",
+        "c616",
+        "c1916"
+      ],
+      "reason": "Split along aspect \"Architecture\": Putting the architecture comparisons together shows that each paper benchmarks against a different set of baselines, so it is unclear whether the gains are consistent across architectures or tasks."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1154",
+        "c170",
+        "c574",
+        "c1237"
+      ],
+      "reason": "Split along aspect \"Training objective\": Grouping the objective modifications shows they are tested on different benchmarks and base SAEs, so their effects cannot yet be compared directly."
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o467"
+      ],
+      "reason": "The intermediate mostly restates the parent's own goal of comparing latent-based erasure with neuron-level and other baselines, and the missing linear-subspace and gradient-based comparisons it would surface are already stated as the open child o744, so grouping these members exposes no new gap.",
+      "proposed_question": "How precisely do sparse dictionary latents erase a target concept, and how much collateral damage do they cause, compared with neuron-level, linear-subspace and other baseline erasure methods?",
+      "failed_test": "gap_gain",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": false
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": true
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o603"
+      ],
+      "reason": "The proposed intermediate nearly restates its own member gap o865, which already says that spurious-feature detection by latents lacks comparison against attribution and supervised baselines, so grouping these case studies under it shows nothing the graph did not already show.",
+      "proposed_question": "How well can decomposition latents find spurious features and shortcuts in datasets and trained models, compared with other ways of detecting them?",
+      "failed_test": "gap_gain",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": false
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1155",
+        "c562",
+        "c563",
+        "c825",
+        "c826"
+      ],
+      "reason": "Split along aspect \"Information-theoretic objectives that avoid dense and dead latents\": Grouping these four children from two papers puts the entropy-based and InfoMax-based approaches side by side, so shared failure modes (dense, dead or redundant units) and the shared question of reliable entropy estimation show up, which the flat list hid."
+    },
+    {
+      "step": "split",
+      "action": "reject",
+      "node_ids": [
+        "o580"
+      ],
+      "reason": "The grouping only restates the parent's 'what do they specialize in' half and absorbs the existing gap o848, whose depth/model dispute the graph already shows, so it exposes no new gap.",
+      "proposed_question": "What do individual experts in mixture-of-experts language models specialize in, from broad domains to token-level and fine-grained features, and how does this vary with layer depth and model?",
+      "failed_test": "gap_gain",
+      "tests": [
+        {
+          "test": "fit",
+          "pass": true
+        },
+        {
+          "test": "gap_gain",
+          "pass": false
+        },
+        {
+          "test": "breadth",
+          "pass": true
+        },
+        {
+          "test": "shape",
+          "pass": true
+        }
+      ],
+      "category": "goal"
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1156",
+        "c1038",
+        "c1084",
+        "c1829"
+      ],
+      "reason": "Split along aspect \"Labeling and decoding expert function\": Three papers propose different labeling or decoding methods, and grouping them allows their validation standards and baselines to be compared."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1157",
+        "c1179",
+        "c2269",
+        "c2270"
+      ],
+      "reason": "Split along aspect \"Formal definition of explanation quality (faithfulness and complexity)\": Grouping the children shows that two separate papers build formal definitions of explanation and faithfulness from different mathematical starting points, which invites comparing how well those definitions agree."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1158",
+        "c1181",
+        "c1686",
+        "c2268"
+      ],
+      "reason": "Split along aspect \"Comparability of existing methods under one framework\": Grouping these children shows three different unification strategies (refinement, claim strength and special-case reductions) that have not been reconciled with each other."
+    },
+    {
+      "step": "split",
+      "action": "insert_intermediate",
+      "node_ids": [
+        "o1159",
+        "c1279",
+        "c1863",
+        "c2271"
+      ],
+      "reason": "Split along aspect \"Empirical verification and measurement of a mechanistic description (faithfulness evidence)\": Grouping these children separates the question of what evidence establishes faithfulness from the question of how faithfulness is defined, and it covers both trained and hand-built networks."
     }
   ],
   "consolidated_through_seq": 578

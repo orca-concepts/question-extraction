@@ -49,11 +49,6 @@
     "source_hash": "b70a1a3f962827bd3914c03bc54d72f5018544270b0d77c4c2aef88c6dbc69b8",
     "text": "It shows that SAE features picked in-domain, even combined up to five, do not improve out-of-distribution performance, which bears directly on classifier behavior under dataset shift."
   },
-  "c124": {
-    "kind": "move",
-    "source_hash": "6ee705410116d4b9f83f602e6754e3620f637e39566c1202220d7c4e28ffdb5b",
-    "text": "Steering CLIP similarity search and exposing classifier biases are retrieval and error-detection uses in a vision-language model, matching this group better than general downstream uses."
-  },
   "c151": {
     "kind": "move",
     "source_hash": "8d201822f913629ca7e60e89634144251f8edab4d024880c16d4b225129e5cb1",
@@ -199,11 +194,6 @@
     "source_hash": "5e56bb490adc776997f295986352e01f08512f6771c973d65e3f9ec9288d280d",
     "text": "A signed, shrunk quadratic gated activation stays tensor-representable while converging fast and matching GELU and SwiGLU, partly showing stable, efficient activations can keep tensor form."
   },
-  "c544": {
-    "kind": "move",
-    "source_hash": "99b353f8054fa087a80ebd75a6ff5fd97879da4c407efe099cc5b803126a332e",
-    "text": "Whether SAE features track a model's recognition of harmful entities like pornographic websites belongs with other work asking if latents encode harmful content, within safety defense."
-  },
   "c552": {
     "kind": "move",
     "source_hash": "254d1b17920525db4d69d77bc73d4d4cdcae5c268d220e8d15e28e619a5ee1b8",
@@ -213,11 +203,6 @@
     "kind": "move",
     "source_hash": "71f2dcbbfd976f7e43af1d77e9d23fd6e38a9861fe5440dc53df200f53f40bf0",
     "text": "It compares whole per-image feature circuits and finds same-class circuits converge in deeper layers, bearing on whether circuit structure itself carries analyzable information."
-  },
-  "c563": {
-    "kind": "move",
-    "source_hash": "a55345e939f1ff086f808ff7bc8fc6c25f52bc54477d0e55d0fecd527b4cac84",
-    "text": "Showing that entropy can be estimated from binary activations supports the binary, entropy-penalty autoencoder, so it fits among objectives that extract features without a sparsity penalty."
   },
   "c568": {
     "kind": "move",
@@ -329,11 +314,6 @@
     "source_hash": "825bda5d950c73bbb820069f06eb052a4faef411ec2f8e3ce847f832fac7b99a",
     "text": "Adversarial training gave robustness yet sometimes increased superposition, bearing on whether vulnerability really comes from feature interference or from other weaknesses."
   },
-  "c825": {
-    "kind": "move",
-    "source_hash": "c14b4f869b0be148a7b147397f6c87813c4b5b5209591212a38275c3ee4ac19d",
-    "text": "Needing variance and decorrelation terms to avoid dead components partly answers which non-sparsity objectives work, and sits beside a related information-theoretic encoder study."
-  },
   "c833": {
     "kind": "move",
     "source_hash": "27af5c0507a7e6178f0e445d4e8937e11d18aa1cc671243fed638efa748599fb",
@@ -368,11 +348,6 @@
     "kind": "move",
     "source_hash": "f7e7340378b3f95d543c6782bf6f2e73d30942f6ee0fb308ac2f590529e220b9",
     "text": "Autoencoder splicing loss in diffusion language models fits beside other diffusion-model autoencoder and steering studies, a closer fit than the broad question on other model families."
-  },
-  "c904": {
-    "kind": "move",
-    "source_hash": "b8d9a985fc48ef9845d8d98715331933f191c0f3909b76f07c6eabaa712e8f96",
-    "text": "Comparing diffusion-model neurons with SAE features and raw neurons on probing tasks matches other comparisons of alternative decompositions against SAEs on probing."
   },
   "c913": {
     "kind": "move",
@@ -424,11 +399,6 @@
     "source_hash": "950d61a50269a4bf32a91115e494ca61eb0e40e09de2d8c4c9859b9bf9db42e8",
     "text": "Circular and map-like features stay linearly accessible through linearly decodable coordinates and sine/cosine values, a concrete case of when nonlinear representations remain linearly readable."
   },
-  "c1025": {
-    "kind": "move",
-    "source_hash": "1c7ce733a3f2ab3bb5d35eab90b3bd5c95eefb4b61beb47fcf096cd3fab3bf90",
-    "text": "Finding the layer where SAE-feature steering is stable in a vision-language model bears directly on steering with sparse latents and why steering is imprecise."
-  },
   "c1026": {
     "kind": "move",
     "source_hash": "c3059af8074e1baf6c5cd58d201c5e310ef50be0503da4d12f87f39eacc6e1bb",
@@ -468,11 +438,6 @@
     "kind": "move",
     "source_hash": "39d82a2a726e11267f48a67a72450d03e7e07507d0d241c0f60c2926feb78eae",
     "text": "It shows the similarity space changes monosemanticity scores: a 2.7x own-space gap shrinks to near parity in a shared CLIP space, bearing on sensitivity to the similarity model."
-  },
-  "c1048": {
-    "kind": "move",
-    "source_hash": "3c0719fe5e3ba5ee60e3d5d3ffdaa60ef45c4d665a7d44280671ba08ffed2eeb",
-    "text": "Comparing linear probes on SAE features with probes on raw backbone features is exactly the latent-versus-raw-activation comparison used to judge concept detection and probing."
   },
   "c1050": {
     "kind": "move",
@@ -668,11 +633,6 @@
     "kind": "move",
     "source_hash": "e8a067cafed62198cd9916c391384c8c3f25dcdf0e293fea0341e72ce0267b17",
     "text": "Recovery guarantees for groupings under a distributional distance extend cross-layer matching from one-to-one pairs to group-level matches, partly answering what goes beyond one-to-one matching."
-  },
-  "c1312": {
-    "kind": "move",
-    "source_hash": "7cfc3a3e9a6cd1cef6e1c99cfe6ac2b42e302318adaad1053fd790676b3c1553",
-    "text": "Comparing SAE features head-to-head with contrastive and probe directions for steering is the very comparison against other representation-based steering baselines that this question asks for."
   },
   "c1318": {
     "kind": "move",
@@ -999,25 +959,10 @@
     "source_hash": "3ae8fb5d9bd949b4b09518ce5c7087160bd701d06c3b6338ee5c83c5dceb85f3",
     "text": "Hidden states of trained networks fit filler-role tensor-product bindings well, a scheme that keeps relational structure unlike plain summation, though shown on sentences, not visual objects."
   },
-  "c1661": {
-    "kind": "move",
-    "source_hash": "37623144aa8b641e1b03b411f71ae6f48ff2f11ae3e1f1ad0489131d43c32b71",
-    "text": "Testing whether ablating sparse autoencoder features changes a recurrent reasoning model's behavior, with a null result, speaks to how these methods carry over to recurrent models in particular."
-  },
   "c1665": {
     "kind": "move",
     "source_hash": "64ecb360d174cce25593f4e08507bd62763d9a3d130dc018d58db10a99cbeb3e",
     "text": "Recovering market regimes from a financial Mamba's sparse autoencoder features sits with the other Mamba studies on state-space models, a closer fit than a broad question about other model families."
-  },
-  "c1668": {
-    "kind": "move",
-    "source_hash": "c90dd8d51cf55169213817459549b3d99819e6fe2997bb588a94243080467739",
-    "text": "Ablating features in a financial Mamba completes the set of state-space model studies, fitting there more specifically than under a broad question about other model families."
-  },
-  "c1672": {
-    "kind": "move",
-    "source_hash": "6baf909520c2902cd155246c5343368db8172748d312c253e4fdf6bcbdc21a67",
-    "text": "Detecting regime transitions from sparse autoencoder features came out at chance level, a negative detection result that belongs with the other comparisons of how well latents detect concepts."
   },
   "c1684": {
     "kind": "move",
@@ -1149,11 +1094,6 @@
     "source_hash": "a1e08fb6f53bef61a5d5e46861a5e3fb29d1b9f0fefcb19d8ba44081a0256ec9",
     "text": "Using known class labels during sparse autoencoder training ties latents to intended concepts, so it fits with work on label supervision in the training objective."
   },
-  "c1807": {
-    "kind": "move",
-    "source_hash": "aa391a4fbb31878ad8f8d1070d7029a4b5309c1939bd8c7844cc3414c1224d9e",
-    "text": "Predicting image classes straight from class-aligned sparse autoencoder latents, against probe baselines, tests how well dictionary latents detect concepts."
-  },
   "c1809": {
     "kind": "move",
     "source_hash": "d8cb48924c5ab3bfb086a9d87ed638928d1054a02178de7af8553d8541e67326",
@@ -1179,11 +1119,6 @@
     "source_hash": "5060b83b2f910969dfdd3393b21e0f4d9b19148e6233a061defa79a511a8bbad",
     "text": "Comparing routed sparse autoencoder representations with subtracting an affine speaker component is a concept-erasure test against a non-decomposition baseline."
   },
-  "c1829": {
-    "kind": "move",
-    "source_hash": "1806f45ace55a9b4114b336c27d5bd441823e1522c23cca703595dd7abe0c8bf",
-    "text": "Explaining expert routing through the autoencoder features that predict it helps show what experts specialize in, alongside other autoencoder-based studies of expert behavior."
-  },
   "c1833": {
     "kind": "move",
     "source_hash": "589848c11e7385108c58b0733d59cbdd9af4ef4cb32bbd893164ed7e6d40e362",
@@ -1203,11 +1138,6 @@
     "kind": "move",
     "source_hash": "328976930f102a528ebd08dc436c67edac07bd743f7d66a3ae0e45468aebccd0",
     "text": "An exact sampler for how reliably a threshold layer works on a Gaussian dictionary fits the existing work on what limits the accuracy of computing on superposed features."
-  },
-  "c1842": {
-    "kind": "move",
-    "source_hash": "f5ddb5a927792ad0bd2c943e5ffeb10ef4f98139a159662c3ea1e5c41d1d7b9d",
-    "text": "Showing how training-example influence and its latents behave in a vision-language model informs interpreting such models' latents, so it suits the multimodal sparse dictionary topic better."
   },
   "c1843": {
     "kind": "move",
@@ -1249,11 +1179,6 @@
     "source_hash": "eae7d6f52d7ef79981c709afb90226a71059dcf3811fa76a63dfd0df8f4bb3db",
     "text": "Per-sample sparse coding recovers ground truth where SAE encoders fail, pointing to optimization over capacity as the cause of instability, though only on synthetic data."
   },
-  "c1898": {
-    "kind": "move",
-    "source_hash": "d1755805ebcab89ffd7dd1b23588bee25a5b0d7eeedeba678139ddd38750c506",
-    "text": "Comparing SAE features with residual probes and lexical baselines for variable roles parallels the part-of-speech probing study and fits the work on concept detection versus probes."
-  },
   "c1899": {
     "kind": "move",
     "source_hash": "9685438b5d3a57b12f65f43cef58f8148beac8242a9f55b4fc5ba67c0883a84a",
@@ -1283,11 +1208,6 @@
     "kind": "move",
     "source_hash": "a5854536c0e571cd183705aca0c12b8c5bff91a019e5b761aca9c11cd2f8d883",
     "text": "Features for known behaviors track single MLP neurons and are causally needed for them, direct evidence that these transcoder features reflect the original module."
-  },
-  "c1916": {
-    "kind": "move",
-    "source_hash": "b3df417c06d825fb905ee44db89bcd0787b53c9dd36ba1cff37adfb44595ba22",
-    "text": "A matched-filter SAE compared with TopK, JumpReLU and Matryoshka on sparse probing is an architecture comparison, so it sits with other dictionary design studies."
   },
   "c1924": {
     "kind": "move",
@@ -1328,11 +1248,6 @@
     "kind": "move",
     "source_hash": "a20fd1e62a94af54d74dcd8e983ac11ab59f97d08dfe2a7b61a142aab583e487",
     "text": "Measuring how much of an attribution graph carries across seeds via sparse combinations shows how much instability shared-subspace recombination explains, and that it is not all of it."
-  },
-  "c1991": {
-    "kind": "move",
-    "source_hash": "7240abb881e4ac0e2967b6854c4e09f9e1dbc46db4ac1a71bf6d6c4aa667b666",
-    "text": "Comparing pooled cross-layer TopK with per-layer, batch-wise TopK and JumpReLU varies only the latent-selection rule, bearing directly on which rule lowers reconstruction error."
   },
   "c2003": {
     "kind": "move",
@@ -1438,11 +1353,6 @@
     "kind": "move",
     "source_hash": "00a5b727538fa131641e2eca43ee514a4ae4bfbbfbd3598ee9e61a3d2150fd99",
     "text": "It compares a tree-structured sparse autoencoder against a clustered flat one on semantic alignment of neighbourhoods, with mixed results on whether structure beats flat dictionaries."
-  },
-  "c2102": {
-    "kind": "move",
-    "source_hash": "b3b3c724571714bca1655a9613245ec8a7b1bdd9240bfe638ff05a67ebc63bae",
-    "text": "Decision-tree classification over sparse autoencoder activations is a concept-detection and probing use of latents, which fits this narrower question about detection and probing."
   },
   "o446": {
     "kind": "group",
@@ -2868,5 +2778,105 @@
     "kind": "group",
     "source_hash": "61ce4d0c40e91df7147bc711ec1db18285647c561514ce790974f05bf1917161",
     "text": "All three concern binary or low-precision sparse coders, looking at how to train and decode them so that reconstruction error stays low."
+  },
+  "o1140": {
+    "kind": "group",
+    "source_hash": "567e0bfa77cf71fe2ea215e18e2ec5a8b75a793d52dd5a2a6c68fea3e057cee3",
+    "text": "Together these studies show how far a text-trained sparse autoencoder can be reused on images, from classifying and aligning visual tokens to localizing concepts in patches."
+  },
+  "o1141": {
+    "kind": "group",
+    "source_hash": "98ce6fbd4cde5d788ab895190cfe4096c9e21a1fa21dc0e2c7a4d353f3cfa66c",
+    "text": "These studies read out what vision-language model latents encode, comparing feature types, layers and the presence or absence of the image input."
+  },
+  "o1142": {
+    "kind": "group",
+    "source_hash": "caa3963b5311184c8e5cf3ebee42f4f4bc2d00de8e70605655f229eb810b006d",
+    "text": "Transcoder circuit tracing in vision-language models, its case studies and its faithfulness comparison with sparse autoencoders sit together, showing how circuit analysis is validated."
+  },
+  "o1143": {
+    "kind": "group",
+    "source_hash": "496fc0643bc2a7710f24f6bfa22e8c089174be9bf1d6eea10325b0131bf3ac79",
+    "text": "Side by side, these compare alternative sparse decompositions on shared sparse, few-shot and out-of-distribution probing tasks, so differences between methods become visible."
+  },
+  "o1144": {
+    "kind": "group",
+    "source_hash": "c0ae29feaa32c3f8237426e81a12ee87dc97afa66c981a733872c6457fb11dd3",
+    "text": "Domain-specific tests, from syntax to music and finance, sit together to show which were checked against raw-activation or task baselines and which lack lexical or chance controls."
+  },
+  "o1145": {
+    "kind": "group",
+    "source_hash": "35bf557c4d8515f66f38429ae6d76abe9742e5e151cfa6166e2f98b8640c5e5e",
+    "text": "Benchmark comparisons of sparse-feature steering with prompting, finetuning and other baselines show results hinge on feature selection and labelling, with few-example comparisons still thin."
+  },
+  "o1146": {
+    "kind": "group",
+    "source_hash": "78128de538babb35ede8f21f981fa410f16d1f3a3bac01a17a814aeb635926f5",
+    "text": "Studies testing top-k selection against penalty-based sparsity, or against other selection scopes, sit together to show the shrinkage explanation and refinements to the selection step."
+  },
+  "o1147": {
+    "kind": "group",
+    "source_hash": "fe54237fd4e830e1a6ebb4be75bfc16b92aaa4090b76dc962e3c6e0009eeea58",
+    "text": "Steering studies for vision-language models sit together: most test whether it works, while few probe its limits such as strength, concept type and layer, leaving imprecision unexplained."
+  },
+  "o1148": {
+    "kind": "group",
+    "source_hash": "8d4f74dabca3eb6e5d58bc46eede4606deb39ebb7d2cf644ad23bd211f98b6fa",
+    "text": "Embedding-space uses such as closing the modality gap, composed retrieval and concept-guided search are tested in different settings, and not always against non-decomposition baselines."
+  },
+  "o1149": {
+    "kind": "group",
+    "source_hash": "5018b5d5719264aa2e3321ed23eedbad05584f5b24f7eacf0d3a9e41a66238fa",
+    "text": "These tests of steering defenses against jailbreaks vary models, attack access levels and feature-explanation quality, showing how far the defense has been checked."
+  },
+  "o1150": {
+    "kind": "group",
+    "source_hash": "18625d29148c9ae207a493c4cfac00c0b265249a379cf57376112bc007510d9e",
+    "text": "These checks ask whether features and steering reflect real recognition of harm rather than surface cues like position or wording, or a mere shift toward benign-looking states."
+  },
+  "o1151": {
+    "kind": "group",
+    "source_hash": "4d787177fe1b813678f95237b668d88e884c7b741b0b0c78e7ec761f541b43e2",
+    "text": "Work on locating safety-relevant features and directions and validating them by suppression or steering sits together, showing how methods and coverage differ."
+  },
+  "o1152": {
+    "kind": "group",
+    "source_hash": "d7904a9f1532bffbb156ed3c37831599c8cba4a945bb6434dc7d29ac9aa24c59",
+    "text": "Intervention studies on diffusion, recurrent and state-space models address the same question, with positive steering and null ablation results and different handling of controls."
+  },
+  "o1153": {
+    "kind": "group",
+    "source_hash": "581015da8599d85f0a0c5aed4b463a6872578b54c4ecfc5cba2a138dd01ab9c8",
+    "text": "Architecture comparisons sit together because each paper uses different baselines, making it unclear whether gains from new activation functions or structures hold across tasks."
+  },
+  "o1154": {
+    "kind": "group",
+    "source_hash": "5eee7aa425453aca1ee566dbab7ff91abb13662256f99440aca90d167995e2b0",
+    "text": "Training-objective changes such as extra losses or constraints are tested on different benchmarks and base autoencoders, so their effects cannot yet be compared directly."
+  },
+  "o1155": {
+    "kind": "group",
+    "source_hash": "155820d2b8514f01e16e7684f5b7fbace3d1271ee1ba7be9f526f3447289baed",
+    "text": "Entropy-based and InfoMax-style objectives sit together, revealing shared failure modes of dense, dead or redundant units and a shared need for reliable entropy estimation."
+  },
+  "o1156": {
+    "kind": "group",
+    "source_hash": "5bbc3fa4394d5af63f1de193efcfb35b03c436a1c5ddd2a608d31057a228fc0c",
+    "text": "Different ways to label or decode what experts in mixture-of-experts models do sit together, so their validation standards and baselines can be compared."
+  },
+  "o1157": {
+    "kind": "group",
+    "source_hash": "531aa1578e24292fee1d70bd761dc5f36d165712d0fd11afb85038f5906b85a4",
+    "text": "Two lines of work give formal definitions of explanation, abstraction and faithfulness from different mathematical starting points, which invites checking whether the definitions agree."
+  },
+  "o1158": {
+    "kind": "group",
+    "source_hash": "71d6c3eb223fccf726f997e36877d6e216b6a76bac53915b15e4539e97a8ed1b",
+    "text": "Methods are unified in three ways (as refinements, by strength of claim, or as special cases of causal abstraction), and these strategies have not been reconciled."
+  },
+  "o1159": {
+    "kind": "group",
+    "source_hash": "440c3dcd0113dbe6cecb444f17e7681e1b4734ebe13ea71fb136b37368e666ff",
+    "text": "These separate what evidence shows a mechanistic description is faithful from how faithfulness is defined, covering both trained and hand-built networks."
   }
 }

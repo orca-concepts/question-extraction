@@ -64,7 +64,7 @@ export async function keepFieldsCurrent({
     const spentSoFar = readUpdateTotal(usagePath, number);
     const remaining = budget && budget.maxCostUsd != null ? Math.max(0, budget.maxCostUsd - spentSoFar) : null;
     try {
-      const ar = await approachesRun({ dir, env, maxCost: remaining, yes: true, interactive: false, fetchImpl, callModelImpl, now, logger });
+      const ar = await approachesRun({ dir, env, maxCost: remaining, updateNumber: number, yes: true, interactive: false, fetchImpl, callModelImpl, now, logger });
       results.approaches = { examined: ar.examined || 0, failed: ar.failed || 0, stopped: Boolean(ar.stopped) };
     } catch (err) {
       logger.error(`The approaches step failed: ${err.message}; run "qx approaches ${runName}" to finish.`);

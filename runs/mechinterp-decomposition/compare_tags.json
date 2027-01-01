@@ -22856,5 +22856,75 @@
       "downstream use (probing, steering, detection)",
       "causal effect"
     ]
+  },
+  "c2268": {
+    "hash": "d7fdc7da3cdcb907",
+    "objects": [
+      "mechanistic interpretability method",
+      "causal abstraction"
+    ],
+    "criteria": [
+      "theory or optimization behavior"
+    ]
+  },
+  "c2269": {
+    "hash": "a020519844a48fd6",
+    "objects": [
+      "causal abstraction",
+      "mechanism transformation"
+    ],
+    "criteria": [
+      "theory or optimization behavior"
+    ]
+  },
+  "c2270": {
+    "hash": "33e1f1fe70b23781",
+    "objects": [
+      "polysemantic neuron",
+      "linear representation hypothesi"
+    ],
+    "criteria": [
+      "theory or optimization behavior"
+    ]
+  },
+  "c2271": {
+    "hash": "e26a93ef8873c882",
+    "objects": [
+      "fully connected network",
+      "tree-structured algorithm"
+    ],
+    "criteria": [
+      "faithfulness to model computation"
+    ]
+  },
+  "c2272": {
+    "hash": "05627624a2cb6ba5",
+    "objects": [
+      "sparse autoencoder",
+      "raw activation"
+    ],
+    "criteria": [
+      "stability across seeds, layers or models",
+      "downstream use (probing, steering, detection)"
+    ]
+  },
+  "c2273": {
+    "hash": "31f112e3c2bbf3c9",
+    "objects": [
+      "random masking",
+      "analytic schedule normalization"
+    ],
+    "criteria": [
+      "stability across seeds, layers or models"
+    ]
+  },
+  "c2274": {
+    "hash": "b691312a7029f972",
+    "objects": [
+      "sparse autoencoder latent"
+    ],
+    "criteria": [
+      "downstream use (probing, steering, detection)"
+    ]
   }
 }

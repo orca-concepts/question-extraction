@@ -28,6 +28,7 @@ import {
   cutAtWord,
   MEASURED_GROUP
 } from '../src/export-fields.js';
+import { validateGraph } from '../src/validate.js';
 import { buildOrcaImport, validateOrcaImport } from '../src/export-orca.js';
 import { normalizeCodeUrl, findCodeLinks, chooseCodeLink, checkExists, codeRun, CODE_RULE } from '../src/code-links.js';
 import { needsArxivRedate, arxivRedate, corpusRedate } from '../src/corpus.js';
@@ -356,7 +357,7 @@ test('Y1 corpusRedate writes the corrected date into papers.json and graph.json'
   const paths = runPaths(dir);
   writeJsonAtomic(paths.papers, { papers: [{ id: 'arxiv-2406.04093', arxiv_id: '2406.04093', title: 'T', published: '2025-05-01', screen: 'in_scope', processed: true }] });
   const graph = createGraph({ name: 'run', field: 'f', seed_review: { id: 'i', title: 't', url: 'u', section: 's' }, window: { from: '2025-01-01', to: '2026-12-31' }, shape: { fan_out_min: 2, fan_out_max: 3, max_depth: 4 } });
-  graph.papers = [{ id: 'arxiv-2406.04093', title: 'T', link: 'l', published: '2025-05-01', screen: 'in_scope', processed: true }];
+  graph.papers = [{ id: 'arxiv-2406.04093', title: 'T', link: 'l', published: '2025-05-01', screen: 'in_scope', processed: true, closed_question_ids: [] }];
   writeJsonAtomic(paths.graph, graph);
   const client = fakeArxivForRedate({ '2406.04093': '2024-06-10' });
   const res = await corpusRedate({ dir, client, logger: silent });
@@ -366,6 +367,60 @@ test('Y1 corpusRedate writes the corrected date into papers.json and graph.json'
   const gp = readGraph(dir).papers[0];
   assert.equal(gp.published, '2024-06-10');
   assert.equal(gp.published_source, '2025-05-01');
+  // The graph must stay one that papers can be added to (January 1, 2027: it did not).
+  assert.deepEqual(validateGraph(readGraph(dir)).errors || [], []);
+});
+
+test('update and consolidate refuse a graph that breaks its own rules before anything is spent', async () => {
+  const dir = join(temp('qx-ybad-'), 'run');
+  runWithFullGoal(dir);
+  const g = readGraph(dir);
+  g.papers[0].not_a_field = 1;
+  writeJsonAtomic(runPaths(dir).graph, g);
+  let calls = 0;
+  const callModelImpl = async () => { calls += 1; throw new Error('no model call expected'); };
+  await assert.rejects(updateRun({ dir, env: ENV, yes: true, client: combinedClient([NORMAL_ENTRY], {}), callModelImpl, now: AT, logger: silent }), /not valid, so nothing was started/);
+  assert.equal(calls, 0);
+  assert.equal(existsSync(join(dir, 'updates', '001', 'update.json')), false);
+});
+
+test('Y5 an approach keeps its color by its name when the model does not say which one it was, and the cost counts for the update', async () => {
+  const dir = join(temp('qx-ycolor-'), 'run');
+  const before = { o2: { source_hash: 'old', model: 'm', prompt_version: '0.3', rivals: true, kind: 'approaches', choice: 'x', approaches: [
+    { id: 'a3', name: 'Second line of  work', description: 'd', children: [] },
+    { id: 'a7', name: 'First Line of work', description: 'd', children: [] }
+  ], shared: [], other: [], other_choice: null, id_seq: 7 } };
+  runWithFullGoal(dir, { approachesFile: JSON.stringify(before) });
+  await updateRun({ dir, env: ENV, yes: true, client: combinedClient([NORMAL_ENTRY], {}), webFetchImpl: async () => ({ status: 200 }), callModelImpl: y5Model(), now: AT, logger: silent });
+  const o2 = JSON.parse(readFileSync(runPaths(dir).approaches, 'utf8')).o2;
+  const idOf = Object.fromEntries(o2.approaches.map((a) => [a.name, a.id]));
+  assert.deepEqual(idOf, { 'First line of work': 'a7', 'Second line of work': 'a3' });
+  const lines = readFileSync(runPaths(dir).usage, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((l) => l.step === 'approaches');
+  assert.ok(lines.length >= 1 && lines.every((l) => l.update === 1), 'the cost is counted for update 1');
+});
+
+test('a paper placed only on a rerun is still compared with the earlier open questions', async () => {
+  const dir = join(temp('qx-yretry-'), 'run');
+  runWithFullGoal(dir);
+  const model = y5Model();
+  let refusePlacement = true;
+  const callModelImpl = async (config, prompt) => {
+    if (refusePlacement && prompt.includes('# Place')) return { text: 'not json', usage: { inputTokens: 1, outputTokens: 1 } };
+    return model(config, prompt);
+  };
+  const run = () => updateRun({ dir, env: ENV, yes: true, client: combinedClient([NORMAL_ENTRY], {}), webFetchImpl: async () => ({ status: 200 }), callModelImpl, now: AT, logger: silent });
+  const rec = () => JSON.parse(readFileSync(join(dir, 'updates', '001', 'update.json'), 'utf8'));
+  await run();
+  // Put the record back to the state of a run that broke off after the comparison.
+  const done = join(dir, 'updates', '001', 'match_done.json');
+  writeJsonAtomic(done, ['o-compared-with-nothing']);
+  writeJsonAtomic(join(dir, 'updates', '001', 'update.json'), { ...rec(), status: 'open', finished: null });
+  refusePlacement = false;
+  const res = await run();
+  assert.equal(res.added, 1);
+  assert.ok(rec().matched_node_ids.length >= 1, 'the new questions are noted');
+  const after = existsSync(done) ? JSON.parse(readFileSync(done, 'utf8')) : [];
+  assert.ok(!after.includes('o-compared-with-nothing'), 'the old list was dropped');
 });
 
 // ---------------------------------------------------------------------------

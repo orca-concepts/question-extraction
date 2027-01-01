@@ -1,0 +1,103 @@
+{
+  "paper_doi": "arXiv:2612.42127",
+  "input_type": "full_text",
+  "provenance": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.9",
+    "framework_version": "0.3.0",
+    "run_date": "2027-01-01"
+  },
+  "goal_link": "vague",
+  "stated_motivation": {
+    "statement": "Learning a single sparse autoencoder dictionary whose directions stay consistent across diffusion denoising timesteps, without adding trainable parameters, remains open.",
+    "cites_seed_review": false
+  },
+  "questions": [
+    {
+      "question": "Does training a sparse autoencoder to reconstruct scale-normalized local residuals between neighboring denoising states improve cross-timestep latent stability and steering consistency over raw-activation baselines in diffusion models on liver MRI?",
+      "answer": "On three liver MRI benchmarks, the piecewise residual target gave higher cross-timestep top-K latent overlap and steering consistency than standard, global-anchor and prior diffusion SAE baselines. Downstream classifiers trained on guided images also scored higher on average, though per-classifier winners varied on one dataset.",
+      "central": true,
+      "answer_type": "direct",
+      "scope": [
+        "liver MRI (LLD-MMRI, HCC-ZSH, HCC-WCH)",
+        "class-conditioned U-Net denoiser",
+        "single intermediate hook layer",
+        "comparison with SAeUron and DiffLens"
+      ],
+      "evidence_anchor": "Section 3.2, Tables 1-4, Figures 2-4",
+      "suggested_open_questions": [
+        "How can sparse autoencoders give stable feature dictionaries for models whose activations shift across timesteps or conditions?",
+        "How can diffusion model internals be interpreted mechanistically?"
+      ],
+      "confidence": "high",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Which design components (random masking, analytic schedule normalization, interval length, hook layer) drive temporal stability, and does paired-state access alone explain the gain?",
+      "answer": "Masking and analytic schedule normalization improved overlap; z-score or whitening normalization collapsed it. Interval 500 beat 1000 at all three tested hook layers. Paired states raised a baseline's overlap only at K=5, so paired access alone does not explain the gain.",
+      "central": false,
+      "answer_type": "direct",
+      "scope": [
+        "LLD-MMRI",
+        "three hook layers",
+        "ablations and controls"
+      ],
+      "evidence_anchor": "Section 3.3, Tables 5-8",
+      "suggested_open_questions": [
+        "What aspects of the reconstruction target determine the temporal consistency of sparse autoencoder features in diffusion models?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    },
+    {
+      "question": "Can sparse autoencoder latents be steered to produce concept-level edits of lesion appearance in liver MRI that physicians judge consistent with known imaging features?",
+      "answer": "Two physicians qualitatively reviewed case studies in which steering modulated intratumoral texture (mosaic appearance) and lesion contrast while preserving surrounding liver anatomy. This is illustrative only, not a blinded quantitative reader study.",
+      "central": false,
+      "answer_type": "partial",
+      "scope": [
+        "LLD-MMRI case studies",
+        "two physician reviewers",
+        "qualitative"
+      ],
+      "evidence_anchor": "Section 3.2, Figure 5 and Appendix G",
+      "suggested_open_questions": [
+        "Do interpretable features found in medical image generative models correspond to clinically meaningful concepts?"
+      ],
+      "confidence": "medium",
+      "review_status": "proposed"
+    }
+  ],
+  "stated_open_questions": [
+    {
+      "question": "Can sparse autoencoder steering of diffusion models be audited by blinded multi-reader clinical studies to validate medical concept features?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Conclusion"
+    },
+    {
+      "question": "Can sparse autoencoder interpretation of diffusion models be performed at the trajectory level without a clean anchor image, such as in unconditional generation from pure noise?",
+      "kind": "future_work",
+      "evidence_anchor": "Section 5, Limitations and Conclusion"
+    },
+    {
+      "question": "Does a schedule-normalized local residual target for sparse autoencoders stabilize features on other modalities such as CT and brain MRI?",
+      "kind": "scope_extension",
+      "evidence_anchor": "Section 5, Conclusion"
+    }
+  ],
+  "verification": [
+    {
+      "question": "Does training a sparse autoencoder to reconstruct scale-normalized local residuals between neighboring denoising states improve cross-timestep latent stability and steering consistency over raw-activation baselines in diffusion models on liver MRI?",
+      "status": "faithful"
+    },
+    {
+      "question": "Which design components (random masking, analytic schedule normalization, interval length, hook layer) drive temporal stability, and does paired-state access alone explain the gain?",
+      "status": "corrected",
+      "original_answer": "Masking and analytic schedule normalization improved overlap, whereas data-dependent z-score or whitening normalization collapsed it. An interval of 500 steps worked best at every tested layer. Giving a baseline the same paired states raised its overlap only partly, so paired access alone does not explain the gain.",
+      "reason": "The 500-step result was only compared against 1000 across layers (it was best among all intervals only on one layer), and the paired-state gain held only at K=5, falling at K=50 and K=100."
+    },
+    {
+      "question": "Can sparse autoencoder latents be steered to produce concept-level edits of lesion appearance in liver MRI that physicians judge consistent with known imaging features?",
+      "status": "faithful"
+    }
+  ]
+}

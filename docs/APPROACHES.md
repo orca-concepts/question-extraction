@@ -54,7 +54,7 @@ Code sorts the approaches by number of questions, largest first, then by name.
 
 - Uses the `place` model. `--model judge` uses the `judge` model instead.
 - Writes `runs/<run>/approaches.json` after each call, atomically: question id → the result with `source_hash` and `model`. `source_hash` covers the question, its children's ids and questions, and the prompt version. A rerun asks only for what is new, changed or missing. Entries for questions that no longer qualify are dropped.
-- **Stable approaches.** Each approach gets an `id` (`a1`, `a2`, ...) that is never reused within its question. When a page changed, the model also sees the earlier approaches with their ids, and returns the same `id` for one that is still the same. Its color in Orca depends on this.
+- **Stable approaches.** Each approach gets an `id` (`a1`, `a2`, ...) that is never reused within its question. When a page changed, the model also sees the earlier approaches with their ids, and returns the same `id` for one that is still the same. Its color in Orca depends on this. When the model gives no id for an approach whose name is the same as an earlier one's, it keeps that id too (since January 1, 2027).
 - `--dry-run`, `--yes`, `--max-cost` (default 10), `--retry-failed`, the question before starting, and the usage lines (step `approaches`) work as in `qx reasons`.
 - `graph.json`, `notes.json` and `orca-import.json` do not change.
 

@@ -637,6 +637,7 @@ test('W4a-6 a reply with three mistakes gets all three back, with its previous a
 // ---------------------------------------------------------------------------
 
 test('W4a-7 ids are never reused across approaches -> no rivals -> approaches, or with a failure between', async () => {
+  const renamed = (r) => ({ ...r, approaches: r.approaches.map((a) => ({ ...a, name: `Other ${a.name}`.slice(0, 50) })) });
   const mutate = (dir, q) => {
     const g = readGraph(dir);
     const first = g.nodes.find((n) => n.parent_ids[0] === 'o2' && n.kind === 'closed');
@@ -653,7 +654,7 @@ test('W4a-7 ids are never reused across approaches -> no rivals -> approaches, o
     let lastPrompt = '';
     const model = approachesModel((x) => {
       if (phase === 'norivals') return { rivals: false, why: 'These are plain parts, each needed on its own here.' };
-      return split2(x.ids);
+      return phase === 'others' ? renamed(split2(x.ids)) : split2(x.ids);
     }, (p) => { lastPrompt = p; });
     await approachesRun({ dir: a.dir, env: ENV, yes: true, callModelImpl: model, now: AT, logger: silent });
     assert.deepEqual(readApproaches(a.dir).o2.approaches.map((x) => x.id).sort(), ['a1', 'a2']);
@@ -665,7 +666,7 @@ test('W4a-7 ids are never reused across approaches -> no rivals -> approaches, o
     assert.equal(after2.rivals, false);
     assert.equal(after2.id_seq, 2, 'the id counter is kept through "no rivals"');
 
-    phase = 'approaches';
+    phase = 'others'; // other approaches: one with an earlier name keeps its id (phase-y.test.js)
     mutate(a.dir, 'c1 under o2, reworded twice?');
     await approachesRun({ dir: a.dir, env: ENV, yes: true, callModelImpl: model, now: AT, logger: silent });
     const after3 = readApproaches(a.dir).o2;
@@ -682,7 +683,7 @@ test('W4a-7 ids are never reused across approaches -> no rivals -> approaches, o
     let phase = 'approaches';
     const model = approachesModel((x) => {
       if (phase === 'fail') { const r = split2(x.ids); r.approaches[0].children = ['cZZ']; return r; }
-      return split2(x.ids);
+      return phase === 'others' ? renamed(split2(x.ids)) : split2(x.ids);
     });
     await approachesRun({ dir: b.dir, env: ENV, yes: true, callModelImpl: model, now: AT, logger: silent });
     assert.deepEqual(readApproaches(b.dir).o2.approaches.map((x) => x.id).sort(), ['a1', 'a2']);
@@ -693,7 +694,7 @@ test('W4a-7 ids are never reused across approaches -> no rivals -> approaches, o
     assert.ok(readApproaches(b.dir).o2.failed, 'the page failed');
     assert.equal(readApproaches(b.dir).o2.id_seq, 2, 'the id counter is kept through a failure');
 
-    phase = 'approaches';
+    phase = 'others'; // other approaches: one with an earlier name keeps its id (phase-y.test.js)
     mutate(b.dir, 'c1 under o2, reworded twice?');
     await approachesRun({ dir: b.dir, env: ENV, yes: true, callModelImpl: model, now: AT, logger: silent });
     assert.deepEqual(readApproaches(b.dir).o2.approaches.map((x) => x.id).sort(), ['a3', 'a4'], 'new approaches never reuse a1 or a2 after a failure');

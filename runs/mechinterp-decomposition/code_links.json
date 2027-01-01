@@ -4446,5 +4446,17 @@
     "rule": 2,
     "checked_on": "2027-01-01",
     "url": null
+  },
+  "arxiv-2301.04709": {
+    "text_hash": "d861a8a383194c55",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
+  },
+  "arxiv-2612.42127": {
+    "text_hash": "0fb52cc73cbf5a65",
+    "rule": 2,
+    "checked_on": "2027-01-01",
+    "url": null
   }
 }

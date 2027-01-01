@@ -1039,40 +1039,41 @@
     "earlier_approaches": []
   },
   "o24": {
-    "source_hash": "e6e845c8f0b2b71f4ad2e667a8785709f8f7c813fae760e884cda94cd788bc12",
+    "source_hash": "7ce7c46de5e4243fcb579cd218388fe15a8030b6a1f12a34af2fac1f4fd808ed",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": true,
-    "choice": "How to link features across denoising steps and components to interpret a multi-step diffusion model",
+    "choice": "How to link features across denoising steps and model components in a multi-step diffusion model",
     "kind": "approaches",
     "approaches": [
       {
+        "id": "a1",
+        "name": "Residualized trajectory SAE",
+        "description": "Train a sparse autoencoder on residualized activation changes across denoising steps so each latent follows one feature over time.",
+        "children": [
+          "c1285",
+          "c2272",
+          "o681"
+        ]
+      },
+      {
+        "id": "a3",
         "name": "Timestep-conditioned transcoders",
         "description": "Place transcoders on MLP sublayers to build feature-to-feature attribution graphs and trace circuits through generation.",
         "children": [
           "c1420",
           "o986",
           "o681"
-        ],
-        "id": "a3"
+        ]
       },
       {
-        "name": "Residualized trajectory SAE",
-        "description": "Train a sparse autoencoder on linearly residualized activation trajectories so each latent follows one feature across timesteps.",
-        "children": [
-          "c1285",
-          "o681"
-        ],
-        "id": "a1"
-      },
-      {
+        "id": "a2",
         "name": "Shared cross-block dictionary",
         "description": "Use one sparse autoencoder dictionary across several attention blocks and all denoising steps, in the manner of a crosscoder.",
         "children": [
           "c1743",
           "o681"
-        ],
-        "id": "a2"
+        ]
       }
     ],
     "shared": [],
@@ -2464,11 +2465,11 @@
     "earlier_approaches": []
   },
   "o302": {
-    "source_hash": "a49a78ca6189af8e48def9588e11c4cd4eb92dbf04d5a4f4208ad9c745e32e36",
+    "source_hash": "f575517b3760c973559ff1a629a3f35ff99f84a2715c6df3343c293550d8e6dd",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": false,
-    "why": "Each child covers a different part of the goal (formal definition, unifying existing methods, when restructuring helps, empirical verification, claim strength, human-understandability, computing the scores), so answering one fully still leaves the others needed.",
+    "why": "The children cover different necessary sides of explanation quality (formal definition, comparing methods, empirical verification, optimisation, human-understandability), so fully answering any one still leaves the others needed to answer the goal.",
     "id_seq": 0,
     "earlier_approaches": []
   },
@@ -3285,97 +3286,100 @@
     "earlier_approaches": []
   },
   "o463": {
-    "source_hash": "d2ba5282cf2e50f51a7d0e9b571b8e499bc673438cfc5ef2eec795292bc29c9f",
+    "source_hash": "dc4ddaaaeb8a8fa86ae091b4388432c736746fa355e0ee754875d7d4867d38f5",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": true,
-    "choice": "How to design the sparse latent dictionary used for steering",
+    "choice": "Which dictionary or latent design to build steering directions from",
     "kind": "approaches",
     "approaches": [
       {
+        "id": "a3",
         "name": "AbsTopK SAE",
         "description": "Use an absolute-value TopK sparse autoencoder in place of TopK or JumpReLU variants for steering.",
         "children": [
-          "c618",
-          "o740"
-        ],
-        "id": "a3"
+          "c618"
+        ]
       },
       {
+        "id": "a2",
         "name": "Binary autoencoder features",
         "description": "Build steering vectors from binary autoencoder features instead of standard SAE features.",
         "children": [
-          "c566",
-          "o740"
-        ],
-        "id": "a2"
+          "c566"
+        ]
       },
       {
+        "id": "a1",
         "name": "Concept-conditioned SAE",
         "description": "Train the autoencoder with concept conditioning so its decoder directions steer toward targets such as toxicity, style and privacy.",
         "children": [
-          "c438",
-          "o740"
-        ],
-        "id": "a1"
+          "c438"
+        ]
       },
       {
+        "id": "a6",
         "name": "Factor-analyzer centroid interpolation",
         "description": "Interpolate activations toward mixture-of-factor-analyzer centroids rather than adding single SAE feature directions.",
         "children": [
-          "c874",
-          "o740"
-        ],
-        "id": "a6"
+          "c874"
+        ]
       },
       {
+        "id": "a7",
         "name": "Gradient-selected layer SAE",
         "description": "Train the autoencoder on gradient-selected layer states so its features steer helpful versus harmful behavior.",
         "children": [
           "c1813"
-        ],
-        "id": "a7"
+        ]
       },
       {
+        "id": "a5",
         "name": "Interacting-feature directions",
         "description": "Steer with directions from interacting SAE features, using a polynomial decoder to reach compositional targets.",
         "children": [
           "c865"
-        ],
-        "id": "a5"
+        ]
       },
       {
+        "name": "Taxonomy-aligned SAE slots",
+        "description": "Edit autoencoder slots aligned to a concept taxonomy to swap or suppress concepts in model answers.",
+        "children": [
+          "c1937"
+        ],
+        "id": "a8"
+      },
+      {
+        "id": "a4",
         "name": "Temporally consistent high-level features",
         "description": "Train autoencoders with a temporal consistency objective so high-level features steer semantics while keeping text coherent.",
         "children": [
           "c687"
-        ],
-        "id": "a4"
+        ]
       }
     ],
-    "shared": [],
+    "shared": [
+      "o740"
+    ],
     "other": [
-      "c38",
       "o76",
-      "c1312",
-      "c1317",
+      "c940",
       "c1583",
       "c1596",
       "c1735",
       "c1899",
-      "c1937",
-      "c940",
-      "o930"
+      "o930",
+      "o1145"
     ],
-    "other_choice": "Which steering method to use: standard SAE latents, prompting, finetuning, or other vector baselines",
-    "id_seq": 7
+    "other_choice": null,
+    "id_seq": 8
   },
   "o464": {
-    "source_hash": "26d889851b892f872d7e45c1c90f572d54f3f6504f56f5774637a71a77461f60",
+    "source_hash": "1c0add881cf7e2db05e3a045faf19af3e7c658aa4bebc22d753720fcbf494e06",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": false,
-    "why": "Each child runs the same comparison, sparse latents against supervised or raw-activation baselines, in a different domain, model or setting, so together they map where SAE latents win or lose rather than offering competing routes to one end.",
+    "why": "Each child tests sparse dictionary latents against baselines in a different setting, such as model, task, domain or pooling strength, so they are complementary evidence on one question, not competing routes to one end.",
     "id_seq": 0,
     "earlier_approaches": []
   },
@@ -3389,13 +3393,13 @@
     "earlier_approaches": []
   },
   "o466": {
-    "source_hash": "e4a34c944478be90ea11c3340a18b0fb760d84a321395a9c1017eefe5cfd5d0c",
+    "source_hash": "c801f9a8ff4690525865ed1d424198b997de2d795f40523745b84ef22374dc1f",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
-    "rivals": true,
-    "choice": "How to change a standard sparse autoencoder so its latents are more useful downstream",
-    "kind": "approaches",
-    "approaches": [
+    "rivals": false,
+    "why": "Dictionary size, architecture, training objective and ensembling are different design levers, each a separate part of the goal, and one question asks whether their gains combine, so answering one fully still leaves the others needed.",
+    "id_seq": 4,
+    "earlier_approaches": [
       {
         "name": "Choosing dictionary size",
         "description": "Vary the number of latents to find the width best suited to a task such as probing, unlearning or steering.",
@@ -3433,15 +3437,7 @@
         ],
         "id": "a3"
       }
-    ],
-    "shared": [
-      "c110"
-    ],
-    "other": [
-      "o743"
-    ],
-    "other_choice": null,
-    "id_seq": 4
+    ]
   },
   "o467": {
     "source_hash": "b4dcb601ec8eda3b74dc31e9d21d5d63a6519162121c401d1d9d94480e426b58",
@@ -3863,22 +3859,32 @@
     "id_seq": 4
   },
   "o479": {
-    "source_hash": "e292a48652caf24d8d93da6361fe9fafc525c7a9470f5e65483196c5bf580a4f",
+    "source_hash": "6e55f9888c22f0fe83a371ee3eee170fa7468f456ac8353946eff58c1c053e6e",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": false,
-    "why": "Each child applies sparse dictionary methods to a different model, dataset or side of the goal (cell microscopy, chest X-ray, fish and butterfly traits, brain MRI layers, neuron CNN analysis, causal effect), so answering one fully leaves the others needed and nothing competes for one shared end.",
+    "why": "The children apply one method, sparse autoencoders or dictionary learning, to different imaging models, datasets and questions (cell microscopy, chest X-ray, fish and butterfly images, brain MRI, neuron images, liver MRI steering), so each covers a different part of the goal and none is a rival route to the same end.",
     "id_seq": 0,
     "earlier_approaches": []
   },
   "o480": {
-    "source_hash": "666e13a37231f12e1cffa6c3897d4526a12d8fa833b4840545d94f28a4ae0701",
+    "source_hash": "737c12d8ca314a2ce7abe69a412a7fbb714e496cd748c0242885359dfa461a0a",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": true,
-    "choice": "How to obtain the sparse dictionary used to interpret and steer a vision-language model",
+    "choice": "How to obtain sparse dictionary latents for a vision-language model",
     "kind": "approaches",
     "approaches": [
+      {
+        "name": "Reuse a text-trained SAE",
+        "description": "Apply a sparse autoencoder trained on text to visual tokens, adapting the projector or the steering to fit it.",
+        "children": [
+          "o1140",
+          "c1284",
+          "o756"
+        ],
+        "id": "a1"
+      },
       {
         "name": "Cross-modal aligned SAE",
         "description": "Add a cross-modal alignment constraint during SAE training so text-side directions steer generation from image tokens.",
@@ -3892,26 +3898,11 @@
         "id": "a4"
       },
       {
-        "name": "Reuse a text-trained SAE",
-        "description": "Apply a sparse autoencoder trained on text to visual tokens, with projector training or steering adapted to fit it.",
-        "children": [
-          "c85",
-          "c1281",
-          "c1283",
-          "c1284",
-          "o756"
-        ],
-        "id": "a1"
-      },
-      {
         "name": "Train multimodal transcoders",
-        "description": "Train per-layer transcoders on multimodal data and use them for attribution graphs, circuit tracing and concept tracking across layers.",
+        "description": "Train per-layer transcoders on multimodal data and use them for attribution graphs and circuit tracing across layers.",
         "children": [
-          "c968",
           "c969",
-          "c970",
-          "c971",
-          "c1258"
+          "o1142"
         ],
         "id": "a3"
       },
@@ -3921,19 +3912,18 @@
         "children": [
           "c103",
           "c388",
-          "c670",
           "c1023",
           "o756"
         ],
         "id": "a2"
       }
     ],
-    "shared": [],
-    "other": [
-      "c1842"
+    "shared": [
+      "o1141"
     ],
+    "other": [],
     "other_choice": null,
-    "id_seq": 4
+    "id_seq": 8
   },
   "o481": {
     "source_hash": "92b2de0dc111371f11a5df1dc6e462808b8c9e23fcb3bd921f3c61e85f02270a",
@@ -4681,54 +4671,56 @@
     "id_seq": 5
   },
   "o507": {
-    "source_hash": "329c8e661089cf29fac8916b5fb44a88a081ff81fbeaa2444075eb2a46d94d6a",
+    "source_hash": "e53086407b465abfd607ed074a6b633ece961966a138bfeca09e781323831199",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": true,
-    "choice": "How to design the sparse dictionary so it covers many denoising timesteps and network blocks",
+    "choice": "How to design the dictionary or feature-linking model that captures representations across denoising timesteps and blocks",
     "kind": "approaches",
     "approaches": [
       {
+        "id": "a4",
         "name": "Transcoders and crosscoders",
         "description": "Link features across components and denoising steps using circuits, crosscoders or transcoders with feature-to-feature attribution.",
         "children": [
           "o24"
-        ],
-        "id": "a4"
+        ]
       },
       {
-        "name": "Shared SAE with adapter and conditioning",
-        "description": "Use one shared dictionary across blocks and timesteps, with a block-specific low-rank input adapter and a timestep conditioning module.",
-        "children": [
-          "c1744",
-          "c1287",
-          "o782"
-        ],
-        "id": "a3"
-      },
-      {
+        "id": "a1",
         "name": "Trajectory-level residualized SAE",
         "description": "Train one sparse autoencoder on linearly residualized activation trajectories so each latent follows a feature across all timesteps.",
         "children": [
           "c1287",
-          "o782"
-        ],
-        "id": "a1"
+          "o782",
+          "c2273",
+          "o1139"
+        ]
       },
       {
+        "id": "a3",
+        "name": "Shared SAE with adapter and conditioning",
+        "description": "Use one shared dictionary across blocks and timesteps, with a block-specific low-rank input adapter and a timestep conditioning module.",
+        "children": [
+          "c1287",
+          "c1744",
+          "o782"
+        ]
+      },
+      {
+        "id": "a2",
         "name": "Per-timestep SAEs",
         "description": "Train a separate sparse autoencoder for each denoising timestep.",
         "children": [
           "c1287"
-        ],
-        "id": "a2"
+        ]
       }
     ],
     "shared": [],
     "other": [
+      "o135",
       "c1286",
-      "c1746",
-      "o135"
+      "c1746"
     ],
     "other_choice": null,
     "id_seq": 4
@@ -6842,54 +6834,54 @@
     "earlier_approaches": []
   },
   "o580": {
-    "source_hash": "5700c371a023dd0986266bfed098207bf079b73838661ccb68a1dbcfbd6ddde2",
+    "source_hash": "c1c071f43dad5bf34199b1663aa70262d2792915e38ef8851b8342e2daedb35b",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": true,
-    "choice": "What individual experts specialize in, and whether they are coherent units",
+    "choice": "What an individual expert actually represents, and whether it is the right unit of interpretation",
     "kind": "positions",
     "approaches": [
       {
+        "id": "a1",
         "name": "Experts are coherent, meaningful units",
-        "description": "Experts dominate distinct sparse autoencoder latents with largely disjoint sets, and their contributions are more concentrated than router gating weights.",
+        "description": "Experts dominate distinct sparse autoencoder latents with largely disjoint sets, and their contributions are more concentrated than gating weights.",
         "children": [
           "c1983",
           "c1985"
-        ],
-        "id": "a1"
+        ]
       },
       {
+        "id": "a2",
         "name": "Experts are unions of unrelated features",
-        "description": "Deep-layer experts combine many semantically unrelated fine-grained features, and routers may send dissimilar inputs to one expert.",
+        "description": "At the deepest layers experts combine many semantically unrelated fine-grained features, and routers may send dissimilar inputs to one expert.",
         "children": [
           "c1830",
           "c1831"
-        ],
-        "id": "a2"
+        ]
       },
       {
-        "name": "Experts specialize in fine-grained operations",
+        "id": "a3",
+        "name": "Experts do fine-grained task operations",
         "description": "Experts specialize in fine-grained task operations rather than in broad domains or token-level features.",
         "children": [
           "c1039"
-        ],
-        "id": "a3"
+        ]
       },
       {
+        "id": "a4",
         "name": "Routing follows syntactic class",
-        "description": "Routing separates tokens by syntactic class rather than by word frequency, and this effect varies with layer depth.",
+        "description": "Routing separates tokens by syntactic class rather than by word frequency, and this varies with layer depth.",
         "children": [
           "c1085"
-        ],
-        "id": "a4"
+        ]
       },
       {
+        "id": "a5",
         "name": "The multi-layer path is the unit",
-        "description": "Single experts are polysemantic, and tokens grouped by their multi-layer expert path form semantically coherent groups.",
+        "description": "Single experts are polysemantic, while tokens grouped by their multi-layer expert path form semantically coherent groups.",
         "children": [
           "c1099"
-        ],
-        "id": "a5"
+        ]
       }
     ],
     "shared": [
@@ -6897,13 +6889,11 @@
     ],
     "other": [
       "c682",
-      "c1038",
       "c1083",
-      "c1084",
       "c1086",
-      "c1829"
+      "o1156"
     ],
-    "other_choice": "How to label or decode what an expert does (automatic labeling, unembedding projection, sparse-autoencoder explanations, router centroids)",
+    "other_choice": null,
     "id_seq": 5
   },
   "o581": {
@@ -7953,7 +7943,7 @@
     "id_seq": 4
   },
   "o618": {
-    "source_hash": "ebfd005a567a182924e417dc08fe421c36b664f2244b7984a25113a1f30580ba",
+    "source_hash": "f5f57e024656e148f93d4bc30e4e5e2708611d6e9679c2c1fe6143ffe01ccb8d",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": true,
@@ -7961,48 +7951,43 @@
     "kind": "approaches",
     "approaches": [
       {
+        "id": "a2",
         "name": "Entropy and InfoMax objectives",
-        "description": "Train encoders with entropy, log-sum-exp, InfoMax, variance and decorrelation terms so features spread out without going dense, dead or redundant.",
+        "description": "Train encoders with entropy, log-sum-exp, InfoMax, variance and decorrelation terms so features avoid going dense, dead or redundant.",
         "children": [
-          "c562",
-          "c563",
-          "c825",
-          "c826",
-          "o880"
-        ],
-        "id": "a2"
+          "o1155"
+        ]
       },
       {
+        "id": "a4",
         "name": "Unsupervised linear unmixing",
-        "description": "Unmix activations into concept log-posteriors, with sparsity on exponentiated features or other regularizers in its place.",
+        "description": "Unmix activations into concept log-posteriors, using sparsity on exponentiated features or other regularizers such as non-negativity or bounded range.",
         "children": [
           "c849",
-          "o237",
-          "o880"
-        ],
-        "id": "a4"
+          "o237"
+        ]
       },
       {
+        "id": "a1",
         "name": "Variance-gated probabilistic VAE",
-        "description": "Gate the decoder input by the encoder variance so the global minima use one active dimension count per data manifold, with no sparsity penalty.",
+        "description": "Gate the decoder input by the encoder variance so the global minima use one active dimension count per data manifold.",
         "children": [
           "c390",
-          "c392",
-          "o880"
-        ],
-        "id": "a1"
+          "c392"
+        ]
       },
       {
+        "id": "a3",
         "name": "Binary activation constraints",
         "description": "Restrict sparse autoencoder and transcoder activations to binary values instead of continuous magnitudes.",
         "children": [
-          "c597",
-          "o880"
-        ],
-        "id": "a3"
+          "c597"
+        ]
       }
     ],
-    "shared": [],
+    "shared": [
+      "o880"
+    ],
     "other": [
       "c1570"
     ],
@@ -9736,66 +9721,53 @@
     "earlier_approaches": []
   },
   "o1093": {
-    "source_hash": "4962ed9b50d6f64587700fc8028b41f41f2927bd66cfd03c0187ddd551239efb",
+    "source_hash": "b5a3ba7a430c506984915b0b8887d9fd460ae5c21f5105f984b6a2ed5b8951ef",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": false,
-    "why": "The children test one method, sparse-autoencoder latents, for different uses (steering, data selection, retrieval, zero-shot classification, diagnostics) or on different models, so none is a competing route to the same end.",
+    "why": "Each child covers a different application of sparse dictionary latents (steering, data filtering, retrieval and embedding editing, zero-shot classification, patch selection and diagnostics), so answering one fully still leaves the others needed to answer the goal.",
     "id_seq": 0,
     "earlier_approaches": []
   },
   "o1094": {
-    "source_hash": "031f2a72e079f5ce0d08a56166642ab36f410a112700f38630f90a6afb1b9537",
+    "source_hash": "49a81f0f40d8146a812b5ad6fd855edbfabc9b378ce85c0ad013461c8ad347bd",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": true,
-    "choice": "How to make a language model refuse harmful prompts and resist jailbreaks",
+    "choice": "How to detect and block jailbreaks and harmful requests in a language model",
     "kind": "approaches",
     "approaches": [
       {
+        "id": "a1",
         "name": "SAE feature steering",
-        "description": "Steer hidden states using sparse autoencoder features chosen for safety, and test whether that gain reflects harmful intent or surface cues.",
+        "description": "Steer hidden states using sparse autoencoder features chosen for safety, and test whether the gain reflects harmful intent or surface cues.",
         "children": [
-          "c100",
-          "c101",
-          "c767",
-          "c768",
-          "c1595"
-        ],
-        "id": "a1"
+          "o1149",
+          "o1150"
+        ]
       },
       {
+        "id": "a2",
         "name": "Dense direction steering with gates",
-        "description": "Steer along directions in the dense hidden space, found by hand or by an agent, with gates deciding when to apply them.",
+        "description": "Steer along directions in the dense hidden space, with input and continuation gates deciding when to apply them.",
         "children": [
-          "c766",
-          "c1132"
-        ],
-        "id": "a2"
+          "c766"
+        ]
       },
       {
-        "name": "Native coordinates in a disjoint-write model",
-        "description": "Use the model's own coordinates to detect hazardous requests and steer the next token toward refusal with a stored pattern.",
-        "children": [
-          "c1637"
-        ],
-        "id": "a4"
-      },
-      {
+        "id": "a3",
         "name": "Training-free anchor-word gate",
         "description": "Flag harmful prompts at the last prefill token by sign agreement with a few harm-concept anchor words, with no trained guard.",
         "children": [
           "c1403"
-        ],
-        "id": "a3"
+        ]
       }
     ],
     "shared": [],
     "other": [
-      "c544",
-      "c1308",
-      "c1381",
-      "c1714"
+      "o1151",
+      "c1714",
+      "c1381"
     ],
     "other_choice": null,
     "id_seq": 4
@@ -9837,35 +9809,33 @@
     "earlier_approaches": []
   },
   "o1099": {
-    "source_hash": "bb283977b6106ed2c089c9f842f4999cafeb18e74b978b2a373b970b884a3d17",
+    "source_hash": "13cea7c8186204d3b85d9a0750b87a77add4799f925fab43c2953d7fcac78567",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": true,
-    "choice": "Which rule to use for selecting or gating active latents in a sparse dictionary",
+    "choice": "How to design the rule that selects or gates active latents in a sparse dictionary",
     "kind": "approaches",
     "approaches": [
       {
+        "id": "a1",
         "name": "Fixed-k TopK selection",
-        "description": "Keep a fixed number of the largest latents per input (or pooled across layers), with refinements to the selection step and to robustness when k changes.",
+        "description": "Keep a fixed number of the largest latents per input (or pooled across layers), with refinements to selection and to robustness when k changes.",
         "children": [
-          "c17",
-          "c241",
-          "c1531",
-          "c1991",
+          "o1146",
           "c375",
           "c1473"
-        ],
-        "id": "a1"
+        ]
       },
       {
+        "id": "a2",
         "name": "Input-adaptive sparsity",
         "description": "Let the number of active latents vary with each input instead of fixing it in advance.",
         "children": [
           "o1132"
-        ],
-        "id": "a2"
+        ]
       },
       {
+        "id": "a3",
         "name": "Trainable rational activation",
         "description": "Replace the fixed encoder activation of a pretrained dictionary with a trainable rational function and fine-tune it.",
         "children": [
@@ -9874,34 +9844,33 @@
           "c1411",
           "c1412",
           "c1413"
-        ],
-        "id": "a3"
+        ]
       },
       {
+        "id": "a5",
         "name": "Noisy stochastic selection",
         "description": "Add sampling noise before a Top-K selection or a learned-threshold gate to make the choice of active latents stochastic.",
         "children": [
           "c575",
           "c577"
-        ],
-        "id": "a5"
+        ]
       },
       {
+        "id": "a6",
         "name": "Signed gated latents",
         "description": "Let a single latent carry both signs of a decoder direction within a gated structure, with threshold handling to avoid collapse.",
         "children": [
           "c1291",
           "c1293"
-        ],
-        "id": "a6"
+        ]
       },
       {
+        "id": "a4",
         "name": "Grouped bias adaptation",
         "description": "Adapt biases for groups of latents so that activation frequencies are controlled without hand-tuned sparsity hyperparameters.",
         "children": [
           "c415"
-        ],
-        "id": "a4"
+        ]
       }
     ],
     "shared": [],
@@ -10328,11 +10297,11 @@
     "earlier_approaches": []
   },
   "o1113": {
-    "source_hash": "3db7c552928201c5ff2a675b8a6fbc205e5c4d9a6f9120c65f9b836d2ba7ca04",
+    "source_hash": "18615cd8b4a79fd737b44a1e77b02c81ee06c30caaeaedbcede2c3bf744833ab",
     "model": "claude-sonnet-5-5",
     "prompt_version": "0.3",
     "rivals": false,
-    "why": "The children apply the same method, sparse autoencoders, to different architectures (diffusion LMs, Gated DeltaNet, Mamba, RWKV, a reasoning model, a financial Mamba) and test different properties (reconstruction, steering, ablation, dynamics, regime recovery), so each covers a separate part of the goal and none is an alternative route to the same end.",
+    "why": "The children cover different sides of the goal (diffusion LM reconstruction, feature dynamics, recurrent-state atoms, financial Mamba validity, causal interventions), each needed to say how well sparse dictionaries transfer, and none is an alternative route to the same end.",
     "id_seq": 0,
     "earlier_approaches": []
   },
@@ -10787,5 +10756,144 @@
     "other": [],
     "other_choice": null,
     "id_seq": 2
+  },
+  "o1143": {
+    "source_hash": "e78f73a00be36c2010225ce4fe53ddeb7d4919bab2eade801ac62445aa9071c9",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.3",
+    "rivals": true,
+    "choice": "Which non-SAE decomposition to use to get probe-ready features in place of standard SAE latents",
+    "kind": "approaches",
+    "approaches": [
+      {
+        "name": "Diffusion model neurons",
+        "description": "Use the internal neurons of a diffusion model trained on LLM activations as single-unit detectors of concepts.",
+        "children": [
+          "c904"
+        ],
+        "id": "a2"
+      },
+      {
+        "name": "ICA coordinates",
+        "description": "Use independent component analysis coordinates of the activations as features for sparse probing, probe perturbation and causal intervention.",
+        "children": [
+          "c1394"
+        ],
+        "id": "a4"
+      },
+      {
+        "name": "Per-sample sparse inference",
+        "description": "Infer sparse codes for each sample with a learned dictionary and probe them, instead of using an encoder-based SAE.",
+        "children": [
+          "c1028"
+        ],
+        "id": "a3"
+      },
+      {
+        "name": "Sparse concept unmixing",
+        "description": "Unmix activations into concepts without supervision and use the resulting latents as features for few-shot and out-of-distribution probes.",
+        "children": [
+          "c850"
+        ],
+        "id": "a1"
+      }
+    ],
+    "shared": [],
+    "other": [],
+    "other_choice": null,
+    "id_seq": 4
+  },
+  "o1144": {
+    "source_hash": "d9d4517a295d38c7454f0f39621e256f792a211e416fec97c0dffe57deb102ba",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.3",
+    "rivals": false,
+    "why": "Each child tests sparse dictionary latents in a different domain (video, financial regimes, part-of-speech, music, image classification, variable roles, vision-language rules), so they are separate cases of the same question rather than competing routes to one end.",
+    "id_seq": 0,
+    "earlier_approaches": []
+  },
+  "o1146": {
+    "source_hash": "cdb7443331b85e48a8cab422ff89015f1fcf31679fb34473916e5ebc189532b4",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.3",
+    "rivals": false,
+    "why": "The children test different design dimensions of a top-k rule (shrinkage against an L1 penalty, gradient-aware selection, pooling across layers); they are not alternative routes to one choice, and success on one would not replace the others.",
+    "id_seq": 0,
+    "earlier_approaches": []
+  },
+  "o1147": {
+    "source_hash": "df351206b32113c34b0668156c819824199e3bd2a0252c93949df90a6ef3154d",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.3",
+    "rivals": false,
+    "why": "Each child studies a different side of SAE steering in vision-language models (efficacy, clamping reliability, concept type, layer choice, strength trade-offs), so answering one fully still leaves the others needed, and none is a different route to the same end.",
+    "id_seq": 0,
+    "earlier_approaches": []
+  },
+  "o1152": {
+    "source_hash": "19c28059d5b8abfcc65eadd79b160d6563080f3cafefe3b29841cebfff6d88de",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.3",
+    "rivals": false,
+    "why": "Each child tests feature interventions on a different model family (diffusion, recurrent-state, latent reasoning, state-space), so they are complementary evidence for the goal rather than competing routes to one end.",
+    "id_seq": 0,
+    "earlier_approaches": []
+  },
+  "o1153": {
+    "source_hash": "2054434f96b8d6a8a955108f383339c9df63e0e813f128e70fd6d8f471703473",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.3",
+    "rivals": true,
+    "choice": "Which sparse autoencoder design gives the most useful latents for probing, removal and steering",
+    "kind": "approaches",
+    "approaches": [
+      {
+        "name": "Binary skip-transcoder latents",
+        "description": "Use skip-transcoders whose latent activations are binary rather than continuous, with or without KL-divergence finetuning.",
+        "children": [
+          "c599"
+        ],
+        "id": "a2"
+      },
+      {
+        "name": "Matched-filter SAE with affine transform",
+        "description": "Apply a learned affine transform and use tied TopK matched-filter atoms for both selecting and reconstructing.",
+        "children": [
+          "c1916"
+        ],
+        "id": "a4"
+      },
+      {
+        "name": "Negative activations via hard thresholding",
+        "description": "Keep the largest-magnitude activations, so latents can be negative, instead of using TopK or JumpReLU selection.",
+        "children": [
+          "c616"
+        ],
+        "id": "a3"
+      },
+      {
+        "name": "Nested Matryoshka dictionaries",
+        "description": "Train nested dictionaries of increasing size so that smaller prefixes of the latents must reconstruct on their own.",
+        "children": [
+          "c172"
+        ],
+        "id": "a1"
+      }
+    ],
+    "shared": [
+      "c110"
+    ],
+    "other": [],
+    "other_choice": null,
+    "id_seq": 4
+  },
+  "o1155": {
+    "source_hash": "ed295870d6a920f689104ea48effb71dd3965eddbe02de5efbaea68ab078856e",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "0.3",
+    "rivals": false,
+    "why": "The four children each test a different part of one information-theoretic toolkit (an entropy-trained binary autoencoder's feature yield, its entropy estimation, collapse prevention in a log-sum-exp encoder, and an MNIST comparison), and none is an alternative route to the same end.",
+    "id_seq": 0,
+    "earlier_approaches": []
   }
 }

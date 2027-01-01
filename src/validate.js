@@ -1,3 +1,4 @@
+import { QxError } from './errors.js';
 import Ajv from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { join } from 'node:path';
@@ -49,6 +50,15 @@ export function validateNamed(record, name) {
 }
 
 // Validate a graph record against schema/graph.schema.json.
+// Throw before anything is paid for when the graph on disk breaks its own rules:
+// every later graph operation would be refused, one paid call after another.
+export function assertValidGraph(graph) {
+  const { valid, errors } = validateGraph(graph);
+  if (valid) return;
+  const more = errors.length > 5 ? `\n  - and ${errors.length - 5} more` : '';
+  throw new QxError(`graph.json is not valid, so nothing was started and nothing was spent:\n${errors.slice(0, 5).map((e) => `  - ${e}`).join('\n')}${more}`);
+}
+
 export function validateGraph(graph) {
   return validateNamed(graph, 'graph');
 }

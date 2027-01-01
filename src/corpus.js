@@ -16,7 +16,7 @@ import { pdfToText } from './pdf.js';
 import { getRunProviderConfig } from './provider.js';
 import { createRunModel, BudgetReachedError, resolveBudget } from './usage.js';
 import { runWithRetry } from './run.js';
-import { validateNamed } from './validate.js';
+import { validateNamed, assertValidGraph } from './validate.js';
 import { loadPromptByName, fillPlaceholders } from './prompts.js';
 
 // Build the search-source client for a run unless one is injected (tests inject a
@@ -604,7 +604,10 @@ export async function corpusRedate({ dir, client, fetchImpl, now = () => new Dat
         graphChanged += 1;
       }
     }
-    if (graphChanged) writeJsonAtomic(graphPath, graph);
+    if (graphChanged) {
+      assertValidGraph(graph); // never leave a graph behind that no step can add to
+      writeJsonAtomic(graphPath, graph);
+    }
   }
 
   logger.log(

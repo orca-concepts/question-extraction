@@ -1,3 +1,4 @@
+import { existsSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readConfig, readGraph, readPapers, runPaths } from './runs.js';
@@ -32,6 +33,7 @@ import {
 import { choosePapers, givenUpPaperIds } from './update-choose.js';
 import { readNotFit } from './not-fit.js';
 import { takeUpChoices } from './choices.js';
+import { assertValidGraph } from './validate.js';
 import { QxError } from './errors.js';
 
 // The active node ids of a graph (for the update's node_ids_at_start baseline).
@@ -44,6 +46,7 @@ function activeNodeIds(graph) {
 function preflight(dir, env) {
   const graph = readGraph(dir);
   if (!graph) throw new QxError('This run has no graph.json. `qx update` brings a finished graph up to date; build one first.');
+  assertValidGraph(graph);
   const config = readConfig(dir);
   // Every model in use must have a price, or the spending limit could not work.
   const prices = config.prices_usd_per_mtok || {};
@@ -412,7 +415,17 @@ export async function updateRun({
     const newNodeIds = afterPlace.nodes
       .filter((n) => n.status === 'active' && !startSet.has(n.id))
       .map((n) => n.id);
-    const mr = await matchRun({ ...common, donePath: join(updatePaths(dir, number).dir, 'match_done.json'), newNodeIds });
+    // match_done.json says which earlier questions were compared with this update's
+    // new ones. When a paper is placed only on a rerun, there are new ones they were
+    // never compared with, so the list starts over.
+    const matchDonePath = join(updatePaths(dir, number).dir, 'match_done.json');
+    const comparedWith = new Set(update.matched_node_ids || []);
+    if (newNodeIds.some((id) => !comparedWith.has(id))) {
+      if (existsSync(matchDonePath)) unlinkSync(matchDonePath);
+      update.matched_node_ids = newNodeIds;
+      writeUpdate(dir, update);
+    }
+    const mr = await matchRun({ ...common, donePath: matchDonePath, newNodeIds });
     if (mr.stopped) return stopAtLimit('match');
     const lr = await linkNamedRun({ ...common, donePath: join(updatePaths(dir, number).dir, 'link_named_done.json'), updatePaperIds: chosen });
     if (lr.stopped) return stopAtLimit('link-named');

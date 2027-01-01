@@ -387,12 +387,24 @@ function carryOf(entry) {
 }
 
 function assignIds(approaches, carry) {
-  const prevIds = new Set((carry && carry.approaches ? carry.approaches : []).map((a) => a.id));
+  const earlier = carry && carry.approaches ? carry.approaches : [];
+  const prevIds = new Set(earlier.map((a) => a.id));
   let seq = maxSeq(carry);
   const used = new Set();
   for (const a of approaches) {
     if (a.id && prevIds.has(a.id) && !used.has(a.id)) used.add(a.id);
     else delete a.id;
+  }
+  // An approach with the name of an earlier one is that one, also when the model did
+  // not say so: an id is a color, and a color must not change without a reason.
+  const nameKey = (n) => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  for (const a of approaches) {
+    if (a.id) continue;
+    const same = earlier.find((e) => nameKey(e.name) === nameKey(a.name) && !used.has(e.id));
+    if (same) {
+      a.id = same.id;
+      used.add(a.id);
+    }
   }
   for (const a of approaches) {
     if (!a.id) {
@@ -559,6 +571,7 @@ async function fullRun({
   retryFailed = false,
   interactive = Boolean(process.stdin && process.stdin.isTTY),
   ask = defaultAsk,
+  updateNumber = null, // an update's number, so that the cost is counted there
   fetchImpl,
   callModelImpl,
   now = () => new Date(),
@@ -645,7 +658,7 @@ async function fullRun({
       logger.log(`Approaches stopped at its spending limit ($${maxCost}). Re-run "qx approaches" to finish, or raise --max-cost.`);
       break;
     }
-    const logged = createRunModel({ usagePath, prices, step: 'approaches', id: pageId, now, callModelImpl });
+    const logged = createRunModel({ usagePath, prices, step: 'approaches', id: pageId, updateNumber, now, callModelImpl });
     const priced = async (cfg, prompt, cfgOpts) => {
       const r = await logged(cfg, prompt, cfgOpts);
       const c = costFor(prices, cfg.model, r.usage.inputTokens, r.usage.outputTokens, r.usage.cacheWriteTokens, r.usage.cacheReadTokens) || 0;

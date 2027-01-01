@@ -25,6 +25,7 @@ import {
   lastCompleteExportId,
   recordType
 } from './update-runs.js';
+import { assertValidGraph } from './validate.js';
 import { QxError } from './errors.js';
 
 // qx consolidate <run>: after late papers have been placed, tidy up the goals they
@@ -162,6 +163,7 @@ async function defaultAsk() {
 
 // Preflight (as `qx update`): fail fast if the run cannot sustain a consolidation.
 function preflight(dir, env, config) {
+  assertValidGraph(readGraph(dir));
   const prices = config.prices_usd_per_mtok || {};
   for (const model of new Set(Object.values(config.models || {}))) {
     if (!prices[model]) throw new QxError(`Model "${model}" has no price in config.prices_usd_per_mtok; the spending limit could not work.`);
