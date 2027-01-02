@@ -5,8 +5,8 @@ Specified January 1, 2027, by the Extractor chat. Numbers 4 and 6 of "The list s
 | Part | What | State |
 |---|---|---|
 | AB1 | The links that held up are exported (`bears_on`) | written and tested by the Extractor chat |
-| AB2 | New papers get such links too, with a stricter reading | to build |
-| AB3 | One to three sentences above a section of "What changed" | to build; Orca's half is `orca-public/PHASE_91_SENTENCES.md` |
+| AB2 | New papers get such links too, with a stricter reading | built, reviewed and run on January 1 |
+| AB3 | One to three sentences above a section of "What changed" | built and reviewed January 1; not yet run with a real model. Orca's half (`orca-public/PHASE_91_SENTENCES.md`) is live |
 
 **Good enough when** an update finds and reads these links for its own papers without anyone's help, at least 9 in 10 of what it shows are right, and it writes its sentences; all inside the update's own spending limit, about $1.50 for 30 papers.
 
@@ -102,6 +102,19 @@ About $0.30 for an update.
 - No run with a real model without Miles. Tests use made-up answers. `tests/fixtures` gets ten of the 165 (six that hold, four that fail).
 - **On the real graph, without a model:** `qx later-work --dry-run` says 821 pairs for this week's papers and about $1.30; the export with `later_work.json` and `sentences.json` differs from the live file only in the two new fields.
 - `SPEC.md` ("Relations across branches", "Exporting to Orca", a new version), `README.md` and `docs/RUN_A_GRAPH.md` (what an update costs) say what is new.
+
+## What the runs of January 1 showed
+
+**Where this differs from what stands above, this counts.**
+
+- **The trial passed:** 81 of 164 shown, 73 of them among Claude's 104 (90%). Reading the differences: its 31 objections to Claude's links were mostly right (several of Claude's sentences said more than the two answers show), and its 8 additional ones are fine with the clearer wording. **So the 81 that both stand behind are shown, with its sentences, not Claude's 104.** It cost $1.54, not $0.75: most of the output is thinking.
+- **Fresh candidates are harder than those of the trial,** which had passed a self-review in December. Of 584 pairs, the finding question proposed 172 links (one in three or four, not one in 40), and the reading showed 40. Claude would show 27 of them: ten do not hold up, three repeat a paper that is already named there. About 3 in 4, where 9 in 10 were asked for. $3.03.
+- **Changed because of it (prompt 0.2):** it says that most proposals do not pass and names three more failures with examples (something else was tested; only fits it; a guess that suits every earlier test). `scope_gap` is no longer taken: 75 of 84 were held back, and they were half of the reading cost.
+- **Version 0.2 on the last 237 pairs:** 12 found, none shown, all 12 rightly. $0.58. **Not shown yet: that it still lets the good ones through.** The January update will tell. If it shows none there either, read ten of those it holds back.
+- **All 821 pairs of the 37 papers of updates 1 and 3 are done.** 108 links are shown, all read by Claude.
+- **What it costs:** about $0.10 for each new paper, so about $3 for a month, sentences included.
+- **The pair of Gonçalo Paulo:** asked about directly, the finding question now names it (`c45` with `c1906` 3 of 3 times, with `c1908` 2 of 3). Both were recorded; the reading shows the first and holds the second back. In a group of eight pairs it had been missed, so smaller groups would find more, for more money.
+- **The review of the build found four mistakes, fixed:** "ViT-B/32" and "A test on ..." counted as papers called "B" and "A"; a model name that stands only in the question counted as an unknown number; the writer of a sentence for `new_angles` was not told what is new.
 
 ## Not now
 

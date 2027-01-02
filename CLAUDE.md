@@ -21,12 +21,13 @@
 - `schema/` — JSON Schemas (draft 2020-12): `stage1`, `stage2`, `config` (a run's
   `config.json`), `screen` (relevance-screen response), `graph` (the graph
   record), and the graph-mode step responses `seed`, `place`, `review`, `verify`,
-  `notes`, `match`, `split`, `restructure`, `gaps`, `source`, `tidy`, `reasons` and
-  `approaches`.
+  `notes`, `match`, `split`, `restructure`, `gaps`, `source`, `tidy`, `reasons`,
+  `approaches`, `later-work`, `sentences` and `sentences-check`.
 - `prompts/` — standalone, paste-ready prompts with `{{PLACEHOLDER}}` fields and a
   `prompt_version` (`stage1`, `stage2`, `screen`, `seed`, `place`, `review`,
   `verify`, `notes`, `match`, `split`, `restructure`, `gaps`, `source-queries`,
-  `tidy`, `reasons`, `approaches`).
+  `tidy`, `reasons`, `approaches`, `later-work`, `sentences`, `sentences-check`). Each
+  has its hash in `tests/fixtures/prompt-hashes.json`.
 - `src/` — the `qx` CLI and modules. Batch mode: `extract`, `group`, `validate`.
   Run mode: `init`, `corpus search|screen|fetch|redate|status`, `extract-run`, `verify`,
   `seed`, `place`, `notes`, `match`, `split`, `source`, `restructure`, `gaps`, `report`,
@@ -75,6 +76,21 @@
   `consolidate` re-date in-scope papers and, after the graph is final and inside the
   update's budget, run `code`, `measured` (`ensureTags`) and `approaches` for what they
   touched (a failure or the limit never stops the update). See `docs/NEW_FIELDS.md`.
+  Phase AB (docs/LATER_WORK.md): `later-work` (`later-work.js`, `laterWorkRun`) finds
+  later answers that change an earlier one with the finding prompt of `conflicts` (its
+  proposed question is ignored), reads each with `prompts/later-work.md`, and saves the
+  links into `graph.json`, the readings into `later_work.json` and only then the pairs into
+  `conflicts_done.json`; `--trial` compares with the readings by "Claude, read in chat",
+  which no step overwrites while they fit. `sentences` (`sentences.js`, `sentencesRun`)
+  writes `sentences.json` with two prompts, `sentences` and `sentences-check`. Checks both
+  share are in `reader-text.js` (the word list is `plainWordsProblem` in `reasons.js`).
+  `update` runs them after the reasons and right before the report and the export, with
+  **its own budget** (the run has passed its lifetime limit), `later-work` only when
+  `later_work.json` exists; `consolidate` runs neither. They never stop an update:
+  `later_work` and `sentences` in `update.json` say whether they finished, and the next
+  update makes up for what did not (`unfinishedBefore` in `update-runs.js`). An answer that
+  a person corrected must be read through `answerText` (`export-fields.js`), never
+  `answer.answer`. The export writes `bears_on` and the top-level `sentences`.
   Phase AA (docs/FOLLOW_ORCA.md):
   at the very start of `update`, `run` and `consolidate`, before the choices and the
   search, `follow-orca.js` (`followOrca`) reads what people changed in Orca since the
@@ -201,7 +217,10 @@
   labels) and, from `--trial`,
   `approaches-trial-<version>.json`/`approaches-trial-<version>.md` (the sample and its measures;
   Phase W), `code_links.json` (each paper's own code repository and its existence
-  check; Phase Y3), `orca-import.json` (the export), and a git-ignored `cache/` of
+  check; Phase Y3), `later_work.json` (the readings of links to earlier answers; Phase AB),
+  `sentences.json` (the sentences for "What changed", newest update first; Phase AB3),
+  `later-work-trial.json`/`later-work-trial.md` from `qx later-work --trial`,
+  `orca-import.json` (the export), and a git-ignored `cache/` of
   downloaded paper text (including `cache/own-run.json`, this computer's run mark; Phase Z).
   Once published (Phase Z), the folder also holds its own `.git`, `qx-graph.json`
   (`format`/`run`/`name`/`orca`/`tool_version`), `.gitattributes` (`* -text`),

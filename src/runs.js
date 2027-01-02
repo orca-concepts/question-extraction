@@ -35,6 +35,7 @@ export function runPaths(dir) {
     approachesExpected: join(dir, 'approaches-expected.json'),
     codeLinks: join(dir, 'code_links.json'),
     laterWork: join(dir, 'later_work.json'),
+    sentences: join(dir, 'sentences.json'),
     updatesDir: join(dir, 'updates'),
     orcaImport: join(dir, 'orca-import.json'),
     reportMd: join(dir, 'report.md'),
@@ -211,6 +212,16 @@ export function readLaterWork(dir) {
   if (!existsSync(laterWork)) return {};
   const parsed = readJson(laterWork);
   return parsed && typeof parsed === 'object' ? parsed : {};
+}
+
+// Read sentences.json (Phase AB3): a list, newest update first, of
+// { update, section, text, questions, answers?, hash, by, day } or
+// { update, section, none }. Returns [] when absent.
+export function readSentences(dir) {
+  const { sentences } = runPaths(dir);
+  if (!existsSync(sentences)) return [];
+  const parsed = readJson(sentences);
+  return Array.isArray(parsed) ? parsed : [];
 }
 
 // Read split_examined.json (Phase R7): goal id -> the number of direct children

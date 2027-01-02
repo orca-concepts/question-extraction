@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/later-work.schema.json",
+  "title": "Readings of proposed links from a later answer to an earlier one",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["readings"],
+  "properties": {
+    "readings": {
+      "type": "array",
+      "description": "One reading per item shown, identified by the item's ref.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "show"],
+        "properties": {
+          "ref": { "type": "string", "description": "The item's ref, as shown in the prompt." },
+          "show": { "type": "boolean", "description": "Whether the later answer changes how a reader takes the earlier one." },
+          "text": { "type": ["string", "null"], "description": "With show: one or two sentences for the reader, 40 to 240 characters." },
+          "why": { "type": ["string", "null"], "description": "Without show: one sentence on what is not true." }
+        }
+      }
+    }
+  }
+}

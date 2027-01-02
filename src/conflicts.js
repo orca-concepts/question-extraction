@@ -13,7 +13,7 @@ import { contentWords } from './match.js';
 import { violatesWriting } from './gaps.js';
 import { QxError } from './errors.js';
 
-const BATCH = 8; // pairs per relation-finding call
+export const BATCH = 8; // pairs per relation-finding call
 const TAG_BATCH = 20; // closed questions per comparison-tagging call
 const TOP_PER_QUESTION = 8; // at most eight candidates per closed question
 const MIN_JACCARD = 0.25; // minimum question+answer word overlap for the word route
@@ -341,7 +341,7 @@ function estimateTagCost(needCount, price) {
 
 // One prompt block per pair: both questions with answers/papers/dates, and the
 // allowed goal ids the gap may be placed under.
-function formatPair(graph, ref, a, b, paperInfo) {
+export function formatPair(graph, ref, a, b, paperInfo) {
   const ea = earliestAnswer(a, paperInfo);
   const eb = earliestAnswer(b, paperInfo);
   const goals = [...allowedGoals(graph, a.id, b.id, paperInfo)].map((id) => {

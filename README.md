@@ -97,6 +97,8 @@ node src/cli.js cost myrun             # recorded cost totals by step and model
 node src/cli.js corpus redate myrun    # fix year-only and conference dates from arXiv (free)
 node src/cli.js code myrun             # find each paper's own code repository (free; asks GitHub)
 node src/cli.js measured myrun         # tag answered questions with what they measured
+node src/cli.js later-work myrun       # later answers that change how an earlier one reads
+node src/cli.js sentences myrun        # the sentences for "What changed", for the latest update
 node src/cli.js export orca myrun      # write runs/myrun/orca-import.json for Orca
 node src/cli.js retro myrun            # look back over a finished run (retro.md, retro.json)
 
@@ -133,7 +135,7 @@ R). It first takes over what people changed in Orca since the last import
 (`docs/FOLLOW_ORCA.md`, Phase AA). It searches the same corpus definition up to today, adds only the in-scope
 papers the graph does not yet hold, and writes a new `orca-import.json` that keeps
 every existing question id and wording. It never re-extracts old papers, never
-writes new gaps or runs the cross-branch `conflicts` step, and has its own cost and
+writes new gaps, and has its own cost and
 paper limits (`--max-cost`, `--max-papers`, config `update`), separate from the
 run's lifetime budget. `--search-only` previews the candidate count without opening
 an update; `--yes` skips the confirmation (for scheduled runs). An update is
@@ -194,6 +196,28 @@ hand and never shown to a model), the trial uses exactly those pages, in that or
 and scores against the labels as well as against an answer key drawn from the
 `missing_comparison` gaps — the one gap that supplies a page's key is left out of that
 page in the trial. Miles reads the 20 pages before anything is built on it.
+
+`qx later-work <run>` finds later answers that change how an earlier one reads
+(`docs/LATER_WORK.md`, Phase AB2). For the papers that updates added, it examines the
+pairs of related questions that were not examined yet, with the finding question of `qx
+conflicts`; it takes only `qualifies` and adds no question. The `judge`
+model then reads each link once more, with both full answers in the order of their dates,
+and decides whether a reader of the earlier answer would want to know. Every link goes
+into `graph.json`, every reading into `later_work.json`, and the export shows those that
+hold as `bears_on`. `--dry-run` prints the number of pairs and the cost; `--max-cost`
+(default 3) limits the call; `--yes` skips the question. `--trial` reads the links that
+Claude read in chat once more, without looking at that reading, and compares the two in
+`later-work-trial.json` and `later-work-trial.md`; it changes nothing else. `qx update`
+runs the step for its own papers, but only when the graph has a `later_work.json`.
+
+`qx sentences <run>` writes one to three sentences above a section of Orca's "What
+changed" (Phase AB3): what an update's new results say together, and where that stops.
+One call writes, and a second checks each claim against the cited answers. A section with
+fewer than three entries gets none, and "nothing worth saying" is a good answer. The
+result is `sentences.json`; the export carries the sentences of all updates and leaves out
+any whose cited answers have changed. `--dry-run`, `--max-cost` (default 2) and `--yes`
+work as above. `qx update` runs it last, right before the export. Both steps stay inside
+the update's own limit, and neither ever stops an update: the next one goes on from there.
 
 `qx discover <run>` finds what the configured search misses (`docs/MISSING_SOURCES.md`,
 Phase V). `qx discover probe` runs first (and on its own, free): it sends one small
@@ -304,8 +328,9 @@ question (the questions it was drawn from), `cause` on every question (`new_work
 `tidy_up`, read from the history), a **What was measured** tag group (from
 `compare_tags.json`), `approaches` on a goal (from `approaches.json` — a page a
 person has held back is left out, an approach's removed children drop away, and the
-colours are the stored ids), `code_url` on an answer (from `code_links.json`), and a
-top-level `provides` array naming which of these the file carries in full (so Orca
+colours are the stored ids), `code_url` on an answer (from `code_links.json`),
+`bears_on` on a later answer (from `later_work.json`), `sentences` at the top level (from
+`sentences.json`), and a top-level `provides` array naming which of these the file carries in full (so Orca
 treats it as the whole truth for those kinds). `qx code <run>` finds each paper's own
 code repository in its saved text, free (it only asks GitHub whether each link still
 exists); a 404/410 link is kept in `code_links.json` but not exported. `qx measured

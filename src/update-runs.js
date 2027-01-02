@@ -61,6 +61,21 @@ export function nextUpdateNumber(dir) {
   return numbers.length ? numbers[numbers.length - 1] + 1 : 1;
 }
 
+// The earlier updates in which an optional step (`field` of the record) was begun or
+// due and did not finish, newest first (Phase AB). An update in which it finished, or
+// one from before the step existed, ends the search.
+export function unfinishedBefore(dir, number, field) {
+  const out = [];
+  for (const n of [...listUpdateNumbers(dir)].reverse()) {
+    if (n >= number) continue;
+    const u = readUpdate(dir, n);
+    if (!u || recordType(u) !== 'update' || !(u.chosen_paper_ids || []).length) continue;
+    if (!u[field] || u[field].finished) break;
+    out.push(u);
+  }
+  return out;
+}
+
 // The export_id of the most recent *complete* update (Phase R9): what the next
 // export records as its `previous_export_id`. Null when there is no complete
 // update yet.

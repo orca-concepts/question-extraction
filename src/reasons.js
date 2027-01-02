@@ -175,7 +175,7 @@ function endsWithAbbreviation(before) {
 // followed by whitespace or the end of the text. A terminator that merely closes a
 // common abbreviation ("vs.", "e.g.", "et al.", "Fig." …) does not count — unless it
 // ends the text, where it is the sentence's own full stop (U2, fix 3).
-function sentenceCount(text) {
+export function sentenceCount(text) {
   const t = String(text).trim();
   let count = 0;
   const re = /[.!?]+/g;
@@ -219,6 +219,13 @@ export function reasonTextProblem(text, context = '', { minLength = 10 } = {}) {
   if (t.length < minLength) return `the sentence is shorter than ${minLength} characters`;
   if (t.length > 240) return 'the sentence is longer than 240 characters';
   if (sentenceCount(t) > 1) return 'it must be a single sentence';
+  return plainWordsProblem(t, context);
+}
+
+// The part of the check above that holds for every text a reader sees, whatever its
+// length: no internal id, and no word about how the questions are arranged. The later
+// work and the sentences for "What changed" use it too (Phase AB).
+export function plainWordsProblem(t, context = '') {
   if (ID_WORD.test(t)) return 'it names an internal id such as o12 or c12; describe the question instead';
   const ctxLower = String(context || '').toLowerCase();
   const matches = t.match(FORBIDDEN_RE_G);

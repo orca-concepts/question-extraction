@@ -77,6 +77,14 @@ At the end you see how much was added, a few of the new questions with their ans
 anything that did not work, and where the full report is. Read a few of the new
 questions and answers. If one is wrong, you can correct it in Orca after the import.
 
+The full report also shows two kinds of text that an AI wrote for readers. Read these too:
+
+- **Later work that changes an earlier answer:** up to five of the new links, in full.
+- **Sentences for "What changed":** one to three sentences on what the new results say
+  together. You can remove one for good on that page in Orca.
+
+If either part did not finish, the report says so. The next update makes up for it.
+
 ### Import
 
 Open the graph in Orca, choose the import, and pick the file that the command named.
@@ -92,7 +100,11 @@ imported; the new file holds that update too.
 - **About $0.90 for each older paper**, one that was found late, because its neighborhood
   is gone through again.
 
-Two real updates: 35 papers cost $27, and 2 papers with 18 large groups cost $5.
+- **About $0.10 for each new paper** to find the earlier answers it changes and to write
+  the sentences for "What changed": about $3 for 30 papers. This is an estimate from one trial; no
+  real update has done it yet.
+
+Two real updates, from before that last part: 35 papers cost $27, and 2 papers with 18 large groups cost $5.
 
 A run never goes above its limit, $30 unless you say otherwise:
 `node src/cli.js go --max-cost 50`.

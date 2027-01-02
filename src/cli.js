@@ -28,6 +28,8 @@ import { structureCheck } from './structure-check.js';
 import { consolidateRun } from './consolidate.js';
 import { paperSummary } from './paper-summary.js';
 import { reasonsRun } from './reasons.js';
+import { laterWorkRun } from './later-work.js';
+import { sentencesRun } from './sentences.js';
 import { approachesRun } from './approaches.js';
 import { choicesCommand } from './choices.js';
 import { codeRun } from './code-links.js';
@@ -91,6 +93,8 @@ Keep a graph up to date (see docs/RUN_A_GRAPH.md):
   qx choices <run> [--link <orca-url>] [--no-fetch] [--yes]   take up the owner's choices from Orca and write runs/<run>/orca-choices.json
   qx code <run>                  find each paper's own code repository in its saved text; write runs/<run>/code_links.json (free; asks GitHub)
   qx measured <run> [--max-cost <usd>] [--dry-run] [--yes]   tag every answered question with what it measured (for the "What was measured" group)
+  qx later-work <run> [--dry-run] [--trial] [--max-cost <usd>] [--yes]   find later answers that change how an earlier one reads, for the papers that updates added (--trial reads the links that Claude read once more and compares; changes nothing)
+  qx sentences <run> [--dry-run] [--max-cost <usd>] [--yes]   write the sentences above the sections of "What changed" for the latest update
   qx export orca <run>           write runs/<run>/orca-import.json in the orca-import/1 format
   qx cost <run> [--project]      recorded cost totals by step and model (--project estimates remaining)
 
@@ -498,6 +502,19 @@ async function main(argv) {
       dryRun: Boolean(flags['dry-run']),
       yes: Boolean(flags.yes)
     });
+    return 0;
+  }
+
+  if (command === 'later-work' || command === 'sentences') {
+    const name = positionals[0];
+    if (!name) throw new QxError(`${command} needs a <run> name.`);
+    const maxCost = flags['max-cost'] !== undefined ? Number(flags['max-cost']) : command === 'sentences' ? 2 : 3;
+    if (!(Number.isFinite(maxCost) && maxCost >= 0)) {
+      throw new QxError(`Invalid --max-cost: "${flags['max-cost']}" (expected a non-negative number).`);
+    }
+    const common = { dir: runDirFor(name), maxCost, dryRun: Boolean(flags['dry-run']), yes: Boolean(flags.yes) };
+    if (command === 'sentences') await sentencesRun(common);
+    else await laterWorkRun({ ...common, trial: Boolean(flags.trial) });
     return 0;
   }
 

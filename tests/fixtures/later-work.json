@@ -1,0 +1,392 @@
+{
+  "about": "Ten of the 164 links that Claude read one by one on January 1, 2027, from the real graph: six that hold, four that do not.",
+  "links": [
+    {
+      "key": "c260|c1084|qualifies",
+      "kind": "qualifies",
+      "statement": "The later systematic inspection finds only about 15% of experts clearly monosemantic, with most polysemantic, which narrows the earlier qualitative impression that experts specialize in single concepts.",
+      "earlier": {
+        "id": "c260",
+        "question": "Do individual experts in a highly granular mixture-of-experts language model specialize in single, human-interpretable concepts across contexts and languages?",
+        "paper": "arxiv-2412.04139",
+        "title": "Monet: Mixture of Monosemantic Experts for Transformers",
+        "date": "2024-12-05",
+        "answer": "Qualitative examples suggest individual experts activate on specific concepts, such as chemical compounds, US states, and string types in code, and separate different senses of the same token. This evidence is qualitative only, with no quantitative evaluation of monosemanticity.",
+        "answer_type": "partial"
+      },
+      "later": {
+        "id": "c1084",
+        "question": "Can the semantic function of rank-1 experts in a mixture-of-experts language model be decoded by projecting their output vectors through the unembedding matrix?",
+        "paper": "arxiv-2604.14434",
+        "title": "Geometric Routing Enables Causal Expert Control in Mixture of Experts",
+        "date": "2026-04-15",
+        "answer": "Manual inspection of 8,192 experts found about 15% clearly monosemantic specialists, 12% garbage-collector experts and 65% moderately polysemantic. Clustering found further categories, such as small integers and auxiliary verbs.",
+        "answer_type": "method"
+      },
+      "reading": {
+        "hash": "647b01f8a8236d6c",
+        "show": true,
+        "by": "Claude, read in chat",
+        "day": "2027-01-01"
+      }
+    },
+    {
+      "key": "c1252|c2004|qualifies",
+      "kind": "qualifies",
+      "statement": "The later result shows fraction of variance explained can badly understate content error when a dominant principal component is reconstructed well, which changes how the earlier 31% versus 99.7% variance figures should be read.",
+      "earlier": {
+        "id": "c1252",
+        "question": "What fraction of residual-stream activation variance at layer 9 of GPT-2 small is explained by the sparse autoencoder features interpreted as encoding indirect object names?",
+        "paper": "arxiv-2605.22462",
+        "title": "From Correlation to Cause: A Five-Stage Methodology for Feature Analysis in Transformer Language Models",
+        "date": "2026-05-21",
+        "answer": "The fifteen name-selective features explain about 31% of activation variance, versus 99.7% for the full autoencoder. The interpreted subset covers a clear minority of what the activation encodes.",
+        "answer_type": "direct"
+      },
+      "later": {
+        "id": "c2004",
+        "question": "Does the fraction of variance explained understate the error in reconstructing activations outside the first principal component in sparse autoencoders for language models?",
+        "paper": "arxiv-2611.13548",
+        "title": "Massive Activations Confound Sparse Autoencoders",
+        "date": "2026-11-10",
+        "answer": "Yes, when PC1 is reconstructed nearly exactly, content error is understated by about 1/(1−w1), where w1 is PC1's variance share; this matched measurements within 0.2%. Qwen-2.5-7B SAEs explain 99.96% of total variance yet leave 33% of content variance unexplained.",
+        "answer_type": "direct"
+      },
+      "reading": {
+        "hash": "8b58e84f604a4a24",
+        "show": true,
+        "by": "Claude, read in chat",
+        "day": "2027-01-01"
+      }
+    },
+    {
+      "key": "c450|c1392|qualifies",
+      "kind": "qualifies",
+      "statement": "B shows that evaluating only the positive tail of signed ICA components understates ICA interpretability, which undercuts the ICA baseline comparison in A on interpretability.",
+      "earlier": {
+        "id": "c450",
+        "question": "Does a sparse autoencoder trained jointly with a classifier head and an activation-rate sparsity loss extract more interpretable and causally influential concepts for LLM text classifiers than ICA, ConceptSHAP, HI-Concept and TopK-SAE?",
+        "paper": "arxiv-2506.23951",
+        "title": "Unveiling Decision-Making in LLMs for Text Classification : Extraction of influential and interpretable concepts with Sparse Autoencoders",
+        "date": "2025-06-30",
+        "answer": "Across seven backbone LLMs and four classification datasets, it gave the highest interpretability and sparsest activation rates and the second-best causality, behind HI-Concept. Recovery accuracy stayed acceptable, revealing a causality–interpretability trade-off. Ablations show the classifier raises causality and the sparsity loss raises interpretability.",
+        "answer_type": "direct"
+      },
+      "later": {
+        "id": "c1392",
+        "question": "Does evaluating only the positive tail of arbitrarily signed ICA components understate their automated interpretability relative to SAE features?",
+        "paper": "arxiv-2606.11722",
+        "title": "ICA Lens: Non-Gaussianity Reveals Interpretable Directions in Language Models",
+        "date": "2026-06-10",
+        "answer": "Yes. Reproducing the earlier Pythia 70M comparison gave the reported gap, but selecting each component's tail by skewness closed much of it. Sign-corrected ICA was also competitive with the public SAE on Qwen 3.5 9B Base.",
+        "answer_type": "dispute"
+      },
+      "reading": {
+        "hash": "080408f857024e17",
+        "show": true,
+        "text": "Judging signed ICA components only by their positive tail understates how interpretable they are, which undercuts the earlier comparison with ICA on interpretability.",
+        "by": "Claude, read in chat",
+        "day": "2027-01-01"
+      }
+    },
+    {
+      "key": "c17|c25|qualifies",
+      "kind": "qualifies",
+      "statement": "The later word-sense result shows that better MSE–L0 or loss-based performance from TopK-style changes need not translate into better monosemantic feature extraction, undercutting reconstruction-loss gains as a proxy for feature quality.",
+      "earlier": {
+        "id": "c17",
+        "question": "Does adding loss gradients to the TopK selection step of sparse autoencoders reduce the cross-entropy loss added by reconstructed activations at a given sparsity and dictionary size in GPT-2?",
+        "paper": "arxiv-2411.10397",
+        "title": "Features that Make a Difference: Leveraging Gradients for Improved Dictionary Learning",
+        "date": "2024-11-01",
+        "answer": "Gradient-aware SAEs add slightly less loss than TopK at equal sparsity, particularly at denser sparsities. They appear to use extra capacity more efficiently, and this holds across GPT-2 sizes. Too large a gradient weight degrades performance.",
+        "answer_type": "direct"
+      },
+      "later": {
+        "id": "c25",
+        "question": "Do sparse autoencoder architecture choices that improve the MSE–L0 Pareto frontier (larger dictionary, TopK, JumpReLU) also improve extraction of distinct word-sense features in GPT-2 small?",
+        "paper": "arxiv-2501.06254",
+        "title": "Rethinking Evaluation of Sparse Autoencoders through the Representation of Polysemous Words",
+        "date": "2025-01-09",
+        "answer": "Not consistently. Larger expand ratios improve accuracy until saturating around 64, but ReLU outperformed JumpReLU and TopK on F1 score, so MSE–L0 optimization does not necessarily improve monosemantic feature extraction.",
+        "answer_type": "direct"
+      },
+      "reading": {
+        "hash": "1fbbcc364fc7ed4d",
+        "show": true,
+        "by": "Claude, read in chat",
+        "day": "2027-01-01"
+      }
+    },
+    {
+      "key": "c239|c2|scope_gap",
+      "kind": "scope_gap",
+      "statement": "Gemma Scope first-letter results show absorption and recall problems growing with width and sparsity, while the OpenAI scaling study finds larger SAEs improve probe recovery, explainability and loss, so the two use different metrics and nothing tests whether absorption offsets those gains at scale.",
+      "earlier": {
+        "id": "c239",
+        "question": "Does sparse autoencoder feature quality improve with more latents under metrics of downstream loss, recovery of known features, explainability and sparsity of ablation effects?",
+        "paper": "arxiv-2406.04093",
+        "title": "Scaling and evaluating sparse autoencoders",
+        "date": "2024-06-06",
+        "answer": "Generally yes. Larger autoencoders improve downstream loss, probe-based recovery of known features, simple-explanation quality and ablation sparsity. The effect of active latent count is mixed, and all trends break near the model dimension.",
+        "answer_type": "direct"
+      },
+      "later": {
+        "id": "c2",
+        "question": "How do SAE width and sparsity (L0) affect first-letter latent precision, recall, feature splitting and absorption rate in Gemma Scope SAEs?",
+        "paper": "arxiv-2409.14507",
+        "title": "A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders",
+        "date": "2024-09-01",
+        "answer": "No SAE matched a linear probe on first-letter classification. Low-L0 SAEs tended toward high-precision, low-recall latents, and absorption rose with sparsity and width. Tuning these may partly help but does not fully remove absorption.",
+        "answer_type": "direct"
+      },
+      "reading": {
+        "hash": "2cd76ad3dcd38a3b",
+        "show": true,
+        "by": "Claude, read in chat",
+        "day": "2027-01-01"
+      }
+    },
+    {
+      "key": "c342|c1814|scope_gap",
+      "kind": "scope_gap",
+      "statement": "Pythia-12B layer-specific SAEs show features reappearing across depths (especially final layer), whereas a multi-layer SAE with per-token layer-selected states finds features anchored to a single layer, so the two settings (separate per-layer dictionaries vs a shared cross-layer dictionary) differ and no study tests what changes.",
+      "earlier": {
+        "id": "c342",
+        "question": "Across transformer layers of Pythia-12B, do interpretable features found by layer-specific sparse autoencoders stay local to their layer or reappear at other depths?",
+        "paper": "arxiv-2505.19440",
+        "title": "The Birth of Knowledge: Emergent Features across Time, Space, and Scale in Large Language Models",
+        "date": "2025-05-26",
+        "answer": "Features from early-layer autoencoders (Layers 0 and 2) activate strongly early, decline mid-network, then partly reappear in later layers, especially the final one. Mid-layer features stay localized near their training layer; upper-layer features persist across higher layers.",
+        "answer_type": "direct"
+      },
+      "later": {
+        "id": "c1814",
+        "question": "Do features of a sparse autoencoder trained on per-token layer-selected states stay anchored to a single layer rather than drifting across layers?",
+        "paper": "arxiv-2610.04905",
+        "title": "ScopeSAE: Model-Scope Feature Discovery with Interpretable Layer Selection",
+        "date": "2026-10-04",
+        "answer": "Among 100 analyzed features, 87% drew their selected states entirely from one layer and 95% drew at least 80% from one layer. This is an observed property of the trained dictionary, not enforced by construction.",
+        "answer_type": "partial"
+      },
+      "reading": {
+        "hash": "80a395f7fd626eab",
+        "show": true,
+        "by": "Claude, read in chat",
+        "day": "2027-01-01"
+      }
+    },
+    {
+      "key": "c2|c185|scope_gap",
+      "kind": "scope_gap",
+      "statement": "Language-model SAEs on first-letter tasks show sparsity and width worsening absorption and recall, whereas vision-language SAEs show higher monosemanticity with width and sparsity (peaking near 4x), with different modalities and measures and no test of what drives the difference.",
+      "earlier": {
+        "id": "c2",
+        "question": "How do SAE width and sparsity (L0) affect first-letter latent precision, recall, feature splitting and absorption rate in Gemma Scope SAEs?",
+        "paper": "arxiv-2409.14507",
+        "title": "A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders",
+        "date": "2024-09-01",
+        "answer": "No SAE matched a linear probe on first-letter classification. Low-L0 SAEs tended toward high-precision, low-recall latents, and absorption rose with sparsity and width. Tuning these may partly help but does not fully remove absorption.",
+        "answer_type": "direct"
+      },
+      "later": {
+        "id": "c185",
+        "question": "Do sparse autoencoders trained on vision-language model activations yield more monosemantic neurons than the original model neurons, and how do width and sparsity affect this?",
+        "paper": "arxiv-2504.02821",
+        "title": "Sparse Autoencoders Learn Monosemantic Features in Vision-Language Models",
+        "date": "2025-04-03",
+        "answer": "Sparse autoencoder neurons have higher monosemanticity than original neurons across CLIP layers and other encoders, even at equal width. Top neuron scores keep rising with expansion, but overall scores peak near 4x; stricter sparsity helps at a reconstruction cost.",
+        "answer_type": "direct"
+      },
+      "reading": {
+        "hash": "8769a089e8261339",
+        "show": false,
+        "why": "The two studies are too far apart to be compared.",
+        "by": "Claude, read in chat",
+        "day": "2027-01-01"
+      }
+    },
+    {
+      "key": "c45|c1697|qualifies",
+      "kind": "qualifies",
+      "statement": "The later propose-and-reject framework offers an untested conceptual explanation for why transcoders outperform SAEs, which would change how the earlier result is read without testing the same comparison.",
+      "earlier": {
+        "id": "c45",
+        "question": "Are the latents of transcoders trained on MLP layers more interpretable, at comparable sparsity and dictionary size, than those of sparse autoencoders trained on MLP outputs, as scored by automated interpretability?",
+        "paper": "arxiv-2501.18823",
+        "title": "Transcoders Beat Sparse Autoencoders for Interpretability",
+        "date": "2025-01-31",
+        "answer": "Yes. On Pythia 160M, transcoders and skip transcoders scored higher on fuzzing, detection and simulation than sparse autoencoders, with narrower score distributions and explanations that stay accurate at lower activation quantiles. Skip transcoders also scored higher on Pythia 410M, Llama 3.2 1B and Gemma 2 2B.",
+        "answer_type": "direct"
+      },
+      "later": {
+        "id": "c1697",
+        "question": "Is a propose-and-reject view of layer correction consistent with known limitations of sparse autoencoders, namely vague feature descriptions, extreme steering amplification and transcoder advantages?",
+        "paper": "arxiv-2609.07876",
+        "title": "LLM Layers Immediately Correct Each Other",
+        "date": "2026-09-07",
+        "answer": "The authors argue the view offers possible explanations for all three, since single-layer decompositions cannot separate persistent features from transient proposals. The hypothesis is not directly tested and remains a conceptual framework.",
+        "answer_type": "theoretical"
+      },
+      "reading": {
+        "hash": "73ff56d351be95b7",
+        "show": false,
+        "why": "The sentence does not say what changes for the earlier answer.",
+        "by": "Claude, read in chat",
+        "day": "2027-01-01"
+      }
+    },
+    {
+      "key": "c38|c1462|scope_gap",
+      "kind": "scope_gap",
+      "statement": "c38 finds prompting beats SAE steering in text LLMs, while c1462 finds alignment-constrained SAE directions beat prompting in a vision-language model under a different protocol and task.",
+      "earlier": {
+        "id": "c38",
+        "question": "How do sparse autoencoders and other representation-based steering methods compare with prompting and finetuning at steering long-form outputs of Gemma-2 2B and 9B models toward open-vocabulary concepts?",
+        "paper": "arxiv-2501.17148",
+        "title": "AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders",
+        "date": "2025-01-28",
+        "answer": "Prompting performed best, followed by finetuning; among representation methods only rank-1 representation finetuning was competitive, and difference-in-means beat SAEs. SAEs and most supervised vector methods lagged far behind. Better SAE feature selection did not improve steering.",
+        "answer_type": "direct"
+      },
+      "later": {
+        "id": "c1462",
+        "question": "Does a sparse autoencoder with a cross-modal alignment constraint yield text-side feature directions that steer generation from image tokens in vision-language models, compared with unaligned sparse autoencoders and heuristic baselines?",
+        "paper": "arxiv-2606.25657",
+        "title": "Steering Vision-Language Models with Joint Sparse Autoencoders",
+        "date": "2026-06-24",
+        "answer": "Under the paper's protocol (similarity gain above 0.2), alignment-constrained SAE directions reached 74% steering success at layer 13 of LLaVA-7B, versus 0% for a standard SAE, 4.1% without alignment, 39.4% for activation addition, 22.1% for prompting and 2.9% for random noise.",
+        "answer_type": "direct"
+      },
+      "reading": {
+        "hash": "dfb7d46c5bbfafe9",
+        "show": false,
+        "why": "The sentence is not written for readers (it says \"A\" and \"B\", or an internal number).",
+        "by": "Claude, read in chat",
+        "day": "2027-01-01"
+      }
+    },
+    {
+      "key": "c90|c1552|qualifies",
+      "kind": "qualifies",
+      "statement": "The later result shows that ablation effects of SAE features depend strongly on layer depth and differ between output and downstream disruption, so the earlier single-layer ablation advantage over neurons may depend on layer.",
+      "earlier": {
+        "id": "c90",
+        "question": "Do SAE-derived features have a stronger influence on factual knowledge expression, and higher interpretability and monosemanticity, than MLP neurons in Gemma-2 language models?",
+        "paper": "arxiv-2502.12483",
+        "title": "The Knowledge Microscope: Features as Better Analytical Lenses than Neurons",
+        "date": "2025-02-18",
+        "answer": "Yes, for post-MLP residual features in Gemma-2 models. Ablating them lowers correct-answer probability about twice as much as ablating neurons, and their interpretability score is about four times higher. They also activate selectively for related facts, whereas neurons activate even on unrelated ones.",
+        "answer_type": "direct"
+      },
+      "later": {
+        "id": "c1552",
+        "question": "How does layer depth shape the causal effect of ablating single-token SAE features on the output versus on downstream layers in Gemma models?",
+        "paper": "arxiv-2607.20596",
+        "title": "Are Single-Token Sparse Autoencoder Features Causally Necessary? Layer-Depth and SAE-Family Effects",
+        "date": "2026-07-22",
+        "answer": "On Gemma models, damage to the target-token logit rises with depth, while early-layer ablations cause 4–16 times more downstream disruption than late ones. This suggests early features act as propagation anchors and late features shape the output directly.",
+        "answer_type": "direct"
+      },
+      "reading": {
+        "hash": "0a768259b567232c",
+        "show": false,
+        "why": "The sentence says more than the two answers do.",
+        "by": "Claude, read in chat",
+        "day": "2027-01-01"
+      }
+    }
+  ],
+  "sentences": [
+    {
+      "section": "disagreements",
+      "text": "One paper disputes that single neurons are hard to interpret. It finds that most have one main job, and that what a dictionary learned in image models was mostly near-copies of single neurons. Its count for language models is preliminary.",
+      "questions": [
+        "c2168",
+        "c2169"
+      ]
+    },
+    {
+      "section": "new_angles",
+      "text": "Two common tests come into question. In looped models, removing a feature at one step understates its effect, because the next step repairs most of it. And in a network that plays Chinese checkers, facts that a probe reads well can still fail tests of whether the network uses them.",
+      "questions": [
+        "c2205",
+        "c2234"
+      ]
+    },
+    {
+      "section": "new_questions",
+      "text": "Several new papers read language models from their own neurons, without training a dictionary first, and find that a small part of them carries a behavior. One test, in a single block of an image generator, went the other way: holding such neurons at their average left the object in the picture.",
+      "questions": [
+        "c2184",
+        "c2183",
+        "c2226"
+      ]
+    }
+  ],
+  "cited": {
+    "c2168": {
+      "question": "What fraction of neurons in language models have one main interpretable function, and how does this compare with earlier automated-interpretability estimates?",
+      "answers": [
+        {
+          "paper": "gf-2026-already-clean",
+          "text": "Preliminary Qwen3-32B audits suggest about 90% of neuron poles have one main job, about 7% two related jobs, and 2-4% are not yet understood. About 70% of GPT-2 XL neurons look roughly like one thing, but only about 5% are pristine, and the earlier project's count was of clean neurons on a different metric."
+        }
+      ]
+    },
+    "c2169": {
+      "question": "Do sparse autoencoders trained on image-model layers recover building blocks that the layer's own neurons lack?",
+      "answers": [
+        {
+          "paper": "gf-2026-already-clean",
+          "text": "No such blocks were found: most dictionary activity was near-copies of single neurons, and added features were loose groupings of existing neurons. Autoencoder curve features decomposed into existing curve neurons, and an autoencoder on a squeezed layer did not recover clean curve detectors."
+        }
+      ]
+    },
+    "c2205": {
+      "question": "Does the next iteration of a looped transformer restore a concept's features removed at one iteration, and does this make single-iteration feature ablations understate their effect?",
+      "answers": [
+        {
+          "paper": "arxiv-2612.21288",
+          "text": "In the looped models, only 14–23% of a concept removal remains after the next iteration, versus 83–98% in non-looped models. Removing features at all four iterations hurts 3.4 times (Ouro) and 4.2 times (recAMPLIFY) the sum of the single removals, against about 1.1 in non-looped models."
+        }
+      ]
+    },
+    "c2234": {
+      "question": "Does what a linear probe can decode from a Chinese checkers network match what the network's play uses?",
+      "answers": [
+        {
+          "paper": "arxiv-2612.35534",
+          "text": "No, they diverge both ways: probes read state-level facts well that fail strict causal tests, and networks use a greedy-rule trap in play without decoding it better than from the board. Evidence is one seed per network."
+        }
+      ]
+    },
+    "c2184": {
+      "question": "Can unsupervised community detection on gradient-attribution co-occurrence graphs find MLP neuron groups in Llama-3.1-8B that are causally necessary and sufficient for next-token predictions on held-out prompts?",
+      "answers": [
+        {
+          "paper": "arxiv-2611.23112",
+          "text": "Yes. Applied to ten million prompts, the method finds thousands of communities. Many pass necessity, sufficiency and layer-necessity ablation tests on held-out prompts, e.g. six neurons for an + vowel agreement, and cover grammar, fixed phrases, copying and arithmetic."
+        }
+      ]
+    },
+    "c2183": {
+      "question": "How many neurons are needed to preserve a single-token prediction, and does this stay sparse across autoregressive generation, in a mixture-of-experts LLM?",
+      "answers": [
+        {
+          "paper": "gf-2026-neurons-interpretable-basis",
+          "text": "Using relevance-patching attribution graphs, a few thousand neurons (0.2-0.8% of active routed units) recovered 90% of a single token's logit margin. In generation, about 500 neurons per current token sufficed, and about 1% of firing neurons were needed only when earlier tokens were also ablated."
+        }
+      ]
+    },
+    "c2226": {
+      "question": "Is the activation of the identified chimney neurons or the chimney direction in one FLUX.2 block necessary for a chimney to appear in the generated image?",
+      "answers": [
+        {
+          "paper": "arxiv-2612.31026",
+          "text": "No. Holding the best neuron, 38 neurons, 100 neurons or the direction at the image's mean through all denoising steps left 121-130 of 132 chimneys marked by blind readers, similar to size-matched controls (118-127). This covers one block's MLP output, 40 images."
+        }
+      ]
+    }
+  }
+}

@@ -185,7 +185,8 @@ const MAX_BEARS_ON = 20; // IMPORT_FORMAT: bears_on is 1–20 items.
 const MAX_BEARS_ON_TEXT = 400; // IMPORT_FORMAT: bears_on[].text is 1–400 characters.
 const LATER_KINDS = new Set(['qualifies', 'scope_gap']);
 
-const answerText = (answer) => (answer.orca && answer.orca.text) || answer.answer || '';
+// What an answer says today: a person's correction in Orca counts.
+export const answerText = (answer) => (answer.orca && answer.orca.text) || answer.answer || '';
 
 // What a reading covers: the sentence and both answers. When one of them changes, the
 // reading no longer counts and the link stays out until it is read again.
@@ -196,33 +197,48 @@ export function laterWorkHash(statement, earlier, later) {
     .slice(0, 16);
 }
 
-// Every relation `qx conflicts` recorded between two active questions, once, with
+// The answer of a question with the earliest date, or null when none has a date.
+function firstDated(node, dateOf) {
+  let best = null;
+  for (const answer of node.answers || []) {
+    const date = dateOf(answer.paper_id);
+    if (date && (!best || date < best.date)) best = { node, answer, date };
+  }
+  return best;
+}
+
+// One relation between two questions, put in order by the dates of their papers:
+// { key, kind, statement, earlier: {node, answer, date}, later: {…}, hash }. Null when
+// there are no two different dates, because then nothing is later.
+export function inOrder(nodeA, nodeB, kind, rawStatement, dateOf) {
+  const a = firstDated(nodeA, dateOf);
+  const b = firstDated(nodeB, dateOf);
+  if (!a || !b || a.date === b.date) return null;
+  const [earlier, later] = a.date < b.date ? [a, b] : [b, a];
+  const statement = oneLine(rawStatement);
+  return {
+    key: `${earlier.node.id}|${later.node.id}|${kind}`,
+    kind,
+    statement,
+    earlier,
+    later,
+    hash: laterWorkHash(statement, earlier.answer, later.answer)
+  };
+}
+
+// Every relation `qx conflicts` or `qx later-work` recorded between two active questions, once, with
 // the earliest dated answer of each side, the earlier side first. `dateOf(paperId)`
 // gives a date or ''. A pair without two different dates has no "later" and is left
 // out. Returns [{ key, kind, statement, earlier: {node, answer}, later: {…}, hash }].
 export function laterWorkPairs(graph, dateOf) {
   const active = new Map(graph.nodes.filter((n) => n.status === 'active').map((n) => [n.id, n]));
-  const firstOf = (node) => {
-    let best = null;
-    for (const answer of node.answers || []) {
-      const date = dateOf(answer.paper_id);
-      if (date && (!best || date < best.date)) best = { node, answer, date };
-    }
-    return best;
-  };
   const out = new Map();
   for (const node of active.values()) {
     for (const rel of node.relations || []) {
       const other = active.get(rel.id);
       if (!other || !LATER_KINDS.has(rel.relation)) continue;
-      const a = firstOf(node);
-      const b = firstOf(other);
-      if (!a || !b || a.date === b.date) continue;
-      const [earlier, later] = a.date < b.date ? [a, b] : [b, a];
-      const key = `${earlier.node.id}|${later.node.id}|${rel.relation}`;
-      if (out.has(key)) continue; // it is recorded on both questions
-      const statement = oneLine(rel.statement);
-      out.set(key, { key, kind: rel.relation, statement, earlier, later, hash: laterWorkHash(statement, earlier.answer, later.answer) });
+      const pair = inOrder(node, other, rel.relation, rel.statement, dateOf);
+      if (pair && !out.has(pair.key)) out.set(pair.key, pair); // it is recorded on both questions
     }
   }
   return [...out.values()];
@@ -252,6 +268,59 @@ export function bearsOnFor(graph, dateOf, readings = {}) {
     shown += 1;
   }
   return { byAnswer, shown, unread };
+}
+
+// ---------------------------------------------------------------------------
+// AB3. `sentences`: a sentence or two above a section of "What changed".
+// ---------------------------------------------------------------------------
+
+export const SENTENCE_SECTIONS = ['disagreements', 'new_angles', 'first_answers', 'new_questions'];
+export const MAX_SENTENCES = 400; // PHASE_91_SENTENCES: at most 400 entries.
+export const MAX_SENTENCE_TEXT = 400; // PHASE_91_SENTENCES: text is 1–400 characters.
+export const MAX_SENTENCE_QUESTIONS = 3; // PHASE_91_SENTENCES: 1–3 questions.
+
+// What a sentence rests on: its text and the answers it was written from, each as
+// { id: "<question>:<paper>", text }.
+export function sentenceHash(text, answers) {
+  return createHash('sha1')
+    .update(JSON.stringify([text, ...answers.map((a) => [a.id, a.text])]))
+    .digest('hex')
+    .slice(0, 16);
+}
+
+// The sentences of sentences.json that may go into the export, in the file's order.
+// `answers` maps the id of every answer in the export to what it says. One is left
+// out when a question it cites has no answer in the file any more, or when an answer it
+// was written from is gone or says something else. An entry without a list of `answers`
+// rests on every answer of the questions it cites. Returns { items, leftOut }.
+export function exportedSentences(store, answers) {
+  const byQuestion = new Map();
+  for (const id of answers.keys()) {
+    const q = id.slice(0, id.indexOf(':'));
+    byQuestion.set(q, [...(byQuestion.get(q) || []), id]);
+  }
+  const items = [];
+  let leftOut = 0;
+  for (const s of store || []) {
+    if (!s || !s.text) continue; // a section that has no sentence
+    const text = oneLine(s.text);
+    const questions = [...new Set(s.questions || [])];
+    const usable =
+      SENTENCE_SECTIONS.includes(s.section) &&
+      text.length <= MAX_SENTENCE_TEXT &&
+      questions.length >= 1 &&
+      questions.length <= MAX_SENTENCE_QUESTIONS &&
+      questions.every((q) => byQuestion.has(q)) &&
+      items.length < MAX_SENTENCES;
+    const ids = s.answers || questions.flatMap((q) => byQuestion.get(q) || []);
+    const stands =
+      usable &&
+      ids.every((id) => answers.has(id)) &&
+      sentenceHash(s.text, ids.map((id) => ({ id, text: answers.get(id) }))) === s.hash;
+    if (stands) items.push({ section: s.section, text, questions });
+    else leftOut += 1;
+  }
+  return { items, leftOut };
 }
 
 // ---------------------------------------------------------------------------
@@ -324,13 +393,14 @@ export function measuredFor(node, compareTags = {}) {
 
 // The `provides` array (Y2): where, names and drawn_from always; approaches when
 // approaches.json is present; code_url when code_links.json is present; bears_on when
-// later_work.json is present (AB1). For a kind
+// later_work.json is present (AB1); sentences when sentences.json is present (AB3). For a kind
 // listed here Orca treats the file as the whole truth, so a run without a file must
 // not list its kind.
-export function buildProvides({ hasApproaches = false, hasCodeLinks = false, hasLaterWork = false } = {}) {
+export function buildProvides({ hasApproaches = false, hasCodeLinks = false, hasLaterWork = false, hasSentences = false } = {}) {
   const provides = ['where', 'names', 'drawn_from'];
   if (hasApproaches) provides.push('approaches');
   if (hasCodeLinks) provides.push('code_url');
   if (hasLaterWork) provides.push('bears_on');
+  if (hasSentences) provides.push('sentences');
   return provides;
 }

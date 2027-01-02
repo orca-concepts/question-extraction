@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { rootDir } from './paths.js';
 import { existsSync } from 'node:fs';
-import { readGraph, readPapers, readStage1, readConfig, readNotes, readReasons, readApproaches, readCompareTags, readCodeLinks, readLaterWork, runPaths } from './runs.js';
+import { readGraph, readPapers, readStage1, readConfig, readNotes, readReasons, readApproaches, readCompareTags, readCodeLinks, readLaterWork, readSentences, runPaths } from './runs.js';
 import { readJson } from './paths.js';
 import { writeJsonAtomic } from './atomic.js';
 import { plainTitle } from './text.js';
@@ -18,6 +18,12 @@ import {
   causeByNode,
   approachesFor,
   bearsOnFor,
+  exportedSentences,
+  answerText,
+  SENTENCE_SECTIONS,
+  MAX_SENTENCES,
+  MAX_SENTENCE_TEXT,
+  MAX_SENTENCE_QUESTIONS,
   codeUrlFor,
   measuredFor,
   buildProvides,
@@ -212,13 +218,16 @@ export function buildOrcaImport({
   compareTags = {},
   codeLinks = null,
   // Phase AB: the readings of later_work.json, or null when the run has none.
-  laterWork = null
+  laterWork = null,
+  // Phase AB3: the list of sentences.json, or null when the run has none.
+  sentences = null
 }) {
   const runName = (graph.run && graph.run.name) || 'run';
   const warnings = [];
   const hasApproaches = approaches != null;
   const hasCodeLinks = codeLinks != null;
   const hasLaterWork = laterWork != null;
+  const hasSentences = sentences != null;
   const approachesStore = approaches || {};
   const codeLinksStore = codeLinks || {};
 
@@ -389,6 +398,7 @@ export function buildOrcaImport({
   );
 
   const answers = [];
+  const saidByAnswer = new Map(); // answer id -> what it says, for the sentences (AB3)
   const seenAnswerIds = new Set();
   for (const node of active) {
     if (node.kind !== 'closed') continue;
@@ -542,6 +552,7 @@ export function buildOrcaImport({
       if (hasLaterWork && bearsOn.byAnswer.has(id)) entry.bears_on = bearsOn.byAnswer.get(id);
 
       answers.push(entry);
+      saidByAnswer.set(id, answerText(answer));
     }
   }
 
@@ -584,11 +595,14 @@ export function buildOrcaImport({
     format: FORMAT,
     source,
     // Phase Y2: which link/approach/code kinds this file carries in full.
-    provides: buildProvides({ hasApproaches, hasCodeLinks, hasLaterWork }),
+    provides: buildProvides({ hasApproaches, hasCodeLinks, hasLaterWork, hasSentences }),
     tag_groups: tagGroups,
     questions,
     answers
   };
+  // Phase AB3: the sentences of all updates, newest first.
+  const said = exportedSentences(sentences || [], saidByAnswer);
+  if (hasSentences) data.sentences = said.items;
   if (warnings.length) data.warnings = warnings;
 
   // How many reasons are missing or out of date (U4): reason sources with no
@@ -616,6 +630,8 @@ export function buildOrcaImport({
     code_url: answers.filter((a) => a.code_url != null).length,
     bears_on: answers.reduce((n, a) => n + (a.bears_on || []).length, 0),
     bears_on_unread: hasLaterWork ? bearsOn.unread : 0,
+    sentences: said.items.length,
+    sentences_left_out: said.leftOut,
     cause: causeCounts,
     measured: questions.filter((q) => q.tags && q.tags.measured).length,
     measured_by_value: measuredByValue,
@@ -867,6 +883,31 @@ export function validateOrcaImport(data) {
       if (typeof it.text !== 'string' || it.text.length < 1 || it.text.length > 400) push(`answer ${a.id} a bears_on item text must be 1–400 characters.`);
     }
   }
+  // (Phase AB3 / PHASE_91_SENTENCES) sentences: each with a section, a text and 1–3
+  // different questions that have an answer in the file.
+  if (data.sentences !== undefined) {
+    if (!Array.isArray(data.sentences) || data.sentences.length > MAX_SENTENCES) {
+      push(`sentences must be an array of at most ${MAX_SENTENCES} items.`);
+    } else {
+      const answered = new Set((data.answers || []).map((a) => a.question));
+      data.sentences.forEach((s, i) => {
+        const name = `sentence ${i + 1}`;
+        if (!s || typeof s !== 'object' || Array.isArray(s)) { push(`${name} must be an object.`); return; }
+        if (!SENTENCE_SECTIONS.includes(s.section)) push(`${name} section must be one of ${SENTENCE_SECTIONS.join(', ')}.`);
+        const length = typeof s.text === 'string' ? s.text.trim().length : 0;
+        if (length < 1 || length > MAX_SENTENCE_TEXT) push(`${name} text must be a string of 1–${MAX_SENTENCE_TEXT} characters.`);
+        if (!Array.isArray(s.questions) || s.questions.length < 1 || s.questions.length > MAX_SENTENCE_QUESTIONS) {
+          push(`${name} questions must be an array of 1–${MAX_SENTENCE_QUESTIONS} question ids.`);
+          return;
+        }
+        if (new Set(s.questions).size !== s.questions.length) push(`${name} names a question more than once.`);
+        for (const q of s.questions) {
+          if (!qIds.has(q)) push(`${name} cites "${q}", which is not a question in the file.`);
+          else if (!answered.has(q)) push(`${name} cites "${q}", which has no answer in the file.`);
+        }
+      });
+    }
+  }
 
   return errors;
 }
@@ -962,6 +1003,8 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
   const codeLinks = existsSync(paths.codeLinks) ? readCodeLinks(dir) : null;
   const laterWork = existsSync(paths.laterWork) ? readLaterWork(dir) : null;
 
+  const sentences = existsSync(paths.sentences) ? readSentences(dir) : null;
+
   const { data, warnings, counts } = buildOrcaImport({
     graph,
     papers,
@@ -975,7 +1018,8 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
     approaches,
     compareTags: readCompareTags(dir),
     codeLinks,
-    laterWork
+    laterWork,
+    sentences
   });
 
   // Phase X6: when the run has a choices.json, carry the choices sheet so Orca's
@@ -1032,6 +1076,10 @@ export function exportOrca({ dir, now = new Date(), sourceFields = undefined, in
   if (laterWork) {
     const left = counts.bears_on_unread ? `; ${counts.bears_on_unread} more not read yet, so they stay out` : '';
     logger.log(`Later work that changes an earlier answer: ${counts.bears_on}${left}`);
+  }
+  if (sentences) {
+    const left = counts.sentences_left_out ? `; ${counts.sentences_left_out} left out, because what they rest on has changed or is gone` : '';
+    logger.log(`Sentences for "What changed": ${counts.sentences}${left}`);
   }
   if (counts.reasons_missing > 0) {
     logger.log(`${counts.reasons_missing} reason(s) are missing or out of date; run "qx reasons ${(graph.run && graph.run.name) || ''}" to fill them.`);

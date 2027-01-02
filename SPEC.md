@@ -1,6 +1,6 @@
 # Closed Question Extraction Framework — Specification
 
-Version 0.19. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Version 0.20. This specification is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Purpose and scope
 
@@ -390,7 +390,11 @@ For the first three, the call states the relation in one sentence and proposes o
 
 **Checks.** Self-review judges each relation (grounding: the answers show it; for `qualifies`, the later paper really bears on the earlier result and is later; for `conflict`, the scopes do not explain the difference) and each gap with the usual gap tests, fit to the named goal included.
 
-**Apply.** An accepted relation is recorded on both closed questions (`relations`: the other question, the relation and the one-sentence statement), and its accepted gap is placed under the named goal, with both questions as grounds. The export appends "Conflicts with: <the other paper's title> (elsewhere in the graph)." to both answers for a conflict, and "Later work bearing on this: <later paper's title>." to the earlier answer for a qualification, unless that paper's answer is already on the same question.
+**Apply.** An accepted relation is recorded on both closed questions (`relations`: the other question, the relation and the one-sentence statement), and its accepted gap is placed under the named goal, with both questions as grounds. The export appends "Conflicts with: <the other paper's title> (elsewhere in the graph)." to both answers for a conflict, and "Later work bearing on this: <later paper's title>." to the earlier answer for a qualification, unless that paper's answer is already on the same question. Once the links have been read one by one (below), the export carries those that hold as a field of the later answer in place of that second sentence.
+
+**Reading before showing.** Passing self-review does not make a relation worth showing to readers: of 164 recorded `qualifies` and `scope_gap` relations, 81 held up when two readers had read each by itself. So each is read once more, with both questions, both full answers, the titles and the dates, already put in order as the earlier and the later answer. It is shown only if all four are true: both answers are about the same object and the same claim; the later one changes how a reader takes the earlier one; the two answers themselves show it; and somebody who cites the earlier result would want to know. A link that is shown gets one or two sentences for the reader: what the later work found, then what that means for the earlier answer. Code checks the length, that no internal identifier or building word is used, and that every number stands in one of the two questions or answers. A reading covers the sentence and both answers as they were; when one of them changes, the link is not shown until it is read again. Two papers of one day have no later one.
+
+**For new papers.** An update looks for `qualifies` relations among the pairs in which one question has an answer from its own papers. (Not for `scope_gap`: nine in ten of those do not hold up when read.) It uses the same candidates and the same proposal call, ignores the gap the call proposes, and reads what is found as above in place of self-review. Every relation found is recorded, also those not shown.
 
 ## Splitting over-full goals
 
@@ -440,6 +444,14 @@ A `replication` or `dispute` answer whose named work is not on the same question
 
 A question may also carry a `reason` and a closed question a `new_angle`, for a reader looking at why the graph is arranged as it is. The `reason` says, in one plain sentence, why a question was grouped with others or moved to where it now sits; the recorded reasons are written for a reviewer and often name internal identifiers, so they are reworded for readers first and the raw text is never exported. The `new_angle` names an existing question above a closed question and the side of it the closed question's result opened up — a child whose check against a goal's note came out as a new aspect ("Prediction and surprise"). A late paper's children give no new angle, since their checks run against notes built partly from later work.
 
+A later answer may carry `bears_on`: the earlier answers that it changes, each with one or two sentences on how. Only links that were read and hold are exported ("Relations across branches").
+
+The file may also carry `sentences`: one to three sentences above a section of Orca's page "What changed", written for the results of one update. They say **what the new results say together, then where it stops** — not a list of topics, not a count, and nothing about what people believed before, which the graph does not hold.
+
+- **Sections.** New answers that dispute earlier work; new angles; first answers to questions that had none; and all new answered questions. A section with fewer than three entries gets no sentence, and "nothing in common worth saying" is a good answer. What a person added on Orca is not an entry.
+- **Evidence.** Each text names the one to three questions it rests on, and a reader must be able to see each of its claims in their answers, with the same limits. "Several papers" needs at least two cited answers from different papers. Code checks the form and the numbers; a second call, which sees only the text and the cited answers, goes through it claim by claim. An objection gives one new try, then there is no sentence.
+- **Lifetime.** Every export carries the sentences of all updates, newest first. One is left out as soon as a question it cites has no answer in the file, or an answer it was written from says something else.
+
 ## Looking back at a run
 
 Papers are placed in publication order, except late papers (see "Late papers"), and every decision is logged, so a finished run can be checked against what the field went on to do. `qx retro <run>` reports, with no model calls: how the prediction check's outcomes split and whether flagged new aspects later drew other papers; how many answers under raised questions placement put there itself; which raised questions were taken up, by kind, depth and age; whether goals the tool created gained papers after creation; whether replications and disputes sit with the work they name; how each tag is used; and how placement cost grew with the graph. Changes to the rules are made from these numbers and checked by the next run's retro.
@@ -453,7 +465,8 @@ A finished graph is kept current by updates. An update searches the same corpus 
 - **Late papers are added when found.** Within one update, papers are placed in publication order, and those that are late follow the rules in "Late papers". An update does not consolidate the goals they touch; that is a separate step. `qx go` runs both, one after the other, under one spending limit.
 - **New answers reach old questions.** Answers from the new papers are compared with every open question a paper raised, not only the new ones, and with earlier disputes and replications that name a newly added paper.
 - **Structure changes where evidence arrived.** Goal notes are refreshed only where children changed, and a goal is split only after it has gained enough children to change the answer. An AI-written gap with nothing beneath it is not evidence, so adding one does not make a note out of date.
-- **No generated questions.** An update does not write new gaps, look for relations across branches or restructure the whole graph.
+- **No generated questions.** An update does not write new gaps or restructure the whole graph.
+- **Later work is linked to what it changes.** When a graph's links across branches have been read, an update looks for such links for its own papers ("Relations across branches", "For new papers"), and it writes the sentences for "What changed" ("Exporting to Orca"). Both stay inside its limit. If one fails or is stopped, the update still finishes, and the next one goes on from there.
 - **What did not fit is listed.** The update report lists what this update could not place: answers held because no goal covers them (and so absent from the export), raised questions it did not add, and answers whose wording still points back at their paper.
 - **A budget for each update.** An update has its own limits on cost and papers. Papers over the limit wait for the next one and are listed.
 - **One line of history.** Each export names the export before it, so a graph has one sequence of versions. One person at a time runs updates for a graph.

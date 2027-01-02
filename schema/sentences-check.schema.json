@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/sentences-check.schema.json",
+  "title": "A short text checked claim by claim against the answers it cites",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["claims"],
+  "properties": {
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "supported", "reason"],
+        "properties": {
+          "claim": { "type": "string" },
+          "supported": { "type": "boolean", "description": "Whether a cited answer says this, with the same limits." },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -38,6 +38,7 @@ export const PROJECT_FILES = [
   'approaches.json',
   'code_links.json',
   'later_work.json',
+  'sentences.json',
   'updates/',
   'usage.jsonl',
   'orca-import.json',

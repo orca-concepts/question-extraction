@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orcaconcepts.org/question-extraction/sentences.schema.json",
+  "title": "The text above one section of \"What changed\"",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["text", "questions"],
+  "properties": {
+    "text": { "type": ["string", "null"], "description": "One to three sentences, or empty when there is nothing worth saying." },
+    "questions": { "type": "array", "items": { "type": "string" }, "description": "The ids of the one to three entries the text rests on." },
+    "why": { "type": ["string", "null"], "description": "With an empty text: why nothing was written." }
+  }
+}

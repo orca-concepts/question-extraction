@@ -15,6 +15,8 @@ import { matchRun } from './match.js';
 import { linkNamedRun } from './link-named.js';
 import { splitRun, seedSplitExamined } from './split.js';
 import { reasonsRun } from './reasons.js';
+import { laterWorkRun, laterWorkReportLines } from './later-work.js';
+import { sentencesRun, sentencesReportLines } from './sentences.js';
 import { exportOrca, localDate } from './export-orca.js';
 import { getNode } from './graph.js';
 import { estimateUpdate } from './update-estimate.js';
@@ -28,7 +30,8 @@ import {
   lastCompleteExportId,
   readUpdate,
   listUpdateNumbers,
-  recordType
+  recordType,
+  unfinishedBefore
 } from './update-runs.js';
 import { choosePapers, givenUpPaperIds } from './update-choose.js';
 import { readNotFit } from './not-fit.js';
@@ -169,6 +172,10 @@ function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, m
   // Phase Y5: a line for each of the three keep-current steps.
   for (const l of keepFieldsReportLines(yResults)) lines.push(l);
 
+  // Phase AB: later work that changes an earlier answer, and the sentences.
+  lines.push(...laterWorkReportLines(update.later_work, dir));
+  lines.push(...sentencesReportLines(update.sentences, dir, number));
+
   const deferred = update.deferred_paper_ids || [];
   const failed = update.failed_papers || [];
   lines.push('', `## Deferred and failed`);
@@ -190,6 +197,54 @@ function writeUpdateReport(dir, number, { update, graph, papersById, addedIds, m
   lines.push('');
   writeFileAtomic(reportMd, lines.join('\n'));
   return reportMd;
+}
+
+// Phase AB2: look for earlier answers that this update's papers change, inside the
+// update's limit, and only when the graph has a later_work.json. What was found is kept
+// in the record, so the report of an update that was broken off and resumed still names
+// it. Papers of earlier updates whose step did not finish are taken along. Never stops
+// the update.
+async function laterWorkStep({ dir, number, update, addedIds, common, logger }) {
+  if (!existsSync(runPaths(dir).laterWork)) {
+    update.later_work = { no_file: true, finished: true };
+    logger.log('No later_work.json yet; not looking for later work that changes an earlier answer. Run "qx later-work" once to begin.');
+    return;
+  }
+  const record = { examined: 0, keys: [], ...update.later_work, finished: false };
+  delete record.error;
+  update.later_work = record;
+  writeUpdate(dir, update);
+  try {
+    const earlier = unfinishedBefore(dir, number, 'later_work').flatMap((u) => u.chosen_paper_ids);
+    const r = await laterWorkRun({
+      ...common,
+      paperIds: [...addedIds, ...earlier],
+      onSaved: ({ keys, examined }) => {
+        record.keys = [...new Set([...record.keys, ...keys])];
+        record.examined += examined;
+        writeUpdate(dir, update);
+      }
+    });
+    record.finished = !r.stopped && !r.failed;
+  } catch (err) {
+    logger.error(`The later-work step failed: ${err.message}; the next update tries again.`);
+    record.error = err.message;
+  }
+}
+
+// Phase AB3: the sentences above the sections of "What changed", inside the update's
+// limit, for this update and for earlier ones whose step did not finish. Never stops the
+// update.
+async function sentencesStep({ dir, number, update, common, logger }) {
+  update.sentences = { finished: false };
+  writeUpdate(dir, update);
+  try {
+    const r = await sentencesRun({ ...common, updates: [update, ...unfinishedBefore(dir, number, 'sentences')] });
+    update.sentences = { finished: !r.stopped && !r.failed };
+  } catch (err) {
+    logger.error(`The sentences step failed: ${err.message}; the next update tries again.`);
+    update.sentences = { finished: false, error: err.message };
+  }
 }
 
 // qx update <run>: find papers published or indexed since the last run, add only
@@ -504,6 +559,11 @@ export async function updateRun({
       logger.error(`The wording step failed: ${err.message}; run "qx reasons ${finalGraph.run && finalGraph.run.name}" to finish.`);
       reasonsResult = { worded: 0, failed: 0, error: err.message };
     }
+
+    // Phase AB: what the new papers change about earlier answers, then the sentences for
+    // "What changed". Last, so that a limit takes these before anything else.
+    await laterWorkStep({ dir, number, update, addedIds, common, logger });
+    await sentencesStep({ dir, number, update, common, logger });
 
     // Report. What did not fit the graph this update (S4), read from placement's
     // record.
